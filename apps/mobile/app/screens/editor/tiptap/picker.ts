@@ -210,9 +210,9 @@ const gallery = async (options: PickerOptions) => {
     openPicker({
       includeBase64: true,
       mediaType: "photo",
-      maxFiles: 10,
+      maxFiles: options.reupload ? 1 : 10,
       cropping: false,
-      multiple: true,
+      multiple: !options.reupload,
       compressImageQuality: 1
     })
       .then((response) =>
@@ -261,20 +261,53 @@ const pick = async (options: PickerOptions) => {
   }
 };
 
+// The image may have been compressed when it was first attached, so check the
+// original and its compressed version against the expected hash.
+async function matchReuploadImage(
+  image: Image,
+  type: "PNG" | "JPEG",
+  expectedHash: string
+) {
+  const hashFile = (uri: string) =>
+    Sodium.hashFile({ uri: decodeURI(uri), type: "url" });
+  try {
+    if ((await hashFile(image.path)) === expectedHash) return;
+
+    const path = Platform.OS === "ios" ? "file://" + image.path : image.path;
+    const res = await compressImage(path, type, image.size);
+    if (res.original) return;
+
+    if ((await hashFile(res.uri)) === expectedHash) {
+      unlinkFile(path);
+      image.path =
+        Platform.OS === "ios" ? res.uri.replace("file://", "") : res.uri;
+      image.size = res.size;
+    } else {
+      unlinkFile(res.uri);
+    }
+  } catch (e) {
+    DatabaseLogger.error(e as Error);
+  }
+}
+
 const handleImageResponse = async (
   response: Image[],
   options: PickerOptions
 ) => {
   const isNewNote = options.noteId === undefined;
-  const result = await AttachImage.present(response, options.context);
+  // attachFile mutates options.reupload, so capture the caller's value first.
+  const isReupload = options.reupload;
+  const result = isReupload
+    ? undefined
+    : await AttachImage.present(response, options.context);
 
-  if (!result) return;
-  const compress = result.compress;
+  if (!isReupload && !result) return;
+  const compress = result?.compress;
 
   // Delete pre-compressed images that will not be used.
   const discardUnused = (from: number) => {
     for (const image of response.slice(from)) {
-      const entry = result.compressedImages?.[image.path];
+      const entry = result?.compressedImages?.[image.path];
       if (entry && !entry.original) {
         unlinkFile(entry.uri);
       }
@@ -283,10 +316,14 @@ const handleImageResponse = async (
 
   for (const [index, image] of response.entries()) {
     const type = getCompressionType(image.mime);
-    if (compress && type) {
+    if (isReupload) {
+      if (type && options.hash) {
+        await matchReuploadImage(image, type, options.hash);
+      }
+    } else if (compress && type) {
       const path = Platform.OS === "ios" ? "file://" + image.path : image.path;
       const res =
-        result.compressedImages?.[image.path] ??
+        result?.compressedImages?.[image.path] ??
         (await compressImage(path, type, image.size));
       if (!res.original) unlinkFile(path);
       image.path =
@@ -378,6 +415,7 @@ export async function attachFile(
     if (options?.hash && options.hash !== hash) {
       ToastManager.show({
         heading: strings.fileMismatch(),
+        message: strings.reuploadFileMismatch(),
         type: "error",
         context: "local"
       });
