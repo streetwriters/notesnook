@@ -3675,7 +3675,7 @@ msgstr "Превышен лимит размера файла. Перейдит�
 msgid "File too big"
 msgstr "Файл слишком большой"
 
-#: src/strings.ts:3287
+#: src/strings.ts:3289
 msgid "File upload failed"
 msgstr "Не удалось отправить файл"
 
@@ -5325,7 +5325,7 @@ msgstr "Нет"
 msgid "Normal mode"
 msgstr "Обычный режим"
 
-#: src/strings.ts:3287
+#: src/strings.ts:3288
 msgid "Not enough storage space available. Free up some space and try again."
 msgstr ""
 
@@ -8080,7 +8080,11 @@ msgstr "Напоминание начнётся {date} в {time}."
 msgid "The security key for unlocking the app. This is the most secure method."
 msgstr "Ключ безопасности для разблокировки приложения. Это самый надёжный метод."
 
-#: src/strings.ts:3289
+#: src/strings.ts:3293
+msgid "The selected file doesn't match the original attachment. Please select the same file."
+msgstr ""
+
+#: src/strings.ts:3291
 msgid "The upload was interrupted by a network problem. It will retry automatically when your connection is back."
 msgstr "Отправка была прервана из-за проблемы с сетью. Повторная попытка будет выполнена автоматически после восстановления соединения."
 

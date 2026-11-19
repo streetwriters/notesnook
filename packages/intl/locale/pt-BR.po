@@ -3675,7 +3675,7 @@ msgstr "Limite de tamanho de arquivo excedido. Faça upgrade do seu plano."
 msgid "File too big"
 msgstr "Arquivo muito grande"
 
-#: src/strings.ts:3287
+#: src/strings.ts:3289
 msgid "File upload failed"
 msgstr "Não foi possível enviar o arquivo"
 
@@ -5325,7 +5325,7 @@ msgstr "Nenhum"
 msgid "Normal mode"
 msgstr "Modo normal"
 
-#: src/strings.ts:3287
+#: src/strings.ts:3288
 msgid "Not enough storage space available. Free up some space and try again."
 msgstr ""
 
@@ -8080,7 +8080,11 @@ msgstr "O lembrete começará em {date} às {time}."
 msgid "The security key for unlocking the app. This is the most secure method."
 msgstr "A chave de segurança para desbloquear o app. Este é o método mais seguro."
 
-#: src/strings.ts:3289
+#: src/strings.ts:3293
+msgid "The selected file doesn't match the original attachment. Please select the same file."
+msgstr ""
+
+#: src/strings.ts:3291
 msgid "The upload was interrupted by a network problem. It will retry automatically when your connection is back."
 msgstr "O envio foi interrompido por um problema de rede. Uma nova tentativa será feita automaticamente quando sua conexão voltar."
 

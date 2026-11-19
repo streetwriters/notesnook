@@ -3675,7 +3675,7 @@ msgstr "Limite di dimensione del file superato. Passa a un piano superiore."
 msgid "File too big"
 msgstr "File troppo grande"
 
-#: src/strings.ts:3287
+#: src/strings.ts:3289
 msgid "File upload failed"
 msgstr "Impossibile caricare il file"
 
@@ -5325,7 +5325,7 @@ msgstr "Nessuno"
 msgid "Normal mode"
 msgstr "Modalità normale"
 
-#: src/strings.ts:3287
+#: src/strings.ts:3288
 msgid "Not enough storage space available. Free up some space and try again."
 msgstr ""
 
@@ -8080,7 +8080,11 @@ msgstr "Il promemoria inizierà il {date} alle {time}."
 msgid "The security key for unlocking the app. This is the most secure method."
 msgstr "La chiave di sicurezza per sbloccare l'app. È il metodo più sicuro."
 
-#: src/strings.ts:3289
+#: src/strings.ts:3293
+msgid "The selected file doesn't match the original attachment. Please select the same file."
+msgstr ""
+
+#: src/strings.ts:3291
 msgid "The upload was interrupted by a network problem. It will retry automatically when your connection is back."
 msgstr "Il caricamento è stato interrotto da un problema di rete. Verrà ritentato automaticamente quando la connessione sarà ripristinata."
 

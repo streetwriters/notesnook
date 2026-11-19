@@ -3676,7 +3676,7 @@ msgstr "File size limit exceeded. Please upgrade your plan."
 msgid "File too big"
 msgstr "File too big"
 
-#: src/strings.ts:3287
+#: src/strings.ts:3289
 msgid "File upload failed"
 msgstr ""
 
@@ -5326,7 +5326,7 @@ msgstr "None"
 msgid "Normal mode"
 msgstr "Normal mode"
 
-#: src/strings.ts:3287
+#: src/strings.ts:3288
 msgid "Not enough storage space available. Free up some space and try again."
 msgstr ""
 
@@ -8080,7 +8080,11 @@ msgstr "The reminder will start on {date} at {time}."
 msgid "The security key for unlocking the app. This is the most secure method."
 msgstr "The security key for unlocking the app. This is the most secure method."
 
-#: src/strings.ts:3289
+#: src/strings.ts:3293
+msgid "The selected file doesn't match the original attachment. Please select the same file."
+msgstr ""
+
+#: src/strings.ts:3291
 msgid "The upload was interrupted by a network problem. It will retry automatically when your connection is back."
 msgstr ""
 
