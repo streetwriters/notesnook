@@ -8082,6 +8082,10 @@ msgstr "The reminder will start on {date} at {time}."
 msgid "The security key for unlocking the app. This is the most secure method."
 msgstr "The security key for unlocking the app. This is the most secure method."
 
+#: src/strings.ts:3294
+msgid "The selected file doesn't match the original attachment. Please select the same file."
+msgstr "The selected file doesn't match the original attachment. Please select the same file."
+
 #: src/strings.ts:3291
 msgid "The upload was interrupted by a network problem. It will retry automatically when your connection is back."
 msgstr "The upload was interrupted by a network problem. It will retry automatically when your connection is back."

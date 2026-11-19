@@ -8082,6 +8082,10 @@ msgstr "Przypomnienie rozpocznie się {date} o {time}."
 msgid "The security key for unlocking the app. This is the most secure method."
 msgstr "Klucz bezpieczeństwa do odblokowania aplikacji. To najbezpieczniejsza metoda."
 
+#: src/strings.ts:3294
+msgid "The selected file doesn't match the original attachment. Please select the same file."
+msgstr ""
+
 #: src/strings.ts:3291
 msgid "The upload was interrupted by a network problem. It will retry automatically when your connection is back."
 msgstr "Przesyłanie zostało przerwane z powodu problemu z siecią. Ponowna próba nastąpi automatycznie po przywróceniu połączenia."

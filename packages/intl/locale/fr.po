@@ -8080,6 +8080,10 @@ msgstr "Le rappel commencera le {date} à {time}."
 msgid "The security key for unlocking the app. This is the most secure method."
 msgstr "La clé de sécurité pour déverrouiller l'application. Il s'agit de la méthode la plus sûre."
 
+#: src/strings.ts:3294
+msgid "The selected file doesn't match the original attachment. Please select the same file."
+msgstr ""
+
 #: src/strings.ts:3291
 msgid "The upload was interrupted by a network problem. It will retry automatically when your connection is back."
 msgstr "L'envoi a été interrompu par un problème de réseau. Il sera relancé automatiquement dès que votre connexion sera rétablie."
