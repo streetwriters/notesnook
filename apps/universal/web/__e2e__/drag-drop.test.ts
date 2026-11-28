@@ -39,7 +39,7 @@ test(`drag & drop note over Favorites should make the note favorite`, async ({
   });
   const navigationItem = await app.navigation.findItem("Favorites");
 
-  await note?.locator.dragTo(navigationItem.locator);
+  await note?.locator.dragTo(navigationItem!.locator);
 
   expect(await note?.isFavorite()).toBe(true);
 });
@@ -55,7 +55,7 @@ test(`drag & drop note over Trash should move the note to Trash`, async ({
   });
   const navigationItem = await app.navigation.findItem("Trash");
 
-  await note?.locator.dragTo(navigationItem.locator);
+  await note?.locator.dragTo(navigationItem!.locator);
 
   const trash = await app.goToTrash();
   expect(await trash.findItem("Test note")).toBeDefined();

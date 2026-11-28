@@ -18,7 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { Suspense, useEffect, useRef, useState } from "react";
-import { Box, Flex } from "@theme-ui/components";
+import { Box, Flex } from "@notesnook/ui-kit";
 import { ScopedThemeProvider } from "./components/theme-provider";
 import useMobile from "./hooks/use-mobile";
 import useTablet from "./hooks/use-tablet";
@@ -411,7 +411,7 @@ function MobileAppContents({
           flexShrink: 0
         }}
       >
-        <NavigationMenu />
+        <NavigationMenu canExpand={false} />
       </Flex>
       <Flex
         className="mobile-list-pane"

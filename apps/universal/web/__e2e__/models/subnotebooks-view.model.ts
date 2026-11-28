@@ -45,7 +45,7 @@ export class SubnotebooksViewModel extends BaseViewModel {
 
   async findNotebook(notebook: Partial<Notebook>) {
     for await (const item of this.iterateItems()) {
-      const notebookModel = new NotebookItemModel(item);
+      const notebookModel = new NotebookItemModel(item, this);
       if ((await notebookModel.getTitle()) === notebook.title)
         return notebookModel;
     }

@@ -151,7 +151,7 @@ function getDate(item: Item, groupType?: GroupingKey): number {
             sortBy: "dateEdited",
             sortDirection: "desc"
           },
-      item
+      item as Parameters<typeof getSortValue>[1]
     ) || 0
   );
 }

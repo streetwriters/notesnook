@@ -142,6 +142,7 @@
     "build:test:desktop": "cross-env PLATFORM=desktop TEST=true vite build",
     "analyze": "cross-env ANALYZING=true PLATFORM=web vite build",
     "test": "playwright test -u",
+    "tsc": "tsc --noEmit -p .",
     "postinstall": "patch-package"
   },
   "browserslist": {

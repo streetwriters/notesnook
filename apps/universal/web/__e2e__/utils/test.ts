@@ -22,20 +22,22 @@ import {
   PlaywrightTestArgs,
   PlaywrightTestOptions,
   PlaywrightWorkerArgs,
-  PlaywrightWorkerOptions
+  PlaywrightWorkerOptions,
+  type Page
 } from "@playwright/test";
-import { ElectronTestFixtures } from "../../../desktop/__tests__/electron-test";
 
 export { expect } from "@playwright/test";
 export type { Page, Browser } from "@playwright/test";
+type Fixtures = {
+  /** Opens a page in a new browser context (a second device). */
+  newPage: () => Promise<Page>;
+};
 export type TestArgs = PlaywrightTestArgs &
   PlaywrightTestOptions &
   PlaywrightWorkerArgs &
   PlaywrightWorkerOptions &
-  Partial<ElectronTestFixtures>;
-export const test = base.extend<
-  NonNullable<unknown> & Partial<ElectronTestFixtures>
->({
+  Partial<Fixtures>;
+export const test = base.extend<Fixtures>({
   page: async ({ page }, use) => {
     const client = await page.context().newCDPSession(page);
     await client.send("Emulation.setCPUThrottlingRate", {

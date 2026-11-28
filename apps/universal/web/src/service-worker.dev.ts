@@ -187,3 +187,6 @@ function createStream(port: MessagePort) {
     }
   });
 }
+
+// A module, so `self` above is this file's own, not lib.dom's global.
+export {};

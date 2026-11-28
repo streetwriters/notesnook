@@ -6,11 +6,16 @@
     "jsx": "react-jsx",
     "moduleResolution": "Bundler",
     "noEmit": true,
+    "declaration": false,
     "paths": {
       "@notesnook/ui-kit": ["../../../packages/ui/src/kit/web/index.ts"],
       "@platform/files": ["../app/src/platform/files.ts"],
       "@platform": ["../../../packages/ui/src/kit/web/embedded-platform.ts"],
-      "@nn/test": ["./__e2e__/utils/test.ts"]
+      "@nn/test": ["./__e2e__/utils/test.ts"],
+      "react": ["./node_modules/@types/react"],
+      "react/*": ["./node_modules/@types/react/*"],
+      "react-dom": ["./node_modules/@types/react-dom"],
+      "react-dom/*": ["./node_modules/@types/react-dom/*"]
     }
   },
   "include": ["src", "global.d.ts", "__tests__", "__e2e__"]

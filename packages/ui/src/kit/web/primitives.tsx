@@ -21,6 +21,7 @@ import {
   forwardRef,
   useImperativeHandle,
   useMemo,
+  type AnchorHTMLAttributes,
   type ForwardRefExoticComponent,
   type PropsWithoutRef,
   type Ref,
@@ -60,7 +61,15 @@ export interface KitProps {
  * The kit-only `sx` shapes (`:group-hover`, a transition object) are drawn
  * here too (`sx.ts`), but only the contract types them.
  */
-type WebProps<P> = Omit<P, keyof KitProps> & KitProps;
+/**
+ * theme-ui's `as` draws another element; `as="a"` takes a link's attributes,
+ * which theme-ui's own types leave out.
+ */
+type AsAnchorProps = Pick<
+  AnchorHTMLAttributes<HTMLAnchorElement>,
+  "href" | "target" | "rel" | "download"
+>;
+type WebProps<P> = Omit<P, keyof KitProps> & KitProps & AsAnchorProps;
 type WebPrimitive<P, E> = ForwardRefExoticComponent<
   PropsWithoutRef<WebProps<P>> & RefAttributes<E>
 >;

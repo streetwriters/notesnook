@@ -31,7 +31,10 @@ export class NotebookItemModel extends BaseItemModel {
   private readonly contextMenu: ContextMenuModel;
   constructor(
     locator: Locator,
-    private readonly notebooks: NotebooksViewModel
+    private readonly notebooks: Pick<
+      NotebooksViewModel,
+      "waitForItem" | "findNotebook"
+    >
   ) {
     super(locator);
     this.contextMenu = new ContextMenuModel(this.page);
