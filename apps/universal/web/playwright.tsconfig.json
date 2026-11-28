@@ -1,0 +1,12 @@
+{
+  "//": "Playwright resolves tsconfig paths at runtime; tsconfig.json maps packages to their .d.ts files for type-checking, which Node can't load, so the e2e specs only get the alias they import.",
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": {
+    "moduleResolution": "Bundler",
+    "noEmit": true,
+    "paths": {
+      "@nn/test": ["./__e2e__/utils/test.ts"]
+    }
+  },
+  "include": ["__e2e__"]
+}

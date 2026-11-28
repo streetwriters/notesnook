@@ -28,6 +28,7 @@ const config: PlaywrightTestConfig = {
     timeout: 60 * 1000,
     reuseExistingServer: false
   },
+  tsconfig: "./playwright.tsconfig.json",
   // Look for test files in thcleare "tests" directory, relative to this configuration file
   testDir: "__e2e__",
 
