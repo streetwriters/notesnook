@@ -22,11 +22,15 @@ import { pickedFileToFile } from "./files";
 
 export const imageCompressor: ImageCompressor = {
   async compress(picked, options) {
-    const { compressImage } = await import("../utils/image-compressor");
+    const { compressImage } = await import("./compress-image");
     const file = await pickedFileToFile(picked);
     const { maxWidth } = options;
     const blob = await compressImage(file, {
       quality: options.quality,
+      // Scale to fit maxWidth, keeping the aspect ratio.
+      width: (naturalWidth) => naturalWidth,
+      height: (_, naturalHeight) => naturalHeight,
+      resize: "contain",
       maxWidth:
         typeof maxWidth === "function"
           ? (naturalWidth: number) => maxWidth(naturalWidth)
