@@ -17,6 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { crypto } from "@platform";
 import { strings } from "@notesnook/intl";
 import { checkFeature, verifyAccount } from "../../common";
 import { Checkmark } from "../../components/icons";
@@ -319,7 +320,7 @@ async function registerCredential(type: CredentialType) {
         await register({
           type,
           id: "password",
-          salt: window.crypto.getRandomValues(new Uint8Array(16)),
+          salt: crypto.getRandomValues(new Uint8Array(16)),
           iterations: DEFAULT_ITERATIONS
         }).then(() =>
           activate({
