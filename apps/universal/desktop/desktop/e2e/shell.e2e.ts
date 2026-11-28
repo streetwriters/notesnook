@@ -59,14 +59,21 @@ async function titles() {
 }
 
 test("the shell shows the navigation, list and editor panes and the status bar", async () => {
-  for (const id of [
-    "navigation-menu",
-    "global-split-pane",
-    "pane-list-pane",
-    "editor-tabs-view",
-    "theme-scope-statusBar"
-  ])
-    expect(await app.getByTestId(id).count(), id).toBeGreaterThan(0);
+  // The navigation menu mounts only once the database is ready; until then a
+  // placeholder holds its place, so wait for the real menu instead of checking once.
+  await vi.waitFor(
+    async () => {
+      for (const id of [
+        "navigation-menu",
+        "global-split-pane",
+        "pane-list-pane",
+        "editor-tabs-view",
+        "theme-scope-statusBar"
+      ])
+        expect(await app.getByTestId(id).count(), id).toBeGreaterThan(0);
+    },
+    { timeout: 30000, interval: 250 }
+  );
 });
 
 test("the notes list shows the seeded notes", async () => {
