@@ -20,7 +20,9 @@ is not part of this folder.)
 do not depend on it through `node_modules`. Today it holds the contracts of the
 platform services (`app/src/platform`, imported as `@platform` and
 `@platform/*`); each client maps that name to its own implementation (web in
-`web/`, native in `desktop/src/targets/desktop/platform`).
+`web/src/platform`, native in `desktop/src/targets/desktop/platform`). Both
+clients also take their UI building blocks from `@notesnook/ui-kit`
+(`packages/ui/src/kit`), so the same app code runs on either.
 
 `app/` must run on both clients, so it may not use DOM globals (`window`,
 `document`, `navigator`…), `react-native`, `@react-native-gpui/*`, theme-ui or

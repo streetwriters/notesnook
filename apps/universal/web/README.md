@@ -86,8 +86,7 @@ We try to keep the stack as lean as possible:
    8. `hooks/`: Contains all the **general-purpose React hooks**
    9. `utils/`: These are **general-purpose utilities** for performing various tasks such as downloading files, storing configuration, etc.
    10. `common/`: This directory contains **the shared logic between the whole app**. For example, this is where the database is instantiated for use throughout the app.
-   11. `commands/`: These are **commands the desktop app uses** for things like checking for updates, storing backups etc.
-2. `desktop/`: The Electron layer for **the desktop app lives here**. (This should be moved outside into its own project).
+   11. `platform/`: **the web implementation of the `@platform` services** (files, database, crypto, clipboard, shell, lifecycle, notifications…) whose contracts live in `apps/universal/app/src/platform`. App code imports `@platform` instead of calling `window`, `navigator` or `document` for these; UI building blocks come from `@notesnook/ui-kit` (see `docs/kit-exceptions.md`).
 
 ### Running the tests
 
