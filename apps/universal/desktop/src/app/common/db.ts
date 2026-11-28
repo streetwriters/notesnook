@@ -62,7 +62,10 @@ async function initializeDatabase(persistence: DatabasePersistence) {
       password:
         persistence === "memory"
           ? undefined
-          : Buffer.from(databaseKey).toString("hex"),
+          : (typeof databaseKey === "string"
+              ? Buffer.from(databaseKey)
+              : Buffer.from(databaseKey)
+            ).toString("hex"),
       skipInitialization: false
     },
     storage,

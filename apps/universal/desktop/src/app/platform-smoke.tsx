@@ -494,7 +494,11 @@ const checks: Check[] = [
   {
     name: "database",
     run: async () => {
-      assert((await databaseHost.getDatabaseKey()).length > 0, "empty key");
+      const key = await databaseHost.getDatabaseKey();
+      assert(
+        (typeof key === "string" ? key.length : key.byteLength) > 0,
+        "empty key"
+      );
     }
   },
   {
@@ -549,7 +553,10 @@ export function PlatformSmoke() {
               sx={{ flexDirection: "row", gap: 2, alignItems: "center" }}
             >
               <Text sx={{ color: "paragraph", width: 140 }}>{check.name}</Text>
-              <Text data-test-id={`check-${check.name}`} sx={{ color: "paragraph" }}>
+              <Text
+                data-test-id={`check-${check.name}`}
+                sx={{ color: "paragraph" }}
+              >
                 {results[check.name] ?? "running"}
               </Text>
             </Flex>

@@ -109,20 +109,22 @@ export default defineConfig({
         // installs its own, and two copies of prosemirror-view crash the editor
         // ("Cannot read properties of undefined (reading 'localsInner')")
         find: /^(prosemirror-(?:view|model|state|transform)|@tiptap\/(?:core|pm|extension-text-style))(\/.*)?$/,
-        replacement: path.join(__dirname, "../../../packages/editor/node_modules") + "/$1$2"
+        replacement:
+          path.join(__dirname, "../../../packages/editor/node_modules") +
+          "/$1$2"
       },
       {
         // the shared editor UI's web target (packages/ui/src/kit/web)
         find: /^@notesnook\/ui-kit$/,
-        replacement: path.join(__dirname, "../../../packages/ui/src/kit/web/index.ts")
-      },
-      {
-        // the slice of @platform the web target of @notesnook/ui-kit needs
-        find: /^@platform$/,
         replacement: path.join(
           __dirname,
-          "../../../packages/ui/src/kit/web/embedded-platform.ts"
+          "../../../packages/ui/src/kit/web/index.ts"
         )
+      },
+      {
+        // the web app's implementation of the @platform contracts
+        find: /^@platform$/,
+        replacement: path.join(__dirname, "src/platform/index.ts")
       },
       {
         find: /\/desktop-bridge$/gm,

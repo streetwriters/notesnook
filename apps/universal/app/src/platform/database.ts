@@ -25,14 +25,25 @@ import type { DatabasePersistence } from "./storage";
 export interface DialectOptions {
   name: string;
   encrypted: boolean;
+  /**
+   * Runs the database's first-time setup. Passed by core when the host skips
+   * it (`skipInitialization`), so that only the tab that owns the database
+   * runs it.
+   */
+  init?: () => Promise<void>;
 }
+
+/** The database key: text on desktop, the derived bytes on the web. */
+export type DatabaseKey = string | ArrayBuffer;
 
 export interface DatabaseHost {
   createDialect(options: DialectOptions): Dialect;
   journalMode: "WAL" | "DELETE" | "MEMORY";
   lockingMode: "exclusive" | "normal";
+  /** Core leaves the first-time setup to the dialect's `init` (web, several tabs). */
+  skipInitialization?: boolean;
   createStorage(persistence: DatabasePersistence): Promise<IStorage>;
-  getDatabaseKey(): Promise<string>;
+  getDatabaseKey(): Promise<DatabaseKey>;
   disableAppLock(): Promise<void>;
   delete(): Promise<void>;
   eventSource: unknown;
