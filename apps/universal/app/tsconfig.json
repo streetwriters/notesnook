@@ -17,5 +17,8 @@
       "react": ["../desktop/node_modules/@types/react/index.d.ts"]
     }
   },
-  "include": ["src"]
+  // Shared code imports per-target files by relative path (tools/overlay.cjs),
+  // so it type-checks only inside a client: web's and desktop's tsconfigs
+  // include it. This project checks what stands alone, the contracts.
+  "include": ["src/platform", "src/index.ts"]
 }

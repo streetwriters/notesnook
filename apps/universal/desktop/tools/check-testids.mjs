@@ -17,6 +17,7 @@ function walk(dir, filter, out = []) {
 
 const sources = [
   ...walk(path.join(root, "src"), (f) => /\.(ts|tsx)$/.test(f)),
+  ...walk(path.join(root, "../app/src"), (f) => /\.(ts|tsx)$/.test(f)),
   ...walk(
     path.join(root, "../../../packages/ui/src/kit"),
     (f) => /\.(ts|tsx)$/.test(f)

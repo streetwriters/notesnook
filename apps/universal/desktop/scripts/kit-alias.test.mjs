@@ -121,6 +121,7 @@ describe("@notesnook/ui-kit import name", () => {
   it("no source file imports @ui any more", () => {
     const roots = [
       "apps/universal/desktop/src",
+      "apps/universal/app/src",
       "packages/editor-ui/src",
       "packages/ui/src/kit"
     ];

@@ -2,6 +2,7 @@ const fs = require("fs");
 const path = require("path");
 const { mergeConfig } = require("@react-native/metro-config");
 const { makeMetroConfig } = require("@react-native-gpui/core/metro.config");
+const { createOverlay } = require("../app/tools/overlay.cjs");
 
 const base = makeMetroConfig({ projectRoot: __dirname });
 const packagesDir = path.resolve(__dirname, "../../../packages");
@@ -41,6 +42,9 @@ const CJS_PACKAGES = new Set([
   "@zip.js/zip.js"
 ]);
 
+// src/app and the shared ../app/src are one tree (see ../app/tools/overlay.cjs).
+const overlay = createOverlay(path.join(__dirname, "src/app"));
+
 const config = mergeConfig(base, {
   watchFolders: [
     ...base.watchFolders,
@@ -55,7 +59,7 @@ const config = mergeConfig(base, {
       ...packageNodeModules,
       linkedModulesNodeModules
     ],
-    resolveRequest: (context, moduleName, platform) => {
+    resolveRequest: overlay.metro((context, moduleName, platform) => {
       // Web stylesheets (copied with the web components) style DOM elements;
       // desktop draws its own scrollbars, so a stylesheet is an empty module.
       if (moduleName.endsWith(".css")) {
@@ -118,7 +122,7 @@ const config = mergeConfig(base, {
         moduleName,
         platform
       );
-    }
+    })
   }
 });
 

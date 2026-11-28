@@ -3,6 +3,10 @@
   "compilerOptions": {
     "jsx": "react-native",
     "noEmit": true,
+    "rootDirs": [
+      "./src/app",
+      "../app/src"
+    ],
     "types": [
       "node"
     ],
@@ -19,11 +23,69 @@
       "@platform/*": [
         "../app/src/platform/*"
       ],
-      "@notesnook/core": ["../../../packages/core/dist/types/index.d.ts"],
-      "@notesnook/crypto": ["../../../packages/crypto/dist/index.d.ts"],
-      "@notesnook/streamable-fs": ["../../../packages/streamable-fs/dist/index.d.ts"],
-      "@streetwriters/kysely": ["./node_modules/@streetwriters/kysely"],
-      "react": ["./node_modules/@types/react/index.d.ts"]
+      "@notesnook/core": [
+        "../../../packages/core/dist/types/index.d.ts"
+      ],
+      "@notesnook/crypto": [
+        "../../../packages/crypto/dist/index.d.ts"
+      ],
+      "@notesnook/streamable-fs": [
+        "../../../packages/streamable-fs/dist/index.d.ts"
+      ],
+      "@streetwriters/kysely": [
+        "./node_modules/@streetwriters/kysely"
+      ],
+      "react": [
+        "./node_modules/@types/react/index.d.ts"
+      ],
+      "@notesnook-importer/core": [
+        "./node_modules/@notesnook-importer/core"
+      ],
+      "@notesnook-importer/core/*": [
+        "./node_modules/@notesnook-importer/core/*"
+      ],
+      "@notesnook/common": [
+        "./node_modules/@notesnook/common"
+      ],
+      "@notesnook/common/*": [
+        "./node_modules/@notesnook/common/*"
+      ],
+      "@notesnook/intl": [
+        "./node_modules/@notesnook/intl"
+      ],
+      "@notesnook/intl/*": [
+        "./node_modules/@notesnook/intl/*"
+      ],
+      "@notesnook/theme": [
+        "./node_modules/@notesnook/theme"
+      ],
+      "@notesnook/theme/*": [
+        "./node_modules/@notesnook/theme/*"
+      ],
+      "@zip.js/zip.js": [
+        "./node_modules/@zip.js/zip.js"
+      ],
+      "@zip.js/zip.js/*": [
+        "./node_modules/@zip.js/zip.js/*"
+      ],
+      "dayjs": [
+        "./node_modules/dayjs"
+      ],
+      "dayjs/*": [
+        "./node_modules/dayjs/*"
+      ],
+      "fflate": [
+        "./node_modules/fflate"
+      ],
+      "fflate/*": [
+        "./node_modules/fflate/*"
+      ],
+      "zustand": [
+        "./node_modules/zustand"
+      ],
+      "zustand/*": [
+        "./node_modules/zustand/*"
+      ]
     }
   },
   "include": [

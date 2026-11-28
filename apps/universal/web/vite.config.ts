@@ -29,6 +29,7 @@ import { version } from "./package.json";
 import { visualizer } from "rollup-plugin-visualizer";
 import { OutputPlugin } from "rollup";
 import path from "path";
+import { createOverlay } from "../app/tools/overlay.cjs";
 
 const gitHash = (() => {
   try {
@@ -43,6 +44,8 @@ const isTesting =
   process.env.TEST === "true" || process.env.NODE_ENV === "development";
 const isThemeBuilder = process.env.THEME_BUILDER === "true";
 const isAnalyzing = process.env.ANALYZING === "true";
+// src and the shared ../app/src are one tree (../app/tools/overlay.cjs)
+const overlay = createOverlay(path.join(__dirname, "src"));
 
 export default defineConfig({
   envPrefix: "NN_",
@@ -130,6 +133,7 @@ export default defineConfig({
   },
   worker: {
     format: "es",
+    plugins: () => [overlay.vite()],
     rollupOptions: {
       output: {
         assetFileNames: "assets/[name]-[hash:12][extname]",
@@ -144,6 +148,7 @@ export default defineConfig({
     }
   },
   plugins: [
+    overlay.vite(),
     ...(isAnalyzing
       ? [
           visualizer({

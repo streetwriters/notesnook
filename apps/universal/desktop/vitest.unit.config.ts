@@ -18,6 +18,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { defineConfig } from "vitest/config";
+import path from "path";
+import { createOverlay } from "../app/tools/overlay.cjs";
 
 export default defineConfig({
   // jsdom tests transform as web modules, which only reads files the dev server
@@ -25,9 +27,12 @@ export default defineConfig({
   server: { fs: { allow: ["../../.."] } },
   // The build-time globals of ../app/src/platform/globals.d.ts.
   define: { IS_TESTING: "false" },
+  // src/app and the shared ../app/src are one tree (../app/tools/overlay.cjs).
+  plugins: [createOverlay(path.join(__dirname, "src/app")).vite()],
   test: {
     include: [
       "src/**/*.test.ts",
+      "../app/src/**/*.test.ts",
       "scripts/**/*.test.mjs",
       "tools/divergence/**/*.test.mjs",
       "tools/codemod/**/*.test.mjs",

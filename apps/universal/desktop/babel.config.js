@@ -11,7 +11,7 @@ module.exports = function (api) {
     ],
     overrides: [
       {
-        include: path.join(__dirname, "src"),
+        include: [path.join(__dirname, "src"), path.join(__dirname, "../app/src")],
         plugins: [
           path.join(__dirname, "tools/babel-plugin-hoist-sx.js"),
           // Raw HTML tags (<strong>, <span>, <style>…) in files shared with

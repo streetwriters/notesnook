@@ -19,8 +19,11 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { defineConfig } from "vitest/config";
 import path from "path";
+import { createOverlay } from "../app/tools/overlay.cjs";
 
 export default defineConfig({
+  // src and the shared ../app/src are one tree (../app/tools/overlay.cjs)
+  plugins: [createOverlay(path.join(__dirname, "src")).vite()],
   resolve: {
     alias: [
       {

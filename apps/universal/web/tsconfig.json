@@ -1,26 +1,112 @@
 {
   "extends": "../../../tsconfig.json",
   "compilerOptions": {
-    "lib": ["dom", "dom.iterable", "esnext"],
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
     "allowJs": true,
     "jsx": "react-jsx",
     "moduleResolution": "Bundler",
     "noEmit": true,
     "declaration": false,
+    "rootDirs": [
+      "./src",
+      "../app/src"
+    ],
     "paths": {
-      "@notesnook/ui-kit": ["../../../packages/ui/src/kit/web/index.ts"],
-      "@platform": ["./src/platform/index.ts"],
-      "@platform/*": ["../app/src/platform/*"],
-      "@notesnook/core": ["./node_modules/@notesnook/core"],
-      "@notesnook/crypto": ["./node_modules/@notesnook/crypto"],
-      "@notesnook/streamable-fs": ["./node_modules/@notesnook/streamable-fs"],
-      "@streetwriters/kysely": ["./node_modules/@streetwriters/kysely"],
-      "@nn/test": ["./__e2e__/utils/test.ts"],
-      "react": ["./node_modules/@types/react"],
-      "react/*": ["./node_modules/@types/react/*"],
-      "react-dom": ["./node_modules/@types/react-dom"],
-      "react-dom/*": ["./node_modules/@types/react-dom/*"]
+      "@notesnook/ui-kit": [
+        "../../../packages/ui/src/kit/web/index.ts"
+      ],
+      "@platform": [
+        "./src/platform/index.ts"
+      ],
+      "@platform/*": [
+        "../app/src/platform/*"
+      ],
+      "@notesnook/core": [
+        "./node_modules/@notesnook/core"
+      ],
+      "@notesnook/crypto": [
+        "./node_modules/@notesnook/crypto"
+      ],
+      "@notesnook/streamable-fs": [
+        "./node_modules/@notesnook/streamable-fs"
+      ],
+      "@streetwriters/kysely": [
+        "./node_modules/@streetwriters/kysely"
+      ],
+      "@nn/test": [
+        "./__e2e__/utils/test.ts"
+      ],
+      "react": [
+        "./node_modules/@types/react"
+      ],
+      "react/*": [
+        "./node_modules/@types/react/*"
+      ],
+      "react-dom": [
+        "./node_modules/@types/react-dom"
+      ],
+      "react-dom/*": [
+        "./node_modules/@types/react-dom/*"
+      ],
+      "@notesnook-importer/core": [
+        "./node_modules/@notesnook-importer/core"
+      ],
+      "@notesnook-importer/core/*": [
+        "./node_modules/@notesnook-importer/core/*"
+      ],
+      "@notesnook/common": [
+        "./node_modules/@notesnook/common"
+      ],
+      "@notesnook/common/*": [
+        "./node_modules/@notesnook/common/*"
+      ],
+      "@notesnook/intl": [
+        "./node_modules/@notesnook/intl"
+      ],
+      "@notesnook/intl/*": [
+        "./node_modules/@notesnook/intl/*"
+      ],
+      "@notesnook/theme": [
+        "./node_modules/@notesnook/theme"
+      ],
+      "@notesnook/theme/*": [
+        "./node_modules/@notesnook/theme/*"
+      ],
+      "@zip.js/zip.js": [
+        "./node_modules/@zip.js/zip.js"
+      ],
+      "@zip.js/zip.js/*": [
+        "./node_modules/@zip.js/zip.js/*"
+      ],
+      "dayjs": [
+        "./node_modules/dayjs"
+      ],
+      "dayjs/*": [
+        "./node_modules/dayjs/*"
+      ],
+      "fflate": [
+        "./node_modules/fflate"
+      ],
+      "fflate/*": [
+        "./node_modules/fflate/*"
+      ],
+      "zustand": [
+        "./node_modules/zustand"
+      ],
+      "zustand/*": [
+        "./node_modules/zustand/*"
+      ]
     }
   },
-  "include": ["src", "global.d.ts", "__tests__", "__e2e__"]
+  "include": [
+    "src",
+    "../app/src",
+    "global.d.ts",
+    "__tests__",
+    "__e2e__"
+  ]
 }
