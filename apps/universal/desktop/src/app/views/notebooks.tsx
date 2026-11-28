@@ -95,6 +95,7 @@ export function Notebooks() {
               alignItems: "center",
               height: "100%"
             }}
+            data-test-id="list-placeholder"
           >
             <SidebarPlaceholder variant="notebooks" />
           </Flex>
