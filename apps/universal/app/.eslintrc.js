@@ -20,10 +20,9 @@ const RESTRICTED_PACKAGES = [
   "vite-*"
 ];
 
-// Not listed, because both clients have them: `document` (desktop's build
-// rewrites a free `document` to the kit's, see
-// desktop/tools/babel-plugin-dom-elements.js), and the `HTMLElement` and
-// `Blob` types, which both type-checks know and Hermes provides.
+// `HTMLElement` and `Blob` are not listed: shared code uses them only as types
+// (a value `HTMLElement` is imported from the kit), and a listed global would
+// flag those type references too.
 const DOM_GLOBALS = [
   "window",
   "navigator",
@@ -45,6 +44,30 @@ const DOM_GLOBALS = [
   "Worker",
   "requestAnimationFrame",
   "getComputedStyle"
+];
+
+// `document` is not in DOM_GLOBALS: desktop's build rewrites a free `document`
+// to the kit's (desktop/tools/babel-plugin-dom-elements.js), and the kit's
+// `document` has only the members below (packages/ui/src/kit/desktop/dom.tsx).
+// So shared code may use `document` for those three members and nothing else:
+// any other member, a computed access, or `document` passed around as a value
+// is an error.
+const DOCUMENT_MEMBERS = "getElementById|querySelector|activeElement";
+const DOCUMENT_RULES = [
+  {
+    selector:
+      "MemberExpression[object.name='document']:not([computed=false][property.name=/^(" +
+      DOCUMENT_MEMBERS +
+      ")$/])",
+    message:
+      "Desktop's document has only getElementById, querySelector and activeElement (packages/ui/src/kit/desktop/dom.tsx). Use @platform or the kit."
+  },
+  {
+    selector:
+      "Identifier[name='document']:not(MemberExpression > Identifier.object, MemberExpression > Identifier.property, Property[shorthand=false] > Identifier.key, TSPropertySignature > Identifier.key)",
+    message:
+      "Use document only as document.getElementById, document.querySelector or document.activeElement (packages/ui/src/kit/desktop/dom.tsx)."
+  }
 ];
 
 module.exports = {
@@ -74,6 +97,13 @@ module.exports = {
         "no-restricted-globals": [
           "error",
           ...DOM_GLOBALS.map((name) => ({ name, message: "Use @platform." }))
+        ],
+        "no-restricted-syntax": [
+          "error",
+          ...DOCUMENT_RULES.map(({ selector, message }) => ({
+            selector,
+            message
+          }))
         ]
       }
     },
