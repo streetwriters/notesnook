@@ -44,7 +44,7 @@ jobs:
 
       - name: Generate build (beta)
         if: ${{ inputs.release-track == 'beta' }}
-        run: npm run build:beta:web
+        run: npm run build:beta:universal:web
 
       - name: Publish to Cloudflare Pages (beta)
         if: ${{ inputs.release-track == 'beta' }}
