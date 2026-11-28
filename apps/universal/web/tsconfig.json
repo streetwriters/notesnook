@@ -132,6 +132,9 @@
       ],
       "zustand/shallow": [
         "./node_modules/zustand/esm/shallow.d.mts"
+      ],
+      "entities": [
+        "./node_modules/entities/dist/esm/index.d.ts"
       ]
     }
   },

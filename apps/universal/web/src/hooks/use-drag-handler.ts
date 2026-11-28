@@ -19,11 +19,15 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { useCallback, useRef } from "react";
 
+// What the drag checks read; the shared list items hand over the kit's drag
+// event, which on web is the DOM's.
+type DragPoint = { clientX: number; clientY: number; target: unknown };
+
 export function useDragHandler(id: string) {
   const isDraggingOver = useRef(false);
   const bounds = useRef<DOMRect>();
 
-  const isDragLeaving = useCallback((e: React.DragEvent) => {
+  const isDragLeaving = useCallback((e: DragPoint) => {
     if (
       !isDraggingOver.current ||
       !bounds.current ||
@@ -40,7 +44,7 @@ export function useDragHandler(id: string) {
   }, []);
 
   const isDragEntering = useCallback(
-    (e: React.DragEvent) => {
+    (e: DragPoint) => {
       if (
         isDraggingOver.current ||
         !(e.target instanceof HTMLElement) ||

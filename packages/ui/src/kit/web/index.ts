@@ -45,6 +45,9 @@ export type { EditorAttachment, EditorHeading } from "../contracts/editor";
 export type * from "../contracts/style";
 // web's sx is theme-ui's, so the restricted form is @notesnook/ui's own
 export type { RestrictedSxProp } from "@notesnook/ui";
+export type { ThemeUICSSObject, ThemeUIStyleObject } from "@theme-ui/css";
+// web's elements are the DOM's
+export type UIInputElement = HTMLInputElement;
 export type {
   CalculateViewLocation,
   CalculateViewLocationParams,

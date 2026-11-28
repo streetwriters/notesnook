@@ -103,6 +103,9 @@
       ],
       "zustand/shallow": [
         "./node_modules/zustand/shallow.d.ts"
+      ],
+      "entities": [
+        "./node_modules/entities/lib/esm/index.d.ts"
       ]
     }
   },
