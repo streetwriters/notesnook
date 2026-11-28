@@ -108,7 +108,10 @@ function findProblems(source: string, file: string) {
   };
 }
 
-const files = sourceFiles(here);
+// Most dialogs are shared with web (apps/universal/app/src/dialogs); desktop
+// runs them too, so they're held to the same rule.
+const shared = path.resolve(here, "../../../../app/src/dialogs");
+const files = [...sourceFiles(here), ...sourceFiles(shared)];
 
 describe("dialogs use no browser globals or HTML elements", () => {
   it("finds the dialogs", () => {
@@ -130,7 +133,9 @@ describe("dialogs use no browser globals or HTML elements", () => {
   });
 
   for (const file of files) {
-    const relative = path.relative(here, file);
+    const relative = file.startsWith(shared + path.sep)
+      ? `app/${path.relative(shared, file)}`
+      : path.relative(here, file);
     if (relative === "desktop-bridge.ts") continue;
     it(relative, () => {
       const { globals, elements } = findProblems(

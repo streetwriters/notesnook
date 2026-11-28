@@ -217,9 +217,14 @@
       "reason": "apps/universal/web reorders the sidebar with @dnd-kit (DndContext, sensors, SortableContext and a DragOverlay, all DOM); desktop's ReorderableList renders the same items in the kit's SortableList and computes and saves the order as web does. Nothing else differs."
     },
     {
-      "path": "components/navigation-menu/navigation-item.tsx",
+      "path": "components/navigation-menu/sortable-navigation-item.tsx",
       "category": "platform",
-      "reason": "apps/universal/web's SortableNavigationItem makes the item sortable with @dnd-kit's useSortable (DOM listeners and CSS transforms); on desktop it is the plain NavigationItem, because the kit's SortableList moves the rows. Nothing else differs."
+      "reason": "apps/universal/web's SortableNavigationItem makes the item sortable with @dnd-kit's useSortable (DOM listeners and CSS transforms); on desktop it is the plain NavigationItem, because the kit's SortableList moves the rows."
+    },
+    {
+      "path": "assets/index.ts",
+      "category": "platform",
+      "reason": "Names the images shared screens import: web's are Vite asset URLs, desktop's come from the tables tools/gen-assets.mjs generates."
     },
     {
       "path": "components/navigation-menu/logo.tsx",
