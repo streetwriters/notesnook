@@ -19,6 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { useWindowControls } from "../../hooks/use-window-controls";
 import { isMac } from "../../utils/platform";
+import { windowControls } from "@platform";
 import { BaseThemeProvider } from "../theme-provider";
 import { strings } from "@notesnook/intl";
 import {
@@ -63,7 +64,7 @@ export function getWindowControls(
       icon: Close,
       hidden: hasNativeWindowControls || isFullscreen,
       enabled: true,
-      onClick: () => window.close()
+      onClick: () => windowControls.close()
     }
   ];
 }

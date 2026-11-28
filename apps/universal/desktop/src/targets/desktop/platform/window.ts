@@ -68,6 +68,11 @@ export const windowControls: WindowControls = {
       .catch(console.error);
   },
   isFullscreen: () => fullscreen,
+  close() {
+    main()
+      .then((window) => window.close())
+      .catch(console.error);
+  },
   focus() {
     main()
       .then((window) => window.focus())

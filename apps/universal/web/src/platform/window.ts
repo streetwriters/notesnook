@@ -34,6 +34,9 @@ export const windowControls: WindowControls = {
     document.addEventListener("fullscreenchange", listener);
     return () => document.removeEventListener("fullscreenchange", listener);
   },
+  close() {
+    window.close();
+  },
   enterFullscreen() {
     document.documentElement.requestFullscreen().catch(console.error);
   },

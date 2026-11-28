@@ -33,6 +33,8 @@ export interface WindowControls {
   exitFullscreen(): void;
   isFullscreen(): boolean;
   focus(): void;
+  /** Closes the window (on the web, the tab, where the browser allows it). */
+  close(): void;
   show(): Promise<void>;
   startedHidden(): boolean;
 }
