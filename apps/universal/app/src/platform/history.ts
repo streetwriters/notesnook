@@ -36,6 +36,8 @@ export interface HistoryChange {
 export interface History {
   readonly location: HistoryLocation;
   readonly state: HistoryState | null;
+  /** The address of the current page (on desktop, the location on the `nn:` scheme). */
+  readonly href: string;
   push(location: HistoryLocation, state?: HistoryState | null): void;
   replace(location: HistoryLocation, state?: HistoryState | null): void;
   back(): void;

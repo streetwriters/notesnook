@@ -36,6 +36,7 @@ import { formatPrice, IS_DEV } from "./helpers";
 import { CheckoutCustomerUserInfo } from "@paddle/paddle-js/types/checkout/customer";
 import { logger } from "../../utils/logger";
 import { Period } from "@notesnook/core";
+import { history } from "@platform";
 
 export const SELLER_ID = IS_DEV ? 1506 : 128190;
 export const CLIENT_PADDLE_TOKEN = IS_DEV
@@ -339,7 +340,7 @@ function getCheckoutSettings(
     allow_logout: false,
     show_add_discounts: true,
     theme: theme === "dark" ? THEME.DARK : THEME.LIGHT,
-    source_page: window.location.href
+    source_page: history.href
   };
 }
 

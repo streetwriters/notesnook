@@ -39,6 +39,11 @@ export function createMemoryHistory(onReload: () => void = () => {}): History {
     get location() {
       return entries[index].location;
     },
+    get href() {
+      // Desktop has no page address: the location on the app's `nn:` scheme.
+      const { path, search, hash } = entries[index].location;
+      return `nn://app${path}${search}${hash}`;
+    },
     get state() {
       return entries[index].state;
     },

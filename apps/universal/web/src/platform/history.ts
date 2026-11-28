@@ -39,6 +39,9 @@ export const history: History = {
   get state() {
     return window.history.state as HistoryState | null;
   },
+  get href() {
+    return window.location.href;
+  },
   push(location, state = null) {
     window.history.pushState(state, "", url(location));
   },
