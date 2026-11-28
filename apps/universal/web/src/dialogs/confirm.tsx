@@ -72,8 +72,24 @@ export const ConfirmDialog = DialogManager.register(function ConfirmDialog(
     checks,
     inputs
   } = props;
-  const checkedItems = useRef<Record<string, boolean>>({} as any);
-  const inputItems = useRef<Record<string, string>>({} as any);
+  // Defaults are set once, when the dialog renders: setting them when it
+  // opens would undo a check or an input made before that.
+  const checkedItems = useRef<Record<string, boolean>>(
+    Object.fromEntries(
+      Object.entries(checks || {}).map(([id, check]) => [
+        id,
+        check?.default || false
+      ])
+    )
+  );
+  const inputItems = useRef<Record<string, string>>(
+    Object.fromEntries(
+      Object.entries(inputs || {}).map(([id, input]) => [
+        id,
+        input?.defaultValue || ""
+      ])
+    )
+  );
 
   return (
     <Dialog
@@ -84,14 +100,6 @@ export const ConfirmDialog = DialogManager.register(function ConfirmDialog(
       description={subtitle}
       noScroll={!message && !warnings?.length && !inputs && !checks}
       onClose={() => onClose(false)}
-      onOpen={() => {
-        for (const checkId in checks) {
-          checkedItems.current[checkId] = checks[checkId]?.default || false;
-        }
-        for (const inputId in inputs) {
-          inputItems.current[inputId] = inputs[inputId]?.defaultValue || "";
-        }
-      }}
       positiveButton={
         positiveButtonText
           ? {
