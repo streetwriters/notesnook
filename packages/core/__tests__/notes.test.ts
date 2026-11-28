@@ -32,6 +32,7 @@ import {
 import { test, expect } from "vitest";
 import { GroupOptions, Note } from "../src/types.js";
 import { sql } from "@streetwriters/kysely";
+import MockDate from "mockdate";
 
 async function createAndAddNoteToNotebook(
   db: Database,
@@ -207,6 +208,36 @@ test("note title with headline format should update on every headline change", (
         content: { type: TEST_NOTE.content.type, data: `<p>${headline}</p>` }
       });
       expect((await db.notes.note(id))?.title).toBe(headline);
+    }
+  }));
+
+test("note title with custom format should substitute all variables on every headline change", () =>
+  noteTest().then(async ({ db }) => {
+    MockDate.set("2000-11-22 11:25");
+    try {
+      await db.settings.setTitleFormat("$date$ $day$ #$count$ $headline$");
+      await db.settings.setDateFormat("DD-MM-YYYY");
+      await db.settings.setDayFormat("short");
+
+      const id = await db.notes.add({
+        content: { type: TEST_NOTE.content.type, data: "<p>f</p>" }
+      });
+      expect((await db.notes.note(id))?.title).toBe("22-11-2000 Wed #2 f");
+
+      // date/day variables should keep using the note's creation date
+      MockDate.set("2000-11-23 09:00");
+
+      for (const headline of ["fi", "fir", "first"]) {
+        await db.notes.add({
+          id,
+          content: { type: TEST_NOTE.content.type, data: `<p>${headline}</p>` }
+        });
+        expect((await db.notes.note(id))?.title).toBe(
+          `22-11-2000 Wed #2 ${headline}`
+        );
+      }
+    } finally {
+      MockDate.reset();
     }
   }));
 
