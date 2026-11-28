@@ -32,7 +32,7 @@ import { strings } from "@notesnook/intl";
 import { db } from "../../common/db";
 import { createDialect } from "../../common/sqlite";
 import { getDeviceInfo } from "../../utils/platform";
-import { clipboard, lifecycle } from "@platform";
+import { clipboard, lifecycle, shell } from "@platform";
 
 const IGNORED_ERRORS = [
   "Error in input stream",
@@ -209,7 +209,7 @@ Device information:
 
 ${getDeviceInfo()}`
                   );
-                  window.open(mailto.toString(), "_blank");
+                  shell.openUrl(mailto.toString());
                 }}
               >
                 {strings.contactSupport()}

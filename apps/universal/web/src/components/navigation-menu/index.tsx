@@ -136,7 +136,7 @@ import {
 } from "@notesnook/common";
 import { isUserSubscribed } from "../../hooks/use-is-user-premium";
 import { shouldShowWrapped } from "../../utils/should-show-wrapped";
-import { clipboard } from "@platform";
+import { clipboard, shell } from "@platform";
 
 type Route = {
   id: "notes" | "favorites" | "reminders" | "monographs" | "trash" | "archive";
@@ -1052,7 +1052,7 @@ function NavigationDropdown() {
               iconComponent: Question,
               key: "help-and-support",
               onClick: () => {
-                window.open("https://notesnook.com/help/", "_blank");
+                shell.openUrl("https://notesnook.com/help/");
               }
             },
             {

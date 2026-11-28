@@ -23,7 +23,7 @@ import { Flex, Text } from "@notesnook/ui-kit";
 import { useQueryParams } from "../navigation";
 import { MailCheck, Discord, Twitter, Reddit } from "../components/icons";
 import { strings } from "@notesnook/intl";
-import { history } from "@platform";
+import { history, shell } from "@platform";
 
 function EmailConfirmed() {
   const [{ userId }] = useQueryParams();
@@ -152,7 +152,7 @@ function BlogPromoBanner() {
             key={account.title}
             title={account.title}
             onClick={() => {
-              window.open(account.link, "_blank");
+              shell.openUrl(account.link);
             }}
             size={30}
             sx={{ mr: 1, cursor: "pointer" }}

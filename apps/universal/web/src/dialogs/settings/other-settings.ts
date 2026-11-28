@@ -30,7 +30,7 @@ import { strings } from "@notesnook/intl";
 import { desktop } from "../../common/desktop-bridge";
 import { TaskManager } from "../../common/task-manager";
 import { useStore as useSettingStore } from "../../stores/setting-store";
-import { clipboard } from "@platform";
+import { clipboard, shell } from "@platform";
 
 export const AboutSettings: SettingsGroup[] = [
   {
@@ -164,10 +164,7 @@ export const AboutSettings: SettingsGroup[] = [
           {
             type: "button",
             action: () => {
-              window.open(
-                "https://github.com/streetwriters/notesnook",
-                "_blank"
-              );
+              shell.openUrl("https://github.com/streetwriters/notesnook");
             },
             title: strings.viewSourceCode(),
             variant: "secondary"
@@ -181,8 +178,7 @@ export const AboutSettings: SettingsGroup[] = [
         components: [
           {
             type: "button",
-            action: () =>
-              void window.open("https://notesnook.com/roadmap", "_blank"),
+            action: () => void shell.openUrl("https://notesnook.com/roadmap"),
             title: strings.checkRoadmap(),
             variant: "secondary"
           }
@@ -200,11 +196,10 @@ export const AboutSettings: SettingsGroup[] = [
           {
             type: "button",
             action: () =>
-              void window.open(
+              void shell.openUrl(
                 isMacStoreApp()
                   ? "https://apps.apple.com/us/app/notesnook-take-private-notes/id1544027013"
-                  : "https://notesnook.com/downloads",
-                "_blank"
+                  : "https://notesnook.com/downloads"
               ),
             title: strings.network.download(),
             variant: "secondary"
@@ -225,7 +220,7 @@ export const AboutSettings: SettingsGroup[] = [
         components: [
           {
             type: "button",
-            action: () => void window.open("https://t.me/notesnook", "_blank"),
+            action: () => void shell.openUrl("https://t.me/notesnook"),
             title: strings.joinTelegram(),
             variant: "secondary"
           }
@@ -239,7 +234,7 @@ export const AboutSettings: SettingsGroup[] = [
           {
             type: "button",
             action: () =>
-              void window.open("https://fosstodon.org/@notesnook", "_blank"),
+              void shell.openUrl("https://fosstodon.org/@notesnook"),
             title: strings.follow(),
             variant: "secondary"
           }
@@ -252,8 +247,7 @@ export const AboutSettings: SettingsGroup[] = [
         components: [
           {
             type: "button",
-            action: () =>
-              void window.open("https://twitter.com/notesnook", "_blank"),
+            action: () => void shell.openUrl("https://twitter.com/notesnook"),
             title: strings.follow(),
             variant: "secondary"
           }
@@ -267,10 +261,7 @@ export const AboutSettings: SettingsGroup[] = [
           {
             type: "button",
             action: () =>
-              void window.open(
-                "https://discord.com/invite/zQBK97EE22",
-                "_blank"
-              ),
+              void shell.openUrl("https://discord.com/invite/zQBK97EE22"),
             title: strings.joinCommunity(),
             variant: "secondary"
           }
@@ -293,8 +284,7 @@ export const LegalSettings: SettingsGroup[] = [
         components: [
           {
             type: "button",
-            action: () =>
-              void window.open("https://notesnook.com/privacy", "_blank"),
+            action: () => void shell.openUrl("https://notesnook.com/privacy"),
             title: strings.open(),
             variant: "secondary"
           }
@@ -307,8 +297,7 @@ export const LegalSettings: SettingsGroup[] = [
         components: [
           {
             type: "button",
-            action: () =>
-              void window.open("https://notesnook.com/terms", "_blank"),
+            action: () => void shell.openUrl("https://notesnook.com/terms"),
             title: strings.open(),
             variant: "secondary"
           }
@@ -322,9 +311,8 @@ export const LegalSettings: SettingsGroup[] = [
           {
             type: "button",
             action: () =>
-              void window.open(
-                "https://github.com/streetwriters/notesnook/blob/master/LICENSE",
-                "_blank"
+              void shell.openUrl(
+                "https://github.com/streetwriters/notesnook/blob/master/LICENSE"
               ),
             title: strings.open(),
             variant: "secondary"
@@ -373,7 +361,7 @@ export const SupportSettings: SettingsGroup[] = [
           {
             type: "button",
             action: () => {
-              window.open("mailto:support@streetwriters.co", "_blank");
+              shell.openUrl("mailto:support@streetwriters.co");
             },
             title: strings.send(),
             variant: "secondary"
@@ -387,8 +375,7 @@ export const SupportSettings: SettingsGroup[] = [
         components: [
           {
             type: "button",
-            action: () =>
-              void window.open("https://notesnook.com/help/", "_blank"),
+            action: () => void shell.openUrl("https://notesnook.com/help/"),
             title: strings.open(),
             variant: "secondary"
           }

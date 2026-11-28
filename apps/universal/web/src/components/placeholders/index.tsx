@@ -28,6 +28,7 @@ import listPaneEmptyArchiveView from "../../assets/list-pane-empty-archive-view.
 import listPaneEmptyMonographView from "../../assets/list-pane-empty-monograph-view.svg";
 import listPaneEmptyReminderView from "../../assets/list-pane-empty-reminder-view.svg";
 import listPaneEmptyTagView from "../../assets/list-pane-empty-tag-view.svg";
+import { shell } from "@platform";
 
 const getSidebarPlaceholderVariants = () => ({
   notebooks: {
@@ -160,9 +161,8 @@ const getListPanePlaceholderVariants = () =>
             as="span"
             sx={{ color: "accent", cursor: "pointer" }}
             onClick={() =>
-              window.open(
-                "https://notesnook.com/help/publish-notes-with-monographs",
-                "_blank"
+              shell.openUrl(
+                "https://notesnook.com/help/publish-notes-with-monographs"
               )
             }
           >

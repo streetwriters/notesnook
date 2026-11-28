@@ -62,6 +62,7 @@ import { tagMenuItems } from "../../components/tag";
 import { useEditorManager } from "../../components/editor/manager";
 import Config from "../../utils/config";
 import { KeyboardShortcutsDialog } from "../keyboard-shortcuts-dialog";
+import { shell } from "@platform";
 
 export interface BaseCommand {
   id: string;
@@ -189,7 +190,7 @@ const staticCommands: Command[] = [
     id: "help",
     title: strings.helpAndSupport(),
     icon: Question,
-    action: () => (window.location.href = "https://notesnook.com/help"),
+    action: () => shell.openUrl("https://notesnook.com/help"),
     group: strings.navigate(),
     type: "command"
   },

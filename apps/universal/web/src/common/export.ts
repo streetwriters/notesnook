@@ -37,50 +37,7 @@ import { db } from "./db";
 import { toAsyncIterator } from "@notesnook-importer/core/dist/src/utils/stream";
 import { saveAs } from "file-saver";
 import { strings } from "@notesnook/intl";
-
-export async function exportToPDF(
-  title: string,
-  content: string
-): Promise<boolean> {
-  if (!content) return false;
-
-  return new Promise<boolean>((resolve) => {
-    const iframe = document.createElement("iframe");
-
-    iframe.srcdoc = content;
-    iframe.style.position = "fixed";
-    iframe.style.right = "0";
-    iframe.style.bottom = "0";
-    iframe.style.width = "0";
-    iframe.style.height = "0";
-    iframe.style.border = "0";
-    iframe.loading = "eager";
-    iframe.sandbox.add("allow-same-origin", "allow-modals");
-
-    iframe.onload = async () => {
-      if (!iframe.contentWindow) return;
-      if (iframe.contentDocument) iframe.contentDocument.title = title;
-      iframe.contentWindow.onbeforeunload = () => closePrint(false);
-      iframe.contentWindow.onafterprint = () => closePrint(true);
-
-      if (
-        iframe.contentDocument &&
-        !!iframe.contentDocument.querySelector(".math-block,.math-inline")
-      ) {
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-      }
-
-      iframe.contentWindow.print();
-    };
-
-    function closePrint(result: boolean) {
-      document.body.removeChild(iframe);
-      resolve(result);
-    }
-
-    document.body.appendChild(iframe);
-  });
-}
+import { shell } from "@platform";
 
 export async function exportNotes(
   format: "pdf" | "md" | "txt" | "html" | "md-frontmatter",
@@ -148,7 +105,7 @@ export async function exportNote(
     });
     if (!content) return false;
     console.log(content);
-    return await exportToPDF(note.title, content);
+    return await shell.printHtml(note.title, content);
   }
 
   return await TaskManager.startTask({

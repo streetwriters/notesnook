@@ -71,7 +71,7 @@ import { strings } from "@notesnook/intl";
 import { handleInternalLink } from "../../common";
 import { db } from "../../common/db";
 import { showToast } from "../../utils/toast";
-import { clipboard } from "@platform";
+import { clipboard, shell } from "@platform";
 
 export type OnChangeHandler = (
   content: () => string,
@@ -443,7 +443,7 @@ function TipTap(props: TipTapProps) {
             type: "path",
             link: url
           });
-        } else window.open(url, "_blank");
+        } else shell.openUrl(url);
       },
       getLinkData: async (url) => {
         const link = parseInternalLink(url);

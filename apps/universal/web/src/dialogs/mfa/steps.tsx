@@ -41,7 +41,6 @@ import {
   Pro
 } from "../../components/icons";
 import Field from "../../components/field";
-import { exportToPDF } from "../../common/export";
 import { useTimer } from "../../hooks/use-timer";
 import { phone } from "phone";
 import { db } from "../../common/db";
@@ -62,7 +61,7 @@ import { MultifactorDialog } from "./multi-factor-dialog";
 import { strings } from "@notesnook/intl";
 import { withFeatureCheck } from "../../common";
 import { useIsFeatureAvailable } from "@notesnook/common";
-import { clipboard } from "@platform";
+import { clipboard, shell } from "@platform";
 
 const QRCode = React.lazy(() => import("../../re-exports/react-qrcode-logo"));
 
@@ -590,7 +589,7 @@ function BackupRecoveryCodes(props: TwoFactorEnabledProps) {
         icon: Print,
         action: async () => {
           if (!recoveryCodesRef.current) return;
-          await exportToPDF(
+          await shell.printHtml(
             "Notesnook 2FA Recovery Codes",
             recoveryCodesRef.current.outerHTML
           );

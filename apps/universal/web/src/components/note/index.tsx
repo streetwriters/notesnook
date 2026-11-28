@@ -114,7 +114,7 @@ import TimeAgo from "../time-ago";
 import { NoteExpiryDateDialog } from "../../dialogs/note-expiry-date-dialog";
 import { copyNoteLink, withFeatureCheck } from "../../common";
 import { useStore as useSelectionStore } from "../../stores/selection-store";
-import { clipboard } from "@platform";
+import { clipboard, shell } from "@platform";
 
 type NoteProps = NoteResolvedData & {
   item: NoteType;
@@ -502,7 +502,7 @@ export const noteMenuItems: (
                 iconComponent: ArrowSquareOut,
                 onClick: async () => {
                   const url = `${hosts.MONOGRAPH_HOST}/${note.id}`;
-                  window.open(url, "_blank");
+                  shell.openUrl(url);
                 }
               },
               {

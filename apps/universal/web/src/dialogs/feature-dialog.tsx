@@ -33,6 +33,7 @@ import {
 } from "../components/icons";
 import { BaseDialogProps, DialogManager } from "../common/dialog-manager";
 import { strings } from "@notesnook/intl";
+import { shell } from "@platform";
 
 type CallToAction = {
   title: string;
@@ -200,7 +201,7 @@ export function Code(props: CodeProps) {
         cursor: props.href ? "pointer" : "unset"
       }}
       onClick={() => {
-        if (props.href) window.open(props.href, "_target");
+        if (props.href) shell.openUrl(props.href);
       }}
     >
       {props.text}

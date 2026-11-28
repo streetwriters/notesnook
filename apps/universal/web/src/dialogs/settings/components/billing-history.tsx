@@ -27,7 +27,7 @@ import { Transaction, TransactionV1 } from "@notesnook/core";
 import { showToast } from "../../../utils/toast";
 import { TaskManager } from "../../../common/task-manager";
 import { ErrorText } from "../../../components/error-text";
-import { clipboard } from "@platform";
+import { clipboard, shell } from "@platform";
 
 export function BillingHistory() {
   const transactions = usePromise(() => db.subscriptions.transactions(), []);
@@ -209,7 +209,7 @@ export function BillingHistory() {
                                   )
                                 : strings.noInvoiceFoundForTransaction()
                             );
-                          window.open(url, "_blank");
+                          shell.openUrl(url);
                         }}
                       >
                         {strings.network.download()}
