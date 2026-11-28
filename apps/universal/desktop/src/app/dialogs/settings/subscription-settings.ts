@@ -17,7 +17,6 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { window } from "../desktop-bridge";
 import { SettingsGroup } from "./types";
 import { SubscriptionStatus } from "./components/subscription-status";
 import { showToast } from "../../utils/toast";
@@ -37,6 +36,7 @@ import {
 import { TaskManager } from "../../common/task-manager";
 import { ConfirmDialog } from "../confirm";
 import { ChangePlanDialog } from "../buy-dialog/change-plan-dialog";
+import { shell } from "@platform";
 
 export const SubscriptionSettings: SettingsGroup[] = [
   {
@@ -144,7 +144,7 @@ export const SubscriptionSettings: SettingsGroup[] = [
                   throw new Error(
                     "Failed to get subscription update url. Please contact us at support@streetwriters.co so we can help you update your payment method."
                   );
-                window.open(url, "_blank");
+                shell.openUrl(url);
               } catch (e) {
                 if (e instanceof Error) showToast("error", e.message);
               }
@@ -193,9 +193,7 @@ export const SubscriptionSettings: SettingsGroup[] = [
                   action: () => db.subscriptions.cancel()
                 })
                   .catch((e) => showToast("error", e.message))
-                  .then(() =>
-                    showToast("success", strings.trialCanceled())
-                  );
+                  .then(() => showToast("success", strings.trialCanceled()));
               }
             }
           }
@@ -250,10 +248,7 @@ export const SubscriptionSettings: SettingsGroup[] = [
                   showToast("error", result.message);
                   return;
                 }
-                showToast(
-                  "success",
-                  strings.refundIssued()
-                );
+                showToast("success", strings.refundIssued());
               }
             },
             variant: "error"

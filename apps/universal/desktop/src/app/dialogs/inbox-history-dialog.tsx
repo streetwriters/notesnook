@@ -43,10 +43,7 @@ const getColumns = () => [
   { title: "", width: "40px" }
 ];
 
-const ERROR_CHIP_STYLES: Record<
-  string,
-  { bg: string; color: string }
-> = {
+const ERROR_CHIP_STYLES: Record<string, { bg: string; color: string }> = {
   get [strings.decryptionFailed()]() {
     return { bg: "background-error", color: "accent-error" };
   },

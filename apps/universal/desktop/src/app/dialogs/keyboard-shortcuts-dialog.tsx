@@ -17,17 +17,20 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { IS_DESKTOP_APP } from "./desktop-bridge";
 import { formatKey, getGroupedKeybindings } from "@notesnook/common";
 import { Flex, Text } from "@notesnook/ui-kit";
 import { DialogManager } from "../common/dialog-manager";
 import Dialog from "../components/dialog";
 import { isMac } from "../utils/platform";
 import { strings } from "@notesnook/intl";
+import { environment } from "@platform";
 
 export const KeyboardShortcutsDialog = DialogManager.register(
   function KeyboardShortcutsDialog(props) {
-    const groupedKeybindings = getGroupedKeybindings(IS_DESKTOP_APP, isMac());
+    const groupedKeybindings = getGroupedKeybindings(
+      environment.isDesktopApp,
+      isMac()
+    );
 
     return (
       <Dialog

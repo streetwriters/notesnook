@@ -17,7 +17,6 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { window } from "../desktop-bridge";
 import { strings } from "@notesnook/intl";
 import { escapeUTF8 } from "entities";
 import { db } from "../../common/db";
@@ -63,6 +62,7 @@ import { tagMenuItems } from "../../components/tag";
 import { useEditorManager } from "../../components/editor/manager";
 import Config from "../../utils/config";
 import { KeyboardShortcutsDialog } from "../keyboard-shortcuts-dialog";
+import { shell } from "@platform";
 
 export interface BaseCommand {
   id: string;
@@ -190,7 +190,7 @@ const staticCommands: Command[] = [
     id: "help",
     title: strings.helpAndSupport(),
     icon: Question,
-    action: () => (window.location.href = "https://notesnook.com/help"),
+    action: () => shell.openUrl("https://notesnook.com/help"),
     group: strings.navigate(),
     type: "command"
   },

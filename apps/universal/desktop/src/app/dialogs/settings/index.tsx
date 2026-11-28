@@ -43,7 +43,6 @@ import {
   CircleEmpty
 } from "../../components/icons";
 import NavigationItem from "../../components/navigation-menu/navigation-item";
-import { IS_DESKTOP_APP } from "../desktop-bridge";
 import { FlexScrollContainer } from "../../components/scroll-container";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -85,6 +84,7 @@ import { InboxSettings } from "./inbox-settings";
 import { withFeatureCheck } from "../../common";
 import { NotesnookCircleSettings } from "./notesnook-circle-settings";
 import { hashNavigate } from "../../navigation";
+import { environment } from "@platform";
 
 type SettingsDialogProps = BaseDialogProps<false> & {
   activeSection?: SectionKeys;
@@ -139,7 +139,7 @@ const sectionGroups: SectionGroup[] = [
         key: "desktop",
         title: strings.desktopIntegration(),
         icon: Desktop,
-        isHidden: () => !IS_DESKTOP_APP
+        isHidden: () => !environment.isDesktopApp
       },
       {
         key: "notifications",

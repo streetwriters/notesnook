@@ -21,18 +21,17 @@ import { createBackup, verifyAccount, importBackup } from "../../common";
 import { db } from "../../common/db";
 import { exportNotes } from "../../common/export";
 import { SettingsGroup } from "./types";
-import { IS_DESKTOP_APP } from "../desktop-bridge";
 import { strings } from "@notesnook/intl";
 import { useStore as useSettingStore } from "../../stores/setting-store";
 import { useStore as useAppStore } from "../../stores/app-store";
 import { useStore as useUserStore } from "../../stores/user-store";
-import { desktop } from "../desktop-bridge";
 import { formatDate } from "@notesnook/core";
 import {
   BACKUP_CRON_EXPRESSIONS,
   FULL_BACKUP_CRON_EXPRESSIONS
 } from "../../common/notices";
 import { CronosExpression } from "cronosjs";
+import { environment, integration } from "@platform";
 
 function getNextBackupTime(
   offset: number,
@@ -258,7 +257,7 @@ export const BackupExportSettings: SettingsGroup[] = [
           strings
             .selectBackupDirDesc(getDesktopBackupsDirectoryPath())
             .join("\n\n"),
-        isHidden: () => !IS_DESKTOP_APP,
+        isHidden: () => !environment.isDesktopApp,
         components: [
           {
             type: "button",
@@ -269,11 +268,10 @@ export const BackupExportSettings: SettingsGroup[] = [
                 (await verifyAccount());
               if (!verified) return;
 
-              await desktop?.integration.selectBackupDirectory.query();
+              await integration.selectBackupDirectory();
 
               useSettingStore.setState({
-                backupStorageLocation:
-                  await desktop?.integration.backupDirectory.query()
+                backupStorageLocation: await integration.getBackupDirectory()
               });
             },
             variant: "secondary"

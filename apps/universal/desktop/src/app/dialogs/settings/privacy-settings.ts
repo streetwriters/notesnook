@@ -20,12 +20,13 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import { SettingsGroup } from "./types";
 import { useStore as useSettingStore } from "../../stores/setting-store";
 import { useStore as useUserStore } from "../../stores/user-store";
-import { getPlatform, IS_DESKTOP_APP } from "../desktop-bridge";
 import { db } from "../../common/db";
 import Config from "../../utils/config";
 import { showToast } from "../../utils/toast";
 import { PromptDialog } from "../prompt";
 import { strings } from "@notesnook/intl";
+import { getPlatform } from "../../utils/platform";
+import { environment } from "@platform";
 
 export const PrivacySettings: SettingsGroup[] = [
   {
@@ -73,7 +74,7 @@ export const PrivacySettings: SettingsGroup[] = [
         description: strings.privacyModeDesc(),
         onStateChange: (listener) =>
           useSettingStore.subscribe((s) => s.privacyMode, listener),
-        isHidden: () => !IS_DESKTOP_APP || getPlatform() === "linux",
+        isHidden: () => !environment.isDesktopApp || getPlatform() === "Linux",
         components: [
           {
             type: "toggle",
@@ -95,7 +96,7 @@ export const PrivacySettings: SettingsGroup[] = [
         description: strings.customDnsDescription(),
         onStateChange: (listener) =>
           useSettingStore.subscribe((s) => s.customDns, listener),
-        isHidden: () => !IS_DESKTOP_APP,
+        isHidden: () => !environment.isDesktopApp,
         components: [
           {
             type: "toggle",

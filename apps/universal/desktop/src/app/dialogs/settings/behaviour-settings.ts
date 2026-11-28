@@ -19,7 +19,6 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { DATE_FORMATS, WeekFormat } from "@notesnook/core";
 import { SettingsGroup } from "./types";
-import { window, IS_DESKTOP_APP } from "../desktop-bridge";
 import {
   ImageCompressionOptions,
   useStore as useSettingStore
@@ -31,9 +30,9 @@ import {
   strings,
   AVAILABLE_LANGUAGES
 } from "@notesnook/intl";
-import { desktop } from "../desktop-bridge";
 import { ConfirmDialog } from "../confirm";
 import { checkFeature } from "../../common";
+import { environment, integration, lifecycle } from "@platform";
 
 export const BehaviourSettings: SettingsGroup[] = [
   {
@@ -65,10 +64,8 @@ export const BehaviourSettings: SettingsGroup[] = [
 
               if (ok) {
                 useSettingStore.getState().setAppLanguage(newLang);
-                if (IS_DESKTOP_APP && desktop) {
-                  await desktop.integration.setAppLanguage.mutate(newLang);
-                }
-                window.location.reload();
+                await integration.setAppLanguage(newLang);
+                lifecycle.reload();
               }
             },
             selectedOption: () => {
@@ -305,7 +302,7 @@ export const BehaviourSettings: SettingsGroup[] = [
     key: "desktop-app",
     section: "behaviour",
     header: strings.desktopApp(),
-    isHidden: () => !IS_DESKTOP_APP,
+    isHidden: () => !environment.isDesktopApp,
     settings: [
       {
         key: "auto-updates",

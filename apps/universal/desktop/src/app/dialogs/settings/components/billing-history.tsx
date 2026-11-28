@@ -17,19 +17,16 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { window } from "../../desktop-bridge";
 
-import { useEffect, useState } from "react";
 import { Copy, Loading } from "../../../components/icons";
-import { Box, Button, Link, Flex, Text } from "@notesnook/ui-kit";
+import { Box, Button, Link, Text } from "@notesnook/ui-kit";
 import { getFormattedDate, usePromise } from "@notesnook/common";
 import { strings } from "@notesnook/intl";
 import { db } from "../../../common/db";
-import { Transaction, TransactionV1 } from "@notesnook/core";
-import { writeToClipboard } from "../../../utils/clipboard";
 import { showToast } from "../../../utils/toast";
 import { TaskManager } from "../../../common/task-manager";
 import { ErrorText } from "../../../components/error-text";
+import { clipboard, shell } from "@platform";
 
 export function BillingHistory() {
   const transactions = usePromise(() => db.subscriptions.transactions(), []);
@@ -169,7 +166,7 @@ export function BillingHistory() {
                       <Copy
                         size={16}
                         onClick={() =>
-                          writeToClipboard({ "text/plain": transaction.id })
+                          clipboard.write({ "text/plain": transaction.id })
                         }
                         sx={{ cursor: "pointer" }}
                       />
@@ -211,7 +208,7 @@ export function BillingHistory() {
                                   )
                                 : strings.noInvoiceFoundForTransaction()
                             );
-                          window.open(url, "_blank");
+                          shell.openUrl(url);
                         }}
                       >
                         {strings.network.download()}

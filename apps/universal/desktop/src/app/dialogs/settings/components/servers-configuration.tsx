@@ -17,7 +17,6 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { window } from "../../desktop-bridge";
 import { Button, Flex, Text } from "@notesnook/ui-kit";
 import Field from "../../../components/field";
 import { useState } from "react";
@@ -27,6 +26,7 @@ import { ErrorText } from "../../../components/error-text";
 import { TaskManager } from "../../../common/task-manager";
 import { isServerCompatible } from "@notesnook/core";
 import { strings } from "@notesnook/intl";
+import { lifecycle } from "@platform";
 
 export const ServerIds = [
   "notesnook-sync",
@@ -147,7 +147,7 @@ export function ServersConfiguration() {
                 action() {
                   return new Promise((resolve) => {
                     setTimeout(() => {
-                      window.location.reload();
+                      lifecycle.reload();
                       resolve(undefined);
                     }, 5000);
                   });
@@ -203,7 +203,7 @@ export function ServersConfiguration() {
                 action() {
                   return new Promise((resolve) => {
                     setTimeout(() => {
-                      window.location.reload();
+                      lifecycle.reload();
                       resolve(undefined);
                     }, 5000);
                   });

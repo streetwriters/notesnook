@@ -243,7 +243,8 @@ function ListContainer(props: ListContainerProps) {
               onBlur={() => setFocusedGroupIndex(-1)}
               onKeyDown={(e) => onKeyDown(e.nativeEvent)}
               components={{
-                Scroller: Scroller || CustomScrollbarsVirtualList,
+                // a Scroller passed in takes no list context
+                Scroller: (Scroller || CustomScrollbarsVirtualList) as never,
                 Item: VirtuosoItem,
                 Header: ListHeader
               }}

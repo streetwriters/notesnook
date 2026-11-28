@@ -37,7 +37,6 @@ import { hashNavigate } from "../../navigation";
 import { useAutoUpdater, UpdateStatus } from "../../hooks/use-auto-updater";
 import useStatus, { statusToString } from "../../hooks/use-status";
 import { ScopedThemeProvider } from "../theme-provider";
-import { checkForUpdate, installUpdate } from "../../utils/updater";
 import { getTimeAgo } from "@notesnook/common";
 import { User } from "@notesnook/core";
 import { showUpdateAvailableNotice } from "../../dialogs/confirm";
@@ -45,6 +44,7 @@ import { strings } from "@notesnook/intl";
 import { useVault } from "../../hooks/use-vault";
 import { useKeyStore } from "../../interfaces/key-store";
 import { STATUS_BAR_HEIGHT } from "../../common/constants";
+import { updater } from "@platform";
 
 function StatusBar() {
   const user = useUserStore((state) => state.user);
@@ -124,9 +124,9 @@ function StatusBar() {
                 if (updateStatus.type === "available") {
                   await showUpdateAvailableNotice(updateStatus);
                 } else if (updateStatus.type === "completed") {
-                  installUpdate();
+                  updater.install();
                 } else {
-                  checkForUpdate();
+                  updater.check();
                 }
               }}
             />
@@ -228,7 +228,9 @@ const syncStatusFilters: SyncStatusFilter[] = [
     icon: ArrowsClockwise,
     text: ({ lastSynced }) =>
       lastSynced
-        ? `${strings.synced()} ${getTimeAgo(lastSynced, "short", { minInterval: 1000 })}`
+        ? `${strings.synced()} ${getTimeAgo(lastSynced, "short", {
+            minInterval: 1000
+          })}`
         : strings.clickToSync(),
     tooltip: () => strings.allChangesSynced()
   },

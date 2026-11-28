@@ -24,10 +24,10 @@ import Dialog from "../components/dialog";
 import { BaseDialogProps, DialogManager } from "../common/dialog-manager";
 import { db } from "../common/db";
 import { getChangelog } from "../utils/version";
-import { downloadUpdate } from "../utils/updater";
 import { ErrorText } from "../components/error-text";
 import { strings } from "@notesnook/intl";
 import Field from "../components/field";
+import { updater } from "@platform";
 
 type Check = { text: string; default?: boolean };
 type Input = {
@@ -257,7 +257,7 @@ export async function showUpdateAvailableNotice({
     title: strings.newVersion(),
     subtitle: strings.newVersionAvailable(version),
     changelog,
-    action: { text: strings.updateNow(), onClick: () => downloadUpdate() }
+    action: { text: strings.updateNow(), onClick: () => updater.download() }
   });
 }
 

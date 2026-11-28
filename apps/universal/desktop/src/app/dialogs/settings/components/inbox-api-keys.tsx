@@ -17,7 +17,6 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { navigator } from "../../desktop-bridge";
 
 import { useRef, useState, useEffect } from "react";
 import { Box, Button, Flex, Input, Text, Select } from "@notesnook/ui-kit";
@@ -38,6 +37,7 @@ import { getFormattedDate, usePromise } from "@notesnook/common";
 import { ConfirmDialog } from "../../confirm";
 import { showPasswordDialog } from "../../password-dialog";
 import { strings } from "@notesnook/intl";
+import { clipboard } from "@platform";
 
 export function InboxApiKeys() {
   const apiKeysPromise = usePromise(() => db.inboxApiKeys.get(), []);
@@ -57,7 +57,9 @@ export function InboxApiKeys() {
         <Text variant="body" sx={{ color: "error" }}>
           {strings.failedToLoadApiKeys()}
         </Text>
-        <Button onClick={() => apiKeysPromise.refresh()}>{strings.retry()}</Button>
+        <Button onClick={() => apiKeysPromise.refresh()}>
+          {strings.retry()}
+        </Button>
       </Flex>
     );
   }
@@ -158,7 +160,7 @@ function ApiKeyItem({ apiKey, onRevoke, isAtEnd }: ApiKeyItemProps) {
   async function copyToClipboard() {
     if (!viewing) return;
     try {
-      await navigator.clipboard.writeText(apiKey.key);
+      await clipboard.write({ "text/plain": apiKey.key });
       setCopied(true);
     } catch (error) {
       console.error("Failed to copy to clipboard:", error);
@@ -234,7 +236,9 @@ function ApiKeyItem({ apiKey, onRevoke, isAtEnd }: ApiKeyItemProps) {
           <Flex sx={{ mb: 1, flexDirection: "column" }}>
             <Text variant="subBody" sx={{ color: "paragraph-secondary" }}>
               {apiKey.lastUsedAt
-                ? `${strings.lastUsedOn()} ${getFormattedDate(apiKey.lastUsedAt)}`
+                ? `${strings.lastUsedOn()} ${getFormattedDate(
+                    apiKey.lastUsedAt
+                  )}`
                 : strings.neverUsed()}
             </Text>
             <Text variant="subBody" sx={{ color: "paragraph-secondary" }}>
@@ -243,7 +247,9 @@ function ApiKeyItem({ apiKey, onRevoke, isAtEnd }: ApiKeyItemProps) {
             <Text variant="subBody" sx={{ color: "paragraph-secondary" }}>
               {apiKey.expiryDate === -1
                 ? strings.neverExpires()
-                : `${isApiKeyExpired ? strings.expired() : strings.expiresOn()} ${getFormattedDate(apiKey.expiryDate)}`}
+                : `${
+                    isApiKeyExpired ? strings.expired() : strings.expiresOn()
+                  } ${getFormattedDate(apiKey.expiryDate)}`}
             </Text>
           </Flex>
         </Box>
@@ -337,7 +343,9 @@ const AddApiKeyDialog = DialogManager.register(function AddApiKeyDialog(
   const { onClose, onAdd } = props;
   const inputRef = useRef<HTMLInputElement>(null);
   const [isCreating, setIsCreating] = useState(false);
-  const [selectedExpiry, setSelectedExpiry] = useState(getExpiryOptions()[2].value);
+  const [selectedExpiry, setSelectedExpiry] = useState(
+    getExpiryOptions()[2].value
+  );
 
   async function onSubmit() {
     try {

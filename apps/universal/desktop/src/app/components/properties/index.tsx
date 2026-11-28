@@ -21,7 +21,6 @@ import React, { PropsWithChildren, useEffect, useState } from "react";
 import {
   Star,
   Lock,
-  Circle,
   Checkmark,
   SpellCheck,
   SquaresFour,
@@ -41,7 +40,6 @@ import {
   CaretDown,
   NotePin,
   BoxArrowDown,
-  Cloud,
   Bell,
   Ellipse,
   CloudSlash
@@ -54,7 +52,6 @@ import {
   useThemeUI,
   type FlexProps
 } from "@notesnook/ui-kit";
-import { IS_DESKTOP_APP } from "../../dialogs/desktop-bridge";
 import {
   useEditorStore,
   ReadonlyEditorSession,
@@ -101,6 +98,7 @@ import { navigate } from "../../navigation";
 import { store as appStore } from "../../stores/app-store";
 import { AddReminderDialog } from "../../dialogs/add-reminder-dialog";
 import { ListLoader } from "../loaders/list-loader";
+import { environment } from "@platform";
 
 const tabs = [
   {
@@ -161,7 +159,8 @@ const tools = [
     icon: SpellCheck,
     label: strings.spellCheck(),
     property: "spellcheck",
-    isHidden: () => IS_DESKTOP_APP && !useSpellChecker.getState().enabled
+    isHidden: () =>
+      environment.isDesktopApp && !useSpellChecker.getState().enabled
   }
 ] as const;
 
