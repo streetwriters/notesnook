@@ -19,11 +19,13 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { useEffect, useState } from "react";
 import { EventManager } from "@notesnook/core";
-import { history } from "@platform";
+import { history, type HistoryLocation } from "@platform";
 import Config from "../utils/config";
 import type { HashRoute } from "./hash-routes";
 import type { ReplaceParametersInPath } from "./types";
 import { HomePage } from "../stores/setting-store";
+
+export const NavigationEvents = new EventManager();
 
 export const navigationHistory = {
   get state() {
@@ -34,6 +36,7 @@ export const navigationHistory = {
   }
 };
 
+// The history's own back/forward navigation.
 history.subscribe((change) => {
   NavigationEvents.publish(change.type, { notify: true });
 });
@@ -47,6 +50,7 @@ export function encodeQuery(query: Record<string, string>) {
     .join("&");
 }
 
+// Parses a query string the way URLSearchParams does (Hermes has none).
 export function decodeQuery(querystring: string) {
   const result: Record<string, string> = {};
   for (const pair of querystring.replace(/^\?/, "").split("&")) {
@@ -54,9 +58,13 @@ export function decodeQuery(querystring: string) {
     const separator = pair.indexOf("=");
     const key = separator < 0 ? pair : pair.slice(0, separator);
     const value = separator < 0 ? "" : pair.slice(separator + 1);
-    result[decodeURIComponent(key)] = decodeURIComponent(value);
+    result[decodeComponent(key)] = decodeComponent(value);
   }
   return result;
+}
+
+function decodeComponent(value: string) {
+  return decodeURIComponent(value.replace(/\+/g, " "));
 }
 
 export function navigate(
@@ -68,11 +76,11 @@ export function navigate(
   } = {}
 ) {
   const { query, replace } = options;
-  const separator = url.indexOf("?");
-  const path = separator < 0 ? url : url.slice(0, separator);
-  let search = separator < 0 ? history.location.search : url.slice(separator);
-  if (query) search = `?${encodeQuery(query)}`;
-  const location = { path, hash: history.location.hash, search };
+  const location = makeURL(
+    url,
+    getCurrentHash(),
+    query ? `?${encodeQuery(query)}` : undefined
+  );
   if (replace) history.replace(location);
   else history.push(location);
 
@@ -128,8 +136,6 @@ export function getCurrentHash() {
   return history.location.hash;
 }
 
-export const NavigationEvents = new EventManager();
-
 export function getHomeRoute() {
   const homepage = Config.get<HomePage>("homepage-v2");
   if (!homepage) return "/notes";
@@ -153,12 +159,31 @@ export function extendHomeRoute(route: string) {
 }
 
 export function hardNavigate(route: string, search?: string) {
-  history.hardNavigate({
-    path: route,
-    hash: history.location.hash,
-    search: search ?? history.location.search
-  });
+  history.hardNavigate(makeURL(route, getCurrentHash(), search));
   NavigationEvents.publish("popstate");
+}
+
+/**
+ * `route` as a location, keeping the current hash unless `route` or `hash`
+ * names one, and the current query string unless `route` or `search` names
+ * one.
+ */
+export function makeURL(
+  route: string,
+  hash?: string,
+  search?: string
+): HistoryLocation {
+  const hashAt = route.indexOf("#");
+  const beforeHash = hashAt < 0 ? route : route.slice(0, hashAt);
+  const searchAt = beforeHash.indexOf("?");
+  return {
+    path: searchAt < 0 ? beforeHash : beforeHash.slice(0, searchAt),
+    hash: (hashAt < 0 ? "" : route.slice(hashAt)) || hash || getCurrentHash(),
+    search:
+      search ||
+      (searchAt < 0 ? "" : beforeHash.slice(searchAt)) ||
+      getQueryString()
+  };
 }
 
 export function usePathname() {

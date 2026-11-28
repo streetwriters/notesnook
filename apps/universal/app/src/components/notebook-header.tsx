@@ -233,7 +233,7 @@ function CrumbText(props: { text: string; onClick: () => void }) {
         textOverflow: "ellipsis",
         overflow: "hidden",
         cursor: "pointer",
-        ":hover": { color: "paragraph" }
+        ":hover": { color: "paragraph-hover" }
       }}
       onClick={props.onClick}
     >

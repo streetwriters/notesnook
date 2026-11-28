@@ -25,6 +25,8 @@ import type {
 import { debounce } from "@notesnook/common";
 import { strings } from "@notesnook/intl";
 import { Box, Flex, Input } from "@notesnook/ui-kit";
+import { environment } from "@platform";
+import type { Theme } from "@notesnook/theme";
 import { db } from "../common/db";
 import { store, useStore } from "../stores/notebook-store";
 import { useStore as useSelectionStore } from "../stores/selection-store";
@@ -83,7 +85,17 @@ export function Notebooks() {
         sx={{
           flex: 1,
           mt: "spacing4",
-          px: "spacing4"
+          // web pads inside the list's viewport so the scrollbar sits at the
+          // edge; desktop's sx has no descendant selectors
+          ...(environment.platform === "web"
+            ? {
+                '[data-viewport-type="element"]': {
+                  px: "spacing4",
+                  width: (t: unknown) =>
+                    `calc(100% - ${2 * (t as Theme).space.spacing4}px) !important`
+                }
+              }
+            : { px: "spacing4" })
         }}
       >
         {!notebooks ? (

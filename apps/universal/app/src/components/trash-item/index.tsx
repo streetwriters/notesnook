@@ -17,25 +17,24 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { strings } from "@notesnook/intl";
+import type { TrashItem as TrashItemType } from "@notesnook/core";
+import { Flex, Text, type MenuItem } from "@notesnook/ui-kit";
+import { environment } from "@platform";
 import ListItem from "../list-item";
+import IconTag from "../icon-tag";
+import TimeAgo from "../time-ago";
 import {
-  Restore,
+  ClockCounterClockwise,
   DeleteForver,
   Note,
   Notebook,
-  Trash,
-  ClockCounterClockwise
+  Restore,
+  Trash
 } from "../icons";
-import { Flex, Text } from "@notesnook/ui-kit";
-import TimeAgo from "../time-ago";
-import { toTitleCase } from "@notesnook/common";
-import { MenuItem } from "@notesnook/ui";
-import { TrashItem as TrashItemType } from "@notesnook/core";
 import { useEditorStore } from "../../stores/editor-store";
 import { useStore as useSelectionStore } from "../../stores/selection-store";
-import { strings } from "@notesnook/intl";
 import { Multiselect } from "../../common/multi-select";
-import IconTag from "../icon-tag";
 
 type TrashItemProps = { item: TrashItemType; date: number };
 function TrashItem(props: TrashItemProps) {
@@ -80,9 +79,14 @@ function TrashItem(props: TrashItemProps) {
         borderBottom: "1px solid",
         borderBottomColor: "border",
         gap: "spacing4",
-        ":hover": {
-          ".trash-chip": { backgroundColor: "background-tertiary" }
-        }
+        // desktop's sx has no descendant selectors
+        ...(environment.platform === "web"
+          ? {
+              ":hover": {
+                ".trash-chip": { backgroundColor: "background-tertiary" }
+              }
+            }
+          : {})
       }}
       header={
         item.itemType === "note" ? (
