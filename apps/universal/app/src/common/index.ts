@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { environment, type PickedFile } from "@platform";
+import { clipboard, environment, type PickedFile } from "@platform";
 import Config from "../utils/config";
 import { hashNavigate, getCurrentHash, navigate } from "../navigation";
 import { db } from "./db";
@@ -45,7 +45,10 @@ import {
   createInternalLink,
   parseInternalLink
 } from "@notesnook/core";
-import { createWritableStream } from "../utils/stream-saver";
+import {
+  createWritableStream,
+  createWriteStream
+} from "../utils/stream-saver";
 import { FeatureDialog, FeatureKeys } from "../dialogs/feature-dialog";
 import { User } from "@notesnook/core";
 import { LegacyBackupFile } from "@notesnook/core";
@@ -69,7 +72,6 @@ import { setToolbarPreset } from "./toolbar-config";
 import { TaskScheduler } from "../utils/task-scheduler";
 import { path } from "@notesnook-importer/core/dist/src/utils/path";
 import { useKeyStore } from "../interfaces/key-store";
-import { writeToClipboard } from "../utils/clipboard";
 import { whenDatabaseReady } from "../stores/boot-store";
 
 export const CREATE_BUTTON_MAP = {
@@ -155,7 +157,11 @@ export async function createBackup(
     subtitle: strings.backingUpDataWait(),
     action: async (report) => {
       const { createZipStream } = await import("../utils/streams/zip-stream");
-      const writeStream = await createWritableStream(filePath);
+      // a download on web; a file in the backup folder on desktop
+      const writeStream =
+        environment.platform === "web"
+          ? await createWriteStream(filePath)
+          : await createWritableStream(filePath);
       await new ReadableStream<ZipFile>({
         start() {},
         async pull(controller) {
@@ -647,7 +653,7 @@ export function truncateString(str: string, maxLength = 100) {
 
 export async function copyNoteLink(note: Note) {
   const link = createInternalLink("note", note.id);
-  await writeToClipboard({
+  await clipboard.write({
     "text/plain": link,
     "text/html": `<a href="${link}">${note.title}</a>`,
     "text/markdown": `[${note.title}](${link})`

@@ -91,6 +91,9 @@
       ],
       "zustand/middleware": [
         "./node_modules/zustand/middleware.d.ts"
+      ],
+      "@notesnook/logger": [
+        "../../../packages/logger/dist/index.d.mts"
       ]
     }
   },

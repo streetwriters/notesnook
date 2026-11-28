@@ -39,6 +39,9 @@ export type {
   ThemeScopeProps
 } from "../contracts/primitives";
 export type { ModalProps, ModalStyles } from "../contracts/dialog";
+// The event and editor shapes app code names; web passes the DOM's own.
+export type * from "../contracts/events";
+export type { EditorAttachment, EditorHeading } from "../contracts/editor";
 export type * from "../contracts/style";
 export type {
   CalculateViewLocation,
@@ -71,6 +74,7 @@ export { SortableList } from "./sortable-list";
 export { Popover, PopoverHost, ResponsivePresenter } from "./popover";
 // The menu and popup hosts are the ones apps/universal/web already uses.
 export { MenuPresenter, PopupPresenter } from "@notesnook/ui";
+export type { MenuItem, PositionOptions } from "@notesnook/ui";
 export { useThemeUI } from "@theme-ui/core";
 export { alpha } from "@theme-ui/color";
 export { keyframes } from "@emotion/react";

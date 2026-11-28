@@ -17,7 +17,6 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { environment, notifications, windowControls } from "@platform";
 import createStore from "../common/store";
 import { db } from "../common/db";
 import BaseStore from "./index";
@@ -31,6 +30,7 @@ import {
 } from "@notesnook/core";
 import { store as noteStore } from "./note-store";
 import { ReminderPreviewDialog } from "../dialogs/reminder-preview-dialog";
+import { environment, notifications, windowControls } from "@platform";
 
 class ReminderStore extends BaseStore<ReminderStore> {
   reminders: VirtualizedGrouping<Reminder> | undefined = undefined;
@@ -94,29 +94,31 @@ function scheduleReminder(id: string, reminder: Reminder, cron: string) {
   return TaskScheduler.register(`reminder:${id}`, cron, async () => {
     if (!Config.get("reminderNotifications", true)) return;
 
-    if (environment.isTesting && environment.confirmInTesting) {
-      environment.confirmInTesting("Reminder activated!");
+    if (environment.isTesting) {
+      environment.confirmInTesting?.("Reminder activated!");
       return;
     }
 
-    const shown = await notifications.show({
-      title: reminder.title,
-      body: reminder.description ?? "",
-      silent: reminder.priority === "silent",
-      timeoutType: reminder.priority === "urgent" ? "never" : "default",
-      urgency:
-        reminder.priority === "urgent"
-          ? "critical"
-          : reminder.priority === "vibrate"
-          ? "normal"
-          : "low",
-      tag: id
-    });
-
-    if (shown) {
-      windowControls.focus();
-      await ReminderPreviewDialog.show({ reminder });
-    }
+    // resolves when the notification is clicked or closed
+    void notifications
+      .show({
+        title: reminder.title,
+        body: reminder.description ?? "",
+        silent: reminder.priority === "silent",
+        timeoutType: reminder.priority === "urgent" ? "never" : "default",
+        urgency:
+          reminder.priority === "urgent"
+            ? "critical"
+            : reminder.priority === "vibrate"
+            ? "normal"
+            : "low",
+        tag: id
+      })
+      .then(async (clicked) => {
+        if (!clicked) return;
+        windowControls.focus();
+        await ReminderPreviewDialog.show({ reminder });
+      });
 
     store.refresh(false);
   });

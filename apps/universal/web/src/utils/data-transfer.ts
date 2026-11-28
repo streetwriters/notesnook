@@ -18,6 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { pluralize } from "@notesnook/common";
+import type { UIDataTransfer } from "@notesnook/ui-kit";
 import { tryParse } from "./parse";
 
 const DRAG_MIME_TYPE = "application/vnd.notesnook.items";
@@ -51,7 +52,7 @@ export function setDragData(
 }
 
 export function getDragData(
-  dataTransfer: DataTransfer,
+  dataTransfer: UIDataTransfer,
   type: string
 ): string[] {
   try {

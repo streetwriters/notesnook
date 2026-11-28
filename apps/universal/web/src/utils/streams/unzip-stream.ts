@@ -17,6 +17,8 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import type { PickedFile } from "@platform";
+import { pickedFileToFile } from "../../platform/files";
 import { Deflate, Inflate } from "./fflate-shim";
 import {
   Entry,
@@ -28,7 +30,9 @@ import {
 
 configure({ Deflate, Inflate });
 
-export async function* createUnzipIterator(file: File) {
+// Streams the picked file's own File (a backup can be larger than memory).
+export async function* createUnzipIterator(picked: PickedFile) {
+  const file = await pickedFileToFile(picked);
   const reader = new ZipReader(file.stream());
   for await (const entry of reader.getEntriesGenerator()) {
     yield new ZipEntry(entry);

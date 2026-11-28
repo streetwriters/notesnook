@@ -20,25 +20,23 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import { initialize, logger as _logger, logManager } from "@notesnook/core";
 import { LogMessage, NoopLogger, format } from "@notesnook/logger";
 import { ZipFile } from "./streams/zip-stream";
+import { createWriteStream } from "./stream-saver";
 import { sanitizeFilename } from "@notesnook/common";
-import { databaseHost, environment, files } from "@platform";
+import { databaseHost, environment } from "@platform";
 
 let logger: typeof _logger = new NoopLogger();
 async function initializeLogger() {
   await initialize(
     {
-      dialect: (name) =>
-        databaseHost.createDialect({
-          name,
-          encrypted: false
-        }),
+      dialect: (name, init) =>
+        databaseHost.createDialect({ name, init, encrypted: false }),
       journalMode: databaseHost.journalMode,
-      lockingMode: databaseHost.lockingMode,
+      lockingMode: "exclusive",
       tempStore: "memory",
       synchronous: "normal",
       pageSize: 8192,
       cacheSize: -32000,
-      skipInitialization: false
+      skipInitialization: !!databaseHost.skipInitialization
     },
     false
   );
@@ -51,7 +49,6 @@ async function downloadLogs() {
   const allLogs = await logManager.get();
   let i = 0;
   const textEncoder = new TextEncoder();
-  const file = await files.create("notesnook-logs.zip");
   await new ReadableStream<ZipFile>({
     pull(controller) {
       const log = allLogs[i++];
@@ -68,13 +65,7 @@ async function downloadLogs() {
     }
   })
     .pipeThrough(createZipStream())
-    .pipeTo(
-      new WritableStream<Uint8Array>({
-        write: (chunk) => file.write(chunk),
-        close: () => file.close(),
-        abort: () => file.abort()
-      })
-    );
+    .pipeTo(await createWriteStream("notesnook-logs.zip"));
 }
 
 async function clearLogs() {
