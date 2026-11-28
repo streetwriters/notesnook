@@ -27,9 +27,7 @@ import { ThemeDark, ThemeLight, themeToCSS } from "@notesnook/theme";
 import Config from "./utils/config";
 import { initLocale } from "./common/locale";
 
-const colorScheme = JSON.parse(
-  window.localStorage.getItem("colorScheme") || '"light"'
-);
+const colorScheme = Config.get<"light" | "dark">("colorScheme", "light");
 const root = document.querySelector("html");
 if (root) root.setAttribute("data-theme", colorScheme);
 

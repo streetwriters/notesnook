@@ -201,5 +201,5 @@ export async function init() {
 }
 
 function shouldSkipInitiation() {
-  return IS_THEME_BUILDER || localStorage.getItem("skipInitiation") || false;
+  return IS_THEME_BUILDER || Config.get("skipInitiation", false);
 }
