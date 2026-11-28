@@ -62,8 +62,8 @@ function printHtml(title: string, html: string): Promise<boolean> {
 }
 
 export const shell: Shell = {
-  openUrl(url) {
-    window.open(url, "_blank");
+  openUrl(url, target = "_blank") {
+    window.open(url, target, "noopener noreferrer");
   },
   async openPath(path) {
     window.open(path, "_blank");

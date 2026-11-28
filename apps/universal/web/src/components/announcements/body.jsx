@@ -40,6 +40,7 @@ import { allowedPlatforms } from "../../stores/announcement-store";
 import { alpha } from "@theme-ui/color";
 import { BuyDialog } from "../../dialogs/buy-dialog/buy-dialog";
 import { DialogManager } from "../../common/dialog-manager";
+import { history, shell } from "@platform";
 
 var margins = [0, 2];
 var HORIZONTAL_MARGIN = 3;
@@ -287,8 +288,8 @@ function CalltoAction({ action, variant, sx, dismissAnnouncement }) {
           case "link": {
             const url = new URL(action.data);
             const target =
-              url.origin === window.location.origin ? "_self" : "_blank";
-            window.open(action.data, target, "noopener noreferrer");
+              url.origin === new URL(history.href).origin ? "_self" : "_blank";
+            shell.openUrl(action.data, target);
             break;
           }
           case "promo": {

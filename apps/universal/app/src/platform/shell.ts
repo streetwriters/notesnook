@@ -18,7 +18,11 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 export interface Shell {
-  openUrl(url: string): void;
+  /**
+   * Opens `url` in the browser. `_self` navigates this window instead; desktop
+   * has no window to navigate and always opens the default browser.
+   */
+  openUrl(url: string, target?: "_self" | "_blank"): void;
   openPath(path: string): Promise<void>;
   showItemInFolder(path: string): Promise<void>;
   printHtml(title: string, html: string): Promise<boolean>;

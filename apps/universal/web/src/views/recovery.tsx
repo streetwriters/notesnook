@@ -48,7 +48,7 @@ import {
 } from "../components/icons";
 import FileSaver from "file-saver";
 import { SaveRecoveryKey } from "../dialogs/recovery-key-dialog";
-import { history } from "@platform";
+import { history, shell } from "@platform";
 
 const QRCode = React.lazy(() => import("../re-exports/react-qrcode-logo"));
 
@@ -710,7 +710,7 @@ function RecoveryForm<T extends RecoveryRoutes>(
 }
 
 function openURL(url: string) {
-  window.open(url, "_self");
+  shell.openUrl(url, "_self");
 }
 
 function isSessionExpired() {

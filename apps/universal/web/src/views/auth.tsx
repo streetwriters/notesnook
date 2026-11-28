@@ -64,7 +64,7 @@ import {
   AuthRoutes,
   isUnauthorizedRoute
 } from "../navigation/auth-routes";
-import { history } from "@platform";
+import { history, shell } from "@platform";
 
 type EmailFormData = {
   email: string;
@@ -643,7 +643,7 @@ function AccountRecovery(props: BaseAuthComponentProps<"recover">) {
         const url = await db.user.recoverAccount(form.email.toLowerCase());
         console.log(url);
         if (IS_TESTING) {
-          window.open(url, "_self");
+          shell.openUrl(url, "_self");
           return;
         }
         setRecoveryEmail(form.email);
