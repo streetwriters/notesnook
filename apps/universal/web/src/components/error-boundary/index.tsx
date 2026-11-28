@@ -27,12 +27,10 @@ import {
   useErrorBoundary
 } from "react-error-boundary";
 import { useKeyStore } from "../../interfaces/key-store";
-import { isFeatureSupported } from "../../utils/feature-check";
 import { strings } from "@notesnook/intl";
 import { db } from "../../common/db";
-import { createDialect } from "../../common/sqlite";
 import { getDeviceInfo } from "../../utils/platform";
-import { clipboard, lifecycle, shell } from "@platform";
+import { clipboard, databaseHost, lifecycle, shell } from "@platform";
 
 const IGNORED_ERRORS = [
   "Error in input stream",
@@ -274,14 +272,6 @@ function errorToString(error: unknown) {
 }
 
 async function resetDatabase() {
-  const multiTab = !!globalThis.SharedWorker && isFeatureSupported("opfs");
   await useKeyStore.getState().clear();
-  const dialect = createDialect({
-    name: "notesnook",
-    encrypted: true,
-    async: !isFeatureSupported("opfs"),
-    multiTab
-  });
-  const driver = dialect.createDriver();
-  await driver.delete();
+  await databaseHost.delete();
 }

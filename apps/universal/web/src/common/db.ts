@@ -17,17 +17,16 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { EventSourcePolyfill as EventSource } from "event-source-polyfill";
-import { DatabasePersistence, NNStorage } from "../interfaces/storage";
 import { database, getFeature, getFeatureLimit } from "@notesnook/common";
-import { createDialect } from "./sqlite";
-import { isFeatureSupported } from "../utils/feature-check";
-import { generatePassword } from "../utils/password-generator";
-import { deriveKey, useKeyStore } from "../interfaces/key-store";
 import { hosts, SubscriptionPlan, SubscriptionStatus } from "@notesnook/core";
+import {
+  attachmentFiles,
+  compression,
+  databaseHost,
+  environment,
+  type DatabasePersistence
+} from "@platform";
 import Config from "../utils/config";
-import { FileStorage } from "../interfaces/fs";
-import { compression, environment } from "@platform";
 
 function getHostUrl(hostUrl: keyof typeof hosts, defaultUrl: string) {
   if (environment.isTesting) return defaultUrl;
@@ -38,11 +37,7 @@ const db = database;
 async function initializeDatabase(persistence: DatabasePersistence) {
   performance.mark("start:initializeDatabase");
 
-  let databaseKey = await useKeyStore.getState().getValue("databaseKey");
-  if (!databaseKey) {
-    databaseKey = await deriveKey(generatePassword());
-    await useKeyStore.getState().setValue("databaseKey", databaseKey);
-  }
+  const databaseKey = await databaseHost.getDatabaseKey();
 
   db.host({
     API_HOST: getHostUrl("API_HOST", "https://api.notesnook.com"),
@@ -58,30 +53,17 @@ async function initializeDatabase(persistence: DatabasePersistence) {
     ...Config.get("serverUrls", {})
   });
 
-  const storage = new NNStorage(
-    "Notesnook",
-    () => useKeyStore.getState(),
-    persistence
-  );
-  await storage.migrate();
-
-  const multiTab = !!globalThis.SharedWorker && isFeatureSupported("opfs");
+  const storage = await databaseHost.createStorage(persistence);
   database.setup({
     sqliteOptions: {
       dialect: (name, init) =>
-        createDialect({
+        databaseHost.createDialect({
           name: persistence === "memory" ? ":memory:" : name,
           encrypted: persistence !== "memory",
-          async: !isFeatureSupported("opfs"),
-          init,
-          multiTab
+          init
         }),
-      ...(IS_DESKTOP_APP || isFeatureSupported("opfs")
-        ? { journalMode: "WAL", lockingMode: "exclusive" }
-        : {
-            journalMode: "MEMORY",
-            lockingMode: "normal"
-          }),
+      journalMode: databaseHost.journalMode,
+      lockingMode: databaseHost.lockingMode,
       tempStore: "memory",
       synchronous: "normal",
       pageSize: 8192,
@@ -89,12 +71,16 @@ async function initializeDatabase(persistence: DatabasePersistence) {
       password:
         persistence === "memory"
           ? undefined
-          : Buffer.from(databaseKey).toString("hex"),
-      skipInitialization: !IS_DESKTOP_APP && multiTab
+          : Buffer.from(
+              typeof databaseKey === "string"
+                ? databaseKey
+                : new Uint8Array(databaseKey)
+            ).toString("hex"),
+      skipInitialization: !!databaseHost.skipInitialization
     },
-    storage: storage,
-    eventsource: EventSource,
-    fs: FileStorage,
+    storage,
+    eventsource: databaseHost.eventSource as typeof EventSource,
+    fs: attachmentFiles.storage,
     compressor: async () => compression,
     maxNoteVersions: async () => {
       const limit = await getFeatureLimit(getFeature("maxNoteVersions"));
