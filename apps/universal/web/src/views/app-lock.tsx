@@ -35,7 +35,7 @@ import { getDocumentTitle, setDocumentTitle } from "../utils/dom";
 import { CredentialWithoutSecret, useKeyStore } from "../interfaces/key-store";
 import { strings } from "@notesnook/intl";
 import { DialogManager } from "../common/dialog-manager";
-import { lifecycle } from "@platform";
+import { lifecycle, windowControls } from "@platform";
 
 export default function AppLock(props: PropsWithChildren<unknown>) {
   const credentials = useKeyStore((store) => store.activeCredentials());
@@ -95,7 +95,7 @@ export default function AppLock(props: PropsWithChildren<unknown>) {
     if (isLocked) {
       windowTitle.current = getDocumentTitle();
       // ../common/dialog-controller  closeOpenedDialog();
-      document.title = `Notesnook 🔒`;
+      windowControls.setTitle(`Notesnook 🔒`);
     } else {
       setDocumentTitle(windowTitle.current);
     }

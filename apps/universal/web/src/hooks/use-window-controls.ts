@@ -18,40 +18,30 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { useEffect, useState } from "react";
-import { desktop } from "../common/desktop-bridge";
-import { getPlatform } from "../utils/platform";
+import { environment, windowControls } from "@platform";
 
 export function useWindowControls() {
   const [isMaximized, setIsMaximized] = useState<boolean>();
   const [isFullscreen, setIsFullscreen] = useState<boolean>();
 
   useEffect(() => {
-    const event = desktop?.window.onWindowStateChanged.subscribe(undefined, {
-      onData(value) {
-        setIsMaximized(value.maximized);
-        setIsFullscreen(value.fullscreen);
-      }
+    windowControls.getState().then((state) => {
+      setIsMaximized(state.maximized);
+      setIsFullscreen(state.fullscreen);
     });
-    desktop?.window.maximized.query().then((value) => setIsMaximized(value));
-    desktop?.window.fullscreen.query().then((value) => setIsFullscreen(value));
-
-    function onFullscreenChange() {
-      setIsFullscreen(!!document.fullscreenElement);
-    }
-    document.addEventListener("fullscreenchange", onFullscreenChange);
-    return () => {
-      event?.unsubscribe();
-      document.removeEventListener("fullscreenchange", onFullscreenChange);
-    };
+    return windowControls.onStateChanged((state) => {
+      setIsMaximized(state.maximized);
+      setIsFullscreen(state.fullscreen);
+    });
   }, []);
 
   return {
     isMaximized,
     isFullscreen,
     hasNativeWindowControls:
-      !IS_DESKTOP_APP ||
-      hasNativeTitlebar ||
-      getPlatform() === "macOS" ||
-      getPlatform() === "Windows"
+      !environment.isDesktopApp ||
+      environment.hasNativeTitlebar ||
+      environment.os === "macOS" ||
+      environment.os === "Windows"
   };
 }

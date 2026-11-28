@@ -44,11 +44,11 @@ import { MAX_AUTO_SAVEABLE_WORDS, NoteStatistics } from "./types";
 import { strings } from "@notesnook/intl";
 import { EDITOR_ZOOM } from "./common";
 import { useWindowControls } from "../../hooks/use-window-controls";
-import { exitFullscreen } from "../../utils/fullscreen";
 import { useRef, useState } from "react";
 import { PopupPresenter } from "@notesnook/ui";
 import { Box } from "@notesnook/ui-kit";
 import { saveContent } from "./index";
+import { windowControls } from "@platform";
 
 const SAVE_STATE_ICON_MAP = {
   "-1": Asterisk,
@@ -104,11 +104,8 @@ function EditorFooter() {
       hidden: !isFocusMode,
       hideOnMobile: true,
       onClick: () => {
-        if (isFullscreen) {
-          exitFullscreen();
-        } else {
-          enterFullscreen(document.documentElement);
-        }
+        if (isFullscreen) windowControls.exitFullscreen();
+        else windowControls.enterFullscreen();
       }
     },
     {
@@ -312,7 +309,3 @@ function EditorFooter() {
   );
 }
 export default EditorFooter;
-
-function enterFullscreen(elem: HTMLElement) {
-  elem.requestFullscreen();
-}

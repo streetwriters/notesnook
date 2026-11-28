@@ -38,9 +38,8 @@ import { Color, Notebook, Tag } from "@notesnook/core";
 import { strings } from "@notesnook/intl";
 import { useEditorStore } from "./editor-store";
 import { useEditorManager } from "../components/editor/manager";
-import { exitFullscreen } from "../utils/fullscreen";
 import { NavigationTabItem } from "../components/navigation-menu";
-import { lifecycle } from "@platform";
+import { lifecycle, windowControls } from "@platform";
 
 type SyncState =
   | "synced"
@@ -200,7 +199,7 @@ class AppStore extends BaseStore<AppStore> {
 
   toggleFocusMode = () => {
     this.set((state) => (state.isFocusMode = !state.isFocusMode));
-    if (document.fullscreenElement) exitFullscreen();
+    windowControls.exitFullscreen();
     const session = useEditorStore.getState().getActiveSession();
     const editor = session && useEditorManager.getState().getEditor(session.id);
     if (editor) editor.editor?.focus();
