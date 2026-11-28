@@ -62,6 +62,7 @@ import { MultifactorDialog } from "./multi-factor-dialog";
 import { strings } from "@notesnook/intl";
 import { withFeatureCheck } from "../../common";
 import { useIsFeatureAvailable } from "@notesnook/common";
+import { clipboard } from "@platform";
 
 const QRCode = React.lazy(() => import("../../re-exports/react-qrcode-logo"));
 
@@ -400,7 +401,9 @@ function SetupAuthenticatorApp(props: SetupAuthenticatorProps) {
           sx={{ display: "flex", alignItems: "center" }}
           onClick={async () => {
             if (!authenticatorDetails.sharedKey) return;
-            await navigator.clipboard.writeText(authenticatorDetails.sharedKey);
+            await clipboard.write({
+              "text/plain": authenticatorDetails.sharedKey
+            });
             setCopied(true);
             setTimeout(() => {
               setCopied(false);

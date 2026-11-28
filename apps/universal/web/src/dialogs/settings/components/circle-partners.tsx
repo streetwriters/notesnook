@@ -22,13 +22,13 @@ import { Copy, Loading } from "../../../components/icons";
 import { Button, Link, Flex, Text, Grid } from "@notesnook/ui-kit";
 import { usePromise } from "@notesnook/common";
 import { db } from "../../../common/db";
-import { writeToClipboard } from "../../../utils/clipboard";
 import { showToast } from "../../../utils/toast";
 import { ErrorText } from "../../../components/error-text";
 import { useStore as useUserStore } from "../../../stores/user-store";
 import { SubscriptionPlan, SubscriptionStatus } from "@notesnook/core";
 import { BuyDialog } from "../../buy-dialog";
 import { strings } from "@notesnook/intl";
+import { clipboard } from "@platform";
 
 export function CirclePartners() {
   const partners = usePromise(() => db.circle.partners(), []);
@@ -113,7 +113,7 @@ export function CirclePartners() {
                     <Button
                       variant="icon"
                       onClick={() =>
-                        writeToClipboard({ "text/plain": redeemedCode.code })
+                        clipboard.write({ "text/plain": redeemedCode.code })
                       }
                     >
                       <Copy size={12} />

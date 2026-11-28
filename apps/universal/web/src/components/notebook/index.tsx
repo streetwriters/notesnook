@@ -54,9 +54,9 @@ import {
 import { useStore as useNotebookStore } from "../../stores/notebook-store";
 import { MoveNotebookDialog } from "../../dialogs/move-notebook-dialog";
 import { areFeaturesAvailable } from "@notesnook/common";
-import { writeToClipboard } from "../../utils/clipboard";
 import { showToast } from "../../utils/toast";
 import { Theme } from "@notesnook/theme";
+import { clipboard } from "@platform";
 
 type NotebookProps = {
   item: NotebookType;
@@ -282,7 +282,7 @@ export const notebookMenuItems: (
       iconComponent: LinkHorizontal,
       onClick: () => {
         const link = createInternalLink("notebook", notebook.id);
-        writeToClipboard({
+        clipboard.write({
           "text/plain": link,
           "text/html": `<a href="${link}">${notebook.title}</a>`,
           "text/markdown": `[${notebook.title}](${link})`
@@ -329,7 +329,7 @@ export const notebookMenuItems: (
       iconComponent: Copy,
       onClick: async () => {
         try {
-          await writeToClipboard({
+          await clipboard.write({
             "text/plain": notebook.id
           });
           showToast("success", strings.notebookIdCopied());

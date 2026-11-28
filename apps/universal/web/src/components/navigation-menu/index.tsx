@@ -136,7 +136,7 @@ import {
 } from "@notesnook/common";
 import { isUserSubscribed } from "../../hooks/use-is-user-premium";
 import { shouldShowWrapped } from "../../utils/should-show-wrapped";
-import { writeToClipboard } from "../../utils/clipboard";
+import { clipboard } from "@platform";
 
 type Route = {
   id: "notes" | "favorites" | "reminders" | "monographs" | "trash" | "archive";
@@ -806,7 +806,7 @@ function ColorItem({
           icon: InternalLink.path,
           onClick: () => {
             const link = createInternalLink("color", color.id);
-            writeToClipboard({
+            clipboard.write({
               "text/plain": link,
               "text/html": `<a href="${link}">${color.title}</a>`,
               "text/markdown": `[${color.title}](${link})`

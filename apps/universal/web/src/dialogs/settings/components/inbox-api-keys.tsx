@@ -36,6 +36,7 @@ import { getFormattedDate, usePromise } from "@notesnook/common";
 import { ConfirmDialog } from "../../confirm";
 import { showPasswordDialog } from "../../password-dialog";
 import { strings } from "@notesnook/intl";
+import { clipboard } from "@platform";
 
 export function InboxApiKeys() {
   const apiKeysPromise = usePromise(() => db.inboxApiKeys.get(), []);
@@ -158,7 +159,7 @@ function ApiKeyItem({ apiKey, onRevoke, isAtEnd }: ApiKeyItemProps) {
   async function copyToClipboard() {
     if (!viewing) return;
     try {
-      await navigator.clipboard.writeText(apiKey.key);
+      await clipboard.write({ "text/plain": apiKey.key });
       setCopied(true);
     } catch (error) {
       console.error("Failed to copy to clipboard:", error);

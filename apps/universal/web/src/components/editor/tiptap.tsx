@@ -55,7 +55,6 @@ import { useStore as useUserStore } from "../../stores/user-store";
 import { debounce, useAreFeaturesAvailable } from "@notesnook/common";
 import { ScopedThemeProvider } from "../theme-provider";
 import { useStore as useThemeStore } from "../../stores/theme-store";
-import { writeToClipboard } from "../../utils/clipboard";
 import { useEditorStore } from "../../stores/editor-store";
 import { DayFormat, parseInternalLink } from "@notesnook/core";
 import { desktop } from "../../common/desktop-bridge";
@@ -72,6 +71,7 @@ import { strings } from "@notesnook/intl";
 import { handleInternalLink } from "../../common";
 import { db } from "../../common/db";
 import { showToast } from "../../utils/toast";
+import { clipboard } from "@platform";
 
 export type OnChangeHandler = (
   content: () => string,
@@ -355,7 +355,7 @@ function TipTap(props: TipTapProps) {
         });
       },
       copyToClipboard(text, html) {
-        writeToClipboard({ "text/plain": text, "text/html": html });
+        clipboard.write({ "text/plain": text, "text/html": html });
       },
       onSelectionUpdate: debounce(({ editor, transaction }) => {
         const isEmptySelection = transaction.selection.empty;

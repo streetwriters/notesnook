@@ -30,6 +30,7 @@ import { strings } from "@notesnook/intl";
 import { desktop } from "../../common/desktop-bridge";
 import { TaskManager } from "../../common/task-manager";
 import { useStore as useSettingStore } from "../../stores/setting-store";
+import { clipboard } from "@platform";
 
 export const AboutSettings: SettingsGroup[] = [
   {
@@ -361,7 +362,9 @@ export const SupportSettings: SettingsGroup[] = [
           {
             type: "button",
             action: async () => {
-              await navigator.clipboard.writeText("support@streetwriters.co");
+              await clipboard.write({
+                "text/plain": "support@streetwriters.co"
+              });
               showToast("info", strings.copied());
             },
             title: strings.copy(),

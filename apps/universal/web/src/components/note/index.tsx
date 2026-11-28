@@ -62,7 +62,6 @@ import { store as tagStore } from "../../stores/tag-store";
 import { store as userstore } from "../../stores/user-store";
 import { store as appStore } from "../../stores/app-store";
 import { useStore as useSettingStore } from "../../stores/setting-store";
-import { writeToClipboard } from "../../utils/clipboard";
 import { showToast } from "../../utils/toast";
 import {
   Alert,
@@ -115,6 +114,7 @@ import TimeAgo from "../time-ago";
 import { NoteExpiryDateDialog } from "../../dialogs/note-expiry-date-dialog";
 import { copyNoteLink, withFeatureCheck } from "../../common";
 import { useStore as useSelectionStore } from "../../stores/selection-store";
+import { clipboard } from "@platform";
 
 type NoteProps = NoteResolvedData & {
   item: NoteType;
@@ -512,7 +512,7 @@ export const noteMenuItems: (
                 iconComponent: Copy,
                 onClick: async () => {
                   const url = `${hosts.MONOGRAPH_HOST}/${note.id}`;
-                  await writeToClipboard({
+                  await clipboard.write({
                     "text/plain": url,
                     "text/html": `<a href="${url}">${note.title}</a>`,
                     "text/markdown": `[${note.title}](${url})`
@@ -931,7 +931,7 @@ async function copyNote(noteId: string, format: "md" | "txt") {
     });
     if (!result) throw new Error(strings.couldNotConvertNote(format));
 
-    await navigator.clipboard.writeText(result);
+    await clipboard.write({ "text/plain": result });
     showToast("success", strings.noteCopied());
   } catch (e) {
     if (e instanceof Error)

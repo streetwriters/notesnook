@@ -24,10 +24,10 @@ import { getFormattedDate, usePromise } from "@notesnook/common";
 import { strings } from "@notesnook/intl";
 import { db } from "../../../common/db";
 import { Transaction, TransactionV1 } from "@notesnook/core";
-import { writeToClipboard } from "../../../utils/clipboard";
 import { showToast } from "../../../utils/toast";
 import { TaskManager } from "../../../common/task-manager";
 import { ErrorText } from "../../../components/error-text";
+import { clipboard } from "@platform";
 
 export function BillingHistory() {
   const transactions = usePromise(() => db.subscriptions.transactions(), []);
@@ -167,7 +167,7 @@ export function BillingHistory() {
                       <Copy
                         size={16}
                         onClick={() =>
-                          writeToClipboard({ "text/plain": transaction.id })
+                          clipboard.write({ "text/plain": transaction.id })
                         }
                         sx={{ cursor: "pointer" }}
                       />

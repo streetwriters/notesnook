@@ -32,6 +32,7 @@ import { strings } from "@notesnook/intl";
 import { db } from "../../common/db";
 import { createDialect } from "../../common/sqlite";
 import { getDeviceInfo } from "../../utils/platform";
+import { clipboard } from "@platform";
 
 const IGNORED_ERRORS = [
   "Error in input stream",
@@ -189,7 +190,7 @@ export function ErrorComponent({ error, resetErrorBoundary }: FallbackProps) {
                 variant="secondary"
                 sx={{ alignSelf: "start", px: 30, mt: 1 }}
                 onClick={async () => {
-                  navigator.clipboard.writeText(errorToString(error));
+                  clipboard.write({ "text/plain": errorToString(error) });
                 }}
               >
                 {strings.copy()}

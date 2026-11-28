@@ -47,7 +47,7 @@ import {
 } from "../../common";
 import { areFeaturesAvailable } from "@notesnook/common";
 import { showToast } from "../../utils/toast";
-import { writeToClipboard } from "../../utils/clipboard";
+import { clipboard } from "@platform";
 
 type TagProps = { item: TagType; totalNotes: number };
 function Tag(props: TagProps) {
@@ -190,7 +190,7 @@ export const tagMenuItems: (
       iconComponent: LinkHorizontal,
       onClick: () => {
         const link = createInternalLink("tag", tag.id);
-        writeToClipboard({
+        clipboard.write({
           "text/plain": link,
           "text/html": `<a href="${link}">${tag.title}</a>`,
           "text/markdown": `[${tag.title}](${link})`
@@ -216,7 +216,7 @@ export const tagMenuItems: (
       iconComponent: Copy,
       onClick: async () => {
         try {
-          await writeToClipboard({
+          await clipboard.write({
             "text/plain": tag.id
           });
           showToast("success", strings.tagIdCopied());
