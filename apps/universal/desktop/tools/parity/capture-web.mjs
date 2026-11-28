@@ -11,7 +11,7 @@ const { chromium } = createRequire(path.join(webDir, "package.json"))(
 );
 
 const [scenarioName, scheme, outDir, seedFile] = process.argv.slice(2);
-const baseUrl = process.env.WEB_URL ?? "http://localhost:5190/";
+const baseUrl = process.env.WEB_URL ?? "http://localhost:5173/";
 const scenario = scenarios[scenarioName];
 const seed = JSON.parse(fs.readFileSync(seedFile, "utf8"));
 fs.mkdirSync(outDir, { recursive: true });
@@ -74,7 +74,7 @@ if (authPage) {
   });
   await page.waitForTimeout(6000);
   await page.evaluate(async (scheme) => {
-    const theme = await import("/src/app/stores/theme-store.ts");
+    const theme = await import("/stores/theme-store.ts");
     theme.store.setColorScheme(scheme);
   }, scheme);
   await page.waitForTimeout(1000);
@@ -89,7 +89,7 @@ if (!authPage && (await offline.count())) {
 if (!authPage)
 await page.evaluate(
   async ({ seed, scheme, extras, noExtras, reminders, proUser }) => {
-    const { db } = await import("/src/app/common/db.ts");
+    const { db } = await import("/common/db.ts");
     const addNotebook = async (notebook, parentId) => {
       const id = await db.notebooks.add({ title: notebook.title });
       await new Promise((resolve) => setTimeout(resolve, 5));
@@ -179,11 +179,11 @@ await page.evaluate(
         }
       });
     }
-    const { store } = await import("/src/app/stores/note-store.ts");
+    const { store } = await import("/stores/note-store.ts");
     await store.refresh();
-    const appStore = await import("/src/app/stores/app-store.ts");
+    const appStore = await import("/stores/app-store.ts");
     await appStore.store.refreshNavItems();
-    const theme = await import("/src/app/stores/theme-store.ts");
+    const theme = await import("/stores/theme-store.ts");
     theme.store.setColorScheme(scheme);
   },
   {
@@ -215,7 +215,7 @@ const target = (spec) =>
     : page.locator(`[data-test-id="${spec.id}"]`).nth(spec.nth ?? 0);
 if (scenario.openPdf) {
   await page.evaluate(async (base64) => {
-    const { PdfPreviewDialog } = await import("/src/app/dialogs/pdf-preview-dialog.tsx");
+    const { PdfPreviewDialog } = await import("/dialogs/pdf-preview-dialog.tsx");
     PdfPreviewDialog.show({
       url: `data:application/pdf;base64,${base64}`,
       hash: "parity-pdf"

@@ -84,23 +84,20 @@ describe("@notesnook/ui-kit import name", () => {
     expect(to("@ui")).toBe("@ui");
   });
 
-  it("the Vite web target maps the bare name to the web target only", () => {
-    const vite = read("apps/universal/desktop/vite.config.web.ts");
+  it("apps/universal/web maps @platform to its own platform", () => {
+    const vite = read("apps/universal/web/vite.config.ts");
     expect(vite).toMatch(
-      /find: \/\^@notesnook\\\/ui-kit\$\/,\s*replacement: path\.join\(webTarget, "ui\/index\.ts"\)/
+      /find: \/\^@platform\$\/,\s*replacement: path\.join\(__dirname, "src\/platform\/index\.ts"\)/
     );
-    expect(vite).not.toMatch(/@ui\$/);
     expect(
-      fs.existsSync(path.join(appDir, "src/targets/web/ui/index.ts"))
-    ).toBe(true);
+      json("apps/universal/web/tsconfig.json").compilerOptions.paths[
+        "@platform"
+      ]
+    ).toEqual(["./src/platform/index.ts"]);
   });
 
   it.each([
     ["apps/universal/desktop/tsconfig.json", "kit/contracts/index.ts"],
-    [
-      "apps/universal/desktop/src/targets/web/tsconfig.json",
-      "kit/contracts/index.ts"
-    ],
     ["packages/editor-ui/tsconfig.json", "kit/contracts/index.ts"],
     ["packages/editor-mobile/tsconfig.json", "kit/web/index.ts"],
     ["apps/universal/web/tsconfig.json", "kit/web/index.ts"]

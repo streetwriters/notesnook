@@ -37,7 +37,6 @@
   ],
   "exclude": [
     "node_modules",
-    "desktop",
-    "src/targets/web"
+    "desktop"
   ]
 }

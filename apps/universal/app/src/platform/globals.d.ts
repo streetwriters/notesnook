@@ -19,7 +19,6 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 // Build-time globals that code shared with apps/universal/web reads as bare names (web
 // declares them in apps/universal/web/src/global.d.ts and defines them in its Vite
-// config). Each target sets them: the web target through vite.config.web.ts's
-// `define`, the desktop target in src/targets/desktop/globals.ts, unit tests
-// in vitest.unit.config.ts.
+// config). The desktop target sets them in src/targets/desktop/globals.ts, unit
+// tests in vitest.unit.config.ts.
 declare var IS_TESTING: boolean;
