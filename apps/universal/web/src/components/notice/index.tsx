@@ -23,6 +23,7 @@ import { useStore as useAppStore } from "../../stores/app-store";
 import { NoticesData } from "../../common/notices";
 import { Dismiss } from "../icons";
 import Config from "../../utils/config";
+import { ConfirmDialog } from "../../dialogs/confirm";
 import { strings } from "@notesnook/intl";
 
 function Notice() {
@@ -79,11 +80,13 @@ function Notice() {
       </Flex>
       {NoticeData.dismissable && (
         <Button
-          onClick={(e) => {
+          onClick={async (e) => {
             e.stopPropagation();
-            const dontShowAgain = window.confirm(
-              strings.dontShowAgainConfirm()
-            );
+            const dontShowAgain = await ConfirmDialog.show({
+              title: strings.dontShowAgainConfirm(),
+              positiveButtonText: strings.yes(),
+              negativeButtonText: strings.no()
+            });
             dismissNotices(notice);
             if (dontShowAgain) {
               Config.set(`ignored:${NoticeData.key}`, true);
