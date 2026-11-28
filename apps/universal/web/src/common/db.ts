@@ -27,6 +27,7 @@ import { deriveKey, useKeyStore } from "../interfaces/key-store";
 import { hosts, SubscriptionPlan, SubscriptionStatus } from "@notesnook/core";
 import Config from "../utils/config";
 import { FileStorage } from "../interfaces/fs";
+import { compression } from "@platform";
 
 function getHostUrl(hostUrl: keyof typeof hosts, defaultUrl: string) {
   if (IS_TESTING) return defaultUrl;
@@ -95,8 +96,7 @@ async function initializeDatabase(persistence: DatabasePersistence) {
     storage: storage,
     eventsource: EventSource,
     fs: FileStorage,
-    compressor: () =>
-      import("../utils/compressor").then(({ Compressor }) => new Compressor()),
+    compressor: async () => compression,
     maxNoteVersions: async () => {
       const limit = await getFeatureLimit(getFeature("maxNoteVersions"));
       return typeof limit.caption === "number" ? limit.caption : undefined;
