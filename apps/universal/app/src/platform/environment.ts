@@ -43,6 +43,8 @@ export interface Environment {
   backupsDirectory: string;
   tempDirectory: string;
   locale: string | undefined;
+  /** Server URLs this build was configured with, overriding the defaults. */
+  hosts?: Partial<Record<string, string>>;
   features: Record<
     | "opfs"
     | "cache"

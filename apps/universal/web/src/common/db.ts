@@ -27,12 +27,11 @@ import { deriveKey, useKeyStore } from "../interfaces/key-store";
 import { hosts, SubscriptionPlan, SubscriptionStatus } from "@notesnook/core";
 import Config from "../utils/config";
 import { FileStorage } from "../interfaces/fs";
-import { compression } from "@platform";
+import { compression, environment } from "@platform";
 
 function getHostUrl(hostUrl: keyof typeof hosts, defaultUrl: string) {
-  if (IS_TESTING) return defaultUrl;
-  const envValue = import.meta.env[`NN_${hostUrl}`];
-  return envValue || defaultUrl;
+  if (environment.isTesting) return defaultUrl;
+  return environment.hosts?.[hostUrl] || defaultUrl;
 }
 
 const db = database;
@@ -134,7 +133,7 @@ async function initializeDatabase(persistence: DatabasePersistence) {
 
   performance.mark("end:initializeDatabase");
 
-  if (IS_TESTING && "isPro" in window) {
+  if (environment.isTestingPro) {
     await db.user.setUser({
       // @ts-expect-error just for testing purposes
       subscription: {

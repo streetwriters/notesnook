@@ -49,7 +49,7 @@ export const environment: Environment = {
   confirmInTesting(message) {
     window.confirm(message);
   },
-  isDev: import.meta.env.DEV || IS_TESTING,
+  isDev: import.meta.env.DEV,
   isBeta: appVersion.isBeta,
   appTitle: APP_TITLE,
   version: appVersion.formatted,
@@ -83,10 +83,17 @@ export const environment: Environment = {
     },
     print: true
   },
-  describe(extras: string[] = []) {
-    return `App version: ${appVersion.formatted}
-OS: ${platform.os}
-Browser: ${platform.name} ${platform.version}
-${extras.join("\n")}`;
+  hosts: {
+    API_HOST: import.meta.env.NN_API_HOST,
+    AUTH_HOST: import.meta.env.NN_AUTH_HOST,
+    SSE_HOST: import.meta.env.NN_SSE_HOST,
+    ISSUES_HOST: import.meta.env.NN_ISSUES_HOST,
+    SUBSCRIPTIONS_HOST: import.meta.env.NN_SUBSCRIPTIONS_HOST,
+    MONOGRAPH_HOST: import.meta.env.NN_MONOGRAPH_HOST,
+    NOTESNOOK_HOST: import.meta.env.NN_NOTESNOOK_HOST
+  },
+  describe() {
+    return `OS: ${platform.os}
+Browser: ${platform.name} ${platform.version}`;
   }
 };

@@ -16,7 +16,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
-import { lifecycle } from "@platform";
+import { environment, lifecycle } from "@platform";
 
 // This optional code is used to register a service worker.
 // register() is not called by default.
@@ -47,7 +47,7 @@ const isLocalhost = Boolean(
 );
 
 export function register(config: ServiceWorkerRegistrationConfig) {
-  if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  if (!environment.isDev && "serviceWorker" in navigator) {
     // The URL constructor is available in all browsers that support SW.
     const publicUrl = new URL(PUBLIC_URL, window.location.href);
     if (publicUrl.origin !== window.location.origin) {

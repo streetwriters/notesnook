@@ -21,12 +21,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */
 import { base, keyName } from "w3c-keyname";
+import { environment } from "@platform";
 
 export type Command = () => boolean;
-const mac =
-  typeof navigator != "undefined"
-    ? /Mac|iP(hone|[oa]d)/.test(navigator.platform)
-    : false;
+const mac = environment.os === "macOS" || environment.os === "iOS";
 
 function normalizeKeyName(name: string) {
   const parts = name.split(/-(?!$)/);

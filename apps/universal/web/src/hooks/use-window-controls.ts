@@ -51,7 +51,7 @@ export function useWindowControls() {
     hasNativeWindowControls:
       !IS_DESKTOP_APP ||
       hasNativeTitlebar ||
-      getPlatform() === "darwin" ||
-      getPlatform() === "win32"
+      getPlatform() === "macOS" ||
+      getPlatform() === "Windows"
   };
 }

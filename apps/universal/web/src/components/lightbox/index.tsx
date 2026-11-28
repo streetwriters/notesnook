@@ -343,7 +343,7 @@ export class Lightbox extends React.Component<LightboxProps> {
               justifyContent: "flex-end",
               height: !hasNativeTitlebar ? TITLE_BAR_HEIGHT : "auto",
               pr:
-                !hasNativeTitlebar && getPlatform() !== "darwin"
+                !hasNativeTitlebar && getPlatform() !== "macOS"
                   ? "calc(100vw - env(titlebar-area-width))"
                   : 0
             }}

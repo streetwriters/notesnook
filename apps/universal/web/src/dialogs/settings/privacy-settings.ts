@@ -73,7 +73,7 @@ export const PrivacySettings: SettingsGroup[] = [
         description: strings.privacyModeDesc(),
         onStateChange: (listener) =>
           useSettingStore.subscribe((s) => s.privacyMode, listener),
-        isHidden: () => !IS_DESKTOP_APP || getPlatform() === "linux",
+        isHidden: () => !IS_DESKTOP_APP || getPlatform() === "Linux",
         components: [
           {
             type: "toggle",

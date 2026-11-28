@@ -19,16 +19,11 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import Config from "../utils/config";
 import { initLocale as initIntlLocale } from "@notesnook/intl";
+import { environment } from "@platform";
 
 export async function initLocale() {
-  const desktopLocale =
-    typeof window.appLocale === "function" ? window.appLocale() : undefined;
-  const navLang =
-    desktopLocale ||
-    (typeof navigator !== "undefined" ? navigator.language : undefined);
-
   return initIntlLocale({
     getSavedLocale: () => Config.get<string>("appLanguage", ""),
-    systemLocale: navLang ?? "en"
+    systemLocale: environment.locale ?? "en"
   });
 }

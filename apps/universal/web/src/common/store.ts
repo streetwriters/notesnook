@@ -25,6 +25,7 @@ import {
 } from "zustand/middleware";
 import { GetState, IStore, SetState } from "../stores";
 import { mutative } from "zustand-mutative";
+import { environment } from "@platform";
 
 export function createStore<T>(
   getStore: (set: SetState<T>, get: GetState<T>) => T
@@ -40,7 +41,7 @@ export function createStore<T>(
           return store;
         },
         {
-          strict: import.meta.env.DEV,
+          strict: environment.isDev,
           mark: (target, { mutable, immutable }) => {
             if (!target || typeof target !== "object") return mutable;
             return immutable;
@@ -72,7 +73,7 @@ export function createPersistedStore<T extends object>(
             return store;
           },
           {
-            strict: import.meta.env.DEV,
+            strict: environment.isDev,
             mark: (target, { mutable, immutable }) => {
               if (!target || typeof target !== "object") return mutable;
               return immutable;

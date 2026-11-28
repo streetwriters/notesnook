@@ -21,8 +21,9 @@ import { getFeature } from "@notesnook/common";
 import { Period, Plan, SubscriptionPlan, User } from "@notesnook/core";
 import { PricingInfo } from "./types";
 import { getCurrencySymbol } from "../../common/currencies";
+import { environment } from "@platform";
 
-export const IS_DEV = import.meta.env.DEV || IS_TESTING;
+export const IS_DEV = environment.isDev || environment.isTesting;
 
 export function parseAmount(amount: string) {
   const matches = /(.+?)([\d.]+)/.exec(amount);
