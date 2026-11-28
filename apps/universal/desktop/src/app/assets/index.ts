@@ -17,9 +17,6 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import useMediaQuery, { matchMediaQuery } from "./use-media-query";
-
-const MOBILE_MEDIA_QUERY = "(max-width: 480px)";
-export const useMobile = () => useMediaQuery(MOBILE_MEDIA_QUERY);
-export const isMobile = () => matchMediaQuery(MOBILE_MEDIA_QUERY);
-export default useMobile;
+// The images shared screens name (`import { Star } from "../assets"`);
+// web's assets/index.ts gives the same names as Vite asset URLs.
+export * from "./files.generated";

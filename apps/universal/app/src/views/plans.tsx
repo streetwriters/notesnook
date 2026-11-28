@@ -34,8 +34,7 @@ import { useEffect } from "react";
 import { getQueryParams, hardNavigate } from "../navigation";
 import { isUserSubscribed } from "../hooks/use-is-user-premium";
 import { ArrowUp, CaretRight, Lightning } from "../components/icons";
-import Star from "../assets/star.svg";
-import PlansFooter from "../assets/plans-footer.svg";
+import { Star, PlansFooter } from "../assets";
 
 function Plans() {
   const user = useUserStore((store) => store.user);

@@ -22,7 +22,7 @@ import { Text, Flex, Button, Box, Image } from "@notesnook/ui-kit";
 import { Loading, Coupon } from "../../components/icons";
 import { useStore as useUserStore } from "../../stores/user-store";
 import { useStore as useThemeStore } from "../../stores/theme-store";
-import Rocket from "../../assets/rocket.svg?url";
+import { Rocket } from "../../assets";
 import { Features } from "./features";
 import { PaddleCheckout } from "./paddle";
 import { Plan, PricingInfo } from "./types";

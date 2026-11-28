@@ -17,9 +17,6 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import useMediaQuery, { matchMediaQuery } from "./use-media-query";
-
-const TABLET_MEDIA_QUERY = "(min-width: 480px) and (max-width: 1000px)";
-export const useTablet = () => useMediaQuery(TABLET_MEDIA_QUERY);
-export const isTablet = () => matchMediaQuery(TABLET_MEDIA_QUERY);
-export default useTablet;
+// The fonts the editor offers, from @notesnook/editor; desktop, which has no
+// Tiptap editor, lists the same fonts itself.
+export { getFonts } from "@notesnook/editor";

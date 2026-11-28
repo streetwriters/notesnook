@@ -43,6 +43,8 @@ export type { ModalProps, ModalStyles } from "../contracts/dialog";
 export type * from "../contracts/events";
 export type { EditorAttachment, EditorHeading } from "../contracts/editor";
 export type * from "../contracts/style";
+// web's sx is theme-ui's, so the restricted form is @notesnook/ui's own
+export type { RestrictedSxProp } from "@notesnook/ui";
 export type {
   CalculateViewLocation,
   CalculateViewLocationParams,

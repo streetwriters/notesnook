@@ -24,6 +24,7 @@ import Field from "../field";
 import { showToast } from "../../utils/toast";
 import { ErrorText } from "../error-text";
 import { strings } from "@notesnook/intl";
+import { environment } from "@platform";
 
 type UnlockViewProps = {
   title: string;
@@ -110,7 +111,14 @@ export function UnlockView(props: UnlockViewProps) {
         data-test-id="unlock-note-password"
         inputRef={passwordRef}
         autoFocus
-        sx={{ width: ["95%", "95%", 400] }}
+        sx={{
+          width: [
+            "95%",
+            "95%",
+            // desktop's layout has no CSS max()
+            environment.platform === "web" ? "max(30%, 400px)" : 400
+          ]
+        }}
         placeholder={strings.enterPassword()}
         type="password"
         onKeyUp={async (e) => {

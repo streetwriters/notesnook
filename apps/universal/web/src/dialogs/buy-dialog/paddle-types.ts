@@ -17,26 +17,12 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { MenuPresenter } from "@notesnook/ui";
-import { useMenuTrigger, useMenu } from "../../hooks/use-menu";
-import useMobile from "../../hooks/use-mobile";
-
-function GlobalMenuWrapper() {
-  const { isOpen, closeMenu } = useMenuTrigger();
-  const { items, options, isNative } = useMenu();
-  const isMobile = useMobile();
-
-  return (
-    <MenuPresenter
-      isOpen={isOpen && !isNative}
-      onClose={closeMenu}
-      focusOnRender={!options.blocking}
-      blocking={options.blocking}
-      isMobile={isMobile}
-      position={options.position || {}}
-      items={items}
-      title={options.title}
-    />
-  );
-}
-export default GlobalMenuWrapper;
+// The Paddle.js checkout event types buy-dialog/types.ts names; desktop has
+// no Paddle.js and declares the shapes itself.
+export type {
+  CheckoutEventNames,
+  CheckoutEventsCustomer,
+  CheckoutEventsDiscount,
+  CheckoutEventsItem,
+  PaddleEventData
+} from "@paddle/paddle-js";

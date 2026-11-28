@@ -64,7 +64,7 @@ import {
   FreedomPress,
   Xda as XDA,
   Star
-} from "../../assets/files.generated";
+} from "../../assets";
 
 type PlansListProps = {
   selectedPlan?: string | null;

@@ -18,7 +18,13 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Button, Flex, Text } from "@notesnook/ui-kit";
+import {
+  Button,
+  Flex,
+  Text,
+  type UIKeyboardEvent,
+  type UIMouseEvent
+} from "@notesnook/ui-kit";
 import { Plus, Check, Close, CaretDown, CaretRight, SearchIcon } from "./icons";
 import { db } from "../common/db";
 import { checkFeature } from "../common";
@@ -345,7 +351,7 @@ export function NotebookItem(props: {
 
   const check = useCallback(
     (
-      e: React.MouseEvent<HTMLDivElement> | React.KeyboardEvent<HTMLDivElement>
+      e: UIMouseEvent | UIKeyboardEvent
     ) => {
       e.stopPropagation();
       e.preventDefault();

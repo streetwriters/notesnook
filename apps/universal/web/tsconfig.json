@@ -19,6 +19,9 @@
       "@notesnook/ui-kit": [
         "../../../packages/ui/src/kit/web/index.ts"
       ],
+      "@notesnook/ui-kit/contracts/*": [
+        "../../../packages/ui/src/kit/contracts/*"
+      ],
       "@platform": [
         "./src/platform/index.ts"
       ],
@@ -120,6 +123,15 @@
       ],
       "@notesnook/logger": [
         "../../../packages/logger/dist/index.d.mts"
+      ],
+      "cronosjs": [
+        "./node_modules/cronosjs/dist-types/index.d.ts"
+      ],
+      "dayjs/plugin/customParseFormat": [
+        "./node_modules/dayjs/plugin/customParseFormat.d.ts"
+      ],
+      "zustand/shallow": [
+        "./node_modules/zustand/esm/shallow.d.mts"
       ]
     }
   },
