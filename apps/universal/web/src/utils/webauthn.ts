@@ -18,112 +18,52 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { getFormattedDate } from "@notesnook/common";
+import { webauthn } from "@platform";
 
 export type SecurityKeyConfig = {
   firstSalt: Uint8Array;
   label: string;
   rawId: ArrayBuffer;
-  transports: AuthenticatorTransport[];
+  transports: string[];
 };
 
-async function registerSecurityKey(userId: BufferSource, username: string) {
-  const challenge = window.crypto.getRandomValues(new Uint32Array(1));
-  const firstSalt = window.crypto.getRandomValues(new Uint8Array(32));
-  const result = await navigator.credentials.create({
-    publicKey: {
-      challenge: challenge,
-      rp: {
-        name: "Notesnook"
-      },
-      user: {
-        id: userId,
-        name: `${username} (${getFormattedDate(new Date(), "date-time")})`,
-        displayName: username
-      },
-      pubKeyCredParams: [
-        { alg: -7, type: "public-key" }, // ES256
-        { alg: -257, type: "public-key" } // RS256
-      ],
-      authenticatorSelection: {
-        userVerification: "required",
-        residentKey: "required",
-        requireResidentKey: true,
-        authenticatorAttachment: "cross-platform"
-      },
-      extensions: {
-        prf: {
-          eval: {
-            first: firstSalt
-          }
-        }
-      },
-      hints: ["security-key"]
-    }
-  });
+// The browser asks for the security key's PIN itself, so no PIN is passed.
 
-  if (
-    !result ||
-    !(result instanceof PublicKeyCredential) ||
-    !result.getClientExtensionResults().prf?.enabled
-  )
+async function registerSecurityKey(userId: Uint8Array, username: string) {
+  const firstSalt = crypto.getRandomValues(new Uint8Array(32));
+  const made = await webauthn.register({
+    userId,
+    userName: `${username} (${getFormattedDate(new Date(), "date-time")})`,
+    displayName: username,
+    pin: ""
+  });
+  if (!made.prfEnabled)
     throw new Error(
       "Could not register security key: your browser or security key does not support the PRF WebAuthn extension."
     );
 
   return {
-    id: result.id,
     firstSalt,
-    transports: (
-      result.response as AuthenticatorAttestationResponse
-    ).getTransports() as AuthenticatorTransport[],
-    rawId: result.rawId
+    transports: made.transports,
+    rawId: made.credentialId.buffer.slice(
+      made.credentialId.byteOffset,
+      made.credentialId.byteOffset + made.credentialId.byteLength
+    ) as ArrayBuffer
   };
 }
 
-async function getEncryptionKey(config: {
-  rawId: BufferSource;
-  firstSalt: BufferSource;
-  label: string;
-  transports: AuthenticatorTransport[];
-}) {
+async function getEncryptionKey(config: SecurityKeyConfig) {
   const { firstSalt, label, rawId, transports } = config;
-  const challenge = window.crypto.getRandomValues(new Uint32Array(1));
-  const result = await navigator.credentials.get({
-    publicKey: {
-      challenge: challenge,
-      userVerification: "required",
-      allowCredentials: [
-        {
-          id: rawId,
-          type: "public-key",
-          transports
-        }
-      ],
-      extensions: {
-        prf: {
-          eval: {
-            first: firstSalt
-          }
-        }
-      },
-      hints: ["security-key"]
-    }
+  const secret = await webauthn.getPrf({
+    credentialId: new Uint8Array(rawId),
+    salt: firstSalt,
+    pin: "",
+    transports
   });
 
-  if (!result || !(result instanceof PublicKeyCredential))
-    throw new Error("Invalid response.");
-
-  const extensionResult = result.getClientExtensionResults();
-
-  if (!extensionResult.prf?.results?.first)
-    throw new Error(
-      "Could not create encryption key: the WebAuthn PRF response did not include salt bytes."
-    );
-
-  const key = extensionResult.prf.results.first;
-  const keyDerivationKey = await window.crypto.subtle.importKey(
+  const keyDerivationKey = await crypto.subtle.importKey(
     "raw",
-    new Uint8Array(key),
+    secret as BufferSource,
     "HKDF",
     false,
     ["deriveKey"]

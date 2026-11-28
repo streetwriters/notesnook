@@ -71,14 +71,18 @@ export const webauthn: Webauthn = {
       prfEnabled: true
     };
   },
-  async getPrf({ credentialId, salt }) {
+  async getPrf({ credentialId, salt, transports }) {
     const challenge = window.crypto.getRandomValues(new Uint32Array(1));
     const result = await navigator.credentials.get({
       publicKey: {
         challenge,
         userVerification: "required",
         allowCredentials: [
-          { id: credentialId as BufferSource, type: "public-key" }
+          {
+            id: credentialId as BufferSource,
+            type: "public-key",
+            transports: transports as AuthenticatorTransport[] | undefined
+          }
         ],
         extensions: { prf: { eval: { first: salt as BufferSource } } },
         hints: ["security-key"]

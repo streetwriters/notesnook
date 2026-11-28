@@ -39,6 +39,8 @@ export interface Webauthn {
     credentialId: Uint8Array;
     salt: Uint8Array;
     pin: string;
+    /** The transports the key reported at registration, as a hint. */
+    transports?: string[];
   }): Promise<Uint8Array>;
   onStatus(handler: (status: WebauthnStatus) => void): Unsubscribe;
 }
