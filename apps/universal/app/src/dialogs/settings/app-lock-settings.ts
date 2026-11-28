@@ -17,9 +17,9 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { crypto } from "@platform";
+import { environment } from "@platform";
 import { strings } from "@notesnook/intl";
-import { checkFeature, verifyAccount } from "../../common";
+import { verifyAccount } from "../../common";
 import { Checkmark } from "../../components/icons";
 import { showPasswordDialog } from "../../dialogs/password-dialog";
 import {
@@ -33,6 +33,7 @@ import {
 import { useStore as useUserStore } from "../../stores/user-store";
 import { generatePassword } from "../../utils/password-generator";
 import { showToast } from "../../utils/toast";
+import { randomBytes } from "../../interfaces/subtle";
 import { WebAuthn } from "../../utils/webauthn";
 import { PromptDialog } from "../prompt";
 import { SettingComponent, SettingsGroup } from "./types";
@@ -320,7 +321,7 @@ async function registerCredential(type: CredentialType) {
         await register({
           type,
           id: "password",
-          salt: crypto.getRandomValues(new Uint8Array(16)),
+          salt: randomBytes(16),
           iterations: DEFAULT_ITERATIONS
         }).then(() =>
           activate({
@@ -344,13 +345,13 @@ async function registerCredential(type: CredentialType) {
     if (!username) return;
 
     const userId = user
-      ? Buffer.from(user.id, "hex")
+      ? hexToBytes(user.id)
       : // fixed id for unregistered users to avoid creating duplicate credentials
         new Uint8Array([0x61, 0xd1, 0x20, 0x82]);
 
     try {
       const { firstSalt, rawId, transports } =
-        await WebAuthn.registerSecurityKey(userId, username);
+        await WebAuthn.registerSecurityKey(userId, username, await askPin());
 
       await useKeyStore.getState().register({
         type,
@@ -407,7 +408,10 @@ async function verifyCredential(
       });
     } else if (credential.type === "securityKey") {
       const config = credential.config;
-      const { encryptionKey } = await WebAuthn.getEncryptionKey(config);
+      const { encryptionKey } = await WebAuthn.getEncryptionKey(
+        config,
+        await askPin()
+      );
 
       return await action({
         ...credential,
@@ -435,4 +439,28 @@ async function authenticateAppLock() {
     if (!(await useKeyStore.getState().verifyCredential(c)))
       throw new Error(wrongCredentialError(c));
   }));
+}
+
+function hexToBytes(hex: string) {
+  const bytes = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < bytes.length; i++)
+    bytes[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+  return bytes;
+}
+
+// Desktop asks for the security key's PIN; the browser asks itself.
+async function askPin() {
+  if (environment.platform === "web") return "";
+  let pin = "";
+  const ok = await showPasswordDialog({
+    title: strings.appLock(),
+    subtitle: strings.enterPasswordOrPin(),
+    inputs: { pin: { label: "PIN" } },
+    validate: async (values) => {
+      pin = values.pin;
+      return true;
+    }
+  });
+  if (!ok) throw new Error("The operation either timed out or was not allowed");
+  return pin;
 }

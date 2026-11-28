@@ -74,7 +74,7 @@ import {
   UserProfileIcon,
   BoxArrowDown
 } from "../icons";
-import { SortableNavigationItem } from "./navigation-item";
+import { SortableNavigationItem } from "./sortable-navigation-item";
 import {
   getCurrentPath,
   hardNavigate,

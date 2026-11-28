@@ -27,9 +27,14 @@ export type SecurityKeyConfig = {
   transports: string[];
 };
 
-// The browser asks for the security key's PIN itself, so no PIN is passed.
+// The browser asks for the security key's PIN itself, so the PIN shared code
+// passes is always empty and goes unused.
 
-async function registerSecurityKey(userId: Uint8Array, username: string) {
+async function registerSecurityKey(
+  userId: Uint8Array,
+  username: string,
+  _pin = ""
+) {
   const firstSalt = crypto.getRandomValues(new Uint8Array(32));
   const made = await webauthn.register({
     userId,
@@ -52,7 +57,7 @@ async function registerSecurityKey(userId: Uint8Array, username: string) {
   };
 }
 
-async function getEncryptionKey(config: SecurityKeyConfig) {
+async function getEncryptionKey(config: SecurityKeyConfig, _pin = "") {
   const { firstSalt, label, rawId, transports } = config;
   const secret = await webauthn.getPrf({
     credentialId: new Uint8Array(rawId),

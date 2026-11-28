@@ -18,13 +18,13 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import type { ReactNode } from "react";
-import { Text, type SxProp } from "@notesnook/ui-kit";
+import { Text, type ThemeUICSSObject } from "@notesnook/ui-kit";
 import { shell } from "@platform";
 
 export function LinkText(props: {
   href: string;
   children?: ReactNode;
-  sx?: SxProp;
+  sx?: ThemeUICSSObject;
 }) {
   return (
     <Text
