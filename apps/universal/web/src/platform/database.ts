@@ -27,7 +27,7 @@ import { EventSourcePolyfill } from "event-source-polyfill";
 import type { DatabaseHost, DialectOptions } from "../../../app/src/platform";
 import { isFeatureSupported } from "../utils/feature-check";
 import { compression } from "./compression";
-import { lazyObject, once } from "./lazy";
+import { once } from "./lazy";
 
 // The wa-sqlite drivers, the key-store and the storage (openpgp, the crypto
 // worker) load when the database opens, not with the app's entry chunk.
@@ -42,6 +42,36 @@ function isMultiTab() {
   return !!globalThis.SharedWorker && isFeatureSupported("opfs");
 }
 
+/**
+ * A driver that loads the wa-sqlite driver in `init()` and then calls it
+ * directly. The multi-tab driver lets its migration take the connection
+ * first only if no other query's `acquireConnection` runs in between, so
+ * the calls after `init()` must not wait on an extra promise.
+ */
+function lazyDriver(load: () => Promise<Driver>): Driver {
+  const loaded = once(load);
+  let driver: Driver | undefined;
+  const get = () => {
+    if (!driver) throw new Error("Driver not initialized.");
+    return driver;
+  };
+  return {
+    async init() {
+      driver = await loaded();
+      await driver.init();
+    },
+    acquireConnection: () => get().acquireConnection(),
+    beginTransaction: (connection, settings) =>
+      get().beginTransaction(connection, settings),
+    commitTransaction: (connection) => get().commitTransaction(connection),
+    rollbackTransaction: (connection) => get().rollbackTransaction(connection),
+    releaseConnection: (connection) => get().releaseConnection(connection),
+    destroy: async () => driver?.destroy(),
+    // `delete` runs on a fresh, uninitialized driver (see `databaseHost.delete`)
+    delete: async () => (await loaded()).delete()
+  };
+}
+
 function createDialect({ name, encrypted, init }: DialectOptions): Dialect {
   const options = {
     name,
@@ -52,7 +82,7 @@ function createDialect({ name, encrypted, init }: DialectOptions): Dialect {
   };
   return {
     createDriver: () =>
-      lazyObject<Driver>(async () =>
+      lazyDriver(async () =>
         (await sqlite()).createDialect(options).createDriver()
       ),
     createAdapter: () => new SqliteAdapter(),
