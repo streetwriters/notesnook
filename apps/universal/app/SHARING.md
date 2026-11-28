@@ -4,6 +4,8 @@ Code both clients run lives once, in `app/src`. Each client's app folder
 (`web/src`, `desktop/src/app`) holds only what has to differ, and every such
 file is listed below with the reason. A file that is not listed here and
 exists in a client's app folder needs an entry (or a move to `app/src`).
+`node apps/universal/app/tools/check-sharing.mjs` (from the repo root) fails when
+a file is identical in both client folders or is missing from this list.
 
 ## How a shared file finds per-target code
 
