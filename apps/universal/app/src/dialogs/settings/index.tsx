@@ -258,7 +258,7 @@ export const SettingsDialog = DialogManager.register(function SettingsDialog(
         >
           {activeSettings.length > 0 ? (
             activeSettings.map((group) => (
-              <SettingsGroupComponent key={group.key} item={group} />
+              <SettingsGroupComponent item={group} />
             ))
           ) : (
             <Text variant="body" sx={{ color: "paragraph-secondary" }}>
