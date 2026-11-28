@@ -36,6 +36,7 @@ import { RecoveryKeyDialog } from "../recovery-key-dialog";
 import { UserProfile } from "./components/user-profile";
 import { SettingsGroup } from "./types";
 import Config from "../../utils/config";
+import { lifecycle } from "@platform";
 
 export const ProfileSettings: SettingsGroup[] = [
   {
@@ -116,7 +117,7 @@ export const ProfileSettings: SettingsGroup[] = [
               if (ok) {
                 Config.clear();
                 await db.reset();
-                window.location.reload();
+                lifecycle.reload();
               }
             }
           }

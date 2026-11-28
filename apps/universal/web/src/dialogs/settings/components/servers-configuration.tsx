@@ -26,6 +26,7 @@ import { ErrorText } from "../../../components/error-text";
 import { TaskManager } from "../../../common/task-manager";
 import { isServerCompatible } from "@notesnook/core";
 import { strings } from "@notesnook/intl";
+import { lifecycle } from "@platform";
 
 export const ServerIds = [
   "notesnook-sync",
@@ -146,7 +147,7 @@ export function ServersConfiguration() {
                 action() {
                   return new Promise((resolve) => {
                     setTimeout(() => {
-                      window.location.reload();
+                      lifecycle.reload();
                       resolve(undefined);
                     }, 5000);
                   });
@@ -202,7 +203,7 @@ export function ServersConfiguration() {
                 action() {
                   return new Promise((resolve) => {
                     setTimeout(() => {
-                      window.location.reload();
+                      lifecycle.reload();
                       resolve(undefined);
                     }, 5000);
                   });

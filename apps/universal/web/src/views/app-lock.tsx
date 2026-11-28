@@ -30,13 +30,12 @@ import { Button, Flex, Text } from "@notesnook/ui-kit";
 import { Loading, Lock } from "../components/icons";
 import { ErrorText } from "../components/error-text";
 import Field from "../components/field";
-import { startIdleDetection } from "../utils/idle-detection";
-import { onPageVisibilityChanged } from "../utils/page-visibility";
 import { WebAuthn } from "../utils/webauthn";
 import { getDocumentTitle, setDocumentTitle } from "../utils/dom";
 import { CredentialWithoutSecret, useKeyStore } from "../interfaces/key-store";
 import { strings } from "@notesnook/intl";
 import { DialogManager } from "../common/dialog-manager";
+import { lifecycle } from "@platform";
 
 export default function AppLock(props: PropsWithChildren<unknown>) {
   const credentials = useKeyStore((store) => store.activeCredentials());
@@ -111,12 +110,13 @@ export default function AppLock(props: PropsWithChildren<unknown>) {
       return;
 
     if (lockAfter.value > 0) {
-      const stop = startIdleDetection(lockAfter.value * 60 * 1000, () =>
-        useKeyStore.getState().relock()
+      const stop = lifecycle.startIdleDetection(
+        lockAfter.value * 60 * 1000,
+        () => useKeyStore.getState().relock()
       );
       return () => stop();
     } else if (lockAfter.value === 0) {
-      const stop = onPageVisibilityChanged((_, hidden) => {
+      const stop = lifecycle.onVisibilityChanged((_, hidden) => {
         if (hidden) useKeyStore.getState().relock();
       });
 

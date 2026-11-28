@@ -32,7 +32,7 @@ import { strings } from "@notesnook/intl";
 import { db } from "../../common/db";
 import { createDialect } from "../../common/sqlite";
 import { getDeviceInfo } from "../../utils/platform";
-import { clipboard } from "@platform";
+import { clipboard, lifecycle } from "@platform";
 
 const IGNORED_ERRORS = [
   "Error in input stream",
@@ -180,7 +180,7 @@ export function ErrorComponent({ error, resetErrorBoundary }: FallbackProps) {
               <Button
                 variant="error"
                 sx={{ alignSelf: "start", px: 30, mt: 1 }}
-                onClick={() => window.location.reload()}
+                onClick={() => lifecycle.reload()}
               >
                 {strings.reloadApp()}
               </Button>

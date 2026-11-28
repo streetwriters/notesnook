@@ -33,10 +33,6 @@ import { Notice } from "../common/notices";
 import { EVENTS, SYNC_CHECK_IDS, SyncOptions } from "@notesnook/core";
 import { logger } from "../utils/logger";
 import Config from "../utils/config";
-import {
-  onNetworkStatusChanged,
-  onPageVisibilityChanged
-} from "../utils/page-visibility";
 import { NetworkCheck } from "../utils/network-check";
 import { Color, Notebook, Tag } from "@notesnook/core";
 import { strings } from "@notesnook/intl";
@@ -44,6 +40,7 @@ import { useEditorStore } from "./editor-store";
 import { useEditorManager } from "../components/editor/manager";
 import { exitFullscreen } from "../utils/fullscreen";
 import { NavigationTabItem } from "../components/navigation-menu";
+import { lifecycle } from "@platform";
 
 type SyncState =
   | "synced"
@@ -73,7 +70,7 @@ class AppStore extends BaseStore<AppStore> {
   isSyncEnabled = Config.get("syncEnabled", true);
   isRealtimeSyncEnabled = Config.get("isRealtimeSyncEnabled", true);
   syncStatus: SyncStatus = {
-    key: navigator.onLine ? "disabled" : "offline",
+    key: lifecycle.isOnline() ? "disabled" : "offline",
     progress: null,
     type: undefined
   };
@@ -131,7 +128,7 @@ class AppStore extends BaseStore<AppStore> {
       this.updateSyncStatus("failed");
     });
 
-    onNetworkStatusChanged(async (status) => {
+    lifecycle.onNetworkStatusChanged(async (status) => {
       if (status === "offline") {
         await this.abortSync("offline");
       } else {
@@ -143,7 +140,7 @@ class AppStore extends BaseStore<AppStore> {
       }
     });
 
-    onPageVisibilityChanged(async (_, documentHidden) => {
+    lifecycle.onVisibilityChanged(async (_, documentHidden) => {
       if (documentHidden) return;
 
       logger.info("Page visibility changed. Reconnecting SSE...");
@@ -304,7 +301,7 @@ class AppStore extends BaseStore<AppStore> {
         options,
         syncing: this.isSyncing(),
         syncDisabled: !this.get().isSyncEnabled,
-        offline: !navigator.onLine
+        offline: !lifecycle.isOnline()
       });
       if (this.isSyncing()) pendingSync = options;
       return;
@@ -348,7 +345,7 @@ class AppStore extends BaseStore<AppStore> {
         if (
           err?.message?.indexOf("Failed to fetch") > -1 ||
           err?.message?.indexOf("Could not connect to the Sync server.") > -1 ||
-          !navigator.onLine ||
+          !lifecycle.isOnline() ||
           !(await networkCheck.waitForInternet())
         )
           return;

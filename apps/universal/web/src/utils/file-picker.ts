@@ -17,9 +17,9 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { PAGE_VISIBILITY_CHANGE } from "./page-visibility";
 import { strings } from "@notesnook/intl";
 import { TaskManager } from "../common/task-manager";
+import { lifecycle } from "@platform";
 
 type FilePickerOptions = { acceptedFileTypes: string; multiple?: boolean };
 
@@ -27,7 +27,7 @@ export async function showFilePicker({
   acceptedFileTypes,
   multiple
 }: FilePickerOptions): Promise<File[]> {
-  PAGE_VISIBILITY_CHANGE.ignore = true;
+  lifecycle.ignoreNextVisibilityChange();
   const input = document.createElement("input");
   input.setAttribute("type", "file");
   input.setAttribute("multiple", `${multiple || false}`);

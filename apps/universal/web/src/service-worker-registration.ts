@@ -16,6 +16,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+import { lifecycle } from "@platform";
 
 // This optional code is used to register a service worker.
 // register() is not called by default.
@@ -143,7 +144,7 @@ function checkValidServiceWorker(
         // No service worker found. Probably a different app. Reload the page.
         navigator.serviceWorker.ready.then((registration) => {
           registration.unregister().then(() => {
-            window.location.reload();
+            lifecycle.reload();
           });
         });
       } else {

@@ -26,13 +26,11 @@ import {
 import dayjs from "dayjs";
 import { TimeFormat, DayFormat } from "@notesnook/core";
 import { TrashCleanupInterval } from "@notesnook/core";
-import {
-  strings,
-  AVAILABLE_LANGUAGES
-} from "@notesnook/intl";
+import { strings, AVAILABLE_LANGUAGES } from "@notesnook/intl";
 import { desktop } from "../../common/desktop-bridge";
 import { ConfirmDialog } from "../confirm";
 import { checkFeature } from "../../common";
+import { lifecycle } from "@platform";
 
 export const BehaviourSettings: SettingsGroup[] = [
   {
@@ -67,7 +65,7 @@ export const BehaviourSettings: SettingsGroup[] = [
                 if (IS_DESKTOP_APP && desktop) {
                   await desktop.integration.setAppLanguage.mutate(newLang);
                 }
-                window.location.reload();
+                lifecycle.reload();
               }
             },
             selectedOption: () => {

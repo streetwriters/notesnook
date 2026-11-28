@@ -75,11 +75,11 @@ import { EditorActionBar } from "./action-bar";
 import { logger } from "../../utils/logger";
 import { NoteLinkingDialog } from "../../dialogs/note-linking-dialog";
 import { strings } from "@notesnook/intl";
-import { onPageVisibilityChanged } from "../../utils/page-visibility";
 import { Pane, SplitPane } from "../split-pane";
 import { TITLE_BAR_HEIGHT } from "../title-bar";
 import { isMobile } from "../../hooks/use-mobile";
 import { ConfirmDialog } from "../../dialogs/confirm";
+import { lifecycle } from "@platform";
 
 const PDFPreview = React.lazy(() => import("../pdf-preview"));
 
@@ -521,7 +521,7 @@ export function Editor(props: EditorProps) {
   }, [id]);
 
   useEffect(() => {
-    const unsub = onPageVisibilityChanged((_, hidden) => {
+    const unsub = lifecycle.onVisibilityChanged((_, hidden) => {
       if (hidden) {
         saveSessionContentIfNotSaved(id);
       }
