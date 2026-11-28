@@ -99,6 +99,24 @@
       ],
       "@notesnook/theme": [
         "../../../packages/theme/dist/types/index.d.ts"
+      ],
+      "@notesnook-importer/core/dist/src/models": [
+        "./node_modules/@notesnook-importer/core/dist/src/models/index.d.ts"
+      ],
+      "async-mutex": [
+        "./node_modules/async-mutex/lib/index.d.ts"
+      ],
+      "snarkdown": [
+        "./node_modules/snarkdown/snarkdown.d.ts"
+      ],
+      "w3c-keyname": [
+        "./node_modules/w3c-keyname/index.d.ts"
+      ],
+      "zustand-mutative": [
+        "./node_modules/zustand-mutative/dist/index.d.mts"
+      ],
+      "zustand/middleware": [
+        "./node_modules/zustand/esm/middleware.d.mts"
       ]
     }
   },

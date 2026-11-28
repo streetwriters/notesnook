@@ -77,10 +77,11 @@ const [useStore, store] = createStore(
 );
 export { useStore, store };
 
+// The desktop app also takes announcements aimed at its OS.
 export const allowedPlatforms = [
   "all",
   environment.platform,
-  ...(environment.os
+  ...(environment.platform === "desktop" && environment.os
     ? [{ macOS: "darwin", Windows: "win32", Linux: "linux" }[environment.os]]
     : [])
 ];

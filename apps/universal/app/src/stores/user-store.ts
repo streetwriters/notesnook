@@ -22,14 +22,14 @@ import { db } from "../common/db";
 import BaseStore from "./index";
 import { EVENTS } from "@notesnook/core";
 import Config from "../utils/config";
-import { hashNavigate } from "../navigation";
+import { hashNavigate, navigate } from "../navigation";
 import { AuthenticatorType, User } from "@notesnook/core";
 import { ConfirmDialog } from "../dialogs/confirm";
 import { OnboardingDialog } from "../dialogs/onboarding-dialog";
 import { strings } from "@notesnook/intl";
 import { isUserSubscribed } from "../hooks/use-is-user-premium";
 import { resetFeatures } from "../common";
-import { history } from "@platform";
+import { environment, history } from "@platform";
 
 class UserStore extends BaseStore<UserStore> {
   isLoggedIn?: boolean;
@@ -48,7 +48,10 @@ class UserStore extends BaseStore<UserStore> {
   init = () => {
     db.eventManager.subscribe(EVENTS.userSessionExpired, async () => {
       Config.set("sessionExpired", true);
-      history.hardNavigate({ path: "/sessionexpired", hash: "", search: "" });
+      // a page load on web; the desktop app keeps its window and navigates
+      if (environment.platform === "web")
+        history.hardNavigate({ path: "/sessionexpired", hash: "", search: "" });
+      else navigate("/sessionexpired", { replace: true, notify: true });
     });
 
     db.user.getUser().then((user) => {
@@ -180,5 +183,12 @@ class UserStore extends BaseStore<UserStore> {
 
 const [useStore, store] = createStore<UserStore>(
   (set, get) => new UserStore(set, get)
+);
+// The desktop app shows its first screen before the database opens, from this.
+useStore.subscribe(
+  (state) => state.isLoggedIn,
+  (isLoggedIn) => {
+    if (isLoggedIn !== undefined) Config.set("isLoggedIn", isLoggedIn);
+  }
 );
 export { useStore, store };

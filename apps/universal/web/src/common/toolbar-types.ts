@@ -17,23 +17,9 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { files, type WritableFile } from "@platform";
-
-function toWritableStream(file: WritableFile, signal?: AbortSignal) {
-  const stream = new WritableStream<Uint8Array>({
-    write: (chunk) => file.write(chunk),
-    close: () => file.close(),
-    abort: () => file.abort()
-  });
-  signal?.addEventListener("abort", () => {
-    stream.abort().catch(() => {});
-  });
-  return stream;
-}
-
-export async function createWriteStream(
-  filename: string,
-  options?: { signal?: AbortSignal }
-) {
-  return toWritableStream(await files.create(filename), options?.signal);
-}
+// The web app takes the toolbar types from @notesnook/editor, which
+// re-exports @notesnook/editor-ui's; desktop imports editor-ui directly.
+export type {
+  ToolbarDefinition,
+  ToolbarGroupDefinition
+} from "@notesnook/editor";

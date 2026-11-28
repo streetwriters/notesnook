@@ -29,6 +29,7 @@ import { useKeyStore } from "./interfaces/key-store";
 import { usePromise } from "@notesnook/common";
 import { AuthProps } from "./views/auth";
 import { loadDatabase } from "./hooks/use-database";
+import { setDatabaseReady } from "./stores/boot-store";
 import AppLock from "./views/app-lock";
 import { Text } from "@notesnook/ui-kit";
 import { EV, EVENTS } from "@notesnook/core";
@@ -107,6 +108,8 @@ function RouteWrapper(props: {
   const result = usePromise(async () => {
     performance.mark("load:database");
     await loadDatabase(persistence);
+    // the screens render once the database is up, so it is ready here
+    setDatabaseReady({});
   }, [path, persistence]);
 
   if (result.status === "rejected") {
