@@ -19,7 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import "../app.css";
 import { useEffect, useState } from "react";
-import { Flex } from "@theme-ui/components";
+import { Flex } from "@notesnook/ui-kit";
 import { hardNavigate, useQueryParams } from "../navigation";
 import { CheckoutEventNames, initializePaddle } from "@paddle/paddle-js";
 import { CLIENT_PADDLE_TOKEN } from "../dialogs/buy-dialog/paddle";

@@ -228,7 +228,7 @@ import {
 } from "@mdi/js";
 import { useTheme } from "@emotion/react";
 import { Theme } from "@notesnook/theme";
-import { Flex, FlexProps } from "@theme-ui/components";
+import { Flex, FlexProps } from "@notesnook/ui-kit";
 import { isThemeColor, SchemeColors } from "@notesnook/theme";
 import EyeClosed from "@notesnook/icons/eye-closed.svg?react";
 import EyeOpen from "@notesnook/icons/eye-open.svg?react";

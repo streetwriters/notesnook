@@ -19,7 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import ListItem from "../list-item";
 import { navigate } from "../../navigation";
-import { Flex, Text } from "@theme-ui/components";
+import { Flex, Text } from "@notesnook/ui-kit";
 import { store as appStore } from "../../stores/app-store";
 import { store as settingStore } from "../../stores/setting-store";
 import { db } from "../../common/db";

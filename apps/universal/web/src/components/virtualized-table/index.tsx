@@ -18,9 +18,9 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { Virtualizer } from "@tanstack/react-virtual";
-import { Flex } from "@theme-ui/components";
+import { Flex } from "@notesnook/ui-kit";
 import React, { useLayoutEffect, useRef, useState } from "react";
-import { TableVirtuoso } from "react-virtuoso";
+import { TableVirtuoso } from "@notesnook/ui-kit";
 
 export type VirtualizedTableRowProps<T, C> = {
   item: T;

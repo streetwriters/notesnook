@@ -31,7 +31,7 @@ import { usePromise } from "@notesnook/common";
 import { AuthProps } from "./views/auth";
 import { loadDatabase } from "./hooks/use-database";
 import AppLock from "./views/app-lock";
-import { Text } from "@theme-ui/components";
+import { Text } from "@notesnook/ui-kit";
 import { EV, EVENTS } from "@notesnook/core";
 import { useEffect, useState } from "react";
 import { isAuthRoute } from "./navigation/auth-routes";

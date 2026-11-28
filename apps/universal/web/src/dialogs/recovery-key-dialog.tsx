@@ -18,7 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import React, { useState } from "react";
-import { Text, Flex, Button, Box } from "@theme-ui/components";
+import { Text, Flex, Button, Box } from "@notesnook/ui-kit";
 import Dialog from "../components/dialog";
 import { db } from "../common/db";
 import Logo from "../assets/notesnook-logo.png";

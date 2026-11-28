@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { Flex, Link, Text } from "@theme-ui/components";
+import { Flex, Link, Text } from "@notesnook/ui-kit";
 import Field from "../components/field";
 import Dialog from "../components/dialog";
 import { useState } from "react";
@@ -76,8 +76,7 @@ export const IssueDialog = DialogManager.register(function IssueDialog(
               body: requestData.body,
               userId: userstore.get().user?.id
             });
-            if (!response)
-              throw new Error(strings.couldNotSubmitBugReport());
+            if (!response) throw new Error(strings.couldNotSubmitBugReport());
             if ("error" in response) throw new Error(response.error);
 
             props.onClose(true);

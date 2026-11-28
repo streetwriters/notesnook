@@ -17,7 +17,8 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { Button, ButtonProps, Text, RestrictedSxProp } from "@notesnook/ui";
+import { RestrictedSxProp } from "@notesnook/ui";
+import { Button, ButtonProps, Text } from "@notesnook/ui-kit";
 import { ForwardedRef, ReactNode, forwardRef } from "react";
 import { Icon, IconProps } from "../icons";
 

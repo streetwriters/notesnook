@@ -18,7 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { createButtonVariant, ThemeColor } from "@notesnook/theme";
-import { Button, Flex, FlexProps } from "@theme-ui/components";
+import { Button, Flex, FlexProps } from "@notesnook/ui-kit";
 import { Icon } from "../icons";
 
 type TabItemProps = {

@@ -26,7 +26,7 @@ import {
   Trash,
   ClockCounterClockwise
 } from "../icons";
-import { Flex, Text } from "@theme-ui/components";
+import { Flex, Text } from "@notesnook/ui-kit";
 import TimeAgo from "../time-ago";
 import { toTitleCase } from "@notesnook/common";
 import { MenuItem } from "@notesnook/ui";

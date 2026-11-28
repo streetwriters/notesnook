@@ -19,7 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { useState } from "react";
 import { Copy, Loading } from "../../../components/icons";
-import { Button, Link, Flex, Text, Grid } from "@theme-ui/components";
+import { Button, Link, Flex, Text, Grid } from "@notesnook/ui-kit";
 import { usePromise } from "@notesnook/common";
 import { db } from "../../../common/db";
 import { writeToClipboard } from "../../../utils/clipboard";
@@ -157,10 +157,7 @@ export function CirclePartners() {
                         partnerId: partner.id,
                         code: result.code
                       });
-                      showToast(
-                        "success",
-                        strings.codeRedeemedSuccessfully()
-                      );
+                      showToast("success", strings.codeRedeemedSuccessfully());
                     }
                   }}
                 >

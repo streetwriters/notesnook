@@ -27,7 +27,7 @@ import {
   Input,
   Label,
   Text
-} from "@theme-ui/components";
+} from "@notesnook/ui-kit";
 import { store, useStore } from "../stores/attachment-store";
 import { formatBytes, usePromise, useResolvedItem } from "@notesnook/common";
 import Dialog from "../components/dialog";

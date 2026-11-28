@@ -20,7 +20,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import { useState } from "react";
 import Field from "../components/field";
 import Dialog from "../components/dialog";
-import { Box, Button, Text } from "@theme-ui/components";
+import { Box, Button, Text } from "@notesnook/ui-kit";
 import { BaseDialogProps, DialogManager } from "../common/dialog-manager";
 import { strings } from "@notesnook/intl";
 

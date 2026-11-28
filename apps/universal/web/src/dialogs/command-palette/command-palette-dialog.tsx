@@ -24,13 +24,13 @@ import {
   usePromise
 } from "@notesnook/common";
 import { EVENTS, fuzzy, Note, Notebook, Reminder, Tag } from "@notesnook/core";
-import { Box, Button, Flex, Text } from "@theme-ui/components";
+import { Box, Button, Flex, Text } from "@notesnook/ui-kit";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   GroupedVirtuoso,
   GroupedVirtuosoHandle,
   CalculateViewLocation
-} from "react-virtuoso";
+} from "@notesnook/ui-kit";
 import { db } from "../../common/db";
 import { BaseDialogProps, DialogManager } from "../../common/dialog-manager";
 import Dialog from "../../components/dialog";

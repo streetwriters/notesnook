@@ -20,7 +20,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import Dialog from "../components/dialog";
 import { Profile } from "@notesnook/core";
 import AvatarEditor from "react-avatar-editor";
-import { Button, Flex, Slider } from "@theme-ui/components";
+import { Button, Flex, Slider } from "@notesnook/ui-kit";
 import { User } from "../components/icons";
 import { useRef, useState } from "react";
 import { showFilePicker } from "../utils/file-picker";

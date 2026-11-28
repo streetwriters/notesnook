@@ -24,7 +24,7 @@ import {
   ItemProps,
   Virtuoso,
   VirtuosoHandle
-} from "react-virtuoso";
+} from "@notesnook/ui-kit";
 import { useKeyboardListNavigation } from "../../hooks/use-keyboard-list-navigation";
 import { CustomScrollbarsVirtualList, waitForElement } from "../list-container";
 

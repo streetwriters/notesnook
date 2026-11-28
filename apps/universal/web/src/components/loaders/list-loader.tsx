@@ -19,7 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { memo } from "react";
 import Skeleton from "react-loading-skeleton";
-import { Box, Flex } from "@theme-ui/components";
+import { Box, Flex } from "@notesnook/ui-kit";
 import "react-loading-skeleton/dist/skeleton.css";
 import { getRandomArbitrary } from "@notesnook/common";
 

@@ -20,7 +20,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import { useEffect, useRef, useState } from "react";
 import { useStore as useAppStore } from "../stores/app-store";
 import { hashNavigate, navigate } from "../navigation";
-import { Button, Flex, Text } from "@theme-ui/components";
+import { Button, Flex, Text } from "@notesnook/ui-kit";
 import {
   LinkSimple,
   MoreHorizontal,

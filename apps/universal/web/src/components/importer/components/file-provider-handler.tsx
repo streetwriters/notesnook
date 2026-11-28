@@ -25,7 +25,7 @@ import {
 } from "@notesnook-importer/core";
 import { formatBytes, getFormattedDate } from "@notesnook/common";
 import { ScrollContainer } from "@notesnook/ui";
-import { Button, Flex, Input, Text } from "@theme-ui/components";
+import { Button, Flex, Input, Text } from "@notesnook/ui-kit";
 import { xxhash64 } from "hash-wasm";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useDropzone } from "react-dropzone";

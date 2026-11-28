@@ -17,7 +17,8 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { Button, Flex, Text, Box, ScrollContainer } from "@notesnook/ui";
+import { ScrollContainer } from "@notesnook/ui";
+import { Button, Flex, Text, Box } from "@notesnook/ui-kit";
 import React, { useEffect, useState } from "react";
 import {
   ArrowLeft,
@@ -254,7 +255,6 @@ export function EditorActionBar({
         sx={{
           alignItems: "center",
           justifyContent: "center",
-          // @ts-expect-error
           mr:
             hasNativeWindowControls && !isMac() && !isMobile && !isTablet
               ? `calc(100vw - env(titlebar-area-width))`

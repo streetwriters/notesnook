@@ -18,7 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { useEffect, useState } from "react";
-import { Flex, Text } from "@theme-ui/components";
+import { Flex, Text } from "@notesnook/ui-kit";
 import { db } from "../common/db";
 import Dialog from "../components/dialog";
 import { useStore, store } from "../stores/tag-store";
@@ -36,7 +36,7 @@ import {
   useRelationChangesStore
 } from "../stores/relation-changes-store";
 import { checkFeature } from "../common";
-import { Box } from "@notesnook/ui";
+import { Box } from "@notesnook/ui-kit";
 import { Tag as TagIcon } from "../components/icons";
 
 const TAG_ITEM_HEIGHT = 35;

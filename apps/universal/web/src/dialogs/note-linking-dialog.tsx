@@ -27,7 +27,7 @@ import {
   VirtualizedGrouping,
   createInternalLink
 } from "@notesnook/core";
-import { Button, Flex, Text } from "@theme-ui/components";
+import { Button, Flex, Text } from "@notesnook/ui-kit";
 import { LinkAttributes } from "@notesnook/editor";
 import {
   NoteResolvedData,
@@ -38,7 +38,7 @@ import { Lock } from "../components/icons";
 import { ellipsize } from "@notesnook/core";
 import { BaseDialogProps, DialogManager } from "../common/dialog-manager";
 import { strings } from "@notesnook/intl";
-import { Virtuoso } from "react-virtuoso";
+import { Virtuoso } from "@notesnook/ui-kit";
 import { CustomScrollbarsVirtualList } from "../components/list-container";
 import { UpgradeDialog } from "./buy-dialog/upgrade-dialog";
 

@@ -32,7 +32,7 @@ import {
   Ellipse
 } from "../icons";
 import { useEffect, useRef } from "react";
-import { Flex, Text } from "@theme-ui/components";
+import { Flex, Text } from "@notesnook/ui-kit";
 import { db } from "../../common/db";
 import { Menu, useMenuTrigger } from "../../hooks/use-menu";
 import { MenuButtonItem, MenuItem } from "@notesnook/ui";
@@ -94,10 +94,10 @@ const orderByMenu: (options: GroupingMenuOptions) => MenuItem = (options) => ({
           options.groupOptions.sortBy === "title"
             ? strings.aToZ()
             : options.groupOptions.sortBy === "dueDate"
-              ? strings.earliestFirst()
-              : options.groupOptions.sortBy === "relevance"
-                ? strings.leastRelevantFirst()
-                : strings.oldestToNewest()
+            ? strings.earliestFirst()
+            : options.groupOptions.sortBy === "relevance"
+            ? strings.leastRelevantFirst()
+            : strings.oldestToNewest()
       },
       {
         key: "desc",
@@ -105,10 +105,10 @@ const orderByMenu: (options: GroupingMenuOptions) => MenuItem = (options) => ({
           options.groupOptions.sortBy === "title"
             ? strings.zToA()
             : options.groupOptions.sortBy === "dueDate"
-              ? strings.latestFirst()
-              : options.groupOptions.sortBy === "relevance"
-                ? strings.mostRelevantFirst()
-                : strings.newestToOldest()
+            ? strings.latestFirst()
+            : options.groupOptions.sortBy === "relevance"
+            ? strings.mostRelevantFirst()
+            : strings.newestToOldest()
       }
     ])
   }
@@ -223,8 +223,8 @@ function getGroupOptions(
     : context?.type === "notebook" ||
       context?.type === "tag" ||
       context?.type === "color"
-      ? db.settings.getGroupOptionsById(context.id, context.type)
-      : db.settings.getGroupOptions(groupingKey);
+    ? db.settings.getGroupOptionsById(context.id, context.type)
+    : db.settings.getGroupOptions(groupingKey);
 }
 
 async function setGroupOptions(

@@ -18,7 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { PropsWithChildren, useEffect, useRef } from "react";
-import { Box, Button, Text, Flex } from "@notesnook/ui";
+import { Box, Button, Text, Flex } from "@notesnook/ui-kit";
 import {
   Close,
   Menu,

@@ -17,10 +17,10 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { Button, ButtonProps, Flex, Text, Box } from "@theme-ui/components";
+import { Button, ButtonProps, Flex, Text, Box } from "@notesnook/ui-kit";
 import { SxProp } from "@theme-ui/core";
 import React from "react";
-import ReactModal from "react-modal";
+import { Modal as ReactModal } from "@notesnook/ui-kit";
 import { useStore as useThemeStore } from "../../stores/theme-store";
 import { Close, Loading } from "../icons";
 import { FlexScrollContainer } from "../scroll-container";

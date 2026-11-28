@@ -18,7 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { forwardRef } from "react";
-import { ScrollerProps } from "react-virtuoso";
+import { ScrollerProps } from "@notesnook/ui-kit";
 import ScrollContainer from "./scroll-container";
 
 export const SidebarScroller = forwardRef<HTMLDivElement, ScrollerProps>(

@@ -19,7 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { DialogManager } from "../../common/dialog-manager";
 import BaseDialog from "../../components/dialog";
-import { Flex, Text } from "@theme-ui/components";
+import { Flex, Text } from "@notesnook/ui-kit";
 import { PLAN_METADATA } from "./plans";
 import { useStore as useUserStore } from "../../stores/user-store";
 import { db } from "../../common/db";

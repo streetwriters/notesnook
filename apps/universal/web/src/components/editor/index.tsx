@@ -26,7 +26,7 @@ import React, {
   useLayoutEffect,
   useCallback
 } from "react";
-import { Box, Button, Flex, Progress, Text } from "@theme-ui/components";
+import { Box, Button, Flex, Progress, Text } from "@notesnook/ui-kit";
 import Properties from "../properties";
 import {
   useEditorStore,

@@ -18,7 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { Virtualizer, useVirtualizer } from "@tanstack/react-virtual";
-import { Box } from "@theme-ui/components";
+import { Box } from "@notesnook/ui-kit";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 type VirtualizedGridProps<T> = {

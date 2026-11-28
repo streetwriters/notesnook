@@ -19,7 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { scrollIntoViewById, TOCItem } from "@notesnook/editor";
 import { strings } from "@notesnook/intl";
-import { Button, Flex, Text } from "@theme-ui/components";
+import { Button, Flex, Text } from "@notesnook/ui-kit";
 import React, { useLayoutEffect } from "react";
 import { Circle, CaretDown } from "../icons";
 import { Section } from "../properties";

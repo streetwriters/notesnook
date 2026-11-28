@@ -40,7 +40,7 @@ import {
   LinkAttributes,
   type Selection
 } from "@notesnook/editor";
-import { Box, Flex } from "@theme-ui/components";
+import { Box, Flex } from "@notesnook/ui-kit";
 import {
   PropsWithChildren,
   useEffect,

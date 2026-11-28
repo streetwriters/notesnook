@@ -26,7 +26,7 @@ import {
 } from "react";
 import { isFeatureAvailable, usePromise } from "@notesnook/common";
 // import { KeyChain } from "../interfaces/key-store";
-import { Button, Flex, Text } from "@theme-ui/components";
+import { Button, Flex, Text } from "@notesnook/ui-kit";
 import { Loading, Lock } from "../components/icons";
 import { ErrorText } from "../components/error-text";
 import Field from "../components/field";

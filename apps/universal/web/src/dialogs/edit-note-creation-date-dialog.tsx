@@ -21,7 +21,7 @@ import { getFormattedDate } from "@notesnook/common";
 import { getTimeFormat } from "@notesnook/core";
 import { strings } from "@notesnook/intl";
 import { PopupPresenter } from "@notesnook/ui";
-import { Flex } from "@theme-ui/components";
+import { Flex } from "@notesnook/ui-kit";
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
 import { useRef, useState } from "react";

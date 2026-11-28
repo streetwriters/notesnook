@@ -18,7 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Box, Button, Flex, Image, Text } from "@theme-ui/components";
+import { Box, Button, Flex, Image, Text } from "@notesnook/ui-kit";
 import {
   Trash,
   Archive,

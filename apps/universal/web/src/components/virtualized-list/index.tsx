@@ -18,7 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { Virtualizer, useVirtualizer } from "@tanstack/react-virtual";
-import { Box, BoxProps } from "@theme-ui/components";
+import { Box, BoxProps } from "@notesnook/ui-kit";
 import React, { useLayoutEffect, useRef, useState } from "react";
 
 export type VirtualizedListProps<T, C> = {

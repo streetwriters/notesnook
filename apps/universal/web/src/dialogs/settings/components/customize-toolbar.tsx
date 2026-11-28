@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { Button, Flex, FlexProps, Text } from "@theme-ui/components";
+import { Button, Flex, FlexProps, Text } from "@notesnook/ui-kit";
 import {
   getAllTools,
   getToolDefinition,
@@ -47,7 +47,7 @@ import { useEffect, useState } from "react";
 import { CSS } from "@dnd-kit/utilities";
 import { createPortal } from "react-dom";
 import { getId } from "@notesnook/core";
-import { Label } from "@theme-ui/components";
+import { Label } from "@notesnook/ui-kit";
 import { useToolbarConfig } from "../../../components/editor/manager";
 import {
   getAllPresets,

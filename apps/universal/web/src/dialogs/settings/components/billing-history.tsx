@@ -19,7 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { useEffect, useState } from "react";
 import { Copy, Loading } from "../../../components/icons";
-import { Box, Button, Link, Flex, Text } from "@theme-ui/components";
+import { Box, Button, Link, Flex, Text } from "@notesnook/ui-kit";
 import { getFormattedDate, usePromise } from "@notesnook/common";
 import { strings } from "@notesnook/intl";
 import { db } from "../../../common/db";

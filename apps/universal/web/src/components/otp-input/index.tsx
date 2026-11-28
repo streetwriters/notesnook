@@ -24,7 +24,7 @@ import {
   KeyboardEvent,
   ClipboardEvent
 } from "react";
-import { Flex, Input } from "@notesnook/ui";
+import { Flex, Input } from "@notesnook/ui-kit";
 
 type OtpInputProps = {
   length?: number;

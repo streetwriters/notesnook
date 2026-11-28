@@ -20,7 +20,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import { useState } from "react";
 import { getFormattedDate, usePromise } from "@notesnook/common";
 import { InboxItemsHistoryErrorContext } from "@notesnook/core";
-import { Box, Button, Text } from "@theme-ui/components";
+import { Box, Button, Text } from "@notesnook/ui-kit";
 import { db } from "../common/db";
 import { BaseDialogProps, DialogManager } from "../common/dialog-manager";
 import Dialog from "../components/dialog";
@@ -43,10 +43,7 @@ const getColumns = () => [
   { title: "", width: "40px" }
 ];
 
-const ERROR_CHIP_STYLES: Record<
-  string,
-  { bg: string; color: string }
-> = {
+const ERROR_CHIP_STYLES: Record<string, { bg: string; color: string }> = {
   get [strings.decryptionFailed()]() {
     return { bg: "background-error", color: "accent-error" };
   },

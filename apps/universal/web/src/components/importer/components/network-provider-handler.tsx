@@ -23,7 +23,7 @@ import {
   transform
 } from "@notesnook-importer/core";
 import { ScrollContainer } from "@notesnook/ui";
-import { Button, Flex, Text } from "@theme-ui/components";
+import { Button, Flex, Text } from "@notesnook/ui-kit";
 import { xxhash64 } from "hash-wasm";
 import { useRef, useState } from "react";
 import { importNote } from "../../../utils/importer";

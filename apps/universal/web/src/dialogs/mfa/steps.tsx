@@ -26,7 +26,7 @@ import React, {
   useRef,
   useState
 } from "react";
-import { Text, Flex, Button, Box, Image } from "@theme-ui/components";
+import { Text, Flex, Button, Box, Image } from "@notesnook/ui-kit";
 import { useSessionState } from "../../hooks/use-session-state";
 import {
   Loading,

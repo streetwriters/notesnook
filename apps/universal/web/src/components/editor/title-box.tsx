@@ -18,7 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import React, { useEffect, useLayoutEffect, useMemo, useRef } from "react";
-import { Textarea } from "@theme-ui/components";
+import { Textarea } from "@notesnook/ui-kit";
 import { SaveState, useEditorStore } from "../../stores/editor-store";
 import { debounceWithId } from "@notesnook/common";
 import { useEditorConfig, useEditorManager } from "./manager";

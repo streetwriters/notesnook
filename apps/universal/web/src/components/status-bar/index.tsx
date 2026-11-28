@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { Flex } from "@notesnook/ui";
+import { Flex } from "@notesnook/ui-kit";
 import { StatusBarItem } from "./status-bar-item";
 import EditorFooter from "../editor/footer";
 import {
@@ -228,7 +228,9 @@ const syncStatusFilters: SyncStatusFilter[] = [
     icon: ArrowsClockwise,
     text: ({ lastSynced }) =>
       lastSynced
-        ? `${strings.synced()} ${getTimeAgo(lastSynced, "short", { minInterval: 1000 })}`
+        ? `${strings.synced()} ${getTimeAgo(lastSynced, "short", {
+            minInterval: 1000
+          })}`
         : strings.clickToSync(),
     tooltip: () => strings.allChangesSynced()
   },

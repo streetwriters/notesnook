@@ -19,7 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { getFormattedHistorySessionDate } from "@notesnook/common";
 import { HistorySession } from "@notesnook/core";
-import { Flex, Text } from "@theme-ui/components";
+import { Flex, Text } from "@notesnook/ui-kit";
 import TimeAgo from "../time-ago";
 import { Lock } from "../icons";
 import { useEditorStore } from "../../stores/editor-store";

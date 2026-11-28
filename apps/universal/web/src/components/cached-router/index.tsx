@@ -25,7 +25,7 @@ import useRoutes from "../../hooks/use-routes";
 import RouteContainer from "../route-container";
 import routes from "../../navigation/routes";
 import { Freeze } from "react-freeze";
-import { Flex } from "@theme-ui/components";
+import { Flex } from "@notesnook/ui-kit";
 
 function CachedRouter() {
   const [RouteResult, location] = useRoutes(routes, {

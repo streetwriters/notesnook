@@ -25,7 +25,7 @@ import {
   useThemeEngineStore
 } from "@notesnook/theme";
 import { PropsWithChildren, useEffect } from "react";
-import { BoxProps } from "@theme-ui/components";
+import { BoxProps } from "@notesnook/ui-kit";
 import { useStore as useThemeStore } from "../../stores/theme-store";
 import { useSystemTheme } from "../../hooks/use-system-theme";
 

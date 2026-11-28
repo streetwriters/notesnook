@@ -18,7 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { useEffect, useState, useRef, useCallback } from "react";
-import { Flex } from "@theme-ui/components";
+import { Flex } from "@notesnook/ui-kit";
 import { Loader } from "../../components/loader";
 import { PaddleEvent, Plan, PricingInfo } from "./types";
 import { ScrollContainer } from "@notesnook/ui";

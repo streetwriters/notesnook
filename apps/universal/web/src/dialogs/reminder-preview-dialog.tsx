@@ -18,7 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import Dialog from "../components/dialog";
-import { Button, Flex, Text } from "@theme-ui/components";
+import { Button, Flex, Text } from "@notesnook/ui-kit";
 import { db } from "../common/db";
 import { Reminder } from "@notesnook/core";
 import IconTag from "../components/icon-tag";

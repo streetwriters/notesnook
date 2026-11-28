@@ -22,7 +22,7 @@ import { useStore, store } from "../stores/tag-store";
 import { SidebarPlaceholder } from "../components/placeholders";
 import { db } from "../common/db";
 import { ListLoader } from "../components/loaders/list-loader";
-import { Flex, Input } from "@theme-ui/components";
+import { Flex, Input } from "@notesnook/ui-kit";
 import { useEffect, useRef, useState } from "react";
 import { debounce } from "@notesnook/common";
 import { Tag, VirtualizedGrouping } from "@notesnook/core";

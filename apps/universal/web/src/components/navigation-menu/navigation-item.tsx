@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { Button, Flex, FlexProps, Text } from "@theme-ui/components";
+import { Button, Flex, FlexProps, Text } from "@notesnook/ui-kit";
 import { Menu } from "../../hooks/use-menu";
 import { PropsWithChildren } from "react";
 import { Icon } from "../icons";

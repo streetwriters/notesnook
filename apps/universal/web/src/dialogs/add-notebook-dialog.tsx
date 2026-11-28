@@ -29,7 +29,7 @@ import { db } from "../common/db";
 import { BaseDialogProps, DialogManager } from "../common/dialog-manager";
 import { strings } from "@notesnook/intl";
 import { checkFeature, truncateString } from "../common";
-import { Flex } from "@notesnook/ui";
+import { Flex } from "@notesnook/ui-kit";
 
 type AddNotebookDialogProps = BaseDialogProps<boolean> & {
   parentId?: string;

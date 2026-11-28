@@ -18,7 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import React, { useRef } from "react";
-import { Text, TextProps } from "@theme-ui/components";
+import { Text, TextProps } from "@notesnook/ui-kit";
 import { type TDate } from "timeago.js";
 import { useTimeAgo } from "@notesnook/common";
 

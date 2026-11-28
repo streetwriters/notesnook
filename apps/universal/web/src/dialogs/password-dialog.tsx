@@ -18,11 +18,11 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { useState } from "react";
-import { Box, Flex, Text } from "@theme-ui/components";
+import { Box, Flex, Text } from "@notesnook/ui-kit";
 import Dialog from "../components/dialog";
 import Field, { FieldProps } from "../components/field";
 import { Warning } from "../components/icons";
-import { Checkbox, Label } from "@theme-ui/components";
+import { Checkbox, Label } from "@notesnook/ui-kit";
 import { mdToHtml } from "../utils/md";
 import { BaseDialogProps, DialogManager } from "../common/dialog-manager";
 import { strings } from "@notesnook/intl";

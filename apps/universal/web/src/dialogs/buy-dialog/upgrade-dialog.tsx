@@ -27,7 +27,7 @@ import {
 import { DialogManager } from "../../common/dialog-manager";
 import BaseDialog from "../../components/dialog";
 import { SubscriptionPlan, SubscriptionProvider } from "@notesnook/core";
-import { Button, Flex, Text } from "@theme-ui/components";
+import { Button, Flex, Text } from "@notesnook/ui-kit";
 import { FeatureCaption } from "./feature-caption";
 import { getAllPlans, PERIOD_METADATA, PLAN_METADATA } from "./plans";
 import { formatRecurringPeriodShort } from "./plan-list";
@@ -166,7 +166,9 @@ export const UpgradeDialog = DialogManager.register(function UpgradeDialog(
               {plan ? (
                 strings.upgradeToPlan(
                   metadata.title,
-                  `${getCurrencySymbol(plan.currency)}${plan.price.gross}${formatRecurringPeriodShort(plan.period)}`
+                  `${getCurrencySymbol(plan.currency)}${
+                    plan.price.gross
+                  }${formatRecurringPeriodShort(plan.period)}`
                 )
               ) : (
                 <Loading size={16} color="accentForeground" />

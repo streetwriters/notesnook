@@ -18,7 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { useRef, useState, useEffect } from "react";
-import { Box, Button, Flex, Input, Text, Select } from "@theme-ui/components";
+import { Box, Button, Flex, Input, Text, Select } from "@notesnook/ui-kit";
 import { InboxApiKey } from "@notesnook/core";
 import { db } from "../../../common/db";
 import { showToast } from "../../../utils/toast";
@@ -55,7 +55,9 @@ export function InboxApiKeys() {
         <Text variant="body" sx={{ color: "error" }}>
           {strings.failedToLoadApiKeys()}
         </Text>
-        <Button onClick={() => apiKeysPromise.refresh()}>{strings.retry()}</Button>
+        <Button onClick={() => apiKeysPromise.refresh()}>
+          {strings.retry()}
+        </Button>
       </Flex>
     );
   }
@@ -232,7 +234,9 @@ function ApiKeyItem({ apiKey, onRevoke, isAtEnd }: ApiKeyItemProps) {
           <Flex sx={{ mb: 1, flexDirection: "column" }}>
             <Text variant="subBody" sx={{ color: "paragraph-secondary" }}>
               {apiKey.lastUsedAt
-                ? `${strings.lastUsedOn()} ${getFormattedDate(apiKey.lastUsedAt)}`
+                ? `${strings.lastUsedOn()} ${getFormattedDate(
+                    apiKey.lastUsedAt
+                  )}`
                 : strings.neverUsed()}
             </Text>
             <Text variant="subBody" sx={{ color: "paragraph-secondary" }}>
@@ -241,7 +245,9 @@ function ApiKeyItem({ apiKey, onRevoke, isAtEnd }: ApiKeyItemProps) {
             <Text variant="subBody" sx={{ color: "paragraph-secondary" }}>
               {apiKey.expiryDate === -1
                 ? strings.neverExpires()
-                : `${isApiKeyExpired ? strings.expired() : strings.expiresOn()} ${getFormattedDate(apiKey.expiryDate)}`}
+                : `${
+                    isApiKeyExpired ? strings.expired() : strings.expiresOn()
+                  } ${getFormattedDate(apiKey.expiryDate)}`}
             </Text>
           </Flex>
         </Box>
@@ -335,7 +341,9 @@ const AddApiKeyDialog = DialogManager.register(function AddApiKeyDialog(
   const { onClose, onAdd } = props;
   const inputRef = useRef<HTMLInputElement>(null);
   const [isCreating, setIsCreating] = useState(false);
-  const [selectedExpiry, setSelectedExpiry] = useState(getExpiryOptions()[2].value);
+  const [selectedExpiry, setSelectedExpiry] = useState(
+    getExpiryOptions()[2].value
+  );
 
   async function onSubmit() {
     try {

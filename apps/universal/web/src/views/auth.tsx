@@ -26,7 +26,7 @@ import {
   createContext,
   useContext
 } from "react";
-import { Button, Flex, Link, Text, Box, Label } from "@notesnook/ui";
+import { Button, Flex, Link, Text, Box, Label } from "@notesnook/ui-kit";
 import {
   CheckCircle,
   Loading,

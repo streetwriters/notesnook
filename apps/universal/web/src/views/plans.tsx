@@ -27,7 +27,7 @@ import {
   TestimonialsCarousel
 } from "../dialogs/buy-dialog/plan-list";
 import { FlexScrollContainer } from "../components/scroll-container";
-import { Flex, Text, Button, Image, Box } from "@notesnook/ui";
+import { Flex, Text, Button, Image, Box } from "@notesnook/ui-kit";
 import { useStore as useUserStore } from "../stores/user-store";
 import { useStore as useThemeStore } from "../stores/theme-store";
 import { useEffect } from "react";

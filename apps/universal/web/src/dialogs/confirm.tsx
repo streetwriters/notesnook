@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { Checkbox, Flex, Label, Text, Box } from "@theme-ui/components";
+import { Checkbox, Flex, Label, Text, Box } from "@notesnook/ui-kit";
 import { useRef } from "react";
 import { mdToHtml } from "../utils/md";
 import Dialog from "../components/dialog";

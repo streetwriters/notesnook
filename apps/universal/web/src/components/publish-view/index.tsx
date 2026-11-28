@@ -25,7 +25,7 @@ import {
   Link,
   Switch,
   SwitchProps
-} from "@theme-ui/components";
+} from "@notesnook/ui-kit";
 import {
   ArrowCounterClockwise,
   Check,

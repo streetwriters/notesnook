@@ -22,7 +22,7 @@ import {
   ProviderFactory,
   Providers
 } from "@notesnook-importer/core";
-import { Flex, Text } from "@theme-ui/components";
+import { Flex, Text } from "@notesnook/ui-kit";
 import { strings } from "@notesnook/intl";
 
 type ProviderSelectorProps = {

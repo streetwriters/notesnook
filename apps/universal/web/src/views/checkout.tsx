@@ -19,7 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import "../app.css";
 import { useEffect, useRef, useState } from "react";
-import { Flex, Box, Button, Text } from "@notesnook/ui";
+import { Flex, Box, Button, Text } from "@notesnook/ui-kit";
 import Field from "../components/field";
 import { hardNavigate, useQueryParams } from "../navigation";
 import {

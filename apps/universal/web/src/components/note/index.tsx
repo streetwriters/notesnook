@@ -39,7 +39,7 @@ import { MenuItem } from "@notesnook/ui";
 import { alpha } from "@theme-ui/color";
 import { ThemeUIStyleObject } from "@theme-ui/css";
 import { useThemeUI } from "@theme-ui/core";
-import { Flex, Text } from "@theme-ui/components";
+import { Flex, Text } from "@notesnook/ui-kit";
 import React from "react";
 import { db } from "../../common/db";
 import { exportNote, exportNotes } from "../../common/export";

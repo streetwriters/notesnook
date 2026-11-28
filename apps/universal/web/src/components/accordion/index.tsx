@@ -18,7 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { SchemeColors } from "@notesnook/theme";
-import { Flex, FlexProps, Text } from "@theme-ui/components";
+import { Flex, FlexProps, Text } from "@notesnook/ui-kit";
 import { PropsWithChildren, useState } from "react";
 import { CaretDown, ChevronDown, ChevronUp } from "../icons";
 

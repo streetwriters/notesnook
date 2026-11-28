@@ -19,7 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { strings } from "@notesnook/intl";
 import { ThemeMetadata } from "@notesnook/themes-server";
-import { Flex, Link, Text } from "@theme-ui/components";
+import { Flex, Link, Text } from "@notesnook/ui-kit";
 import { BaseDialogProps, DialogManager } from "../common/dialog-manager";
 import Dialog from "../components/dialog";
 import { ThemePreview } from "../components/theme-preview";

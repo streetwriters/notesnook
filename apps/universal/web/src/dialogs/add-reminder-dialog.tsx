@@ -20,7 +20,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import NoteItem from "../components/note";
 import Dialog from "../components/dialog";
 import Field from "../components/field";
-import { Box, Button, Flex, Label, Text } from "@theme-ui/components";
+import { Box, Button, Flex, Label, Text } from "@notesnook/ui-kit";
 import { ThemeUIStyleObject } from "@theme-ui/css";
 import dayjs, { type Dayjs } from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";

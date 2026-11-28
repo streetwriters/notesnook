@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { Flex, Text } from "@notesnook/ui";
+import { Flex, Text } from "@notesnook/ui-kit";
 import { StatusBarItem } from "../status-bar/status-bar-item";
 import { SaveState, useEditorStore } from "../../stores/editor-store";
 import { useStore as useAppStore } from "../../stores/app-store";
@@ -46,7 +46,8 @@ import { EDITOR_ZOOM } from "./common";
 import { useWindowControls } from "../../hooks/use-window-controls";
 import { exitFullscreen } from "../../utils/fullscreen";
 import { useRef, useState } from "react";
-import { Box, PopupPresenter } from "@notesnook/ui";
+import { PopupPresenter } from "@notesnook/ui";
+import { Box } from "@notesnook/ui-kit";
 import { saveContent } from "./index";
 
 const SAVE_STATE_ICON_MAP = {

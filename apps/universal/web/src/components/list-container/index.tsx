@@ -18,7 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { forwardRef, useEffect, useRef, useState } from "react";
-import { Flex, Button } from "@theme-ui/components";
+import { Flex, Button } from "@notesnook/ui-kit";
 import { SxProp } from "@theme-ui/core";
 import { Plus, Icon } from "../icons";
 import {
@@ -43,7 +43,7 @@ import {
   ScrollerProps,
   Virtuoso,
   VirtuosoHandle
-} from "react-virtuoso";
+} from "@notesnook/ui-kit";
 import { getRandom, useResolvedItem } from "@notesnook/common";
 import { Context } from "./types";
 import { AppEventManager, AppEvents } from "../../common/app-events";
@@ -239,7 +239,8 @@ function ListContainer(props: ListContainerProps) {
               onBlur={() => setFocusedGroupIndex(-1)}
               onKeyDown={(e) => onKeyDown(e.nativeEvent)}
               components={{
-                Scroller: Scroller || CustomScrollbarsVirtualList,
+                // a Scroller passed in takes no list context
+                Scroller: (Scroller || CustomScrollbarsVirtualList) as never,
                 Item: VirtuosoItem,
                 Header: ListHeader
               }}

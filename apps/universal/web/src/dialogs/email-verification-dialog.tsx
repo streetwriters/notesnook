@@ -18,7 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { useEffect } from "react";
-import { Flex, Text } from "@theme-ui/components";
+import { Flex, Text } from "@notesnook/ui-kit";
 import Dialog from "../components/dialog";
 import { useStore as useUserStore } from "../stores/user-store";
 import { db } from "../common/db";

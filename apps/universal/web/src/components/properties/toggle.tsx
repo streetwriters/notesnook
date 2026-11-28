@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { Flex, Text, Switch } from "@theme-ui/components";
+import { Flex, Text, Switch } from "@notesnook/ui-kit";
 import { Icon } from "../icons";
 
 type ToggleProps = {

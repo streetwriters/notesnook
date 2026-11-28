@@ -23,7 +23,7 @@ import {
   Flex,
   Image as RebassImage,
   Text as RebassText
-} from "@theme-ui/components";
+} from "@notesnook/ui-kit";
 import {
   Sync,
   Notebook,
