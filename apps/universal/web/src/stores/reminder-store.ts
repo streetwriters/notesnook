@@ -23,7 +23,6 @@ import BaseStore from "./index";
 import { TaskScheduler } from "../utils/task-scheduler";
 import dayjs from "dayjs";
 import Config from "../utils/config";
-import { desktop } from "../common/desktop-bridge";
 import {
   Reminder,
   VirtualizedGrouping,
@@ -31,6 +30,7 @@ import {
 } from "@notesnook/core";
 import { store as noteStore } from "./note-store";
 import { ReminderPreviewDialog } from "../dialogs/reminder-preview-dialog";
+import { environment, notifications } from "@platform";
 
 class ReminderStore extends BaseStore<ReminderStore> {
   reminders: VirtualizedGrouping<Reminder> | undefined = undefined;
@@ -63,11 +63,7 @@ export { useStore, store };
 async function resetReminders(reminders: FilteredSelector<Reminder>) {
   await TaskScheduler.stopAllWithPrefix("reminder:");
 
-  if (
-    !IS_TESTING &&
-    (!("Notification" in window) || Notification.permission !== "granted")
-  )
-    return;
+  if (!IS_TESTING && !(await notifications.isPermissionGranted())) return;
 
   for await (const reminder of reminders.iterate()) {
     if (reminder.disabled || reminder.completedAt) continue;
@@ -98,12 +94,13 @@ function scheduleReminder(id: string, reminder: Reminder, cron: string) {
     if (!Config.get("reminderNotifications", true)) return;
 
     if (IS_TESTING) {
-      window.confirm("Reminder activated!");
+      environment.confirmInTesting?.("Reminder activated!");
       return;
     }
 
-    if (IS_DESKTOP_APP) {
-      const tag = await desktop?.integration.showNotification.query({
+    // resolves when the notification is clicked or closed
+    void notifications
+      .show({
         title: reminder.title,
         body: reminder.description ?? "",
         silent: reminder.priority === "silent",
@@ -115,27 +112,10 @@ function scheduleReminder(id: string, reminder: Reminder, cron: string) {
             ? "normal"
             : "low",
         tag: id
+      })
+      .then(async (clicked) => {
+        if (clicked) await ReminderPreviewDialog.show({ reminder });
       });
-
-      if (tag) {
-        await desktop?.integration.bringToFront.query();
-        await ReminderPreviewDialog.show({ reminder });
-      }
-    } else {
-      const notification = new Notification(reminder.title, {
-        body: reminder.description,
-        // vibrate: reminder.priority === "vibrate" ? 200 : undefined,
-        silent: reminder.priority === "silent",
-        tag: id,
-        // renotify: true,
-        requireInteraction: true
-      });
-
-      notification.onclick = function () {
-        window.focus();
-        ReminderPreviewDialog.show({ reminder });
-      };
-    }
 
     store.refresh(false);
   });

@@ -48,6 +48,7 @@ import { i18n, strings } from "@notesnook/intl";
 import { checkFeature } from "../common";
 import { setTimeOnly, setDateOnly } from "../utils/date-time";
 import Skeleton from "react-loading-skeleton";
+import { notifications } from "@platform";
 
 dayjs.extend(customParseFormat);
 
@@ -200,13 +201,9 @@ export const AddReminderDialog = DialogManager.register(
               return;
             }
 
-            if (!("Notification" in window)) {
-              showToast("warn", strings.remindersNotSupported());
-            } else {
-              const permissionResult = await Notification.requestPermission();
-              if (!IS_TESTING && permissionResult !== "granted") {
-                showToast("warn", strings.noNotificationPermission());
-              }
+            const permissionResult = await notifications.requestPermission();
+            if (!IS_TESTING && !permissionResult) {
+              showToast("warn", strings.noNotificationPermission());
             }
 
             const id = await db.reminders.add({
