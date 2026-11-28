@@ -29,7 +29,7 @@ import ScrollContainer, {
   FlexScrollContainer
 } from "../components/scroll-container";
 import { strings } from "@notesnook/intl";
-import { writeText } from "./desktop-bridge";
+import { clipboard } from "@platform";
 import { showToast } from "../utils/toast";
 import { ConfirmDialog } from "./confirm";
 
@@ -98,7 +98,7 @@ function DetailsCell({ value }: { value: string }) {
   const [copied, setCopied] = useState(false);
 
   function handleCopy() {
-    writeText(value);
+    clipboard.write({ "text/plain": value });
     setCopied(true);
     setTimeout(() => setCopied(false), 1000);
   }
