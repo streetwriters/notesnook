@@ -123,7 +123,7 @@ export type ScrollerProps = {
   "data-testid"?: string;
   "data-virtuoso-scroller"?: boolean;
   [name: `data-${string}`]: string | number | boolean | undefined;
-  // The ref is the kit's element. It is typed loosely because apps/web's
+  // The ref is the kit's element. It is typed loosely because apps/universal/web's
   // scrollers are `forwardRef<HTMLDivElement, ScrollerProps>`, and a ref to a
   // DOM element type does not take a `UIElement`.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

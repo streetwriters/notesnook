@@ -96,7 +96,7 @@ export declare function ScrollContainer(
 ): JSX.Element;
 
 /**
- * The two `react-dom` calls apps/web makes to draw outside the tree
+ * The two `react-dom` calls apps/universal/web makes to draw outside the tree
  * (`ReactDOM.render` into `document.getElementById("dialogContainer")`), an
  * element to render into, and the class `container instanceof HTMLElement`
  * tests. On the web they are react-dom's, a `<div>` and the DOM's class.

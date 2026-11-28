@@ -28,12 +28,12 @@ vi.mock("../shared/icons", () => ({
   Info: () => null
 }));
 
-// apps/web shows toasts with react-hot-toast and `id: message`, so the kit
+// apps/universal/web shows toasts with react-hot-toast and `id: message`, so the kit
 // keys its toasts by message the same way. These tests pin that behaviour.
 const shown = () =>
   useToasts.getState().entries.map((entry) => `${entry.type}:${entry.message}`);
 
-describe("web kit toasts, keyed by message as apps/web", () => {
+describe("web kit toasts, keyed by message as apps/universal/web", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     useToasts.setState({ entries: [] });

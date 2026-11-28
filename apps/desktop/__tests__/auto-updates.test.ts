@@ -19,7 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { test, expect } from "@nn/test";
 import { gt, lt } from "semver";
-import { AppModel } from "../../web/__e2e__/models/app.model.js";
+import { AppModel } from "../../universal/web/__e2e__/models/app.model.js";
 
 test.extend({ options: { version: "3.0.0" } })(
   "update starts downloading if version is outdated",

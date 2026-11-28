@@ -48,8 +48,8 @@ const SCOPE_SX = { display: "contents" } as const;
 
 /**
  * True below a `WebThemeProvider`. Without one (the kit embedded in
- * `apps/web`) the theme is the app's own: the `@notesnook/theme` engine store
- * and the emotion theme `apps/web` already provides.
+ * `apps/universal/web`) the theme is the app's own: the `@notesnook/theme` engine store
+ * and the emotion theme `apps/universal/web` already provides.
  */
 const Owned = createContext(false);
 

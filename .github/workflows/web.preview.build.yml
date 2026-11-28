@@ -12,7 +12,7 @@ on:
     types: [opened, reopened, synchronize]
     branches: [master, beta]
     paths:
-      - "apps/web/**"
+      - "apps/universal/web/**"
       - "packages/**"
       - ".github/workflows/web.preview.build.yml"
       - ".github/workflows/web.preview.publish.yml"
@@ -45,7 +45,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/artifact"
-          cp -R apps/web/build "$RUNNER_TEMP/artifact/build"
+          cp -R apps/universal/web/build "$RUNNER_TEMP/artifact/build"
           echo "PR_NUMBER=${{ github.event.pull_request.number }}" > "$RUNNER_TEMP/artifact/pr-meta.env"
 
       - name: Upload build artifact

@@ -28,7 +28,7 @@ import {
 } from "./convert";
 import { registerStylesheet } from "../../shared/style/css-motion";
 
-describe("sx keys taken from apps/web", () => {
+describe("sx keys taken from apps/universal/web", () => {
   test("pointerEvents all is auto; colorScheme is ignored", () => {
     expect(
       convertDeclarations({ pointerEvents: "all" }).style.pointerEvents
@@ -180,7 +180,7 @@ describe("sx keys taken from apps/web", () => {
     expect(
       convertDeclarations({ outline: "2px solid var(--accent)" }).style
     ).toMatchObject({ outlineWidth: 2, outlineColor: "accent" });
-    // The colour can come from `outlineColor`, as apps/web's list item has it.
+    // The colour can come from `outlineColor`, as apps/universal/web's list item has it.
     expect(
       convertDeclarations({ outline: "2px solid", outlineColor: "accent" })
         .style
@@ -338,7 +338,7 @@ describe("styles that replace React Native props", () => {
   });
 });
 
-describe("logical alignment from apps/web", () => {
+describe("logical alignment from apps/universal/web", () => {
   test("start and end are flex-start and flex-end", () => {
     expect(
       convertDeclarations({
@@ -371,7 +371,7 @@ describe("logical alignment from apps/web", () => {
   });
 });
 
-describe("CSS values apps/web writes that the contract now accepts", () => {
+describe("CSS values apps/universal/web writes that the contract now accepts", () => {
   test("rem and em are multiples of 16px", () => {
     const { style } = convertDeclarations({
       fontSize: "1.2rem",

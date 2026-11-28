@@ -6,14 +6,16 @@ on:
     branches:
       - "master"
     paths:
-      - "apps/web/**"
+      - "apps/universal/web/**"
+      - "apps/universal/app/**"
       # re-run workflow if workflow file changes
       - ".github/workflows/web.tests.yml"
   pull_request_target:
     branches:
       - "master"
     paths:
-      - "apps/web/**"
+      - "apps/universal/web/**"
+      - "apps/universal/app/**"
       # re-run workflow if workflow file changes
       - ".github/workflows/web.tests.yml"
     types:
@@ -56,7 +58,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: build
-          path: apps/web/build/**/*
+          path: apps/universal/web/build/**/*
   test:
     needs: build
     name: 🧪 Test (${{ matrix.shard }}/${{ strategy.job-total }})
@@ -74,7 +76,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: build
-          path: ./apps/web/build
+          path: ./apps/universal/web/build
 
       - name: Setup Node
         uses: ./.github/actions/setup-node-with-cache
@@ -85,11 +87,11 @@ jobs:
           npm install -D @playwright/test otplib dayjs @zip.js/zip.js
 
       - name: Validate build extraction
-        run: ls -ld ./apps/web/build/index.html
+        run: ls -ld ./apps/universal/web/build/index.html
 
       - name: Install Playwright Browsers
         run: npx playwright install chromium --with-deps
-        working-directory: apps/web
+        working-directory: apps/universal/web
 
       - name: Add environment variables
         run: |
@@ -100,12 +102,12 @@ jobs:
 
       - name: Run tests
         run: npx playwright test --shard=${{ matrix.shard }}/${{ strategy.job-total }}
-        working-directory: apps/web
+        working-directory: apps/universal/web
 
       - name: Upload test results
         uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: test-results-${{ matrix.shard }}
-          path: apps/web/test-results
+          path: apps/universal/web/test-results
           retention-days: 5

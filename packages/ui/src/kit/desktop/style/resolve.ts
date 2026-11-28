@@ -176,7 +176,7 @@ function withThemeCallbacks(sx: SxProp, theme: object): SxProp {
 }
 
 const ALPHA = /^alpha\((.+),\s*(-?\d*\.?\d+)\)$/;
-// CSS colour names apps/web passes to alpha(), so their opacity can be set.
+// CSS colour names apps/universal/web passes to alpha(), so their opacity can be set.
 const NAMED_COLORS: Record<string, string> = {
   black: "#000000",
   white: "#ffffff",
@@ -188,7 +188,7 @@ const NAMED_COLORS: Record<string, string> = {
 };
 const CSS_VAR = /var\(--([A-Za-z0-9-]+)\)/g;
 
-/** `var(--token)` (as apps/web writes colours) replaced by the token's colour. */
+/** `var(--token)` (as apps/universal/web writes colours) replaced by the token's colour. */
 export function resolveCssVars(value: string, colors: Record<string, string>) {
   return value.replace(CSS_VAR, (whole, token: string) => colors[token] ?? whole);
 }

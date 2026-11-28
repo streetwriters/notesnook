@@ -27,7 +27,7 @@ jobs:
         with:
           sparse-checkout: |
             .github/actions
-            apps/web/functions
+            apps/universal/web/functions
 
       - name: Download build artifact
         uses: actions/download-artifact@v4
@@ -44,7 +44,7 @@ jobs:
           meta-file: ${{ runner.temp }}/artifact/pr-meta.env
 
       - name: Deploy to Cloudflare Pages
-        working-directory: ./apps/web
+        working-directory: ./apps/universal/web
         env:
           PR_NUMBER: ${{ steps.meta.outputs.pr-number }}
           HEAD_SHA: ${{ steps.meta.outputs.head-sha }}

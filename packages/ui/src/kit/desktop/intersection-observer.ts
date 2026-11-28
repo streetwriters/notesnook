@@ -18,7 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 // The DOM's IntersectionObserver for kit elements, for files shared with
-// apps/web that reveal content as it scrolls into view. The platform reports
+// apps/universal/web that reveal content as it scrolls into view. The platform reports
 // no intersections, so observed elements are measured on a timer against the
 // window (there is no `root` other than the viewport), and the callback runs
 // when an element starts or stops intersecting or crosses a threshold, as in

@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// CSS motion as apps/web writes it, for a platform with no stylesheet:
+// CSS motion as apps/universal/web writes it, for a platform with no stylesheet:
 // `@keyframes` rules (from a `<style>` element or the `keyframes` tag) are
 // kept in a registry by name, and the `animation` and `transition` shorthand
 // strings are parsed into the objects the desktop kit draws.

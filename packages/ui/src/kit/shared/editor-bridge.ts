@@ -94,7 +94,7 @@ export function dispatchQueryResults(
 
 /**
  * Notes with this many words or more are not saved automatically, as in the
- * web app (`MAX_AUTO_SAVEABLE_WORDS` in `apps/web/.../editor/types.ts`).
+ * web app (`MAX_AUTO_SAVEABLE_WORDS` in `apps/universal/web/.../editor/types.ts`).
  */
 export const MAX_AUTO_SAVEABLE_WORDS = 100_000;
 

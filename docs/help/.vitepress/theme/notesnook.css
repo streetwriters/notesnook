@@ -2,12 +2,12 @@
  * Notesnook design tokens applied to VitePress.
  *
  * Values come from @notesnook/theme (default-light / default-dark v2.1) and
- * apps/web:
+ * apps/universal/web:
  *   accent            #008837            packages/theme default themes
  *   radii             2.5 / 5 / 7 / 10   packages/theme/src/theme/index.ts
  *   space scale       6 / 10 / 15 / 20   packages/theme/src/theme/index.ts
  *   shadows           menu / dialog      packages/theme/src/theme/index.ts
- *   fonts             Inter, Fira Code   apps/web/src/app.css
+ *   fonts             Inter, Fira Code   apps/universal/web/src/app.css
  *
  * Notesnook's UI is flat: 5px radii, hairline borders, hover fills instead of
  * cards, and a single accent used sparingly. This file keeps VitePress in that

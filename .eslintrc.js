@@ -93,7 +93,7 @@ module.exports = {
   },
   overrides: [
     {
-      files: ["apps/web/__e2e__/**/**/*.{jsx,tsx,ts,js}"],
+      files: ["apps/universal/web/__e2e__/**/**/*.{jsx,tsx,ts,js}"],
       rules: { "react-hooks/rules-of-hooks": "off" }
     },
     {

@@ -17,11 +17,11 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// The HTML elements apps/web writes as raw JSX (`<strong>`, `<span>`,
+// The HTML elements apps/universal/web writes as raw JSX (`<strong>`, `<span>`,
 // `<style>`, `<table>`…), drawn with the kit. React Native has no such host
 // components, so desktop-native's Babel plugin (tools/babel-plugin-dom-elements)
 // rewrites each lowercase tag in src/app to the member of `Dom` with that
-// name: `<strong>` becomes `<Dom.strong>`. A file shared with apps/web keeps
+// name: `<strong>` becomes `<Dom.strong>`. A file shared with apps/universal/web keeps
 // its raw tags.
 //
 // Each element takes the DOM attributes the kit's elements take (`style`,
@@ -94,7 +94,7 @@ const HEADING_SIZES: Record<string, number> = {
 };
 
 /**
- * The part of the DOM's `document` that files shared with apps/web reach for:
+ * The part of the DOM's `document` that files shared with apps/universal/web reach for:
  * elements by id. There is nothing to query by selector and no document-wide
  * events, so those find nothing and listen to nothing.
  */
@@ -115,7 +115,7 @@ const svgSymbols = new Map<string, string>();
 
 /**
  * Registers an SVG document under the id a `<use href="#id" />` refers to, as
- * the symbols of the sprite in apps/web's index.html.
+ * the symbols of the sprite in apps/universal/web's index.html.
  */
 export function registerSvgSymbol(id: string, svg: string) {
   svgSymbols.set(id, svg);

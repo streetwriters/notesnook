@@ -24,7 +24,7 @@ import parser from "yargs-parser";
 const args = parser(process.argv, { alias: { scope: ["s"] } });
 const scopes = {
   mobile: "apps/mobile",
-  web: "apps/web",
+  web: "apps/universal/web",
   desktop: "apps/desktop",
   core: "packages/core",
   editor: "packages/editor"

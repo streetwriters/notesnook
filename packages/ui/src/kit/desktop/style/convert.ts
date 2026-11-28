@@ -80,7 +80,7 @@ export interface TransitionInput {
   easing?: string;
 }
 
-/** The kit's object, or a CSS `transition` string as apps/web writes it. */
+/** The kit's object, or a CSS `transition` string as apps/universal/web writes it. */
 export function convertTransition(transition: TransitionInput | string) {
   const input =
     typeof transition === "string" ? parseTransition(transition) : transition;

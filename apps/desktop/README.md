@@ -43,7 +43,7 @@ npm install
 3. Run the webapp for desktop environment:
 
 ```bash
-cd apps/web
+cd apps/universal/web
 npm run start:desktop
 ```
 

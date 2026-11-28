@@ -1,0 +1,43 @@
+{
+  "extends": "@react-native/typescript-config",
+  "compilerOptions": {
+    "jsx": "react-native",
+    "noEmit": true,
+    "types": [
+      "node"
+    ],
+    "paths": {
+      "@notesnook/ui-kit": [
+        "../../../packages/ui/src/kit/contracts/index.ts"
+      ],
+      "@notesnook/ui-kit/*": [
+        "../../../packages/ui/src/kit/*"
+      ],
+      "@platform": [
+        "../app/src/platform/index.ts"
+      ],
+      "@platform/*": [
+        "../app/src/platform/*"
+      ],
+      "@notesnook/core": ["../../../packages/core/dist/types/index.d.ts"],
+      "@notesnook/crypto": ["../../../packages/crypto/dist/index.d.ts"],
+      "@notesnook/streamable-fs": ["../../../packages/streamable-fs/dist/index.d.ts"],
+      "@streetwriters/kysely": ["./node_modules/@streetwriters/kysely"],
+      "react": ["./node_modules/@types/react/index.d.ts"]
+    }
+  },
+  "include": [
+    "src",
+    "../app/src",
+    "../../../packages/ui/src/kit/contracts",
+    "../../../packages/ui/src/kit/desktop",
+    "../../../packages/ui/src/kit/shared",
+    "index.js",
+    "react-native-gpui-env.d.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "desktop",
+    "src/targets/web"
+  ]
+}

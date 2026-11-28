@@ -85,7 +85,7 @@ config.projects?.push({
     browserName: "chromium",
     headless: false
   },
-  testDir: path.resolve(__dirname, "../web/__e2e__"),
+  testDir: path.resolve(__dirname, "../universal/web/__e2e__"),
   metadata
 });
 

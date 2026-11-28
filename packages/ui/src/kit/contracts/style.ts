@@ -26,8 +26,8 @@ import type {
   ThemeUICSSProperties
 } from "@theme-ui/css";
 
-// The kit's `sx` is theme-ui's: every key and value apps/web writes
-// type-checks, so a file shared with apps/web needs no changes. What desktop
+// The kit's `sx` is theme-ui's: every key and value apps/universal/web writes
+// type-checks, so a file shared with apps/universal/web needs no changes. What desktop
 // draws of it is narrower (see docs/ui-kit-web-api.md): lengths in px, %, rem,
 // em, vw and vh, CSS colours, flexbox, the state keys below, linear gradients
 // and keyframe animations of opacity and transform. Keys and values it cannot
@@ -41,7 +41,7 @@ export type ColorToken = ThemeColor | "transparent";
 
 declare const dataColorBrand: unique symbol;
 export type DataColor = string & { readonly [dataColorBrand]: true };
-/** A theme token written as the CSS variable apps/web uses, `var(--accent)`. */
+/** A theme token written as the CSS variable apps/universal/web uses, `var(--accent)`. */
 export type CssVarColor = `var(--${ColorToken})`;
 /**
  * A theme token, or any CSS colour (`#rrggbb`, `rgb()`, `rgba()`, a colour
@@ -127,7 +127,7 @@ export type Transform = {
 }[];
 
 /**
- * A CSS transform function, as apps/web writes it. A percentage in a
+ * A CSS transform function, as apps/universal/web writes it. A percentage in a
  * translate is of the element's own size; desktop resolves it for icons.
  */
 export type CssTransform =
@@ -245,7 +245,7 @@ type KitKeys = {
   ":drag-over"?: StateStyle;
   ":group-hover"?: GroupStateStyle;
   ":group-active"?: GroupStateStyle;
-  /** A list of transform parts, or the CSS string apps/web writes. */
+  /** A list of transform parts, or the CSS string apps/universal/web writes. */
   transform?: Transform | CssTransform | ThemeUICSSProperties["transform"];
   /**
    * The kit's object, or a CSS `transition` string: desktop draws the

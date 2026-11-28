@@ -18,6 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { exec } from "child_process";
+import { existsSync } from "fs";
 import { readFile, writeFile } from "fs/promises";
 import path from "path";
 import os from "os";
@@ -31,11 +32,15 @@ const IS_CI = process.env.CI;
 const THREADS = Math.max(4, process.env.THREADS || os.cpus().length / 2);
 const scopes = {
   mobile: "apps/mobile",
-  web: "apps/web",
+  web: "apps/universal/web",
   monograph: "apps/monograph",
   vericrypt: "apps/vericrypt",
   desktop: "apps/desktop",
-  "desktop-native": "apps/desktop-native",
+  "desktop-native": "apps/universal/desktop",
+  // New names of the two clients (the old names above stay as aliases).
+  "universal-web": "apps/universal/web",
+  "universal-desktop": "apps/universal/desktop",
+  "universal-app": "apps/universal/app",
   core: "packages/core",
   editor: "packages/editor",
   "editor-ui": "packages/editor-ui",
@@ -61,11 +66,17 @@ if (IS_BOOTSTRAP_ALL) {
   const allPackages = (
     await new fdir()
       .onlyDirs()
-      .withMaxDepth(2)
-      .glob("packages/**", "apps/**", "extensions/**", "servers/**")
+      .withMaxDepth(3)
+      .glob(
+        "packages/*",
+        "apps/*",
+        "apps/universal/*",
+        "extensions/*",
+        "servers/*"
+      )
       .crawl(".")
       .withPromise()
-  ).slice(4);
+  ).filter((dir) => existsSync(path.join(dir, "package.json")));
 
   const dependencies = Array.from(
     new Set(

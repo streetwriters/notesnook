@@ -1,0 +1,21 @@
+{
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "noEmit": true,
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022"],
+    "types": ["node"],
+    "typeRoots": ["../desktop/node_modules/@types"],
+    "paths": {
+      "@platform": ["./src/platform/index.ts"],
+      "@platform/*": ["./src/platform/*"],
+      "@notesnook/core": ["../../../packages/core/dist/types/index.d.ts"],
+      "@notesnook/crypto": ["../../../packages/crypto/dist/index.d.ts"],
+      "@notesnook/streamable-fs": ["../../../packages/streamable-fs/dist/index.d.ts"],
+      "@streetwriters/kysely": ["../desktop/node_modules/@streetwriters/kysely"],
+      "react": ["../desktop/node_modules/@types/react/index.d.ts"]
+    }
+  },
+  "include": ["src"]
+}

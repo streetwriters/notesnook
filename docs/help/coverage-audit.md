@@ -2,7 +2,7 @@
 
 Notesnook **3.4.x** · help site **93 pages** · last run 2026-08-01.
 
-Method: mechanical sweeps over the whole `contents/` tree, plus targeted verification of every load-bearing claim against the monorepo source (`packages/common/src/utils/is-feature-available.ts`, `packages/crypto/src/`, `packages/theme/src/theme-engine/types.ts`, `packages/intl/src/strings.ts`, `apps/web/src/`, `apps/mobile/app/`).
+Method: mechanical sweeps over the whole `contents/` tree, plus targeted verification of every load-bearing claim against the monorepo source (`packages/common/src/utils/is-feature-available.ts`, `packages/crypto/src/`, `packages/theme/src/theme-engine/types.ts`, `packages/intl/src/strings.ts`, `apps/universal/web/src/`, `apps/mobile/app/`).
 
 ## Where it stands
 
@@ -33,7 +33,7 @@ These were re-derived from the source rather than taken on trust:
 | 297 code-block languages | `packages/editor/.../languages.json` | correct |
 | Encryption primitives | `packages/crypto/src/` | corrected — see below |
 | Theme scopes / variants / colors | `packages/theme/src/theme-engine/types.ts` | corrected — see below |
-| Refund windows | `apps/web/src/dialogs/buy-dialog/plans.ts` | 7 / 14 / 30 days, now documented |
+| Refund windows | `apps/universal/web/src/dialogs/buy-dialog/plans.ts` | 7 / 14 / 30 days, now documented |
 | Keyboard shortcut registry | `packages/common/src/utils/keybindings.ts` | page regenerates with zero diff |
 
 ## Source bugs from earlier audits — all fixed in the app

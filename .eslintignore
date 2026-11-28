@@ -14,9 +14,9 @@ apps/mobile/__tests__/
 apps/mobile/e2e/
 
 # web
-apps/web/public/an.js
-apps/web/src/common/sqlite/wa-sqlite-async.js
-apps/web/src/common/sqlite/wa-sqlite.js
+apps/universal/web/public/an.js
+apps/universal/web/src/common/sqlite/wa-sqlite-async.js
+apps/universal/web/src/common/sqlite/wa-sqlite.js
 
 # editor
 packages/editor/styles/

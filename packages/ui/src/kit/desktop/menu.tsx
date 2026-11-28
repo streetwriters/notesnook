@@ -31,7 +31,7 @@ import { ScrollContainer } from "./layout";
 import { PopupPresenter } from "./popover";
 import { Box, Button, Flex, Icon, Text } from "./primitives";
 
-// The menu apps/web draws with `MenuPresenter` from `@notesnook/ui`: the same
+// The menu apps/universal/web draws with `MenuPresenter` from `@notesnook/ui`: the same
 // items, submenus, lazy items and keyboard navigation, on the native kit.
 
 type MenuItem = Contract.MenuItem;
@@ -420,7 +420,7 @@ function MenuItems(props: {
       ) : null}
       {items.map((item, index) => {
         if (item.isHidden) return null;
-        // apps/web's menus repeat keys (two separators keyed "sep"), so the
+        // apps/universal/web's menus repeat keys (two separators keyed "sep"), so the
         // React key is made unique here: the second and later uses get their
         // position added.
         const reactKey =

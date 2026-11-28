@@ -19,7 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 // The editor UI's inputs and buttons on the web target of @notesnook/ui-kit:
 // the search and replace fields, the image popups and tools, and the tab and
-// menu buttons, driven through DOM events as apps/web drives them.
+// menu buttons, driven through DOM events as apps/universal/web drives them.
 
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { act, createElement, type ReactElement } from "react";

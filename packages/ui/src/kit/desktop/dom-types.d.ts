@@ -18,7 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 // Desktop is type-checked without the DOM library, so the DOM element names
-// apps/web writes (`useRef<HTMLDivElement>`) are only the empty stand-ins
+// apps/universal/web writes (`useRef<HTMLDivElement>`) are only the empty stand-ins
 // @types/react declares. Here they become what a kit ref really is on desktop,
 // so a shared file can name them unchanged.
 

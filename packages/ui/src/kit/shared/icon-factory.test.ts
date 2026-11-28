@@ -24,7 +24,7 @@ vi.mock("@notesnook/ui-kit", () => ({ Icon: () => null }));
 const { mdiIcon, svgIcon } = await import("./icon-factory");
 
 describe("icon factory", () => {
-  it("gives an mdi icon its path as .path, like apps/web's icons", () => {
+  it("gives an mdi icon its path as .path, like apps/universal/web's icons", () => {
     expect(mdiIcon("M0 0h24v24H0z").path).toBe("M0 0h24v24H0z");
   });
 

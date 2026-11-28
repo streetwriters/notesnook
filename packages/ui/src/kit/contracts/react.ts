@@ -18,12 +18,12 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 // React's types, with the DOM-only ones replaced by the kit's. A file shared
-// with apps/web that writes `React.KeyboardEvent<HTMLDivElement>` or
+// with apps/universal/web that writes `React.KeyboardEvent<HTMLDivElement>` or
 // `React.CSSProperties` imports this as its `React` namespace on desktop:
 //
 //   import type * as React from "@notesnook/ui-kit/contracts/react";
 //
-// so the code below the imports stays as apps/web has it. Type-only: there is
+// so the code below the imports stays as apps/universal/web has it. Type-only: there is
 // nothing here at runtime.
 
 import type {
@@ -68,7 +68,7 @@ export type Key = R.Key;
 
 
 export type CSSProperties = StyleProp;
-// The element parameter is dropped: apps/web names DOM element types
+// The element parameter is dropped: apps/universal/web names DOM element types
 // (`HTMLDivElement`) that a kit element is not, and the handler gets the
 // kit's event whatever it names.
 /* eslint-disable @typescript-eslint/no-unused-vars */

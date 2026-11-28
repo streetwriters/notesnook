@@ -286,7 +286,7 @@ export const SplitPane = forwardRef<
 });
 
 /**
- * The scroll container `apps/web` uses (`mac-scrollbar`), with `sx` handled
+ * The scroll container `apps/universal/web` uses (`mac-scrollbar`), with `sx` handled
  * by theme-ui.
  */
 export const ScrollContainer = forwardRef(function ScrollContainer(
@@ -337,7 +337,7 @@ export function TitleBar({
   );
 }
 
-// The page reset a standalone app needs (`apps/web` has its own stylesheet),
+// The page reset a standalone app needs (`apps/universal/web` has its own stylesheet),
 // plus the layout defaults the kit draws on its boxes.
 const BASE_CSS = `
 *,*::before,*::after{box-sizing:border-box}

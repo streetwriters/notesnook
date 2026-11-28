@@ -69,7 +69,7 @@ test("renders a row per item of data, through itemContent with the context", asy
   expect(rows(view)).toEqual(["#0 Groceries", "#1 Ideas", "#2 Journal"]);
 });
 
-test("renders totalCount rows when there is no data, as apps/web's lists do", async () => {
+test("renders totalCount rows when there is no data, as apps/universal/web's lists do", async () => {
   const view = await render(
     h(List, {
       totalCount: 4,
@@ -212,7 +212,7 @@ test("scrollTo and scrollBy move the list by offset", async () => {
   ]);
 });
 
-test("onKeyDown gets a DOM-shaped event with nativeEvent, as apps/web's lists read it", async () => {
+test("onKeyDown gets a DOM-shaped event with nativeEvent, as apps/universal/web's lists read it", async () => {
   const keys: string[] = [];
   const view = await render(
     h(List, {
@@ -230,7 +230,7 @@ test("onKeyDown gets a DOM-shaped event with nativeEvent, as apps/web's lists re
 });
 
 test("a Scroller written for the web becomes the list's scroll view", async () => {
-  // What apps/web's CustomScrollbarsVirtualList does: a ScrollContainer
+  // What apps/universal/web's CustomScrollbarsVirtualList does: a ScrollContainer
   // that is given the list's props and children.
   const Scroller = forwardRef(function Scroller(props: any, ref) {
     return h(Scroll, {

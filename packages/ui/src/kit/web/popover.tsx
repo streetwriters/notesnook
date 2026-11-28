@@ -31,7 +31,7 @@ type Rect = { x: number; y: number; width: number; height: number };
 
 /**
  * Draws the popover beside its anchor, in a layer on `document.body`. It needs
- * no `PopoverHost`: apps/web never mounted one, so popovers opened and did
+ * no `PopoverHost`: apps/universal/web never mounted one, so popovers opened and did
  * nothing (the same at the baseline).
  */
 export function Popover(props: Contract.PopoverProps) {

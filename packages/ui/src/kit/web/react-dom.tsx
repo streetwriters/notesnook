@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// `ReactDOM.render` and `ReactDOM.unmountComponentAtNode` as apps/web calls
+// `ReactDOM.render` and `ReactDOM.unmountComponentAtNode` as apps/universal/web calls
 // them. React 19 removed both from `react-dom`, so they are written on
 // `react-dom/client` roots here; behaviour is the same.
 

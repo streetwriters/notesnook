@@ -13,8 +13,8 @@ runs:
           package-lock.json
           apps/mobile/package-lock.json
           apps/desktop/package-lock.json
-          apps/desktop-native/package-lock.json
-          apps/web/package-lock.json
+          apps/universal/desktop/package-lock.json
+          apps/universal/web/package-lock.json
           apps/monograph/package-lock.json
           apps/theme-builder/package-lock.json
           extensions/web-clipper/package-lock.json

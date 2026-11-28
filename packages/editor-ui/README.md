@@ -8,7 +8,7 @@ The editor's UI layer, split out of `@notesnook/editor`: the toolbar (tools, pop
 
 `@notesnook/editor` re-exports this package's barrel (`export * from "@notesnook/editor-ui"`), so existing `@notesnook/editor` imports keep working.
 
-This package installs its own copies of `@tiptap/*` and `prosemirror-*`, which are separate from `@notesnook/editor`'s. `apps/web`'s Vite config aliases them to `@notesnook/editor`'s copies, because two copies of prosemirror-view crash the editor (`localsInner`). Keep the two packages' ProseMirror and Tiptap versions equal.
+This package installs its own copies of `@tiptap/*` and `prosemirror-*`, which are separate from `@notesnook/editor`'s. `apps/universal/web`'s Vite config aliases them to `@notesnook/editor`'s copies, because two copies of prosemirror-view crash the editor (`localsInner`). Keep the two packages' ProseMirror and Tiptap versions equal.
 
 ## Reading and changing the editor
 
@@ -24,7 +24,7 @@ Import from the package root only (the repo's `moduleResolution: node` ignores t
 import { Toolbar, useEditor, useToolbarStore } from "@notesnook/editor-ui";
 ```
 
-Deep `dist/cjs/...` imports are used by `apps/mobile` for plain data (`toolbar/tool-definitions`, `toolbar/icons`, `utils/font`). `apps/desktop-native` reads the same data (`toolbar-data`, `toolbar/tool-definitions`) through re-exports in `src/app/common/toolbar-*.ts`, and its `toolbar-data.test.ts` loads the `dist/cjs` files by those deep paths, so the tool list, icons and presets have one source.
+Deep `dist/cjs/...` imports are used by `apps/mobile` for plain data (`toolbar/tool-definitions`, `toolbar/icons`, `utils/font`). `apps/universal/desktop` reads the same data (`toolbar-data`, `toolbar/tool-definitions`) through re-exports in `src/app/common/toolbar-*.ts`, and its `toolbar-data.test.ts` loads the `dist/cjs` files by those deep paths, so the tool list, icons and presets have one source.
 
 ## UI primitives and popup positioning
 

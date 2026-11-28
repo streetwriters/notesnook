@@ -1,6 +1,6 @@
 name: Test @notesnook/desktop-native
 
-# Builds the native desktop app (apps/desktop-native) on Linux and Windows and
+# Builds the native desktop app (apps/universal/desktop) on Linux and Windows and
 # runs a smoke set of its end-to-end specs against the real binary: the app
 # boots, the shell launches, and the editor surface (the native editor from
 # streetwriters/native-editor, pulled in by packages/editor-native) opens notes
@@ -20,7 +20,8 @@ on:
     branches:
       - "desktop-native"
     paths:
-      - "apps/desktop-native/**"
+      - "apps/universal/desktop/**"
+      - "apps/universal/app/**"
       - "packages/editor-native/**"
       - "packages/editor-ui/**"
       - "packages/editor/**"
@@ -31,7 +32,8 @@ on:
     branches:
       - "desktop-native"
     paths:
-      - "apps/desktop-native/**"
+      - "apps/universal/desktop/**"
+      - "apps/universal/app/**"
       - "packages/editor-native/**"
       - "packages/editor-ui/**"
       - "packages/editor/**"
@@ -160,7 +162,7 @@ jobs:
             echo 'CARGO_TARGET_DIR=C:\t' >> "$GITHUB_ENV"
             echo 'APP_BINARY=C:\t\debug\react-native-gpui--notesnook-desktop-native.exe' >> "$GITHUB_ENV"
           else
-            dir="$GITHUB_WORKSPACE/apps/desktop-native/desktop/build/target"
+            dir="$GITHUB_WORKSPACE/apps/universal/desktop/desktop/build/target"
             echo "CARGO_TARGET_DIR=$dir" >> "$GITHUB_ENV"
             echo "APP_BINARY=$dir/debug/react-native-gpui--notesnook-desktop-native" >> "$GITHUB_ENV"
           fi
@@ -168,7 +170,7 @@ jobs:
       - name: Cache Cargo
         uses: Swatinem/rust-cache@v2
         with:
-          workspaces: apps/desktop-native/desktop
+          workspaces: apps/universal/desktop/desktop
           cache-targets: false
           cache-directories: ${{ env.CARGO_TARGET_DIR }}
           cache-on-failure: true
@@ -178,19 +180,19 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ env.RN_GPUI_PREBUILT_CACHE }}
-          key: rn-gpui-prebuilt-${{ runner.os }}-${{ hashFiles('apps/desktop-native/package-lock.json') }}
+          key: rn-gpui-prebuilt-${{ runner.os }}-${{ hashFiles('apps/universal/desktop/package-lock.json') }}
 
       - name: Install packages
         run: |
           npm ci --ignore-scripts --prefer-offline --no-audit
           npm run bootstrap -- --scope=desktop-native
 
-      # Every file in src/app must match its apps/web/src counterpart apart from
+      # Every file in src/app must match its apps/universal/web/src counterpart apart from
       # imports, or be on tools/divergence/allowlist.json with a category and
       # reason; anything else fails the run.
-      - name: Divergence from apps/web
+      - name: Divergence from apps/universal/web
         if: runner.os == 'Linux'
-        working-directory: apps/desktop-native
+        working-directory: apps/universal/desktop
         run: npm run check:divergence
 
       # Also builds the shared @notesnook/* packages (their dist/) that the JS
@@ -205,7 +207,7 @@ jobs:
       # Downloads Hermes for this host, bundles the JS (a test-driver build
       # with --no-launch emits desktop/build/index.bundle) and compiles the app.
       - name: Build the test app
-        working-directory: apps/desktop-native
+        working-directory: apps/universal/desktop
         env:
           CARGO_INCREMENTAL: "0"
         run: |
@@ -227,9 +229,9 @@ jobs:
           }
 
       - name: Smoke e2e (boot, shell launch, editor)
-        working-directory: apps/desktop-native
+        working-directory: apps/universal/desktop
         env:
-          RN_GPUI_TEST_BUNDLE: ${{ github.workspace }}/apps/desktop-native/desktop/build/index.bundle
+          RN_GPUI_TEST_BUNDLE: ${{ github.workspace }}/apps/universal/desktop/desktop/build/index.bundle
         run: |
           export RN_GPUI_TEST_BINARY="$APP_BINARY"
           specs="boot shell-launch editor-"
@@ -257,6 +259,6 @@ jobs:
         if: failure()
         with:
           name: desktop-native-e2e-failures-${{ matrix.name }}
-          path: apps/desktop-native/desktop/build/e2e-failures
+          path: apps/universal/desktop/desktop/build/e2e-failures
           if-no-files-found: ignore
           retention-days: 5

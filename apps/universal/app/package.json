@@ -1,0 +1,13 @@
+{
+  "name": "@notesnook/app",
+  "version": "0.0.1",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "description": "The code shared by the web and desktop clients: screens, dialogs, stores and the @platform contracts. Consumed from source, never built.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "tsc": "tsc --noEmit -p .",
+    "lint": "eslint src --ext .ts,.tsx"
+  }
+}

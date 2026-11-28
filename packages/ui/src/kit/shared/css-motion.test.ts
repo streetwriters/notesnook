@@ -27,7 +27,7 @@ import {
   registerStylesheet
 } from "./style/css-motion";
 
-// The stylesheet apps/web's Wrapped view writes in a <style> element.
+// The stylesheet apps/universal/web's Wrapped view writes in a <style> element.
 const WRAPPED = `
   @keyframes fadeIn {
     from { opacity: 0; }

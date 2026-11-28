@@ -348,7 +348,7 @@ export interface IconProps extends BaseProps {
   /**
    * An SVG path (`d`) on a 24×24 grid, or a whole SVG document (anything
    * starting with `<`), drawn like `svg`: an icon's `.path` holds one of the
-   * two, so apps/web's `icon: Plus.path` works for icons drawn from SVG files.
+   * two, so apps/universal/web's `icon: Plus.path` works for icons drawn from SVG files.
    */
   path?: string;
   svg?: string;
@@ -407,7 +407,7 @@ export declare const Text: Primitive<TextProps>;
 export declare const Button: Primitive<ButtonProps>;
 export declare const Label: Primitive<LabelProps>;
 
-/** The DOM FormData members apps/web reads. */
+/** The DOM FormData members apps/universal/web reads. */
 export interface UIFormData {
   get(name: string): string | File | null;
   getAll(name: string): (string | File)[];

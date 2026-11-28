@@ -54,7 +54,7 @@ export interface KitProps {
 /**
  * A theme-ui component as the kit exports it on the web: theme-ui's own
  * props, `sx`, DOM events and DOM element ref, with the kit's props on top.
- * This is what apps/web type-checks against, so its DOM code
+ * This is what apps/universal/web type-checks against, so its DOM code
  * (`event.nativeEvent`, `ref.current.classList`, `React.MouseEvent` handlers)
  * and the theme-ui typed components it hands these props to keep compiling.
  * The kit-only `sx` shapes (`:group-hover`, a transition object) are drawn

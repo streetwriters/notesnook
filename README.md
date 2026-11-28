@@ -34,7 +34,9 @@ Notesnook is built using the following technologies:
 
 | Name                       | Path                                               | Description                                                          |
 | -------------------------- | -------------------------------------------------- | -------------------------------------------------------------------- |
-| `@notesnook/web`           | [/apps/web](/apps/web)                             | Web client                                                           |
+| `@notesnook/web`           | [/apps/universal/web](/apps/universal/web)         | Web client                                                           |
+| `@notesnook/desktop-native`| [/apps/universal/desktop](/apps/universal/desktop) | Native desktop client (React Native on GPUI)                         |
+| `@notesnook/app`           | [/apps/universal/app](/apps/universal/app)         | Code shared by the web and native clients                            |
 | `@notesnook/desktop`       | [/apps/desktop](/apps/desktop)                     | Desktop client                                                       |
 | `@notesnook/mobile`        | [/apps/mobile](/apps/mobile)                       | Android/iOS clients                                                  |
 | `@notesnook/web-clipper`   | [/extensions/web-clipper](/extensions/web-clipper) | Web clipper                                                          |

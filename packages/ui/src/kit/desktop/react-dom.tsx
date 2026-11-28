@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// The two calls of `react-dom` that code shared with apps/web makes:
+// The two calls of `react-dom` that code shared with apps/universal/web makes:
 // `ReactDOM.render(element, container)` and
 // `ReactDOM.unmountComponentAtNode(container)`, where the container is the
 // element `document.getElementById` finds. Desktop has no second React root:
@@ -62,7 +62,7 @@ export const ReactDOM = {
 };
 
 /**
- * An element code can render into with `ReactDOM.render`, as apps/web's
+ * An element code can render into with `ReactDOM.render`, as apps/universal/web's
  * `<div id="dialogContainer">`. It covers its parent and is laid out only
  * while something is rendered into it.
  */

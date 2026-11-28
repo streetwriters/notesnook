@@ -24,7 +24,7 @@ import {
 } from "@notesnook/ui-kit";
 
 /**
- * An app icon's props, as apps/web's icons take them: `rotate` spins the icon
+ * An app icon's props, as apps/universal/web's icons take them: `rotate` spins the icon
  * (a number turns it by that many degrees instead).
  */
 export type IconProps = Omit<UIIconProps, "path" | "svg" | "rotate"> & {

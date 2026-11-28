@@ -20,7 +20,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import { Activity, type ReactNode } from "react";
 
 /**
- * `Freeze` of react-freeze, which apps/web wraps its hidden tabs in: the
+ * `Freeze` of react-freeze, which apps/universal/web wraps its hidden tabs in: the
  * children stay mounted and keep their state, but are not drawn and do not
  * update while frozen. Written on React's own `Activity`, which does that
  * without suspending.

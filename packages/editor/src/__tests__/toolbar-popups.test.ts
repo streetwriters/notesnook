@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// The toolbar's popups on the web target of @notesnook/ui-kit, as apps/web
+// The toolbar's popups on the web target of @notesnook/ui-kit, as apps/universal/web
 // draws them: typed text reaches them through DOM `onChange` events and Enter
 // through `onKeyDown`.
 

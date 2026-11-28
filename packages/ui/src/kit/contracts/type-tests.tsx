@@ -104,7 +104,7 @@ export const valid: SxProp = {
 };
 
 export const selector: SxProp = {
-  // A nested selector, as apps/web writes it: accepted, ignored on desktop.
+  // A nested selector, as apps/universal/web writes it: accepted, ignored on desktop.
   "&:hover svg path": { fill: "icon" }
 };
 
@@ -123,7 +123,7 @@ export const mediaQuery: SxProp = {
   "@media (max-width: 480px)": { display: "none" }
 };
 
-// A theme token written as apps/web's CSS variable is that token.
+// A theme token written as apps/universal/web's CSS variable is that token.
 export const cssVariable: SxProp = {
   color: "var(--paragraph)",
   border: "1px solid var(--border)",
@@ -169,7 +169,7 @@ export const dataColors: SxProp = {
 };
 
 export const rawColorString: SxProp = {
-  // A raw CSS colour, as apps/web writes it.
+  // A raw CSS colour, as apps/universal/web writes it.
   bg: "#ff0000"
 };
 

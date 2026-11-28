@@ -1,6 +1,6 @@
 /**
  * Self-hosted webfonts, matching the Notesnook app.
- * Inter is the app's UI font (apps/web/src/app.css), Fira Code its code font.
+ * Inter is the app's UI font (apps/universal/web/src/app.css), Fira Code its code font.
  */
 
 @font-face {

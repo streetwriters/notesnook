@@ -39,7 +39,7 @@ jobs:
 
       - name: Publish to Cloudflare Pages (stable)
         if: ${{ inputs.release-track == 'stable' }}
-        working-directory: ./apps/web
+        working-directory: ./apps/universal/web
         run: npx --yes wrangler pages deploy --project-name=notesnook-app ./build/
 
       - name: Generate build (beta)
@@ -48,5 +48,5 @@ jobs:
 
       - name: Publish to Cloudflare Pages (beta)
         if: ${{ inputs.release-track == 'beta' }}
-        working-directory: ./apps/web
+        working-directory: ./apps/universal/web
         run: npx --yes wrangler pages deploy --branch=beta --project-name=notesnook-app-beta ./build/
