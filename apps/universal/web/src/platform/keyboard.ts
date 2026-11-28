@@ -30,7 +30,7 @@ function toKeyEvent(event: KeyboardEvent): KeyEvent {
     shiftKey: event.shiftKey,
     altKey: event.altKey,
     metaKey: event.metaKey,
-    inEditor: !!target?.closest?.(".editor-container, .ProseMirror"),
+    inEditor: !!target?.closest?.(".editor-container"),
     preventDefault: () => event.preventDefault()
   };
 }
