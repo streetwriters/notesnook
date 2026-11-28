@@ -106,13 +106,25 @@ export const updater: Updater = {
   },
   getReleaseTrack: async () =>
     readReleaseTrack() === "beta" ? "beta" : "stable",
-  /** Drops the cached app and reloads it from the other track. */
+  /**
+   * Waits for the service worker to activate, then drops it and the cached
+   * app and reloads the app from the other track.
+   */
   async setReleaseTrack(track) {
     const registration = await navigator.serviceWorker?.getRegistration();
-    if (registration) {
-      await registration.unregister();
-      for (const key of await caches.keys()) await caches.delete(key);
-    }
+    if (!registration) return;
+    const worker =
+      registration.active || registration.waiting || registration.installing;
+    if (!worker) return;
+    if (worker.state !== "activated")
+      await new Promise<void>((resolve) => {
+        worker.addEventListener("statechange", () => {
+          if (worker.state === "activated") resolve();
+        });
+      });
+
+    await registration.unregister();
+    for (const key of await caches.keys()) await caches.delete(key);
     writeReleaseTrack(track);
     window.location.reload();
   },

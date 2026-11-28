@@ -22,7 +22,7 @@ import { ipcLink } from "electron-trpc/renderer";
 import type { AppRouter } from "@notesnook/desktop";
 import { AppEventManager, AppEvents } from "../app-events";
 import { TaskScheduler } from "../../utils/task-scheduler";
-import { checkForUpdate } from "../../utils/updater";
+import { updater } from "@platform";
 import { store as settingStore } from "../../stores/setting-store";
 
 export const desktop: ReturnType<typeof createTRPCProxyClient<AppRouter>> =
@@ -70,7 +70,7 @@ function attachListeners() {
   );
 
   TaskScheduler.register("updateCheck", "0 0 */12 * * * *", () => {
-    checkForUpdate(settingStore.get().autoUpdates);
+    updater.check();
   });
 }
 

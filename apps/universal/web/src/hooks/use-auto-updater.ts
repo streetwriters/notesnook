@@ -18,11 +18,11 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { useEffect } from "react";
-import { checkForUpdate } from "../utils/updater";
 import { AppEventManager, AppEvents } from "../common/app-events";
 import BaseStore from "../stores";
 import createStore from "../common/store";
 import { useStore as useSettingStore } from "../stores/setting-store";
+import { updater } from "@platform";
 
 type CompletedUpdateStatus = { type: "completed"; version: string };
 type DownloadingUpdateStatus = { type: "downloading"; progress: number };
@@ -70,8 +70,7 @@ export function useAutoUpdater() {
     }
 
     function updateNotAvailable() {
-      if (IS_DESKTOP_APP) changeStatus({ type: "updated" });
-      else changeStatus();
+      changeStatus();
     }
 
     function updateDownloadCompleted(info: { version: string }) {
@@ -105,9 +104,9 @@ export function useAutoUpdater() {
 
     const settingStoreUnsub = useSettingStore.subscribe(
       (s) => s.autoUpdates,
-      (autoUpdates) => {
+      () => {
         checkingForUpdate();
-        checkForUpdate(autoUpdates).catch(console.error);
+        updater.check().catch(console.error);
       }
     );
 

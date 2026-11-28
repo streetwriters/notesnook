@@ -21,7 +21,6 @@ import { SettingComponent, SettingsGroup } from "./types";
 import { appVersion } from "../../utils/version";
 import { writeText } from "clipboard-polyfill";
 import { showToast } from "../../utils/toast";
-import { checkForUpdate, downloadUpdate } from "../../utils/updater";
 import { isMacStoreApp } from "../../utils/platform";
 import { clearLogs, downloadLogs } from "../../utils/logger";
 import { useAutoUpdateStore } from "../../hooks/use-auto-updater";
@@ -30,7 +29,7 @@ import { strings } from "@notesnook/intl";
 import { desktop } from "../../common/desktop-bridge";
 import { TaskManager } from "../../common/task-manager";
 import { useStore as useSettingStore } from "../../stores/setting-store";
-import { clipboard, shell } from "@platform";
+import { clipboard, shell, updater } from "@platform";
 
 export const AboutSettings: SettingsGroup[] = [
   {
@@ -72,13 +71,13 @@ export const AboutSettings: SettingsGroup[] = [
             status?.type === "available"
               ? {
                   type: "button",
-                  action: downloadUpdate,
+                  action: () => updater.download(),
                   title: strings.installUpdate(),
                   variant: "secondary"
                 }
               : {
                   type: "button",
-                  action: checkForUpdate,
+                  action: () => updater.check(),
                   title: strings.checkForUpdates(),
                   variant: "secondary"
                 },
@@ -107,51 +106,15 @@ export const AboutSettings: SettingsGroup[] = [
                 value: "beta"
               }
             ],
-            selectedOption: async () => {
-              if (IS_DESKTOP_APP)
-                return (
-                  (await desktop?.updater.releaseTrack.query()) || "stable"
-                );
-
-              return (
-                document.cookie
-                  .split("; ")
-                  .find((row) => row.startsWith("release-track="))
-                  ?.split("=")[1] || "stable"
-              );
-            },
+            selectedOption: () => updater.getReleaseTrack(),
             async onSelectionChanged(value) {
-              if (IS_DESKTOP_APP) {
-                return await desktop?.updater.changeReleaseTrack.mutate({
-                  track: value
-                });
-              }
-              const registration =
-                await navigator.serviceWorker.getRegistration();
-              if (!registration) return;
-              const worker =
-                registration.active ||
-                registration.waiting ||
-                registration.installing;
-              if (!worker) return;
-              if (worker.state === "activated") {
-                await switchReleaseTrack(value);
-              } else {
-                await TaskManager.startTask({
-                  type: "modal",
-                  title: strings.changingReleaseTrack(),
-                  subtitle: strings.changingReleaseTrackWait(),
-                  action: () =>
-                    new Promise<void>((resolve) => {
-                      worker.onstatechange = async function () {
-                        if (this.state === "activated") {
-                          await switchReleaseTrack(value);
-                          resolve();
-                        }
-                      };
-                    })
-                });
-              }
+              await TaskManager.startTask({
+                type: "modal",
+                title: strings.changingReleaseTrack(),
+                subtitle: strings.changingReleaseTrackWait(),
+                action: () =>
+                  updater.setReleaseTrack(value as "stable" | "beta")
+              });
             }
           }
         ]
@@ -410,12 +373,3 @@ export const SupportSettings: SettingsGroup[] = [
     ]
   }
 ];
-
-async function switchReleaseTrack(track: string) {
-  const registration = await navigator.serviceWorker.getRegistration();
-  if (!registration) return;
-  await registration.unregister();
-  for (const key of await caches.keys()) await caches.delete(key);
-  document.cookie = `release-track=${track}; Secure; Path=/; max-age=2147483647`;
-  window.location.reload();
-}
