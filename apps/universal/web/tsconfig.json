@@ -52,53 +52,53 @@
       "react-dom/*": [
         "./node_modules/@types/react-dom/*"
       ],
-      "@notesnook-importer/core": [
-        "./node_modules/@notesnook-importer/core"
-      ],
-      "@notesnook-importer/core/*": [
-        "./node_modules/@notesnook-importer/core/*"
-      ],
-      "@notesnook/common": [
-        "./node_modules/@notesnook/common"
-      ],
       "@notesnook/common/*": [
         "./node_modules/@notesnook/common/*"
-      ],
-      "@notesnook/intl": [
-        "./node_modules/@notesnook/intl"
       ],
       "@notesnook/intl/*": [
         "./node_modules/@notesnook/intl/*"
       ],
-      "@notesnook/theme": [
-        "./node_modules/@notesnook/theme"
-      ],
       "@notesnook/theme/*": [
         "./node_modules/@notesnook/theme/*"
       ],
-      "@zip.js/zip.js": [
-        "./node_modules/@zip.js/zip.js"
+      "@notesnook-importer/core": [
+        "./node_modules/@notesnook-importer/core/dist/index.d.ts"
       ],
-      "@zip.js/zip.js/*": [
-        "./node_modules/@zip.js/zip.js/*"
+      "@notesnook-importer/core/dist/src/utils/path": [
+        "./node_modules/@notesnook-importer/core/dist/src/utils/path.d.ts"
+      ],
+      "@notesnook-importer/core/dist/src/utils/stream": [
+        "./node_modules/@notesnook-importer/core/dist/src/utils/stream.d.ts"
+      ],
+      "@zip.js/zip.js": [
+        "./node_modules/@zip.js/zip.js/index.d.ts"
       ],
       "dayjs": [
-        "./node_modules/dayjs"
-      ],
-      "dayjs/*": [
-        "./node_modules/dayjs/*"
+        "./node_modules/dayjs/index.d.ts"
       ],
       "fflate": [
-        "./node_modules/fflate"
+        "./node_modules/fflate/esm/browser.d.ts"
       ],
-      "fflate/*": [
-        "./node_modules/fflate/*"
+      "mutative": [
+        "./node_modules/mutative/dist/index.d.ts"
+      ],
+      "timeago.js": [
+        "./node_modules/timeago.js/lib/index.d.ts"
+      ],
+      "wouter/matcher": [
+        "./node_modules/wouter/types/matcher.d.ts"
       ],
       "zustand": [
-        "./node_modules/zustand"
+        "./node_modules/zustand/esm/index.d.mts"
       ],
-      "zustand/*": [
-        "./node_modules/zustand/*"
+      "@notesnook/common": [
+        "../../../packages/common/dist/types/index.d.ts"
+      ],
+      "@notesnook/intl": [
+        "../../../packages/intl/dist/index.d.ts"
+      ],
+      "@notesnook/theme": [
+        "../../../packages/theme/dist/types/index.d.ts"
       ]
     }
   },

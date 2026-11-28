@@ -27,6 +27,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import fs from "fs";
 import path from "path";
+import { createRequire } from "module";
 import { fileURLToPath } from "url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -38,8 +39,9 @@ const CLIENTS = [
 // Names every client maps itself (aliases, not packages).
 const ALIASES = /^(@platform|@notesnook\/ui-kit)(\/|$)/;
 
-export function sharedPackages() {
-  const packages = new Set();
+/** Every bare specifier app/src imports (`zustand`, `wouter/matcher`). */
+export function sharedSpecifiers() {
+  const specifiers = new Set();
   const walk = (dir) => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
       const p = path.join(dir, e.name);
@@ -52,19 +54,39 @@ export function sharedPackages() {
           const spec = m[1] || m[2] || m[3];
           if (spec.startsWith(".") || spec.startsWith("/") || ALIASES.test(spec))
             continue;
-          const parts = spec.split("/");
-          packages.add(spec.startsWith("@") ? parts.slice(0, 2).join("/") : parts[0]);
+          specifiers.add(spec);
         }
       }
     }
   };
   walk(appSrc);
-  return [...packages].sort();
+  return [...specifiers].sort();
 }
 
-export function missingPaths(tsconfigFile) {
-  const { paths = {} } = JSON.parse(fs.readFileSync(tsconfigFile, "utf8")).compilerOptions;
-  return sharedPackages().filter((p) => !paths[p]);
+/**
+ * The `paths` entries a client lacks: each bare specifier app/src imports that
+ * has no entry yet maps to the file TypeScript resolves it to from the client's
+ * own src (its node_modules, `exports`, `typesVersions` and @types), so shared
+ * and client code see the same declarations.
+ */
+export function wantedPaths(tsconfigFile) {
+  const dir = path.dirname(tsconfigFile);
+  const require = createRequire(path.join(dir, "package.json"));
+  const ts = require("typescript");
+  const { config } = ts.readConfigFile(tsconfigFile, ts.sys.readFile);
+  const { options } = ts.parseJsonConfigFileContent(config, ts.sys, dir);
+  const paths = options.paths ?? {};
+  const fromClient = path.join(dir, "src", "__shared__.ts");
+  const wanted = {};
+  for (const spec of sharedSpecifiers()) {
+    if (paths[spec]) continue;
+    const { resolvedModule } = ts.resolveModuleName(spec, fromClient, options, ts.sys);
+    // unresolved: declared by an ambient `declare module` of the client
+    if (!resolvedModule) continue;
+    const rel = path.relative(dir, resolvedModule.resolvedFileName);
+    wanted[spec] = [rel.startsWith("..") ? rel : `./${rel}`];
+  }
+  return wanted;
 }
 
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);
@@ -72,7 +94,8 @@ if (isMain) {
   const check = process.argv.includes("--check");
   let failed = false;
   for (const file of CLIENTS) {
-    const missing = missingPaths(file);
+    const wanted = wantedPaths(file);
+    const missing = Object.keys(wanted);
     if (!missing.length) continue;
     if (check) {
       failed = true;
@@ -80,10 +103,7 @@ if (isMain) {
       continue;
     }
     const json = JSON.parse(fs.readFileSync(file, "utf8"));
-    for (const p of missing) {
-      json.compilerOptions.paths[p] = [`./node_modules/${p}`];
-      json.compilerOptions.paths[`${p}/*`] = [`./node_modules/${p}/*`];
-    }
+    Object.assign(json.compilerOptions.paths, wanted);
     fs.writeFileSync(file, JSON.stringify(json, null, 2) + "\n");
     console.log(`${path.relative(process.cwd(), file)}: added ${missing.join(", ")}`);
   }
