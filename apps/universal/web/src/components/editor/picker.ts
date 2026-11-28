@@ -20,7 +20,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import { SerializedKey } from "@notesnook/crypto";
 import { db } from "../../common/db";
 import { showToast } from "../../utils/toast";
-import { showFilePicker } from "../../utils/file-picker";
+import { pickFiles } from "../../utils/file-picker";
 import { Attachment } from "@notesnook/editor";
 import {
   getUploadedFileSize,
@@ -36,7 +36,7 @@ export async function insertAttachments(
   type: string,
   onDone: (attachments: Attachment[]) => void
 ): Promise<void> {
-  const files = await showFilePicker({
+  const files = await pickFiles({
     acceptedFileTypes: type || "*/*",
     multiple: true
   });
@@ -53,7 +53,7 @@ export async function reuploadAttachment(
   type: string,
   expectedFileHash: string
 ) {
-  const [selectedFile] = await showFilePicker({
+  const [selectedFile] = await pickFiles({
     acceptedFileTypes: type || "*/*"
   });
   if (!selectedFile) return;

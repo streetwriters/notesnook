@@ -35,7 +35,7 @@ import {
   useStore as useSettingStore
 } from "../stores/setting-store";
 import { showToast } from "../utils/toast";
-import { readFile, showFilePicker } from "../utils/file-picker";
+import { pickFiles, readFile } from "../utils/file-picker";
 import { logger } from "../utils/logger";
 import { TaskManager } from "./task-manager";
 import {
@@ -44,7 +44,7 @@ import {
   createInternalLink,
   parseInternalLink
 } from "@notesnook/core";
-import { createWritableStream } from "./desktop-bridge";
+import { createWriteStream } from "../utils/stream-saver";
 import { FeatureDialog, FeatureKeys } from "../dialogs/feature-dialog";
 import { User } from "@notesnook/core";
 import { LegacyBackupFile } from "@notesnook/core";
@@ -143,7 +143,7 @@ export async function createBackup(
     subtitle: strings.backingUpDataWait(),
     action: async (report) => {
       const { createZipStream } = await import("../utils/streams/zip-stream");
-      const writeStream = await createWritableStream(filePath);
+      const writeStream = await createWriteStream(filePath);
       await new ReadableStream<ZipFile>({
         start() {},
         async pull(controller) {
@@ -207,7 +207,7 @@ export async function createBackup(
 }
 
 export async function selectBackupFile() {
-  const [file] = await showFilePicker({
+  const [file] = await pickFiles({
     acceptedFileTypes: ".nnbackup,.nnbackupz"
   });
   if (!file) return;

@@ -22,7 +22,7 @@ import "./app.css";
 import { AppEventManager, AppEvents } from "./common/app-events";
 import { register } from "./service-worker-registration";
 import { getServiceWorkerVersion } from "./utils/version";
-import { register as registerStreamSaver } from "./utils/stream-saver/mitm";
+import { register as registerStreamSaver } from "./platform/stream-saver/mitm";
 import { ThemeDark, ThemeLight, themeToCSS } from "@notesnook/theme";
 import Config from "./utils/config";
 import { initLocale } from "./common/locale";

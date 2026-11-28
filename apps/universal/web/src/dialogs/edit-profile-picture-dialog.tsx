@@ -23,7 +23,7 @@ import AvatarEditor from "react-avatar-editor";
 import { Button, Flex, Slider } from "@notesnook/ui-kit";
 import { User } from "../components/icons";
 import { useRef, useState } from "react";
-import { showFilePicker } from "../utils/file-picker";
+import { pickFiles } from "../utils/file-picker";
 import { db } from "../common/db";
 import { showToast } from "../utils/toast";
 import { useStore as useSettingStore } from "../stores/setting-store";
@@ -124,7 +124,7 @@ export const EditProfilePictureDialog = DialogManager.register(
               sx={{ flex: 1 }}
               variant="secondary"
               onClick={async () => {
-                const [file] = await showFilePicker({
+                const [file] = await pickFiles({
                   acceptedFileTypes: "image/*"
                 });
                 if (!file) return;

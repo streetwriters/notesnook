@@ -66,12 +66,21 @@ function toWritableFile(stream: WritableStream<Uint8Array>): WritableFile {
  * `createAt` and `readBytes` are not available.
  */
 export const files: Files = {
-  async pick(options) {
-    const { showFilePicker } = await import("../utils/file-picker");
-    return (await showFilePicker(options)).map(toPickedFile);
+  pick({ acceptedFileTypes, multiple }) {
+    // The input must be clicked synchronously, inside the user's gesture.
+    const input = document.createElement("input");
+    input.setAttribute("type", "file");
+    input.setAttribute("multiple", `${multiple || false}`);
+    input.setAttribute("accept", acceptedFileTypes);
+    input.dispatchEvent(new MouseEvent("click"));
+    return new Promise((resolve) => {
+      input.oncancel = () => resolve([]);
+      input.onchange = () =>
+        resolve(Array.from(input.files || []).map(toPickedFile));
+    });
   },
   async create(filename) {
-    const { createWriteStream } = await import("../utils/stream-saver");
+    const { createWriteStream } = await import("./stream-saver");
     return toWritableFile(await createWriteStream(filename));
   },
   async createAt() {

@@ -17,48 +17,33 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { files, lifecycle, type PickedFile } from "@platform";
 import { strings } from "@notesnook/intl";
 import { TaskManager } from "../common/task-manager";
-import { lifecycle } from "@platform";
+import { pickedFileToFile } from "../platform/files";
 
 type FilePickerOptions = { acceptedFileTypes: string; multiple?: boolean };
 
 export async function showFilePicker({
   acceptedFileTypes,
   multiple
-}: FilePickerOptions): Promise<File[]> {
+}: FilePickerOptions): Promise<PickedFile[]> {
   lifecycle.ignoreNextVisibilityChange();
-  const input = document.createElement("input");
-  input.setAttribute("type", "file");
-  input.setAttribute("multiple", `${multiple || false}`);
-  input.setAttribute("accept", acceptedFileTypes);
-  input.dispatchEvent(new MouseEvent("click"));
-  const result = await TaskManager.startTask<File[]>({
+  const picking = files.pick({ acceptedFileTypes, multiple });
+  const result = await TaskManager.startTask<PickedFile[]>({
     type: "modal",
     title: strings.processing(),
     subtitle: strings.pleaseWait(),
-    action: () =>
-      new Promise((resolve) => {
-        input.oncancel = async function () {
-          resolve([]);
-        };
-        input.onchange = async function () {
-          if (!input.files) return resolve([]);
-          resolve(Array.from(input.files));
-        };
-      })
+    action: () => picking
   });
   return result instanceof Error ? [] : result;
 }
 
-export async function readFile(file: File): Promise<string> {
-  const reader = new FileReader();
-  return await new Promise<string>((resolve, reject) => {
-    reader.addEventListener("load", (event) => {
-      const text = event.target?.result as string;
-      if (!text) return reject("FileReader failed to load file.");
-      resolve(text);
-    });
-    reader.readAsText(file);
-  });
+/** Like showFilePicker, for code that streams the browser's own File. */
+export async function pickFiles(options: FilePickerOptions): Promise<File[]> {
+  return Promise.all((await showFilePicker(options)).map(pickedFileToFile));
+}
+
+export function readFile(file: PickedFile | File): Promise<string> {
+  return file.text();
 }
