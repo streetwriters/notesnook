@@ -88,7 +88,7 @@ if (show) {
     pair.web
   );
   console.log(`--- web/src/${pair.web}`);
-  console.log(`+++ desktop-native/src/app/${pair.desktop}`);
+  console.log(`+++ apps/universal/desktop/src/app/${pair.desktop}`);
   console.log(`(imports removed, blank lines ignored)`);
   for (const step of result.script)
     if (step.op !== " ") console.log(`${step.op}${step.line}`);

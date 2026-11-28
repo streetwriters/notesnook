@@ -34,6 +34,6 @@ for (const name of names)
 spawnSync("node", [cleaner], { stdio: "inherit" });
 console.log(failures.length ? `failed: ${failures.join(", ")}` : "all ok");
 fs.writeFileSync(
-  path.join(here, "../../../../.local/parity/run-all.done"),
+  path.join(here, "../../../../../.local/parity/run-all.done"),
   new Date().toISOString()
 );

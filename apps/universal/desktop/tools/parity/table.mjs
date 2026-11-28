@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const root = path.resolve(here, "../../../../.local/parity");
+const root = path.resolve(here, "../../../../../.local/parity");
 const names = process.argv.slice(2);
 const rows = [];
 for (const name of names)

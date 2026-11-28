@@ -25,7 +25,7 @@
     "web": "vite --config vite.config.web.ts",
     "build:web": "vite build --config vite.config.web.ts",
     "build:test:web": "TEST=true vite build --config vite.config.web.ts",
-    "test:e2e:web": "npm run build:test:web && cd ../web && npx playwright test -c ../desktop-native/playwright.web.config.ts",
+    "test:e2e:web": "npm run build:test:web && cd ../web && npx playwright test -c ../desktop/playwright.web.config.ts",
     "tsc:web": "tsc --noEmit -p src/targets/web/tsconfig.json",
     "test:unit": "vitest run --config vitest.unit.config.ts",
     "postinstall": "patch-package"
