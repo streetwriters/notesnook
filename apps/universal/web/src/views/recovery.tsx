@@ -49,6 +49,7 @@ import {
 import { writeText } from "clipboard-polyfill";
 import FileSaver from "file-saver";
 import { SaveRecoveryKey } from "../dialogs/recovery-key-dialog";
+import { history } from "@platform";
 
 const QRCode = React.lazy(() => import("../re-exports/react-qrcode-logo"));
 
@@ -174,7 +175,7 @@ function Recovery(props: RecoveryProps) {
   const { isAuthenticating, user } = useAuthenticateUser({ code, userId });
   const Route = useMemo(() => getRouteComponent(route), [route]);
   useEffect(() => {
-    window.history.replaceState({}, "", makeURL(routePaths[route]));
+    history.replace(makeURL(routePaths[route]), {});
   }, [route]);
 
   if (isAuthenticating || !user)

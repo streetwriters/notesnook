@@ -23,11 +23,12 @@ import { Flex, Text } from "@notesnook/ui-kit";
 import { useQueryParams } from "../navigation";
 import { MailCheck, Discord, Twitter, Reddit } from "../components/icons";
 import { strings } from "@notesnook/intl";
+import { history } from "@platform";
 
 function EmailConfirmed() {
   const [{ userId }] = useQueryParams();
   useEffect(() => {
-    if (!userId) window.location.href = "/";
+    if (!userId) history.hardNavigate({ path: "/", hash: "", search: "" });
   }, [userId]);
 
   return (

@@ -64,6 +64,7 @@ import {
   AuthRoutes,
   isUnauthorizedRoute
 } from "../navigation/auth-routes";
+import { history } from "@platform";
 
 type EmailFormData = {
   email: string;
@@ -186,7 +187,7 @@ export function HeadlessAuth(props: AuthProps) {
   const Route = useMemo(() => getRouteComponent(route), [route]);
   useEffect(() => {
     if (isolated) return;
-    window.history.replaceState({}, "", makeURL(authRoutes[route]));
+    history.replace(makeURL(authRoutes[route]), {});
   }, [route, isolated]);
 
   useEffect(() => {

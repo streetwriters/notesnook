@@ -17,12 +17,29 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { EventManager } from "@notesnook/core";
+import { history, type HistoryLocation } from "@platform";
 import Config from "../utils/config";
 import type { HashRoute } from "./hash-routes";
 import type { ReplaceParametersInPath } from "./types";
 import { HomePage } from "../stores/setting-store";
+
+export const NavigationEvents = new EventManager();
+
+export const navigationHistory = {
+  get state() {
+    return history.state;
+  },
+  back() {
+    history.back();
+  }
+};
+
+// The browser's own back/forward navigation.
+history.subscribe((change) => {
+  NavigationEvents.publish(change.type, { notify: true });
+});
 
 export function navigate(
   url: string,
@@ -32,14 +49,14 @@ export function navigate(
     query?: URLSearchParams;
   } = {}
 ) {
-  const { notify, query, replace } = options;
+  const { query, replace } = options;
   if (query !== null && typeof query === "object")
     url += "?" + query.toString();
-  if (replace)
-    window.history.replaceState(null, "", makeURL(url, getCurrentHash()));
-  else window.history.pushState(null, "", makeURL(url, getCurrentHash()));
+  const location = makeURL(url, getCurrentHash());
+  if (replace) history.replace(location);
+  else history.push(location);
 
-  if (notify) dispatchEvent(new PopStateEvent("popstate"));
+  NavigationEvents.publish("popstate");
 }
 
 type HashNavigateOptions = {
@@ -57,12 +74,11 @@ export function hashNavigate<TPath extends HashRoute>(
   let url: string = path;
   if (addNonce) url += `/${++lastNonce}`;
 
-  if (replace) window.history.replaceState({ replace }, "", `#${url}`);
-  else window.history.pushState({ replace }, "", `#${url}`);
+  const location = { ...history.location, hash: `#${url}` };
+  if (replace) history.replace(location, { replace });
+  else history.push(location, { replace });
 
-  const event = new HashChangeEvent("hashchange");
-  (event as any).notify = notify;
-  dispatchEvent(event);
+  NavigationEvents.publish("hashchange", { notify });
 }
 
 export function useQueryParams(parseFn = parseQuery) {
@@ -75,7 +91,7 @@ function parseQuery(querystring: string): Partial<Record<string, string>> {
 }
 
 export function getQueryString() {
-  return window.location.search;
+  return history.location.search;
 }
 
 export function getQueryParams() {
@@ -85,14 +101,12 @@ export function getQueryParams() {
 }
 
 export function getCurrentPath() {
-  return window.location.pathname || "/";
+  return history.location.path || "/";
 }
 
 export function getCurrentHash() {
-  return window.location.hash;
+  return history.location.hash;
 }
-
-export const NavigationEvents = new EventManager();
 
 export function getHomeRoute() {
   const homepage = Config.get<HomePage>("homepage-v2");
@@ -117,12 +131,36 @@ export function extendHomeRoute(route: string) {
 }
 
 export function hardNavigate(route: string, search?: string) {
-  window.open(makeURL(route, getCurrentHash(), search), "_self");
+  history.hardNavigate(makeURL(route, getCurrentHash(), search));
 }
 
-export function makeURL(route: string, hash?: string, search?: string) {
-  const url = new URL(route, window.location.origin);
-  if (!url.hash) url.hash = hash || getCurrentHash();
-  url.search = search || getQueryString();
-  return url;
+/**
+ * `route` as a location, keeping the current hash unless `route` or `hash`
+ * names one, and the current query string unless `search` names one.
+ */
+export function makeURL(
+  route: string,
+  hash?: string,
+  search?: string
+): HistoryLocation {
+  const url = new URL(route, "http://localhost");
+  return {
+    path: url.pathname,
+    hash: url.hash || hash || getCurrentHash(),
+    search: search || getQueryString()
+  };
+}
+
+/** The current path, kept up to date across navigations. */
+export function usePathname() {
+  const [pathname, setPathname] = useState(getCurrentPath());
+  useEffect(() => {
+    const subscription = NavigationEvents.subscribe("popstate", () =>
+      setPathname(getCurrentPath())
+    );
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, []);
+  return pathname;
 }

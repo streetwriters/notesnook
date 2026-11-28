@@ -29,6 +29,7 @@ import { OnboardingDialog } from "../dialogs/onboarding-dialog";
 import { strings } from "@notesnook/intl";
 import { isUserSubscribed } from "../hooks/use-is-user-premium";
 import { resetFeatures } from "../common";
+import { history } from "@platform";
 
 class UserStore extends BaseStore<UserStore> {
   isLoggedIn?: boolean;
@@ -47,7 +48,7 @@ class UserStore extends BaseStore<UserStore> {
   init = () => {
     db.eventManager.subscribe(EVENTS.userSessionExpired, async () => {
       Config.set("sessionExpired", true);
-      window.location.replace("/sessionexpired");
+      history.hardNavigate({ path: "/sessionexpired", hash: "", search: "" });
     });
 
     db.user.getUser().then((user) => {

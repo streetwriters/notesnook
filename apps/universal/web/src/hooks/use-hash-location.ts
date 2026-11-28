@@ -18,19 +18,19 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { useState, useEffect } from "react";
-import { hashNavigate } from "../navigation";
+import { getCurrentHash, hashNavigate, NavigationEvents } from "../navigation";
 
 // returns the current hash location in a normalized form
 // (excluding the leading '#' symbol)
 const currentLocation = () => {
-  const location = window.location.hash.replace(/^#/, "") || "/";
+  const location = getCurrentHash().replace(/^#/, "") || "/";
   let end: number | undefined = location.indexOf("?");
   if (end <= -1) end = undefined;
   return location.substring(0, end);
 };
 
 const currentQuery = () => {
-  const location = window.location.hash.replace(/^#/, "") || "/";
+  const location = getCurrentHash().replace(/^#/, "") || "/";
   return Object.fromEntries(
     new URLSearchParams(location.substring(location.indexOf("?"))).entries()
   );
@@ -46,9 +46,7 @@ export default function useHashLocation() {
 
   useEffect(() => {
     // this function is called whenever the hash changes
-    const handler = (e: HashChangeEvent) => {
-      const event = e as HashChangeEvent & { notify: boolean };
-
+    const handler = (event: { notify?: boolean }) => {
       const update = event.notify === undefined ? true : event.notify;
       setLoc({
         location: currentLocation(),
@@ -58,8 +56,10 @@ export default function useHashLocation() {
     };
 
     // subscribe to hash changes
-    window.addEventListener("hashchange", handler);
-    return () => window.removeEventListener("hashchange", handler);
+    const subscription = NavigationEvents.subscribe("hashchange", handler);
+    return () => {
+      subscription.unsubscribe();
+    };
   }, []);
   return [loc, queryParams, hashNavigate] as const;
 }

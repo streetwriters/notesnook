@@ -20,7 +20,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import "../app.css";
 import { useEffect, useState } from "react";
 import { Flex } from "@notesnook/ui-kit";
-import { hardNavigate, useQueryParams } from "../navigation";
+import { hardNavigate, navigationHistory, useQueryParams } from "../navigation";
 import { CheckoutEventNames, initializePaddle } from "@paddle/paddle-js";
 import { CLIENT_PADDLE_TOKEN } from "../dialogs/buy-dialog/paddle";
 import { Loader } from "../components/loader";
@@ -39,7 +39,7 @@ function Payments() {
         environment: IS_DEV ? "sandbox" : "production",
         eventCallback: (event) => {
           if (event.name === CheckoutEventNames.CHECKOUT_CLOSED)
-            window.history.back();
+            navigationHistory.back();
         }
       });
       if (!paddle) return hardNavigate("/notes");

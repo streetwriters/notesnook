@@ -26,6 +26,7 @@ import {
 } from "./utils/feature-check";
 import { initializeLogger, logger } from "./utils/logger";
 import { shouldShowWrapped } from "./utils/should-show-wrapped";
+import { history } from "@platform";
 
 type Route<TProps = null> = {
   component: () => Promise<{
@@ -143,7 +144,7 @@ function fallbackRoute(): RouteWithPath {
 
 function redirectToRegistration(path: Routes): RouteWithPath<AuthProps> | null {
   if (!IS_TESTING && !shouldSkipInitiation() && !routes[path]) {
-    window.history.replaceState({}, "", makeURL("/signup", getCurrentHash()));
+    history.replace(makeURL("/signup", getCurrentHash()), {});
     return { route: routes["/signup"], path: "/signup" };
   }
   return null;
@@ -154,11 +155,7 @@ function isSessionExpired(path: Routes): RouteWithPath<AuthProps> | null {
   if (isSessionExpired && !sessionExpiryExceptions.includes(path)) {
     // logger.info(`User session has expired. Routing to /sessionexpired`);
 
-    window.history.replaceState(
-      {},
-      "",
-      makeURL("/sessionexpired", getCurrentHash())
-    );
+    history.replace(makeURL("/sessionexpired", getCurrentHash()), {});
     return { route: routes["/sessionexpired"], path: "/sessionexpired" };
   }
   return null;
