@@ -20,19 +20,15 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import "vite/client";
 import "vite-plugin-svgr/client";
-import "@notesnook/desktop/preload.d.ts";
 
 declare global {
   var PUBLIC_URL: string;
   var APP_VERSION: string;
   var GIT_HASH: string;
-  var IS_DESKTOP_APP: boolean;
   var IS_TESTING: boolean;
-  var PLATFORM: "web" | "desktop";
   var IS_BETA: boolean;
   var APP_TITLE: string;
   var IS_THEME_BUILDER: boolean;
-  var hasNativeTitlebar: boolean;
 
   interface AuthenticationExtensionsClientInputs {
     prf?: {

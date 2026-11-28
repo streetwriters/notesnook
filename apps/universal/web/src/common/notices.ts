@@ -30,6 +30,7 @@ import { TaskScheduler } from "../utils/task-scheduler";
 import { RecoveryKeyDialog } from "../dialogs/recovery-key-dialog";
 import { strings } from "@notesnook/intl";
 import { SettingsDialog } from "../dialogs/settings";
+import { environment } from "@platform";
 
 export type NoticeType = "autoBackupsOff" | "login" | "email" | "recoverykey";
 
@@ -201,7 +202,7 @@ let openedToast: { hide: () => void } | null = null;
 async function saveBackup(mode: "full" | "partial" = "partial") {
   if (IS_TESTING) return;
 
-  if (IS_DESKTOP_APP) {
+  if (environment.isDesktopApp) {
     await createBackup({ noVerify: true, mode, background: true });
   } else {
     if (openedToast !== null) return;

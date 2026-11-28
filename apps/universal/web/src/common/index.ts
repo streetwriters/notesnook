@@ -68,7 +68,7 @@ import { setToolbarPreset } from "./toolbar-config";
 import { useKeyStore } from "../interfaces/key-store";
 import { TaskScheduler } from "../utils/task-scheduler";
 import { path } from "@notesnook-importer/core/dist/src/utils/path";
-import { clipboard } from "@platform";
+import { clipboard, environment } from "@platform";
 
 export const CREATE_BUTTON_MAP = {
   notes: {
@@ -196,7 +196,7 @@ export async function createBackup(
     const backupDirectory = useSettingStore.getState().backupStorageLocation;
     showToast(
       "success",
-      IS_DESKTOP_APP
+      environment.isDesktopApp
         ? `${strings.backupSavedAt(path.join(backupDirectory, filePath))}`
         : strings.backupSuccess()
     );

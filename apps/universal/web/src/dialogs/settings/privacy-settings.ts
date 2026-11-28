@@ -26,6 +26,7 @@ import Config from "../../utils/config";
 import { showToast } from "../../utils/toast";
 import { PromptDialog } from "../prompt";
 import { strings } from "@notesnook/intl";
+import { environment } from "@platform";
 
 export const PrivacySettings: SettingsGroup[] = [
   {
@@ -73,7 +74,7 @@ export const PrivacySettings: SettingsGroup[] = [
         description: strings.privacyModeDesc(),
         onStateChange: (listener) =>
           useSettingStore.subscribe((s) => s.privacyMode, listener),
-        isHidden: () => !IS_DESKTOP_APP || getPlatform() === "Linux",
+        isHidden: () => !environment.isDesktopApp || getPlatform() === "Linux",
         components: [
           {
             type: "toggle",
@@ -95,7 +96,7 @@ export const PrivacySettings: SettingsGroup[] = [
         description: strings.customDnsDescription(),
         onStateChange: (listener) =>
           useSettingStore.subscribe((s) => s.customDns, listener),
-        isHidden: () => !IS_DESKTOP_APP,
+        isHidden: () => !environment.isDesktopApp,
         components: [
           {
             type: "toggle",

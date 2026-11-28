@@ -32,6 +32,7 @@ import { DictionaryWords } from "./components/dictionary-words";
 import { strings } from "@notesnook/intl";
 import { isMac } from "../../utils/platform";
 import { EDITOR_LINE_HEIGHT } from "../../components/editor/common";
+import { environment } from "@platform";
 
 export const EditorSettings: SettingsGroup[] = [
   {
@@ -163,7 +164,7 @@ export const EditorSettings: SettingsGroup[] = [
     key: "spell-check",
     section: "editor",
     header: strings.spellCheck(),
-    isHidden: () => !IS_DESKTOP_APP,
+    isHidden: () => !environment.isDesktopApp,
     onRender: () => {
       useSpellChecker.getState().refresh();
     },

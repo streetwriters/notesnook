@@ -49,6 +49,7 @@ import { useWindowControls } from "./hooks/use-window-controls";
 import { STATUS_BAR_HEIGHT } from "./common/constants";
 import { NavigationEvents } from "./navigation";
 import { EditorActionBar } from "./components/editor/action-bar";
+import { environment } from "@platform";
 
 new WebExtensionRelay();
 
@@ -84,7 +85,10 @@ function App() {
         `}
         />
       )}
-      {IS_DESKTOP_APP && isMac() && !isFullscreen && !hasNativeTitlebar ? (
+      {environment.isDesktopApp &&
+      isMac() &&
+      !isFullscreen &&
+      !hasNativeTitlebar ? (
         <Global
           // These styles to make sure the app content doesn't overlap with the traffic lights.
           styles={`

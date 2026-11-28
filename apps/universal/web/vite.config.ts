@@ -41,7 +41,6 @@ const gitHash = (() => {
 const isBeta = version.includes("-beta");
 const isTesting =
   process.env.TEST === "true" || process.env.NODE_ENV === "development";
-const isDesktop = process.env.PLATFORM === "desktop";
 const isThemeBuilder = process.env.THEME_BUILDER === "true";
 const isAnalyzing = process.env.ANALYZING === "true";
 
@@ -50,12 +49,12 @@ export default defineConfig({
   root: "src/",
   publicDir: isThemeBuilder ? path.join(__dirname, "public") : "../public",
   build: {
-    target: isDesktop ? "esnext" : "modules",
+    target: "modules",
     outDir: "../build",
     minify: "esbuild",
     cssMinify: true,
     emptyOutDir: true,
-    sourcemap: !isDesktop,
+    sourcemap: true,
     rollupOptions: {
       output: {
         plugins: [emitEditorStyles()],
@@ -79,8 +78,6 @@ export default defineConfig({
     GIT_HASH: `"${gitHash}"`,
     APP_VERSION: `"${version}"`,
     PUBLIC_URL: `"${process.env.PUBLIC_URL || ""}"`,
-    IS_DESKTOP_APP: isDesktop,
-    PLATFORM: `"${process.env.PLATFORM}"`,
     IS_TESTING: process.env.TEST === "true",
     IS_BETA: isBeta,
     IS_THEME_BUILDER: isThemeBuilder
@@ -125,16 +122,6 @@ export default defineConfig({
         // the web app's implementation of the @platform contracts
         find: /^@platform$/,
         replacement: path.join(__dirname, "src/platform/index.ts")
-      },
-      {
-        find: /\/desktop-bridge$/gm,
-        replacement: isDesktop
-          ? "/desktop-bridge/index.desktop"
-          : "/desktop-bridge/index"
-      },
-      {
-        find: /\/sqlite$/gm,
-        replacement: isDesktop ? "/sqlite/index.desktop" : "/sqlite/index"
       }
     ]
   },
@@ -166,7 +153,7 @@ export default defineConfig({
           }) as PluginOption
         ]
       : []),
-    ...((isThemeBuilder || isDesktop) && process.env.NODE_ENV === "production"
+    ...(isThemeBuilder && process.env.NODE_ENV === "production"
       ? []
       : [
           VitePWA({
@@ -211,15 +198,11 @@ export default defineConfig({
         // ...svgr options (https://react-svgr.com/docs/options/)
       }
     }),
-    ...(isDesktop
-      ? []
-      : [
-          prefetchPlugin({
-            excludeFn: (assetName) =>
-              assetName.includes("wa-sqlite-async") ||
-              !assetName.includes("wa-sqlite")
-          })
-        ])
+    prefetchPlugin({
+      excludeFn: (assetName) =>
+        assetName.includes("wa-sqlite-async") ||
+        !assetName.includes("wa-sqlite")
+    })
   ]
 });
 

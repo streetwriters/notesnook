@@ -21,7 +21,6 @@ import { useWindowControls } from "../../hooks/use-window-controls";
 import { isMac } from "../../utils/platform";
 import { BaseThemeProvider } from "../theme-provider";
 import { strings } from "@notesnook/intl";
-import { desktop } from "../../common/desktop-bridge";
 import {
   Close,
   CopySimple,
@@ -49,7 +48,7 @@ export function getWindowControls(
       icon: Minus,
       hidden: hasNativeWindowControls || isFullscreen,
       enabled: true,
-      onClick: () => desktop?.window.minimze.mutate()
+      onClick: () => {}
     },
     {
       title: isMaximized ? strings.restore() : strings.maximize(),
@@ -57,10 +56,7 @@ export function getWindowControls(
       icon: CopySimple,
       enabled: true,
       hidden: hasNativeWindowControls || isFullscreen,
-      onClick: () =>
-        isMaximized
-          ? desktop?.window.restore.mutate()
-          : desktop?.window.maximize.mutate()
+      onClick: () => {}
     },
     {
       title: strings.close(),

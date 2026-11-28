@@ -94,6 +94,7 @@ import { navigate } from "../../navigation";
 import { store as appStore } from "../../stores/app-store";
 import { AddReminderDialog } from "../../dialogs/add-reminder-dialog";
 import { ListLoader } from "../loaders/list-loader";
+import { environment } from "@platform";
 
 const tabs = [
   {
@@ -154,7 +155,8 @@ const tools = [
     icon: SpellCheck,
     label: strings.spellCheck(),
     property: "spellcheck",
-    isHidden: () => IS_DESKTOP_APP && !useSpellChecker.getState().enabled
+    isHidden: () =>
+      environment.isDesktopApp && !useSpellChecker.getState().enabled
   }
 ] as const;
 

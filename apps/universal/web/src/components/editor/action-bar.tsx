@@ -97,6 +97,7 @@ import { CREATE_BUTTON_MAP } from "../../common";
 import { getDragData } from "../../utils/data-transfer";
 import { saveContent } from "./index";
 import { CommandPaletteDialog } from "../../dialogs/command-palette";
+import { environment } from "@platform";
 
 type ToolButton = {
   title: string;
@@ -198,14 +199,17 @@ export function EditorActionBar({
 
   return (
     <>
-      {IS_DESKTOP_APP && isMac() && !isFullscreen && !hasNativeTitlebar && (
-        <Separator
-          sx={{
-            alignSelf: "center",
-            mx: "spacing4"
-          }}
-        />
-      )}
+      {environment.isDesktopApp &&
+        isMac() &&
+        !isFullscreen &&
+        !environment.hasNativeTitlebar && (
+          <Separator
+            sx={{
+              alignSelf: "center",
+              mx: "spacing4"
+            }}
+          />
+        )}
       <Button
         sx={{
           bg: "transparent",

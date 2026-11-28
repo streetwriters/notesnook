@@ -57,7 +57,6 @@ import { ScopedThemeProvider } from "../theme-provider";
 import { useStore as useThemeStore } from "../../stores/theme-store";
 import { useEditorStore } from "../../stores/editor-store";
 import { DayFormat, parseInternalLink } from "@notesnook/core";
-import { desktop } from "../../common/desktop-bridge";
 import Skeleton from "react-loading-skeleton";
 import useMobile from "../../hooks/use-mobile";
 import useTablet from "../../hooks/use-tablet";
@@ -434,15 +433,7 @@ function TipTap(props: TipTapProps) {
         const link = parseInternalLink(url);
         if (link) handleInternalLink(url, openInNewTab);
         else if (url.startsWith("file:")) {
-          if (!IS_DESKTOP_APP) {
-            showToast("error", strings.cantOpenFileLinksInBrowsers());
-            return;
-          }
-
-          await desktop?.integration.openPath.query({
-            type: "path",
-            link: url
-          });
+          showToast("error", strings.cantOpenFileLinksInBrowsers());
         } else shell.openUrl(url);
       },
       getLinkData: async (url) => {

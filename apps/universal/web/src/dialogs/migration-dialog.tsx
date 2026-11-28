@@ -27,6 +27,7 @@ import Dialog from "../components/dialog";
 import { ErrorText } from "../components/error-text";
 import { BaseDialogProps, DialogManager } from "../common/dialog-manager";
 import { strings } from "@notesnook/intl";
+import { environment } from "@platform";
 
 type MigrationProgressEvent = {
   collection: string;
@@ -75,7 +76,7 @@ export const MigrationDialog = DialogManager.register(function MigrationDialog(
   }, [props]);
 
   useEffect(() => {
-    if (IS_DESKTOP_APP) {
+    if (environment.isDesktopApp) {
       (async () => {
         await startMigration();
       })();
@@ -112,7 +113,7 @@ export const MigrationDialog = DialogManager.register(function MigrationDialog(
     );
   }
 
-  if (IS_DESKTOP_APP || isProcessing) return null;
+  if (environment.isDesktopApp || isProcessing) return null;
 
   return (
     <Dialog

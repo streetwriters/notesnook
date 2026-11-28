@@ -19,7 +19,6 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { shallow } from "zustand/shallow";
 import { MenuItem, PositionOptions } from "@notesnook/ui";
-import { desktop } from "../common/desktop-bridge";
 import { isMac } from "../utils/platform";
 import createStore from "../common/store";
 
@@ -48,28 +47,7 @@ const [useMenuStore] = createStore<MenuStore>((set) => ({
     blocking: false
   },
   open: async (items, options = {}) => {
-    if (
-      IS_DESKTOP_APP &&
-      canShowNativeMenu(items) &&
-      isMac() &&
-      !options?.forceCustom
-    ) {
-      const resolvedItems = await resolveMenuItems(items);
-      desktop?.integration.showMenu.subscribe(
-        {
-          menuItems: JSON.parse(JSON.stringify(resolvedItems))
-        },
-        {
-          onData(ids) {
-            if (ids.length > 0) findAndCallAction(resolvedItems, ids);
-            set({ isOpen: false, isNative: false });
-          }
-        }
-      );
-      set({ options, isOpen: true, isNative: true });
-    } else {
-      set({ isOpen: true, isNative: false, items, options });
-    }
+    set({ isOpen: true, isNative: false, items, options });
   },
   close: () =>
     set({

@@ -27,6 +27,6 @@ export const NNCrypto = isTransferableStreamsSupported()
   ? (wrap<INNCrypto>(new CryptoWorker()) as INNCrypto)
   : new NNCryptoSync();
 // TODO: disable until we fix the `pull failed` errors for good.
-// IS_DESKTOP_APP && window.NativeNNCrypto
+// window.NativeNNCrypto
 //   ? new window.NativeNNCrypto()
 //   : (wrap<INNCrypto>(new CryptoWorker()) as INNCrypto);

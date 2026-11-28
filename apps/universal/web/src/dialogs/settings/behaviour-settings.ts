@@ -27,10 +27,9 @@ import dayjs from "dayjs";
 import { TimeFormat, DayFormat } from "@notesnook/core";
 import { TrashCleanupInterval } from "@notesnook/core";
 import { strings, AVAILABLE_LANGUAGES } from "@notesnook/intl";
-import { desktop } from "../../common/desktop-bridge";
 import { ConfirmDialog } from "../confirm";
 import { checkFeature } from "../../common";
-import { lifecycle } from "@platform";
+import { lifecycle, integration, environment } from "@platform";
 
 export const BehaviourSettings: SettingsGroup[] = [
   {
@@ -62,9 +61,7 @@ export const BehaviourSettings: SettingsGroup[] = [
 
               if (ok) {
                 useSettingStore.getState().setAppLanguage(newLang);
-                if (IS_DESKTOP_APP && desktop) {
-                  await desktop.integration.setAppLanguage.mutate(newLang);
-                }
+                await integration.setAppLanguage(newLang);
                 lifecycle.reload();
               }
             },
@@ -302,7 +299,7 @@ export const BehaviourSettings: SettingsGroup[] = [
     key: "desktop-app",
     section: "behaviour",
     header: strings.desktopApp(),
-    isHidden: () => !IS_DESKTOP_APP,
+    isHidden: () => !environment.isDesktopApp,
     settings: [
       {
         key: "auto-updates",

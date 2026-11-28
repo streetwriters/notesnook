@@ -52,6 +52,7 @@ import {
 import { escapeUTF8 } from "entities";
 import { truncateString } from "../../common";
 import Field from "../../components/field";
+import { environment } from "@platform";
 
 type CommandPaletteDialogProps = BaseDialogProps<boolean> & {
   isCommandMode: boolean;
@@ -597,7 +598,7 @@ function getCommandPaletteHelp(isCommandMode: boolean) {
       ? [
           {
             key: keybindings.openQuickOpen
-              .keys(IS_DESKTOP_APP)
+              .keys(environment.isDesktopApp)
               .map((k) => formatKey(k, isMac(), "+"))
               .join(" / "),
             description: strings.quickOpen()
@@ -614,7 +615,7 @@ function getCommandPaletteHelp(isCommandMode: boolean) {
           },
           {
             key: keybindings.openCommandPalette
-              .keys(IS_DESKTOP_APP)
+              .keys(environment.isDesktopApp)
               .map((k) => formatKey(k, isMac(), "+"))
               .join(" / "),
             description: strings.commandPalette()

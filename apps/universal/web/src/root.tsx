@@ -25,7 +25,6 @@ import {
   ErrorComponent,
   GlobalErrorHandler
 } from "./components/error-boundary";
-import { desktop } from "./common/desktop-bridge";
 import { useKeyStore } from "./interfaces/key-store";
 import { usePromise } from "@notesnook/common";
 import { AuthProps } from "./views/auth";
@@ -36,20 +35,14 @@ import { EV, EVENTS } from "@notesnook/core";
 import { useEffect, useState } from "react";
 import { isAuthRoute } from "./navigation/auth-routes";
 import { strings } from "@notesnook/intl";
-import { lifecycle } from "@platform";
+import { lifecycle, environment } from "@platform";
 
 export async function startApp(children?: React.ReactNode) {
   const rootElement = document.getElementById("root");
   if (!rootElement) return;
   const root = createRoot(rootElement);
 
-  window.hasNativeTitlebar =
-    !IS_DESKTOP_APP ||
-    !!(await desktop?.integration.desktopIntegration
-      .query()
-      ?.then((s) => s.nativeTitlebar));
-
-  const TitleBar = window.hasNativeTitlebar
+  const TitleBar = environment.hasNativeTitlebar
     ? () => <></>
     : await import("./components/title-bar").then((m) => m.TitleBar);
 

@@ -22,19 +22,20 @@ import { useStore as useSettingStore } from "../../stores/setting-store";
 import { useStore as useThemeStore } from "../../stores/theme-store";
 import { ThemesSelector } from "./components/themes-selector";
 import { strings } from "@notesnook/intl";
+import { environment } from "@platform";
 
 export const AppearanceSettings: SettingsGroup[] = [
   {
     key: "theme",
     section: "appearance",
     header: strings.general(),
-    isHidden: () => !IS_DESKTOP_APP,
+    isHidden: () => !environment.isDesktopApp,
     settings: [
       {
         key: "zoom-factor",
         title: strings.zoomFactor(),
         description: strings.zoomFactorDescription(),
-        isHidden: () => !IS_DESKTOP_APP,
+        isHidden: () => !environment.isDesktopApp,
         onStateChange: (listener) =>
           useThemeStore.subscribe(
             (s) => [s.colorScheme, s.followSystemTheme],

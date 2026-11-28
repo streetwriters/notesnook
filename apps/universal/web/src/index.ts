@@ -49,24 +49,22 @@ initLocale().then(() => {
   });
 });
 
-if (!IS_DESKTOP_APP) {
-  //   logger.info("Initializing service worker...");
+//   logger.info("Initializing service worker...");
 
-  // If you want your app to work offline and load faster, you can change
-  // unregister() to register() below. Note this comes with some pitfalls.
-  // Learn more about service workers: https://bit.ly/CRA-PWA
-  register({
-    onUpdate: async (registration: ServiceWorkerRegistration) => {
-      if (!registration.waiting) return;
-      const { formatted } = await getServiceWorkerVersion(registration.waiting);
-      AppEventManager.publish(AppEvents.updateDownloadCompleted, {
-        version: formatted
-      });
-    },
-    onSuccess() {
-      registerStreamSaver();
-    }
-  });
+// If you want your app to work offline and load faster, you can change
+// unregister() to register() below. Note this comes with some pitfalls.
+// Learn more about service workers: https://bit.ly/CRA-PWA
+register({
+  onUpdate: async (registration: ServiceWorkerRegistration) => {
+    if (!registration.waiting) return;
+    const { formatted } = await getServiceWorkerVersion(registration.waiting);
+    AppEventManager.publish(AppEvents.updateDownloadCompleted, {
+      version: formatted
+    });
+  },
+  onSuccess() {
+    registerStreamSaver();
+  }
+});
 
-  // window.addEventListener("beforeinstallprompt", () => showInstallNotice());
-}
+// window.addEventListener("beforeinstallprompt", () => showInstallNotice());

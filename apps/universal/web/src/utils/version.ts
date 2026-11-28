@@ -20,7 +20,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 export type Platforms = "web" | "desktop";
 export type AppVersion = typeof appVersion;
 export const appVersion = {
-  formatted: format(APP_VERSION, GIT_HASH, PLATFORM),
+  formatted: format(APP_VERSION, GIT_HASH, "web"),
   clean: APP_VERSION,
   numerical: versionAsNumber(APP_VERSION),
   hash: GIT_HASH,
@@ -46,7 +46,7 @@ export function getServiceWorkerVersion(
       navigator.serviceWorker.removeEventListener("message", onMessage);
       const { version, hash, isBeta } = ev.data;
       resolve({
-        formatted: format(version, hash, PLATFORM),
+        formatted: format(version, hash, "web"),
         numerical: versionAsNumber(version),
         clean: version,
         hash,

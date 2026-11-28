@@ -22,33 +22,21 @@ import { LogMessage, NoopLogger, format } from "@notesnook/logger";
 import { ZipFile } from "./streams/zip-stream";
 import { createWriteStream } from "./stream-saver";
 import { sanitizeFilename } from "@notesnook/common";
-import { createDialect } from "../common/sqlite";
-import { isFeatureSupported } from "./feature-check";
+import { databaseHost } from "@platform";
 
 let logger: typeof _logger = new NoopLogger();
 async function initializeLogger() {
-  const multiTab = !!globalThis.SharedWorker && isFeatureSupported("opfs");
   await initialize(
     {
       dialect: (name, init) =>
-        createDialect({
-          name,
-          init,
-          async: !isFeatureSupported("opfs"),
-          multiTab,
-          encrypted: false
-        }),
-      ...(IS_DESKTOP_APP || isFeatureSupported("opfs")
-        ? { journalMode: "WAL", lockingMode: "exclusive" }
-        : {
-            journalMode: "MEMORY",
-            lockingMode: "exclusive"
-          }),
+        databaseHost.createDialect({ name, init, encrypted: false }),
+      journalMode: databaseHost.journalMode,
+      lockingMode: "exclusive",
       tempStore: "memory",
       synchronous: "normal",
       pageSize: 8192,
       cacheSize: -32000,
-      skipInitialization: !IS_DESKTOP_APP && multiTab
+      skipInitialization: !!databaseHost.skipInitialization
     },
     false
   );

@@ -19,7 +19,6 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { IKVStore, IndexedDBKVStore, MemoryKVStore } from "./key-value";
 import { isFeatureSupported } from "../utils/feature-check";
-import { desktop } from "../common/desktop-bridge";
 import { SecurityKeyConfig } from "../utils/webauthn";
 import BaseStore, { GetState, SetState } from "../stores";
 import createStore from "../common/store";
@@ -419,28 +418,8 @@ class KeyStore extends BaseStore<KeyStore> {
       this.#wrappingKeyId
     );
 
-    if (
-      desktop &&
-      !wrappingKey &&
-      (await desktop.safeStorage.isEncryptionAvailable.query())
-    ) {
-      const decrypted = Buffer.from(
-        await desktop.safeStorage.decryptString.query(
-          Buffer.from(wrappedKey).toString("base64")
-        ),
-        "base64"
-      );
-
-      return window.crypto.subtle.importKey(
-        "raw",
-        decrypted,
-        { name: "AES-GCM", length: 256 },
-        true,
-        ["encrypt", "decrypt"]
-      );
-    } else if (wrappingKey) {
-      return unwrapKey(wrappedKey, [wrappingKey]);
-    } else throw new Error("Could not decrypt key.");
+    if (wrappingKey) return unwrapKey(wrappedKey, [wrappingKey]);
+    throw new Error("Could not decrypt key.");
   };
 
   private storeKey = async (key?: CryptoKey) => {
@@ -455,28 +434,12 @@ class KeyStore extends BaseStore<KeyStore> {
         ["encrypt", "decrypt"]
       ));
 
-    if (
-      IS_DESKTOP_APP &&
-      desktop &&
-      (await desktop.safeStorage.isEncryptionAvailable.query())
-    ) {
-      const encrypted = Buffer.from(
-        await desktop.safeStorage.encryptString.query(
-          Buffer.from(
-            await window.crypto.subtle.exportKey("raw", key)
-          ).toString("base64")
-        ),
-        "base64"
-      );
-      await this.#metadataStore.set(this.#keyId, encrypted.buffer);
-    } else {
-      const wrappingKey = await getWrappingKey();
-      const wrappedKey = await wrapKey(key, wrappingKey);
-      await this.#metadataStore.setMany([
-        [this.#wrappingKeyId, wrappingKey],
-        [this.#keyId, wrappedKey]
-      ]);
-    }
+    const wrappingKey = await getWrappingKey();
+    const wrappedKey = await wrapKey(key, wrappingKey);
+    await this.#metadataStore.setMany([
+      [this.#wrappingKeyId, wrappingKey],
+      [this.#keyId, wrappedKey]
+    ]);
 
     return key;
   };

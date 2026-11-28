@@ -75,11 +75,7 @@ const [useStore, store] = createStore(
 );
 export { useStore, store };
 
-export const allowedPlatforms = [
-  "all",
-  PLATFORM,
-  ...(window.os ? [window.os()] : [])
-];
+export const allowedPlatforms = ["all", "web"];
 
 async function shouldShowAnnouncement(announcement) {
   if (Config.get(announcement.id) === "removed") return false;

@@ -32,6 +32,7 @@ import {
 import { getPlatform } from "../../utils/platform";
 import { TITLE_BAR_HEIGHT } from "../title-bar";
 import { strings } from "@notesnook/intl";
+import { environment } from "@platform";
 
 const DEFAULT_ZOOM_STEP = 0.3;
 const DEFAULT_LARGE_ZOOM = 4;
@@ -341,9 +342,11 @@ export class Lightbox extends React.Component<LightboxProps> {
               overflow: "hidden",
               alignItems: "center",
               justifyContent: "flex-end",
-              height: !hasNativeTitlebar ? TITLE_BAR_HEIGHT : "auto",
+              height: !environment.hasNativeTitlebar
+                ? TITLE_BAR_HEIGHT
+                : "auto",
               pr:
-                !hasNativeTitlebar && getPlatform() !== "macOS"
+                !environment.hasNativeTitlebar && getPlatform() !== "macOS"
                   ? "calc(100vw - env(titlebar-area-width))"
                   : 0
             }}
