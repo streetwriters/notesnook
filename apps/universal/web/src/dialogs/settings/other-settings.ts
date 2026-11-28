@@ -19,7 +19,6 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { SettingComponent, SettingsGroup } from "./types";
 import { appVersion } from "../../utils/version";
-import { writeText } from "clipboard-polyfill";
 import { showToast } from "../../utils/toast";
 import { isMacStoreApp } from "../../utils/platform";
 import { clearLogs, downloadLogs } from "../../utils/logger";
@@ -52,7 +51,7 @@ export const AboutSettings: SettingsGroup[] = [
           const copyVersionButton: SettingComponent = {
             type: "button",
             action: async () => {
-              await writeText(appVersion.formatted);
+              await clipboard.write({ "text/plain": appVersion.formatted });
               showToast("info", strings.copied());
             },
             title: strings.copy(),

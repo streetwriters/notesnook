@@ -45,7 +45,6 @@ import { useTimer } from "../../hooks/use-timer";
 import { phone } from "phone";
 import { db } from "../../common/db";
 import FileSaver from "file-saver";
-import { writeText } from "clipboard-polyfill";
 import MFA from "../../assets/mfa.svg?url";
 import Fallback2FA from "../../assets/fallback2fa.svg?url";
 import {
@@ -599,7 +598,7 @@ function BackupRecoveryCodes(props: TwoFactorEnabledProps) {
         title: strings.copy(),
         icon: Copy,
         action: async () => {
-          await writeText(codes.join("\n"));
+          await clipboard.write({ "text/plain": codes.join("\n") });
           const button = document.getElementById("btn-copy");
           if (!button) return;
 

@@ -21,7 +21,7 @@ import { Flex, Link, Text } from "@notesnook/ui-kit";
 import Field from "../components/field";
 import Dialog from "../components/dialog";
 import { useState } from "react";
-import { writeText } from "clipboard-polyfill";
+import { clipboard } from "@platform";
 import { store as userstore } from "../stores/user-store";
 
 import { ErrorText } from "../components/error-text";
@@ -170,7 +170,7 @@ function showIssueReportedDialog(response: IssueReportResponse) {
         positiveButtonText: strings.copyLink(),
         subtitle: strings.featureRequestMessage(url)
       }).then((result) => {
-        result && writeText(url);
+        result && clipboard.write({ "text/plain": url });
       });
     }
     case "issue": {
@@ -180,7 +180,7 @@ function showIssueReportedDialog(response: IssueReportResponse) {
         positiveButtonText: strings.copyLink(),
         subtitle: strings.bugReportMessage(url)
       }).then((result) => {
-        result && writeText(url);
+        result && clipboard.write({ "text/plain": url });
       });
     }
   }

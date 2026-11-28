@@ -22,7 +22,7 @@ import { Text, Flex, Button, Box } from "@notesnook/ui-kit";
 import Dialog from "../components/dialog";
 import { db } from "../common/db";
 import Logo from "../assets/notesnook-logo.png";
-import { writeText } from "clipboard-polyfill";
+import { clipboard } from "@platform";
 import { Suspense } from "react";
 import Config from "../utils/config";
 import FileSaver from "file-saver";
@@ -86,7 +86,7 @@ export function SaveRecoveryKey({ recoveryKey }: { recoveryKey?: string }) {
 
   const handleCopy = async () => {
     if (!recoveryKey) return;
-    await writeText(recoveryKey);
+    await clipboard.write({ "text/plain": recoveryKey });
     flash("copy");
   };
 
@@ -111,11 +111,9 @@ export function SaveRecoveryKey({ recoveryKey }: { recoveryKey?: string }) {
       if (!blob) return;
 
       try {
-        await navigator.clipboard.write([
-          new ClipboardItem({ [blob.type]: blob })
-        ]);
+        await clipboard.writeImage(blob);
       } catch {
-        if (recoveryKey) await writeText(recoveryKey);
+        if (recoveryKey) await clipboard.write({ "text/plain": recoveryKey });
       }
       flash("copyQR");
     });

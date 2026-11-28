@@ -23,5 +23,8 @@ import type { Clipboard } from "../../../../../app/src/platform";
 export const clipboard: Clipboard = {
   async write(formats) {
     setRich(formats);
+  },
+  async writeImage() {
+    throw new Error("Copying images is not supported on desktop yet");
   }
 };

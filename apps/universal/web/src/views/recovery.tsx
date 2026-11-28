@@ -46,7 +46,6 @@ import {
   FloppyDisk,
   RecoveryKeyShieldCheck
 } from "../components/icons";
-import { writeText } from "clipboard-polyfill";
 import FileSaver from "file-saver";
 import { SaveRecoveryKey } from "../dialogs/recovery-key-dialog";
 import { history } from "@platform";

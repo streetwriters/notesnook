@@ -40,5 +40,10 @@ export const clipboard: Clipboard = {
       return navigator.clipboard.writeText(
         formats["text/markdown"] || formats["text/plain"]
       );
+  },
+  writeImage(image) {
+    return navigator.clipboard.write([
+      new ClipboardItem({ [image.type]: image })
+    ]);
   }
 };

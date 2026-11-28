@@ -25,4 +25,6 @@ export interface ClipboardFormats {
 
 export interface Clipboard {
   write(formats: ClipboardFormats): Promise<void>;
+  /** Copies an image. Rejects where images can't be copied. */
+  writeImage(image: Blob): Promise<void>;
 }
