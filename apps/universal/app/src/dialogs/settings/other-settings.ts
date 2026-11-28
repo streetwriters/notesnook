@@ -30,6 +30,7 @@ import {
 import { isMacStoreApp } from "../../utils/platform";
 import { clearLogs, downloadLogs } from "../../utils/logger";
 import { useAutoUpdateStore } from "../../hooks/use-auto-updater";
+import { TaskManager } from "../../common/task-manager";
 import { IssueDialog } from "../issue-dialog";
 import { strings } from "@notesnook/intl";
 import { useStore as useSettingStore } from "../../stores/setting-store";
@@ -114,7 +115,12 @@ export const AboutSettings: SettingsGroup[] = [
             ],
             selectedOption: async () => (await getReleaseTrack()) || "stable",
             async onSelectionChanged(value) {
-              await setReleaseTrack(value as "stable" | "beta");
+              await TaskManager.startTask({
+                type: "modal",
+                title: strings.changingReleaseTrack(),
+                subtitle: strings.changingReleaseTrackWait(),
+                action: () => setReleaseTrack(value as "stable" | "beta")
+              });
             }
           }
         ]

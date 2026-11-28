@@ -18,13 +18,14 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { useMemo } from "react";
+import { strings } from "@notesnook/intl";
 import { Button, Flex, Text } from "@notesnook/ui-kit";
+import { environment } from "@platform";
 import { useStore as useAppStore } from "../../stores/app-store";
 import { NoticesData } from "../../common/notices";
 import { Dismiss } from "../icons";
 import Config from "../../utils/config";
 import { ConfirmDialog } from "../../dialogs/confirm";
-import { strings } from "@notesnook/intl";
 
 function Notice() {
   const notices = useAppStore((store) => store.notices);
@@ -38,50 +39,52 @@ function Notice() {
   const NoticeData = NoticesData[notice.type];
   return (
     <Flex
+      data-test-id="notice"
+      onClick={() => NoticeData.action()}
       sx={{
+        flexDirection: "row",
         cursor: "pointer",
         borderRadius: "large",
         ":hover": { bg: "hover" },
         alignItems: "center",
         bg: "background-secondary",
-        border: "1px solid var(--border)",
+        border: "1px solid",
+        borderColor: "border",
         mx: 1,
         mb: 1,
         p: 1,
         gap: 1
       }}
-      onClick={() => NoticeData.action()}
     >
-      <Flex sx={{ flex: 1, alignItems: "center", gap: 2 }}>
+      <Flex
+        sx={{
+          flexDirection: "row",
+          flex: 1,
+          alignItems: "center",
+          gap: 2
+        }}
+      >
         <NoticeData.icon size={20} color="accent" sx={{ ml: 1 }} />
         <Flex
-          variant="columnCenter"
-          sx={{ alignItems: "flex-start", overflow: "hidden" }}
+          sx={{
+            flexDirection: "column",
+            justifyContent: "center",
+            alignItems: "flex-start",
+            overflow: "hidden"
+          }}
         >
-          <Text
-            variant="subBody"
-            sx={{
-              display: "block",
-              textWrap: "wrap"
-            }}
-          >
+          <Text variant="subBody" sx={{ display: "block", ...TEXT_WRAP }}>
             {NoticeData.subtitle}
           </Text>
-          <Text
-            variant="body"
-            sx={{
-              color: "heading-secondary",
-              textWrap: "wrap"
-            }}
-          >
+          <Text variant="body" sx={{ color: "heading-secondary", ...TEXT_WRAP }}>
             {NoticeData.title}
           </Text>
         </Flex>
       </Flex>
       {NoticeData.dismissable && (
         <Button
-          onClick={async (e) => {
-            e.stopPropagation();
+          onClick={async (event) => {
+            event.stopPropagation();
             const dontShowAgain = await ConfirmDialog.show({
               title: strings.dontShowAgainConfirm(),
               positiveButtonText: strings.yes(),
@@ -92,12 +95,8 @@ function Notice() {
               Config.set(`ignored:${NoticeData.key}`, true);
             }
           }}
-          sx={{
-            borderRadius: 50,
-            p: 1,
-            bg: "transparent"
-          }}
           variant="secondary"
+          sx={{ borderRadius: 50, p: 1, bg: "transparent" }}
         >
           <Dismiss size={20} color="icon" />
         </Button>
@@ -105,4 +104,10 @@ function Notice() {
     </Flex>
   );
 }
+
+// web's text variants set no wrapping, so the notice asks for it; desktop
+// leaves it to the kit's Text
+const TEXT_WRAP =
+  environment.platform === "web" ? ({ textWrap: "wrap" } as const) : {};
+
 export default Notice;

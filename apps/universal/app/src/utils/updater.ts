@@ -24,7 +24,10 @@ export function isUpdaterConfigured() {
   return updater.isConfigured?.() ?? true;
 }
 
+// Web looks for a new service worker whenever asked; desktop checks only when
+// auto-updates are on, the network allowed and an update feed configured.
 export async function checkForUpdate(checkOnDesktop = true) {
+  if (!environment.isDesktopApp) return updater.check();
   if (
     environment.isDesktopApp &&
     checkOnDesktop &&

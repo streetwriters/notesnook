@@ -57,7 +57,7 @@ import { useStore as useSelectionStore } from "../../stores/selection-store";
 import { store as settingStore } from "../../stores/setting-store";
 import { handleDrop } from "../../common/drop-handler";
 import { useDragHandler } from "../../hooks/use-drag-handler";
-import { writeToClipboard } from "../../utils/clipboard";
+import { clipboard } from "@platform";
 import { showToast } from "../../utils/toast";
 
 type NotebookProps = {
@@ -285,7 +285,7 @@ export const notebookMenuItems: (
       iconComponent: LinkHorizontal,
       onClick: () => {
         const link = createInternalLink("notebook", notebook.id);
-        writeToClipboard({
+        clipboard.write({
           "text/plain": link,
           "text/html": `<a href="${link}">${notebook.title}</a>`,
           "text/markdown": `[${notebook.title}](${link})`
@@ -332,7 +332,7 @@ export const notebookMenuItems: (
       iconComponent: Copy,
       onClick: async () => {
         try {
-          await writeToClipboard({
+          await clipboard.write({
             "text/plain": notebook.id
           });
           showToast("success", strings.notebookIdCopied());
