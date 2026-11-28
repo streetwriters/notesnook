@@ -17,7 +17,6 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { xxhash64 } from "hash-wasm";
 import type { Crypto } from "../../../app/src/platform";
 
 export const crypto: Crypto = {
@@ -26,5 +25,5 @@ export const crypto: Crypto = {
   },
   getRandomValues: (array) =>
     globalThis.crypto.getRandomValues(array as never) as typeof array,
-  xxh64: (data) => xxhash64(data)
+  xxh64: async (data) => (await import("hash-wasm")).xxhash64(data)
 };

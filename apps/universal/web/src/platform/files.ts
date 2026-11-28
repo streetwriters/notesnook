@@ -22,8 +22,6 @@ import type {
   PickedFile,
   WritableFile
 } from "../../../app/src/platform";
-import { showFilePicker } from "../utils/file-picker";
-import { createWriteStream } from "../utils/stream-saver";
 
 // The browser File behind each PickedFile this service handed out.
 const pickedFiles = new WeakMap<PickedFile, File>();
@@ -69,9 +67,11 @@ function toWritableFile(stream: WritableStream<Uint8Array>): WritableFile {
  */
 export const files: Files = {
   async pick(options) {
+    const { showFilePicker } = await import("../utils/file-picker");
     return (await showFilePicker(options)).map(toPickedFile);
   },
   async create(filename) {
+    const { createWriteStream } = await import("../utils/stream-saver");
     return toWritableFile(await createWriteStream(filename));
   },
   async createAt() {

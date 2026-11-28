@@ -17,18 +17,20 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { Foras, gzip, gunzip, Memory } from "@hazae41/foras";
 import type { Compression } from "../../../app/src/platform";
 
-let initialized: Promise<void> | undefined;
-function init() {
-  return (initialized ??= Foras.initBundledOnce().then(() => {}));
-}
+import { once } from "./lazy";
+
+const foras = once(async () => {
+  const foras = await import("@hazae41/foras");
+  await foras.Foras.initBundledOnce();
+  return foras;
+});
 
 /** gzip (level 6) through WebAssembly, the text base64 encoded. */
 export const compression: Compression = {
   async compress(data) {
-    await init();
+    const { gzip, Memory } = await foras();
     const bytes = new Memory(new TextEncoder().encode(data));
     const res = gzip(bytes, 6);
     const base64 = Buffer.from(res.bytes).toString("base64");
@@ -36,7 +38,7 @@ export const compression: Compression = {
     return base64;
   },
   async decompress(data) {
-    await init();
+    const { gunzip, Memory } = await foras();
     const bytes = new Memory(Buffer.from(data, "base64"));
     const res = gunzip(bytes);
     const text = Buffer.from(res.bytes).toString("utf-8");

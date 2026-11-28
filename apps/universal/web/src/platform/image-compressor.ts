@@ -18,11 +18,11 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import type { ImageCompressor } from "../../../app/src/platform";
-import { compressImage } from "../utils/image-compressor";
 import { pickedFileToFile } from "./files";
 
 export const imageCompressor: ImageCompressor = {
   async compress(picked, options) {
+    const { compressImage } = await import("../utils/image-compressor");
     const file = await pickedFileToFile(picked);
     const { maxWidth } = options;
     const blob = await compressImage(file, {

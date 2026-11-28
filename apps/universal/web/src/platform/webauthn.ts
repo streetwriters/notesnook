@@ -17,7 +17,6 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { getFormattedDate } from "@notesnook/common";
 import type { Webauthn } from "../../../app/src/platform";
 
 // The browser asks for the security key's PIN itself, so `pin` is unused.
@@ -28,6 +27,7 @@ export const webauthn: Webauthn = {
     typeof window.PublicKeyCredential !== "undefined" &&
     !!navigator.credentials,
   async register({ userId, userName, displayName }) {
+    const { getFormattedDate } = await import("@notesnook/common");
     const challenge = window.crypto.getRandomValues(new Uint32Array(1));
     const firstSalt = window.crypto.getRandomValues(new Uint8Array(32));
     const result = await navigator.credentials.create({

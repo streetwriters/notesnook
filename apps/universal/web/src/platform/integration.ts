@@ -29,7 +29,10 @@ function unavailable(name: string): never {
   throw new Error(`integration.${name} is not available on the web`);
 }
 
-const scheme = window.matchMedia("(prefers-color-scheme: dark)");
+let scheme: MediaQueryList | undefined;
+function colorScheme() {
+  return (scheme ??= window.matchMedia("(prefers-color-scheme: dark)"));
+}
 
 export const integration: Integration = {
   isFlatpak: async () => false,
@@ -50,12 +53,12 @@ export const integration: Integration = {
   selectBackupDirectory: async () => unavailable("selectBackupDirectory"),
   async setAppLanguage() {},
   async changeTheme() {},
-  getSystemTheme: async () => (scheme.matches ? "dark" : "light"),
+  getSystemTheme: async () => (colorScheme().matches ? "dark" : "light"),
   onSystemThemeChanged(handler) {
     const listener = (event: MediaQueryListEvent) =>
       handler(event.matches ? "dark" : "light");
-    scheme.addEventListener("change", listener);
-    return () => scheme.removeEventListener("change", listener);
+    colorScheme().addEventListener("change", listener);
+    return () => colorScheme().removeEventListener("change", listener);
   },
   onOpenLink: () => () => {},
   onLaunchRequest: () => () => {},

@@ -17,14 +17,22 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import type { Dialect, Driver } from "@streetwriters/kysely";
+import {
+  SqliteAdapter,
+  SqliteIntrospector,
+  SqliteQueryCompiler
+} from "@streetwriters/kysely";
 import { EventSourcePolyfill } from "event-source-polyfill";
-import type { DatabaseHost } from "../../../app/src/platform";
-import { createDialect } from "../common/sqlite";
-import { NNStorage } from "../interfaces/storage";
-import { deriveKey, useKeyStore } from "../interfaces/key-store";
+import type { DatabaseHost, DialectOptions } from "../../../app/src/platform";
 import { isFeatureSupported } from "../utils/feature-check";
-import { generatePassword } from "../utils/password-generator";
 import { compression } from "./compression";
+import { lazyObject, once } from "./lazy";
+
+// The wa-sqlite drivers, the key-store and the storage (openpgp, the crypto
+// worker) load when the database opens, not with the app's entry chunk.
+const sqlite = once(() => import("../common/sqlite"));
+const keyStore = once(() => import("../interfaces/key-store"));
 
 /**
  * Several tabs share one database through a SharedWorker when the browser has
@@ -34,15 +42,27 @@ function isMultiTab() {
   return !!globalThis.SharedWorker && isFeatureSupported("opfs");
 }
 
+function createDialect({ name, encrypted, init }: DialectOptions): Dialect {
+  const options = {
+    name,
+    encrypted,
+    async: !isFeatureSupported("opfs"),
+    init,
+    multiTab: isMultiTab()
+  };
+  return {
+    createDriver: () =>
+      lazyObject<Driver>(async () =>
+        (await sqlite()).createDialect(options).createDriver()
+      ),
+    createAdapter: () => new SqliteAdapter(),
+    createIntrospector: (db) => new SqliteIntrospector(db),
+    createQueryCompiler: () => new SqliteQueryCompiler()
+  };
+}
+
 export const databaseHost: DatabaseHost = {
-  createDialect: ({ name, encrypted, init }) =>
-    createDialect({
-      name,
-      encrypted,
-      async: !isFeatureSupported("opfs"),
-      init,
-      multiTab: isMultiTab()
-    }),
+  createDialect,
   get journalMode() {
     return isFeatureSupported("opfs") ? "WAL" : "MEMORY";
   },
@@ -53,6 +73,10 @@ export const databaseHost: DatabaseHost = {
     return isMultiTab();
   },
   async createStorage(persistence) {
+    const [{ NNStorage }, { useKeyStore }] = await Promise.all([
+      import("../interfaces/storage"),
+      keyStore()
+    ]);
     const storage = new NNStorage(
       "Notesnook",
       () => useKeyStore.getState(),
@@ -62,20 +86,21 @@ export const databaseHost: DatabaseHost = {
     return storage;
   },
   async getDatabaseKey() {
+    const { deriveKey, useKeyStore } = await keyStore();
     let databaseKey = await useKeyStore.getState().getValue("databaseKey");
     if (!databaseKey) {
+      const { generatePassword } = await import("../utils/password-generator");
       databaseKey = await deriveKey(generatePassword());
       await useKeyStore.getState().setValue("databaseKey", databaseKey);
     }
     return databaseKey;
   },
-  disableAppLock: () => useKeyStore.getState().disable(),
+  disableAppLock: async () =>
+    (await keyStore()).useKeyStore.getState().disable(),
   async delete() {
     const driver = createDialect({
       name: "notesnook",
-      encrypted: true,
-      async: !isFeatureSupported("opfs"),
-      multiTab: isMultiTab()
+      encrypted: true
     }).createDriver();
     await driver.delete();
   },
