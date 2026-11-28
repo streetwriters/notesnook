@@ -235,6 +235,14 @@ function _PopupPresenter(props: PropsWithChildren<PopupPresenterProps>) {
           ComponentProps<typeof EmotionThemeProvider>,
           "children"
         >)}
+        // a column the popup's max height applies to, so a child taller than
+        // the window (a long menu) shrinks and scrolls instead of overflowing
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          minHeight: 0,
+          ...(restProps as { sx?: object }).sx
+        }}
       >
         {children as ComponentProps<typeof EmotionThemeProvider>["children"]}
       </EmotionThemeProvider>

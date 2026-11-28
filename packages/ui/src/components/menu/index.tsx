@@ -211,6 +211,7 @@ function MenuContainer(props: PropsWithChildren<MenuContainerProps>) {
         width: "max-content",
         py: "spacing4",
         maxHeight: "80vh",
+        minHeight: 0,
         ...sx
       }}
       {...flexProps}
