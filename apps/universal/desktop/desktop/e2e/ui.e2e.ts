@@ -2,7 +2,7 @@ import { PNG } from "pngjs";
 import { afterAll, beforeAll, expect, test, vi } from "vitest";
 import { type DesktopApp } from "@react-native-gpui/testing";
 import { launchApp } from "./launch";
-import { THEME_DARK, THEME_LIGHT } from "../../src/app/common/theme";
+import { THEME_DARK, THEME_LIGHT } from "../../../app/src/common/theme";
 
 let app: DesktopApp;
 

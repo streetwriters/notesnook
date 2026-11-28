@@ -17,12 +17,23 @@ is not part of this folder.)
 ## `app/`
 
 `@notesnook/app` is consumed from source: there is no build step and the clients
-do not depend on it through `node_modules`. Today it holds the contracts of the
+do not depend on it through `node_modules`. It holds the contracts of the
 platform services (`app/src/platform`, imported as `@platform` and
-`@platform/*`); each client maps that name to its own implementation (web in
-`web/src/platform`, native in `desktop/src/targets/desktop/platform`). Both
-clients also take their UI building blocks from `@notesnook/ui-kit`
-(`packages/ui/src/kit`), so the same app code runs on either.
+`@platform/*`; each client maps that name to its own implementation, web in
+`web/src/platform`, native in `desktop/src/targets/desktop/platform`) and the
+app code both clients run: views, dialogs, components, stores, hooks,
+navigation and utils. Both clients take their UI building blocks from
+`@notesnook/ui-kit` (`packages/ui/src/kit`).
+
+`app/src` is laid over each client's app folder (`web/src`,
+`desktop/src/app`) as one tree: a relative import resolves in the importer's
+own folder first, then at the same path in the other, and a package import
+from shared code resolves from the client's `node_modules`.
+`app/tools/overlay.cjs` does this for Vite and Metro, `rootDirs` plus `paths`
+in each client's `tsconfig.json` for TypeScript; after sharing a file, run
+`node app/tools/sync-tsconfig-paths.mjs` here (with `--check` it only reports) to add
+the `paths` entries for packages it newly imports. What stays per target, and
+why, is listed in `app/SHARING.md`.
 
 `app/` must run on both clients, so it may not use DOM globals (`window`,
 `document`, `navigator`…), `react-native`, `@react-native-gpui/*`, theme-ui or

@@ -20,9 +20,12 @@ const RESTRICTED_PACKAGES = [
   "vite-*"
 ];
 
+// Not listed, because both clients have them: `document` (desktop's build
+// rewrites a free `document` to the kit's, see
+// desktop/tools/babel-plugin-dom-elements.js), and the `HTMLElement` and
+// `Blob` types, which both type-checks know and Hermes provides.
 const DOM_GLOBALS = [
   "window",
-  "document",
   "navigator",
   "localStorage",
   "sessionStorage",
@@ -35,12 +38,10 @@ const DOM_GLOBALS = [
   "confirm",
   "prompt",
   "XMLHttpRequest",
-  "HTMLElement",
   "Element",
   "Node",
   "Event",
   "File",
-  "Blob",
   "Worker",
   "requestAnimationFrame",
   "getComputedStyle"

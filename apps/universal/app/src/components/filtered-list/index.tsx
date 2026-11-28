@@ -23,7 +23,7 @@ import { Close, Plus, SearchIcon } from "../icons";
 import { Button, Text } from "@notesnook/ui-kit";
 import { VirtualizedList, VirtualizedListProps } from "../virtualized-list";
 import { strings } from "@notesnook/intl";
-import { Box, useThemeUI } from "@notesnook/ui-kit";
+import { useThemeUI } from "@notesnook/ui-kit";
 
 type FilteredListProps<T> = {
   placeholders: { filter: string; empty: string; emptyList: string };
