@@ -34,8 +34,6 @@ export default defineConfig({
       "src/**/*.test.ts",
       "../app/src/**/*.test.ts",
       "scripts/**/*.test.mjs",
-      "tools/divergence/**/*.test.mjs",
-      "tools/codemod/**/*.test.mjs",
       "tools/web-kit-proof/**/*.test.mjs",
       "../../../packages/ui/src/kit/{contracts,desktop,web,shared}/**/*.test.ts"
     ],

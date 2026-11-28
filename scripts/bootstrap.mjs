@@ -32,12 +32,9 @@ const IS_CI = process.env.CI;
 const THREADS = Math.max(4, process.env.THREADS || os.cpus().length / 2);
 const scopes = {
   mobile: "apps/mobile",
-  web: "apps/universal/web",
   monograph: "apps/monograph",
   vericrypt: "apps/vericrypt",
   desktop: "apps/desktop",
-  "desktop-native": "apps/universal/desktop",
-  // New names of the two clients (the old names above stay as aliases).
   "universal-web": "apps/universal/web",
   "universal-desktop": "apps/universal/desktop",
   "universal-app": "apps/universal/app",

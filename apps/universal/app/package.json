@@ -8,6 +8,7 @@
   "types": "src/index.ts",
   "scripts": {
     "tsc": "tsc --noEmit -p .",
-    "lint": "eslint src --ext .ts,.tsx"
+    "lint": "eslint src --ext .ts,.tsx",
+    "check:sharing": "node tools/check-sharing.mjs"
   }
 }

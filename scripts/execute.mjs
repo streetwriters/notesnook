@@ -54,8 +54,8 @@ const isVerbose = !!(process.env.CI || args.verbose);
 const rootPkg = readJson(path.join(root, "package.json"));
 const config = rootPkg.taskRunner || { projects: ["packages/*"], tasks: [] };
 const cachePath = path.join(root, ".taskcache");
-// `universal:<client>:<task>` names the clients under apps/universal. The old
-// project names (`web`, `desktop-native`) keep working as aliases.
+// `universal:<client>:<task>` names the clients under apps/universal; they
+// can't be named any other way (not by their package names).
 const UNIVERSAL_PROJECTS = {
   web: "web",
   desktop: "desktop-native",
@@ -64,6 +64,20 @@ const UNIVERSAL_PROJECTS = {
 const requested = args._[0].split(":");
 if (requested[0] === "universal" && UNIVERSAL_PROJECTS[requested[1]])
   requested.splice(0, 2, UNIVERSAL_PROJECTS[requested[1]]);
+else if (
+  !args.all &&
+  Object.values(UNIVERSAL_PROJECTS).some(
+    (name) => requested[0] === name || requested[0] === `@notesnook/${name}`
+  )
+) {
+  const client = Object.entries(UNIVERSAL_PROJECTS).find(
+    ([, name]) => requested[0].endsWith(name)
+  )[0];
+  console.error(
+    `"${requested[0]}" is not a project name: use universal:${client}:<task>.`
+  );
+  process.exit(1);
+}
 const [project, ...taskParts] = args.all ? [null, ...requested] : requested;
 const cmd = taskParts.join(":");
 const pkgCache = new Map();

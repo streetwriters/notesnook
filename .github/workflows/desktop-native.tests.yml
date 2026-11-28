@@ -1,4 +1,4 @@
-name: Test @notesnook/desktop-native
+name: Test apps/universal/desktop
 
 # Builds the native desktop app (apps/universal/desktop) on Linux and Windows and
 # runs a smoke set of its end-to-end specs against the real binary: the app
@@ -22,6 +22,7 @@ on:
     paths:
       - "apps/universal/desktop/**"
       - "apps/universal/app/**"
+      - "apps/universal/web/src/**"
       - "packages/editor-native/**"
       - "packages/editor-ui/**"
       - "packages/editor/**"
@@ -34,6 +35,7 @@ on:
     paths:
       - "apps/universal/desktop/**"
       - "apps/universal/app/**"
+      - "apps/universal/web/src/**"
       - "packages/editor-native/**"
       - "packages/editor-ui/**"
       - "packages/editor/**"
@@ -185,24 +187,23 @@ jobs:
       - name: Install packages
         run: |
           npm ci --ignore-scripts --prefer-offline --no-audit
-          npm run bootstrap -- --scope=desktop-native
+          npm run bootstrap -- --scope=universal-desktop
 
-      # Every file in src/app must match its apps/universal/web/src counterpart apart from
-      # imports, or be on tools/divergence/allowlist.json with a category and
-      # reason; anything else fails the run.
-      - name: Divergence from apps/universal/web
+      # A file under web/src or desktop/src/app that isn't in app/src must be
+      # listed in apps/universal/app/SHARING.md, and no file may be identical
+      # in both clients (it belongs in app/src).
+      - name: Per-target files are listed in SHARING.md
         if: runner.os == 'Linux'
-        working-directory: apps/universal/desktop
-        run: npm run check:divergence
+        run: npm run check:universal:sharing
 
       # Also builds the shared @notesnook/* packages (their dist/) that the JS
       # bundle imports, so it runs on both systems.
       - name: Type check
-        run: npm run tsc:desktop-native
+        run: npm run tsc:universal:desktop
 
       - name: Unit tests
         if: runner.os == 'Linux'
-        run: npm run test:unit:desktop-native
+        run: npm run test:unit:universal:desktop
 
       # Downloads Hermes for this host, bundles the JS (a test-driver build
       # with --no-launch emits desktop/build/index.bundle) and compiles the app.

@@ -12,7 +12,7 @@ Please read the [contributing guidelines](../../CONTRIBUTING.md) beforehand.
     ```
 1. Run the Notesnook webapp:
     ```sh
-    npm run start:web
+    npm run start:universal:web
     ```
 1. Navigate to the web clipper folder: 
     ```sh

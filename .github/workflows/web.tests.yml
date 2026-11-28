@@ -49,10 +49,10 @@ jobs:
       - name: Install packages
         run: |
           npm ci --ignore-scripts --prefer-offline --no-audit
-          npm run bootstrap -- --scope=web
+          npm run bootstrap -- --scope=universal-web
 
       - name: Generate test build
-        run: npm run build:test:web
+        run: npm run build:test:universal:web
 
       - name: Archive build artifact
         uses: actions/upload-artifact@v4

@@ -32,7 +32,7 @@ jobs:
       - name: Install packages
         run: |
           npm ci --ignore-scripts --prefer-offline --no-audit
-          npm run bootstrap -- --scope=web
+          npm run bootstrap -- --scope=universal-web
 
       - name: Install sqlite-better-trigram for all arch
         run: |
@@ -66,7 +66,7 @@ jobs:
       - name: Install packages
         run: |
           npm ci --ignore-scripts --prefer-offline --no-audit
-          npm run bootstrap -- --scope=web
+          npm run bootstrap -- --scope=universal-web
 
       - name: Install sqlite-better-trigram for all arch
         run: |
@@ -100,7 +100,7 @@ jobs:
       - name: Install packages
         run: |
           npm ci --ignore-scripts --prefer-offline --no-audit
-          npm run bootstrap -- --scope=web
+          npm run bootstrap -- --scope=universal-web
 
       - name: Install sqlite-better-trigram for all arch
         run: |
@@ -134,7 +134,7 @@ jobs:
       - name: Install packages
         run: |
           npm ci --ignore-scripts --prefer-offline --no-audit
-          npm run bootstrap -- --scope=web
+          npm run bootstrap -- --scope=universal-web
 
       - name: Install sqlite-better-trigram for all arch
         run: |

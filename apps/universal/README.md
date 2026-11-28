@@ -44,11 +44,11 @@ no DOM lib (`npm run tx universal:app:tsc`).
 
 ## Commands (from the repo root)
 
-| What               | New name                                                           | Old name (alias)                      |
-| ------------------ | ------------------------------------------------------------------ | ------------------------------------- |
-| Web build          | `npm run tx universal:web:build`                                   | `npm run tx web:build`                |
-| Web dev server     | `npm run tx universal:web:start`                                   | `npm run tx web:start`                |
-| Native type-check  | `npm run tx universal:desktop:tsc`                                 | `npm run tx desktop-native:tsc`       |
-| Native unit tests  | `npm run tx universal:desktop:test:unit`                           | `npm run tx desktop-native:test:unit` |
-| Run the native app | `npm run tx universal:desktop:desktop`                             | `npm run start:desktop-native`        |
-| Install a client   | `npm run bootstrap -- --scope=universal-web` / `universal-desktop` | `--scope=web` / `desktop-native`      |
+| What               | Command                                                            |
+| ------------------ | ------------------------------------------------------------------ |
+| Web build          | `npm run tx universal:web:build`                                   |
+| Web dev server     | `npm run tx universal:web:start`                                   |
+| Native type-check  | `npm run tx universal:desktop:tsc`                                 |
+| Native unit tests  | `npm run tx universal:desktop:test:unit`                           |
+| Run the native app | `npm run tx universal:desktop:desktop`                             |
+| Install a client   | `npm run bootstrap -- --scope=universal-web` / `universal-desktop` |

@@ -43,13 +43,13 @@ npm install
 Now you can finally start the web app:
 
 ```bash
-npm run start:web
+npm run start:universal:web
 ```
 
 If you'd like to build in production mode:
 
 ```bash
-npm run build:web
+npm run build:universal:web
 
 # serve the app locally
 npx serve apps/universal/web/build
@@ -93,5 +93,5 @@ We try to keep the stack as lean as possible:
 When you are done making the required changes, you need to run the tests. We use Playwright as the testing framework. The tests can be started with a single command:
 
 ```bash
-npm run test:web
+npm run test:universal:web
 ```

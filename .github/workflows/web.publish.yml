@@ -26,7 +26,7 @@ jobs:
       - name: Install packages
         run: |
           npm ci --ignore-scripts --prefer-offline --no-audit
-          npm run bootstrap -- --scope=web
+          npm run bootstrap -- --scope=universal-web
 
       - name: Setup environment
         run: |
@@ -35,7 +35,7 @@ jobs:
 
       - name: Generate build (stable)
         if: ${{ inputs.release-track == 'stable' }}
-        run: npm run build:web
+        run: npm run build:universal:web
 
       - name: Publish to Cloudflare Pages (stable)
         if: ${{ inputs.release-track == 'stable' }}

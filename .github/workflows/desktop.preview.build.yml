@@ -36,7 +36,7 @@ jobs:
       - name: Install packages
         run: |
           npm ci --ignore-scripts --prefer-offline --no-audit
-          npm run bootstrap -- --scope=web
+          npm run bootstrap -- --scope=universal-web
           npm run bootstrap -- --scope=desktop
 
       - name: Install sqlite-better-trigram for all arch
@@ -46,7 +46,7 @@ jobs:
         working-directory: ./apps/desktop
 
       - name: Generate desktop build (stable)
-        run: npm run tx @notesnook/web:build:desktop
+        run: npm run tx universal:web:build:desktop
 
       - name: Build desktop bundle
         working-directory: ./apps/desktop

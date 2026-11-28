@@ -18,9 +18,6 @@
     "parity": "node tools/parity/run.mjs",
     "check:testids": "node tools/check-testids.mjs",
     "check:web-api": "node tools/ui-kit-web-api/index.mjs",
-    "report:divergence": "node tools/divergence/index.mjs",
-    "check:divergence": "node tools/divergence/index.mjs --check",
-    "codemod": "node tools/codemod/index.mjs",
     "gen:assets": "node tools/gen-assets.mjs",
     "test:unit": "vitest run --config vitest.unit.config.ts",
     "postinstall": "patch-package"

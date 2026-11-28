@@ -29,26 +29,26 @@ git clone https://github.com/streetwriters/notesnook.git
 cd notesnook
 ```
 
-Install dependencies and bootstrap the desktop-native workspace:
+Install dependencies and bootstrap the native client:
 
 ```bash
 # this might take a while to complete
 npm install
-npm run bootstrap -- --scope=desktop-native
+npm run bootstrap -- --scope=universal-desktop
 ```
 
 ### Running the app
 
 ```bash
 # builds the app, starts Metro and opens the window
-npm run start:desktop-native
+npm run start:universal:desktop
 ```
 
 The first run installs the native editor's JS build dependencies (`npm ci` in Cargo's checkout of `streetwriters/native-editor`, whose build script bundles the editor engine with esbuild), and the first build compiles the Rust side, which takes several minutes; later builds are incremental. The native runtime itself is downloaded prebuilt.
 
 #### The Hermes engine
 
-The Hermes engine is downloaded once per user, not per checkout: `scripts/with-hermes.mjs` (which `npm run start:desktop-native`, `desktop`, `build` and `build:test` go through) keeps it in a shared cache and points the build at it, so every worktree reuses the same copy and a build whose copy is already there never touches the network.
+The Hermes engine is downloaded once per user, not per checkout: `scripts/with-hermes.mjs` (which `npm run start:universal:desktop`, `desktop`, `build` and `build:test` go through) keeps it in a shared cache and points the build at it, so every worktree reuses the same copy and a build whose copy is already there never touches the network.
 
 | Platform | Shared cache                                                     |
 | -------- | ---------------------------------------------------------------- |
@@ -68,7 +68,7 @@ Set `RN_GPUI_HERMES_BIN_ROOT` to use another folder; when it is set it is used a
 On macOS every rebuilt app is signed ad hoc, so the keychain asks again for each item the app stored. Set `APPLE_SIGNING_IDENTITY` to a signing identity, such as your Apple Development certificate, and choose "Always Allow" once:
 
 ```bash
-APPLE_SIGNING_IDENTITY="Apple Development: Your Name (TEAMID)" npm run start:desktop-native
+APPLE_SIGNING_IDENTITY="Apple Development: Your Name (TEAMID)" npm run start:universal:desktop
 ```
 
 ### Visual parity with the web app
@@ -83,7 +83,7 @@ Run these from `apps/universal/desktop`:
 # start Metro only
 npm start
 
-# type check (in a fresh checkout, use `npm run tx desktop-native:tsc`
+# type check (in a fresh checkout, use `npm run tx universal:desktop:tsc`
 # from the repo root: it builds the shared @notesnook/* packages first)
 npm run tsc
 
@@ -111,7 +111,7 @@ Top-level directories in `apps/universal/desktop/`:
 - `../../../packages/ui/src/kit/`: the `@notesnook/ui-kit` contracts (`contracts`), their desktop and web implementations (`desktop`, `web`) and the code both share (`shared`). Source only: app code imports the active target's kit as `@notesnook/ui-kit` (each target's tsconfig, Metro and Vite config map it), and target code reaches files in the kit as `@notesnook/ui-kit/<dir>/...`; the web build fails if `web` or `shared` imports a react-native package. The contracts follow the theme-ui, DOM, react-virtuoso and react-modal API that `apps/universal/web` uses; [docs/ui-kit-web-api.md](docs/ui-kit-web-api.md) lists what is kept, what is a subset and what is deprecated
 - `src/targets/desktop/`: the desktop implementation of `@platform`, and `ui/`, which re-exports the kit's desktop implementation plus the app's `EditorSurface`
 - `desktop/`: the native project: `desktop.json` (window, identifier, packaging), the Rust entry point, assets and the end-to-end tests in `desktop/e2e/`
-- `tools/`: asset and icon generators, the visual parity tools, performance scripts and `ui-kit-web-api/` (`npm run check:web-api`: scans `apps/universal/web` for the UI APIs it uses, fails if the kit contract lacks one, and regenerates the table in `docs/ui-kit-web-api.md`) and `divergence/` (`npm run report:divergence`: pairs every file in `src/app` with its `apps/universal/web/src` counterpart, removes imports, and lists the changed lines per file; `-- --show <path>` prints one pair's diff, `-- --json` the whole report. `divergence/allowlist.json` lists the files allowed to differ, each with its category (platform, native-editor, desktop-only) and reason. `npm run check:divergence` is the gate CI runs: it exits 1 when a file differs beyond imports, or has no web counterpart, and is not allowlisted) and `codemod/` (`npm run codemod -- [--write] <file|dir>...`: renames `onPress`, `onHoverIn/Out`, `testID`, `onChangeText` (on `Input`, `Textarea`), `numberOfLines` (on `Text`) and `resizeMode` (on `Image`) to the web API names, and lists what it left for a manual change; tests in `lib.test.mjs`) and `web-kit-proof/` (`node tools/web-kit-proof/index.mjs switch` repoints apps/universal/web's `@theme-ui/components`, `react-virtuoso` and `react-modal` imports at `@notesnook/ui-kit`; `report <base> [<head>]` prints the diff size and every change that isn't an import edit; `typecheck [--verbose]` type-checks a scratch copy of apps/universal/web before and after the switch and prints the errors the switch adds; the last run's results are in `docs/web-on-kit-proof.md`) and `babel-plugin-dom-elements.js` (in `babel.config.js`: rewrites the raw HTML tags and the free `document` that files shared with `apps/universal/web` write to the desktop kit's `Dom` elements and `document`; see "Raw HTML elements and DOM globals on desktop" in `docs/ui-kit-web-api.md`)
+- `tools/`: asset and icon generators, the visual parity tools, performance scripts and `ui-kit-web-api/` (`npm run check:web-api`: scans `apps/universal/web` for the UI APIs it uses, fails if the kit contract lacks one, and regenerates the table in `docs/ui-kit-web-api.md`) and `web-kit-proof/` (`node tools/web-kit-proof/index.mjs switch` repoints apps/universal/web's `@theme-ui/components`, `react-virtuoso` and `react-modal` imports at `@notesnook/ui-kit`; `report <base> [<head>]` prints the diff size and every change that isn't an import edit; `typecheck [--verbose]` type-checks a scratch copy of apps/universal/web before and after the switch and prints the errors the switch adds; the last run's results are in `docs/web-on-kit-proof.md`) and `babel-plugin-dom-elements.js` (in `babel.config.js`: rewrites the raw HTML tags and the free `document` that files shared with `apps/universal/web` write to the desktop kit's `Dom` elements and `document`; see "Raw HTML elements and DOM globals on desktop" in `docs/ui-kit-web-api.md`)
 
 The app code only imports `@notesnook/ui-kit` and `@platform/*`; Metro resolves them to the active target. Stylesheets that copied web components import (`*.css`) resolve to an empty module, since the desktop draws its own styling (`metro.config.js`).
 
@@ -120,8 +120,8 @@ The app code only imports `@notesnook/ui-kit` and `@platform/*`; Metro resolves 
 The end-to-end tests drive the real app through the react-native-gpui test driver. Build the test binary first, then run the specs:
 
 ```bash
-npm run build:test:desktop-native
-npm run test:desktop-native
+npm run build:test:universal:desktop
+npm run test:universal:desktop
 ```
 
 To run only some specs, from `apps/universal/desktop`:
@@ -140,8 +140,8 @@ Unit tests, from `apps/universal/desktop`:
 npm run test:unit
 ```
 
-In a fresh checkout, run `npm run test:unit:desktop-native` (or
-`npm run tx desktop-native:test:unit`) from the repo root instead: it builds
+In a fresh checkout, run `npm run test:unit:universal:desktop` (or
+`npm run tx universal:desktop:test:unit`) from the repo root instead: it builds
 the shared `@notesnook/*` packages first.
 
 ## Packaging
@@ -149,7 +149,7 @@ the shared `@notesnook/*` packages first.
 Build the optimized app, or the installers for the current OS (the second from `apps/universal/desktop`):
 
 ```bash
-npm run build:desktop-native
+npm run build:universal:desktop
 npx react-native package-desktop
 ```
 
