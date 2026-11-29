@@ -18,33 +18,43 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import {
+  createContext,
   useCallback,
+  useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
-  createContext,
-  useContext
+  type ReactNode
 } from "react";
-import { Button, Flex, Link, Text, Box, Label } from "@notesnook/ui-kit";
+import { environment, history, shell } from "@platform";
 import {
+  Box,
+  Button,
+  Flex,
+  FormData,
+  Label,
+  ScrollContainer,
+  type UIFormEvent,
+  Text
+} from "@notesnook/ui-kit";
+import {
+  CaretRight,
+  Chat,
   CheckCircle,
+  Clock,
+  Email,
   Loading,
   MfaAuthenticator,
-  MfaSms,
   MfaEmail,
-  MfaRecoveryCode,
-  Clock,
-  Icon,
-  Warn,
-  Chat,
-  Email,
+  MfaSms,
+  Question,
   RecoveryCode,
-  CaretRight,
-  Question
+  Warn,
+  type Icon
 } from "../components/icons";
-import Field, { FieldProps } from "../components/field";
+import Field, { type FieldProps } from "../components/field";
 import { OtpInput } from "../components/otp-input";
+import { Logo } from "../components/navigation-menu/logo";
 import { getQueryParams, hardNavigate, makeURL } from "../navigation";
 import { store as userstore } from "../stores/user-store";
 import { db } from "../common/db";
@@ -53,18 +63,16 @@ import { showToast } from "../utils/toast";
 import AuthContainer from "../components/auth-container";
 import { useTimer } from "../hooks/use-timer";
 import { AuthErrorText } from "../components/error-text";
-import isEmail from "validator/lib/isEmail";
-import { AuthenticatorType, User } from "@notesnook/core";
+import isEmail from "../utils/is-email";
+import type { AuthenticatorType, User } from "@notesnook/core";
 import { ConfirmDialog, showLogoutConfirmation } from "../dialogs/confirm";
 import { TaskManager } from "../common/task-manager";
 import { strings } from "@notesnook/intl";
-import { ScrollContainer } from "@notesnook/ui";
 import {
   authRoutes,
-  AuthRoutes,
-  isUnauthorizedRoute
+  isUnauthorizedRoute,
+  type AuthRoutes
 } from "../navigation/auth-routes";
-import { history, shell } from "@platform";
 
 type EmailFormData = {
   email: string;
@@ -202,16 +210,7 @@ export function HeadlessAuth(props: AuthProps) {
   if (!isReady) return <></>;
 
   return (
-    <ScrollContainer
-      className="auth-scroll-container"
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        zIndex: 1,
-        flex: 1,
-        flexShrink: 0
-      }}
-    >
+    <ScrollContainer sx={{ flex: 1 }}>
       {Route && (
         <Route
           openURL={openURL}
@@ -266,11 +265,11 @@ function Login(props: BaseAuthComponentProps<"login">) {
     >
       {(form, options) => (
         <>
-          {IS_BETA ? (
+          {environment.isBeta ? (
             <Flex
               bg="background"
               p={2}
-              sx={{ borderRadius: "default", alignItems: "start" }}
+              sx={{ borderRadius: "default", alignItems: "flex-start" }}
             >
               <Warn size={16} color="icon-error" />
               <Text variant="body" ml={1}>
@@ -279,31 +278,31 @@ function Login(props: BaseAuthComponentProps<"login">) {
             </Flex>
           ) : null}
           <AuthField
+            autoComplete="email"
             id="email"
             type="text"
-            autoComplete="email"
             label={strings.enterEmailAddress()}
             autoFocus
             defaultValue={form?.email ?? formData?.email}
           />
           <AuthField
+            autoComplete="current-password"
             id="password"
             type="password"
-            autoComplete="current-password"
             label={strings.enterPassword()}
             defaultValue={form?.password ?? formData?.password}
           />
           <Button
-            data-test-id="auth-forgot-password"
             type="button"
+            data-test-id="auth-forgot-password"
             variant="new_anchor"
             onClick={() => navigate("recover", { email: form?.email || "" })}
             sx={{
               mt: "spacing4",
               fontSize: "xs",
               color: "paragraph",
-              textDecoration: "none",
-              alignSelf: "end"
+
+              alignSelf: "flex-end"
             }}
           >
             {strings.forgotPassword()}
@@ -351,24 +350,24 @@ function Signup(props: BaseAuthComponentProps<"signup">) {
       {(form, options) => (
         <>
           <AuthField
+            autoComplete="email"
             id="email"
             type="text"
-            autoComplete="email"
             label={strings.enterEmailAddress()}
             autoFocus
             defaultValue={form?.email}
           />
           <AuthField
+            autoComplete="new-password"
             id="password"
             type="password"
-            autoComplete="new-password"
             label={strings.newPassword()}
             defaultValue={form?.password}
           />
           <AuthField
+            autoComplete="new-password"
             id="confirm-password"
             type="password"
-            autoComplete="new-password"
             label={strings.confirmPassword()}
             defaultValue={form?.["confirm-password"]}
           />
@@ -408,7 +407,7 @@ function SessionExpiry(props: BaseAuthComponentProps<"sessionExpiry">) {
       title={strings.sessionExpired()}
       subtitle={
         <Flex bg="shade" p={1} sx={{ borderRadius: "default" }}>
-          <Text as="span" sx={{ fontSize: "body", color: "accent" }}>
+          <Text sx={{ fontSize: "body", color: "accent" }}>
             {strings.sessionExpiredDesc(user ? maskEmail(user.email) : "")}
           </Text>
         </Flex>
@@ -441,9 +440,9 @@ function SessionExpiry(props: BaseAuthComponentProps<"sessionExpiry">) {
       {(_, options) => (
         <>
           <AuthField
+            autoComplete="false"
             id="email"
             type="email"
-            autoComplete={"false"}
             label={strings.enterEmailAddress()}
             placeholder={user ? maskEmail(user.email) : undefined}
             autoFocus
@@ -451,19 +450,19 @@ function SessionExpiry(props: BaseAuthComponentProps<"sessionExpiry">) {
             required={false}
           />
           <AuthField
+            autoComplete="false"
             id="password"
             type="password"
-            autoComplete={"false"}
             label={strings.enterPassword()}
             autoFocus
           />
           <Button
-            data-test-id="auth-forgot-password"
             type="button"
+            data-test-id="auth-forgot-password"
             mt={2}
             variant="anchor"
             onClick={() => user && navigate("recover", { email: user.email })}
-            sx={{ color: "paragraph", alignSelf: "end" }}
+            sx={{ color: "paragraph", alignSelf: "flex-end" }}
           >
             {strings.forgotPassword()}
           </Button>
@@ -480,11 +479,7 @@ function SessionExpiry(props: BaseAuthComponentProps<"sessionExpiry">) {
             variant="anchor"
             sx={{
               mt: 5,
-              color: "paragraph-error",
-              textDecoration: "none",
-              ":hover": {
-                color: "var(--paragraph-error)"
-              }
+              color: "paragraph-error"
             }}
             onClick={async () => {
               if (await showLogoutConfirmation()) {
@@ -516,9 +511,10 @@ function RecoverySuccessCard({ email }: { email: string }) {
           gap: "spacing6",
           p: "spacing7",
           bg: "background",
-          border: "1px solid var(--border)",
+          border: "1px solid",
+          borderColor: "border",
           borderRadius: "radius4",
-          boxShadow: "0px 4px 25px 0px rgba(0,0,0,0.04)"
+          boxShadow: "menu"
         }}
       >
         <CheckCircle size={40} color="accent" />
@@ -544,14 +540,12 @@ function RecoverySuccessCard({ email }: { email: string }) {
               fontSize: "sm",
               color: "paragraph",
               textAlign: "center",
-              lineHeight: "1.4",
+              lineHeight: 1.4,
               fontWeight: 400
             }}
           >
             We&apos;ve sent instructions to recover your account to{" "}
-            <Text as="span" sx={{ color: "accent" }}>
-              {email}
-            </Text>
+            <Text sx={{ color: "accent" }}>{email}</Text>
           </Text>
         </Flex>
         <Box
@@ -579,8 +573,8 @@ function RecoverySuccessCard({ email }: { email: string }) {
             sx={{
               fontSize: "sm",
               color: "paragraph",
-              lineHeight: "1.4",
-              flex: "1 1 auto"
+              lineHeight: 1.4,
+              flex: 1
             }}
           >
             {strings.checkInboxToRecoverAccount()}
@@ -612,22 +606,15 @@ function AccountRecovery(props: BaseAuthComponentProps<"recover">) {
               }}
             >
               {strings.accountRecoverHelpText()}
-            </Text>{" "}
-            <br />
-            <Text
-              sx={{
-                fontSize: "sm",
-                color: "paragraph-secondary"
-              }}
-            >
-              <SubtitleWithAction
-                text={strings.rememberedYourPassword()}
-                action={{
-                  text: strings.logIn(),
-                  onClick: () => navigate("login")
-                }}
-              />
+              {"\n"}
             </Text>
+            <SubtitleWithAction
+              text={strings.rememberedYourPassword()}
+              action={{
+                text: strings.logIn(),
+                onClick: () => navigate("login")
+              }}
+            />
           </>
         )
       }
@@ -642,8 +629,8 @@ function AccountRecovery(props: BaseAuthComponentProps<"recover">) {
 
         const url = await db.user.recoverAccount(form.email.toLowerCase());
         console.log(url);
-        if (IS_TESTING) {
-          shell.openUrl(url, "_self");
+        if (environment.isTesting) {
+          shell.openUrl(url);
           return;
         }
         setRecoveryEmail(form.email);
@@ -655,9 +642,9 @@ function AccountRecovery(props: BaseAuthComponentProps<"recover">) {
         (_, options) => (
           <>
             <AuthField
+              autoComplete="email"
               id="email"
               type="text"
-              autoComplete={"email"}
               label={strings.enterEmailAddress()}
               defaultValue={formData ? formData.email : ""}
               autoFocus
@@ -791,7 +778,7 @@ function MFACode(props: BaseAuthComponentProps<"mfa:code">) {
                 sx={{
                   fontFamily: "body",
                   fontSize: "sm",
-                  color: "label",
+                  color: "paragraph",
                   fontWeight: 400
                 }}
               >
@@ -824,16 +811,16 @@ function MFACode(props: BaseAuthComponentProps<"mfa:code">) {
                   sx={{
                     alignItems: "center",
                     justifyContent: "space-between",
-                    background: "background-secondary",
+                    bg: "background-secondary",
                     p: "spacing5",
                     borderRadius: "radius2"
                   }}
                 >
-                  <Flex sx={{ alignItems: "center", gap: "10px" }}>
+                  <Flex sx={{ alignItems: "center", gap: 10 }}>
                     <Flex
                       sx={{
                         bg: "background-tertiary",
-                        borderRadius: "5px",
+                        borderRadius: 5,
                         width: 32,
                         height: 32,
                         alignItems: "center",
@@ -862,9 +849,7 @@ function MFACode(props: BaseAuthComponentProps<"mfa:code">) {
                           }}
                         >
                           {`${strings.resendCodeWait()} `}
-                          <Text as="span" sx={{ color: "accent" }}>
-                            {elapsed}s
-                          </Text>
+                          <Text sx={{ color: "accent" }}>{elapsed}s</Text>
                         </Text>
                       )}
                     </Flex>
@@ -878,10 +863,7 @@ function MFACode(props: BaseAuthComponentProps<"mfa:code">) {
                       fontSize: "xs",
                       fontWeight: 500,
                       color:
-                        enabled && !isSending
-                          ? "accent"
-                          : "paragraph-secondary",
-                      textDecoration: "none"
+                        enabled && !isSending ? "accent" : "paragraph-secondary"
                     }}
                   >
                     {isSending ? <Loading size={18} /> : strings.resendCode()}
@@ -894,7 +876,6 @@ function MFACode(props: BaseAuthComponentProps<"mfa:code">) {
               type="button"
               variant="secondary"
               sx={{
-                display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
                 p: "spacing5",
@@ -903,11 +884,11 @@ function MFACode(props: BaseAuthComponentProps<"mfa:code">) {
               }}
               onClick={() => navigate("mfa:select", formData)}
             >
-              <Flex sx={{ alignItems: "center", gap: "10px" }}>
+              <Flex sx={{ alignItems: "center", gap: 10 }}>
                 <Flex
                   sx={{
                     bg: "background-tertiary",
-                    borderRadius: "5px",
+                    borderRadius: 5,
                     width: 32,
                     height: 32,
                     alignItems: "center",
@@ -996,25 +977,24 @@ function MFASelector(props: BaseAuthComponentProps<"mfa:select">) {
       title={strings.select2faMethod()}
       subtitle={strings.select2faCodeHelpText()}
       openURL={openURL}
-      onSubmit={async () => {}}
+      onSubmit={async () => undefined}
     >
       {MFAMethods.map(
         (method) =>
           isValidMethod(method.type) && (
             <Button
-              key={method.type}
               type="button"
+              key={method.type}
               variant="secondary"
               sx={{
-                display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
                 bg: "background-secondary",
                 alignSelf: "stretch",
                 p: "spacing5",
-                gap: "20px",
-                borderRadius: "10px",
-                ":not(:first-of-type)": { mt: "10px" },
+                gap: 20,
+                borderRadius: 10,
+
                 textAlign: "left"
               }}
               onClick={() => {
@@ -1025,8 +1005,8 @@ function MFASelector(props: BaseAuthComponentProps<"mfa:select">) {
               <Flex
                 sx={{
                   alignItems: "center",
-                  gap: "10px",
-                  flex: "1 1 auto",
+                  gap: 10,
+                  flex: 1,
                   minWidth: 0
                 }}
               >
@@ -1084,9 +1064,9 @@ export type AuthFormContainerProps<
   TFormData extends Record<TType, Record<string, any>>
 > = {
   testId?: string;
+  titleTestID?: string;
   title: string;
   subtitle: string | JSX.Element;
-  // loading: { title: string; subtitle: string };
   type: TType;
   onSubmit: (form: TFormData[TType]) => Promise<void>;
   openURL?: OpenURLFunction;
@@ -1094,11 +1074,8 @@ export type AuthFormContainerProps<
   canSkip?: boolean;
   showAgreement?: boolean;
   children?:
-    | React.ReactNode
-    | ((
-        form?: TFormData[TType],
-        options?: { loading?: boolean }
-      ) => React.ReactNode);
+    | ReactNode
+    | ((form?: TFormData[TType], options?: { loading?: boolean }) => ReactNode);
 };
 
 function AuthForm<T extends AuthRoutes>(
@@ -1113,6 +1090,7 @@ export function AuthFormContainer<
 >(props: AuthFormContainerProps<TType, TFormData>) {
   const {
     title,
+    titleTestID,
     subtitle,
     children,
     canSkip,
@@ -1122,24 +1100,20 @@ export function AuthFormContainer<
   } = props;
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string>();
-  const formRef = useRef<HTMLFormElement>(null);
   const [form, setForm] = useState<TFormData[TType] | undefined>();
-
   return (
     <AuthFormContext.Provider value={{ error }}>
       <Flex
-        ref={formRef}
         as="form"
         id="authForm"
-        onSubmit={async (e) => {
-          if (!formRef.current) return;
+        data-test-id="authForm"
+        onSubmit={async (e: UIFormEvent) => {
           e.preventDefault();
 
           setError("");
           setIsSubmitting(true);
-          const formData = new FormData(formRef.current);
           const form = Object.fromEntries(
-            formData.entries()
+            new FormData(e.target).entries()
           ) as TFormData[TType];
           try {
             setForm(form);
@@ -1165,41 +1139,27 @@ export function AuthFormContainer<
         sx={{
           flex: 1,
           flexDirection: "column",
-          alignItems: "left",
           width: ["95%", "95%", "65%"],
-          maxWidth: "500px",
+          maxWidth: 500,
           alignSelf: "center",
           mt: 100
         }}
       >
         <Flex
           sx={{
+            flexDirection: "row",
             mb: "spacing13",
             alignItems: "center",
             gap: "spacing4"
           }}
         >
-          <svg
-            style={{
-              borderRadius: "default",
-              height: 30,
-              width: 30,
-              alignSelf: "center"
-            }}
-          >
-            <use href="#full-logo" />
-          </svg>
-          <Text
-            sx={{
-              fontSize: "2xl",
-              fontWeight: 600,
-              color: "heading"
-            }}
-          >
+          <Logo size={30} />
+          <Text sx={{ fontSize: "2xl", fontWeight: 600, color: "heading" }}>
             Notesnook
           </Text>
         </Flex>
         <Text
+          data-test-id={titleTestID}
           sx={{
             fontSize: "xl",
             textAlign: "left",
@@ -1209,18 +1169,30 @@ export function AuthFormContainer<
         >
           {title}
         </Text>
-        <Text
-          sx={{
-            mt: "spacing3",
-            mb: "spacing7",
-            fontSize: "sm",
-            textAlign: "left",
-            color: "paragraph",
-            fontWeight: 400
-          }}
-        >
-          {subtitle}
-        </Text>
+        {typeof subtitle === "string" ? (
+          <Text
+            sx={{
+              mt: "spacing3",
+              mb: "spacing7",
+              fontSize: "sm",
+              textAlign: "left",
+              color: "paragraph",
+              fontWeight: 400
+            }}
+          >
+            {subtitle}
+          </Text>
+        ) : (
+          <Flex
+            sx={{
+              flexDirection: "column",
+              mt: "spacing3",
+              mb: "spacing7"
+            }}
+          >
+            {subtitle}
+          </Flex>
+        )}
         {typeof children === "function"
           ? children(form, { loading: isSubmitting })
           : children}
@@ -1247,43 +1219,30 @@ export function AuthFormContainer<
         )}
         {showAgreement && (
           <Text
-            mt={4}
             sx={{
               color: "paragraph",
               fontSize: "xs",
               textAlign: "center",
               fontWeight: 400,
-              lineHeight: "150%",
+              lineHeight: 1.5,
               mt: "auto",
               mb: "spacing11"
             }}
           >
             {strings.signupAgreement[0]()}{" "}
-            <Link
-              target="_blank"
-              rel="noreferrer"
-              href="https://notesnook.com/tos"
-              sx={{
-                fontWeight: 600,
-                color: "accent",
-                textDecoration: "none"
-              }}
+            <Text
+              onClick={() => shell.openUrl("https://notesnook.com/tos")}
+              sx={{ fontWeight: 600, color: "accent" }}
             >
               {strings.signupAgreement[1]()}
-            </Link>{" "}
+            </Text>{" "}
             {strings.signupAgreement[2]()}{" "}
-            <Link
-              target="_blank"
-              rel="noreferrer"
-              href="https://notesnook.com/privacy"
-              sx={{
-                fontWeight: 600,
-                color: "accent",
-                textDecoration: "none"
-              }}
+            <Text
+              onClick={() => shell.openUrl("https://notesnook.com/privacy")}
+              sx={{ fontWeight: 600, color: "accent" }}
             >
               {strings.signupAgreement[3]()}
-            </Link>{" "}
+            </Text>{" "}
             {strings.signupAgreement[4]()}
           </Text>
         )}
@@ -1301,8 +1260,17 @@ type SubtitleWithActionProps = {
 };
 function SubtitleWithAction(props: SubtitleWithActionProps) {
   return (
-    <>
-      {props.text}{" "}
+    <Flex sx={{ flexDirection: "row", alignItems: "center", gap: "spacing2" }}>
+      <Text
+        sx={{
+          fontSize: "sm",
+          textAlign: "left",
+          color: "paragraph",
+          fontWeight: 400
+        }}
+      >
+        {props.text}
+      </Text>
       <Button
         type="button"
         variant="new_anchor"
@@ -1310,16 +1278,34 @@ function SubtitleWithAction(props: SubtitleWithActionProps) {
           fontWeight: 600,
           fontSize: "sm",
           color: "accent",
-          cursor: "pointer",
-          textDecoration: "none"
+          cursor: "pointer"
         }}
         onClick={props.action.onClick}
       >
         {props.action.text}
       </Button>
-    </>
+    </Flex>
   );
 }
+
+export const authFieldProps = {
+  sx: { mt: 2, width: "100%", gap: "spacing3" },
+  styles: {
+    label: {
+      fontSize: "xs",
+      fontWeight: 400,
+      color: "paragraph-secondary"
+    },
+    input: {
+      color: "paragraph",
+      fontSize: "xs",
+      borderRadius: "radius2",
+      bg: "background-secondary",
+      py: "spacing6",
+      px: "spacing4"
+    }
+  }
+} as const;
 
 export function AuthField(props: FieldProps) {
   return (
@@ -1328,30 +1314,7 @@ export function AuthField(props: FieldProps) {
       {...props}
       name={props.name || props.id}
       data-test-id={props["data-test-id"] || props.id}
-      sx={{ mt: 2, width: "100%", gap: "spacing3" }}
-      styles={{
-        label: {
-          fontSize: "xs",
-          fontWeight: 400,
-          color: "paragraph-secondary"
-        },
-        input: {
-          color: "paragraph",
-          fontSize: "xs",
-          borderRadius: "radius2",
-          outline: 0,
-          bg: "background-secondary",
-          paddingY: "spacing6",
-          paddingX: "spacing4",
-          "::-moz-appearance": "textfield",
-          "::-webkit-inner-spin-button": {
-            "-webkit-appearance": "none"
-          },
-          "::-webkit-outer-spin-button": {
-            "-webkit-appearance": "none"
-          }
-        }
-      }}
+      {...authFieldProps}
     />
   );
 }
@@ -1360,7 +1323,6 @@ type SubmitButtonProps = {
   text: string;
   disabled?: boolean;
   loading?: boolean;
-  sx?: Record<string, unknown>;
 };
 export function SubmitButton(props: SubmitButtonProps) {
   const { error } = useContext(AuthFormContext);
@@ -1369,13 +1331,9 @@ export function SubmitButton(props: SubmitButtonProps) {
       <AuthErrorText error={error} sx={{ mt: "spacing4", p: 0 }} />
       <Button
         data-test-id="submitButton"
-        type="submit"
         variant="new_accent"
-        sx={{
-          marginTop: "spacing8",
-          width: "100%",
-          ...props.sx
-        }}
+        type="submit"
+        sx={{ mt: "spacing8", width: "100%" }}
         disabled={props.loading || props.disabled}
       >
         {props.loading ? (

@@ -292,4 +292,4 @@ export const QRCode = forwardRef<Contract.QRCodeHandle, Contract.QRCodeProps>(
 );
 
 /** The browser's own FormData. */
-export const FormData = globalThis.FormData;
+export const FormData = globalThis.FormData as unknown as typeof Contract.FormData;
