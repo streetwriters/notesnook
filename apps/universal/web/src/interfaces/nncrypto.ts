@@ -21,7 +21,7 @@ import { INNCrypto } from "@notesnook/crypto";
 import CryptoWorker from "./nncrypto.worker?worker";
 import { wrap } from "comlink";
 import { NNCrypto as NNCryptoSync } from "@notesnook/crypto";
-import { isTransferableStreamsSupported } from "../utils/feature-check";
+import { isTransferableStreamsSupported } from "../platform/feature-probes";
 
 export const NNCrypto = isTransferableStreamsSupported()
   ? (wrap<INNCrypto>(new CryptoWorker()) as INNCrypto)

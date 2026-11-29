@@ -17,6 +17,8 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+// What the web app's browser can do, probed once at startup
+// (`initializeFeatureChecks`) and read through `environment.features`.
 const FEATURE_CHECKS = {
   opfs: false,
   cache: false,

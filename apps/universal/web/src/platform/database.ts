@@ -25,7 +25,7 @@ import {
 } from "@streetwriters/kysely";
 import { EventSourcePolyfill } from "event-source-polyfill";
 import type { DatabaseHost, DialectOptions } from "../../../app/src/platform";
-import { isFeatureSupported } from "../utils/feature-check";
+import { isFeatureSupported } from "./feature-probes";
 import { compression } from "./compression";
 import { once } from "./lazy";
 

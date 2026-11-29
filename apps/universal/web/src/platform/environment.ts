@@ -19,7 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import platform from "platform";
 import type { Environment, OperatingSystem } from "../../../app/src/platform";
-import { isFeatureSupported } from "../utils/feature-check";
+import { isFeatureSupported } from "./feature-probes";
 import { appVersion } from "../utils/version";
 
 function detectOs(): OperatingSystem {

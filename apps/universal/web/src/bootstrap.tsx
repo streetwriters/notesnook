@@ -20,10 +20,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import { getCurrentHash, getCurrentPath, makeURL } from "./navigation";
 import Config from "./utils/config";
 import type { AuthProps } from "./views/auth";
-import {
-  initializeFeatureChecks,
-  isFeatureSupported
-} from "./utils/feature-check";
+import { initializeFeatureChecks } from "./platform/feature-probes";
+import { isFeatureSupported } from "./utils/feature-check";
 import { initializeLogger, logger } from "./utils/logger";
 import { shouldShowWrapped } from "./utils/should-show-wrapped";
 import { history } from "@platform";
