@@ -113,18 +113,20 @@ export const EditProfilePictureDialog = DialogManager.register(
       >
         <Flex sx={{ flexDirection: "column" }}>
           {profilePicture ? (
-            <AvatarEditor
-              data-test-id="avatar-editor"
-              ref={profileRef}
-              image={profilePicture}
-              width={256}
-              height={256}
-              border={1}
-              borderRadius={256}
-              color={[255, 255, 255]}
-              scale={scale}
-              style={{ width: 150, height: 150 }}
-            />
+            <Flex sx={{ alignSelf: "center" }}>
+              <AvatarEditor
+                data-test-id="avatar-editor"
+                ref={profileRef}
+                image={profilePicture}
+                width={256}
+                height={256}
+                border={1}
+                borderRadius={256}
+                color={[255, 255, 255]}
+                scale={scale}
+                style={{ width: 150, height: 150 }}
+              />
+            </Flex>
           ) : (
             <Flex
               sx={{
@@ -192,6 +194,7 @@ export const EditProfilePictureDialog = DialogManager.register(
               max={5}
               min={1}
               step={0.1}
+              sx={{ color: "accent" }}
               value={scale}
               onChange={(e) => setScale(e.target.valueAsNumber)}
             />

@@ -17,7 +17,8 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-export { AvatarEditor, DragGhostHost, PdfViewer, WebView } from "./embeds";
+export { AvatarEditor } from "./avatar-editor";
+export { DragGhostHost, PdfViewer, WebView } from "./embeds";
 export { default as Modal } from "react-modal";
 export * from "./hooks";
 export { LayoutRoot, ScrollContainer } from "./layout";
@@ -40,6 +41,10 @@ export type {
   ThemeScopeProps
 } from "../contracts/primitives";
 export type { ModalProps, ModalStyles } from "../contracts/dialog";
+export type {
+  AvatarEditorHandle,
+  AvatarEditorProps
+} from "../contracts/avatar-editor";
 // The event and editor shapes app code names; web passes the DOM's own.
 export type * from "../contracts/events";
 export type { EditorAttachment, EditorHeading } from "../contracts/editor";

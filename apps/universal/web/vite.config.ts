@@ -99,6 +99,7 @@ export default defineConfig({
       "@theme-ui/color",
       "katex",
       "react-modal",
+      "react-avatar-editor",
       "dayjs",
       "@streetwriters/kysely"
     ],

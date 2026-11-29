@@ -24,7 +24,6 @@ import {
   useRef,
   useState
 } from "react";
-import type * as AvatarContract from "../contracts/avatar-editor";
 import type * as PdfContract from "../contracts/pdf";
 import type * as WebViewContract from "../contracts/webview";
 import type * as OverlayContract from "../contracts/overlays";
@@ -43,22 +42,6 @@ function NotImplemented(props: { name: string; testId?: string }) {
     </Flex>
   );
 }
-
-export const AvatarEditor = forwardRef<
-  AvatarContract.AvatarEditorHandle,
-  AvatarContract.AvatarEditorProps
->(function AvatarEditor(props, ref) {
-  useImperativeHandle(
-    ref,
-    () => ({
-      getScaledImage: async () => {
-        throw new Error("AvatarEditor is not implemented on web");
-      }
-    }),
-    []
-  );
-  return <NotImplemented name="AvatarEditor" testId={props["data-test-id"]} />;
-});
 
 export const PdfViewer = forwardRef<
   PdfContract.PdfViewerHandle,
