@@ -18,7 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Box, Button, Flex, Image, Text } from "@notesnook/ui-kit";
+import { Box, Button, Flex, Freeze, Image, Text } from "@notesnook/ui-kit";
 import {
   Trash,
   Archive,
@@ -123,7 +123,6 @@ import {
   withFeatureCheck
 } from "../../common";
 import { TabItem } from "./tab-item";
-import { Freeze } from "react-freeze";
 import { CREATE_BUTTON_MAP } from "../../common";
 import { useStore as useNotebookStore } from "../../stores/notebook-store";
 import { useStore as useTagStore } from "../../stores/tag-store";

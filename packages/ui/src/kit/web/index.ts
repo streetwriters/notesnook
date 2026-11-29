@@ -137,5 +137,7 @@ export type {
 export { WebThemeProvider, ThemeScope } from "./theme";
 export { ThemeBridge, syncThemeEngine } from "./theme-bridge";
 export { dataColor } from "../shared/style/data-color";
-export { Freeze } from "../shared/freeze";
+// react-freeze keeps hidden children mounted without drawing them; desktop's
+// Freeze is React's Activity behind the same contract.
+export { Freeze } from "react-freeze";
 export { DomRoot, HTMLElement, ReactDOM } from "./react-dom";

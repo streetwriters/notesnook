@@ -26,7 +26,7 @@ import React, {
   useLayoutEffect,
   useCallback
 } from "react";
-import { Box, Button, Flex, Progress, Text } from "@notesnook/ui-kit";
+import { Box, Button, Flex, Freeze, Progress, Text } from "@notesnook/ui-kit";
 import Properties from "../properties";
 import {
   useEditorStore,
@@ -66,7 +66,6 @@ import { ScopedThemeProvider } from "../theme-provider";
 import { showToast } from "../../utils/toast";
 import { Item, MaybeDeletedItem, isDeleted } from "@notesnook/core";
 import { debounce, debounceWithId } from "@notesnook/common";
-import { Freeze } from "react-freeze";
 import { UnlockView } from "../unlock";
 import DiffViewer from "../diff-viewer";
 import { scrollIntoViewById } from "@notesnook/editor";

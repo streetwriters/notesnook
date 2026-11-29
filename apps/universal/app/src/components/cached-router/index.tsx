@@ -17,15 +17,15 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { Activity, memo, useEffect, useRef, type ComponentType } from "react";
-import { Flex } from "@notesnook/ui-kit";
+import { memo, useEffect, useRef, type ComponentType } from "react";
+import { Flex, Freeze } from "@notesnook/ui-kit";
 import useRoutes from "../../hooks/use-routes";
 import { getHomeRoute, navigate, NavigationEvents } from "../../navigation";
 import routes from "../../navigation/routes";
 import { store as selectionStore } from "../../stores/selection-store";
 import { useStore as useSearchStore } from "../../stores/search-store";
-import RouteContainer from "../route-container";
 import { useDatabaseReady } from "../../stores/boot-store";
+import RouteContainer from "../route-container";
 
 function CachedRouter() {
   const [routeResult, location] = useRoutes(routes, {
@@ -35,7 +35,7 @@ function CachedRouter() {
         selectionStore.toggleSelectionMode(false);
         useSearchStore.getState().resetSearch();
         if (path === "/") {
-          navigate(getHomeRoute(), { notify: true });
+          navigate(getHomeRoute());
           return false;
         }
         return true;
@@ -65,16 +65,13 @@ function CachedRouter() {
   else cached.current[routeResult.key].props = routeResult.props;
 
   // React warns when a "key" is spread into JSX, so it is passed by name;
-  // the container is keyed by the route, as on web.
+  // the container is keyed by the route.
   const { key: routeKey, ...routeProps } = routeResult;
   return (
     <RouteContainer {...routeProps} key={routeKey} routeKey={routeKey}>
       {Object.entries(isDatabaseReady ? cached.current : {}).map(
         ([key, { Component, props }]) => (
-          <Activity
-            key={key}
-            mode={key === routeResult.key ? "visible" : "hidden"}
-          >
+          <Freeze key={key} freeze={key !== routeResult.key}>
             <Flex
               id={key}
               data-test-id={`route-${key}`}
@@ -82,7 +79,7 @@ function CachedRouter() {
             >
               <Component key={key} {...props} />
             </Flex>
-          </Activity>
+          </Freeze>
         )
       )}
     </RouteContainer>

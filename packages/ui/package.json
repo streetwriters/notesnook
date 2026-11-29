@@ -46,6 +46,7 @@
     "qrcode-generator": "^1.4.4",
     "react": "19.2.3",
     "react-dom": "19.2.3",
+    "react-freeze": "^1.0.4",
     "react-modal": "3.16.3",
     "react-native": "0.87.1",
     "react-native-reanimated": "~4.7.0",
@@ -66,6 +67,7 @@
     "mac-scrollbar": ">=0.10",
     "react": ">=18",
     "react-dom": ">=18",
+    "react-freeze": ">=1",
     "react-modal": ">=3",
     "react-virtuoso": ">=4"
   },
