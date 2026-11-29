@@ -838,11 +838,19 @@ const ColorField = forwardRef<UIInputElement, Contract.InputProps>(
   }
 );
 
+/** `<input type="hidden">`: draws nothing, but its value goes into the form's FormData. */
+function HiddenField(props: Contract.InputProps) {
+  const control = useControl();
+  control.value = String(props.value ?? props.defaultValue ?? "");
+  useFormField(props.name, control, false);
+  return null;
+}
+
 export const Input = forwardRef<UIInputElement, Contract.InputProps>(
   function Input(props, ref) {
     switch (props.type) {
       case "hidden":
-        return null;
+        return <HiddenField {...props} />;
       case "checkbox":
         return (
           <Checkbox

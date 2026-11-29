@@ -522,6 +522,33 @@ describe("FormData", () => {
     expect(data!.get("missing")).toBeNull();
   });
 
+  it("holds a hidden input's value too, though it draws nothing", () => {
+    let data: InstanceType<typeof FormData> | undefined;
+    render(
+      h(
+        Box,
+        {
+          as: "form",
+          onSubmit: (e: any) => {
+            data = new FormData(e.target);
+          }
+        },
+        h(Input, { name: "code", type: "hidden", value: "481516" }),
+        h(Button, {}, "Save")
+      )
+    );
+    expect(root.root.findAllByType("TextInput" as any)).toHaveLength(0);
+    fire(() =>
+      root.root
+        .findAll(
+          (n: any) =>
+            n.type === "Pressable" && n.props.accessibilityRole === "button"
+        )[0]
+        .props.onPress(press())
+    );
+    expect(data!.get("code")).toBe("481516");
+  });
+
   it("is empty for something that is not a submitted form", () => {
     expect([...new FormData({}).keys()]).toEqual([]);
     expect([...new FormData().keys()]).toEqual([]);
