@@ -130,6 +130,9 @@ function BaseDialog(props: React.PropsWithChildren<DialogProps>) {
         sx={{
           display: "flex",
           flex: 1,
+          // Without this the backdrop grows with a long dialog and the
+          // dialog's percentage max-height never limits it.
+          minHeight: 0,
           flexDirection: "column",
           justifyContent: "center",
           bg: "backdrop",
