@@ -18,7 +18,16 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Box, Button, Flex, Freeze, Image, Text } from "@notesnook/ui-kit";
+import {
+  Box,
+  Button,
+  Flex,
+  Image,
+  Text,
+  SortableList,
+  Freeze,
+  type MenuItem
+} from "@notesnook/ui-kit";
 import {
   Trash,
   Archive,
@@ -88,24 +97,7 @@ import { useEditorStore } from "../../stores/editor-store";
 import useLocation from "../../hooks/use-location";
 import { FlexScrollContainer } from "../scroll-container";
 import { ScopedThemeProvider } from "../theme-provider";
-import {
-  closestCenter,
-  DndContext,
-  useSensor,
-  useSensors,
-  KeyboardSensor,
-  DragOverlay,
-  MeasuringStrategy,
-  MouseSensor
-} from "@dnd-kit/core";
-import {
-  arrayMove,
-  SortableContext,
-  sortableKeyboardCoordinates,
-  verticalListSortingStrategy
-} from "@dnd-kit/sortable";
 import { usePersistentState } from "../../hooks/use-persistent-state";
-import { MenuItem } from "@notesnook/ui";
 import { Color, createInternalLink, Notebook, Tag } from "@notesnook/core";
 import { handleDrop } from "../../common/drop-handler";
 import { Menu, useMenuStore } from "../../hooks/use-menu";
@@ -1143,17 +1135,6 @@ function ReorderableList<T extends { id: string }>(
     context,
     order: _order
   } = props;
-  const sensors = useSensors(
-    useSensor(MouseSensor, {
-      activationConstraint: {
-        distance: 10
-      }
-    }),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates
-    })
-  );
-  const [activeItem, setActiveItem] = useState<T>();
   const [order, setOrder] = usePersistentState<string[]>(orderKey, _order());
   const customizableSidebar = useIsFeatureAvailable("customizableSidebar");
   const orderedItems = customizableSidebar?.isAllowed
@@ -1168,56 +1149,32 @@ function ReorderableList<T extends { id: string }>(
   }, [_order]);
 
   return (
-    <DndContext
-      sensors={sensors}
-      collisionDetection={closestCenter}
-      cancelDrop={async () => {
-        return (
-          !customizableSidebar || !(await checkFeature(customizableSidebar))
-        );
-      }}
-      onDragStart={(event) => {
-        setActiveItem(orderedItems.find((i) => i.id === event.active.id));
-      }}
-      onDragEnd={(event) => {
-        const { active, over } = event;
+    // apps/universal/web reorders with @dnd-kit (DOM pointer sensors, CSS transforms and
+    // a drag overlay). Here the kit's SortableList does the dragging; the
+    // order is computed and saved as on web.
+    <SortableList
+      items={renderedItems}
+      onMove={async ({ activeId, overId }) => {
+        if (!customizableSidebar || !(await checkFeature(customizableSidebar)))
+          return;
 
-        const overId = over?.id as string;
-        if (overId && active.id !== overId) {
+        if (overId && activeId !== overId) {
           const transitionOrder =
             order.length === 0 || order.length !== orderedItems.length
               ? orderedItems.map((i) => i.id)
               : order;
           const newIndex = transitionOrder.indexOf(overId);
-          const oldIndex = transitionOrder.indexOf(active.id as string);
-          const newOrder = arrayMove(transitionOrder, oldIndex, newIndex);
+          const oldIndex = transitionOrder.indexOf(activeId);
+          const newOrder = transitionOrder.slice();
+          newOrder.splice(newIndex, 0, newOrder.splice(oldIndex, 1)[0]);
           setOrder(newOrder);
           onOrderChanged(newOrder);
         }
-        setActiveItem(undefined);
       }}
-      measuring={{
-        droppable: { strategy: MeasuringStrategy.Always }
-      }}
-    >
-      <SortableContext
-        items={renderedItems}
-        strategy={verticalListSortingStrategy}
-      >
-        {renderedItems.map((item) => (
-          <Item key={item.id} item={item} context={context} />
-        ))}
-
-        <DragOverlay
-          dropAnimation={{
-            duration: 500,
-            easing: "cubic-bezier(0.18, 0.67, 0.6, 1.22)"
-          }}
-        >
-          {activeItem && <Item item={activeItem} context={context} />}
-        </DragOverlay>
-      </SortableContext>
-    </DndContext>
+      renderItem={(item) => (
+        <Item key={item.id} item={item} context={context} />
+      )}
+    />
   );
 }
 
