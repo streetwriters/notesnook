@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { Button, Flex, Image } from "@notesnook/ui-kit";
+import { Button, Flex, Image, TITLE_BAR_HEIGHT } from "@notesnook/ui-kit";
 import React from "react";
 import {
   Close,
@@ -30,7 +30,6 @@ import {
   ZoomOut
 } from "../icons";
 import { getPlatform } from "../../utils/platform";
-import { TITLE_BAR_HEIGHT } from "../title-bar";
 import { strings } from "@notesnook/intl";
 import { environment } from "@platform";
 

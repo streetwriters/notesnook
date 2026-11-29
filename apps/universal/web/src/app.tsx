@@ -18,12 +18,11 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { Suspense, useEffect, useRef, useState } from "react";
-import { Box, Flex } from "@notesnook/ui-kit";
+import { Box, Flex, TITLE_BAR_HEIGHT } from "@notesnook/ui-kit";
 import { ScopedThemeProvider } from "./components/theme-provider";
 import useMobile from "./hooks/use-mobile";
 import useTablet from "./hooks/use-tablet";
 import { useStore } from "./stores/app-store";
-import { useStore as useSettingStore } from "./stores/setting-store";
 import { Toaster } from "react-hot-toast";
 import NavigationMenu from "./components/navigation-menu";
 import StatusBar from "./components/status-bar";
@@ -40,16 +39,11 @@ import AppEffects from "./app-effects";
 import HashRouter from "./components/hash-router";
 import { useWindowFocus } from "./hooks/use-window-focus";
 import { Global } from "@emotion/react";
-import { isMac } from "./utils/platform";
 import useSlider from "./hooks/use-slider";
 import { AppEventManager, AppEvents } from "./common/app-events";
-import { TITLE_BAR_HEIGHT } from "./components/title-bar";
-import { getFontSizes } from "@notesnook/theme/theme/font/fontsize.js";
-import { useWindowControls } from "./hooks/use-window-controls";
 import { STATUS_BAR_HEIGHT } from "./common/constants";
 import { NavigationEvents } from "./navigation";
 import { EditorActionBar } from "./components/editor/action-bar";
-import { environment } from "@platform";
 
 new WebExtensionRelay();
 
@@ -60,10 +54,7 @@ function App() {
   const [isMobileSideMenuOpen, setIsMobileSideMenuOpen] = useState(false);
   const [isMobileEditorActive, setIsMobileEditorActive] = useState(false);
   const { isFocused } = useWindowFocus();
-  const { isFullscreen } = useWindowControls();
   const navPane = useRef<SplitPaneImperativeHandle>(null);
-  const hasNativeTitlebar =
-    useSettingStore.getState().desktopIntegrationSettings?.nativeTitlebar;
   console.timeEnd("loading app");
 
   useEffect(() => {
@@ -85,41 +76,6 @@ function App() {
         `}
         />
       )}
-      {environment.isDesktopApp &&
-      isMac() &&
-      !isFullscreen &&
-      !hasNativeTitlebar ? (
-        <Global
-          // These styles to make sure the app content doesn't overlap with the traffic lights.
-          styles={`
-            .editor-action-bar {
-              padding-left: 62px !important;
-            }
-            // .nav-pane .theme-scope-navigationMenu,
-            // .mobile-nav-pane .theme-scope-navigationMenu {
-            //   padding-top: env(titlebar-area-height) !important;
-            // }
-            // .editor-pane:first-of-type .editor-action-bar,
-            // .mobile-editor-pane.pane-active .editor-action-bar,
-            // .mobile-list-pane.pane-active .route-container-header {
-            //     padding-left: 80px;
-            // }
-            // .route-container-header, .editor-action-bar {
-            //     transition: padding-left 0.4s ease-out;
-            // }
-            // .editor-action-bar {
-            //   border-bottom: none;
-            // }
-            // .route-container-header .routeHeader {
-            //   font-size: ${getFontSizes().title};
-            // }
-            // .global-split-pane .react-split__sash {
-            //   height: calc(100% - ${TITLE_BAR_HEIGHT}px);
-            // }
-          `}
-        />
-      ) : null}
-
       <Suspense fallback={<div style={{ display: "none" }} />}>
         <div id="menu-wrapper">
           <GlobalMenuWrapper />

@@ -34,18 +34,13 @@ import AppLock from "./views/app-lock";
 import { Text } from "@notesnook/ui-kit";
 import { EV, EVENTS } from "@notesnook/core";
 import { useEffect, useState } from "react";
-import { isAuthRoute } from "./navigation/auth-routes";
 import { strings } from "@notesnook/intl";
-import { lifecycle, environment } from "@platform";
+import { lifecycle } from "@platform";
 
 export async function startApp(children?: React.ReactNode) {
   const rootElement = document.getElementById("root");
   if (!rootElement) return;
   const root = createRoot(rootElement);
-
-  const TitleBar = environment.hasNativeTitlebar
-    ? () => <></>
-    : await import("./components/title-bar").then((m) => m.TitleBar);
 
   try {
     const { Component, props, path, persistence } = await init();
@@ -54,7 +49,6 @@ export async function startApp(children?: React.ReactNode) {
 
     root.render(
       <>
-        <TitleBar force={isAuthRoute()} />
         <ErrorBoundary>
           <GlobalErrorHandler>
             <BaseThemeProvider
@@ -79,7 +73,6 @@ export async function startApp(children?: React.ReactNode) {
     console.error(e);
     root.render(
       <>
-        <TitleBar isUnderlay={false} />
         <ErrorComponent
           error={e}
           resetErrorBoundary={() => lifecycle.reload()}

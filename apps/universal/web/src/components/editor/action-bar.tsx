@@ -82,7 +82,6 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { AppEventManager, AppEvents } from "../../common/app-events";
-import { useWindowControls } from "../../hooks/use-window-controls";
 import { useStore as useMonographStore } from "../../stores/monograph-store";
 import { useStore as useUserStore } from "../../stores/user-store";
 import { db } from "../../common/db";
@@ -90,14 +89,11 @@ import { PublishDialog } from "../publish-view";
 import { restrictToHorizontalAxis } from "@dnd-kit/modifiers";
 import useMobile from "../../hooks/use-mobile";
 import { strings } from "@notesnook/intl";
-import { getWindowControls } from "../title-bar";
 import useTablet from "../../hooks/use-tablet";
-import { isMac } from "../../utils/platform";
 import { CREATE_BUTTON_MAP } from "../../common";
 import { getDragData } from "../../utils/data-transfer";
 import { saveContent } from "./index";
 import { CommandPaletteDialog } from "../../dialogs/command-palette";
-import { environment } from "@platform";
 
 type ToolButton = {
   title: string;
@@ -120,8 +116,6 @@ export function EditorActionBar({
   isSidebarCollapsed,
   onSidebarToggle
 }: EditorActionBarProps) {
-  const { isMaximized, isFullscreen, hasNativeWindowControls } =
-    useWindowControls();
   const activeTab = useEditorStore((store) => store.getActiveTab());
   const activeSession = useEditorStore((store) =>
     activeTab ? store.getSession(activeTab.sessionId) : undefined
@@ -186,30 +180,8 @@ export function EditorActionBar({
       toggled: propertiesTab !== undefined
     }
   ];
-  const windowControls = getWindowControls(
-    hasNativeWindowControls,
-    isFullscreen,
-    isMaximized,
-    isTablet,
-    isMobile
-  );
-  const areWindowControlsVisible = windowControls.some(
-    (control) => !control.hidden
-  );
-
   return (
     <>
-      {environment.isDesktopApp &&
-        isMac() &&
-        !isFullscreen &&
-        !environment.hasNativeTitlebar && (
-          <Separator
-            sx={{
-              alignSelf: "center",
-              mx: "spacing4"
-            }}
-          />
-        )}
       <Button
         sx={{
           bg: "transparent",
@@ -259,10 +231,6 @@ export function EditorActionBar({
         sx={{
           alignItems: "center",
           justifyContent: "center",
-          mr:
-            hasNativeWindowControls && !isMac() && !isMobile && !isTablet
-              ? `calc(100vw - env(titlebar-area-width))`
-              : 0,
           ml: "spacing2",
           gap: "spacing2",
           flexShrink: 0,
@@ -346,54 +314,6 @@ export function EditorActionBar({
           </React.Fragment>
         ))}
       </Flex>
-      {areWindowControlsVisible && (
-        <>
-          <Separator
-            sx={{
-              alignSelf: "center",
-              mr: "spacing4"
-            }}
-          />
-          <Flex
-            sx={{
-              alignItems: "center",
-              justifyContent: "center",
-              gap: "spacing3",
-              flexShrink: 0,
-              my: "spacing3"
-            }}
-          >
-            {windowControls.map((tool, index) => (
-              <Button
-                data-test-id={tool.title}
-                disabled={!tool.enabled}
-                variant={tool.title === "Close" ? "error" : "secondary"}
-                title={tool.title}
-                key={tool.title}
-                sx={{
-                  borderRadius: "radius1",
-                  width: "20px",
-                  height: "20px",
-                  justifyContent: "center",
-                  alignItems: "center",
-                  bg: "transparent",
-                  display: tool.hidden ? "none" : "Flex",
-                  flexShrink: 0,
-                  "&:hover svg path": {
-                    fill:
-                      tool.title === "Close"
-                        ? "var(--accentForeground-error) !important"
-                        : "var(--icon)"
-                  }
-                }}
-                onClick={tool.onClick}
-              >
-                <tool.icon size={15} />
-              </Button>
-            ))}
-          </Flex>
-        </>
-      )}
     </>
   );
 }

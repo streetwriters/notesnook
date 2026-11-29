@@ -10,8 +10,8 @@ a file is identical in both client folders or is missing from this list.
 ## How much is shared
 
 Before sharing began (commit 3ec31cd77), 284 file paths existed in both
-clients' app folders. 214 of them (75.4%) now live once in `app/src`. The 70
-that stay per target are listed below, in four groups: 8 are the shell and
+clients' app folders. 214 of them (75.4%) now live once in `app/src`. One more path, web's `components/title-bar`, was deleted. The 69
+that stay per target are listed below, in four groups: 7 are the shell and
 entry points, 10 the editor (Tiptap against the native editor), 23 the
 platform and service wiring, and 29 that need the DOM, CSS or a web-only
 library (web's virtualized lists, react-modal, DOM split panes, CSS grids,
@@ -97,7 +97,7 @@ Each is a few lines.
 | `components/publish-view/index.tsx`                                                                                        | Web binds the form with react-hook-form; desktop keeps it in local state.                                                                                                                   |
 | `components/split-pane/index.tsx`                                                                                          | Web's split pane is DOM (window mouse listeners, ResizeObserver, a stylesheet); desktop re-exports the kit's SplitPane.                                                                     |
 | `components/theme-provider/index.tsx`                                                                                      | Web writes the theme into a style element, a theme-color meta and the html element; desktop has no document.                                                                                |
-| `components/title-bar/index.tsx`                                                                                           | Web draws DOM window buttons; desktop uses the kit's TitleBar.                                                                                                                              |
+| `components/title-bar/index.tsx`                                                                                           | Desktop draws the kit's TitleBar and its window controls; web draws no title bar, so it has no file here.                                                                                   |
 | `components/virtualized-grid/index.tsx`, `components/virtualized-list/index.tsx`, `components/virtualized-table/index.tsx` | Web virtualizes with @tanstack/react-virtual over the DOM scroll element; desktop uses the kit's lists.                                                                                     |
 | `dialogs/add-reminder-dialog.tsx`                                                                                          | Web lays the pickers out with CSS grid and theme-ui menus; desktop uses the kit's Select in flex rows.                                                                                      |
 | `dialogs/attach-files-dialog.tsx`                                                                                          | Web compresses DOM Files with p-queue; desktop handles PickedFiles with the platform's image compressor.                                                                                    |

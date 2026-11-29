@@ -26,7 +26,15 @@ import React, {
   useLayoutEffect,
   useCallback
 } from "react";
-import { Box, Button, Flex, Freeze, Progress, Text } from "@notesnook/ui-kit";
+import {
+  Box,
+  Button,
+  Flex,
+  Freeze,
+  Progress,
+  Text,
+  TITLE_BAR_HEIGHT
+} from "@notesnook/ui-kit";
 import Properties from "../properties";
 import {
   useEditorStore,
@@ -75,7 +83,6 @@ import { logger } from "../../utils/logger";
 import { NoteLinkingDialog } from "../../dialogs/note-linking-dialog";
 import { strings } from "@notesnook/intl";
 import { Pane, SplitPane } from "../split-pane";
-import { TITLE_BAR_HEIGHT } from "../title-bar";
 import { isMobile } from "../../hooks/use-mobile";
 import { ConfirmDialog } from "../../dialogs/confirm";
 import { lifecycle } from "@platform";
