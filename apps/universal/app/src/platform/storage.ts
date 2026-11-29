@@ -20,6 +20,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 export interface Config {
   get<T>(key: string, def?: T): T;
   set<T>(key: string, value: T): T;
+  /** Whether a stored key satisfies the predicate. */
+  has(predicate: (key: string) => boolean): boolean;
   remove(key: string): void;
   clear(): void;
   logout(): void;

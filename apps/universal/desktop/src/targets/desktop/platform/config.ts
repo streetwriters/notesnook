@@ -28,8 +28,17 @@ const storage = new MMKVLoader()
   .disableIndexing()
   .initialize();
 
+// MMKV lists its keys only asynchronously, but `has` must answer at once, so
+// the keys are read once at start-up and kept in step by every write.
+const keys = new Set<string>();
+const loaded = (async () => {
+  for (const key of (await storage.indexer.getKeys()) ?? []) keys.add(key);
+})();
+loaded.catch(() => {});
+
 function set<T>(key: string, value: T) {
   storage.setString(key, stringifyJsonOnly(value));
+  keys.add(key);
   return value;
 }
 
@@ -42,11 +51,17 @@ function get<T>(key: string, def?: T): T {
 export const config: Config = {
   set,
   get,
+  has(predicate) {
+    for (const key of keys) if (predicate(key)) return true;
+    return false;
+  },
   remove: (key) => {
     storage.removeItem(key);
+    keys.delete(key);
   },
   clear: () => {
     storage.clearStore();
+    keys.clear();
   },
   logout() {
     const kept: Record<string, unknown> = {};
@@ -55,6 +70,7 @@ export const config: Config = {
       if (value !== undefined) kept[key] = value;
     }
     storage.clearStore();
+    keys.clear();
     for (const key in kept) set(key, kept[key]);
   }
 };

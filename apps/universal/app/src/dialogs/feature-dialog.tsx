@@ -17,23 +17,16 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { Text, Flex, Link } from "@notesnook/ui-kit";
-import Dialog from "../components/dialog";
+import { Flex, Text } from "@notesnook/ui-kit";
+import { environment, shell } from "@platform";
 import { getHomeRoute, hardNavigate } from "../navigation";
 import { appVersion } from "../utils/version";
 import Config from "../utils/config";
-import {
-  ArrowRight,
-  Checkmark,
-  Icon,
-  Warn,
-  Inbox,
-  LinkedTo,
-  Plus
-} from "../components/icons";
+import { ArrowRight, Checkmark, Icon, Warn } from "../components/icons";
 import { BaseDialogProps, DialogManager } from "../common/dialog-manager";
 import { strings } from "@notesnook/intl";
-import { shell } from "@platform";
+import type { ReactNode } from "react";
+import Dialog from "../components/dialog";
 
 type CallToAction = {
   title: string;
@@ -43,7 +36,7 @@ type CallToAction = {
 type SubFeature = {
   title: string;
   icon?: Icon;
-  subtitle?: string | JSX.Element;
+  subtitle?: ReactNode;
 };
 type Feature = {
   shouldShow?: () => boolean;
@@ -108,7 +101,7 @@ function getFeatures(): Record<FeatureKeys, Feature> {
           appVersion.isBeta || Config.has((k) => k.endsWith(":highlights"));
         if (!hasShownAny) Config.set(key, true);
 
-        return hasShownAny && !IS_TESTING && !hasShownBefore;
+        return hasShownAny && !environment.isTesting && !hasShownBefore;
       }
     }
   };
@@ -137,11 +130,9 @@ export const FeatureDialog = DialogManager.register(function FeatureDialog(
       }}
       positiveButton={{
         text: (
-          <Flex>
-            {feature.cta.icon && (
-              <feature.cta.icon color="accent" size={16} sx={{ mr: 1 }} />
-            )}
-            {feature.cta.title}
+          <Flex sx={{ flexDirection: "row", alignItems: "center" }}>
+            {feature.cta.icon && <feature.cta.icon color="accent" size={16} />}
+            <Text sx={{ ml: 1 }}>{feature.cta.title}</Text>
           </Flex>
         ),
         onClick: () => {
@@ -150,25 +141,30 @@ export const FeatureDialog = DialogManager.register(function FeatureDialog(
         }
       }}
     >
-      <Flex mt={2} sx={{ flexDirection: "column", overflowY: "auto" }}>
+      <Flex sx={{ mt: 2, flexDirection: "column" }}>
         {feature.subFeatures?.map((feature) => (
           <Flex
             key={feature.title}
-            mb={2}
-            bg="var(--background-secondary)"
-            p={2}
             sx={{
+              mb: 2,
+              bg: "background-secondary",
+              p: 2,
               borderRadius: "default",
               ":hover": { bg: "hover" },
               flexDirection: "column"
             }}
           >
-            <Flex sx={{ alignItems: "center", justifyContent: "start" }}>
+            <Flex
+              sx={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "flex-start"
+              }}
+            >
               {feature.icon && <feature.icon size={14} color="accent" />}
               <Text
                 variant="subtitle"
-                ml={feature.icon ? 1 : 0}
-                sx={{ fontWeight: "normal" }}
+                sx={{ ml: feature.icon ? 1 : 0, fontWeight: "normal" }}
               >
                 {feature.title}
               </Text>
@@ -190,6 +186,9 @@ export function Code(props: CodeProps) {
   return (
     <Text
       as="code"
+      onClick={() => {
+        if (props.href) shell.openUrl(props.href);
+      }}
       sx={{
         bg: "background",
         color: "paragraph",
@@ -197,11 +196,9 @@ export function Code(props: CodeProps) {
         borderRadius: 5,
         fontFamily: "monospace",
         fontSize: "subBody",
-        border: "1px solid var(--border)",
-        cursor: props.href ? "pointer" : "unset"
-      }}
-      onClick={() => {
-        if (props.href) shell.openUrl(props.href);
+        border: "1px solid",
+        borderColor: "border",
+        cursor: props.href ? "pointer" : "default"
       }}
     >
       {props.text}

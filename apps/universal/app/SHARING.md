@@ -13,15 +13,14 @@ Before sharing began (commit 3ec31cd77), 284 file paths existed in both
 clients' app folders. Two of them, `views/recovery.tsx` and
 `views/email-confirmed.tsx`, are web-only (the links open in a browser, and the
 desktop app has no way to reach them), so desktop's copies were deleted and
-the base is 282. 239 of them (84.8%) now live once in `app/src`. The 41
+the base is 282. 240 of them (85.1%) now live once in `app/src`. The 40
 that stay per target are listed below (two more now exist on one side only:
 web's `components/title-bar` was deleted and `utils/html.ts` is only web's),
 in four kinds: the shell and entry points, the editor (Tiptap against the
 native editor), the platform and service wiring, and the files that need the DOM, CSS or a web-only
 library (web's virtualized table, CSS grids,
 hover selectors, theme-ui styling, the themes server's client). The 85%
-target would need 1 more shared files, which are exactly that group. They
-stay per target: sharing them would change how web renders, and no shared
+target is met. What stays is that group: sharing those files would change how web renders, and no shared
 layout contract exists for them yet. The share is reported, not enforced.
 
 ## How a shared file finds per-target code
@@ -69,7 +68,7 @@ Each is a few lines.
 
 | Path                                                                                                                       | Why                                                                                                                                                                                         |
 | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `app.tsx`                                                                                                                  | Web's shell is a DOM page (ScopedThemeProvider, react-hot-toast, CSS font sizes); desktop's takes the title-bar inset, the kit's TitleBar and PopoverHost, and waits for the database host. |
+| `app.tsx`                                                                                                                  | Web's shell is a DOM page (ScopedThemeProvider, CSS font sizes); desktop's takes the title-bar inset, the kit's TitleBar and PopoverHost, and waits for the database host. |
 | `bootstrap.tsx`                                                                                                            | Web's routes are lazy `import()`s and read the browser history; Hermes can't lazy-load, so desktop's routes hold their components.                                                          |
 | `root.tsx`                                                                                                                 | Web mounts with react-dom's `createRoot`; desktop runs `boot()` on the GPUI root view (with its demo and platform smoke screens).                                                           |
 | `common/dialog-manager.tsx`                                                                                                | Web renders each dialog in its own DOM root; desktop has no document and renders dialogs in a store-driven host.                                                                            |
@@ -96,7 +95,6 @@ Each is a few lines.
 | `dialogs/attachments-dialog.tsx`                                                                                           | Web uses TableVirtuoso's table props and a donut chart; desktop's TableVirtuoso has no table props.                                                                                         |
 | `dialogs/buy-dialog/paddle.tsx`                                                                                            | Web embeds Paddle.js checkout (iframe, window messages); desktop shows checkout in the kit's WebView.                                                                                       |
 | `dialogs/command-palette/command-palette-dialog.tsx`                                                                       | Web uses react-virtuoso's GroupedVirtuoso and `<b>` highlights; desktop the kit's Virtuoso.                                                                                                 |
-| `dialogs/feature-dialog.tsx`                                                                                               | Web reads `Config.has`, which desktop's config service (MMKV, no key listing) doesn't have.                                                                                                 |
 | `dialogs/note-linking-dialog.tsx`                                                                                          | Web takes LinkAttributes from Tiptap; desktop declares the native editor's.                                                                                                                 |
 | `dialogs/settings/components/customize-toolbar.tsx`                                                                        | Web edits Tiptap's toolbar with @dnd-kit and DOM lookups; desktop the native editor's with the kit's SortableList.                                                                          |
 | `dialogs/settings/components/themes-selector.tsx`                                                                          | Web lists themes with the tRPC client and React Query; desktop with the fetch client.                                                                                                       |
@@ -118,7 +116,7 @@ Each is a few lines.
 | `platform/**`                                                                                    | Web's implementation of the `@platform` services.                                             |
 | `common/sqlite/**`, `interfaces/{file-store,fs,storage,nncrypto,nncrypto.worker,opfs.worker}.ts` | wa-sqlite on OPFS/IndexedDB, the OPFS file store and the crypto worker behind web's platform. |
 | `utils/*.worker.ts`, `utils/web-extension-*.ts`                                                  | Workers and the web clipper bridge.                                                           |
-| `utils/data-transfer.ts`, `utils/html.ts`                                     | DOM drag images, react-hot-toast, and HTML helpers only web's per-target code uses.           |
+| `utils/data-transfer.ts`, `utils/html.ts`                                     | DOM drag images and HTML helpers only web's per-target code uses.           |
 | `utils/pick-files.ts`                                                                            | Turns the picked files into the browser's own `File` objects for code that streams them. The shared picker is `app/src/utils/file-picker.ts`. |
 | `components/editor/tiptap.tsx`                                                                   | The Tiptap editor.                                                                            |
 | `components/pdf-preview/links-plugin.tsx`                             | Part of web's PDF viewer.                                                 |
@@ -138,6 +136,6 @@ Each is a few lines.
 | `components/unlock-screen/index.tsx`, `components/window-reveal.tsx`                                                                                                               | The native lock screen (keychain) and showing the window once drawn.                                                           |
 | `components/announcements/body.tsx`, `components/auth-container/index.tsx`                                                                                                         | Flex layouts of what web lays out with CSS grid.                                                                               |
 | `dialogs/components/**`                                                                                                                                                            | Stand-ins for what web's per-target dialogs draw with raw HTML (date input, markdown, radio, anchored popover, field).         |
-| `dialogs/desktop-bridge.ts`, `dialogs/mfa/submit.ts`                                                                                                                               | The desktop bridge web's Electron code used, and the MFA step submit desktop's steps use.                                      |
+| `dialogs/desktop-bridge.ts`                                                                                                                               | The desktop bridge web's Electron code used.                                      |
 | `hooks/use-escape.ts`, `utils/{clipboard,fullscreen,page-visibility,secure-random}.ts`, `utils/data-transfer.tsx`, `common/not-implemented.ts`                      | Helpers only desktop's per-target files use.                                                                                   |
 | `**/*.test.ts`                                                                                                                                                                     | Desktop's unit tests of desktop code.                                                                                          |
