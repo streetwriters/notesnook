@@ -20,7 +20,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import { SerializedKey } from "@notesnook/crypto";
 import { db } from "../../common/db";
 import { showToast } from "../../utils/toast";
-import { pickFiles } from "../../utils/pick-files";
+import { showFilePicker, type FilePickerOptions } from "../../utils/file-picker";
+import { pickedFileToFile } from "../../platform/files";
 import { Attachment } from "@notesnook/editor";
 import {
   getUploadedFileSize,
@@ -31,6 +32,11 @@ import { checkFeature } from "../../common";
 import { AttachFilesDialog } from "../../dialogs/attach-files-dialog";
 import { strings } from "@notesnook/intl";
 import Queue from "p-queue";
+
+/** Like showFilePicker, for code that streams the browser's own File. */
+async function pickFiles(options: FilePickerOptions): Promise<File[]> {
+  return Promise.all((await showFilePicker(options)).map(pickedFileToFile));
+}
 
 export async function insertAttachments(
   type: string,

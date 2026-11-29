@@ -270,6 +270,13 @@ function DesktopAppContents({
   );
 }
 
+function getSlides(slider: HTMLElement) {
+  return Array.from(slider.children).filter(
+    (node): node is HTMLElement =>
+      node instanceof HTMLElement && !node.classList.contains("ms-track-box")
+  );
+}
+
 function MobileAppContents({
   onSideMenuVisibilityChange,
   onEditorPaneVisibilityChange
@@ -277,49 +284,68 @@ function MobileAppContents({
   onSideMenuVisibilityChange: (isOpen: boolean) => void;
   onEditorPaneVisibilityChange: (isActive: boolean) => void;
 }) {
-  const { ref, slideToIndex } = useSlider({
-    onSliding: (_e, { position }) => {
-      const offset = 70;
-      const width = 300;
-
-      const percent = offset - (position / width) * offset;
-      const overlay = document.getElementById("overlay");
-      if (!overlay) return;
-      if (percent > 0) {
-        overlay.style.opacity = `${percent}%`;
-        overlay.style.pointerEvents = "all";
-      } else {
-        overlay.style.opacity = "0%";
-        overlay.style.pointerEvents = "none";
-      }
-    },
-    onChange: (e, { slide, lastSlide }) => {
-      slide.node.classList.add("pane-active");
-      lastSlide?.node.classList.remove("pane-active");
-      onSideMenuVisibilityChange(
-        slide.node.classList.contains("mobile-nav-pane")
-      );
-      onEditorPaneVisibilityChange(
-        slide.node.classList.contains("mobile-editor-pane")
-      );
+  const ref = useRef<HTMLDivElement>(null);
+  const programmaticScroll = useRef<number | null>(null);
+  const { index, slideToIndex } = useSlider({
+    initialIndex: 0,
+    onChange: (current) => {
+      onSideMenuVisibilityChange(current === 0);
+      onEditorPaneVisibilityChange(current === 2);
     }
   });
 
+  // The panes are laid out in a scroll-snap container: the index scrolls it...
   useEffect(() => {
-    if (ref.current) {
-      const activeSlide = Array.from(ref.current.children).find(
-        (node) =>
-          Math.round((node as HTMLElement).offsetLeft) ===
-          Math.round(ref.current!.scrollLeft)
+    const slider = ref.current;
+    if (!slider) return;
+    const slide = getSlides(slider)[index];
+    if (!slide || Math.round(slider.scrollLeft) === slide.offsetLeft) return;
+    programmaticScroll.current = slide.offsetLeft;
+    const timeout = setTimeout(() => {
+      slider.scrollTo({ left: slide.offsetLeft, behavior: "smooth" });
+    }, 100);
+    // Do not trust a scroll that never arrives (a swipe can interrupt it).
+    const release = setTimeout(() => (programmaticScroll.current = null), 800);
+    return () => {
+      clearTimeout(timeout);
+      clearTimeout(release);
+    };
+  }, [index]);
+
+  // ...and a swipe to a pane sets the index, while dimming the list on the way.
+  useEffect(() => {
+    const slider = ref.current;
+    if (!slider) return;
+    function onScroll() {
+      if (!slider) return;
+      const position = slider.scrollLeft;
+      const offset = 70;
+      const width = 300;
+      const percent = offset - (position / width) * offset;
+      const overlay = document.getElementById("overlay");
+      if (overlay) {
+        if (percent > 0) {
+          overlay.style.opacity = `${percent}%`;
+          overlay.style.pointerEvents = "all";
+        } else {
+          overlay.style.opacity = "0%";
+          overlay.style.pointerEvents = "none";
+        }
+      }
+
+      const target = programmaticScroll.current;
+      if (target !== null) {
+        if (Math.round(position) === target) programmaticScroll.current = null;
+        return;
+      }
+      const reached = getSlides(slider).findIndex(
+        (slide) => slide.offsetLeft === Math.round(position)
       );
-      onSideMenuVisibilityChange(
-        activeSlide?.classList.contains("mobile-nav-pane") ?? false
-      );
-      onEditorPaneVisibilityChange(
-        activeSlide?.classList.contains("mobile-editor-pane") ?? false
-      );
+      if (reached > -1) slideToIndex(reached);
     }
-  }, [onEditorPaneVisibilityChange, onSideMenuVisibilityChange, ref]);
+    slider.addEventListener("scroll", onScroll);
+    return () => slider.removeEventListener("scroll", onScroll);
+  }, [slideToIndex]);
 
   useEffect(() => {
     const toggleSideMenuEvent = AppEventManager.subscribe(

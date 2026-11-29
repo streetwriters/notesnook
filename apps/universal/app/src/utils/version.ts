@@ -22,7 +22,7 @@ import { environment } from "@platform";
 export type Platforms = "web" | "desktop";
 export type AppVersion = typeof appVersion;
 export const appVersion = {
-  formatted: format(
+  formatted: formatVersion(
     environment.version,
     environment.gitHash,
     environment.platform
@@ -33,11 +33,15 @@ export const appVersion = {
   isBeta: environment.isBeta
 };
 
-function format(version?: string, hash?: string, type?: Platforms) {
+export function formatVersion(
+  version?: string,
+  hash?: string,
+  type?: Platforms
+) {
   return `${version}-${hash}-${type}`;
 }
 
-function versionAsNumber(version: string) {
+export function versionAsNumber(version: string) {
   return parseInt(version.replace(/\D/g, ""));
 }
 

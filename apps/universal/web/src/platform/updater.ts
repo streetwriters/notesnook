@@ -19,7 +19,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import type { Updater, UpdaterEvents } from "../../../app/src/platform";
 import { AppEventManager, AppEvents } from "../common/app-events";
-import { appVersion, getServiceWorkerVersion } from "../utils/version";
+import { appVersion } from "../utils/version";
+import { getServiceWorkerVersion } from "../utils/service-worker-version";
 import { config } from "./config";
 
 // The web app updates through its service worker: a new worker waiting to

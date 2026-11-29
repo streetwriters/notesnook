@@ -133,6 +133,18 @@
       "phone": [
         "./node_modules/phone/dist/index.d.ts"
       ],
+      "@notesnook/themes-server": [
+        "./node_modules/@notesnook/themes-server"
+      ],
+      "@trpc/client": [
+        "./node_modules/@trpc/client"
+      ],
+      "@trpc/react-query": [
+        "./node_modules/@trpc/react-query"
+      ],
+      "@tanstack/react-query": [
+        "./node_modules/@tanstack/react-query"
+      ],
       "validator/lib/isEmail": [
         "./node_modules/@types/validator/lib/isEmail.d.ts"
       ],

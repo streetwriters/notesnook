@@ -16,10 +16,11 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+
 import { httpBatchLink } from "@trpc/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useCallback, useState } from "react";
-import { Box, Button, Flex, Input, Text } from "@notesnook/ui-kit";
+import { useCallback, useMemo, useState } from "react";
+import { Button, Flex, Input, Text } from "@notesnook/ui-kit";
 import { CheckCircleOutline, Loading } from "../../../components/icons";
 import {
   THEME_COMPATIBILITY_VERSION,
@@ -34,14 +35,22 @@ import {
   THEME_SERVER_URL,
   ThemesTRPC
 } from "../../../common/themes-router";
-import { ThemeMetadata } from "@notesnook/themes-server";
-import { ThemePreview } from "../../../components/theme-preview";
 import { Loader } from "../../../components/loader";
+import { ThemePreview } from "../../../components/theme-preview";
 import { showToast } from "../../../utils/toast";
 import { showFilePicker, readFile } from "../../../utils/file-picker";
 import { VirtualizedGrid } from "../../../components/virtualized-grid";
 import { ThemeDetailsDialog } from "../../theme-details-dialog";
+import type { ThemeMetadata } from "../../theme-metadata";
 import { strings } from "@notesnook/intl";
+
+const COLOR_SCHEMES = [
+  { id: "all", title: strings.all() },
+  { id: "dark", title: strings.dark() },
+  { id: "light", title: strings.light() }
+] as const;
+
+type ThemeItemData = ThemeMetadata;
 
 const ThemesClient = ThemesTRPC.createClient({
   links: [
@@ -62,18 +71,15 @@ export function ThemesSelector() {
   );
 }
 
-const COLOR_SCHEMES = [
-  { id: "all", title: strings.all() },
-  { id: "dark", title: strings.dark() },
-  { id: "light", title: strings.light() }
-] as const;
-
 function ThemesList() {
   const [searchQuery, setSearchQuery] = useState<string>();
+  const onSearch = useMemo(
+    () => debounce((text: string) => setSearchQuery(text), 500),
+    []
+  );
   const [colorScheme, setColorScheme] = useState<"all" | "dark" | "light">(
     "all"
   );
-
   const [isApplying, setIsApplying] = useState(false);
   const setCurrentTheme = useThemeStore((store) => store.setTheme);
   const user = useUserStore((store) => store.user);
@@ -108,17 +114,17 @@ function ThemesList() {
     }
   );
 
-  const items = [
+  const items: ThemeItemData[] = [
     {
       ...darkTheme,
       description: strings.defaultDarkThemeDesc(),
       previewColors: getPreviewColors(darkTheme)
-    },
+    } as unknown as ThemeItemData,
     {
       ...lightTheme,
       description: strings.defaultLightThemeDesc(),
       previewColors: getPreviewColors(lightTheme)
-    },
+    } as unknown as ThemeItemData,
     ...(themes.data?.pages.flatMap((a) => a.themes) || [])
   ];
 
@@ -149,37 +155,46 @@ function ThemesList() {
   );
 
   return (
-    <>
+    <Flex sx={{ flexDirection: "column" }}>
       <Input
         placeholder={strings.searchThemes()}
         sx={{ mt: 2 }}
-        onChange={debounce((e) => setSearchQuery(e.target.value), 500)}
+        onChange={(e) => onSearch(e.target.value)}
       />
-      <Flex sx={{ justifyContent: "space-between", alignItems: "center" }}>
-        <Flex sx={{ mt: 2, gap: 1 }}>
+      <Flex
+        sx={{
+          flexDirection: "row",
+          justifyContent: "space-between",
+          alignItems: "center"
+        }}
+      >
+        <Flex sx={{ flexDirection: "row", mt: 2, gap: 1 }}>
           {COLOR_SCHEMES.map((filter) => (
             <Button
               key={filter.id}
               variant="secondary"
-              onClick={() => {
-                setColorScheme(filter.id);
-              }}
+              onClick={() => setColorScheme(filter.id)}
               sx={{
                 borderRadius: 100,
                 minWidth: 50,
                 py: 1,
                 px: 2,
                 flexShrink: 0,
-                bg: colorScheme === filter.id ? "shade" : "transparent",
-                color: colorScheme === filter.id ? "accent" : "paragraph"
+                bg: colorScheme === filter.id ? "shade" : "transparent"
               }}
             >
-              {filter.title}
+              <Text
+                sx={{
+                  color: colorScheme === filter.id ? "accent" : "paragraph"
+                }}
+              >
+                {filter.title}
+              </Text>
             </Button>
           ))}
         </Flex>
 
-        <Flex sx={{ mt: 2, gap: 1 }}>
+        <Flex sx={{ flexDirection: "row", mt: 2, gap: 1 }}>
           <Button
             variant="secondary"
             onClick={async () => {
@@ -203,21 +218,14 @@ function ThemesList() {
                 setCurrentTheme(theme);
               }
             }}
-            sx={{
-              px: 3,
-              flexShrink: 0
-            }}
+            sx={{ px: 3, flexShrink: 0 }}
           >
-            {strings.loadFromFile()}
+            <Text>{strings.loadFromFile()}</Text>
           </Button>
         </Flex>
       </Flex>
 
-      <Box
-        sx={{
-          mt: 2
-        }}
-      >
+      <Flex sx={{ mt: 2, flexDirection: "column" }}>
         {themes.isInitialLoading ? (
           <Loader title={strings.loadingThemes()} />
         ) : (
@@ -226,7 +234,7 @@ function ThemesList() {
             items={items}
             getItemKey={(index) => items[index].id}
             estimatedSize={285}
-            mode="dynamic"
+            sx={{ height: 600 }}
             onEndReached={() =>
               themes.hasNextPage ? themes.fetchNextPage() : null
             }
@@ -242,75 +250,84 @@ function ThemesList() {
           />
         )}
         {!themes.isInitialLoading && themes.isFetching ? (
-          <Loading color="accent" sx={{ mt: 2 }} />
+          <Loading color="accent" />
         ) : null}
-      </Box>
-    </>
+      </Flex>
+    </Flex>
   );
 }
 
 type ThemeItemProps = {
-  theme: ThemeMetadata;
+  theme: ThemeItemData;
   isApplied: boolean;
   isApplying: boolean;
   setTheme: (theme: ThemeMetadata) => Promise<void>;
 };
+
 function ThemeItem(props: ThemeItemProps) {
   const { theme, isApplied, isApplying, setTheme } = props;
 
   return (
     <Flex
+      group="theme-item"
+      onClick={async () => {
+        if (await ThemeDetailsDialog.show({ theme })) {
+          await setTheme(theme);
+        }
+      }}
       sx={{
         flexDirection: "column",
         flex: 1,
         cursor: "pointer",
         p: 2,
-        border: "1px solid transparent",
+        border: "1px solid",
+        borderColor: "transparent",
         borderRadius: "default",
-        ":hover": {
-          bg: "background-secondary",
-          border: "1px solid var(--border)",
-          ".set-as-button": { visibility: "visible" }
-        }
-      }}
-      onClick={async () => {
-        if (await ThemeDetailsDialog.show({ theme })) {
-          await setTheme(theme);
-        }
+        ":hover": { bg: "background-secondary", borderColor: "border" }
       }}
     >
       <ThemePreview theme={theme} />
       <Text variant="title" sx={{ mt: 1 }}>
         {theme.name}
       </Text>
-      <Text variant="body">{theme.authors[0].name}</Text>
-      <Flex sx={{ justifyContent: "space-between", alignItems: "center" }}>
+      <Text variant="body">{theme.authors?.[0]?.name}</Text>
+      <Flex
+        sx={{
+          flexDirection: "row",
+          justifyContent: "space-between",
+          alignItems: "center"
+        }}
+      >
         <Text variant="subBody">
-          {theme.colorScheme === "dark" ? strings.dark() : strings.light()}
-          &nbsp;&nbsp;
-          {theme.totalInstalls
-            ? `${theme.totalInstalls} ${strings.installs()}`
-            : ""}
+          {`${
+            theme.colorScheme === "dark" ? strings.dark() : strings.light()
+          }  ${
+            theme.totalInstalls
+              ? `${theme.totalInstalls} ${strings.installs()}`
+              : ""
+          }`}
         </Text>
         {isApplied ? (
           <CheckCircleOutline color="accent" size={20} />
         ) : (
           <Button
-            className="set-as-button"
             variant="secondary"
-            sx={{ visibility: "hidden", bg: "background" }}
-            onClick={(e) => {
-              e.stopPropagation();
-              setTheme(theme);
+            sx={{
+              bg: "background",
+              opacity: 0,
+              ":group-hover": { group: "theme-item", style: { opacity: 1 } }
             }}
+            onClick={() => setTheme(theme)}
             disabled={isApplying}
           >
             {isApplying ? (
               <Loading color="accent" size={18} />
-            ) : theme.colorScheme === "dark" ? (
-              strings.setAsDarkTheme()
             ) : (
-              strings.setAsLightTheme()
+              <Text>
+                {theme.colorScheme === "dark"
+                  ? strings.setAsDarkTheme()
+                  : strings.setAsLightTheme()}
+              </Text>
             )}
           </Button>
         )}

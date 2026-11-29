@@ -24,6 +24,8 @@ export interface PickedFile {
   uri: string;
   text(): Promise<string>;
   bytes(): Promise<Uint8Array>;
+  /** Reads the file in chunks, where the platform can (the web's File). */
+  stream?(): ReadableStream<Uint8Array>;
 }
 
 export interface PickOptions {

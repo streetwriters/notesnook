@@ -18,6 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { EV, EVENTS } from "@notesnook/core";
+import { notifyManager } from "@tanstack/react-query";
 import { config, environment, history, lifecycle } from "@platform";
 import { db, initializeDatabase } from "./common/db";
 import { initLocaleSync } from "../targets/locale-sync";
@@ -29,6 +30,11 @@ import Config from "./utils/config";
 import { setNetworkDisabled } from "./utils/network-policy";
 import { assertSecureRandom } from "./utils/secure-random";
 import { logStartup } from "./utils/startup";
+
+// React Query batches its notifications with react-native's
+// unstable_batchedUpdates, which react-native-gpui does not have; React batches
+// updates itself.
+notifyManager.setBatchNotifyFunction((callback) => callback());
 
 export type BootState = {
   status: "ready";

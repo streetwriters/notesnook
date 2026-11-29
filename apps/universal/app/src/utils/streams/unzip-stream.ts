@@ -30,8 +30,12 @@ import {
 
 configure({ Deflate, Inflate });
 
+// A picked file that can stream is streamed (a backup can be larger than
+// memory); any other is read whole.
 export async function* createUnzipIterator(file: PickedFile) {
-  const reader = new ZipReader(new Uint8ArrayReader(await file.bytes()));
+  const reader = new ZipReader(
+    file.stream ? file.stream() : new Uint8ArrayReader(await file.bytes())
+  );
   for await (const entry of reader.getEntriesGenerator()) {
     yield new ZipEntry(entry);
   }

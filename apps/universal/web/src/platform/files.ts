@@ -35,7 +35,8 @@ export function toPickedFile(file: File): PickedFile {
       return URL.createObjectURL(file);
     },
     text: () => file.text(),
-    bytes: async () => new Uint8Array(await file.arrayBuffer())
+    bytes: async () => new Uint8Array(await file.arrayBuffer()),
+    stream: () => file.stream()
   };
   pickedFiles.set(picked, file);
   return picked;
