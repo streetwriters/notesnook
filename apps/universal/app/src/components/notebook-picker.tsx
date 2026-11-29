@@ -18,41 +18,38 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  Button,
-  Flex,
-  Text,
-  type UIKeyboardEvent,
-  type UIMouseEvent
-} from "@notesnook/ui-kit";
-import { Plus, Check, Close, CaretDown, CaretRight, SearchIcon } from "./icons";
+import { Button, Flex, Text } from "@notesnook/ui-kit";
+import { strings } from "@notesnook/intl";
+import type { Notebook } from "@notesnook/core";
+import { CaretDown, CaretRight, Check, Close, Plus, SearchIcon } from "./icons";
 import { db } from "../common/db";
 import { checkFeature } from "../common";
 import { store as noteStore } from "../stores/note-store";
 import { store as notebookStore } from "../stores/notebook-store";
 import { store as appStore } from "../stores/app-store";
 import { showToast } from "../utils/toast";
-import { Notebook } from "@notesnook/core";
-import Field from "./field";
-import { AddNotebookDialog } from "../dialogs/add-notebook-dialog";
-import { strings } from "@notesnook/intl";
-import {
-  TreeNode,
-  VirtualizedTree,
-  VirtualizedTreeHandle
-} from "./virtualized-tree";
-import { SelectedCheck } from "./selected-check";
 import {
   RelationChange,
   selectMultiple,
   selectSingle,
   useRelationChangesStore
 } from "../stores/relation-changes-store";
+import { AddNotebookDialog } from "../dialogs/add-notebook-dialog";
+import Field from "./field";
+import { SelectedCheck } from "./selected-check";
+import { VirtualizedList } from "./virtualized-list";
 
 const notebookSortOptions = {
   sortBy: "dateCreated",
   sortDirection: "desc"
 } as const;
+
+type Row = {
+  notebook: Notebook;
+  depth: number;
+  hasChildren: boolean;
+  expanded: boolean;
+};
 
 export function NotebookPicker(props: {
   excludeId?: string;
@@ -60,14 +57,16 @@ export function NotebookPicker(props: {
   initialSelection: () => Promise<RelationChange[]>;
 }) {
   const { excludeId, multiSelectable, initialSelection } = props;
-  const treeRef = useRef<VirtualizedTreeHandle<Notebook>>(null);
   const [query, setQuery] = useState("");
-  const [notebooks, setNotebooks] = useState<string[]>([]);
+  const [fieldKey, setFieldKey] = useState(0);
+  const [roots, setRoots] = useState<string[]>([]);
+  const [rows, setRows] = useState<Row[]>([]);
+  const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
+  const [revision, setRevision] = useState(0);
   const excludedIds = useRef<Set<string>>(new Set());
-  const excludedParentId = useRef<string>();
+  const excludedParentId = useRef<string | undefined>(undefined);
   const searchId = useRef(0);
   const isMultiselect = useRef(false);
-  const expandedIds = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     const { setSelected } = useRelationChangesStore.getState();
@@ -87,21 +86,60 @@ export function NotebookPicker(props: {
           excludeId,
           ...(await db.notebooks.subNotebookIds(excludeId))
         ]);
-        excludedParentId.current = await db.notebooks.parentId(excludeId);
+        excludedParentId.current =
+          (await db.notebooks.parentId(excludeId)) || undefined;
       }
-      const roots = await db.notebooks.roots.ids(notebookSortOptions);
+      const ids = await db.notebooks.roots.ids(notebookSortOptions);
       if (cancelled) return;
 
       setSelected(selected);
       isMultiselect.current = !!multiSelectable && selected.length > 1;
-      expandedIds.current = ancestorIds;
-      if (loadId === searchId.current) setNotebooks(roots);
+      setExpandedIds(ancestorIds);
+      if (loadId === searchId.current) setRoots(ids);
     })();
     return () => {
       cancelled = true;
       setSelected([]);
     };
   }, [excludeId, initialSelection, multiSelectable]);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const result: Row[] = [];
+      const toRow = async (notebook: Notebook, depth: number) => {
+        let childrenCount = await db.relations
+          .from(notebook, "notebook")
+          .count();
+        if (notebook.id === excludedParentId.current) childrenCount--;
+        const row: Row = {
+          notebook,
+          depth,
+          hasChildren: childrenCount > 0,
+          expanded: expandedIds.has(notebook.id)
+        };
+        result.push(row);
+        if (row.expanded && row.hasChildren) {
+          const subNotebooks = await db.relations
+            .from({ type: "notebook", id: notebook.id }, "notebook")
+            .selector.items(undefined, notebookSortOptions);
+          for (const sub of subNotebooks) {
+            if (excludedIds.current.has(sub.id)) continue;
+            await toRow(sub, depth + 1);
+          }
+        }
+      };
+      for (const id of roots) {
+        if (excludedIds.current.has(id)) continue;
+        const notebook = await db.notebooks.notebook(id);
+        if (notebook) await toRow(notebook, 0);
+      }
+      if (!cancelled) setRows(result);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [roots, expandedIds, revision]);
 
   const select = useCallback(
     (notebook: Notebook, isCtrlPressed: boolean) => {
@@ -117,120 +155,78 @@ export function NotebookPicker(props: {
     [multiSelectable]
   );
 
-  useEffect(() => {
-    treeRef.current?.refresh();
-  }, [notebooks]);
-
-  const visibleNotebooks = notebooks.filter(
-    (id) => !excludedIds.current.has(id)
-  );
+  const toggle = useCallback((id: string) => {
+    setExpandedIds((ids) => {
+      const next = new Set(ids);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }, []);
 
   return (
     <Flex
-      id="subnotebooks"
-      variant="columnFill"
+      data-test-id="subnotebooks"
       sx={{
+        flexDirection: "column",
+        flex: 1,
         mx: "spacing7",
         mt: "spacing6",
         mb: "spacing7"
       }}
     >
       <Field
+        key={fieldKey}
         autoFocus
-        sx={{
-          mb: "spacing4",
-          input: {
-            pl: "spacing10",
-            py: "spacing6",
-            pr: "spacing4",
-            fontSize: "sm"
-          }
-        }}
-        value={query}
+        sx={{ mb: "spacing4" }}
+        styles={{ input: { pl: 30 } }}
         placeholder={strings.searchNotebooks()}
         leftIcon={SearchIcon}
         onChange={async (e) => {
-          setQuery(e.target.value);
+          const text = e.target.value;
+          setQuery(text);
           const id = ++searchId.current;
-          const query = e.target.value.trim();
-          const ids = await (query
+          const trimmed = text.trim();
+          const ids = await (trimmed
             ? db.lookup
-                .notebooks(query)
+                .notebooks(trimmed)
                 .sorted(notebookSortOptions)
                 .then((results) => results.ids())
             : db.notebooks.roots.ids(notebookSortOptions));
-          if (id === searchId.current) setNotebooks(ids);
+          if (id === searchId.current) setRoots(ids);
         }}
         rightActions={[
           {
             icon: Close,
             onClick: async () => {
               setQuery("");
+              setFieldKey((k) => k + 1);
               const id = ++searchId.current;
               const ids = await db.notebooks.roots.ids(notebookSortOptions);
-              if (id === searchId.current) setNotebooks(ids);
+              if (id === searchId.current) setRoots(ids);
             },
             hidden: !query.trim()
           }
         ]}
       />
-      {visibleNotebooks.length > 0 ? (
-        <VirtualizedTree
-          rootId={"root"}
+      {rows.length > 0 ? (
+        <VirtualizedList
+          items={rows}
+          estimatedSize={40}
           itemGap={7}
-          treeRef={treeRef}
-          getChildNodes={async ({ id, depth }) => {
-            const toNode = async (
-              notebook: Notebook,
-              parentId: string
-            ): Promise<TreeNode<Notebook>> => {
-              let childrenCount = await db.relations
-                .from(notebook, "notebook")
-                .count();
-              if (notebook.id === excludedParentId.current) childrenCount--;
-              return {
-                parentId,
-                id: notebook.id,
-                data: notebook,
-                depth: depth + 1,
-                hasChildren: childrenCount > 0,
-                expanded: expandedIds.current.has(notebook.id)
-              };
-            };
-
-            const nodes: TreeNode<Notebook>[] = [];
-            if (id === "root") {
-              for (const id of notebooks) {
-                if (excludedIds.current.has(id)) continue;
-                const notebook = (await db.notebooks.notebook(id))!;
-                nodes.push(await toNode(notebook, "root"));
-              }
-              return nodes;
-            }
-
-            const subNotebooks = await db.relations
-              .from({ type: "notebook", id }, "notebook")
-              .selector.items(undefined, notebookSortOptions);
-
-            for (const notebook of subNotebooks) {
-              if (excludedIds.current.has(notebook.id)) continue;
-              nodes.push(await toNode(notebook, id));
-            }
-
-            return nodes;
-          }}
-          renderItem={({ item, expanded, index, collapse, expand }) => (
+          getItemKey={(index, items) => items[index].notebook.id}
+          renderItem={({ item: row }) => (
             <NotebookItem
-              notebook={item.data}
-              depth={item.depth}
-              isExpandable={item.hasChildren}
-              isExpanded={expanded}
-              toggle={expanded ? collapse : expand}
+              notebook={row.notebook}
+              depth={row.depth}
+              isExpandable={row.hasChildren}
+              isExpanded={row.expanded}
+              toggle={() => toggle(row.notebook.id)}
               onCreateSubNotebook={async (title) => {
-                if (!(await addSubNotebook(item.data.id, title))) return false;
-                treeRef.current?.refreshItem(index, item.data, {
-                  expand: true
-                });
+                if (!(await addSubNotebook(row.notebook.id, title)))
+                  return false;
+                setExpandedIds((ids) => new Set(ids).add(row.notebook.id));
+                setRevision((r) => r + 1);
                 return true;
               }}
               onSelect={select}
@@ -240,44 +236,34 @@ export function NotebookPicker(props: {
       ) : (
         <Flex
           sx={{
-            height: "100%",
+            flex: 1,
             flexDirection: "column",
             justifyContent: "center",
             alignItems: "center",
             gap: "spacing4"
           }}
         >
-          <Text
-            sx={{
-              color: "paragraph-secondary",
-              fontSize: "sm",
-              lineHeight: "120%"
-            }}
-          >
+          <Text sx={{ color: "paragraph-secondary", fontSize: "sm" }}>
             {strings.notebooksEmpty()}
           </Text>
           <Button
             data-test-id="add-new-notebook"
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              gap: "spacing3",
-              color: "accent",
-              fontWeight: 600,
-              fontSize: "sm"
-            }}
+            variant="secondary"
+            sx={{ flexDirection: "row", alignItems: "center", gap: "spacing3" }}
             onClick={() =>
-              AddNotebookDialog.show({}).then((res) =>
+              AddNotebookDialog.show({}).then((res: boolean | false) =>
                 res
                   ? db.notebooks.roots
                       .ids(notebookSortOptions)
-                      .then((ids) => setNotebooks(ids))
+                      .then((ids) => setRoots(ids))
                   : null
               )
             }
           >
             <Plus size={15} color="accent" />
-            {strings.addNotebook()}
+            <Text sx={{ color: "accent", fontWeight: 600, fontSize: "sm" }}>
+              {strings.addNotebook()}
+            </Text>
           </Button>
         </Flex>
       )}
@@ -307,11 +293,6 @@ async function addSubNotebook(parentId: string, title: string) {
   }
 }
 
-function calculateIndentation(depth: number, base: number) {
-  if (depth === 0) return 0;
-  else return depth * base;
-}
-
 export function NotebookItem(props: {
   notebook: Notebook;
   isExpanded: boolean;
@@ -336,29 +317,6 @@ export function NotebookItem(props: {
   );
   const [isAddingSubNotebook, setIsAddingSubNotebook] = useState(false);
   const [subNotebookTitle, setSubNotebookTitle] = useState("");
-  const pendingAddRef = useRef(false);
-
-  useEffect(() => {
-    if (pendingAddRef.current && isExpanded) {
-      pendingAddRef.current = false;
-      return;
-    }
-
-    pendingAddRef.current = false;
-    setIsAddingSubNotebook(false);
-    setSubNotebookTitle("");
-  }, [isExpanded]);
-
-  const check = useCallback(
-    (
-      e: UIMouseEvent | UIKeyboardEvent
-    ) => {
-      e.stopPropagation();
-      e.preventDefault();
-      onSelect(notebook, e.ctrlKey || e.metaKey);
-    },
-    [notebook, onSelect]
-  );
 
   const createSubNotebook = async () => {
     const title = subNotebookTitle.trim();
@@ -373,58 +331,51 @@ export function NotebookItem(props: {
     }
   };
 
-  const cancelSubNotebook = (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.stopPropagation();
-    setIsAddingSubNotebook(false);
-    setSubNotebookTitle("");
-  };
-
   return (
-    <>
+    <Flex sx={{ flexDirection: "column" }}>
       <Flex
-        as="li"
         data-test-id="notebook"
-        // as="summary"
+        group="notebook-row"
+        onClick={(e) => {
+          if (!isExpandable) {
+            onSelect(notebook, e.ctrlKey || e.metaKey);
+            return;
+          }
+          toggle();
+        }}
         sx={{
-          flex: 1,
+          flexDirection: "row",
           cursor: "pointer",
           justifyContent: "space-between",
           alignItems: "center",
           bg: isSelected ? "background-selected" : "background",
           borderRadius: "radius2",
-          height: "40px",
+          height: 40,
           padding: "spacing4",
-          ml: `${calculateIndentation(depth, 20)}px`,
-          "&:hover .add-sub-notebook, &:focus-within .add-sub-notebook": {
-            opacity: 1
-          },
-          ":hover": {
-            bg: isSelected ? "hover-selected" : "hover"
-          }
-        }}
-        onClick={(e) => {
-          if (!isExpandable) {
-            check(e);
-            return;
-          }
-          e.stopPropagation();
-          e.preventDefault();
-          toggle();
+          ml: depth * 20,
+          ":hover": { bg: isSelected ? "hover-selected" : "hover" }
         }}
       >
-        <Flex sx={{ alignItems: "center", gap: "spacing4", minWidth: 0 }}>
-          <SelectedCheck size={15} item={notebook} onClick={check} />
+        <Flex
+          sx={{
+            flexDirection: "row",
+            alignItems: "center",
+            gap: "spacing4",
+            minWidth: 0
+          }}
+        >
+          <SelectedCheck
+            size={15}
+            item={notebook}
+            onClick={(e) => onSelect(notebook, e.ctrlKey || e.metaKey)}
+          />
           <Text
-            className="title"
             data-test-id="notebook-title"
-            title={notebook.title}
             sx={{
+              lineClamp: 1,
               minWidth: 0,
               color: isSelected ? "paragraph-selected" : "paragraph",
-              fontSize: "sm",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap",
-              overflow: "hidden"
+              fontSize: "sm"
             }}
           >
             {notebook.title}
@@ -432,82 +383,68 @@ export function NotebookItem(props: {
         </Flex>
         <Flex
           data-test-id="notebook-tools"
-          sx={{ alignItems: "center", gap: "spacing3", flexShrink: 0 }}
+          sx={{
+            flexDirection: "row",
+            alignItems: "center",
+            gap: "spacing3",
+            flexShrink: 0
+          }}
         >
-          <Button
+          <Flex
             data-test-id="add-sub-notebook"
-            className="add-sub-notebook"
-            variant="secondary"
-            sx={{
-              width: "20px",
-              height: "20px",
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              flexShrink: 0,
-              bg: "transparent",
-              opacity: 0,
-              transition: "opacity 120ms ease",
-              borderRadius: "radius0"
-            }}
+            title={strings.newNotebook()}
             onClick={async (e) => {
               e.stopPropagation();
               if (!(await checkFeature("notebooks"))) return;
-
-              if (isExpandable && !isExpanded) {
-                pendingAddRef.current = true;
-                toggle();
-              }
+              if (isExpandable && !isExpanded) toggle();
               setSubNotebookTitle("");
               setIsAddingSubNotebook(true);
             }}
+            sx={{
+              width: 20,
+              height: 20,
+              alignItems: "center",
+              justifyContent: "center",
+              borderRadius: "radius0",
+              opacity: 0,
+              ":hover": { bg: "hover" },
+              ":group-hover": { group: "notebook-row", style: { opacity: 1 } }
+            }}
           >
-            <Plus size={15} title={strings.newNotebook()} />
-          </Button>
+            <Plus size={15} />
+          </Flex>
           {isExpandable ? (
-            <Button
-              variant="secondary"
-              sx={{
-                width: "20px",
-                height: "20px",
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                flexShrink: 0,
-                bg: "transparent",
-                borderRadius: "radius0"
-              }}
+            <Flex
+              data-test-id={
+                isExpanded ? "collapse-notebook" : "expand-notebook"
+              }
+              sx={{ width: 20, height: 20, alignItems: "center" }}
             >
               {isExpanded ? (
                 <CaretDown
-                  data-test-id="collapse-notebook"
                   size={15}
                   color={isSelected ? "icon-selected" : "icon"}
                 />
               ) : (
                 <CaretRight
-                  data-test-id="expand-notebook"
                   size={15}
                   color={isSelected ? "icon-selected" : "icon"}
                 />
               )}
-            </Button>
+            </Flex>
           ) : null}
         </Flex>
       </Flex>
       {isAddingSubNotebook && (
         <Flex
-          as="li"
           data-test-id="sub-notebook-editor"
           sx={{
-            ml: `${calculateIndentation(depth + 1, 20)}px`,
+            ml: (depth + 1) * 20,
             flexDirection: "row",
             mt: "spacing3",
             gap: "spacing4",
-            listStyle: "none",
             alignItems: "center"
           }}
-          onClick={(e) => e.stopPropagation()}
         >
           <Field
             autoFocus
@@ -515,65 +452,48 @@ export function NotebookItem(props: {
             value={subNotebookTitle}
             onChange={(e) => setSubNotebookTitle(e.target.value)}
             onKeyDown={(e) => {
-              e.stopPropagation();
-              if (e.key === "Enter") {
-                e.preventDefault();
-                createSubNotebook();
-              } else if (e.key === "Escape") {
+              if (e.key === "Enter") createSubNotebook();
+              else if (e.key === "Escape") {
+                e.stopPropagation();
                 setIsAddingSubNotebook(false);
                 setSubNotebookTitle("");
               }
             }}
             sx={{ flex: 1, m: 0, gap: "spacing2" }}
-            styles={{
-              input: {
-                fontSize: "sm",
-                px: "spacing5",
-                py: "spacing6",
-                height: "45px"
-              }
-            }}
+            styles={{ input: { height: 45 } }}
           />
-          <Flex sx={{ gap: "spacing3" }}>
-            <Button
-              aria-label={strings.submit()}
+          <Flex sx={{ flexDirection: "row", gap: "spacing3" }}>
+            <Flex
               title={strings.submit()}
-              disabled={!subNotebookTitle.trim()}
-              onClick={(e) => {
-                e.stopPropagation();
-                createSubNotebook();
-              }}
+              onClick={() => createSubNotebook()}
               sx={{
-                width: "20px",
-                height: "20px",
-                p: 0,
-                display: "flex",
-                justifyContent: "center",
+                width: 20,
+                height: 20,
+                opacity: subNotebookTitle.trim() ? 1 : 0.4,
                 alignItems: "center",
-                borderRadius: "radius0"
+                justifyContent: "center"
               }}
             >
               <Check size={15} color="accent" />
-            </Button>
-            <Button
-              aria-label={strings.cancel()}
+            </Flex>
+            <Flex
               title={strings.cancel()}
-              onClick={cancelSubNotebook}
+              onClick={() => {
+                setIsAddingSubNotebook(false);
+                setSubNotebookTitle("");
+              }}
               sx={{
-                width: "20px",
-                height: "20px",
-                p: 0,
-                display: "flex",
-                justifyContent: "center",
+                width: 20,
+                height: 20,
                 alignItems: "center",
-                borderRadius: "radius0"
+                justifyContent: "center"
               }}
             >
               <Close size={15} color="icon" />
-            </Button>
+            </Flex>
           </Flex>
         </Flex>
       )}
-    </>
+    </Flex>
   );
 }
