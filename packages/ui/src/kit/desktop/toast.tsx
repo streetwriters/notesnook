@@ -78,7 +78,7 @@ const ICONS = {
   info: { Icon: Info, color: dataColor("#0000ff") }
 } as const;
 
-export function ToastHost() {
+export function ToastHost(props?: { bottom?: number }) {
   const entries = useToasts((state) => state.entries);
   if (entries.length === 0) return null;
   return (
@@ -86,7 +86,7 @@ export function ToastHost() {
       <Flex
         sx={{
           position: "absolute",
-          bottom: 16,
+          bottom: props?.bottom ?? 16,
           right: 16,
           zIndex: 2000,
           flexDirection: "column",

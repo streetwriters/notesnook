@@ -41,6 +41,7 @@ export type {
   ThemeScopeProps
 } from "../contracts/primitives";
 export type { ModalProps, ModalStyles } from "../contracts/dialog";
+export type { ToastAction, ToastType } from "../contracts/overlays";
 export type {
   AvatarEditorHandle,
   AvatarEditorProps

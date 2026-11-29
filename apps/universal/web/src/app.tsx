@@ -18,12 +18,11 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { Suspense, useEffect, useRef, useState } from "react";
-import { Box, Flex, TITLE_BAR_HEIGHT } from "@notesnook/ui-kit";
+import { Box, Flex, TITLE_BAR_HEIGHT, ToastHost } from "@notesnook/ui-kit";
 import { ScopedThemeProvider } from "./components/theme-provider";
 import useMobile from "./hooks/use-mobile";
 import useTablet from "./hooks/use-tablet";
 import { useStore } from "./stores/app-store";
-import { Toaster } from "react-hot-toast";
 import NavigationMenu from "./components/navigation-menu";
 import StatusBar from "./components/status-bar";
 import { FlexScrollContainer } from "./components/scroll-container";
@@ -136,10 +135,7 @@ function App() {
         ) : (
           <DesktopAppContents navPane={navPane} />
         )}
-        <Toaster
-          containerClassName="toasts-container"
-          containerStyle={{ bottom: STATUS_BAR_HEIGHT + 10 }}
-        />
+        <ToastHost bottom={STATUS_BAR_HEIGHT + 10} />
       </Flex>
     </>
   );

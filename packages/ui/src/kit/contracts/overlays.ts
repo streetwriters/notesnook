@@ -122,7 +122,11 @@ export declare function showToast(
   hideAfter?: number
 ): { hide: () => void };
 
-export declare function ToastHost(): JSX.Element | null;
+/** `bottom` is the distance from the bottom edge, 16 by default; an app with a
+ * status bar passes its height plus the gap. */
+export declare function ToastHost(props?: {
+  bottom?: number;
+}): JSX.Element | null;
 
 export type PopoverPlacement =
   | "bottom-start"
