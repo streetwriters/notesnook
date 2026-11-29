@@ -49,6 +49,10 @@ export interface KitProps {
   /** `false` keeps focus where it was when the element is pressed. */
   focusable?: boolean;
   selectTextOnFocus?: boolean;
+  /** Reports the element's size when it is first laid out and when it changes. */
+  onLayout?(event: {
+    nativeEvent: { layout: { width: number; height: number } };
+  }): void;
   "data-test-id"?: string;
 }
 

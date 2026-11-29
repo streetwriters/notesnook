@@ -20,7 +20,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 export { AvatarEditor, DragGhostHost, PdfViewer, WebView } from "./embeds";
 export { default as Modal } from "react-modal";
 export * from "./hooks";
-export { LayoutRoot, Pane, ScrollContainer, SplitPane } from "./layout";
+export { LayoutRoot, ScrollContainer } from "./layout";
+export { Pane, SplitPane } from "./split-pane";
 export { TITLE_BAR_HEIGHT, TitleBar } from "./layout";
 export { GroupedVirtuoso, TableVirtuoso, Virtuoso } from "./lists";
 // The prop types of theme-ui's components are theme-ui's own with the kit's

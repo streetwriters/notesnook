@@ -17,21 +17,9 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import {
-  Children,
-  forwardRef,
-  isValidElement,
-  useEffect,
-  useImperativeHandle,
-  useMemo,
-  useRef,
-  useState,
-  type ReactElement,
-  type Ref
-} from "react";
+import { forwardRef, type Ref } from "react";
 import type * as Contract from "../contracts/layout";
 import type { UIElement } from "../contracts/elements";
-import { config } from "@platform";
 import { Global } from "@emotion/react";
 import { Box as ThemeUIBox } from "@theme-ui/components";
 import { MacScrollbar } from "mac-scrollbar";
@@ -41,8 +29,6 @@ import { LAYOUT_DEFAULTS_CSS } from "./kit-sx";
 import { toThemeUISx } from "./sx";
 
 export const TITLE_BAR_HEIGHT = 45;
-
-export { Pane, SplitPane } from "./split-pane";
 
 /**
  * The mac-scrollbar that both targets' app code scrolls in on the web

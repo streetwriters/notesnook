@@ -20,6 +20,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import {
   createElement,
   forwardRef,
+  useCallback,
+  useEffect,
   useRef,
   useState,
   type ComponentType,
@@ -108,8 +110,41 @@ export function withKitSx<C>(
     // dragenter/dragleave also fire for children: count them so enter and
     // leave are reported once per target.
     const dragDepth = useRef(0);
-    const { group, selectable, focusable, selectTextOnFocus, ...rest } = props;
-    const out: Props = { ...options.defaults, ...rest, ref };
+    const {
+      group,
+      selectable,
+      focusable,
+      selectTextOnFocus,
+      onLayout,
+      ...rest
+    } = props;
+
+    // `onLayout` reports the element's size, now and whenever it changes.
+    const element = useRef<Element | null>(null);
+    const setRef = useCallback(
+      (value: Element | null) => {
+        element.current = value;
+        if (typeof ref === "function") ref(value);
+        else if (ref) (ref as { current: unknown }).current = value;
+      },
+      [ref]
+    );
+    const onLayoutRef = useRef(onLayout);
+    onLayoutRef.current = onLayout;
+    const hasLayout = !!onLayout;
+    useEffect(() => {
+      const target = element.current;
+      if (!hasLayout || !target || typeof ResizeObserver === "undefined")
+        return;
+      const observer = new ResizeObserver((entries) => {
+        const { width, height } = entries[entries.length - 1].contentRect;
+        onLayoutRef.current?.({ nativeEvent: { layout: { width, height } } });
+      });
+      observer.observe(target);
+      return () => observer.disconnect();
+    }, [hasLayout]);
+
+    const out: Props = { ...options.defaults, ...rest, ref: setRef };
 
     let sx = toThemeUISx(rest.sx);
     if (options.sx) sx = { ...options.sx, ...sx };

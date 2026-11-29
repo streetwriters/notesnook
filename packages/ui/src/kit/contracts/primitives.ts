@@ -142,6 +142,10 @@ export interface BaseProps<T = UIElement>
   onPointerDown?(event: PointerMoveEvent): void;
   onPointerMove?(event: PointerMoveEvent): void;
   onPointerUp?(event: PointerMoveEvent): void;
+  /** Reports the element's size when it is first laid out and when it changes. */
+  onLayout?(event: {
+    nativeEvent: { layout: { width: number; height: number } };
+  }): void;
   onFocus?(event: UIFocusEvent<T>): void;
   onBlur?(event: UIFocusEvent<T>): void;
   onKeyDown?(event: UIKeyboardEvent<T>): void;
