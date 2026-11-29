@@ -22,12 +22,17 @@ import {
   ScrollContainer as MacScrollbar,
   type ScrollContainerProps as MacScrollbarProps
 } from "@notesnook/ui-kit";
-import "mac-scrollbar/dist/mac-scrollbar.css";
+
+// The kit's props with its `data-*` index signature left out: react-virtuoso's
+// Scroller slot can't take that signature. data-test-id stays, the one the app uses.
+type ScrollProps = Omit<MacScrollbarProps, `data-${string}`> & {
+  "data-test-id"?: string;
+};
 
 export type ScrollContainerProps = {
   style?: React.CSSProperties;
   forwardedRef?: (ref: HTMLDivElement | null) => void;
-} & MacScrollbarProps;
+} & ScrollProps;
 
 const ScrollContainer = ({
   children,
@@ -60,7 +65,7 @@ type FlexScrollContainerProps = {
   className?: string;
   style?: React.CSSProperties;
   scrollRef?: React.Ref<HTMLElement>;
-} & MacScrollbarProps;
+} & ScrollProps;
 
 export function FlexScrollContainer({
   id,

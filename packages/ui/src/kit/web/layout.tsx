@@ -286,8 +286,9 @@ export const SplitPane = forwardRef<
 });
 
 /**
- * The scroll container `apps/universal/web` uses (`mac-scrollbar`), with `sx` handled
- * by theme-ui.
+ * The mac-scrollbar that both targets' app code scrolls in on the web
+ * (`app/src/components/scroll-container`): it fills its parent's height and
+ * takes its look from `sx`, which theme-ui handles.
  */
 export const ScrollContainer = forwardRef(function ScrollContainer(
   props: Contract.ScrollContainerProps,
@@ -302,11 +303,8 @@ export const ScrollContainer = forwardRef(function ScrollContainer(
       {...{ minThumbSize: 40 }}
       sx={
         {
-          display: "flex",
-          flexDirection: "column",
           position: "relative",
-          minHeight: 0,
-          "> *": { flexShrink: 0 },
+          height: "100%",
           ...toThemeUISx(sx)
         } as never
       }
