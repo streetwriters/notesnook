@@ -106,6 +106,9 @@
       ],
       "entities": [
         "./node_modules/entities/lib/esm/index.d.ts"
+      ],
+      "@mdi/js": [
+        "./node_modules/@mdi/js/mdi.d.ts"
       ]
     }
   },

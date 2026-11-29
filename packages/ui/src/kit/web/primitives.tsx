@@ -171,10 +171,11 @@ export const Icon = forwardRef<Contract.UIElement, Contract.IconProps>(
     const {
       path: pathOrDocument,
       svg: svgDocument,
-      size: sizeToken = "medium",
-      color,
+      size: sizeToken = 24,
+      color = "icon",
       rotate,
       sx,
+      className,
       ...rest
     } = props;
     // An icon's `.path` can hold a whole SVG document (anything starting with `<`).
@@ -185,12 +186,12 @@ export const Icon = forwardRef<Contract.UIElement, Contract.IconProps>(
     const size =
       typeof sizeToken === "number"
         ? sizeToken
-        : theme.iconSizes?.[sizeToken] ?? 18;
+        : theme.iconSizes?.[sizeToken] ?? 24;
     return (
       <KitFlex
         {...rest}
         ref={ref}
-        className="nn-icon"
+        className={className ? `nn-icon ${className}` : "nn-icon"}
         sx={
           {
             display: "inline-flex",

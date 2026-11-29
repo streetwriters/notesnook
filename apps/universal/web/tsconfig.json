@@ -138,6 +138,9 @@
       ],
       "entities": [
         "./node_modules/entities/dist/esm/index.d.ts"
+      ],
+      "@mdi/js": [
+        "./node_modules/@mdi/js/mdi.d.ts"
       ]
     }
   },

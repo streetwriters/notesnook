@@ -15,7 +15,6 @@
     "@hazae41/foras": "^2.1.4",
     "@henrygd/queue": "^1.0.6",
     "@mdi/js": "7.4.47",
-    "@mdi/react": "1.6.1",
     "@notesnook-importer/core": "^2.4.5",
     "@notesnook/common": "file:../../../packages/common",
     "@notesnook/core": "file:../../../packages/core",

@@ -187,7 +187,7 @@ function BaseDialog(props: React.PropsWithChildren<DialogProps>) {
                 zIndex: 999
               }}
               size={16}
-              onClick={props.onClose}
+              onClick={() => props.onClose?.()}
             />
           )}
         </Flex>
