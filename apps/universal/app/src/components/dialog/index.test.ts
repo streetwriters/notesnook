@@ -26,6 +26,16 @@ import {
 } from "../../../../../../packages/ui/src/kit/desktop/testing/render";
 import Dialog from "./index";
 
+// The kit's test renderer brings its own React; the dialog (it keeps a ref)
+// must run on that same copy or its hook sees no dispatcher.
+vi.mock("react", async () => {
+  const kitReact: any = await import(
+    // @ts-expect-error the kit's copy ships no declarations of its own
+    "../../../../../../packages/ui/node_modules/react/index.js"
+  );
+  return kitReact.default ?? kitReact;
+});
+
 // The kit's Modal is replaced by a host that records its props and shows its
 // children while open, so the test sees what the dialog asks of it.
 const modal = vi.hoisted(() => ({ props: undefined as any, appElement: "" }));
