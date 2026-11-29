@@ -17,8 +17,11 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { Flex, Text, type SxProp } from "@notesnook/ui-kit";
+import { Flex, Text, type FlexProps } from "@notesnook/ui-kit";
 import { Pro } from "../../components/icons";
+
+/** A component's `sx`, as the target's kit types it. */
+type SxProp = NonNullable<FlexProps["sx"]>;
 
 type ReminderRadioButtonProps = {
   testId: string;

@@ -25,7 +25,7 @@ import {
   Text,
   Textarea,
   type InputProps,
-  type SxProp,
+  type FlexProps,
   type TextareaProps,
   type UIChangeEvent,
   type UIInputElement
@@ -36,6 +36,9 @@ import {
   type Icon
 } from "../../components/icons";
 import { AuthErrorText } from "./error-text";
+
+/** A component's `sx`, as the target's kit types it. */
+type SxProp = NonNullable<FlexProps["sx"]>;
 
 export type FieldAction = {
   id?: string;
@@ -167,7 +170,7 @@ export const Field = forwardRef<UIInputElement, FieldProps>(function Field(
   const onChange = (e: UIChangeEvent<UIInputElement>) => {
     const valid = !validate || validate(e.target.value);
     setIsValid(valid);
-    if (valid) onChangeProp?.(e);
+    if (valid) onChangeProp?.(e as never);
   };
 
   return (
@@ -205,11 +208,11 @@ export const Field = forwardRef<UIInputElement, FieldProps>(function Field(
         {as === "textarea" ? (
           <Textarea
             {...(inputProps as unknown as TextareaProps)}
-            ref={ref}
+            ref={ref as never}
             rows={rows}
             variant={resolvedVariant}
             disabled={disabled}
-            onChange={onChange as TextareaProps["onChange"]}
+            onChange={onChange as unknown as TextareaProps["onChange"]}
             sx={inputSx}
           />
         ) : (

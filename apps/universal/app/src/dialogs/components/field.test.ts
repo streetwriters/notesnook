@@ -24,7 +24,7 @@ import {
   cleanup,
   render as mount,
   type Rendered
-} from "../../../../../../../packages/ui/src/kit/desktop/testing/render";
+} from "../../../../../../packages/ui/src/kit/desktop/testing/render";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("react-native", () => {
@@ -57,7 +57,7 @@ vi.mock("react-native", () => {
     NativeModules: {}
   };
 });
-vi.mock("../../../../../../../packages/ui/node_modules/react-native", () => {
+vi.mock("../../../../../../packages/ui/node_modules/react-native", () => {
   const host = (name: string) =>
     forwardRef((props: any, ref: any) => {
       useImperativeHandle(ref, () => ({
@@ -91,7 +91,7 @@ vi.mock("react-native-reanimated", () => ({
   default: { View: "AnimatedView", createAnimatedComponent: (c: any) => c }
 }));
 vi.mock(
-  "../../../../../../../packages/ui/node_modules/react-native-reanimated",
+  "../../../../../../packages/ui/node_modules/react-native-reanimated",
   () => ({
     default: { View: "AnimatedView", createAnimatedComponent: (c: any) => c }
   })
@@ -102,7 +102,7 @@ vi.mock("react-native-svg", () => ({
   Path: "Path",
   SvgXml: "SvgXml"
 }));
-vi.mock("../../../../../../../packages/ui/node_modules/react-native-svg", () => ({
+vi.mock("../../../../../../packages/ui/node_modules/react-native-svg", () => ({
   default: "Svg",
   Circle: "Circle",
   Path: "Path",
@@ -111,15 +111,15 @@ vi.mock("../../../../../../../packages/ui/node_modules/react-native-svg", () => 
 vi.mock("@platform", () => ({ shell: { openExternal: vi.fn() } }));
 vi.mock("@react-native-gpui/core/desktop", () => ({ DragDrop: {} }));
 vi.mock(
-  "../../../../../../../packages/ui/node_modules/@react-native-gpui/core/desktop",
+  "../../../../../../packages/ui/node_modules/@react-native-gpui/core/desktop",
   () => ({ DragDrop: {} })
 );
 vi.mock("@react-native-gpui/fs", () => ({}));
 vi.mock(
-  "../../../../../../../packages/ui/node_modules/@react-native-gpui/fs",
+  "../../../../../../packages/ui/node_modules/@react-native-gpui/fs",
   () => ({})
 );
-vi.mock("../../../../../../../packages/ui/src/kit/shared/icons", () => ({
+vi.mock("../../../../../../packages/ui/src/kit/shared/icons", () => ({
   CaretDown: () => null
 }));
 
@@ -129,24 +129,24 @@ vi.mock(
   "react",
   async () =>
     // @ts-expect-error packages/ui ships no types for its React copy
-    await import("../../../../../../../packages/ui/node_modules/react")
+    await import("../../../../../../packages/ui/node_modules/react")
 );
 vi.mock(
   "react/jsx-runtime",
   async () =>
     // @ts-expect-error packages/ui ships no types for its React copy
-    await import("../../../../../../../packages/ui/node_modules/react/jsx-runtime")
+    await import("../../../../../../packages/ui/node_modules/react/jsx-runtime")
 );
 vi.mock(
   "react/jsx-dev-runtime",
   async () =>
     await import(
       // @ts-expect-error packages/ui ships no types for its React copy
-      "../../../../../../../packages/ui/node_modules/react/jsx-dev-runtime"
+      "../../../../../../packages/ui/node_modules/react/jsx-dev-runtime"
     )
 );
 vi.mock("@notesnook/ui-kit", async () => ({
-  ...(await import("../../../../../../../packages/ui/src/kit/desktop/primitives"))
+  ...(await import("../../../../../../packages/ui/src/kit/desktop/primitives"))
 }));
 vi.mock("../../components/icons", () => ({
   PasswordVisible: () => null,
@@ -160,7 +160,7 @@ vi.mock("../../components/icons", () => ({
 (globalThis as any).React = await import("react");
 
 const { Box } = await import(
-  "../../../../../../../packages/ui/src/kit/desktop/primitives"
+  "../../../../../../packages/ui/src/kit/desktop/primitives"
 );
 const { Field } = await import("./field");
 

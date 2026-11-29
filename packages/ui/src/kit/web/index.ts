@@ -56,6 +56,7 @@ export type { ThemeUICSSObject, ThemeUIStyleObject } from "@theme-ui/css";
 export type { SxProp as SxProps } from "@theme-ui/core";
 // web's elements are the DOM's
 export type UIInputElement = HTMLInputElement;
+export type UIElement = HTMLElement;
 export type {
   CalculateViewLocation,
   CalculateViewLocationParams,
