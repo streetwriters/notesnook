@@ -32,6 +32,7 @@ import { useTheme } from "@emotion/react";
 import qrcode from "qrcode-generator";
 import type * as Contract from "../contracts/primitives";
 import { withKitSx } from "./kit-sx";
+import type { SxStyle } from "../contracts/style";
 
 export { ThemeScope } from "./theme";
 
@@ -73,7 +74,9 @@ type AsAnchorProps = Pick<
   AnchorHTMLAttributes<HTMLAnchorElement>,
   "href" | "target" | "rel" | "download"
 >;
-type WebProps<P> = Omit<P, keyof KitProps> & KitProps & AsAnchorProps;
+type WebProps<P> = Omit<P, keyof KitProps | "sx"> &
+  KitProps &
+  AsAnchorProps & { sx?: SxStyle };
 type WebPrimitive<P, E> = ForwardRefExoticComponent<
   PropsWithoutRef<WebProps<P>> & RefAttributes<E>
 >;

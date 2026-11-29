@@ -25,7 +25,7 @@ import {
   useThemeEngineStore
 } from "@notesnook/theme";
 import { PropsWithChildren, useEffect } from "react";
-import { BoxProps } from "@notesnook/ui-kit";
+import { BoxProps, ThemeUIStyleObject } from "@notesnook/ui-kit";
 import { useStore as useThemeStore } from "../../stores/theme-store";
 import { useSystemTheme } from "../../hooks/use-system-theme";
 
@@ -88,7 +88,11 @@ export function BaseThemeProvider(
 
   return (
     <>
-      <EmotionThemeProvider {...restProps} scope={scope}>
+      <EmotionThemeProvider
+        {...restProps}
+        sx={restProps.sx as ThemeUIStyleObject | undefined}
+        scope={scope}
+      >
         {children}
       </EmotionThemeProvider>
     </>
@@ -110,7 +114,12 @@ export function FixedColorSchemeThemeProvider(
   );
 
   return (
-    <FixedThemeProvider {...restProps} scope={scope} theme={theme}>
+    <FixedThemeProvider
+      {...restProps}
+      sx={restProps.sx as ThemeUIStyleObject | undefined}
+      scope={scope}
+      theme={theme}
+    >
       {children}
     </FixedThemeProvider>
   );
