@@ -19,20 +19,18 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { memo } from "react";
 import { getRandomArbitrary } from "@notesnook/common";
-import { Box, Flex, type SxProp } from "@notesnook/ui-kit";
+import { Box, Flex } from "@notesnook/ui-kit";
 
-const SHIMMER: SxProp = {
-  animation: {
-    keyframes: {
-      from: { opacity: 1 },
-      "50%": { opacity: 0.45 },
-      to: { opacity: 1 }
-    },
-    duration: 1500,
-    iterationCount: "infinite",
-    easing: "ease-in-out"
-  }
-};
+const SHIMMER = {
+  keyframes: {
+    from: { opacity: 1 },
+    "50%": { opacity: 0.45 },
+    to: { opacity: 1 }
+  },
+  duration: 1500,
+  iterationCount: "infinite",
+  easing: "ease-in-out"
+} as const;
 
 const Lines = [1, 2].map(() => getRandomArbitrary(40, 90));
 
@@ -51,9 +49,9 @@ function Bone(props: {
         width: props.width,
         bg: "background-secondary",
         borderRadius: props.circle ? props.height : 4,
-        ml: props.ml,
-        mb: props.mb,
-        ...(props.shimmer ? SHIMMER : undefined)
+        marginLeft: props.ml ?? 0,
+        marginBottom: props.mb ?? 0,
+        ...(props.shimmer ? { animation: SHIMMER } : {})
       }}
     />
   );
