@@ -27,7 +27,7 @@ import React, {
   useLayoutEffect,
   useImperativeHandle
 } from "react";
-import Pane from "./pane";
+import { Pane, PaneBody } from "./pane";
 import Sash from "./sash";
 import {
   classNames,
@@ -42,8 +42,10 @@ import {
   sashVerticalClassName,
   assertsSize
 } from "./base";
-import { IAxis, ISplitProps, IPaneConfigs } from "./types";
-import Config from "../../utils/config";
+import type { IAxis, IPaneConfigs } from "./types";
+import type * as Contract from "../../contracts/layout";
+import { config as Config } from "@platform";
+import { KitBox as Box } from "../primitives";
 export { Pane };
 
 type PaneOptions = {
@@ -57,37 +59,28 @@ type PaneOptions = {
   expandedSize?: number;
 };
 
-export type SplitPaneImperativeHandle = {
-  collapse: (index: number) => void;
-  expand: (index: number) => void;
-  reset: (index: number) => void;
-  isCollapsed: (index: number) => boolean;
-  hasExpandedSize: (index: number) => boolean;
-};
+const sashRender = (_: number, active: boolean) => (
+  <div
+    className={classNames(
+      "split-sash-content",
+      active && "split-sash-content-active"
+    )}
+  />
+);
+
 export const SplitPane = React.forwardRef<
-  SplitPaneImperativeHandle,
-  PropsWithChildren<ISplitProps>
+  Contract.SplitPaneHandle,
+  PropsWithChildren<Contract.SplitPaneProps>
 >(function SplitPane(
   {
     children,
     allowResize = true,
     direction = "vertical",
-    className: wrapClassName,
-    sashStyle,
-    sashRender = (_, active) => (
-      <div
-        className={classNames(
-          "split-sash-content",
-          active && "split-sash-content-active"
-        )}
-      />
-    ),
+    sx,
+    "data-test-id": testId,
     sashSize: resizerSize = 5,
     onChange = () => null,
-    onDragStart = () => null,
-    onDragEnd = () => null,
-    autoSaveId,
-    ...others
+    autoSaveId
   },
   ref
 ) {
@@ -312,18 +305,16 @@ export const SplitPane = React.forwardRef<
       document?.body?.classList?.add(bodyDisableUserSelect);
       axis.current = { x: e.pageX, y: e.pageY };
       wrapper.current?.classList.toggle(splitDragClassName, true);
-      onDragStart(e);
     },
-    [onDragStart]
+    []
   );
 
   const dragEnd = useCallback(
     function (e: React.MouseEvent<HTMLDivElement, MouseEvent>) {
       document?.body?.classList?.remove(bodyDisableUserSelect);
       wrapper.current?.classList.toggle(splitDragClassName);
-      onDragEnd(e);
     },
-    [onDragEnd]
+    []
   );
 
   const onDragging = useCallback(
@@ -399,15 +390,15 @@ export const SplitPane = React.forwardRef<
   );
 
   return (
-    <div
+    <Box
       className={classNames(
         splitClassName,
         direction === "vertical" && splitVerticalClassName,
-        direction === "horizontal" && splitHorizontalClassName,
-        wrapClassName
+        direction === "horizontal" && splitHorizontalClassName
       )}
       ref={wrapper}
-      {...others}
+      data-test-id={testId}
+      sx={sx}
     >
       {childrenToArray(children).map((childNode, childIndex) => {
         const isPane = React.isValidElement(childNode)
@@ -417,15 +408,16 @@ export const SplitPane = React.forwardRef<
           isPane && React.isValidElement(childNode) ? childNode.props : {};
 
         return (
-          <Pane
+          <PaneBody
             id={paneProps.id}
             key={childIndex}
             paneRef={(e) => (panes.current[childIndex] = e)}
-            className={classNames(paneClassName, paneProps.className)}
-            style={{ ...paneProps.style }}
+            className={classNames(paneClassName, `pane-${paneProps.id}`)}
+            sx={paneProps.sx}
+            data-test-id={paneProps["data-test-id"]}
           >
             {isPane ? paneProps.children : childNode}
-          </Pane>
+          </PaneBody>
         );
       })}
       {new Array(childrenLength - 1).fill(0).map((_, index) => (
@@ -440,7 +432,6 @@ export const SplitPane = React.forwardRef<
           )}
           style={{
             [sizeName]: resizerSize,
-            ...sashStyle
           }}
           render={sashRender.bind(null, index)}
           onDragStart={dragStart}
@@ -453,7 +444,7 @@ export const SplitPane = React.forwardRef<
           }}
         />
       ))}
-    </div>
+    </Box>
   );
 });
 

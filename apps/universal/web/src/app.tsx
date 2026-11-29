@@ -31,9 +31,9 @@ import CachedRouter from "./components/cached-router";
 import { WebExtensionRelay } from "./utils/web-extension-relay";
 import {
   Pane,
-  SplitPane,
-  SplitPaneImperativeHandle
+  SplitPane
 } from "./components/split-pane";
+import type { SplitPaneHandle as SplitPaneImperativeHandle } from "./components/split-pane";
 import GlobalMenuWrapper from "./components/global-menu-wrapper";
 import AppEffects from "./app-effects";
 import HashRouter from "./components/hash-router";
@@ -70,7 +70,7 @@ function App() {
       {isFocused ? null : (
         <Global
           styles={`
-          .nav-pane {
+          .pane-nav-pane {
             opacity: 0.7;
           }
         `}
@@ -204,7 +204,6 @@ function DesktopAppContents({
         }}
       >
         <SplitPane
-          className="global-split-pane"
           ref={navPane}
           autoSaveId="global-panel-group"
           direction="vertical"
@@ -219,11 +218,10 @@ function DesktopAppContents({
             <Pane
               id="nav-pane"
               initialSize={isTablet ? 0 : 250}
-              className={`nav-pane`}
               snapSize={150}
               minSize={50}
               maxSize={isTablet ? 0 : 500}
-              style={{
+              sx={{
                 overflow: "initial",
                 zIndex: 3
               }}
@@ -238,10 +236,9 @@ function DesktopAppContents({
             <Pane
               id="list-pane"
               initialSize={380}
-              style={{ flex: 1, display: "flex" }}
+              sx={{ flex: 1, display: "flex" }}
               snapSize={120}
               maxSize={1000}
-              className="list-pane"
             >
               <ScopedThemeProvider
                 className="listMenu"
@@ -260,8 +257,7 @@ function DesktopAppContents({
           )}
           <Pane
             id="editor-pane"
-            className="editor-pane"
-            style={{
+            sx={{
               flex: 1,
               display: "flex",
               backgroundColor: "var(--background)",

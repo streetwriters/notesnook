@@ -150,13 +150,13 @@ export default function TabsView() {
         }}
       >
         <SplitPane
-          style={{
+          sx={{
             position: "relative"
           }}
           direction="vertical"
           autoSaveId={"editor-panels"}
         >
-          <Pane id="editor-panel" className="editor-pane">
+          <Pane id="editor-panel">
             {tabs.map((tab) => {
               const session = useEditorStore
                 .getState()

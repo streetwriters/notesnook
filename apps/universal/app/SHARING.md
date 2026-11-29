@@ -10,14 +10,14 @@ a file is identical in both client folders or is missing from this list.
 ## How much is shared
 
 Before sharing began (commit 3ec31cd77), 284 file paths existed in both
-clients' app folders. 215 of them (75.7%) now live once in `app/src`. The 67
+clients' app folders. 216 of them (76.1%) now live once in `app/src`. The 66
 that stay per target are listed below (two more now exist on one side only:
 web's `components/title-bar` was deleted and `utils/html.ts` is only web's),
 in four kinds: the shell and entry points, the editor (Tiptap against the
 native editor), the platform and service wiring, and the files that need the DOM, CSS or a web-only
 library (web's virtualized lists, react-modal, DOM split panes, CSS grids,
 hover selectors, theme-ui styling, the themes server's client). The 85%
-target would need 27 more shared files, which are exactly that group. They
+target would need 26 more shared files, which are exactly that group. They
 stay per target: sharing them would change how web renders, and no shared
 layout contract exists for them yet. The share is reported, not enforced.
 
@@ -94,7 +94,6 @@ Each is a few lines.
 | `components/pdf-preview/index.tsx`                                                                                         | Web uses @react-pdf-viewer (DOM, canvas, its stylesheet); desktop uses the kit's PDF viewer.                                                                                                |
 | `components/placeholders/index.tsx`                                                                                        | Web imports the empty-list illustrations as SVG files; desktop draws the generated ones.                                                                                                    |
 | `components/publish-view/index.tsx`                                                                                        | Web binds the form with react-hook-form; desktop keeps it in local state.                                                                                                                   |
-| `components/split-pane/index.tsx`                                                                                          | Web's split pane is DOM (window mouse listeners, ResizeObserver, a stylesheet); desktop re-exports the kit's SplitPane.                                                                     |
 | `components/theme-provider/index.tsx`                                                                                      | Web writes the theme into a style element, a theme-color meta and the html element; desktop has no document.                                                                                |
 | `components/title-bar/index.tsx`                                                                                           | Desktop draws the kit's TitleBar and its window controls; web draws no title bar, so it has no file here.                                                                                   |
 | `components/virtualized-grid/index.tsx`, `components/virtualized-list/index.tsx`, `components/virtualized-table/index.tsx` | Web virtualizes with @tanstack/react-virtual over the DOM scroll element; desktop uses the kit's lists.                                                                                     |
@@ -137,7 +136,7 @@ Each is a few lines.
 | `utils/data-transfer.ts`, `utils/toast.tsx`, `utils/html.ts`                                     | DOM drag images, react-hot-toast, and HTML helpers only web's per-target code uses.           |
 | `utils/pick-files.ts`                                                                            | Turns the picked files into the browser's own `File` objects for code that streams them. The shared picker is `app/src/utils/file-picker.ts`. |
 | `components/editor/tiptap.tsx`                                                                   | The Tiptap editor.                                                                            |
-| `components/pdf-preview/links-plugin.tsx`, `components/split-pane/*`                             | Parts of web's PDF viewer and DOM split pane.                                                 |
+| `components/pdf-preview/links-plugin.tsx`                             | Part of web's PDF viewer.                                                 |
 | `components/announcements/body.jsx`, `components/auth-container/index.jsx`                       | Laid out with CSS grid and window links; desktop has its own `.tsx`.                          |
 | `re-exports/react-qrcode-logo.ts`                                                                | Lazy QR code import.                                                                          |
 | `assets/**`                                                                                      | The image and font files Vite bundles.                                                        |

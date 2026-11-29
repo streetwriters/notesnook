@@ -17,28 +17,39 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { PropsWithChildren } from "react";
-import { HTMLElementProps, IPaneConfigs } from "./types";
+import type { PropsWithChildren } from "react";
+import type * as Contract from "../../contracts/layout";
+import { KitBox as Box } from "../primitives";
 
-export default function Pane({
+/** The element a `SplitPane` reads a pane's options from; it draws nothing itself. */
+export function Pane(_props: Contract.PaneProps): JSX.Element | null {
+  return null;
+}
+
+/** What the `SplitPane` draws for each `Pane`; it sizes and places it directly. */
+export function PaneBody({
   paneRef,
   children,
-  style,
   className,
-  role,
-  title,
-  id
-}: PropsWithChildren<HTMLElementProps & IPaneConfigs>) {
+  sx,
+  id,
+  "data-test-id": testId
+}: PropsWithChildren<{
+  id: string;
+  paneRef?: (element: HTMLDivElement | null) => void;
+  className?: string;
+  sx?: Contract.PaneProps["sx"];
+  "data-test-id"?: string;
+}>) {
   return (
-    <div
+    <Box
       id={id}
-      ref={paneRef}
-      role={role}
-      title={title}
+      ref={paneRef as never}
       className={className}
-      style={style}
+      data-test-id={testId}
+      sx={sx}
     >
       {children}
-    </div>
+    </Box>
   );
 }

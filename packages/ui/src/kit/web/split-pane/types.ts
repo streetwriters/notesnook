@@ -19,13 +19,6 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import React from "react";
 
-export interface HTMLElementProps {
-  title?: string;
-  style?: React.CSSProperties;
-  className?: string;
-  role?: string;
-}
-
 export interface IAxis {
   x: number;
   y: number;
@@ -34,20 +27,6 @@ export interface IAxis {
 export interface ICacheSizes {
   sizes: (string | number)[];
   sashPosSizes: (string | number)[];
-}
-
-export interface ISplitProps extends HTMLElementProps {
-  autoSaveId?: string;
-  allowResize?: boolean;
-  direction: "vertical" | "horizontal";
-  sashRender?: (index: number, active: boolean) => React.ReactNode;
-  onChange?: (sizes: number[]) => void;
-  onDragStart?: (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => void;
-  onDragEnd?: (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => void;
-  className?: string;
-  sashClassName?: string;
-  sashStyle?: React.CSSProperties;
-  sashSize?: number;
 }
 
 export interface ISashProps {

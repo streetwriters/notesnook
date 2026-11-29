@@ -43,7 +43,12 @@ export type { ModalProps, ModalStyles } from "../contracts/dialog";
 export type * from "../contracts/events";
 export type { EditorAttachment, EditorHeading } from "../contracts/editor";
 export type * from "../contracts/style";
-export type { ScrollContainerProps } from "../contracts/layout";
+export type {
+  PaneProps,
+  ScrollContainerProps,
+  SplitPaneHandle,
+  SplitPaneProps
+} from "../contracts/layout";
 // web's sx is theme-ui's, so the restricted form is @notesnook/ui's own
 export type { RestrictedSxProp } from "@notesnook/ui";
 export type { ThemeUICSSObject, ThemeUIStyleObject } from "@theme-ui/css";

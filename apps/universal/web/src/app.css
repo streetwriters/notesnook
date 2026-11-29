@@ -156,12 +156,13 @@ textarea,
   overflow: hidden;
   display: flex;
 }
-.editor-pane {
+.pane-editor-pane,
+.pane-editor-panel {
   overflow: hidden;
   display: flex;
   flex-direction: column;
 }
-.nav-pane {
+.pane-nav-pane {
   display: flex;
   flex-direction: column;
   flex: 1;
