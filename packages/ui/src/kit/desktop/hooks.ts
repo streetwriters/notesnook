@@ -58,6 +58,12 @@ export const useMediaQuery: typeof Contract.useMediaQuery = (query) => {
 export const matchMediaQuery: typeof Contract.matchMediaQuery = (query) =>
   evaluate(query, Dimensions.get("window").width, Appearance.getColorScheme());
 
+/**
+ * A list on desktop fills the space it is given and scrolls by itself: there
+ * is no outer scroller to draw rows in.
+ */
+export const useScrollParent: typeof Contract.useScrollParent = () => undefined;
+
 export const useWindowSize: typeof Contract.useWindowSize = () => {
   const { width, height } = useWindowDimensions();
   return { width, height };

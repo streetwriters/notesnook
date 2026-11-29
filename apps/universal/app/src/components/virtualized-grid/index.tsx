@@ -17,14 +17,23 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { forwardRef, useCallback, useMemo, type ReactNode } from "react";
+import {
+  forwardRef,
+  useCallback,
+  useMemo,
+  useRef,
+  type ReactNode
+} from "react";
 import {
   Flex,
   Virtuoso,
+  useScrollParent,
   type SxProp,
   type VirtuosoHandle
 } from "@notesnook/ui-kit";
 import { ListHeader } from "../virtualized-list";
+
+type Root = NonNullable<Parameters<typeof useScrollParent>[0]["current"]>;
 
 type VirtualizedGridProps<T> = {
   items: T[];
@@ -32,6 +41,8 @@ type VirtualizedGridProps<T> = {
   getItemKey: (index: number) => string;
   renderItem: (props: { item: T; index: number }) => ReactNode;
   columns: number;
+  /** Accepted for callers that name how their rows are measured; rows are always measured. */
+  mode?: "fixed" | "dynamic";
   onEndReached?: () => void;
   header?: ReactNode;
   "data-test-id"?: string;
@@ -56,10 +67,18 @@ function VirtualizedGridInner<T>(
     sx
   } = props;
   const rowCount = Math.ceil(items.length / columns);
+  const root = useRef<Root>(null);
+  const scrollParent = useScrollParent(root);
+  // `onEndReached` is called once for each length of the list, not for each
+  // time the last row is drawn.
+  const reachedAt = useRef(-1);
 
   const renderRow = useCallback(
     (row: number) => {
-      if (row === rowCount - 1) onEndReached?.();
+      if (row === rowCount - 1 && reachedAt.current !== rowCount) {
+        reachedAt.current = rowCount;
+        onEndReached?.();
+      }
       const cells: ReactNode[] = [];
       for (let column = 0; column < columns; column++) {
         const index = row * columns + column;
@@ -89,12 +108,21 @@ function VirtualizedGridInner<T>(
 
   return (
     <Flex
+      ref={root as never}
       data-test-id={props["data-test-id"] || "virtualized-grid"}
-      sx={{ flex: 1, flexDirection: "column", overflow: "hidden", ...sx }}
+      sx={
+        {
+          flex: scrollParent ? undefined : 1,
+          flexDirection: "column",
+          overflow: scrollParent ? undefined : "hidden",
+          ...sx
+        } as never
+      }
     >
       <Virtuoso
         ref={ref}
-        style={{ flex: 1 }}
+        customScrollParent={scrollParent as never}
+        style={scrollParent ? undefined : { flex: 1 }}
         totalCount={rowCount}
         computeItemKey={rowKey}
         itemContent={renderRow}

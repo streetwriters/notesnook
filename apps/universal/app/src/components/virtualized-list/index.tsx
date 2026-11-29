@@ -17,14 +17,23 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { forwardRef, useCallback, useMemo, type ReactNode } from "react";
+import {
+  forwardRef,
+  useCallback,
+  useMemo,
+  useRef,
+  type ReactNode
+} from "react";
 import {
   Box,
   Flex,
   Virtuoso,
+  useScrollParent,
   type SxProp,
   type VirtuosoHandle
 } from "@notesnook/ui-kit";
+
+type Root = NonNullable<Parameters<typeof useScrollParent>[0]["current"]>;
 
 export type VirtualizedListProps<T, C> = {
   items: T[];
@@ -33,13 +42,16 @@ export type VirtualizedListProps<T, C> = {
   context?: C;
   renderItem: (props: { item: T; index: number; context: C }) => ReactNode;
   itemGap?: number;
-  mode?: "fixed" | "dynamic";
   overscan?: number;
   header?: ReactNode;
+  /** Accepted for callers that name how their rows are measured; rows are always measured. */
+  mode?: "fixed" | "dynamic";
   /**
    * apps/universal/web's list is as tall as its rows, inside whatever scrolls. Virtuoso
    * needs a height: with this the list is `items.length` estimated rows tall
    * instead of filling its parent. For short, fixed-row lists in a scroller.
+   * A list inside a scroll container (web) is always like this: its rows are
+   * drawn in that container, which scrolls them.
    */
   autoHeight?: boolean;
   "data-test-id"?: string;
@@ -71,9 +83,11 @@ function VirtualizedListInner<T, C>(
     sx
   } = props;
 
+  // The gap is `style`, not `sx`: a number in `sx` picks from the web theme's
+  // spacing scale.
   const itemContent = useCallback(
     (index: number) => (
-      <Box sx={{ pb: itemGap }}>
+      <Box style={{ paddingBottom: itemGap }}>
         <Item
           item={items[index]}
           index={index}
@@ -88,21 +102,29 @@ function VirtualizedListInner<T, C>(
     [getItemKey, items]
   );
   const listContext = useMemo(() => ({ header }), [header]);
+  const root = useRef<Root>(null);
+  const scrollParent = useScrollParent(root);
 
   return (
     <Flex
+      ref={root as never}
       data-test-id={props["data-test-id"] || "virtualized-list"}
-      sx={{
-        flex: autoHeight ? undefined : 1,
-        flexDirection: "column",
-        overflow: "hidden",
-        ...sx
-      }}
+      sx={
+        {
+          flex: autoHeight || scrollParent ? undefined : 1,
+          flexDirection: "column",
+          overflow: scrollParent ? undefined : "hidden",
+          ...sx
+        } as never
+      }
     >
       <Virtuoso
         ref={ref}
+        customScrollParent={scrollParent as never}
         style={
-          autoHeight
+          scrollParent
+            ? undefined
+            : autoHeight
             ? { height: items.length * (estimatedSize + itemGap) }
             : { flex: 1 }
         }

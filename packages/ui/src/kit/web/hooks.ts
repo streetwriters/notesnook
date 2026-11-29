@@ -17,7 +17,12 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { useSyncExternalStore } from "react";
+import {
+  useLayoutEffect,
+  useState,
+  useSyncExternalStore,
+  type RefObject
+} from "react";
 import type * as Contract from "../contracts/hooks";
 import { formatShortcutFor, type ShortcutPlatform } from "../shared/shortcut";
 import { useThemeContext } from "./theme";
@@ -50,10 +55,7 @@ let size = { width: window.innerWidth, height: window.innerHeight };
 
 function subscribeSize(listener: () => void) {
   const onResize = () => {
-    if (
-      size.width === window.innerWidth &&
-      size.height === window.innerHeight
-    )
+    if (size.width === window.innerWidth && size.height === window.innerHeight)
       return;
     size = { width: window.innerWidth, height: window.innerHeight };
     listener();
@@ -61,6 +63,20 @@ function subscribeSize(listener: () => void) {
   window.addEventListener("resize", onResize);
   return () => window.removeEventListener("resize", onResize);
 }
+
+/** The kit's web `ScrollContainer` is mac-scrollbar, whose root has this class. */
+export const useScrollParent: typeof Contract.useScrollParent = (
+  ref: RefObject<unknown>
+) => {
+  const [parent, setParent] = useState<HTMLElement>();
+  useLayoutEffect(() => {
+    const found = (ref.current as Element | null)?.closest<HTMLElement>(
+      ".ms-container"
+    );
+    setParent(found ?? undefined);
+  });
+  return parent as ReturnType<typeof Contract.useScrollParent>;
+};
 
 export const useWindowSize: typeof Contract.useWindowSize = () =>
   useSyncExternalStore(subscribeSize, () => size);

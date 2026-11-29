@@ -17,7 +17,9 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import type { RefObject } from "react";
 import type { Theme } from "@notesnook/theme";
+import type { UIElement } from "./elements";
 import type { ColorToken, ColorValue, SxProp } from "./style";
 
 export declare function useThemeUI(): { theme: Theme };
@@ -34,6 +36,14 @@ export declare function createButtonVariant(
 export declare function useMediaQuery(query: string): boolean;
 export declare function matchMediaQuery(query: string): boolean;
 export declare function useWindowSize(): { width: number; height: number };
+/**
+ * The scroll container (a `ScrollContainer`) an element sits in, once it is
+ * laid out, or `undefined` where it sits in none. A list draws its rows in it
+ * instead of scrolling by itself.
+ */
+export declare function useScrollParent(
+  ref: RefObject<UIElement | null>
+): UIElement | undefined;
 export declare function getPointerPosition(): { x: number; y: number };
 export declare function useThemeColor(token: ColorToken): string;
 export declare function formatShortcut(keys: string): string;

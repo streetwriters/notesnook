@@ -33,7 +33,7 @@ import { VirtualizedTable } from "../virtualized-table";
 // Unit tests compile the app's JSX to `React.createElement`.
 (globalThis as { React?: typeof React }).React = React;
 
-const seen: { props?: Record<string, any> } = {};
+const seen: { props?: Record<string, any>; scrollParent?: object } = {};
 
 vi.mock("@notesnook/ui-kit", async () => {
   const { createElement } = await import("react");
@@ -68,11 +68,17 @@ vi.mock("@notesnook/ui-kit", async () => {
       rows
     );
   }
-  return { Box: box, Flex: box, Virtuoso };
+  return {
+    Box: box,
+    Flex: box,
+    Virtuoso,
+    useScrollParent: () => seen.scrollParent
+  };
 });
 
 beforeEach(() => {
   seen.props = undefined;
+  seen.scrollParent = undefined;
 });
 
 const notes = [
@@ -148,6 +154,34 @@ test("VirtualizedGrid draws rows of `columns` cells and asks for more at the las
   expect(text(html)).toBe("GroceriesIdeasJournal");
   expect(html).toContain('data-test-id="virtualized-grid"');
   expect(seen.props).toMatchObject({ totalCount: 2, defaultItemHeight: 100 });
+  expect(onEndReached).toHaveBeenCalledOnce();
+});
+
+test("a list inside a scroll container hands the rows to it instead of scrolling itself", () => {
+  seen.scrollParent = { name: "scroller" };
+  renderToStaticMarkup(
+    h(VirtualizedList<Note, unknown>, {
+      items: notes,
+      estimatedSize: 40,
+      getItemKey: (index) => notes[index].id,
+      renderItem: ({ item }) => item.title
+    })
+  );
+  expect(seen.props?.customScrollParent).toBe(seen.scrollParent);
+  expect(seen.props?.style).toBeUndefined();
+});
+
+test("a grid asks for more once for each length of the list", () => {
+  const onEndReached = vi.fn();
+  const props = {
+    items: notes,
+    columns: 2,
+    estimatedSize: 100,
+    getItemKey: (index: number) => notes[index].id,
+    renderItem: ({ item }: { item: Note }) => item.title,
+    onEndReached
+  };
+  renderToStaticMarkup(h(VirtualizedGrid<Note>, props));
   expect(onEndReached).toHaveBeenCalledOnce();
 });
 
