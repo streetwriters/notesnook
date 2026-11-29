@@ -109,6 +109,9 @@
       ],
       "@mdi/js": [
         "./node_modules/@mdi/js/mdi.d.ts"
+      ],
+      "vitest": [
+        "./node_modules/vitest/dist/index.d.ts"
       ]
     }
   },

@@ -28,6 +28,9 @@ export default defineConfig({
   // The build-time globals of ../app/src/platform/globals.d.ts.
   define: { IS_TESTING: "false" },
   // src/app and the shared ../app/src are one tree (../app/tools/overlay.cjs).
+  // The kit's test renderer (packages/ui) and the app under test must share one
+  // React, or hooks in shared code see no dispatcher.
+  resolve: { dedupe: ["react", "react-reconciler"] },
   plugins: [createOverlay(path.join(__dirname, "src/app")).vite()],
   test: {
     include: [

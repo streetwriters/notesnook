@@ -27,9 +27,10 @@ import {
   type Length,
   type SxProp
 } from "@notesnook/ui-kit";
-import React from "react";
+import React, { useRef } from "react";
 import { useStore as useThemeStore } from "../../stores/theme-store";
 import { Close, Loading } from "../icons";
+import { ScopedThemeProvider } from "../theme-provider";
 
 Modal.setAppElement("#root");
 
@@ -72,12 +73,14 @@ const JUSTIFY = {
   end: "flex-end"
 } as const;
 
-// apps/universal/web lets react-modal's content cover the window and closes the dialog
-// on a mousedown outside its first child. The desktop Modal has no DOM to
-// measure, so the backdrop is a pressable layer around the dialog instead;
-// its test ids (`<testId>-backdrop`, `<testId>`) are the ones e2e specs use.
+// The dialog is drawn once for both targets: the kit's Modal covers the window,
+// the backdrop is a pressable layer around the dialog and the dialog is a box
+// in the "dialog" theme scope. Test ids: `<testId>-backdrop` and `<testId>`.
 function BaseDialog(props: React.PropsWithChildren<DialogProps>) {
   const theme = useThemeStore((store) => store.colorScheme);
+  // A press that starts inside the dialog and ends on the backdrop (selecting
+  // text, say) is not a click on the backdrop.
+  const pressedInside = useRef(false);
 
   return (
     <Modal
@@ -85,7 +88,7 @@ function BaseDialog(props: React.PropsWithChildren<DialogProps>) {
       onRequestClose={() => props.onClose?.()}
       shouldCloseOnEsc
       shouldReturnFocusAfterClose
-      shouldFocusAfterRender={false}
+      shouldFocusAfterRender
       onAfterOpen={() => props.onOpen?.()}
       overlayClassName={"theme-scope-dialog"}
       style={{
@@ -102,6 +105,7 @@ function BaseDialog(props: React.PropsWithChildren<DialogProps>) {
           padding: 0,
           borderWidth: 0,
           borderRadius: 0,
+          zIndex: 999,
           backgroundColor: "transparent"
         },
         overlay: {
@@ -110,22 +114,44 @@ function BaseDialog(props: React.PropsWithChildren<DialogProps>) {
         }
       }}
     >
-      <Flex
+      <ScopedThemeProvider
+        scope="dialog"
+        injectCssVars
         data-test-id={
           props.testId ? `${props.testId}-backdrop` : "dialog-backdrop"
         }
-        onClick={() => props.onClose?.()}
+        onClick={() => {
+          if (pressedInside.current) {
+            pressedInside.current = false;
+            return;
+          }
+          props.onClose?.();
+        }}
         sx={{
+          display: "flex",
           flex: 1,
           flexDirection: "column",
           justifyContent: "center",
           bg: "backdrop",
           cursor: "default"
-        }}
+        } as never}
       >
-        <Flex
+        <ScopedThemeProvider
+          scope="dialog"
+          injectCssVars
           data-test-id={props.testId ?? "dialog"}
-          onClick={(e) => e.stopPropagation()}
+          onMouseDown={() => (pressedInside.current = true)}
+          onClick={(e) => {
+            pressedInside.current = false;
+            e.stopPropagation();
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              e.preventDefault();
+              e.stopPropagation();
+              props.onClose?.();
+            }
+          }}
           sx={{
             display: "flex",
             flexDirection: "column",
@@ -144,7 +170,7 @@ function BaseDialog(props: React.PropsWithChildren<DialogProps>) {
             borderRadius: "radius4",
 
             ...props.sx
-          }}
+          } as never}
         >
           <Flex
             sx={{
@@ -175,7 +201,9 @@ function BaseDialog(props: React.PropsWithChildren<DialogProps>) {
                         fontWeight: 600,
                         lineHeight: "100%",
                         textAlign: props.textAlignment || "left",
-                        color: "heading"
+                        color: "heading",
+                        overflowWrap: "anywhere",
+                        wordSpacing: "wrap"
                       }}
                     >
                       {props.title}
@@ -190,7 +218,9 @@ function BaseDialog(props: React.PropsWithChildren<DialogProps>) {
                       textAlign: props.textAlignment || "left",
                       color: "paragraph",
                       fontSize: "md",
-                      lineHeight: 1.4
+                      lineHeight: 1.4,
+                      overflowWrap: "anywhere",
+                      wordSpacing: "wrap"
                     }}
                   >
                     {props.description}
@@ -250,8 +280,8 @@ function BaseDialog(props: React.PropsWithChildren<DialogProps>) {
             </Flex>
           )}
           {props.footer}
-        </Flex>
-      </Flex>
+        </ScopedThemeProvider>
+      </ScopedThemeProvider>
     </Modal>
   );
 }
@@ -275,7 +305,9 @@ export function DialogButton({
       data-role={role}
       sx={{
         maxWidth: "100%",
+        textOverflow: "ellipsis",
         overflow: "hidden",
+        whiteSpace: "nowrap",
         px: "spacing8",
         py: "spacing6",
         ...props.sx

@@ -10,14 +10,14 @@ a file is identical in both client folders or is missing from this list.
 ## How much is shared
 
 Before sharing began (commit 3ec31cd77), 284 file paths existed in both
-clients' app folders. 214 of them (75.4%) now live once in `app/src`. The 68
+clients' app folders. 215 of them (75.7%) now live once in `app/src`. The 67
 that stay per target are listed below (two more now exist on one side only:
 web's `components/title-bar` was deleted and `utils/html.ts` is only web's),
 in four kinds: the shell and entry points, the editor (Tiptap against the
 native editor), the platform and service wiring, and the files that need the DOM, CSS or a web-only
 library (web's virtualized lists, react-modal, DOM split panes, CSS grids,
 hover selectors, theme-ui styling, the themes server's client). The 85%
-target would need 28 more shared files, which are exactly that group. They
+target would need 27 more shared files, which are exactly that group. They
 stay per target: sharing them would change how web renders, and no shared
 layout contract exists for them yet. The share is reported, not enforced.
 
@@ -74,7 +74,6 @@ Each is a few lines.
 | `common/themes-router.ts`                                                                                                  | Web lists themes through the themes server's tRPC client and React Query; desktop uses a small fetch client.                                                                                |
 | `components/attachment/index.tsx`                                                                                          | Web's rows are table rows in a TableVirtuoso; desktop's are flex rows with fixed column widths.                                                                                             |
 | `components/day-picker/index.tsx`                                                                                          | Web uses @rehookify/datepicker on a CSS grid; desktop builds the calendar from dayjs in flex rows.                                                                                          |
-| `components/dialog/index.tsx`                                                                                              | Web's dialog is react-modal (reads its DOM for sizing); desktop's is the kit's Modal with its own backdrop.                                                                                 |
 | `components/diff-viewer/index.tsx`                                                                                         | Web scrolls both versions together with react-scroll-sync over DOM scroll containers and renders HTML; desktop has neither.                                                                 |
 | `components/editor/action-bar.tsx`                                                                                         | Web reorders tabs with @dnd-kit; desktop with the kit's SortableList.                                                                                                                       |
 | `components/editor/footer.tsx`                                                                                             | Web toggles fullscreen through the DOM; desktop through windowControls and reads the native editor's word count.                                                                            |

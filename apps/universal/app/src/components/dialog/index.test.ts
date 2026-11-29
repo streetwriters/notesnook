@@ -23,7 +23,8 @@ import {
   cleanup,
   render,
   type TestNode
-} from "../../../../../../../packages/ui/src/kit/desktop/testing/render";
+} from "../../../../../../packages/ui/src/kit/desktop/testing/render";
+import Dialog from "./index";
 
 // The kit's Modal is replaced by a host that records its props and shows its
 // children while open, so the test sees what the dialog asks of it.
@@ -56,6 +57,18 @@ vi.mock("../../stores/theme-store", () => ({
   useStore: (select: (state: { colorScheme: string }) => unknown) =>
     select({ colorScheme: "light" })
 }));
+vi.mock("../theme-provider", async () => {
+  const React = await import("react");
+  return {
+    ScopedThemeProvider: React.forwardRef<unknown, any>(function Scope(
+      props,
+      ref
+    ) {
+      const { scope: _scope, injectCssVars: _vars, ...rest } = props;
+      return React.createElement("Flex", { ...rest, ref });
+    })
+  };
+});
 vi.mock("../icons", () => ({
   Close: forwardRef(function Close() {
     return null;
@@ -65,7 +78,6 @@ vi.mock("../icons", () => ({
   }
 }));
 
-const { default: Dialog } = await import("./index");
 
 beforeEach(() => {
   modal.props = undefined;
@@ -124,6 +136,18 @@ test("a click on the backdrop closes it, a click inside does not", async () => {
   const inside = view.byTestId("d");
   inside.props.onClick(click);
   expect(click.stopPropagation).toHaveBeenCalled();
+  expect(onClose).not.toHaveBeenCalled();
+
+  view.byTestId("d-backdrop").props.onClick(click);
+  expect(onClose).toHaveBeenCalledTimes(1);
+});
+
+test("a press that starts inside and ends on the backdrop does not close it", async () => {
+  const onClose = vi.fn();
+  const view = await render(dialog({ testId: "d", onClose }, "Body"));
+
+  view.byTestId("d").props.onMouseDown();
+  view.byTestId("d-backdrop").props.onClick(click);
   expect(onClose).not.toHaveBeenCalled();
 
   view.byTestId("d-backdrop").props.onClick(click);
