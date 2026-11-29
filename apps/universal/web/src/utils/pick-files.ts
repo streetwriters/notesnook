@@ -17,33 +17,10 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { files, lifecycle, type PickedFile } from "@platform";
-import { strings } from "@notesnook/intl";
-import { TaskManager } from "../common/task-manager";
+import { showFilePicker, type FilePickerOptions } from "./file-picker";
 import { pickedFileToFile } from "../platform/files";
-
-type FilePickerOptions = { acceptedFileTypes: string; multiple?: boolean };
-
-export async function showFilePicker({
-  acceptedFileTypes,
-  multiple
-}: FilePickerOptions): Promise<PickedFile[]> {
-  lifecycle.ignoreNextVisibilityChange();
-  const picking = files.pick({ acceptedFileTypes, multiple });
-  const result = await TaskManager.startTask<PickedFile[]>({
-    type: "modal",
-    title: strings.processing(),
-    subtitle: strings.pleaseWait(),
-    action: () => picking
-  });
-  return result instanceof Error ? [] : result;
-}
 
 /** Like showFilePicker, for code that streams the browser's own File. */
 export async function pickFiles(options: FilePickerOptions): Promise<File[]> {
   return Promise.all((await showFilePicker(options)).map(pickedFileToFile));
-}
-
-export function readFile(file: PickedFile | File): Promise<string> {
-  return file.text();
 }

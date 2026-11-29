@@ -23,7 +23,7 @@ import AvatarEditor from "react-avatar-editor";
 import { Button, Flex, Slider } from "@notesnook/ui-kit";
 import { User } from "../components/icons";
 import { useRef, useState } from "react";
-import { pickFiles } from "../utils/file-picker";
+import { pickFiles } from "../utils/pick-files";
 import { db } from "../common/db";
 import { showToast } from "../utils/toast";
 import { useStore as useSettingStore } from "../stores/setting-store";

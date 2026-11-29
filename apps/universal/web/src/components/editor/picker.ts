@@ -20,7 +20,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import { SerializedKey } from "@notesnook/crypto";
 import { db } from "../../common/db";
 import { showToast } from "../../utils/toast";
-import { pickFiles } from "../../utils/file-picker";
+import { pickFiles } from "../../utils/pick-files";
 import { Attachment } from "@notesnook/editor";
 import {
   getUploadedFileSize,

@@ -21,22 +21,23 @@ import { files, lifecycle, type PickedFile } from "@platform";
 import { strings } from "@notesnook/intl";
 import { TaskManager } from "../common/task-manager";
 
-type FilePickerOptions = { acceptedFileTypes: string; multiple?: boolean };
+export type FilePickerOptions = { acceptedFileTypes: string; multiple?: boolean };
 
 export async function showFilePicker({
   acceptedFileTypes,
   multiple
 }: FilePickerOptions): Promise<PickedFile[]> {
   lifecycle.ignoreNextVisibilityChange();
+  const picking = files.pick({ acceptedFileTypes, multiple });
   const result = await TaskManager.startTask<PickedFile[]>({
     type: "modal",
     title: strings.processing(),
     subtitle: strings.pleaseWait(),
-    action: () => files.pick({ acceptedFileTypes, multiple })
+    action: () => picking
   });
   return result instanceof Error ? [] : result;
 }
 
-export function readFile(file: PickedFile): Promise<string> {
+export function readFile(file: PickedFile | File): Promise<string> {
   return file.text();
 }

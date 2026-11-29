@@ -10,13 +10,13 @@ a file is identical in both client folders or is missing from this list.
 ## How much is shared
 
 Before sharing began (commit 3ec31cd77), 284 file paths existed in both
-clients' app folders. 211 of them (74.3%) now live once in `app/src`. The 73
+clients' app folders. 212 of them (74.6%) now live once in `app/src`. The 72
 that stay per target are listed below, in four groups: 8 are the shell and
-entry points, 10 the editor (Tiptap against the native editor), 24 the
+entry points, 10 the editor (Tiptap against the native editor), 23 the
 platform and service wiring, and 31 that need the DOM, CSS or a web-only
 library (web's virtualized lists, react-modal, DOM scroll and split panes, CSS
 grids, hover selectors, theme-ui styling, the themes server's client). The 85%
-target would need 31 more shared files, which are exactly that group. They
+target would need 30 more shared files, which are exactly that group. They
 stay per target: sharing them would change how web renders, and no shared
 layout contract exists for them yet. The share is reported, not enforced.
 
@@ -119,7 +119,6 @@ Each is a few lines.
 | `hooks/use-slider.ts`                                                                                                      | Web slides by scroll position of DOM nodes; desktop by an index.                                                                                                                            |
 | `interfaces/key-store.ts`, `interfaces/key-value.ts`                                                                       | Each keeps the key storage it has always written: web IndexedDB with CryptoKey objects, desktop the platform's kvStore and safeStorage. Data written before the move must open unchanged.   |
 | `utils/feature-check.ts`                                                                                                   | Web probes browser APIs (OPFS, Cache, transferable streams); desktop reads fixed answers from environment.                                                                                  |
-| `utils/file-picker.ts`                                                                                                     | Web also turns picks into DOM Files (`pickFiles`) for code that streams them.                                                                                                               |
 | `utils/network-check.ts`                                                                                                   | Web polls in a worker; desktop asks `lifecycle.waitForInternet`.                                                                                                                            |
 | `utils/streams/unzip-stream.ts`                                                                                            | Web streams the picked File (a ZipEntry is a Blob); desktop reads PickedFile bytes.                                                                                                         |
 | `utils/task-scheduler.ts`                                                                                                  | Web runs cron in a worker; desktop in-process.                                                                                                                                              |
@@ -139,6 +138,7 @@ Each is a few lines.
 | `common/sqlite/**`, `interfaces/{file-store,fs,storage,nncrypto,nncrypto.worker,opfs.worker}.ts` | wa-sqlite on OPFS/IndexedDB, the OPFS file store and the crypto worker behind web's platform. |
 | `utils/*.worker.ts`, `utils/web-extension-*.ts`                                                  | Workers and the web clipper bridge.                                                           |
 | `utils/data-transfer.ts`, `utils/toast.tsx`, `utils/html.ts`                                     | DOM drag images, react-hot-toast, and HTML helpers only web's per-target code uses.           |
+| `utils/pick-files.ts`                                                                            | Turns the picked files into the browser's own `File` objects for code that streams them. The shared picker is `app/src/utils/file-picker.ts`. |
 | `components/icons/index.tsx`                                                                     | Icons from @mdi/react and SVG components.                                                     |
 | `components/editor/tiptap.tsx`                                                                   | The Tiptap editor.                                                                            |
 | `components/pdf-preview/links-plugin.tsx`, `components/split-pane/*`                             | Parts of web's PDF viewer and DOM split pane.                                                 |
