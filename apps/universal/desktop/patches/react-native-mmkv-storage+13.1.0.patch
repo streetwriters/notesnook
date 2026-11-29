@@ -1,10 +1,11 @@
 diff --git a/node_modules/react-native-mmkv-storage/desktop/cpp/mmkv-adapter.cpp b/node_modules/react-native-mmkv-storage/desktop/cpp/mmkv-adapter.cpp
+index b425b44..cac3e2c 100644
 --- a/node_modules/react-native-mmkv-storage/desktop/cpp/mmkv-adapter.cpp
 +++ b/node_modules/react-native-mmkv-storage/desktop/cpp/mmkv-adapter.cpp
 @@ -16,7 +16,7 @@ static std::unordered_map<std::string, MMKV *> mmkvInstances;
-
+ 
  static string rPath = "";
-
+ 
 -extern "C" ssize_t mmkv_secure_get(const char *alias, char *out, size_t capacity);
 +extern "C" ptrdiff_t mmkv_secure_get(const char *alias, char *out, size_t capacity);
  extern "C" bool mmkv_secure_set(const char *alias, const char *value);
@@ -18,4 +19,63 @@ diff --git a/node_modules/react-native-mmkv-storage/desktop/cpp/mmkv-adapter.cpp
 +    ptrdiff_t length = mmkv_secure_get(alias.c_str(), buffer, sizeof(buffer));
      return length < 0 ? string() : string(buffer, length);
  }
-
+ 
+diff --git a/node_modules/react-native-mmkv-storage/dist/src/indexer/indexer.d.ts b/node_modules/react-native-mmkv-storage/dist/src/indexer/indexer.d.ts
+index 535d24c..c2ec8bf 100644
+--- a/node_modules/react-native-mmkv-storage/dist/src/indexer/indexer.d.ts
++++ b/node_modules/react-native-mmkv-storage/dist/src/indexer/indexer.d.ts
+@@ -16,6 +16,10 @@ export default class indexer {
+      *
+      */
+     getKeys(): Promise<string[]>;
++    /**
++     * Get all keys from storage, synchronously.
++     */
++    getKeysSync(): string[];
+     /**
+      * Check if a key exists in storage.
+      */
+diff --git a/node_modules/react-native-mmkv-storage/dist/src/indexer/indexer.js b/node_modules/react-native-mmkv-storage/dist/src/indexer/indexer.js
+index f4c00c9..0cf87a9 100644
+--- a/node_modules/react-native-mmkv-storage/dist/src/indexer/indexer.js
++++ b/node_modules/react-native-mmkv-storage/dist/src/indexer/indexer.js
+@@ -37,6 +37,12 @@ class indexer {
+             return yield (0, handlers_1.handleActionAsync)(module_1.default.getAllKeysMMKV, this.instanceID);
+         });
+     }
++    /**
++     * Get all keys from storage, synchronously.
++     */
++    getKeysSync() {
++        return (0, handlers_1.handleAction1)(module_1.default.getAllKeysMMKV, this.instanceID) || [];
++    }
+     /**
+      * Check if a key exists in storage.
+      */
+diff --git a/node_modules/react-native-mmkv-storage/src/indexer/indexer.ts b/node_modules/react-native-mmkv-storage/src/indexer/indexer.ts
+index 0da9f31..f0fbb52 100644
+--- a/node_modules/react-native-mmkv-storage/src/indexer/indexer.ts
++++ b/node_modules/react-native-mmkv-storage/src/indexer/indexer.ts
+@@ -3,7 +3,7 @@ import numbersIndex from './numbers';
+ import boolIndex from './booleans';
+ import mapsIndex from './maps';
+ import arrayIndex from './arrays';
+-import { handleAction2, handleActionAsync } from '../handlers';
++import { handleAction1, handleAction2, handleActionAsync } from '../handlers';
+ import mmkvJsiModule from '../module';
+ 
+ export default class indexer {
+@@ -31,6 +31,13 @@ export default class indexer {
+     return await handleActionAsync(mmkvJsiModule.getAllKeysMMKV, this.instanceID);
+   }
+ 
++  /**
++   * Get all keys from storage, synchronously.
++   */
++  getKeysSync(): string[] {
++    return handleAction1(mmkvJsiModule.getAllKeysMMKV, this.instanceID) || [];
++  }
++
+   /**
+    * Check if a key exists in storage.
+    */

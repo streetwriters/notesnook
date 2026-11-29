@@ -35,7 +35,7 @@ vi.mock("react-native-mmkv-storage", () => ({
         getString: (key: string) => store.get(key),
         removeItem: (key: string) => store.delete(key),
         clearStore: () => store.clear(),
-        indexer: { getKeys: async () => [...store.keys()] }
+        indexer: { getKeysSync: () => [...store.keys()] }
       };
     }
   }
@@ -44,8 +44,6 @@ vi.mock("react-native-mmkv-storage", () => ({
 async function load() {
   vi.resetModules();
   const { config } = await import("./config");
-  // The keys are read once, asynchronously, at start-up.
-  await new Promise((resolve) => setTimeout(resolve, 0));
   return config;
 }
 
