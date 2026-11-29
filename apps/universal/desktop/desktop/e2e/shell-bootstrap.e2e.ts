@@ -22,6 +22,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import { type DesktopApp } from "@react-native-gpui/testing";
+import { typeInto } from "./dialogs";
 import { launchApp } from "./launch";
 
 let app: DesktopApp | undefined;
@@ -100,6 +101,19 @@ test("submitting an empty login form shows an error", async () => {
   await vi.waitFor(
     async () =>
       expect(await app!.getByTestId("authForm").count()).toBeGreaterThan(0),
+    { timeout: 10000 }
+  );
+});
+
+test("an email address that isn't valid is rejected before signing in", async () => {
+  await open("/login");
+  await waitForId("email");
+  await typeInto(app!, "email", "not-an-email");
+  await typeInto(app!, "password", "a-password");
+  await app!.getByTestId("submitButton").click();
+  await vi.waitFor(
+    async () =>
+      expect(await app!.getByText("Invalid email").count()).toBeGreaterThan(0),
     { timeout: 10000 }
   );
 });

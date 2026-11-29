@@ -54,6 +54,7 @@ import {
 } from "../components/icons";
 import Field, { type FieldProps } from "../components/field";
 import { OtpInput } from "../components/otp-input";
+import { ExternalLink } from "../components/external-link";
 import { Logo } from "../components/navigation-menu/logo";
 import { getQueryParams, hardNavigate, makeURL } from "../navigation";
 import { store as userstore } from "../stores/user-store";
@@ -63,7 +64,7 @@ import { showToast } from "../utils/toast";
 import AuthContainer from "../components/auth-container";
 import { useTimer } from "../hooks/use-timer";
 import { AuthErrorText } from "../components/error-text";
-import isEmail from "../utils/is-email";
+import isEmail from "validator/lib/isEmail";
 import type { AuthenticatorType, User } from "@notesnook/core";
 import { ConfirmDialog, showLogoutConfirmation } from "../dialogs/confirm";
 import { TaskManager } from "../common/task-manager";
@@ -301,7 +302,7 @@ function Login(props: BaseAuthComponentProps<"login">) {
               mt: "spacing4",
               fontSize: "xs",
               color: "paragraph",
-
+              textDecoration: "none",
               alignSelf: "flex-end"
             }}
           >
@@ -479,7 +480,11 @@ function SessionExpiry(props: BaseAuthComponentProps<"sessionExpiry">) {
             variant="anchor"
             sx={{
               mt: 5,
-              color: "paragraph-error"
+              color: "paragraph-error",
+              textDecoration: "none",
+              ":hover": {
+                color: "paragraph-error"
+              }
             }}
             onClick={async () => {
               if (await showLogoutConfirmation()) {
@@ -863,7 +868,10 @@ function MFACode(props: BaseAuthComponentProps<"mfa:code">) {
                       fontSize: "xs",
                       fontWeight: 500,
                       color:
-                        enabled && !isSending ? "accent" : "paragraph-secondary"
+                        enabled && !isSending
+                          ? "accent"
+                          : "paragraph-secondary",
+                      textDecoration: "none"
                     }}
                   >
                     {isSending ? <Loading size={18} /> : strings.resendCode()}
@@ -1230,19 +1238,21 @@ export function AuthFormContainer<
             }}
           >
             {strings.signupAgreement[0]()}{" "}
-            <Text
-              onClick={() => shell.openUrl("https://notesnook.com/tos")}
-              sx={{ fontWeight: 600, color: "accent" }}
+            <ExternalLink
+              href="https://notesnook.com/tos"
+              data-test-id="tos-link"
+              sx={{ fontWeight: 600, color: "accent", textDecoration: "none" }}
             >
               {strings.signupAgreement[1]()}
-            </Text>{" "}
+            </ExternalLink>{" "}
             {strings.signupAgreement[2]()}{" "}
-            <Text
-              onClick={() => shell.openUrl("https://notesnook.com/privacy")}
-              sx={{ fontWeight: 600, color: "accent" }}
+            <ExternalLink
+              href="https://notesnook.com/privacy"
+              data-test-id="privacy-link"
+              sx={{ fontWeight: 600, color: "accent", textDecoration: "none" }}
             >
               {strings.signupAgreement[3]()}
-            </Text>{" "}
+            </ExternalLink>{" "}
             {strings.signupAgreement[4]()}
           </Text>
         )}
@@ -1278,7 +1288,8 @@ function SubtitleWithAction(props: SubtitleWithActionProps) {
           fontWeight: 600,
           fontSize: "sm",
           color: "accent",
-          cursor: "pointer"
+          cursor: "pointer",
+          textDecoration: "none"
         }}
         onClick={props.action.onClick}
       >

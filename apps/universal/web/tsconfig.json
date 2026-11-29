@@ -130,6 +130,9 @@
       "cronosjs": [
         "./node_modules/cronosjs/dist-types/index.d.ts"
       ],
+      "validator/lib/isEmail": [
+        "./node_modules/@types/validator/lib/isEmail.d.ts"
+      ],
       "dayjs/plugin/customParseFormat": [
         "./node_modules/dayjs/plugin/customParseFormat.d.ts"
       ],
