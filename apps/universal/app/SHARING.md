@@ -10,14 +10,14 @@ a file is identical in both client folders or is missing from this list.
 ## How much is shared
 
 Before sharing began (commit 3ec31cd77), 284 file paths existed in both
-clients' app folders. 219 of them (77.1%) now live once in `app/src`. The 63
+clients' app folders. 220 of them (77.5%) now live once in `app/src`. The 62
 that stay per target are listed below (two more now exist on one side only:
 web's `components/title-bar` was deleted and `utils/html.ts` is only web's),
 in four kinds: the shell and entry points, the editor (Tiptap against the
 native editor), the platform and service wiring, and the files that need the DOM, CSS or a web-only
 library (web's virtualized table, CSS grids,
 hover selectors, theme-ui styling, the themes server's client). The 85%
-target would need 23 more shared files, which are exactly that group. They
+target would need 22 more shared files, which are exactly that group. They
 stay per target: sharing them would change how web renders, and no shared
 layout contract exists for them yet. The share is reported, not enforced.
 
@@ -91,7 +91,6 @@ Each is a few lines.
 | `components/notebook-picker.tsx`                                                                                           | Web reveals the add buttons with `:hover`/`:focus-within` selectors on a VirtualizedTree; desktop draws flat rows in a ScrollContainer.                                                     |
 | `components/otp-input/index.tsx`                                                                                           | Web reads a pasted code from the input's paste event; the desktop text field raises none.                                                                                                   |
 | `components/pdf-preview/index.tsx`                                                                                         | Web uses @react-pdf-viewer (DOM, canvas, its stylesheet); desktop uses the kit's PDF viewer.                                                                                                |
-| `components/placeholders/index.tsx`                                                                                        | Web imports the empty-list illustrations as SVG files; desktop draws the generated ones.                                                                                                    |
 | `components/publish-view/index.tsx`                                                                                        | Web binds the form with react-hook-form; desktop keeps it in local state.                                                                                                                   |
 | `components/theme-provider/index.tsx`                                                                                      | Web writes the theme into a style element, a theme-color meta and the html element; desktop has no document.                                                                                |
 | `components/title-bar/index.tsx`                                                                                           | Desktop draws the kit's TitleBar and its window controls; web draws no title bar, so it has no file here.                                                                                   |

@@ -17,17 +17,11 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { Button, Flex, Text } from "@notesnook/ui-kit";
+import { Button, Flex, Icon, Text } from "@notesnook/ui-kit";
 import { Plus } from "../icons";
 import { strings } from "@notesnook/intl";
 import { CREATE_BUTTON_MAP } from "../../common";
-import listPaneEmptyHomeView from "../../assets/list-pane-empty-home-view.svg";
-import listPaneEmptyFavoriteView from "../../assets/list-pane-empty-favorite-view.svg";
-import listPaneEmptyTrashView from "../../assets/list-pane-empty-trash-view.svg";
-import listPaneEmptyArchiveView from "../../assets/list-pane-empty-archive-view.svg";
-import listPaneEmptyMonographView from "../../assets/list-pane-empty-monograph-view.svg";
-import listPaneEmptyReminderView from "../../assets/list-pane-empty-reminder-view.svg";
-import listPaneEmptyTagView from "../../assets/list-pane-empty-tag-view.svg";
+import { illustrations } from "./illustrations.generated";
 import { shell } from "@platform";
 
 const getSidebarPlaceholderVariants = () => ({
@@ -60,6 +54,7 @@ export function SidebarPlaceholder({
 
   return (
     <Flex
+      data-test-id={`${variant}-placeholder`}
       sx={{
         flexDirection: "column",
         gap: "spacing6",
@@ -83,7 +78,8 @@ export function SidebarPlaceholder({
             fontSize: "md",
             fontWeight: "heading",
             color: "heading",
-            lineHeight: 1
+            lineHeight: 1,
+            textAlign: "center"
           }}
         >
           {title}
@@ -94,7 +90,8 @@ export function SidebarPlaceholder({
             width: "208px",
             fontSize: "sm",
             color: "paragraph",
-            lineHeight: 1.2
+            lineHeight: 1.2,
+            textAlign: "center"
           }}
         >
           {text}
@@ -114,8 +111,10 @@ export function SidebarPlaceholder({
           width: "fit-content"
         }}
       >
-        {<button.icon size={15} color="accent" />}
-        {button.title}
+        <button.icon size={15} color="accent" />
+        <Text sx={{ color: "accent", fontSize: "sm", fontWeight: 600 }}>
+          {button.title}
+        </Text>
       </Button>
     </Flex>
   );
@@ -124,7 +123,7 @@ export function SidebarPlaceholder({
 const getListPanePlaceholderVariants = () =>
   ({
     home: {
-      image: listPaneEmptyHomeView,
+      image: "home",
       title: strings.createYourFirstNote(),
       description: (
         <>
@@ -137,22 +136,22 @@ const getListPanePlaceholderVariants = () =>
       )
     },
     favorite: {
-      image: listPaneEmptyFavoriteView,
+      image: "favorite",
       title: strings.noFavoritesYet(),
       description: strings.noFavoritesYetDesc()
     },
     trash: {
-      image: listPaneEmptyTrashView,
+      image: "trash",
       title: strings.trashIsEmpty(),
       description: strings.trashIsEmptyDesc()
     },
     archive: {
-      image: listPaneEmptyArchiveView,
+      image: "archive",
       title: strings.noArchivesYet(),
       description: strings.noArchivesYetDesc()
     },
     monographs: {
-      image: listPaneEmptyMonographView,
+      image: "monograph",
       title: strings.whatAreMonographs(),
       description: (
         <>
@@ -172,12 +171,12 @@ const getListPanePlaceholderVariants = () =>
       )
     },
     reminders: {
-      image: listPaneEmptyReminderView,
+      image: "reminder",
       title: strings.noRemindersToday(),
       description: strings.noRemindersTodayDesc()
     },
     tag: {
-      image: listPaneEmptyTagView,
+      image: "tag",
       title: strings.noNotesInTag(),
       description: strings.noNotesInTagDesc()
     },
@@ -185,7 +184,7 @@ const getListPanePlaceholderVariants = () =>
      * TODO: implement a proper placeholder for the search view.
      */
     search: {
-      image: listPaneEmptyHomeView,
+      image: "home",
       title: strings.createYourFirstNote(),
       description: (
         <>
@@ -216,7 +215,7 @@ export function ListPanePlaceholder({
         width: "100%"
       }}
     >
-      <img src={image} alt="" />
+      <Icon svg={illustrations[image]} size={image === "home" ? 230 : 210} />
       <Flex
         sx={{
           flexDirection: "column",
@@ -231,7 +230,8 @@ export function ListPanePlaceholder({
             fontSize: "md",
             fontWeight: 600,
             color: "heading",
-            lineHeight: 1
+            lineHeight: 1,
+            textAlign: "center"
           }}
         >
           {title}
@@ -241,7 +241,8 @@ export function ListPanePlaceholder({
             maxWidth: "250px",
             fontSize: "sm",
             color: "paragraph",
-            lineHeight: 1.2
+            lineHeight: 1.2,
+            textAlign: "center"
           }}
         >
           {description}

@@ -1,6 +1,6 @@
 // Rebuilds the two generated string tables the shared app draws from:
 //   app/src/components/icon-svgs.generated.ts   the SVG documents icons.ts names
-//   desktop/src/app/components/placeholders/illustrations.generated.ts
+//   app/src/components/placeholders/illustrations.generated.ts
 // The icons themselves are written by hand in app/src/components/icons.ts; this
 // only inlines the SVG files they name (shared code can't import them as
 // components: Vite's `?react` and Metro don't agree on one way to do it).
@@ -45,7 +45,7 @@ const illustrations = fs
     )}`;
   });
 fs.writeFileSync(
-  path.join(here, "../src/app/components/placeholders/illustrations.generated.ts"),
+  path.join(appComponents, "placeholders/illustrations.generated.ts"),
   `${header}export const illustrations: Record<string, string> = {\n${illustrations.join(",\n")}\n};\n`
 );
 console.log(`${illustrations.length} illustrations`);
