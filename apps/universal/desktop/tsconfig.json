@@ -112,6 +112,9 @@
       ],
       "vitest": [
         "./node_modules/vitest/dist/index.d.ts"
+      ],
+      "@rehookify/datepicker": [
+        "./node_modules/@rehookify/datepicker/dist/index.d.ts"
       ]
     }
   },

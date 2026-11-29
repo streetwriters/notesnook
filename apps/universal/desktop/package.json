@@ -65,6 +65,7 @@
     "@react-native-gpui/webauthn": "0.0.1",
     "@react-native-gpui/webview": "13.16.1",
     "@react-native-gpui/worklets": "0.13.0-alpha.1",
+    "@rehookify/datepicker": "^6.6.8",
     "@streetwriters/kysely": "^0.27.4",
     "@theme-ui/css": "0.16.2",
     "@types/xxhashjs": "^0.2.4",

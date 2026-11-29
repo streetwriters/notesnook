@@ -18,17 +18,17 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { useDatePicker } from "@rehookify/datepicker";
-import { Box, Button, Flex, Text } from "@notesnook/ui-kit";
+import { Button, Flex, Select, Text, type SxProp } from "@notesnook/ui-kit";
 import { useState } from "react";
 import { CaretLeft, CaretRight } from "../icons";
-import { SxProp } from "@theme-ui/core";
 
 type DayPickerProps = {
   selected: Date;
   minDate?: Date;
   maxDate?: Date;
   onSelect: (date: Date) => void;
-} & SxProp;
+  sx?: SxProp;
+};
 export function DayPicker(props: DayPickerProps) {
   const { selected, sx, maxDate, minDate, onSelect } = props;
   const [selectedDates, onDatesChange] = useState<Date[]>([selected]);
@@ -67,6 +67,10 @@ export function DayPicker(props: DayPickerProps) {
   });
 
   const { month, year, days } = calendars[0];
+  // A calendar is drawn in rows of seven days (a CSS grid exists only on the web).
+  const weeks = Array.from({ length: Math.ceil(days.length / 7) }, (_, week) =>
+    days.slice(week * 7, week * 7 + 7)
+  );
 
   const currentMonthDate = months.find((m) => m.month === month)?.$date;
   const isNextMonthBeyondMax =
@@ -88,10 +92,7 @@ export function DayPicker(props: DayPickerProps) {
 
   return (
     <Flex
-      sx={{
-        flexDirection: "column",
-        ...sx
-      }}
+      sx={{ flexDirection: "column", ...sx } as never}
     >
       <Flex
         sx={{ alignItems: "center", justifyContent: "space-between", gap: 1 }}
@@ -100,152 +101,144 @@ export function DayPicker(props: DayPickerProps) {
           <Button
             variant="icon"
             sx={{ p: 0 }}
-            {...subtractOffset(
-              { months: 1 },
-              { disabled: isPrevMonthBeforeMin }
+            {...props_(
+              subtractOffset({ months: 1 }, { disabled: isPrevMonthBeforeMin })
             )}
           >
             <CaretLeft />
           </Button>
-          <select
-            style={{
-              backgroundColor: "var(--background-secondary)",
-              outline: "none",
-              border: "1px solid var(--border-secondary)",
-              borderRadius: "5px",
-              color: "var(--paragraph)",
-              padding: "5px",
-              overflow: "hidden"
-            }}
+          <Select
+            sx={SELECT_SX}
             value={month}
             onChange={(e) => {
-              const selectedOption = e.target.selectedOptions[0];
-              const d = clampDate(
-                new Date(selectedOption.dataset.date || ""),
-                minDate,
-                maxDate
-              );
-              setOffset(d)?.onClick?.(e as any);
+              const option = months.find((m) => m.month === e.target.value);
+              if (!option) return;
+              pressed(setOffset(clampDate(option.$date, minDate, maxDate)));
             }}
           >
             {months.map((month) => (
               <option
                 key={month.month + year}
                 value={month.month}
-                data-date={month.$date.toDateString()}
                 disabled={month.disabled}
               >
                 {month.month}
               </option>
             ))}
-          </select>
-          <select
-            style={{
-              backgroundColor: "var(--background-secondary)",
-              outline: "none",
-              border: "1px solid var(--border-secondary)",
-              borderRadius: "5px",
-              color: "var(--paragraph)",
-              padding: "5px",
-              overflow: "hidden"
-            }}
+          </Select>
+          <Select
+            sx={YEAR_SELECT_SX}
             value={year}
             onChange={(e) => {
-              const selectedOption = e.target.selectedOptions[0];
-              const d = clampDate(
-                new Date(selectedOption.dataset.date || ""),
-                minDate,
-                maxDate
-              );
-              setOffset(d)?.onClick?.(e as any);
+              const option = years.find((y) => String(y.year) === e.target.value);
+              if (!option) return;
+              pressed(setOffset(clampDate(option.$date, minDate, maxDate)));
             }}
           >
             {years.map((year) => (
-              <option
-                key={year.year}
-                value={year.year}
-                data-date={year.$date.toDateString()}
-                disabled={year.disabled}
-              >
+              <option key={year.year} value={year.year} disabled={year.disabled}>
                 {year.year}
               </option>
             ))}
-          </select>
+          </Select>
         </Flex>
         <Button
           variant="icon"
           sx={{ p: 0 }}
-          {...addOffset(
-            { months: 1 },
-            {
-              disabled: isNextMonthBeyondMax
-            }
-          )}
+          {...props_(addOffset({ months: 1 }, { disabled: isNextMonthBeyondMax }))}
         >
           <CaretRight />
         </Button>
       </Flex>
-      <Box
-        sx={{
-          display: "grid",
-          gridTemplateColumns: "repeat(7, 1fr)",
-          gap: 1,
-          mt: 2
-        }}
-      >
+      <Flex sx={{ flexDirection: "row", gap: 1, mt: 2 }}>
         {weekDays.map((day) => (
           <Text
             variant="body"
             key={day}
-            sx={{ fontWeight: "bold", textAlign: "center" }}
+            sx={{ flex: 1, fontWeight: "bold", textAlign: "center" }}
           >
             {day}
           </Text>
         ))}
-      </Box>
-      <Box
-        sx={{
-          display: "grid",
-          gridTemplateColumns: "repeat(7, 1fr)",
-          mt: 2
-        }}
-      >
-        {days.map((day) => (
-          <Button
-            key={day.$date.toString()}
-            variant="icon"
-            sx={{
-              p: 0,
-              m: 0,
-              borderRadius: 100,
-              height: 35,
-              width: 35,
-              bg: day.selected ? "background-selected" : "transparent",
-              border: day.selected ? "1px solid var(--border-selected)" : "none"
-            }}
-            {...dayButton(day)}
-          >
-            <Text
-              variant="body"
-              sx={{
-                fontWeight: day.now ? "bold" : "normal",
-                color: day.now
-                  ? "accent"
-                  : day.selected
-                  ? "accent-selected"
-                  : day.inCurrentMonth
-                  ? "paragraph"
-                  : "paragraph-secondary",
-                textAlign: "center"
-              }}
-            >
-              {day.day}
-            </Text>
-          </Button>
+      </Flex>
+      <Flex sx={{ flexDirection: "column", mt: 2 }}>
+        {weeks.map((week, index) => (
+          <Flex key={index} sx={{ flexDirection: "row" }}>
+            {week.map((day) => (
+              <Flex key={day.$date.toString()} sx={{ flex: 1 }}>
+                <Button
+                  variant="icon"
+                  data-test-id={`day-${dateKey(day.$date)}`}
+                  sx={{
+                    p: 0,
+                    m: 0,
+                    borderRadius: 100,
+                    height: 35,
+                    width: 35,
+                    bg: day.selected ? "background-selected" : "transparent",
+                    border: day.selected
+                      ? "1px solid var(--border-selected)"
+                      : "none"
+                  }}
+                  {...props_(dayButton(day))}
+                >
+                  <Text
+                    variant="body"
+                    sx={{
+                      fontWeight: day.now ? "bold" : "normal",
+                      color: day.now
+                        ? "accent"
+                        : day.selected
+                        ? "accent-selected"
+                        : day.inCurrentMonth
+                        ? "paragraph"
+                        : "paragraph-secondary",
+                      textAlign: "center"
+                    }}
+                  >
+                    {day.day}
+                  </Text>
+                </Button>
+              </Flex>
+            ))}
+          </Flex>
         ))}
-      </Box>
+      </Flex>
     </Flex>
   );
+}
+
+const SELECT_SX = {
+  bg: "background-secondary",
+  outline: "none",
+  border: "1px solid",
+  borderColor: "border-secondary",
+  borderRadius: "5px",
+  color: "paragraph",
+  p: "5px",
+  pr: "20px",
+  height: "auto",
+  fontSize: "13.33px",
+  overflow: "hidden",
+  flexShrink: 0
+} as never;
+
+// A year needs room for four digits next to the arrow.
+const YEAR_SELECT_SX = { ...(SELECT_SX as object), minWidth: "70px" } as never;
+
+// The props rehookify returns for a button, in the shape the kit's Button takes.
+function props_(props: object) {
+  return props as Record<string, never>;
+}
+
+// Runs the handler rehookify returns for choosing a date; it ignores the event.
+function pressed(props: { onClick?: (event: never) => void }) {
+  props.onClick?.(undefined as never);
+}
+
+function dateKey(date: Date) {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
 function clampDate(d: Date, minDate?: Date, maxDate?: Date) {
