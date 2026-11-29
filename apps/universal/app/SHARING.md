@@ -10,14 +10,17 @@ a file is identical in both client folders or is missing from this list.
 ## How much is shared
 
 Before sharing began (commit 3ec31cd77), 284 file paths existed in both
-clients' app folders. 224 of them (78.9%) now live once in `app/src`. The 58
+clients' app folders. Two of them, `views/recovery.tsx` and
+`views/email-confirmed.tsx`, are web-only (the links open in a browser, and the
+desktop app has no way to reach them), so desktop's copies were deleted and
+the base is 282. 224 of them (79.4%) now live once in `app/src`. The 56
 that stay per target are listed below (two more now exist on one side only:
 web's `components/title-bar` was deleted and `utils/html.ts` is only web's),
 in four kinds: the shell and entry points, the editor (Tiptap against the
 native editor), the platform and service wiring, and the files that need the DOM, CSS or a web-only
 library (web's virtualized table, CSS grids,
 hover selectors, theme-ui styling, the themes server's client). The 85%
-target would need 18 more shared files, which are exactly that group. They
+target would need 16 more shared files, which are exactly that group. They
 stay per target: sharing them would change how web renders, and no shared
 layout contract exists for them yet. The share is reported, not enforced.
 
@@ -115,7 +118,7 @@ Each is a few lines.
 | `utils/streams/unzip-stream.ts`                                                                                            | Web streams the picked File (a ZipEntry is a Blob); desktop reads PickedFile bytes.                                                                                                         |
 | `utils/version.ts`                                                                                                         | Web's version comes from build constants and the service worker, and web's environment is derived from it; desktop reads environment.                                                       |
 | `views/app-lock.tsx`                                                                                                       | Web detects idle time from DOM activity events; desktop has none and reveals its window.                                                                                                    |
-| `views/auth.tsx`, `views/recovery.tsx`, `views/email-confirmed.tsx`                                                        | Web reads and replaces the browser location and saves with file-saver; desktop uses its history and @platform.                                                                              |
+| `views/auth.tsx`                                                                                                           | Web reads and replaces the browser location; desktop uses its history and @platform.                                                                                                        |
 | `views/checkout.tsx`, `views/payments.tsx`                                                                                 | Web runs Paddle's checkout (and posts to the mobile webview bridge); desktop can't run Paddle.js.                                                                                           |
 
 ## Web-only files (`web/src`)

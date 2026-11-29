@@ -258,9 +258,7 @@ async function run(options: BootOptions) {
     );
     EV.publish(EVENTS.migrationFinished, "notesnook");
   }
-  await initializeDatabase(
-    getCurrentPath().startsWith("/account/recovery") ? "memory" : "db"
-  );
+  await initializeDatabase("db");
   if (environment.isDev && options.seed) await seedNotes(options.seed);
   if (environment.isDev) await seedOthers(options);
   if (environment.isDev && options.openPdf) {

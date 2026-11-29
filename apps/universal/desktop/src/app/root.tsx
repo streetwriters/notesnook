@@ -25,7 +25,7 @@ import { boot, prepareBoot, type BootOptions } from "./boot";
 import { Demo, type Status } from "./demo";
 import { PlatformSmoke } from "./platform-smoke";
 import { OtpHarness } from "./otp-harness";
-import { getPersistence, getRoute } from "./bootstrap";
+import { getRoute } from "./bootstrap";
 import { useStore as useNoteStore } from "./stores/note-store";
 import { useBootStore } from "./stores/boot-store";
 import Config from "./utils/config";
@@ -63,21 +63,13 @@ function RootContent(props: RootProps) {
   const state = useBootStore();
   useState(() => prepareBoot(bootOptions));
   usePathname();
-  const persistence = getPersistence(
-    getRoute({
-      isLoggedIn:
-        state.status === "ready"
-          ? !!state.user
-          : Config.get("isLoggedIn", false)
-    }).path
-  );
 
   useEffect(() => {
     useKeyStore
       .getState()
-      .init({ persistence })
+      .init({ persistence: "db" })
       .catch((e: unknown) => console.error("key store init failed", e));
-  }, [persistence]);
+  }, []);
 
   useEffect(() => {
     logStartup("shell committed");

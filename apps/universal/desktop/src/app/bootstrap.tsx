@@ -27,8 +27,6 @@ import Plans from "./views/plans";
 import Wrapped from "./views/wrapped";
 import Checkout from "./views/checkout";
 import Payments from "./views/payments";
-import Recovery from "./views/recovery";
-import EmailConfirmed from "./views/email-confirmed";
 import Auth from "./views/auth";
 
 type Route = {
@@ -43,8 +41,6 @@ const routes = {
   "/wrapped": { Component: Wrapped, props: null },
   "/checkout": { Component: Checkout, props: null },
   "/payments": { Component: Payments, props: {} },
-  "/account/recovery": { Component: Recovery, props: { route: "methods" } },
-  "/account/verified": { Component: EmailConfirmed, props: {} },
   "/signup": { Component: Auth, props: { route: "signup" } },
   "/sessionexpired": { Component: Auth, props: { route: "sessionExpiry" } },
   "/login": { Component: Auth, props: { route: "login" } },
@@ -59,7 +55,6 @@ export type Routes = keyof typeof routes;
 const sessionExpiryExceptions: Routes[] = [
   "/payments",
   "/recover",
-  "/account/recovery",
   "/sessionexpired",
   "/login/mfa/code",
   "/login/mfa/select"
@@ -67,8 +62,6 @@ const sessionExpiryExceptions: Routes[] = [
 
 export function getRoute(options: { isLoggedIn: boolean }): RouteWithPath {
   let path = getCurrentPath() as Routes;
-
-  if (isAccountRecoveryRoute(path)) path = "/account/recovery";
 
   const signup = redirectToRegistration(path, options.isLoggedIn);
   const sessionExpired = isSessionExpired(path);
@@ -82,14 +75,6 @@ export function getRoute(options: { isLoggedIn: boolean }): RouteWithPath {
     return { route: routes.default, path: "default" };
 
   return signup || sessionExpired || route || fallbackRoute();
-}
-
-export function getPersistence(path: Routes) {
-  return isAccountRecoveryRoute(path) ? ("memory" as const) : ("db" as const);
-}
-
-function isAccountRecoveryRoute(path: string): boolean {
-  return path.startsWith("/account/recovery");
 }
 
 function fallbackRoute(): RouteWithPath {

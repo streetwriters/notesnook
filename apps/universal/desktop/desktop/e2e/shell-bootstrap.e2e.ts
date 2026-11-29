@@ -115,16 +115,6 @@ test("the plans route renders the plan list", async () => {
   expect(await app!.getByText("Cameron Flint").count()).toBeGreaterThan(0);
 });
 
-test("the email confirmed route without a user id returns to the app", async () => {
-  await open("/account/verified");
-  await waitForId("app");
-});
-
-test("the account recovery route without a code returns to the app", async () => {
-  await open("/account/recovery");
-  await waitForId("app");
-});
-
 test("the hash route /settings opens the settings dialog", async () => {
   await open("/notes", { initialHash: "#/settings" });
   await waitForId("settings-navigation-menu");
