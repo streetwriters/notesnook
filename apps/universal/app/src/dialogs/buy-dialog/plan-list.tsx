@@ -24,49 +24,46 @@ import {
   Cloud,
   FileDoc,
   Picture,
-  CheckSvgIcon,
   ArrowRight,
   ShieldCheck,
   CaretDown,
   CalendarBlank,
+  Check,
   Prohibit,
-  HandCoins
+  HandCoins,
+  type Icon
 } from "../../components/icons";
-import { Plan } from "./types";
-import { PERIOD_METADATA, PLAN_METADATA, usePlans } from "./plans";
-import { useEffect, useRef, useState } from "react";
 import {
   getFeature,
   getFeaturesTable,
   planToAvailability
 } from "@notesnook/common";
+import { Plan } from "./types";
+import { PERIOD_METADATA, PLAN_METADATA, usePlans } from "./plans";
+import { useEffect, useRef, useState } from "react";
 import { strings } from "@notesnook/intl";
 import { Period, SubscriptionPlan } from "@notesnook/core";
-import Cameron from "../../assets/testimonials/cameron.jpg";
-import AndroidPolice from "../../assets/featured/android-police.svg";
-import AndroidPoliceTitle from "../../assets/featured/android-police-title.svg";
-import AppleInsider from "../../assets/featured/appleinsider.svg";
-import NessLabs from "../../assets/featured/ness-labs.svg";
-import PrivacyGuides from "../../assets/featured/privacy-guides.svg";
-import PrivacyGuidesTitle from "../../assets/featured/privacy-guides-title.svg";
-import Techlore from "../../assets/featured/techlore.svg";
-import TechloreTitle from "../../assets/featured/techlore-title.svg";
-import TheVerge from "../../assets/featured/theverge.svg";
-import FreedomPress from "../../assets/featured/freedom-press.svg";
-import XDA from "../../assets/featured/xda.svg";
 import { FeatureCaption } from "./feature-caption";
-import Accordion from "../../components/accordion";
 import { useStore as useUserStore } from "../../stores/user-store";
 import { getCurrencySymbol } from "../../common/currencies";
-import Star from "../../assets/star.svg";
 import { DialogManager } from "../../common/dialog-manager";
+import Accordion from "../../components/accordion";
 import Dialog from "../../components/dialog";
-
-const PLAN_CARD_FEATURES = [
-  getFeature("storage"),
-  getFeature("fileSize"),
-  getFeature("fullQualityImages")
-];
+import {
+  Cameron,
+  AndroidPolice,
+  AndroidPoliceTitle,
+  Appleinsider as AppleInsider,
+  NessLabs,
+  PrivacyGuides,
+  PrivacyGuidesTitle,
+  Techlore,
+  TechloreTitle,
+  Theverge as TheVerge,
+  FreedomPress,
+  Xda as XDA,
+  Star
+} from "../../assets";
 
 type PlansListProps = {
   selectedPlan?: string | null;
@@ -75,6 +72,16 @@ type PlansListProps = {
   recommendedPlan?: SubscriptionPlan;
   onPlanSelected: (plan: Plan) => void;
 };
+
+type PricingProps = {
+  plan: Plan;
+};
+
+const PLAN_CARD_FEATURES = [
+  getFeature("storage"),
+  getFeature("fileSize"),
+  getFeature("fullQualityImages")
+];
 
 const testimonial = {
   username: "camflint",
@@ -137,16 +144,16 @@ const FEATURED_ON = [
   }
 ];
 
-const FEATURE_ICONS: Record<string, React.ComponentType<{ size: number }>> = {
+const FEATURE_ICONS: Record<string, Icon> = {
   storage: Cloud,
   fileSize: FileDoc,
   fullQualityImages: Picture
 };
 
 function FeatureIcon({ id }: { id: string }) {
-  const Icon = FEATURE_ICONS[id];
-  if (!Icon) return null;
-  return <Icon size={20} />;
+  const FeatureGlyph = FEATURE_ICONS[id];
+  if (!FeatureGlyph) return null;
+  return <FeatureGlyph size={20} />;
 }
 
 export function PlansList(props: PlansListProps) {
@@ -166,8 +173,9 @@ export function PlansList(props: PlansListProps) {
       <Flex
         sx={{
           bg: "background-tertiary",
-          border: "1px solid var(--border-primary)",
-          borderRadius: "16px",
+          border: "1px solid",
+          borderColor: "border-tertiary",
+          borderRadius: 16,
           alignSelf: "center",
           gap: "spacing4",
           p: "spacing4"
@@ -188,7 +196,7 @@ export function PlansList(props: PlansListProps) {
                   : "heading-secondary",
               fontWeight: selectedPeriod === id ? 600 : 500,
               border: "none",
-              borderRadius: "8px",
+              borderRadius: 8,
               p: "spacing6",
               fontSize: "md"
             }}
@@ -199,13 +207,13 @@ export function PlansList(props: PlansListProps) {
               <Text
                 sx={{
                   bg: "accent",
-                  borderRadius: "50px",
+                  borderRadius: 50,
                   px: "spacing2",
                   py: "spacing1",
                   color: "accentForeground",
                   fontSize: "subtitle",
                   fontWeight: "normal",
-                  lineHeight: "1"
+                  lineHeight: 1
                 }}
               >
                 -20%
@@ -312,7 +320,7 @@ export function PlansList(props: PlansListProps) {
             </Text>
             <CaretDown
               sx={{
-                rotate: "-90deg"
+                transform: [{ rotate: "-90deg" }]
               }}
               size={15}
               color="icon-secondary"
@@ -380,102 +388,6 @@ export function FeaturedOn() {
   );
 }
 
-export function Footer() {
-  return (
-    <>
-      <Flex
-        sx={{
-          flexDirection: "column",
-          gap: "spacing13",
-          p: "spacing14",
-          alignItems: "center",
-          position: "relative"
-        }}
-      >
-        <Image
-          src={Star}
-          sx={{
-            position: "absolute",
-            top: 36,
-            right: 183,
-            width: "46px",
-            height: "46px"
-          }}
-        />
-        <Image
-          src={Star}
-          sx={{
-            position: "absolute",
-            bottom: 8,
-            left: 36,
-            width: "28px",
-            height: "28px"
-          }}
-        />
-        <Flex
-          sx={{
-            flexDirection: "column",
-            gap: "spacing6",
-            alignItems: "center"
-          }}
-        >
-          <Text
-            variant="heading"
-            id="compare-plans"
-            sx={{
-              fontSize: "2xl",
-              textAlign: "center"
-            }}
-          >
-            {strings.frequentlyAskedQuestions()}
-          </Text>
-          <Text
-            variant="body"
-            sx={{
-              fontSize: "sm",
-              color: "paragraph",
-              textAlign: "center",
-              lineHeight: "1.5"
-            }}
-          >
-            {strings.faqDescription()}
-          </Text>
-        </Flex>
-        <Flex
-          sx={{
-            flexDirection: "column",
-            gap: "spacing6",
-            width: "100%"
-          }}
-        >
-          {strings.checkoutFaqs.map((faq, index) => (
-            <Accordion
-              key={faq.question()}
-              title={faq.question()}
-              isClosed={index !== 0}
-              variant="faq"
-              titleSx={{ fontSize: "lg" }}
-            >
-              <Text
-                sx={{
-                  fontSize: "sm",
-                  color: "paragraph",
-                  lineHeight: "1.5"
-                }}
-              >
-                {faq.answer()}
-              </Text>
-            </Accordion>
-          ))}
-        </Flex>
-      </Flex>
-    </>
-  );
-}
-
-type PricingProps = {
-  plan: Plan;
-};
 function RecurringPricing(props: PricingProps) {
   const { plan } = props;
   const isZero = plan.price.gross === 0;
@@ -497,12 +409,11 @@ function RecurringPricing(props: PricingProps) {
             {toMonthlyPrice(plan.originalPrice!.gross, plan.period)}
           </>
         ) : (
-          <>&nbsp;</>
+          " "
         )}
       </Text>
 
       <Text
-        as="span"
         sx={{
           fontWeight: "bold",
           fontSize: "xl",
@@ -515,7 +426,6 @@ function RecurringPricing(props: PricingProps) {
           ""
         ) : (
           <Text
-            as="span"
             sx={{
               fontSize: "sm",
               color: "paragraph-secondary",
@@ -529,7 +439,6 @@ function RecurringPricing(props: PricingProps) {
       </Text>
 
       <Text
-        as="div"
         sx={{
           fontSize: "sm",
           color: "paragraph-secondary",
@@ -558,12 +467,11 @@ function OneTimePricing(props: PricingProps) {
   const { plan } = props;
   return (
     <>
-      <Text as="div" sx={{ fontSize: "lg", fontWeight: 600 }}>
+      <Text sx={{ fontSize: "lg", fontWeight: 600 }}>
         {getCurrencySymbol(plan.currency)}
         {plan.price.gross}
       </Text>
       <Text
-        as="div"
         sx={{ fontSize: "md", fontWeight: 400, color: "paragraph-secondary" }}
       >
         {formatOneTimePeriod(plan.period)}
@@ -572,245 +480,46 @@ function OneTimePricing(props: PricingProps) {
   );
 }
 
-export function ComparePlans() {
-  const rows = getFeaturesTable();
-  const plans = [
-    SubscriptionPlan.FREE,
-    SubscriptionPlan.ESSENTIAL,
-    SubscriptionPlan.PRO,
-    SubscriptionPlan.BELIEVER
-  ];
+export function formatOneTimePeriod(period: Period) {
+  return period === "monthly"
+    ? strings.for1Month()
+    : period === "yearly"
+    ? strings.for1Year()
+    : period === "5-year"
+    ? strings.for5Years()
+    : "";
+}
 
-  return (
-    <Flex
-      sx={{
-        flexDirection: "column",
-        alignItems: "center",
-        gap: "spacing13",
-        p: "spacing14",
-        position: "relative"
-      }}
-    >
-      <Image
-        src={Star}
-        sx={{
-          position: "absolute",
-          top: 60,
-          right: 256,
-          width: "28px",
-          height: "28px"
-        }}
-      />
-      <Image
-        src={Star}
-        sx={{
-          position: "absolute",
-          top: 123,
-          left: 127,
-          width: "45px",
-          height: "45px"
-        }}
-      />
-      <Image
-        src={Star}
-        sx={{
-          position: "absolute",
-          top: "35%",
-          left: 26,
-          width: "45px",
-          height: "45px"
-        }}
-      />
-      <Image
-        src={Star}
-        sx={{
-          position: "absolute",
-          top: "70%",
-          right: 10,
-          width: "45px",
-          height: "45px"
-        }}
-      />
-      <Image
-        src={Star}
-        sx={{
-          position: "absolute",
-          bottom: 85,
-          left: 362,
-          width: "32px",
-          height: "32px"
-        }}
-      />
-      <Flex
-        sx={{
-          flexDirection: "column",
-          alignItems: "center",
-          gap: "spacing6"
-        }}
-      >
-        <Text
-          sx={{
-            fontSize: "2xl",
-            textAlign: "center",
-            color: "heading",
-            fontWeight: 600
-          }}
-          id="compare-plans"
-        >
-          {strings.comparePlans()}
-        </Text>
-        <Text
-          sx={{
-            fontSize: "sm",
-            fontWeight: 400,
-            color: "paragraph",
-            textAlign: "center",
-            lineHeight: "1.5",
-            maxWidth: 712
-          }}
-        >
-          {strings.comparePlansDescription()}
-        </Text>
-      </Flex>
-      <Flex
-        sx={{
-          flexDirection: "column",
-          width: "100%",
-          bg: "background",
-          borderRadius: "radius6",
-          p: "spacing7"
-        }}
-      >
-        <Flex
-          sx={{
-            bg: "background-selected",
-            borderRadius: "16px",
-            borderBottom: "1px solid var(--border-secondary)",
-            py: "spacing3"
-          }}
-        >
-          <Flex
-            sx={{
-              flex: "1 0 0",
-              minWidth: 0,
-              px: "spacing7",
-              py: "spacing6"
-            }}
-          >
-            <Text
-              variant="body"
-              sx={{
-                fontWeight: 600,
-                fontSize: "lg",
-                color: "heading"
-              }}
-            >
-              Features
-            </Text>
-          </Flex>
-          {plans.map((plan) => (
-            <Flex
-              key={plan}
-              sx={{
-                flex: "1 0 0",
-                minWidth: 0,
-                px: "spacing7",
-                py: "spacing6"
-              }}
-            >
-              <Text
-                variant="body"
-                sx={{
-                  fontWeight: 600,
-                  fontSize: "lg",
-                  color: "heading"
-                }}
-              >
-                {PLAN_METADATA[plan].title}
-              </Text>
-            </Flex>
-          ))}
-        </Flex>
-        {rows.map((feature, rowIndex) => (
-          <Flex
-            key={feature[0]}
-            sx={{
-              bg: rowIndex % 2 === 0 ? "background" : "background-secondary",
-              py: "spacing3",
-              ...(rowIndex % 2 === 1 ? { borderRadius: "16px" } : {})
-            }}
-          >
-            <Flex
-              sx={{
-                flex: "1 0 0",
-                minWidth: 0,
-                px: "spacing7",
-                py: "spacing6"
-              }}
-            >
-              <Text
-                variant="body"
-                sx={{
-                  fontWeight: 500,
-                  fontSize: "md",
-                  color: "heading"
-                }}
-              >
-                {feature[0]}
-              </Text>
-            </Flex>
-            {feature.slice(1).map((limit, index) => (
-              <Flex
-                key={index}
-                sx={{
-                  flex: "1 0 0",
-                  minWidth: 0,
-                  px: "spacing7",
-                  py: "spacing6"
-                }}
-              >
-                {typeof (limit as any).caption === "boolean" ? (
-                  (limit as any).caption ? (
-                    <CheckSvgIcon size={20} color="accent" />
-                  ) : (
-                    <Text
-                      variant="body"
-                      sx={{
-                        fontSize: "18px",
-                        color: "paragraph"
-                      }}
-                    >
-                      -
-                    </Text>
-                  )
-                ) : (limit as any).caption === "infinity" ? (
-                  <Text
-                    variant="body"
-                    sx={{
-                      fontSize: "18px",
-                      color: "paragraph"
-                    }}
-                  >
-                    ∞
-                  </Text>
-                ) : (
-                  <Text
-                    variant="body"
-                    sx={{
-                      fontSize: "sm",
-                      color: "paragraph"
-                    }}
-                  >
-                    {(limit as any).caption}
-                  </Text>
-                )}
-              </Flex>
-            ))}
-          </Flex>
-        ))}
-      </Flex>
-    </Flex>
-  );
+export function formatRecurringPeriod(period: Period) {
+  return period === "monthly"
+    ? strings.monthly()
+    : period === "yearly"
+    ? strings.annually()
+    : period === "5-year"
+    ? strings.every5Years()
+    : "";
+}
+
+export function formatRecurringPeriodShort(period: Period) {
+  return period === "monthly"
+    ? "/mo"
+    : period === "yearly"
+    ? "/yr"
+    : period === "5-year"
+    ? "/5yr"
+    : "";
+}
+
+export function getFullPeriod(period: Period) {
+  return period === "monthly" ? "month" : period === "yearly" ? "year" : "";
+}
+
+function toMonthlyPrice(price: number, period: Period) {
+  return period === "monthly"
+    ? price
+    : period === "5-year"
+    ? (price / (12 * 5)).toFixed(2)
+    : (price / 12).toFixed(2);
 }
 
 export function TestimonialsCarousel() {
@@ -1078,48 +787,6 @@ export function TestimonialsCarousel() {
   );
 }
 
-export function formatOneTimePeriod(period: Period) {
-  return period === "monthly"
-    ? strings.for1Month()
-    : period === "yearly"
-    ? strings.for1Year()
-    : period === "5-year"
-    ? strings.for5Years()
-    : "";
-}
-
-export function formatRecurringPeriod(period: Period) {
-  return period === "monthly"
-    ? strings.monthly()
-    : period === "yearly"
-    ? strings.annually()
-    : period === "5-year"
-    ? strings.every5Years()
-    : "";
-}
-
-export function formatRecurringPeriodShort(period: Period) {
-  return period === "monthly"
-    ? "/mo"
-    : period === "yearly"
-    ? "/yr"
-    : period === "5-year"
-    ? "/5yr"
-    : "";
-}
-
-export function getFullPeriod(period: Period) {
-  return period === "monthly" ? "month" : period === "yearly" ? "year" : "";
-}
-
-function toMonthlyPrice(price: number, period: Period) {
-  return period === "monthly"
-    ? price
-    : period === "5-year"
-    ? (price / (12 * 5)).toFixed(2)
-    : (price / 12).toFixed(2);
-}
-
 const CancelInfoDialog = DialogManager.register(function CancelInfoDialog(
   props
 ) {
@@ -1162,13 +829,13 @@ const CancelInfoDialog = DialogManager.register(function CancelInfoDialog(
 });
 
 type CancelInfoCardProps = {
-  icon: React.ComponentType<{ size: number; color?: string }>;
+  icon: Icon;
   title: string;
   description: string;
 };
 
 function CancelInfoCard(props: CancelInfoCardProps) {
-  const Icon = props.icon;
+  const CardIcon = props.icon;
 
   return (
     <Flex
@@ -1201,7 +868,7 @@ function CancelInfoCard(props: CancelInfoCardProps) {
             flexShrink: 0
           }}
         >
-          <Icon size={15} color="icon" />
+          <CardIcon size={15} color="icon" />
         </Flex>
         <Flex
           sx={{
@@ -1257,17 +924,14 @@ function PlanCard({
       data-test-id={`checkout-plan`}
       sx={{
         bg: isRecommended ? "background-selected" : "background",
-        border: isRecommended
-          ? "1px solid var(--accent)"
-          : "1px solid var(--border-secondary)",
+        border: isRecommended ? "1px solid" : "1px solid",
+        borderColor: isRecommended ? "accent" : "border-secondary",
         borderRadius: "radius4",
         flexDirection: "column",
         gap: "spacing11",
         p: "spacing7",
         flex: 1,
-        boxShadow: isRecommended
-          ? "0px 0px 12.5px rgba(0,0,0,0.12)"
-          : "0px 0px 12.5px rgba(0,0,0,0.08)"
+        boxShadow: "menu"
       }}
     >
       <Flex
@@ -1301,7 +965,7 @@ function PlanCard({
                 variant="subBody"
                 sx={{
                   bg: "accent",
-                  borderRadius: "50px",
+                  borderRadius: 50,
                   px: "spacing3",
                   py: "spacing2",
                   color: "accentForeground",
@@ -1346,8 +1010,7 @@ function PlanCard({
                 key={feature.id}
                 sx={{
                   pt: index > 0 ? "spacing6" : 0,
-                  borderTop:
-                    index > 0 ? "1px solid var(--border-secondary)" : "none",
+                  borderTop: index > 0 ? "1px solid" : "none",
                   borderColor: isRecommended
                     ? "accent-secondary"
                     : "border-secondary",
@@ -1398,6 +1061,263 @@ function PlanCard({
           {strings.selectPlan()}
         </Button>
       )}
+    </Flex>
+  );
+}
+export function ComparePlans() {
+  const rows = getFeaturesTable();
+  const plans = [
+    SubscriptionPlan.FREE,
+    SubscriptionPlan.ESSENTIAL,
+    SubscriptionPlan.PRO,
+    SubscriptionPlan.BELIEVER
+  ];
+  const cellSx = {
+    flex: 1,
+    minWidth: 0,
+    px: "spacing7",
+    py: "spacing6"
+  } as const;
+
+  return (
+    <Flex
+      sx={{
+        flexDirection: "column",
+        alignItems: "center",
+        gap: "spacing13",
+        p: "spacing14",
+        position: "relative"
+      }}
+    >
+      <Image
+        src={Star}
+        sx={{
+          position: "absolute", top: 60, right: 256,
+          width: 28,
+          height: 28
+        }}
+      />
+      <Image
+        src={Star}
+        sx={{
+          position: "absolute", top: 123, left: 127,
+          width: 45,
+          height: 45
+        }}
+      />
+      <Image
+        src={Star}
+        sx={{
+          position: "absolute", top: "35%", left: 26,
+          width: 45,
+          height: 45
+        }}
+      />
+      <Image
+        src={Star}
+        sx={{
+          position: "absolute", top: "70%", right: 10,
+          width: 45,
+          height: 45
+        }}
+      />
+      <Image
+        src={Star}
+        sx={{
+          position: "absolute", bottom: 85, left: 362,
+          width: 32,
+          height: 32
+        }}
+      />
+      <Flex
+        sx={{
+          flexDirection: "column",
+          alignItems: "center",
+          gap: "spacing6"
+        }}
+      >
+        <Text
+          sx={{
+            fontSize: "2xl",
+            textAlign: "center",
+            color: "heading",
+            fontWeight: 600
+          }}
+        >
+          {strings.comparePlans()}
+        </Text>
+        <Text
+          sx={{
+            fontSize: "sm",
+            fontWeight: 400,
+            color: "paragraph",
+            textAlign: "center",
+            lineHeight: 1.5,
+            maxWidth: 712
+          }}
+        >
+          {strings.comparePlansDescription()}
+        </Text>
+      </Flex>
+      <Flex
+        sx={{
+          flexDirection: "column",
+          width: "100%",
+          bg: "background",
+          borderRadius: "radius6",
+          p: "spacing7"
+        }}
+      >
+        <Flex
+          sx={{
+            flexDirection: "row",
+            bg: "background-selected",
+            borderRadius: 16,
+            py: "spacing3"
+          }}
+        >
+          <Flex sx={cellSx}>
+            <Text
+              variant="body"
+              sx={{ fontWeight: 600, fontSize: "lg", color: "heading" }}
+            >
+              Features
+            </Text>
+          </Flex>
+          {plans.map((plan) => (
+            <Flex key={plan} sx={cellSx}>
+              <Text
+                variant="body"
+                sx={{ fontWeight: 600, fontSize: "lg", color: "heading" }}
+              >
+                {PLAN_METADATA[plan].title}
+              </Text>
+            </Flex>
+          ))}
+        </Flex>
+        {rows.map((feature, rowIndex) => (
+          <Flex
+            key={feature[0]}
+            sx={{
+              flexDirection: "row",
+              bg: rowIndex % 2 === 0 ? "background" : "background-secondary",
+              py: "spacing3",
+              borderRadius: rowIndex % 2 === 1 ? 16 : 0
+            }}
+          >
+            <Flex sx={cellSx}>
+              <Text
+                variant="body"
+                sx={{ fontWeight: 500, fontSize: "md", color: "heading" }}
+              >
+                {feature[0]}
+              </Text>
+            </Flex>
+            {feature.slice(1).map((limit, index) => {
+              const caption = (limit as { caption: boolean | string | number })
+                .caption;
+              return (
+                <Flex key={index} sx={cellSx}>
+                  {typeof caption === "boolean" ? (
+                    caption ? (
+                      <Check size={20} color="accent" />
+                    ) : (
+                      <Text
+                        variant="body"
+                        sx={{ fontSize: 18, color: "paragraph" }}
+                      >
+                        -
+                      </Text>
+                    )
+                  ) : caption === "infinity" ? (
+                    <Text
+                      variant="body"
+                      sx={{ fontSize: 18, color: "paragraph" }}
+                    >
+                      {"\u221e"}
+                    </Text>
+                  ) : (
+                    <Text
+                      variant="body"
+                      sx={{ fontSize: "sm", color: "paragraph" }}
+                    >
+                      {caption}
+                    </Text>
+                  )}
+                </Flex>
+              );
+            })}
+          </Flex>
+        ))}
+      </Flex>
+    </Flex>
+  );
+}
+
+export function Footer() {
+  return (
+    <Flex
+      sx={{
+        flexDirection: "column",
+        gap: "spacing13",
+        p: "spacing14",
+        alignItems: "center",
+        position: "relative"
+      }}
+    >
+      <Image
+        src={Star}
+        sx={{
+          position: "absolute", top: 36, right: 183,
+          width: 46,
+          height: 46
+        }}
+      />
+      <Image
+        src={Star}
+        sx={{
+          position: "absolute", bottom: 8, left: 36,
+          width: 28,
+          height: 28
+        }}
+      />
+      <Flex
+        sx={{
+          flexDirection: "column",
+          gap: "spacing6",
+          alignItems: "center"
+        }}
+      >
+        <Text variant="heading" sx={{ fontSize: "2xl", textAlign: "center" }}>
+          {strings.frequentlyAskedQuestions()}
+        </Text>
+        <Text
+          variant="body"
+          sx={{
+            fontSize: "sm",
+            color: "paragraph",
+            textAlign: "center",
+            lineHeight: 1.5
+          }}
+        >
+          {strings.faqDescription()}
+        </Text>
+      </Flex>
+      <Flex sx={{ flexDirection: "column", gap: "spacing6", width: "100%" }}>
+        {strings.checkoutFaqs.map((faq, index) => (
+          <Accordion
+            key={faq.question()}
+            title={faq.question()}
+            isClosed={index !== 0}
+            variant="faq"
+            titleSx={{ fontSize: "lg" }}
+          >
+            <Text sx={{ fontSize: "sm", color: "paragraph", lineHeight: 1.5 }}>
+              {faq.answer()}
+            </Text>
+          </Accordion>
+        ))}
+      </Flex>
     </Flex>
   );
 }

@@ -421,10 +421,13 @@ export function Features() {
   return (
     <Flex
       sx={{
+        position: "relative",
         flex: 1,
         flexDirection: "column",
         flexShrink: 0,
+        overflowY: ["unset", "unset", "auto"],
         gap: 50,
+        paddingBottom: [50, 50, 0],
         pt: 4,
         bg: "background"
       }}
