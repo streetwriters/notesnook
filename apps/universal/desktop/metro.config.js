@@ -126,4 +126,8 @@ const config = mergeConfig(base, {
   }
 });
 
-module.exports = require("@react-native-gpui/pdf/metro.cjs")(config);
+const { withWorkers } = require("@ammarahmed/react-native-workers/metro");
+
+module.exports = withWorkers(
+  require("@react-native-gpui/pdf/metro.cjs")(config)
+);

@@ -7,7 +7,8 @@ module.exports = function (api) {
     plugins: [
       "@babel/plugin-transform-export-namespace-from",
       "module:@react-native-gpui/core/babel-plugin-node-addons",
-      "react-native-worklets/plugin"
+      "react-native-worklets/plugin",
+      "@ammarahmed/react-native-workers/plugin"
     ],
     overrides: [
       {

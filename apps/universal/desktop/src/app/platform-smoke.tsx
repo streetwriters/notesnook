@@ -35,7 +35,8 @@ import {
   safeStorage,
   spellChecker,
   updater,
-  webauthn
+  webauthn,
+  workers
 } from "@platform";
 import { Button, Flex, ScrollContainer, Text } from "@notesnook/ui-kit";
 import { createPickedFile } from "./utils/picked-file";
@@ -427,6 +428,27 @@ const checks: Check[] = [
       const stop = lifecycle.startIdleDetection(60000, () => {});
       equal(typeof stop, "function", "idle unsubscribe");
       stop();
+    }
+  },
+  {
+    name: "workers",
+    run: async () => {
+      // A cron task runs on a worker's own thread and reports back.
+      const seen: string[] = [];
+      const scheduler = workers.createTaskScheduler((event) =>
+        seen.push(`${event.type}:${event.id}`)
+      );
+      try {
+        await scheduler.registerTask("smoke", "* * * * * *");
+        const start = Date.now();
+        while (!seen.includes("task-run:smoke")) {
+          assert(Date.now() - start < 10000, `no run (${seen.join(",")})`);
+          await new Promise((resolve) => setTimeout(resolve, 100));
+        }
+        await scheduler.stop("smoke");
+      } finally {
+        scheduler.terminate();
+      }
     }
   },
   {

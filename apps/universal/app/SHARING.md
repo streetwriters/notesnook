@@ -10,14 +10,14 @@ a file is identical in both client folders or is missing from this list.
 ## How much is shared
 
 Before sharing began (commit 3ec31cd77), 284 file paths existed in both
-clients' app folders. 220 of them (77.5%) now live once in `app/src`. The 62
+clients' app folders. 221 of them (77.8%) now live once in `app/src`. The 61
 that stay per target are listed below (two more now exist on one side only:
 web's `components/title-bar` was deleted and `utils/html.ts` is only web's),
 in four kinds: the shell and entry points, the editor (Tiptap against the
 native editor), the platform and service wiring, and the files that need the DOM, CSS or a web-only
 library (web's virtualized table, CSS grids,
 hover selectors, theme-ui styling, the themes server's client). The 85%
-target would need 22 more shared files, which are exactly that group. They
+target would need 21 more shared files, which are exactly that group. They
 stay per target: sharing them would change how web renders, and no shared
 layout contract exists for them yet. The share is reported, not enforced.
 
@@ -113,9 +113,8 @@ Each is a few lines.
 | `hooks/use-slider.ts`                                                                                                      | Web slides by scroll position of DOM nodes; desktop by an index.                                                                                                                            |
 | `interfaces/key-store.ts`, `interfaces/key-value.ts`                                                                       | Each keeps the key storage it has always written: web IndexedDB with CryptoKey objects, desktop the platform's kvStore and safeStorage. Data written before the move must open unchanged.   |
 | `utils/feature-check.ts`                                                                                                   | Web probes browser APIs (OPFS, Cache, transferable streams); desktop reads fixed answers from environment.                                                                                  |
-| `utils/network-check.ts`                                                                                                   | Web polls in a worker; desktop asks `lifecycle.waitForInternet`.                                                                                                                            |
+| `utils/network-check.ts`                                                                                                   | Web polls the server in a worker; desktop asks `lifecycle.waitForInternet`. A native worker has no `fetch` (the `Networking` module is not in a worker runtime), so the poll can't move there yet. |
 | `utils/streams/unzip-stream.ts`                                                                                            | Web streams the picked File (a ZipEntry is a Blob); desktop reads PickedFile bytes.                                                                                                         |
-| `utils/task-scheduler.ts`                                                                                                  | Web runs cron in a worker; desktop in-process.                                                                                                                                              |
 | `utils/version.ts`                                                                                                         | Web's version comes from build constants and the service worker, and web's environment is derived from it; desktop reads environment.                                                       |
 | `utils/webauthn.ts`                                                                                                        | Web lets the browser ask for the security key's PIN; desktop passes the PIN it asked for.                                                                                                   |
 | `views/app-lock.tsx`                                                                                                       | Web detects idle time from DOM activity events; desktop has none and reveals its window.                                                                                                    |

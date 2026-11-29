@@ -38,6 +38,7 @@ import type { SpellChecker } from "./spell-checker";
 import type { Updater } from "./updater";
 import type { Webauthn } from "./webauthn";
 import type { WindowControls } from "./window";
+import type { Workers } from "./workers";
 
 export type * from "./clipboard";
 export type * from "./compression";
@@ -60,6 +61,7 @@ export type * from "./storage";
 export type * from "./updater";
 export type * from "./webauthn";
 export type * from "./window";
+export type * from "./workers";
 
 export declare const attachmentFiles: AttachmentFiles;
 export declare const clipboard: Clipboard;
@@ -82,3 +84,4 @@ export declare const spellChecker: SpellChecker;
 export declare const updater: Updater;
 export declare const webauthn: Webauthn;
 export declare const windowControls: WindowControls;
+export declare const workers: Workers;

@@ -1,0 +1,55 @@
+diff --git a/node_modules/@ammarahmed/react-native-workers/lib/module/resolveWorkerSource.js b/node_modules/@ammarahmed/react-native-workers/lib/module/resolveWorkerSource.js
+index d590284..f59f293 100644
+--- a/node_modules/@ammarahmed/react-native-workers/lib/module/resolveWorkerSource.js
++++ b/node_modules/@ammarahmed/react-native-workers/lib/module/resolveWorkerSource.js
+@@ -16,6 +16,12 @@ function metroPlatform() {
+   const os = Platform.OS;
+   return os === 'macos' || os === 'windows' || os === 'linux' ? 'desktop' : os;
+ }
++// A debug app that was not loaded from Metro (a prebuilt bundle, as a test run
++// uses) has no server to ask for a worker: it reads the bundle shipped beside it.
++function loadedFromDevServer() {
++  const scriptURL = NativeModules?.SourceCode?.getConstants?.().scriptURL ?? NativeModules?.SourceCode?.scriptURL;
++  return typeof scriptURL === 'string' && /^https?:\/\//.test(scriptURL);
++}
+ function metroBundleUrl(id) {
+   const scriptURL = NativeModules?.SourceCode?.getConstants?.().scriptURL ?? NativeModules?.SourceCode?.scriptURL;
+   // A worker bundle is a Metro entry resolved from the project root and served at
+@@ -45,7 +51,7 @@ export function resolveWorkerSource(source) {
+     };
+   }
+   const id = typeof source === 'string' ? source : source.id;
+-  if (__DEV__) {
++  if (__DEV__ && loadedFromDevServer()) {
+     const url = metroBundleUrl(id);
+     return {
+       kind: 'url',
+diff --git a/node_modules/@ammarahmed/react-native-workers/src/resolveWorkerSource.ts b/node_modules/@ammarahmed/react-native-workers/src/resolveWorkerSource.ts
+index 166a555..3a3a1d4 100644
+--- a/node_modules/@ammarahmed/react-native-workers/src/resolveWorkerSource.ts
++++ b/node_modules/@ammarahmed/react-native-workers/src/resolveWorkerSource.ts
+@@ -34,6 +34,15 @@ function metroPlatform(): string {
+   return os === 'macos' || os === 'windows' || os === 'linux' ? 'desktop' : os;
+ }
+ 
++// A debug app that was not loaded from Metro (a prebuilt bundle, as a test run
++// uses) has no server to ask for a worker: it reads the bundle shipped beside it.
++function loadedFromDevServer(): boolean {
++  const scriptURL: unknown =
++    (NativeModules as any)?.SourceCode?.getConstants?.().scriptURL ??
++    (NativeModules as any)?.SourceCode?.scriptURL;
++  return typeof scriptURL === 'string' && /^https?:\/\//.test(scriptURL);
++}
++
+ function metroBundleUrl(id: string): string {
+   const scriptURL: string | undefined =
+     (NativeModules as any)?.SourceCode?.getConstants?.().scriptURL ??
+@@ -70,7 +79,7 @@ export function resolveWorkerSource(source: WorkerSourceInput): ResolvedSource {
+ 
+   const id = typeof source === 'string' ? source : (source as WorkerRef).id;
+ 
+-  if (__DEV__) {
++  if (__DEV__ && loadedFromDevServer()) {
+     const url = metroBundleUrl(id);
+     return { kind: 'url', value: url, sourceUrl: url };
+   }

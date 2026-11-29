@@ -43,6 +43,7 @@ const checks = [
   "spellchecker",
   "keyboard",
   "lifecycle",
+  "workers",
   "integration",
   "updater",
   "pdf",
@@ -87,7 +88,8 @@ async function result(name: string) {
 for (const name of checks) {
   test(`platform check ${name} passes`, async () => {
     await vi.waitFor(async () => expect(await result(name)).toBe("ok"), {
-      timeout: name === "webauthn" || name === "spellchecker" ? 120000 : 30000,
+      timeout: name === "webauthn" || name === "spellchecker" || name === "workers"
+          ? 120000 : 30000,
       interval: 500
     });
   });

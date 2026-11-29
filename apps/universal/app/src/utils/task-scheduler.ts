@@ -17,19 +17,31 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import TaskSchedulerWorker from "./task-scheduler.worker.ts?worker";
-import type {
-  TaskScheduler as TaskSchedulerType,
-  TaskSchedulerEvent
-} from "./task-scheduler.worker";
-import { wrap, Remote } from "comlink";
+import { workers, type WorkerHandle } from "@platform";
+import type { TaskSchedulerModule } from "../workers/task-scheduler";
 import { showToast } from "./toast";
 import { logger } from "./logger";
 import { validate } from "cronosjs";
 import { strings } from "@notesnook/intl";
 
-let worker: globalThis.Worker | undefined;
-let scheduler: Remote<TaskSchedulerType> | undefined;
+let scheduler: WorkerHandle<TaskSchedulerModule> | undefined;
+// What to do when a task runs, by the task's id.
+const actions = new Map<string, () => void>();
+
+function init() {
+  scheduler ??= workers.createTaskScheduler((event) => {
+    switch (event.type) {
+      case "task-run":
+        actions.get(event.id)?.();
+        break;
+      case "task-stop":
+      case "task-end":
+        actions.delete(event.id);
+        break;
+    }
+  });
+  return scheduler;
+}
 
 export class TaskScheduler {
   static async register(id: string, time: string, action: () => void) {
@@ -38,25 +50,12 @@ export class TaskScheduler {
       return;
     }
 
-    init();
-
-    worker?.addEventListener("message", function handler(ev) {
-      const { data } = ev as MessageEvent<TaskSchedulerEvent>;
-      if (data.id !== id) return;
-
-      switch (data.type) {
-        case "task-run":
-          action();
-          break;
-        case "task-stop":
-        case "task-end":
-          worker?.removeEventListener("message", handler);
-          break;
-      }
-    });
+    const worker = init();
+    actions.set(id, action);
     try {
-      await scheduler?.registerTask(id, time);
+      await worker.registerTask(id, time);
     } catch (e) {
+      actions.delete(id);
       showToast(
         "error",
         `${strings.failedToRegisterTask()}: ${
@@ -68,21 +67,19 @@ export class TaskScheduler {
 
   static async stop(id: string) {
     await scheduler?.stop(id);
+    actions.delete(id);
   }
 
   static async stopAll() {
     await scheduler?.stopAll();
-    worker?.terminate();
+    scheduler?.terminate();
+    scheduler = undefined;
+    actions.clear();
   }
 
   static async stopAllWithPrefix(prefix: string) {
     await scheduler?.stopAllWithPrefix(prefix);
+    for (const id of [...actions.keys()])
+      if (id.startsWith(prefix)) actions.delete(id);
   }
-}
-
-function init() {
-  if (worker) return;
-
-  worker = new TaskSchedulerWorker();
-  if (worker) scheduler = wrap<TaskSchedulerType>(worker);
 }
