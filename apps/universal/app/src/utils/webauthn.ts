@@ -18,7 +18,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { getFormattedDate } from "@notesnook/common";
-import { webauthn } from "@platform";
+import { environment, webauthn } from "@platform";
+import { randomBytes, subtle } from "../interfaces/subtle";
 
 export type SecurityKeyConfig = {
   firstSalt: Uint8Array;
@@ -27,24 +28,25 @@ export type SecurityKeyConfig = {
   transports: string[];
 };
 
-// The browser asks for the security key's PIN itself, so the PIN shared code
-// passes is always empty and goes unused.
-
+// The PIN is what the security key's owner typed. The browser asks for it
+// itself, so the web's `webauthn` service ignores it.
 async function registerSecurityKey(
   userId: Uint8Array,
   username: string,
-  _pin = ""
+  pin = ""
 ) {
-  const firstSalt = crypto.getRandomValues(new Uint8Array(32));
+  const firstSalt = randomBytes(32);
   const made = await webauthn.register({
     userId,
     userName: `${username} (${getFormattedDate(new Date(), "date-time")})`,
     displayName: username,
-    pin: ""
+    pin
   });
   if (!made.prfEnabled)
     throw new Error(
-      "Could not register security key: your browser or security key does not support the PRF WebAuthn extension."
+      `Could not register security key: your ${
+        environment.platform === "web" ? "browser or " : ""
+      }security key does not support the PRF WebAuthn extension.`
     );
 
   return {
@@ -57,30 +59,36 @@ async function registerSecurityKey(
   };
 }
 
-async function getEncryptionKey(config: SecurityKeyConfig, _pin = "") {
+async function getEncryptionKey(
+  config: {
+    rawId: ArrayBuffer;
+    firstSalt: Uint8Array;
+    label: string;
+    transports: string[];
+  },
+  pin = ""
+) {
   const { firstSalt, label, rawId, transports } = config;
   const secret = await webauthn.getPrf({
     credentialId: new Uint8Array(rawId),
     salt: firstSalt,
-    pin: "",
+    pin,
     transports
   });
 
-  const keyDerivationKey = await crypto.subtle.importKey(
+  const keyDerivationKey = await subtle.importKey(
     "raw",
-    secret as BufferSource,
+    secret as never,
     "HKDF",
     false,
     ["deriveKey"]
   );
 
-  // Never forget what you set this value to or the key
-  // can't be derived later
+  // Never forget what you set this value to or the key can't be derived later
   const info = new TextEncoder().encode(label);
-  // `salt` is a required argument for `deriveKey()`, but
-  // should be empty
+  // `salt` is a required argument for `deriveKey()`, but should be empty
   const salt = new Uint8Array();
-  const encryptionKey = await crypto.subtle.deriveKey(
+  const encryptionKey = await subtle.deriveKey(
     { name: "HKDF", info, salt, hash: "SHA-256" },
     keyDerivationKey,
     { name: "AES-KW", length: 256 },
@@ -88,7 +96,9 @@ async function getEncryptionKey(config: SecurityKeyConfig, _pin = "") {
     ["wrapKey", "unwrapKey"]
   );
 
-  return { encryptionKey };
+  // A key of the target's own crypto service: each target's key store types
+  // it its own way (the browser's CryptoKey, the platform's), so it is left open.
+  return { encryptionKey: encryptionKey as never };
 }
 
 export const WebAuthn = { registerSecurityKey, getEncryptionKey };
