@@ -171,7 +171,20 @@ export function createSplitPane(Box: ComponentType<any>) {
       const pointer = (event: { pageX: number; pageY: number }) =>
         sideBySide ? event.pageX : event.pageY;
 
-      const endDrag = () => setDragging(undefined);
+      // The sash that is held, kept in a ref too: a move that comes before the
+      // drag area has been drawn reaches the sash and must still count.
+      const held = useRef<number | undefined>(undefined);
+      const endDrag = () => {
+        held.current = undefined;
+        setDragging(undefined);
+      };
+      const moveSash = (event: PointerMoveEvent) => {
+        const index = held.current;
+        if (index === undefined) return;
+        if (event.buttons === 0) return endDrag();
+        if (dragSash(panes.current, index, pointer(event), axis.current))
+          refresh();
+      };
       const cursor = sideBySide ? "col-resize" : "row-resize";
 
       const items: JSX.Element[] = [];
@@ -264,10 +277,12 @@ export function createSplitPane(Box: ComponentType<any>) {
                         return;
                       }
                       axis.current.last = pointer(event);
+                      held.current = index;
                       setDragging(index);
                     }
                   : undefined
               }
+              onPointerMove={allowResize ? moveSash : undefined}
               onPointerUp={endDrag}
             />
           </Box>
@@ -311,18 +326,7 @@ export function createSplitPane(Box: ComponentType<any>) {
                   cursor
                 } as never
               }
-              onPointerMove={(event: PointerMoveEvent) => {
-                if (event.buttons === 0) return endDrag();
-                if (
-                  dragSash(
-                    panes.current,
-                    dragging,
-                    pointer(event),
-                    axis.current
-                  )
-                )
-                  refresh();
-              }}
+              onPointerMove={moveSash}
               onPointerUp={endDrag}
             />
           ) : null}
