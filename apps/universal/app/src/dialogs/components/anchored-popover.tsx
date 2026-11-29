@@ -18,16 +18,15 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import type { ReactNode, RefObject } from "react";
-import { Popover, type FlexProps, type UIElement } from "@notesnook/ui-kit";
+import { Popover, type SxStyle, type UIElement } from "@notesnook/ui-kit";
 
 /** A component's `sx`, as the target's kit types it. */
-type SxProp = NonNullable<FlexProps["sx"]>;
 
 export function AnchoredPopover(props: {
   isOpen: boolean;
   onClose: () => void;
   anchorRef: RefObject<UIElement | null>;
-  sx?: SxProp;
+  sx?: SxStyle;
   children?: ReactNode;
 }) {
   return (

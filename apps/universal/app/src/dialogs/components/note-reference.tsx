@@ -18,17 +18,16 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import type { Note } from "@notesnook/core";
-import { Flex, Text, type FlexProps } from "@notesnook/ui-kit";
+import { Flex, Text, type SxStyle } from "@notesnook/ui-kit";
 import { formatDate } from "@notesnook/common";
 
 /** A component's `sx`, as the target's kit types it. */
-type SxProp = NonNullable<FlexProps["sx"]>;
 
 export function NoteReference(props: {
   item: Pick<Note, "id" | "title" | "headline">;
   date?: number;
   onClick?: () => void;
-  sx?: SxProp;
+  sx?: SxStyle;
 }) {
   return (
     <Flex

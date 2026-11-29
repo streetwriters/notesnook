@@ -25,7 +25,7 @@ import {
   Text,
   Textarea,
   type InputProps,
-  type FlexProps,
+  type SxStyle,
   type TextareaProps,
   type UIChangeEvent,
   type UIInputElement
@@ -38,7 +38,6 @@ import {
 import { AuthErrorText } from "./error-text";
 
 /** A component's `sx`, as the target's kit types it. */
-type SxProp = NonNullable<FlexProps["sx"]>;
 
 export type FieldAction = {
   id?: string;
@@ -48,18 +47,18 @@ export type FieldAction = {
   icon?: Icon;
   component?: ReactNode;
   hidden?: boolean;
-  sx?: SxProp;
+  sx?: SxStyle;
 };
 
 export type FieldProps = Omit<InputProps, "sx"> & {
-  sx?: SxProp;
+  sx?: SxStyle;
   as?: "input" | "textarea";
   rows?: number;
   label?: string;
   helpText?: string;
   error?: string;
   validate?: (text: string) => boolean;
-  styles?: { input?: SxProp; label?: SxProp; helpText?: SxProp };
+  styles?: { input?: SxStyle; label?: SxStyle; helpText?: SxStyle };
   action?: FieldAction;
   rightActions?: FieldAction[];
   leftActions?: FieldAction[];
@@ -70,7 +69,7 @@ export type FieldProps = Omit<InputProps, "sx"> & {
   name?: string;
 };
 
-const inputBase: SxProp = {
+const inputBase: SxStyle = {
   fontSize: "sm",
   px: "spacing4",
   py: "spacing6"
@@ -160,7 +159,7 @@ export const Field = forwardRef<UIInputElement, FieldProps>(function Field(
     ? leftActionsProp.filter((a) => !a.hidden)
     : [];
   const resolvedVariant = isValid && !error ? variant || "input" : "error";
-  const inputSx: SxProp = {
+  const inputSx: SxStyle = {
     flex: 1,
     ...inputBase,
     pr: rightActions.length > 0 || type === "password" ? 20 : undefined,

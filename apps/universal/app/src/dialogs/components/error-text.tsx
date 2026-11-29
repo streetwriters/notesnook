@@ -17,13 +17,12 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { Flex, Text, type FlexProps } from "@notesnook/ui-kit";
+import { Flex, Text, type SxStyle } from "@notesnook/ui-kit";
 import { Error as ErrorIcon, Warning } from "../../components/icons";
 
 /** A component's `sx`, as the target's kit types it. */
-type SxProp = NonNullable<FlexProps["sx"]>;
 
-type ErrorTextProps = { error?: string | Error | null | false; sx?: SxProp };
+type ErrorTextProps = { error?: string | Error | null | false; sx?: SxStyle };
 
 function describe(error: string | Error) {
   return error instanceof Error
