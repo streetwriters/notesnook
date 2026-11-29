@@ -175,6 +175,8 @@ export function DayPicker(props: DayPickerProps) {
                     borderRadius: 100,
                     height: 35,
                     width: 35,
+                    alignItems: "center",
+                    justifyContent: "center",
                     bg: day.selected ? "background-selected" : "transparent",
                     border: day.selected
                       ? "1px solid var(--border-selected)"
