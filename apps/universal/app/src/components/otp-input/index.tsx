@@ -17,14 +17,15 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { useCallback, useEffect, useRef } from "react";
 import {
-  useCallback,
-  useRef,
-  useEffect,
-  KeyboardEvent,
-  ClipboardEvent
-} from "react";
-import { Flex, Input } from "@notesnook/ui-kit";
+  Flex,
+  Input,
+  type UIClipboardEvent,
+  type UIInputElement,
+  type UIKeyboardEvent
+} from "@notesnook/ui-kit";
+import { enterDigits, eraseDigit, pasteDigits } from "./model";
 
 type OtpInputProps = {
   length?: number;
@@ -42,7 +43,7 @@ export function OtpInput({
   autoFocus = true,
   disabled = false
 }: OtpInputProps) {
-  const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+  const inputRefs = useRef<(UIInputElement | null)[]>([]);
 
   useEffect(() => {
     inputRefs.current = inputRefs.current.slice(0, length);
@@ -55,52 +56,34 @@ export function OtpInput({
   }, [autoFocus]);
 
   const handleChange = useCallback(
-    (index: number, e: React.ChangeEvent<HTMLInputElement>) => {
-      const char = e.target.value.replace(/\D/g, "").slice(-1);
-      if (!char) return;
-
-      const newValue = Array.from({ length }, (_, i) => value[i] || "");
-      newValue[index] = char;
-      onChange(newValue.join(""));
-
-      if (index < length - 1) {
-        const next = inputRefs.current[index + 1];
-        if (next) next.focus();
-      }
+    (index: number, text: string) => {
+      const entered = enterDigits(value, length, index, text);
+      if (!entered) return;
+      onChange(entered.value);
+      inputRefs.current[entered.focus]?.focus();
     },
     [value, length, onChange]
   );
 
   const handleKeyDown = useCallback(
-    (index: number, e: KeyboardEvent<HTMLInputElement>) => {
+    (index: number, e: UIKeyboardEvent) => {
       if (e.key === "Backspace" || e.key === "Delete") {
         e.preventDefault();
-        const newValue = Array.from({ length }, (_, i) => value[i] || "");
-        if (newValue[index]) {
-          newValue[index] = "";
-          onChange(newValue.join(""));
-        } else if (index > 0) {
-          newValue[index - 1] = "";
-          onChange(newValue.join(""));
-          const prev = inputRefs.current[index - 1];
-          if (prev) prev.focus();
-        }
+        const erased = eraseDigit(value, length, index);
+        if (erased.value !== value) onChange(erased.value);
+        if (erased.focus !== index) inputRefs.current[erased.focus]?.focus();
         return;
       }
 
       if (e.key === "ArrowLeft") {
         e.preventDefault();
-        if (index > 0) {
-          inputRefs.current[index - 1]?.focus();
-        }
+        if (index > 0) inputRefs.current[index - 1]?.focus();
         return;
       }
 
       if (e.key === "ArrowRight") {
         e.preventDefault();
-        if (index < length - 1) {
-          inputRefs.current[index + 1]?.focus();
-        }
+        if (index < length - 1) inputRefs.current[index + 1]?.focus();
         return;
       }
 
@@ -113,23 +96,19 @@ export function OtpInput({
   );
 
   const handlePaste = useCallback(
-    (e: ClipboardEvent<HTMLInputElement>) => {
+    (e: UIClipboardEvent) => {
       e.preventDefault();
-      const pasted = e.clipboardData.getData("text").replace(/\D/g, "");
-      const newValue = Array.from(
-        { length },
-        (_, i) => pasted[i] || value[i] || ""
-      );
-      onChange(newValue.join(""));
+      onChange(pasteDigits(value, length, e.clipboardData.getData("text")));
     },
-    [length, onChange, value]
+    [value, length, onChange]
   );
 
   return (
     <Flex
       sx={{
-        gap: "15px",
-        justifyContent: "left",
+        flexDirection: "row",
+        gap: 15,
+        justifyContent: "flex-start",
         width: "100%"
       }}
     >
@@ -143,14 +122,13 @@ export function OtpInput({
           type="text"
           inputMode="numeric"
           pattern="[0-9]*"
-          maxLength={1}
           autoComplete="one-time-code"
           value={value[index] || ""}
           disabled={disabled}
-          onChange={(e) => handleChange(index, e)}
+          selectTextOnFocus
+          onChange={({ target: { value: text } }) => handleChange(index, text)}
           onKeyDown={(e) => handleKeyDown(index, e)}
           onPaste={index === 0 ? handlePaste : undefined}
-          onFocus={(e) => e.target.select()}
           sx={{
             width: 45,
             height: 45,
@@ -164,21 +142,14 @@ export function OtpInput({
             borderColor: "border",
             p: 0,
             outline: "none",
-            "&:focus": {
+            ":focus": {
               borderColor: "accent",
               boxShadow: "0 0 0 1px var(--accent)"
-            },
-            "-moz-appearance": "textfield",
-            "::-webkit-inner-spin-button": {
-              "-webkit-appearance": "none"
-            },
-            "::-webkit-outer-spin-button": {
-              "-webkit-appearance": "none"
             }
           }}
         />
       ))}
-      <input name="code" type="hidden" value={value} onChange={() => {}} />
+      <Input name="code" type="hidden" value={value} />
     </Flex>
   );
 }

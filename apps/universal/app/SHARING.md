@@ -10,14 +10,14 @@ a file is identical in both client folders or is missing from this list.
 ## How much is shared
 
 Before sharing began (commit 3ec31cd77), 284 file paths existed in both
-clients' app folders. 223 of them (78.5%) now live once in `app/src`. The 59
+clients' app folders. 224 of them (78.9%) now live once in `app/src`. The 58
 that stay per target are listed below (two more now exist on one side only:
 web's `components/title-bar` was deleted and `utils/html.ts` is only web's),
 in four kinds: the shell and entry points, the editor (Tiptap against the
 native editor), the platform and service wiring, and the files that need the DOM, CSS or a web-only
 library (web's virtualized table, CSS grids,
 hover selectors, theme-ui styling, the themes server's client). The 85%
-target would need 19 more shared files, which are exactly that group. They
+target would need 18 more shared files, which are exactly that group. They
 stay per target: sharing them would change how web renders, and no shared
 layout contract exists for them yet. The share is reported, not enforced.
 
@@ -89,7 +89,6 @@ Each is a few lines.
 | `components/navigation-menu/index.tsx`                                                                                     | Web reorders the sidebar with @dnd-kit (DndContext, sensors, DragOverlay); desktop's ReorderableList uses the kit's SortableList.                                                           |
 | `components/note/index.tsx`                                                                                                | Web styles with theme-ui's `useThemeUI` and `alpha`; desktop uses the kit's data colours and opens and prints through @platform.                                                            |
 | `components/notebook-picker.tsx`                                                                                           | Web reveals the add buttons with `:hover`/`:focus-within` selectors on a VirtualizedTree; desktop draws flat rows in a ScrollContainer.                                                     |
-| `components/otp-input/index.tsx`                                                                                           | Web reads a pasted code from the input's paste event; the desktop text field raises none.                                                                                                   |
 | `components/pdf-preview/index.tsx`                                                                                         | Web uses @react-pdf-viewer (DOM, canvas, its stylesheet); desktop uses the kit's PDF viewer.                                                                                                |
 | `components/publish-view/index.tsx`                                                                                        | Web binds the form with react-hook-form; desktop keeps it in local state.                                                                                                                   |
 | `components/theme-provider/index.tsx`                                                                                      | Web writes the theme into a style element, a theme-color meta and the html element; desktop has no document.                                                                                |
