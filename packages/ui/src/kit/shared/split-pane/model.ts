@@ -21,7 +21,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 // limits of each pane, what is saved between sessions, dragging a sash (with
 // snapping, collapsing and handing the drag on to the pane before), and
 // collapse, expand and reset. These are the rules apps/universal/web's split
-// pane always had; `split-pane.tsx` draws them on both targets.
+// pane always had; `index.tsx` draws them on both targets.
 
 export interface PaneConfig {
   id: string;

@@ -29,12 +29,12 @@ import {
   type ComponentType,
   type ReactElement
 } from "react";
-import type { PointerMoveEvent } from "../contracts/primitives";
+import type { PointerMoveEvent } from "../../contracts/primitives";
 import type {
   PaneProps,
   SplitPaneHandle,
   SplitPaneProps
-} from "../contracts/layout";
+} from "../../contracts/layout";
 import { config } from "@platform";
 import {
   applySizes,
@@ -46,7 +46,7 @@ import {
   type DragAxis,
   type PaneConfig,
   type PaneModel
-} from "./split-pane-model";
+} from "./model";
 
 // One split pane for both targets, written with the kit's `Box` and `sx`
 // only: the web and native kits draw the same tree. The sizing rules are in

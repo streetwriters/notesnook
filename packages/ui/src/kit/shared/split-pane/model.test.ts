@@ -26,7 +26,7 @@ import {
   expandPane,
   resetPane,
   type SplitStorage
-} from "./split-pane-model";
+} from "./model";
 
 function memory(initial: Record<string, unknown> = {}) {
   const data = new Map(Object.entries(initial));
