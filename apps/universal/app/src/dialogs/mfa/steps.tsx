@@ -17,16 +17,16 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import React, {
-  PropsWithChildren,
-  Suspense,
+import {
   useCallback,
   useEffect,
-  useMemo,
   useRef,
-  useState
+  useState,
+  type PropsWithChildren
 } from "react";
-import { Text, Flex, Button, Box, Image } from "@notesnook/ui-kit";
+import { Button, Flex, Icon, Text, Box } from "@notesnook/ui-kit";
+import { clipboard, files, shell } from "@platform";
+import { QRCode } from "@notesnook/ui-kit";
 import { useSessionState } from "../../hooks/use-session-state";
 import {
   Loading,
@@ -40,13 +40,9 @@ import {
   Checkmark,
   Pro
 } from "../../components/icons";
-import Field from "../../components/field";
+import { Field } from "../components/field";
 import { useTimer } from "../../hooks/use-timer";
-import { phone } from "phone";
 import { db } from "../../common/db";
-import FileSaver from "file-saver";
-import MFA from "../../assets/mfa.svg?url";
-import Fallback2FA from "../../assets/fallback2fa.svg?url";
 import {
   Authenticator,
   StepComponent,
@@ -54,15 +50,15 @@ import {
   StepComponentProps,
   OnNextFunction
 } from "./types";
-import { ErrorText } from "../../components/error-text";
+import { ErrorText } from "../components/error-text";
 import { AuthenticatorType } from "@notesnook/core";
 import { MultifactorDialog } from "./multi-factor-dialog";
 import { strings } from "@notesnook/intl";
 import { withFeatureCheck } from "../../common";
 import { useIsFeatureAvailable } from "@notesnook/common";
-import { clipboard, shell } from "@platform";
-
-const QRCode = React.lazy(() => import("../../re-exports/react-qrcode-logo"));
+import { useStepSubmit } from "./submit";
+import { phone } from "phone";
+import { illustrations } from "./illustrations.generated";
 
 export type Steps = typeof steps;
 export type FallbackSteps = typeof fallbackSteps;
@@ -238,74 +234,69 @@ function ChooseAuthenticator(props: ChooseAuthenticatorProps) {
     .map((a) => Authenticators.find((auth) => auth.type === a))
     .filter((a) => !!a) as Authenticator[];
 
+  useStepSubmit(() => onNext(filteredAuthenticators[selected]));
+
   return (
-    <Flex
-      as="form"
-      id="2faForm"
-      sx={{ overflow: "hidden", flex: 1, flexDirection: "column" }}
-      onSubmit={(e) => {
-        e.preventDefault();
-        const authenticator = filteredAuthenticators[selected];
-        onNext(authenticator);
-      }}
-    >
+    <Flex sx={{ flex: 1, flexDirection: "column" }}>
       {filteredAuthenticators.map((auth, index) => (
-        <Button
+        <Flex
           key={auth.type}
-          type="button"
-          variant={"secondary"}
-          mt={2}
-          sx={{
-            ":first-of-type": { mt: 2 },
-            display: "flex",
-            justifyContent: "start",
-            alignItems: "start",
-            textAlign: "left",
-            bg: selected === index ? "shade" : "transparent",
-            px: 0
-          }}
           onClick={withFeatureCheck(
             auth.type === "sms" ? "sms2FA" : undefined,
             () => setSelected(index)
           )}
+          sx={{
+            mt: 2,
+            flexDirection: "row",
+            alignItems: "flex-start",
+            bg: selected === index ? "shade" : "transparent",
+            borderRadius: "default",
+            p: 1
+          }}
         >
-          <auth.icon
-            className="2fa-icon"
+          <Flex
             sx={{
-              bg: selected === index ? "shade" : "var(--background-secondary)",
+              bg: selected === index ? "shade" : "background-secondary",
               borderRadius: 100,
               width: 35,
               height: 35,
-              mr: 2
+              mr: 2,
+              alignItems: "center",
+              justifyContent: "center"
             }}
-            size={16}
-            color={selected === index ? "accent" : "icon"}
-          />
-          <Text variant={"title"} sx={{ fontWeight: "body" }}>
-            <Flex sx={{ alignItems: "center", gap: 2 }}>
-              {auth.title}{" "}
+          >
+            <auth.icon
+              size={16}
+              color={selected === index ? "accent" : "icon"}
+            />
+          </Flex>
+          <Flex sx={{ flexDirection: "column", flex: 1 }}>
+            <Flex sx={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
+              <Text variant="title" sx={{ fontWeight: "body" }}>
+                {auth.title}
+              </Text>
               {sms2FAFeature?.isAllowed === false && auth.type === "sms" && (
                 <Pro size={16} color="orange" />
               )}
+              {auth.recommended ? (
+                <Text
+                  variant="subBody"
+                  sx={{
+                    bg: "shade",
+                    px: 1,
+                    borderRadius: "default",
+                    color: "accent"
+                  }}
+                >
+                  {strings.recommended()}
+                </Text>
+              ) : null}
             </Flex>
-            {auth.recommended ? (
-              <Text
-                as="span"
-                variant={"subBody"}
-                bg="shade"
-                px={1}
-                sx={{ borderRadius: "default", color: "accent" }}
-              >
-                {strings.recommended()}
-              </Text>
-            ) : (
-              false
-            )}
-            <Text as="div" variant="body" mt={1} sx={{ fontWeight: "normal" }}>
+            <Text variant="body" sx={{ mt: 1, fontWeight: "normal" }}>
               {auth.subtitle}
             </Text>
-          </Text>
-        </Button>
+          </Flex>
+        </Flex>
       ))}
     </Flex>
   );
@@ -338,7 +329,10 @@ function AuthenticatorSelector(props: AuthenticatorSelectorProps) {
 
 function SetupAuthenticatorApp(props: SetupAuthenticatorProps) {
   const { onSubmitCode } = props;
-  const [authenticatorDetails, setAuthenticatorDetails] = useState({
+  const [authenticatorDetails, setAuthenticatorDetails] = useState<{
+    sharedKey: string | null;
+    authenticatorUri: string | null;
+  }>({
     sharedKey: null,
     authenticatorUri: null
   });
@@ -355,33 +349,34 @@ function SetupAuthenticatorApp(props: SetupAuthenticatorProps) {
       codeHelpText={strings.mfaScanQrCodeHelpText()}
       onSubmitCode={onSubmitCode}
     >
-      <Text variant={"body"}>{strings.mfaScanQrCode()}</Text>
-      <Box sx={{ alignSelf: "center" }}>
+      <Text variant="body">{strings.mfaScanQrCode()}</Text>
+      <Flex sx={{ alignSelf: "center", my: 1 }}>
         {authenticatorDetails.authenticatorUri ? (
-          <Suspense fallback={<Loading />}>
-            <QRCode
-              value={authenticatorDetails.authenticatorUri}
-              ecLevel={"M"}
-              size={150}
-            />
-          </Suspense>
+          <QRCode
+            value={authenticatorDetails.authenticatorUri}
+            ecLevel="M"
+            size={150}
+          />
         ) : (
           <Loading />
         )}
-      </Box>
-      <Text variant={"subBody"}>{`${strings.scanQrError()}:`}</Text>
+      </Flex>
+      <Text variant="subBody">{`${strings.scanQrError()}:`}</Text>
       <Flex
-        bg="var(--background-secondary)"
-        mt={2}
-        sx={{ borderRadius: "default", alignItems: "center" }}
-        p={1}
+        sx={{
+          bg: "background-secondary",
+          mt: 2,
+          borderRadius: "default",
+          alignItems: "center",
+          flexDirection: "row",
+          p: 1
+        }}
       >
         <Text
-          className="selectable"
-          ml={1}
+          selectable
           sx={{
+            ml: 1,
             flex: 1,
-            overflowWrap: "anywhere",
             color: "paragraph",
             fontSize: "body",
             fontFamily: "monospace"
@@ -394,9 +389,7 @@ function SetupAuthenticatorApp(props: SetupAuthenticatorProps) {
           )}
         </Text>
         <Button
-          type="button"
           variant="secondary"
-          sx={{ display: "flex", alignItems: "center" }}
           onClick={async () => {
             if (!authenticatorDetails.sharedKey) return;
             await clipboard.write({
@@ -412,6 +405,24 @@ function SetupAuthenticatorApp(props: SetupAuthenticatorProps) {
         </Button>
       </Flex>
     </VerifyAuthenticatorForm>
+  );
+}
+
+function SendCodeLabel(props: {
+  isSending: boolean;
+  enabled: boolean;
+  elapsed: number;
+}) {
+  return (
+    <Text variant="body">
+      {props.isSending ? (
+        <Loading size={18} />
+      ) : props.enabled ? (
+        strings.sendCode()
+      ) : (
+        strings.resendCode(props.elapsed)
+      )}
+    </Text>
   );
 }
 
@@ -436,23 +447,21 @@ function SetupEmail(props: SetupAuthenticatorProps) {
       onSubmitCode={onSubmitCode}
     >
       <Flex
-        mt={2}
-        bg="var(--background-secondary)"
         sx={{
+          mt: 2,
+          bg: "background-secondary",
           borderRadius: "default",
-          overflowWrap: "anywhere",
-          alignItems: "center"
+          alignItems: "center",
+          flexDirection: "row"
         }}
       >
         <Text
-          ml={2}
-          sx={{ flex: 1, fontSize: "subtitle", fontFamily: "monospace" }}
+          sx={{ ml: 2, flex: 1, fontSize: "subtitle", fontFamily: "monospace" }}
         >
           {email}
         </Text>
         <Button
-          type="button"
-          variant={"secondary"}
+          variant="secondary"
           sx={{ p: 2, m: 0, alignSelf: "center" }}
           disabled={isSending || !enabled}
           onClick={async () => {
@@ -469,13 +478,11 @@ function SetupEmail(props: SetupAuthenticatorProps) {
             }
           }}
         >
-          {isSending ? (
-            <Loading size={18} />
-          ) : enabled ? (
-            strings.sendCode()
-          ) : (
-            strings.resendCode(elapsed)
-          )}
+          <SendCodeLabel
+            isSending={isSending}
+            enabled={enabled}
+            elapsed={elapsed}
+          />
         </Button>
       </Flex>
       <ErrorText error={error} />
@@ -489,7 +496,6 @@ function SetupSMS(props: SetupAuthenticatorProps) {
   const [error, setError] = useState<string>();
   const [phoneNumber, setPhoneNumber] = useState<string>();
   const { elapsed, enabled, setEnabled } = useTimer(`2fa.sms`, 60);
-  const inputRef = useRef<HTMLInputElement>(null);
 
   return (
     <VerifyAuthenticatorForm
@@ -497,23 +503,18 @@ function SetupSMS(props: SetupAuthenticatorProps) {
       onSubmitCode={onSubmitCode}
     >
       <Field
-        inputRef={inputRef}
         id="phone-number"
-        name="phone-number"
         helpText={strings.mfaSmsDesc()}
         label={strings.phoneNumber()}
         sx={{ mt: 2 }}
         autoFocus
         required
-        styles={{
-          input: { flex: 1 }
-        }}
-        placeholder={"+1234567890"}
-        onChange={() => {
-          const number = inputRef.current?.value;
+        placeholder="+1234567890"
+        onChange={({ target: { value: text } }) => {
+          const number = text;
           if (!number) return setError("");
-          const validationResult = phone(number);
 
+          const validationResult = phone(number);
           if (validationResult.isValid) {
             setPhoneNumber(validationResult.phoneNumber);
             setError("");
@@ -525,15 +526,11 @@ function SetupSMS(props: SetupAuthenticatorProps) {
         action={{
           disabled: !!error || isSending || !enabled,
           component: (
-            <Text variant={"body"}>
-              {isSending ? (
-                <Loading size={18} />
-              ) : enabled ? (
-                strings.sendCode()
-              ) : (
-                strings.resendCode(elapsed)
-              )}
-            </Text>
+            <SendCodeLabel
+              isSending={isSending}
+              enabled={enabled}
+              elapsed={elapsed}
+            />
           ),
           onClick: async () => {
             if (!phoneNumber) {
@@ -563,7 +560,7 @@ function SetupSMS(props: SetupAuthenticatorProps) {
 function BackupRecoveryCodes(props: TwoFactorEnabledProps) {
   const { onNext, onError } = props;
   const [codes, setCodes] = useState<string[]>([]);
-  const recoveryCodesRef = useRef<HTMLDivElement>(null);
+  const [copied, setCopied] = useState(false);
   const generate = useCallback(async () => {
     onError && onError("");
     try {
@@ -581,81 +578,59 @@ function BackupRecoveryCodes(props: TwoFactorEnabledProps) {
     })();
   }, [generate]);
 
-  const actions = useMemo(
-    () => [
-      {
-        title: strings.print(),
-        icon: Print,
-        action: async () => {
-          if (!recoveryCodesRef.current) return;
-          await shell.printHtml(
-            "Notesnook 2FA Recovery Codes",
-            recoveryCodesRef.current.outerHTML
-          );
-        }
-      },
-      {
-        title: strings.copy(),
-        icon: Copy,
-        action: async () => {
-          await clipboard.write({ "text/plain": codes.join("\n") });
-          const button = document.getElementById("btn-copy");
-          if (!button) return;
+  useStepSubmit(() => onNext(props.authenticatorType));
 
-          const buttonText = button.querySelector(".title");
-          if (!buttonText) return;
-
-          buttonText.innerHTML = "Copied!";
-          setTimeout(() => {
-            buttonText.innerHTML = "Copy";
-          }, 2500);
-        }
-      },
-      {
-        title: strings.network.download(),
-        icon: Download,
-        action: () => {
-          FileSaver.saveAs(
-            new Blob([Buffer.from(codes.join("\n"))]),
-            `notesnook-recovery-codes.txt`
-          );
-        }
-      },
-      { title: strings.regenerate(), icon: Refresh, action: generate }
-    ],
-    [codes, generate]
-  );
+  const actions = [
+    {
+      title: strings.print(),
+      icon: Print,
+      action: async () => {
+        await shell.printHtml(
+          "Notesnook 2FA Recovery Codes",
+          `<pre>${codes.join("\n")}</pre>`
+        );
+      }
+    },
+    {
+      title: copied ? "Copied!" : strings.copy(),
+      icon: Copy,
+      action: async () => {
+        await clipboard.write({ "text/plain": codes.join("\n") });
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2500);
+      }
+    },
+    {
+      title: strings.network.download(),
+      icon: Download,
+      action: async () => {
+        const file = await files.create("notesnook-recovery-codes.txt");
+        await file.write(new TextEncoder().encode(codes.join("\n")));
+        await file.close();
+      }
+    },
+    { title: strings.regenerate(), icon: Refresh, action: generate }
+  ];
 
   return (
-    <Flex
-      as="form"
-      id="2faForm"
-      onSubmit={(e) => {
-        e.preventDefault();
-        onNext(props.authenticatorType);
-      }}
-      sx={{ flexDirection: "column" }}
-    >
-      <Box
-        className="selectable"
-        ref={recoveryCodesRef}
+    <Flex sx={{ flexDirection: "column" }}>
+      <Flex
         sx={{
-          display: "grid",
-          gridTemplateColumns: "1fr 1fr 1fr 1fr",
-          bg: "var(--background-secondary)",
+          flexDirection: "row",
+          flexWrap: "wrap",
+          bg: "background-secondary",
           p: 2,
           gap: 1,
-          columnGap: 2,
           borderRadius: "default"
         }}
       >
         {codes.map((code) => (
           <Text
             key={code}
-            className="selectable"
-            as="code"
-            variant={"body"}
+            selectable
+            variant="body"
             sx={{
+              width: "24%",
               fontFamily: "monospace",
               textAlign: "center",
               fontWeight: "body",
@@ -665,21 +640,24 @@ function BackupRecoveryCodes(props: TwoFactorEnabledProps) {
             {code}
           </Text>
         ))}
-      </Box>
-      <Flex sx={{ justifyContent: "start", alignItems: "center", mt: 2 }}>
+      </Flex>
+      <Flex
+        sx={{
+          flexDirection: "row",
+          justifyContent: "flex-start",
+          alignItems: "center",
+          mt: 2
+        }}
+      >
         {actions.map((action) => (
           <Button
             key={action.title}
-            id={`btn-${action.title.toLowerCase()}`}
-            type="button"
             variant="secondary"
-            mr={1}
-            py={1}
-            sx={{ display: "flex", alignItems: "center" }}
+            sx={{ mr: 1, py: 1, flexDirection: "row", alignItems: "center" }}
             onClick={action.action}
           >
-            <action.icon size={15} sx={{ mr: "2px" }} />
-            <span className="title">{action.title}</span>
+            <action.icon size={15} />
+            <Text>{action.title}</Text>
           </Button>
         ))}
       </Flex>
@@ -693,39 +671,36 @@ type TwoFactorEnabledProps = StepComponentProps<AuthenticatorTypeOnNext> & {
 function TwoFactorEnabled(props: TwoFactorEnabledProps) {
   return (
     <Flex
-      mb={2}
       sx={{
+        mb: 2,
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center"
       }}
     >
-      <Image src={MFA} style={{ flexShrink: 0, width: 120, height: 120 }} />
+      <Icon svg={illustrations.mfa} size={120} />
       <Text
-        variant={"heading"}
-        mt={2}
-        sx={{ fontSize: "subheading", textAlign: "center" }}
+        variant="heading"
+        sx={{ mt: 2, fontSize: "subheading", textAlign: "center" }}
       >
         {strings.twoFactorAuthEnabled()}
       </Text>
       <Text
-        variant={"body"}
-        mt={1}
-        sx={{ textAlign: "center", color: "var(--paragraph-secondary)" }}
+        variant="body"
+        sx={{ mt: 1, textAlign: "center", color: "paragraph-secondary" }}
       >
         {strings.mfaDone()}
       </Text>
       <Button
-        mt={2}
-        sx={{ borderRadius: 100, px: 6 }}
+        sx={{ mt: 2, borderRadius: 100, px: 6 }}
         onClick={() => props.onClose?.(true)}
       >
-        {strings.done()}
+        <Text>{strings.done()}</Text>
       </Button>
 
       <Button
-        variant={"anchor"}
-        mt={2}
+        variant="anchor"
+        sx={{ mt: 2 }}
         onClick={() => {
           props.onClose && props.onClose(true);
           setTimeout(async () => {
@@ -735,7 +710,7 @@ function TwoFactorEnabled(props: TwoFactorEnabledProps) {
           }, 100);
         }}
       >
-        {strings.secondary2faMethod()}
+        <Text>{strings.secondary2faMethod()}</Text>
       </Button>
     </Flex>
   );
@@ -749,37 +724,31 @@ function Fallback2FAEnabled(props: Fallback2FAEnabledProps) {
   const { fallbackMethod, primaryMethod, onClose } = props;
   return (
     <Flex
-      mb={2}
       sx={{
+        mb: 2,
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center"
       }}
     >
-      <Image
-        src={Fallback2FA}
-        style={{ flexShrink: 0, width: 200, height: 200 }}
-      />
+      <Icon svg={illustrations.fallback2fa} size={200} />
       <Text
-        variant={"heading"}
-        mt={2}
-        sx={{ fontSize: "subheading", textAlign: "center" }}
+        variant="heading"
+        sx={{ mt: 2, fontSize: "subheading", textAlign: "center" }}
       >
         {strings.fallbackMethodEnabled()}
       </Text>
       <Text
-        variant={"body"}
-        mt={1}
-        sx={{ textAlign: "center", color: "var(--paragraph-secondary)" }}
+        variant="body"
+        sx={{ mt: 1, textAlign: "center", color: "paragraph-secondary" }}
       >
         {strings.mfaFallbackMethodText(fallbackMethod, primaryMethod)}
       </Text>
       <Button
-        mt={2}
-        sx={{ borderRadius: 100, px: 6 }}
+        sx={{ mt: 2, borderRadius: 100, px: 6 }}
         onClick={() => onClose?.(true)}
       >
-        {strings.done()}
+        <Text>{strings.done()}</Text>
       </Button>
     </Flex>
   );
@@ -787,42 +756,45 @@ function Fallback2FAEnabled(props: Fallback2FAEnabledProps) {
 
 function VerifyAuthenticatorForm(props: VerifyAuthenticatorFormProps) {
   const { codeHelpText, onSubmitCode, children } = props;
-  const formRef = useRef<HTMLFormElement>(null);
+  const code = useRef("");
+  const submit = useCallback(() => {
+    if (code.current.length !== 6) return;
+    onSubmitCode(code.current);
+  }, [onSubmitCode]);
+  useStepSubmit(submit);
+
   return (
-    <Flex
-      ref={formRef}
-      as="form"
-      id="2faForm"
-      sx={{ overflow: "hidden", flex: 1, flexDirection: "column" }}
-      onSubmit={async (e) => {
-        if (!formRef.current) return;
-        e.preventDefault();
-        const form = new FormData(formRef.current);
-        const code = form.get("code");
-        if (!code || code.toString().length !== 6) return;
-        onSubmitCode(code.toString());
-      }}
-    >
+    <Flex sx={{ flex: 1, flexDirection: "column" }}>
       {children}
-      <Field
-        id="code"
-        name="code"
-        helpText={codeHelpText}
-        label={strings.enterSixDigitCode()}
-        sx={{ alignItems: "center", mt: 2 }}
-        required
-        placeholder="010101"
-        type="number"
-        variant="clean"
-        styles={{
-          input: {
-            width: "100%",
-            fontSize: 38,
-            fontFamily: "monospace",
-            textAlign: "center"
-          }
+      <Box
+        as="form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          submit();
         }}
-      />
+      >
+        <Field
+          id="code"
+          helpText={codeHelpText}
+          label={strings.enterSixDigitCode()}
+          sx={{ alignItems: "center", mt: 2 }}
+          required
+          placeholder="010101"
+          variant="clean"
+          maxLength={6}
+          styles={{
+            input: {
+              width: "100%",
+              fontSize: 38,
+              fontFamily: "monospace",
+              textAlign: "center"
+            }
+          }}
+          onChange={({ target: { value: text } }) =>
+            (code.current = text.trim())
+          }
+        />
+      </Box>
     </Flex>
   );
 }

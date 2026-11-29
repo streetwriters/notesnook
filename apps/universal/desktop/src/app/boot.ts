@@ -79,6 +79,7 @@ export type BootOptions = {
   openPdf?: { base64: string; hash?: string };
   openLightbox?: { image: string };
   openAvatarEditor?: { image: string };
+  openMultifactorDialog?: { primaryMethod?: "app" | "sms" | "email" };
   attachmentBench?: import("./dev/attachment-bench").AttachmentBench;
   resetConfig?: boolean;
   delayDatabaseMs?: number;
@@ -267,6 +268,12 @@ async function run(options: BootOptions) {
     PdfPreviewDialog.show({
       url: `data:application/pdf;base64,${base64}`,
       hash: hash ?? "e2e-pdf"
+    });
+  }
+  if (environment.isDev && options.openMultifactorDialog) {
+    const { MultifactorDialog } = await import("./dialogs/mfa/multi-factor-dialog");
+    MultifactorDialog.show({
+      primaryMethod: options.openMultifactorDialog.primaryMethod
     });
   }
   if (environment.isDev && options.openAvatarEditor) {

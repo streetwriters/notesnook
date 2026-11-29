@@ -49,3 +49,15 @@ fs.writeFileSync(
   `${header}export const illustrations: Record<string, string> = {\n${illustrations.join(",\n")}\n};\n`
 );
 console.log(`${illustrations.length} illustrations`);
+
+// The two-factor dialog's illustrations (themed through CSS variables).
+const mfaIllustrations = ["mfa", "fallback2fa"].map(
+  (name) =>
+    `  ${JSON.stringify(name)}: ${JSON.stringify(
+      fs.readFileSync(path.join(assetsDir, `${name}.svg`), "utf8").replace(/\n/g, "")
+    )}`
+);
+fs.writeFileSync(
+  path.join(root, "apps/universal/app/src/dialogs/mfa/illustrations.generated.ts"),
+  `${header}export const illustrations: Record<string, string> = {\n${mfaIllustrations.join(",\n")}\n};\n`
+);

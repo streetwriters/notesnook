@@ -13,14 +13,14 @@ Before sharing began (commit 3ec31cd77), 284 file paths existed in both
 clients' app folders. Two of them, `views/recovery.tsx` and
 `views/email-confirmed.tsx`, are web-only (the links open in a browser, and the
 desktop app has no way to reach them), so desktop's copies were deleted and
-the base is 282. 237 of them (84.0%) now live once in `app/src`. The 43
+the base is 282. 239 of them (84.8%) now live once in `app/src`. The 41
 that stay per target are listed below (two more now exist on one side only:
 web's `components/title-bar` was deleted and `utils/html.ts` is only web's),
 in four kinds: the shell and entry points, the editor (Tiptap against the
 native editor), the platform and service wiring, and the files that need the DOM, CSS or a web-only
 library (web's virtualized table, CSS grids,
 hover selectors, theme-ui styling, the themes server's client). The 85%
-target would need 3 more shared files, which are exactly that group. They
+target would need 1 more shared files, which are exactly that group. They
 stay per target: sharing them would change how web renders, and no shared
 layout contract exists for them yet. The share is reported, not enforced.
 
@@ -97,7 +97,6 @@ Each is a few lines.
 | `dialogs/buy-dialog/paddle.tsx`                                                                                            | Web embeds Paddle.js checkout (iframe, window messages); desktop shows checkout in the kit's WebView.                                                                                       |
 | `dialogs/command-palette/command-palette-dialog.tsx`                                                                       | Web uses react-virtuoso's GroupedVirtuoso and `<b>` highlights; desktop the kit's Virtuoso.                                                                                                 |
 | `dialogs/feature-dialog.tsx`                                                                                               | Web reads `Config.has`, which desktop's config service (MMKV, no key listing) doesn't have.                                                                                                 |
-| `dialogs/mfa/multi-factor-dialog.tsx`, `dialogs/mfa/steps.tsx`                                                             | Web submits the steps as a DOM form and uses phone, file-saver and react-qrcode-logo; desktop submits through `mfa/submit.ts` and saves through @platform.                                  |
 | `dialogs/note-linking-dialog.tsx`                                                                                          | Web takes LinkAttributes from Tiptap; desktop declares the native editor's.                                                                                                                 |
 | `dialogs/settings/components/customize-toolbar.tsx`                                                                        | Web edits Tiptap's toolbar with @dnd-kit and DOM lookups; desktop the native editor's with the kit's SortableList.                                                                          |
 | `dialogs/settings/components/themes-selector.tsx`                                                                          | Web lists themes with the tRPC client and React Query; desktop with the fetch client.                                                                                                       |

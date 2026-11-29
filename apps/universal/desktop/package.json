@@ -81,6 +81,7 @@
     "hotkeys-js": "^3.13.7",
     "mutative": "^1.3.0",
     "openpgp": "6.3.2",
+    "phone": "^3.1.75",
     "qrcode-generator": "^1.4.4",
     "react": "19.2.3",
     "react-native": "0.87.1",

@@ -1235,7 +1235,7 @@ export const Icon = forwardRef<UIElement, Contract.IconProps>(function Icon(
     >
       {svgDocument ? (
         <SvgXml
-          xml={svgDocument}
+          xml={resolveCssVars(svgDocument, context.colors)}
           width={pixels}
           height={pixels}
           color={color}

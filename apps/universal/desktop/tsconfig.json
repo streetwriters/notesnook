@@ -98,6 +98,9 @@
       "cronosjs": [
         "./node_modules/cronosjs/dist-types/index.d.ts"
       ],
+      "phone": [
+        "./node_modules/phone/dist/index.d.ts"
+      ],
       "validator/lib/isEmail": [
         "./node_modules/@types/validator/lib/isEmail.d.ts"
       ],
