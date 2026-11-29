@@ -211,7 +211,9 @@ export function HeadlessAuth(props: AuthProps) {
   if (!isReady) return <></>;
 
   return (
-    <ScrollContainer sx={{ flex: 1 }}>
+    <ScrollContainer
+      sx={{ flexDirection: "column", zIndex: 1, flex: 1, flexShrink: 0 }}
+    >
       {Route && (
         <Route
           openURL={openURL}
@@ -408,7 +410,7 @@ function SessionExpiry(props: BaseAuthComponentProps<"sessionExpiry">) {
       title={strings.sessionExpired()}
       subtitle={
         <Flex bg="shade" p={1} sx={{ borderRadius: "default" }}>
-          <Text sx={{ fontSize: "body", color: "accent" }}>
+          <Text as="span" sx={{ fontSize: "body", color: "accent" }}>
             {strings.sessionExpiredDesc(user ? maskEmail(user.email) : "")}
           </Text>
         </Flex>
@@ -519,7 +521,7 @@ function RecoverySuccessCard({ email }: { email: string }) {
           border: "1px solid",
           borderColor: "border",
           borderRadius: "radius4",
-          boxShadow: "menu"
+          boxShadow: "0px 4px 25px 0px rgba(0,0,0,0.04)"
         }}
       >
         <CheckCircle size={40} color="accent" />
@@ -550,7 +552,9 @@ function RecoverySuccessCard({ email }: { email: string }) {
             }}
           >
             We&apos;ve sent instructions to recover your account to{" "}
-            <Text sx={{ color: "accent" }}>{email}</Text>
+            <Text as="span" sx={{ color: "accent" }}>
+              {email}
+            </Text>
           </Text>
         </Flex>
         <Box
@@ -614,6 +618,7 @@ function AccountRecovery(props: BaseAuthComponentProps<"recover">) {
               {"\n"}
             </Text>
             <SubtitleWithAction
+              color="paragraph-secondary"
               text={strings.rememberedYourPassword()}
               action={{
                 text: strings.logIn(),
@@ -635,7 +640,7 @@ function AccountRecovery(props: BaseAuthComponentProps<"recover">) {
         const url = await db.user.recoverAccount(form.email.toLowerCase());
         console.log(url);
         if (environment.isTesting) {
-          shell.openUrl(url);
+          shell.openUrl(url, "_self");
           return;
         }
         setRecoveryEmail(form.email);
@@ -783,7 +788,7 @@ function MFACode(props: BaseAuthComponentProps<"mfa:code">) {
                 sx={{
                   fontFamily: "body",
                   fontSize: "sm",
-                  color: "paragraph",
+                  color: "label",
                   fontWeight: 400
                 }}
               >
@@ -854,7 +859,9 @@ function MFACode(props: BaseAuthComponentProps<"mfa:code">) {
                           }}
                         >
                           {`${strings.resendCodeWait()} `}
-                          <Text sx={{ color: "accent" }}>{elapsed}s</Text>
+                          <Text as="span" sx={{ color: "accent" }}>
+                            {elapsed}s
+                          </Text>
                         </Text>
                       )}
                     </Flex>
@@ -884,6 +891,7 @@ function MFACode(props: BaseAuthComponentProps<"mfa:code">) {
               type="button"
               variant="secondary"
               sx={{
+                display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
                 p: "spacing5",
@@ -987,79 +995,80 @@ function MFASelector(props: BaseAuthComponentProps<"mfa:select">) {
       openURL={openURL}
       onSubmit={async () => undefined}
     >
-      {MFAMethods.map(
-        (method) =>
-          isValidMethod(method.type) && (
-            <Button
-              type="button"
-              key={method.type}
-              variant="secondary"
+      {MFAMethods.filter((method) => isValidMethod(method.type)).map(
+        (method, index) => (
+          <Button
+            type="button"
+            key={method.type}
+            variant="secondary"
+            sx={{
+              display: "flex",
+              mt: index > 0 ? 10 : 0,
+              alignItems: "center",
+              justifyContent: "space-between",
+              bg: "background-secondary",
+              alignSelf: "stretch",
+              p: "spacing5",
+              gap: 20,
+              borderRadius: 10,
+
+              textAlign: "left"
+            }}
+            onClick={() => {
+              formData.selectedMethod = method.type;
+              navigate("mfa:code", formData);
+            }}
+          >
+            <Flex
               sx={{
                 alignItems: "center",
-                justifyContent: "space-between",
-                bg: "background-secondary",
-                alignSelf: "stretch",
-                p: "spacing5",
-                gap: 20,
-                borderRadius: 10,
-
-                textAlign: "left"
-              }}
-              onClick={() => {
-                formData.selectedMethod = method.type;
-                navigate("mfa:code", formData);
+                gap: 10,
+                flex: 1,
+                minWidth: 0
               }}
             >
               <Flex
                 sx={{
+                  bg: "background-tertiary",
+                  borderRadius: "radius1",
+                  width: 32,
+                  height: 32,
                   alignItems: "center",
-                  gap: 10,
-                  flex: 1,
-                  minWidth: 0
+                  justifyContent: "center",
+                  flexShrink: 0
                 }}
               >
-                <Flex
-                  sx={{
-                    bg: "background-tertiary",
-                    borderRadius: "radius1",
-                    width: 32,
-                    height: 32,
-                    alignItems: "center",
-                    justifyContent: "center",
-                    flexShrink: 0
-                  }}
-                >
-                  <method.icon size={15} color="icon" />
-                </Flex>
-                <Flex
-                  sx={{
-                    flexDirection: "column",
-                    gap: "spacing3"
-                  }}
-                >
-                  <Text
-                    sx={{
-                      fontWeight: 500,
-                      color: "heading",
-                      fontSize: "sm"
-                    }}
-                  >
-                    {method.title}
-                  </Text>
-                  <Text
-                    sx={{
-                      fontWeight: 400,
-                      color: "paragraph",
-                      fontSize: "xs"
-                    }}
-                  >
-                    {method.description}
-                  </Text>
-                </Flex>
+                <method.icon size={15} color="icon" />
               </Flex>
-              <CaretRight size={13} />
-            </Button>
-          )
+              <Flex
+                sx={{
+                  flexDirection: "column",
+                  gap: "spacing3"
+                }}
+              >
+                <Text
+                  sx={{
+                    fontWeight: 500,
+                    color: "heading",
+                    fontSize: "sm"
+                  }}
+                >
+                  {method.title}
+                </Text>
+                <Text
+                  sx={{
+                    fontWeight: 400,
+                    color: "paragraph",
+                    fontSize: "xs"
+                  }}
+                >
+                  {method.description}
+                </Text>
+              </Flex>
+            </Flex>
+            <CaretRight size={13} />
+          </Button>
+        )
       )}
     </AuthForm>
   );
@@ -1263,6 +1272,7 @@ export function AuthFormContainer<
 
 type SubtitleWithActionProps = {
   text: string;
+  color?: "paragraph" | "paragraph-secondary";
   action: {
     text: string;
     onClick: () => void;
@@ -1275,7 +1285,7 @@ function SubtitleWithAction(props: SubtitleWithActionProps) {
         sx={{
           fontSize: "sm",
           textAlign: "left",
-          color: "paragraph",
+          color: props.color ?? "paragraph",
           fontWeight: 400
         }}
       >
@@ -1311,6 +1321,7 @@ export const authFieldProps = {
       color: "paragraph",
       fontSize: "xs",
       borderRadius: "radius2",
+      outline: 0,
       bg: "background-secondary",
       py: "spacing6",
       px: "spacing4"
