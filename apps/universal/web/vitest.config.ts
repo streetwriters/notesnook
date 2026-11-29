@@ -27,6 +27,10 @@ export default defineConfig({
   resolve: {
     alias: [
       {
+        find: /^@notesnook\/ui-kit\/(shared\/.*)$/,
+        replacement: path.join(__dirname, "../../../packages/ui/src/kit") + "/$1"
+      },
+      {
         find: /^@notesnook\/ui-kit$/,
         replacement: path.join(__dirname, "../../../packages/ui/src/kit/web/index.ts")
       },

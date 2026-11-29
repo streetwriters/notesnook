@@ -10,13 +10,13 @@ a file is identical in both client folders or is missing from this list.
 ## How much is shared
 
 Before sharing began (commit 3ec31cd77), 284 file paths existed in both
-clients' app folders. 210 of them (73.9%) now live once in `app/src`. The 74
+clients' app folders. 211 of them (74.3%) now live once in `app/src`. The 73
 that stay per target are listed below, in four groups: 8 are the shell and
 entry points, 10 the editor (Tiptap against the native editor), 24 the
-platform and service wiring, and 32 that need the DOM, CSS or a web-only
+platform and service wiring, and 31 that need the DOM, CSS or a web-only
 library (web's virtualized lists, react-modal, DOM scroll and split panes, CSS
 grids, hover selectors, theme-ui styling, the themes server's client). The 85%
-target would need 32 more shared files, which are exactly that group. They
+target would need 31 more shared files, which are exactly that group. They
 stay per target: sharing them would change how web renders, and no shared
 layout contract exists for them yet. The share is reported, not enforced.
 
@@ -117,7 +117,6 @@ Each is a few lines.
 | `dialogs/settings/components/themes-selector.tsx`                                                                          | Web lists themes with the tRPC client and React Query; desktop with the fetch client.                                                                                                       |
 | `hooks/use-drag-handler.ts`                                                                                                | Web checks drag bounds on DOM elements; desktop's host reports enter and leave itself.                                                                                                      |
 | `hooks/use-slider.ts`                                                                                                      | Web slides by scroll position of DOM nodes; desktop by an index.                                                                                                                            |
-| `hooks/use-window-controls.ts`                                                                                             | Web's own hook over windowControls; desktop re-exports the kit's.                                                                                                                           |
 | `interfaces/key-store.ts`, `interfaces/key-value.ts`                                                                       | Each keeps the key storage it has always written: web IndexedDB with CryptoKey objects, desktop the platform's kvStore and safeStorage. Data written before the move must open unchanged.   |
 | `utils/feature-check.ts`                                                                                                   | Web probes browser APIs (OPFS, Cache, transferable streams); desktop reads fixed answers from environment.                                                                                  |
 | `utils/file-picker.ts`                                                                                                     | Web also turns picks into DOM Files (`pickFiles`) for code that streams them.                                                                                                               |

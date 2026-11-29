@@ -114,6 +114,12 @@ export default defineConfig({
           "/$1$2"
       },
       {
+        // the kit's shared modules (`shared/...`), as desktop's Metro resolves them
+        find: /^@notesnook\/ui-kit\/(shared\/.*)$/,
+        replacement:
+          path.join(__dirname, "../../../packages/ui/src/kit") + "/$1"
+      },
+      {
         // the shared editor UI's web target (packages/ui/src/kit/web)
         find: /^@notesnook\/ui-kit$/,
         replacement: path.join(
