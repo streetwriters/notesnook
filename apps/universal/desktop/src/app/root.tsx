@@ -25,6 +25,7 @@ import { boot, prepareBoot, type BootOptions } from "./boot";
 import { Demo, type Status } from "./demo";
 import { PlatformSmoke } from "./platform-smoke";
 import { OtpHarness } from "./otp-harness";
+import { RecoveryKeyHarness } from "./recovery-key-harness";
 import { getRoute } from "./bootstrap";
 import { useStore as useNoteStore } from "./stores/note-store";
 import { useBootStore } from "./stores/boot-store";
@@ -43,7 +44,7 @@ import {
 } from "./components/window-reveal";
 
 export type RootProps = BootOptions & {
-  screen?: "app" | "demo" | "platform" | "otp";
+  screen?: "app" | "demo" | "platform" | "otp" | "recovery-key";
   titleBarInset?: number;
   colorScheme: "light" | "dark";
   onToggleColorScheme: () => void;
@@ -107,6 +108,13 @@ function RootContent(props: RootProps) {
         <OtpHarness />
       </BaseThemeProvider>
     );
+  if (screen === "recovery-key" && state.status === "ready")
+    return (
+      <BaseThemeProvider sx={{ flex: 1, bg: "background" }}>
+        <RecoveryKeyHarness />
+      </BaseThemeProvider>
+    );
+  if (screen === "recovery-key") return null;
   if (state.status !== "error")
     return (
       <ErrorBoundary>

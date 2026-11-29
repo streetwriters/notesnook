@@ -19,6 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { useRef, useState } from "react";
 import {
+  Button,
   Flex,
   QRCode,
   ScrollContainer,
@@ -27,7 +28,7 @@ import {
   type QRCodeHandle
 } from "@notesnook/ui-kit";
 import { clipboard, files } from "@platform";
-import { rasterAssets } from "../assets/raster.generated";
+import { NotesnookLogo } from "../assets";
 import { db } from "../common/db";
 import Config from "../utils/config";
 import { BaseDialogProps, DialogManager } from "../common/dialog-manager";
@@ -41,6 +42,7 @@ import {
   type Icon
 } from "../components/icons";
 import Dialog from "../components/dialog";
+import { Loader } from "../components/loader";
 
 type RecoveryKeyDialogProps = BaseDialogProps<false>;
 
@@ -68,7 +70,7 @@ export const RecoveryKeyDialog = DialogManager.register(
         <Flex sx={{ flexDirection: "column", mb: "spacing7" }}>
           <Flex sx={{ height: 1, bg: "separator", my: "spacing6" }} />
           {key.status !== "fulfilled" ? (
-            <Text variant="body">{strings.gettingEncryptionKey()}</Text>
+            <Loader title={strings.gettingEncryptionKey()} />
           ) : (
             <SaveRecoveryKey recoveryKey={key.value} />
           )}
@@ -79,16 +81,22 @@ export const RecoveryKeyDialog = DialogManager.register(
 );
 
 function ActionButton(props: {
+  id: string;
   icon: Icon;
   text: string;
   onClick: () => void;
 }) {
   return (
-    <Flex
+    <Button
+      type="button"
+      variant="new_anchor"
+      data-test-id={props.id}
       onClick={props.onClick}
       sx={{
+        display: "flex",
         flexDirection: "row",
         alignItems: "center",
+        textDecoration: "none",
         gap: "spacing3",
         bg: "background",
         border: "1px solid",
@@ -114,7 +122,7 @@ function ActionButton(props: {
       <Text sx={{ fontSize: "sm", fontWeight: 500, color: "heading" }}>
         {props.text}
       </Text>
-    </Flex>
+    </Button>
   );
 }
 
@@ -143,7 +151,15 @@ export function SaveRecoveryKey({ recoveryKey }: { recoveryKey?: string }) {
   };
 
   const handleCopyQRCode = async () => {
-    if (recoveryKey) await clipboard.write({ "text/plain": recoveryKey });
+    if (!qrRef.current) return;
+    try {
+      const png = await qrRef.current.toPNG();
+      await clipboard.writeImage(
+        new Blob([png as BlobPart], { type: "image/png" })
+      );
+    } catch {
+      if (recoveryKey) await clipboard.write({ "text/plain": recoveryKey });
+    }
     flash("copyQR");
   };
 
@@ -250,7 +266,7 @@ export function SaveRecoveryKey({ recoveryKey }: { recoveryKey?: string }) {
             size={150}
             ecLevel="M"
             logo={{
-              src: rasterAssets["notesnook-logo.png"],
+              src: NotesnookLogo,
               width: 40,
               height: 40,
               padding: "square"
@@ -267,6 +283,7 @@ export function SaveRecoveryKey({ recoveryKey }: { recoveryKey?: string }) {
           }}
         >
           <ActionButton
+            id="copy-qr"
             icon={Copy}
             text={
               activeButton === "copyQR"
@@ -276,6 +293,7 @@ export function SaveRecoveryKey({ recoveryKey }: { recoveryKey?: string }) {
             onClick={handleCopyQRCode}
           />
           <ActionButton
+            id="save-qr"
             icon={FloppyDisk}
             text={
               activeButton === "saveQR"
@@ -285,6 +303,7 @@ export function SaveRecoveryKey({ recoveryKey }: { recoveryKey?: string }) {
             onClick={handleDownloadQRCode}
           />
           <ActionButton
+            id="download-key"
             icon={Download}
             text={
               activeButton === "download"
