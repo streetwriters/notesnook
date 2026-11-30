@@ -93,6 +93,9 @@ export function PdfPreview(props: PdfPreviewProps) {
   const [password, setPassword] = useState("");
   const [pageText, setPageText] = useState("");
   const [searchText, setSearchText] = useState("");
+  // Enter can arrive before React commits the last typed text, so the
+  // search reads the text from here rather than from the render.
+  const searchQuery = useRef("");
   const [fullscreen, setFullscreen] = useState(windowControls.isFullscreen());
   useEffect(
     () => windowControls.onStateChanged((s) => setFullscreen(s.fullscreen)),
@@ -172,6 +175,7 @@ export function PdfPreview(props: PdfPreviewProps) {
             onClick={() => {
               setSearchOpen((open) => !open);
               setSearchText("");
+              searchQuery.current = "";
               controller.current?.clearSearch();
             }}
           />
@@ -263,9 +267,13 @@ export function PdfPreview(props: PdfPreviewProps) {
             autoFocus
             placeholder={strings.search()}
             value={searchText}
-            onChange={(e) => setSearchText(e.target.value)}
+            onChange={(e) => {
+              searchQuery.current = e.target.value;
+              setSearchText(e.target.value);
+            }}
             onKeyDown={(e) => {
-              if (e.key === "Enter") controller.current?.search(searchText);
+              if (e.key === "Enter")
+                controller.current?.search(searchQuery.current);
             }}
             sx={{ width: 240 }}
           />
