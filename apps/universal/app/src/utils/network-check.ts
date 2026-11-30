@@ -18,7 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { workers, type WorkerHandle } from "@platform";
-import type { NetworkCheckModule } from "../workers/network-check";
+import type { NetworkCheckModule } from "../workers/network-check.worker";
 
 // The network check runs in a worker, started the first time it is asked for.
 export class NetworkCheck {

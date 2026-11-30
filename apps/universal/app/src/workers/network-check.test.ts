@@ -17,10 +17,19 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { createNetworkCheckModule } from "./network-check";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
-describe("createNetworkCheckModule().waitForInternet", () => {
+const { expose } = vi.hoisted(() => ({ expose: vi.fn() }));
+vi.mock("comlink", () => ({ expose }));
+
+// Importing the worker file exposes its module over comlink; take it from there.
+let networkCheck: { waitForInternet(): Promise<boolean> };
+beforeAll(async () => {
+  await import("./network-check.worker");
+  networkCheck = expose.mock.calls[0][0];
+});
+
+describe("network-check worker's waitForInternet", () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.unstubAllGlobals();
@@ -30,7 +39,7 @@ describe("createNetworkCheckModule().waitForInternet", () => {
     const fetchMock = vi.fn(async () => ({ ok: true }));
     vi.stubGlobal("fetch", fetchMock);
 
-    await expect(createNetworkCheckModule().waitForInternet()).resolves.toBe(true);
+    await expect(networkCheck.waitForInternet()).resolves.toBe(true);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock).toHaveBeenCalledWith("https://api.notesnook.com/health");
   });
@@ -42,7 +51,7 @@ describe("createNetworkCheckModule().waitForInternet", () => {
     });
     vi.stubGlobal("fetch", fetchMock);
 
-    const result = createNetworkCheckModule().waitForInternet();
+    const result = networkCheck.waitForInternet();
     await vi.runAllTimersAsync();
 
     await expect(result).resolves.toBe(false);

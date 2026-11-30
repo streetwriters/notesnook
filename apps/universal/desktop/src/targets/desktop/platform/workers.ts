@@ -20,7 +20,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import { Worker } from "@ammarahmed/react-native-workers";
 import { wrap } from "comlink";
 import type { Workers } from "../../../../../app/src/platform";
-import type { NetworkCheckModule } from "../../../../../app/src/workers/network-check";
+import type { NetworkCheckModule } from "../../../../../app/src/workers/network-check.worker";
 import { taskScheduler } from "./workers/task-scheduler.module";
 
 export const workers: Workers = {
