@@ -18,7 +18,13 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
-import { Flex, Text, Button } from "@notesnook/ui-kit";
+import {
+  Flex,
+  Text,
+  Button,
+  ScrollContainer,
+  useScrollSync
+} from "@notesnook/ui-kit";
 import { Copy, Restore } from "../icons";
 import ContentToggle from "./content-toggle";
 import { store as notesStore } from "../../stores/note-store";
@@ -28,7 +34,6 @@ import {
   DiffEditorSession,
   useEditorStore
 } from "../../stores/editor-store";
-import { ScrollSync, ScrollSyncPane } from "react-scroll-sync";
 import { Editor } from "../editor";
 import { ContentItem, Note } from "@notesnook/core";
 import { UnlockView } from "../unlock";
@@ -41,6 +46,7 @@ type DiffViewerProps = { session: ConflictedEditorSession | DiffEditorSession };
 function DiffViewer(props: DiffViewerProps) {
   const { session } = props;
 
+  const pane = useScrollSync();
   const [selectedContent, setSelectedContent] = useState(-1);
   const [content, setContent] = useState(session.content);
   const [conflictedContent, setConflictedContent] = useState(
@@ -196,169 +202,159 @@ function DiffViewer(props: DiffViewerProps) {
           {strings.noContent()}
         </Text>
       ) : (
-        <ScrollSync>
+        <Flex
+          sx={{
+            flex: "1 1 auto",
+            flexDirection: ["column", "column", "row"],
+            overflow: "hidden"
+          }}
+        >
           <Flex
+            className="firstEditor"
+            data-test-id="first-editor"
             sx={{
               flex: "1 1 auto",
-              flexDirection: ["column", "column", "row"],
-              overflow: "hidden"
+              flexDirection: "column",
+              width: ["100%", "100%", "50%"],
+              height: ["50%", "50%", "100%"]
             }}
           >
-            <Flex
-              className="firstEditor"
-              data-test-id="first-editor"
-              sx={{
-                flex: "1 1 auto",
-                flexDirection: "column",
-                width: ["100%", "100%", "50%"],
-                height: ["50%", "50%", "100%"]
-              }}
-            >
-              {content.locked ? (
-                <UnlockView
-                  title={getFormattedDate(content.dateEdited)}
-                  subtitle={strings.enterPasswordToUnlockVersion()}
-                  buttonTitle={strings.unlock()}
-                  unlock={async (password) => {
-                    const decryptedContent = await db.vault.decryptContent(
-                      content,
-                      password
-                    );
-                    setContent({
-                      ...content,
-                      ...decryptedContent,
-                      locked: false
-                    });
+            {content.locked ? (
+              <UnlockView
+                title={getFormattedDate(content.dateEdited)}
+                subtitle={strings.enterPasswordToUnlockVersion()}
+                buttonTitle={strings.unlock()}
+                unlock={async (password) => {
+                  const decryptedContent = await db.vault.decryptContent(
+                    content,
+                    password
+                  );
+                  setContent({
+                    ...content,
+                    ...decryptedContent,
+                    locked: false
+                  });
+                }}
+              />
+            ) : (
+              <>
+                <ContentToggle
+                  label={
+                    session.type === "diff"
+                      ? strings.olderVersion()
+                      : strings.currentNote()
+                  }
+                  readonly={session.type === "diff"}
+                  dateEdited={content.dateEdited}
+                  isSelected={selectedContent === 0}
+                  isOtherSelected={selectedContent === 1}
+                  onToggle={() => setSelectedContent((s) => (s === 0 ? -1 : 0))}
+                  resolveConflict={onResolveContent}
+                  sx={{
+                    borderStyle: "solid",
+                    borderWidth: 0,
+                    borderBottomWidth: 1,
+                    borderColor: "border",
+                    px: 2,
+                    pb: 1
                   }}
                 />
-              ) : (
-                <>
-                  <ContentToggle
-                    label={
-                      session.type === "diff"
-                        ? strings.olderVersion()
-                        : strings.currentNote()
-                    }
-                    readonly={session.type === "diff"}
-                    dateEdited={content.dateEdited}
-                    isSelected={selectedContent === 0}
-                    isOtherSelected={selectedContent === 1}
-                    onToggle={() =>
-                      setSelectedContent((s) => (s === 0 ? -1 : 0))
-                    }
-                    resolveConflict={onResolveContent}
-                    sx={{
-                      borderStyle: "solid",
-                      borderWidth: 0,
-                      borderBottomWidth: 1,
-                      borderColor: "border",
-                      px: 2,
-                      pb: 1
-                    }}
-                  />
 
-                  <ScrollSyncPane>
-                    <Flex
-                      sx={{
-                        px: 2,
-                        overflowY: "auto",
-                        flex: 1,
-                        borderStyle: "solid",
-                        borderWidth: 0,
-                        borderRightWidth: [0, 0, 1],
-                        borderBottomWidth: [1, 1, 0],
-                        borderColor: "border"
-                      }}
-                    >
-                      <Editor
-                        id={content.id}
-                        content={() => content.data}
-                        session={session}
-                        nonce={content.dateEdited}
-                        options={{ readonly: true, headless: true }}
-                      />
-                    </Flex>
-                  </ScrollSyncPane>
-                </>
-              )}
-            </Flex>
-            <Flex
-              className="secondEditor"
-              data-test-id="second-editor"
-              sx={{
-                flex: "1 1 auto",
-                flexDirection: "column",
-                width: ["100%", "100%", "50%"],
-                height: ["50%", "50%", "100%"],
-                borderLeft: conflictedContent?.locked
-                  ? "1px solid var(--border)"
-                  : "none"
-              }}
-            >
-              {conflictedContent.locked ? (
-                <UnlockView
-                  title={getFormattedDate(conflictedContent.dateEdited)}
-                  subtitle={strings.enterPasswordToUnlockVersion()}
-                  buttonTitle={strings.unlock()}
-                  unlock={async (password) => {
-                    const decryptedContent = await db.vault.decryptContent(
-                      conflictedContent,
-                      password
-                    );
-                    setConflictedContent({
-                      ...conflictedContent,
-                      ...decryptedContent,
-                      locked: false
-                    });
+                <ScrollContainer
+                  {...pane("first")}
+                  sx={{
+                    px: 2,
+                    flex: 1,
+                    borderStyle: "solid",
+                    borderWidth: 0,
+                    borderRightWidth: [0, 0, 1],
+                    borderBottomWidth: [1, 1, 0],
+                    borderColor: "border"
+                  }}
+                >
+                  <Editor
+                    id={content.id}
+                    content={() => content.data}
+                    session={session}
+                    nonce={content.dateEdited}
+                    options={{ readonly: true, headless: true }}
+                  />
+                </ScrollContainer>
+              </>
+            )}
+          </Flex>
+          <Flex
+            className="secondEditor"
+            data-test-id="second-editor"
+            sx={{
+              flex: "1 1 auto",
+              flexDirection: "column",
+              width: ["100%", "100%", "50%"],
+              height: ["50%", "50%", "100%"],
+              borderLeft: conflictedContent?.locked
+                ? "1px solid var(--border)"
+                : "none"
+            }}
+          >
+            {conflictedContent.locked ? (
+              <UnlockView
+                title={getFormattedDate(conflictedContent.dateEdited)}
+                subtitle={strings.enterPasswordToUnlockVersion()}
+                buttonTitle={strings.unlock()}
+                unlock={async (password) => {
+                  const decryptedContent = await db.vault.decryptContent(
+                    conflictedContent,
+                    password
+                  );
+                  setConflictedContent({
+                    ...conflictedContent,
+                    ...decryptedContent,
+                    locked: false
+                  });
+                }}
+              />
+            ) : (
+              <>
+                <ContentToggle
+                  readonly={session.type === "diff"}
+                  resolveConflict={onResolveContent}
+                  label={
+                    session.type === "diff"
+                      ? strings.currentNote()
+                      : strings.incomingNote()
+                  }
+                  isSelected={selectedContent === 1}
+                  isOtherSelected={selectedContent === 0}
+                  dateEdited={conflictedContent.dateEdited}
+                  onToggle={() => setSelectedContent((s) => (s === 1 ? -1 : 1))}
+                  sx={{
+                    alignItems: "flex-end",
+                    borderStyle: "solid",
+                    borderWidth: 0,
+                    borderBottomWidth: 1,
+                    borderColor: "border",
+                    px: 2,
+                    pb: 1,
+                    pt: [1, 1, 0]
                   }}
                 />
-              ) : (
-                <>
-                  <ContentToggle
-                    readonly={session.type === "diff"}
-                    resolveConflict={onResolveContent}
-                    label={
-                      session.type === "diff"
-                        ? strings.currentNote()
-                        : strings.incomingNote()
+                <ScrollContainer {...pane("second")} sx={{ px: 2, flex: 1 }}>
+                  <Editor
+                    id={`${conflictedContent.id}-conflicted`}
+                    session={session}
+                    content={() =>
+                      content.locked
+                        ? conflictedContent.data
+                        : diff(content.data, conflictedContent.data)
                     }
-                    isSelected={selectedContent === 1}
-                    isOtherSelected={selectedContent === 0}
-                    dateEdited={conflictedContent.dateEdited}
-                    onToggle={() =>
-                      setSelectedContent((s) => (s === 1 ? -1 : 1))
-                    }
-                    sx={{
-                      alignItems: "flex-end",
-                      borderStyle: "solid",
-                      borderWidth: 0,
-                      borderBottomWidth: 1,
-                      borderColor: "border",
-                      px: 2,
-                      pb: 1,
-                      pt: [1, 1, 0]
-                    }}
+                    nonce={conflictedContent.dateEdited}
+                    options={{ readonly: true, headless: true }}
                   />
-                  <ScrollSyncPane>
-                    <Flex sx={{ px: 2, overflow: "auto" }}>
-                      <Editor
-                        id={`${conflictedContent.id}-conflicted`}
-                        session={session}
-                        content={() =>
-                          content.locked
-                            ? conflictedContent.data
-                            : diff(content.data, conflictedContent.data)
-                        }
-                        nonce={conflictedContent.dateEdited}
-                        options={{ readonly: true, headless: true }}
-                      />
-                    </Flex>
-                  </ScrollSyncPane>
-                </>
-              )}
-            </Flex>
+                </ScrollContainer>
+              </>
+            )}
           </Flex>
-        </ScrollSync>
+        </Flex>
       )}
     </Flex>
   );

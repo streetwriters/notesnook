@@ -44,6 +44,14 @@ export declare function useWindowSize(): { width: number; height: number };
 export declare function useScrollParent(
   ref: RefObject<UIElement | null>
 ): UIElement | undefined;
+/**
+ * Keeps scroll containers scrolled together, by the share of their scrollable
+ * height. Spread `pane(key)` on each `ScrollContainer` of the group.
+ */
+export declare function useScrollSync(): (key: string) => {
+  ref: (element: UIElement | null) => void;
+  onScroll: () => void;
+};
 export declare function getPointerPosition(): { x: number; y: number };
 export declare function useThemeColor(token: ColorToken): string;
 export declare function formatShortcut(keys: string): string;

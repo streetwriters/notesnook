@@ -27,7 +27,8 @@ import {
   EditorSurface,
   Flex,
   ScrollContainer,
-  Text
+  Text,
+  useScrollSync
 } from "@notesnook/ui-kit";
 import { Copy, Restore } from "../icons";
 import ContentToggle from "./content-toggle";
@@ -61,6 +62,7 @@ type DiffViewerProps = { session: ConflictedEditorSession | DiffEditorSession };
 function DiffViewer(props: DiffViewerProps) {
   const { session } = props;
 
+  const pane = useScrollSync();
   const [selectedContent, setSelectedContent] = useState(-1);
   const [content, setContent] = useState(session.content);
   const [conflictedContent, setConflictedContent] = useState(
@@ -265,7 +267,7 @@ function DiffViewer(props: DiffViewerProps) {
                     pb: 1
                   }}
                 />
-                <ScrollContainer>
+                <ScrollContainer {...pane("first")}>
                   <ReadonlyContent
                     id={content.id}
                     data={() => content.data as string}
@@ -319,7 +321,7 @@ function DiffViewer(props: DiffViewerProps) {
                     pt: [1, 1, 0]
                   }}
                 />
-                <ScrollContainer>
+                <ScrollContainer {...pane("second")}>
                   <ReadonlyContent
                     id={`${conflictedContent.id}-conflicted`}
                     data={() =>

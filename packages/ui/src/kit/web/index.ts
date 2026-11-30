@@ -145,6 +145,7 @@ export type {
 export { WebThemeProvider, ThemeScope } from "./theme";
 export { ThemeBridge, syncThemeEngine } from "./theme-bridge";
 export { dataColor } from "../shared/style/data-color";
+export { useScrollSync } from "../shared/scroll-sync";
 // react-freeze keeps hidden children mounted without drawing them; desktop's
 // Freeze is React's Activity behind the same contract.
 export { Freeze } from "react-freeze";

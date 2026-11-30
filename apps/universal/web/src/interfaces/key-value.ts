@@ -17,7 +17,8 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import Config from "../utils/config";
+// Web's config itself: it has `all()`, which the shared Config contract lacks.
+import { config as Config } from "../platform/config";
 
 export interface IKVStore {
   /**
