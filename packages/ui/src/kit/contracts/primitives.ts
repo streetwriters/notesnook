@@ -324,6 +324,7 @@ export interface RadioProps extends BaseProps<UIInputElement> {
 
 export interface SwitchProps extends BaseProps<UIInputElement> {
   variant?: keyof Theme["forms"] | (string & {});
+  name?: string;
   checked?: boolean;
   defaultChecked?: boolean;
   disabled?: boolean;

@@ -207,6 +207,16 @@ describe("Checkbox and Switch", () => {
     expect(onChange.mock.results[0].value).toBe(true);
   });
 
+  it("name the field and its type on the change target, as the DOM does", () => {
+    const onChange = vi.fn((e: any) => [e.target.name, e.target.type]);
+    render(h(Switch, { name: "passwordEnabled", onChange }));
+    fire(() => pressable().props.onPress(press()));
+    expect(onChange.mock.results[0].value).toEqual([
+      "passwordEnabled",
+      "checkbox"
+    ]);
+  });
+
   it("controlled checked stays as given without a change", () => {
     const onChange = vi.fn();
     render(h(Switch, { checked: true, onChange }));

@@ -59,6 +59,9 @@ export interface NativeNode {
  * element reads and writes it, as a DOM input holds its own value.
  */
 export interface ElementControl {
+  /** The field's `name` and input `type`, as a DOM input has them. */
+  name?: string;
+  type?: string;
   value?: string;
   checked?: boolean;
   selectionStart?: number | null;
@@ -309,6 +312,13 @@ export class DesktopElement implements UIInputElement {
   }
   get offsetLeft() {
     return number(this.node.offsetLeft);
+  }
+
+  get name() {
+    return this.control?.name ?? "";
+  }
+  get type() {
+    return this.control?.type ?? "";
   }
 
   get value() {

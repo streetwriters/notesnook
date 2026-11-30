@@ -7,7 +7,8 @@
   "main": "src/index.ts",
   "types": "src/index.ts",
   "dependencies": {
-    "comlink": "^4.4.2"
+    "comlink": "^4.4.2",
+    "react-hook-form": "7.90.0"
   },
   "scripts": {
     "tsc": "tsc --noEmit -p .",

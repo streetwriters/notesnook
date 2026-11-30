@@ -179,7 +179,9 @@ export const PublishDialog = DialogManager.register(function PublishDialog(
         <Flex
           as="form"
           id="publishForm"
-          onSubmit={handleSubmit(handlePublish)}
+          // react-hook-form types the event as React DOM's; it only calls
+          // preventDefault on it, which the kit's form event has too.
+          onSubmit={(e) => void handleSubmit(handlePublish)(e as never)}
           sx={{
             flexDirection: "column",
             mt: "spacing4",

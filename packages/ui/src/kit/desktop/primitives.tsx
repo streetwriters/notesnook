@@ -169,9 +169,13 @@ const InputSxContext = createContext<Contract.BoxProps["sx"] | undefined>(
 function useFormField(
   name: string | undefined,
   control: ElementControl,
-  toggle: boolean
+  toggle: boolean,
+  type?: string
 ) {
   const form = useContext(FormContext);
+  // Read off the change's `target`, as form libraries do on the DOM.
+  control.name = name;
+  control.type = type;
   useEffect(() => {
     if (!name || !form?.register) return;
     return form.register({ name, control, toggle });
@@ -732,7 +736,7 @@ const TextField = forwardRef<UIInputElement, TextFieldProps>(function TextField(
     element.current?.node.setNativeProps?.({ selection: { start, end } });
   control.click = () => element.current?.focus();
   useLabelControl(control);
-  useFormField(props.name, control, false);
+  useFormField(props.name, control, false, props.type ?? "text");
   const form = useContext(FormContext);
   const { onChange, onPaste } = props;
 
@@ -842,7 +846,7 @@ const ColorField = forwardRef<UIInputElement, Contract.InputProps>(
 function HiddenField(props: Contract.InputProps) {
   const control = useControl();
   control.value = String(props.value ?? props.defaultValue ?? "");
-  useFormField(props.name, control, false);
+  useFormField(props.name, control, false, "hidden");
   return null;
 }
 
@@ -930,7 +934,7 @@ const Toggle = forwardRef<
     if (!disabled) toggle();
   };
   useLabelControl(control);
-  useFormField(props.name, control, true);
+  useFormField(props.name, control, true, radio ? "radio" : "checkbox");
   const size = 18;
   return (
     <Box
@@ -1002,6 +1006,7 @@ export const Switch = forwardRef<UIInputElement, Contract.SwitchProps>(
       if (!props.disabled) toggle();
     };
     useLabelControl(control);
+    useFormField(props.name, control, true, "checkbox");
     const onClick = pressHandler({ onClick: props.onClick });
     const background =
       (viewStyle as { backgroundColor?: string } | undefined)

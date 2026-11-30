@@ -13,15 +13,13 @@ Before sharing began (commit 3ec31cd77), 284 file paths existed in both
 clients' app folders. Two of them, `views/recovery.tsx` and
 `views/email-confirmed.tsx`, are web-only (the links open in a browser, and the
 desktop app has no way to reach them), so desktop's copies were deleted and
-the base is 282. 266 of them (94.3%) now live once in `app/src`. The 14
+the base is 282. 262 of them (92.9%) now live once in `app/src`. The 18
 that stay per target are listed below (two more now exist on one side only:
-web's `components/title-bar` was deleted and `utils/html.ts` is only web's),
-in four kinds: the shell and entry points, the editor (Tiptap against the
-native editor), the platform and service wiring, and the files that need the DOM, CSS or a web-only
-library (web's virtualized table, CSS grids,
-hover selectors, theme-ui styling). The 85%
-target is met. What stays is that group: sharing those files would change how web renders, and no shared
-layout contract exists for them yet. The share is reported, not enforced.
+web's `components/title-bar` was deleted and `utils/html.ts` is only web's):
+the shell and entry points, the editor (Tiptap against the native editor),
+the platform and service wiring, payments, and the attachment views and
+lightbox, PDF and virtualized table, which need the DOM or a web-only library.
+The 85% target is met. The share is reported, not enforced.
 
 ## How a shared file finds per-target code
 
@@ -75,7 +73,6 @@ Each is a few lines.
 | `components/importer/components/file-provider-handler.tsx` | Web takes files from react-dropzone and hashes them with hash-wasm; desktop picks files through @platform.                                                                                                                            |
 | `components/lightbox/index.tsx`                            | Web's viewer is DOM (document listeners, body classes, touch and page coordinates); desktop uses the kit's pointer events.                                                                                                            |
 | `components/pdf-preview/index.tsx`                         | Web uses @react-pdf-viewer (DOM, canvas, its stylesheet); desktop uses the kit's PDF viewer.                                                                                                                                          |
-| `components/publish-view/index.tsx`                        | Web binds the form with react-hook-form; desktop keeps it in local state.                                                                                                                                                             |
 | `components/theme-provider/index.tsx`                      | Web writes the theme into a style element, a theme-color meta and the html element; desktop has no document.                                                                                                                          |
 | `components/title-bar/index.tsx`                           | Desktop draws the kit's TitleBar and its window controls; web draws no title bar, so it has no file here.                                                                                                                             |
 | `components/virtualized-table/index.tsx`                   | Web renders real `<tr>` rows in a TableVirtuoso for the attachments dialog; desktop's uses flex rows in the kit's Virtuoso.                                                                                                           |
