@@ -3285,5 +3285,8 @@ Continue without attachments?`,
       : t`Last partial backup: ${date}`,
   issueDescriptionRequired: () => t`Description is required`,
   notEnoughStorageSpace: () =>
-    t`Not enough storage space available. Free up some space and try again.`
+    t`Not enough storage space available. Free up some space and try again.`,
+  uploadFailed: () => t`File upload failed`,
+  uploadNetworkError: () =>
+    t`The upload was interrupted by a network problem. It will retry automatically when your connection is back.`
 };
