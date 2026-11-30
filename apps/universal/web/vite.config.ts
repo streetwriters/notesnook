@@ -132,6 +132,11 @@ export default defineConfig({
         // the web app's implementation of the @platform contracts
         find: /^@platform$/,
         replacement: path.join(__dirname, "src/platform/index.ts")
+      },
+      {
+        // one service on its own, for code workers load (`app/src/utils/config.ts`)
+        find: /^@platform\/config$/,
+        replacement: path.join(__dirname, "src/platform/config.ts")
       }
     ]
   },

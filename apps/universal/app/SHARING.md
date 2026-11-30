@@ -56,10 +56,7 @@ Each is a few lines.
 | Path                                                       | Web                                                                                                                 | Desktop                                                                            |
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | `assets/index.ts`                                          | Vite asset URLs (`*.svg?url`)                                                                                       | the tables `tools/gen-assets.mjs` generates                                        |
-| `hooks/use-resolved-item.ts`                               | `@notesnook/common`'s hook (deferred values, transitions)                                                           | resolves rows without per-row transitions, which cut the native renderer's commits |
 | `dialogs/buy-dialog/paddle-types.ts`                       | from `@paddle/paddle-js`                                                                                            | the shapes `types.ts` needs; desktop has no Paddle.js                              |
-| `components/error-boundary/frame.tsx`                      | the page the error screen sits on: its own theme provider, removes the splash                                       | a flex column with the kit's ScrollContainer                                       |
-| `utils/config.ts`                                          | the config service alone (`../platform/config`), since workers import it and must not load the window-only services | `@platform`'s config                                                               |
 
 ## Files both targets have, kept apart
 

@@ -17,25 +17,10 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import type { PropsWithChildren } from "react";
-import { Flex } from "@notesnook/ui-kit";
-import { BaseThemeProvider } from "../theme-provider";
+import type { Config } from "./storage";
 
-/** The page the error screen is drawn on: it is shown outside the app's own theme provider. */
-export function ErrorFrame(props: PropsWithChildren) {
-  return (
-    <BaseThemeProvider
-      onRender={() => document.getElementById("splash")?.remove()}
-      sx={{
-        height: "100%",
-        bg: "background",
-        display: "flex",
-        flexDirection: "column"
-      }}
-    >
-      <Flex sx={{ flexDirection: "column", overflowY: "auto" }}>
-        {props.children}
-      </Flex>
-    </BaseThemeProvider>
-  );
-}
+/**
+ * The config service on its own, for code that must not load every platform
+ * service (web workers import it). Same object as `config` in `@platform`.
+ */
+export declare const config: Config;

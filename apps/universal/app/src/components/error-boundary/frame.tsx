@@ -18,13 +18,27 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import type { PropsWithChildren } from "react";
-import { Flex, ScrollContainer } from "@notesnook/ui-kit";
+import { ScrollContainer } from "@notesnook/ui-kit";
+import { BaseThemeProvider } from "../theme-provider";
 
-/** The page the error screen is drawn on. */
+// On web the splash screen is a DOM element of the page; desktop has none.
+function removeSplash() {
+  globalThis.document?.getElementById("splash")?.remove();
+}
+
+/** The page the error screen is drawn on: it is shown outside the app's own theme provider. */
 export function ErrorFrame(props: PropsWithChildren) {
   return (
-    <Flex sx={{ flex: 1, bg: "background", flexDirection: "column" }}>
+    <BaseThemeProvider
+      onRender={removeSplash}
+      sx={{
+        flex: 1,
+        height: "100%",
+        bg: "background",
+        flexDirection: "column"
+      }}
+    >
       <ScrollContainer>{props.children}</ScrollContainer>
-    </Flex>
+    </BaseThemeProvider>
   );
 }

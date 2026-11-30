@@ -40,6 +40,10 @@ export default defineConfig({
           __dirname,
           "../../../packages/ui/src/kit/web/embedded-platform.ts"
         )
+      },
+      {
+        find: /^@platform\/config$/,
+        replacement: path.join(__dirname, "src/platform/config.ts")
       }
     ]
   },

@@ -17,9 +17,9 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// The config service itself rather than all of `@platform`: workers (the OPFS
-// file store's key-value store) import this, and must not load the window-only
-// services.
-import { config } from "../platform/config";
+// The config service itself rather than all of `@platform`: web's workers (the
+// OPFS file store's key-value store) import this, and must not load the
+// window-only services.
+import { config } from "@platform/config";
 
 export default config;
