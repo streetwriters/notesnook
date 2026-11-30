@@ -22,8 +22,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
  * the desktop type-check has the DOM library, so a browser global or a raw
  * HTML element in them type-checks and then fails on the native host. This
  * test finds them: a dialog may use `window`, `FormData`, `IS_DESKTOP_APP`
- * and the like only when it imports that name (from ./desktop-bridge or the
- * kit), and may draw only the lowercase (HTML) JSX elements the desktop build
+ * and the like only when it imports that name (from the
+ * kit or a module), and may draw only the lowercase (HTML) JSX elements the desktop build
  * rewrites to the kit's (tools/babel-plugin-dom-elements.js). `document` is
  * rewritten by that plugin too, to the kit's.
  */
@@ -136,7 +136,6 @@ describe("dialogs use no browser globals or HTML elements", () => {
     const relative = file.startsWith(shared + path.sep)
       ? `app/${path.relative(shared, file)}`
       : path.relative(here, file);
-    if (relative === "desktop-bridge.ts") continue;
     it(relative, () => {
       const { globals, elements } = findProblems(
         fs.readFileSync(file, "utf8"),
