@@ -45,6 +45,15 @@ async function open(path: string): Promise<WritableFile> {
 }
 
 export const files: Files = {
+  // The host's dropped files carry their path as `uri`.
+  fromDropped: (file) => ({
+    name: file.name,
+    size: file.size,
+    type: file.type,
+    uri: (file as { uri?: string }).uri ?? "",
+    text: () => file.text(),
+    bytes: async () => new Uint8Array(await file.arrayBuffer())
+  }),
   async pick({ acceptedFileTypes, multiple }) {
     const selected = await dialog.open({
       multiple: !!multiple,

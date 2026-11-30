@@ -28,7 +28,6 @@ import React, {
   useMemo
 } from "react";
 import {
-  Box,
   Button,
   Flex,
   Freeze,
@@ -57,11 +56,10 @@ import { useStore as useSearchStore } from "../../stores/search-store";
 import { AppEventManager, AppEvents } from "../../common/app-events";
 import { FlexScrollContainer } from "../scroll-container";
 import { EditorSurface } from "./surface";
-import { toPickedFile } from "../../platform/files";
 import type { EditorHandle } from "@notesnook/ui-kit/contracts/editor";
 import Header from "./header";
-import { Attachment } from "../icons";
 import { AttachmentProgress, insertAttachments } from "./picker";
+import { useFileDrop } from "./drop-zone";
 import { AttachFilesDialog } from "../../dialogs/attach-files-dialog";
 import { setEditorScroll, useEditorManager } from "./manager";
 import {
@@ -135,13 +133,13 @@ export default function TabsView() {
   const activeTabId = useEditorStore((store) => store.activeTabId);
   const activeSession = useEditorStore((store) => store.getActiveSession());
   const propertiesTab = useEditorStore((store) => store.propertiesTab);
-  const [dropRef, overlayRef] = useDragOverlay();
+  const { rootProps, overlay } = useFileDrop();
 
   return (
     <>
       <ScopedThemeProvider
         scope="editor"
-        ref={dropRef}
+        {...rootProps}
         sx={{
           bg: "background",
           flex: 1,
@@ -224,7 +222,7 @@ export default function TabsView() {
               </Pane>
             )}
         </SplitPane>
-        <DropZone overlayRef={overlayRef} />
+        {overlay}
       </ScopedThemeProvider>
     </>
   );
@@ -767,121 +765,6 @@ function EditorChrome(props: PropsWithChildren<EditorProps>) {
   );
 }
 
-type DropZoneProps = {
-  overlayRef: React.MutableRefObject<HTMLElement | undefined>;
-};
-function DropZone(props: DropZoneProps) {
-  const { overlayRef } = props;
-
-  return (
-    <Box
-      ref={overlayRef}
-      id="drag-overlay"
-      sx={{
-        position: "absolute",
-        width: "100%",
-        height: "100%",
-        bg: "backdrop",
-        zIndex: 3,
-        alignItems: "center",
-        justifyContent: "center",
-        display: "none"
-      }}
-      onDrop={async (e) => {
-        try {
-          const { activeEditorId } = useEditorManager.getState();
-          if (!e.dataTransfer.files?.length || !activeEditorId) return;
-
-          e.preventDefault();
-          await AttachFilesDialog.show({
-            files: Array.from(e.dataTransfer.files).map(toPickedFile),
-            onDone: (attachments) => {
-              const editor = useEditorManager
-                .getState()
-                .getEditor(activeEditorId)?.editor;
-              if (!editor) return;
-              editor?.attachFiles(...attachments);
-            }
-          });
-        } catch (e) {
-          logger.error(e as Error, "Failed to attach file from drag and drop");
-          showToast("error", strings.failedToAttachFile());
-        }
-      }}
-    >
-      <Flex
-        sx={{
-          border: "2px dashed var(--border)",
-          borderRadius: "default",
-          p: 70,
-          flexDirection: "column",
-          pointerEvents: "none"
-        }}
-      >
-        <Attachment size={72} />
-        <Text variant={"heading"} sx={{ color: "icon", mt: 2 }}>
-          {strings.dropFilesToAttach()}
-        </Text>
-      </Flex>
-    </Box>
-  );
-}
-
-function useDragOverlay() {
-  const dropElementRef = useRef<HTMLDivElement>(null);
-  const overlayRef = useRef<HTMLElement>();
-
-  useEffect(() => {
-    const dropElement = dropElementRef.current;
-    const overlay = overlayRef.current;
-
-    if (!dropElement || !overlay) return;
-
-    function showOverlay(e: DragEvent) {
-      if (!overlay || !isFile(e)) return;
-
-      overlay.style.display = "flex";
-    }
-
-    function hideOverlay() {
-      if (!overlay) return;
-      overlay.style.display = "none";
-    }
-
-    function allowDrag(e: DragEvent) {
-      if (!e.dataTransfer || !isFile(e)) return;
-
-      e.dataTransfer.dropEffect = "copy";
-      e.preventDefault();
-    }
-
-    function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") {
-        hideOverlay();
-      }
-    }
-
-    dropElement.addEventListener("dragenter", showOverlay);
-    overlay.addEventListener("drop", hideOverlay);
-    overlay.addEventListener("dragenter", allowDrag);
-    overlay.addEventListener("dragover", allowDrag);
-    overlay.addEventListener("dragleave", hideOverlay);
-    overlay.addEventListener("click", hideOverlay);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      dropElement.removeEventListener("dragenter", showOverlay);
-      overlay.removeEventListener("drop", hideOverlay);
-      overlay.removeEventListener("dragenter", allowDrag);
-      overlay.removeEventListener("dragover", allowDrag);
-      overlay.removeEventListener("dragleave", hideOverlay);
-      overlay.removeEventListener("click", hideOverlay);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, []);
-
-  return [dropElementRef, overlayRef] as const;
-}
-
 function useScrollToBlock(session: EditorSession) {
   const blockId = useEditorStore(
     (store) => store.getSession(session.id)?.activeBlockId
@@ -919,14 +802,6 @@ function useScrollToSearchResult(session: EditorSession) {
       activeSearchResultId: undefined
     });
   }, [session.id, session.type, id]);
-}
-
-function isFile(e: DragEvent) {
-  return (
-    e.dataTransfer &&
-    (e.dataTransfer.files?.length > 0 ||
-      e.dataTransfer.types?.some((a) => a === "Files"))
-  );
 }
 
 function restoreScrollPosition(session: EditorSession) {

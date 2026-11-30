@@ -67,6 +67,7 @@ function toWritableFile(stream: WritableStream<Uint8Array>): WritableFile {
  * `createAt` and `readBytes` are not available.
  */
 export const files: Files = {
+  fromDropped: (file) => toPickedFile(file as unknown as File),
   pick({ acceptedFileTypes, multiple }) {
     // The input must be clicked synchronously, inside the user's gesture.
     const input = document.createElement("input");

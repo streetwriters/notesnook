@@ -39,7 +39,18 @@ export interface WritableFile {
   abort(): Promise<void>;
 }
 
+/** A file from a drop event: the kit's `UIFile` (the browser's `File` on the web). */
+export interface DroppedFile {
+  readonly name: string;
+  readonly size: number;
+  readonly type: string;
+  text(): Promise<string>;
+  arrayBuffer(): Promise<ArrayBuffer>;
+}
+
 export interface Files {
+  /** The picked-file form of a file dropped onto the window. */
+  fromDropped(file: DroppedFile): PickedFile;
   pick(options: PickOptions): Promise<PickedFile[]>;
   create(filename: string): Promise<WritableFile>;
   createAt(path: string): Promise<WritableFile>;

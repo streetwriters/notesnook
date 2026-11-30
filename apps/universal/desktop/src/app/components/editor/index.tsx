@@ -69,6 +69,7 @@ import { useEditorHostActions } from "./use-host-actions";
 import { useDeniedPermissions } from "./use-denied-permissions";
 import useMobile from "../../hooks/use-mobile";
 import { logger } from "../../utils/logger";
+import { useFileDrop } from "./drop-zone";
 import type { IEditor } from "./types";
 import type { AttachmentProgress } from "./picker";
 
@@ -120,11 +121,19 @@ export default function TabsView() {
   const activeSession = useEditorStore((store) => store.getActiveSession());
   const propertiesTab = useEditorStore((store) => store.propertiesTab);
 
+  const { rootProps, overlay } = useFileDrop();
+
   return (
     <ThemeScope scope="editor">
       <Flex
         data-test-id="editor-tabs-view"
-        sx={{ bg: "background", flex: 1, overflow: "hidden" }}
+        {...rootProps}
+        sx={{
+          bg: "background",
+          flex: 1,
+          overflow: "hidden",
+          position: "relative"
+        }}
       >
         <SplitPane direction="vertical" autoSaveId="editor-panels">
           <Pane id="editor-panel">
@@ -200,6 +209,7 @@ export default function TabsView() {
             </Pane>
           ) : null}
         </SplitPane>
+        {overlay}
       </Flex>
     </ThemeScope>
   );

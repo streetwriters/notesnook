@@ -70,6 +70,40 @@ test("the editor spans the scroll area while the text stays in the column", asyn
   expect(width).toBeGreaterThan(850);
 });
 
+test("dragging a file over the editor shows the drop overlay, and dropping it starts attaching", async ({
+  page
+}) => {
+  const app = new AppModel(page);
+  await app.goto();
+  const notes = await app.goToNotes();
+  await notes.createNote(NOTE);
+
+  const overlay = page.locator("#drag-overlay");
+  const editor = page.locator(".ProseMirror").first();
+  await expect(overlay).toHaveCount(1);
+  await expect(overlay).toBeHidden();
+
+  const data = await page.evaluateHandle(() => {
+    const transfer = new DataTransfer();
+    transfer.items.add(
+      new File(["hello"], "hello.txt", { type: "text/plain" })
+    );
+    return transfer;
+  });
+
+  await editor.dispatchEvent("dragenter", { dataTransfer: data });
+  await expect(overlay).toBeVisible();
+
+  await overlay.dispatchEvent("dragleave", { dataTransfer: data });
+  await expect(overlay).toBeHidden();
+
+  await editor.dispatchEvent("dragenter", { dataTransfer: data });
+  await overlay.dispatchEvent("drop", { dataTransfer: data });
+  await expect(overlay).toBeHidden();
+  // Attaching needs an account; the dropped file reached the attach flow.
+  await expect(page.getByText("Login to upload attachments")).toBeVisible();
+});
+
 test("full screen in focus mode", async ({ page, headless }) => {
   // fullscreen doesn't work in headless mode
   if (headless) return;
