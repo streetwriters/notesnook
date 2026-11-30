@@ -741,7 +741,6 @@ function Tab(props: TabProps) {
             whiteSpace: "nowrap",
             textOverflow: "ellipsis",
             overflowX: "hidden",
-            pointerEvents: "none",
             maxWidth: 120,
             color: isActive ? "paragraph-selected" : "paragraph-secondary"
           }}
