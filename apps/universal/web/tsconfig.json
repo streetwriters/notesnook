@@ -168,6 +168,18 @@
       ],
       "react-error-boundary": [
         "./node_modules/react-error-boundary/dist/react-error-boundary.cjs.d.mts"
+      ],
+      "@notesnook/editor-ui/toolbar-data/icons.js": [
+        "../../../packages/editor-ui/dist/types/toolbar-data/icons.d.ts"
+      ],
+      "@notesnook/editor-ui/toolbar-data/index.js": [
+        "../../../packages/editor-ui/dist/types/toolbar-data/index.d.ts"
+      ],
+      "@notesnook/editor-ui/toolbar/tool-definitions.js": [
+        "../../../packages/editor-ui/dist/types/toolbar/tool-definitions.d.ts"
+      ],
+      "@notesnook/editor-ui/utils/font.js": [
+        "../../../packages/editor-ui/dist/types/utils/font.d.ts"
       ]
     }
   },

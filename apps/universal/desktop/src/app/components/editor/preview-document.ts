@@ -18,8 +18,20 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { useEditorStore } from "../../stores/editor-store";
+import { downloadAttachment } from "../../common/attachments";
 
-/** Shows a PDF in the side panel: the native viewer reads it by its hash. */
-export async function previewDocument(hash: string, _sessionId: string) {
+/**
+ * Shows a PDF in the side panel: the native viewer takes a `data:` URL (the
+ * attachments list hands it the same) and no blob URL exists there.
+ */
+export async function previewDocument(hash: string, sessionId: string) {
   useEditorStore.setState({ documentPreview: { hash } });
+  const base64 = await downloadAttachment(hash, "base64", sessionId);
+  if (!base64) {
+    useEditorStore.setState({ documentPreview: undefined });
+    return;
+  }
+  useEditorStore.setState({
+    documentPreview: { url: `data:application/pdf;base64,${base64}`, hash }
+  });
 }
