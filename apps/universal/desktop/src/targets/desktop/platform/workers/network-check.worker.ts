@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { expose } from "comlink";
 import { createNetworkCheckModule } from "../../../../../../app/src/workers/network-check";
-import { networkCheck } from "./network-check.module";
 
-networkCheck.worker(createNetworkCheckModule());
+expose(createNetworkCheckModule());
