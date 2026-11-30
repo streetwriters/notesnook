@@ -34,23 +34,23 @@ import {
   File as FileIcon,
   CloseCircle
 } from "../components/icons";
-import { imageCompressor } from "@platform";
+import { imageCompressor, type PickedFile } from "@platform";
 import { toPickedFile } from "../platform/files";
 import Queue from "p-queue";
 
 type FileStatus = "pending" | "compressing" | "encrypting" | "done" | "error";
 
 type FileState = {
-  file: File;
+  file: PickedFile;
   status: FileStatus;
   progress: number;
   error?: string;
   compress: boolean;
-  compressedFile?: File;
+  compressedFile?: PickedFile;
 };
 
 type AttachFilesDialogProps = BaseDialogProps<false> & {
-  files: File[];
+  files: PickedFile[];
   skipSpecialImageHandling?: boolean;
   onDone: (attachments: Attachment[]) => void;
 };
@@ -131,19 +131,16 @@ export const AttachFilesDialog = DialogManager.register(
         await queue.add(async () => {
           try {
             const compressed = await imageCompressor.compress(
-              toPickedFile(state.file),
+              state.file,
               {
                 maxWidth: (naturalWidth) => Math.min(1920, naturalWidth * 0.7),
                 quality: 0.7
               }
             );
-            const compressedFile = new File(
-              [compressed as BlobPart],
-              state.file.name,
-              {
-                lastModified: state.file.lastModified,
+            const compressedFile = toPickedFile(
+              new File([compressed as BlobPart], state.file.name, {
                 type: state.file.type
-              }
+              })
             );
             setFileStates((prev) =>
               updateFileStates(prev, index, {
@@ -189,7 +186,7 @@ export const AttachFilesDialog = DialogManager.register(
               );
               break;
             case "done":
-              if (message.attachment) attachments.push(message.attachment);
+              if (message.attachment) attachments.push(message.attachment as Attachment);
               setFileStates((prev) =>
                 updateFileStates(prev, index, { status: "done" })
               );
@@ -299,7 +296,7 @@ function FileRow({
   const isImage = file.type.startsWith("image/");
   const activeFile = compress && compressedFile ? compressedFile : file;
   const thumbnail = useMemo(
-    () => (isImage ? URL.createObjectURL(activeFile) : undefined),
+    () => (isImage ? activeFile.uri : undefined),
     [activeFile, isImage]
   );
 

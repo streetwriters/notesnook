@@ -56,7 +56,7 @@ import { useStore as useSearchStore } from "../../stores/search-store";
 import { AppEventManager, AppEvents } from "../../common/app-events";
 import { FlexScrollContainer } from "../scroll-container";
 import { EditorSurface } from "./surface";
-import { pickedFileToFile } from "../../platform/files";
+import { toPickedFile } from "../../platform/files";
 import type { EditorHandle } from "@notesnook/ui-kit/contracts/editor";
 import Header from "./header";
 import { Attachment } from "../icons";
@@ -565,8 +565,7 @@ export function Editor(props: EditorProps) {
         }}
         onContentChange={onContentChange}
         onSave={onSave}
-        onAttachFiles={async (pickedFiles) => {
-          const files = await Promise.all(pickedFiles.map(pickedFileToFile));
+        onAttachFiles={async (files) => {
           await AttachFilesDialog.show({
             files,
             onDone: (attachments) => {
@@ -811,7 +810,7 @@ function DropZone(props: DropZoneProps) {
 
           e.preventDefault();
           await AttachFilesDialog.show({
-            files: Array.from(e.dataTransfer.files),
+            files: Array.from(e.dataTransfer.files).map(toPickedFile),
             onDone: (attachments) => {
               const editor = useEditorManager
                 .getState()

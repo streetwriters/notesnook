@@ -31,6 +31,7 @@ import { getFormattedDate } from "@notesnook/common";
 import { useStore as useThemeStore } from "../stores/theme-store";
 import { isCipher } from "@notesnook/core";
 import { attachFiles } from "../components/editor/picker";
+import { toPickedFile } from "../platform/files";
 import { BaseAttachment } from "@notesnook/editor";
 
 export class WebExtensionServer implements Server {
@@ -90,7 +91,7 @@ export class WebExtensionServer implements Server {
       );
 
       let attachment: BaseAttachment | undefined;
-      await attachFiles([clippedFile], (message) => {
+      await attachFiles([toPickedFile(clippedFile)], (message) => {
         switch (message.type) {
           case ("done"):
             attachment = message.attachment;

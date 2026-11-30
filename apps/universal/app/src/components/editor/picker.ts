@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { crypto, type PickedFile as File } from "@platform";
+import type { PickedFile as File } from "@platform";
 import type { EditorAttachment as Attachment } from "@notesnook/ui-kit";
 import type { SerializedKey } from "@notesnook/crypto";
 import { strings } from "@notesnook/intl";
@@ -26,44 +26,9 @@ import { checkFeature } from "../../common";
 import { getUploadedFileSize, writeEncryptedFile } from "../../common/fs";
 import { showToast } from "../../utils/toast";
 import { showFilePicker } from "../../utils/file-picker";
+import { Queue } from "../../utils/queue";
+import { getImageDimensions, hashFile } from "./picker-files";
 import { AttachFilesDialog } from "../../dialogs/attach-files-dialog";
-
-class Queue {
-  private running = 0;
-  private pending: (() => Promise<void>)[] = [];
-  private idle: (() => void)[] = [];
-  private readonly concurrency: number;
-  constructor(options: { concurrency: number }) {
-    this.concurrency = options.concurrency;
-  }
-
-  add(task: () => Promise<void>) {
-    this.pending.push(task);
-    this.next();
-  }
-
-  private next() {
-    while (this.running < this.concurrency && this.pending.length) {
-      const task = this.pending.shift() as () => Promise<void>;
-      this.running++;
-      task()
-        .catch(() => undefined)
-        .finally(() => {
-          this.running--;
-          this.next();
-        });
-    }
-    if (!this.running && !this.pending.length) {
-      this.idle.forEach((resolve) => resolve());
-      this.idle = [];
-    }
-  }
-
-  onIdle() {
-    if (!this.running && !this.pending.length) return Promise.resolve();
-    return new Promise<void>((resolve) => this.idle.push(resolve));
-  }
-}
 
 export async function insertAttachments(
   type: string,
@@ -231,8 +196,7 @@ async function addAttachment(
   const { expectedFileHash } = options;
   let forceWrite = options.forceWrite;
 
-  const hash = await crypto.xxh64(await file.bytes());
-  const hashType = "xxh64";
+  const { hash, type: hashType } = await hashFile(file);
 
   if (expectedFileHash && hash !== expectedFileHash)
     throw new Error(
@@ -267,10 +231,4 @@ async function addAttachment(
   }
 
   return hash;
-}
-
-function getImageDimensions(_file: File) {
-  return Promise.resolve<{ width: number; height: number } | undefined>(
-    undefined
-  );
 }
