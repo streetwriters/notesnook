@@ -17,32 +17,25 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import type { RefObject } from "react";
 import type { EditorHeading } from "@notesnook/ui-kit";
-import type { VirtualizedTreeHandle } from "../virtualized-tree";
 
-export function tocItemProps(_id: string) {
-  return {};
+export type EditorScroll = { top: number; height: number };
+
+/** The ids of the headings in view or being read, as `a,b` (a stable key). */
+export function getActiveHeadingIds(
+  headings: EditorHeading[],
+  { top: scrollTop, height }: EditorScroll
+) {
+  const ids: string[] = [];
+  for (let i = 0; i < headings.length; i++) {
+    const heading = headings[i];
+    const next = headings.at(i + 1);
+    const viewport = scrollTop + height - 160;
+    const lessThanNext = next ? scrollTop <= (next.top ?? 0) : true;
+    const top = heading.top ?? 0;
+    const isInViewport = top <= viewport && top >= scrollTop;
+    const isActive = scrollTop >= top && lessThanNext;
+    if (isActive || isInViewport) ids.push(heading.id);
+  }
+  return ids;
 }
-
-export function tocItemSx(depth: number) {
-  return {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: "spacing3",
-    width: "100%",
-    borderRadius: "radius1",
-    mb: "spacing1",
-    pl: depth === 0 ? 4 : 5 + 10 * depth,
-    pr: "spacing2",
-    py: "spacing2"
-  } as const;
-}
-
-/** The native editor doesn't report its scroll position, so no row is
- * highlighted as active. */
-export function useActiveHeading(
-  _sessionId: string,
-  _headings: EditorHeading[],
-  _treeRef: RefObject<VirtualizedTreeHandle<EditorHeading> | null>
-) {}

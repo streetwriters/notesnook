@@ -24,7 +24,8 @@ import React, {
   PropsWithChildren,
   Suspense,
   useLayoutEffect,
-  useCallback
+  useCallback,
+  useMemo
 } from "react";
 import {
   Box,
@@ -62,7 +63,7 @@ import Header from "./header";
 import { Attachment } from "../icons";
 import { AttachmentProgress, insertAttachments } from "./picker";
 import { AttachFilesDialog } from "../../dialogs/attach-files-dialog";
-import { useEditorManager } from "./manager";
+import { setEditorScroll, useEditorManager } from "./manager";
 import {
   saveAttachment,
   downloadAttachment,
@@ -703,6 +704,26 @@ function EditorChrome(props: PropsWithChildren<EditorProps>) {
   const editorMargins = useEditorStore((store) => store.editorMargins);
   const editorContainerRef = useRef<HTMLElement>(null);
   const editorScrollRef = useRef<HTMLElement>(null);
+  const saveScrollPosition = useMemo(
+    () =>
+      debounce((e: { target: unknown }) => {
+        if (e.target instanceof HTMLElement) {
+          const scrollTop = e.target.scrollTop;
+          Config.set(`${id}:scroll-position`, scrollTop);
+        }
+      }, 500),
+    [id]
+  );
+
+  useEffect(() => {
+    const element = editorScrollRef.current;
+    if (!element) return;
+    setEditorScroll(id, {
+      top: element.scrollTop,
+      height: element.clientHeight
+    });
+    return () => setEditorScroll(id, undefined);
+  }, [id]);
 
   useEffect(() => {
     if (!editorScrollRef.current) return;
@@ -757,12 +778,14 @@ function EditorChrome(props: PropsWithChildren<EditorProps>) {
           flex: 1
         }}
         suppressScrollX
-        onScroll={debounce((e) => {
-          if (e.target instanceof HTMLElement) {
-            const scrollTop = e.target.scrollTop;
-            Config.set(`${id}:scroll-position`, scrollTop);
-          }
-        }, 500)}
+        onScroll={(e) => {
+          if (e.target instanceof HTMLElement)
+            setEditorScroll(id, {
+              top: e.target.scrollTop,
+              height: e.target.clientHeight
+            });
+          saveScrollPosition(e);
+        }}
       >
         <Flex
           ref={editorContainerRef}

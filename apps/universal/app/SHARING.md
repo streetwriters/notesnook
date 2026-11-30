@@ -13,7 +13,7 @@ Before sharing began (commit 3ec31cd77), 284 file paths existed in both
 clients' app folders. Two of them, `views/recovery.tsx` and
 `views/email-confirmed.tsx`, are web-only (the links open in a browser, and the
 desktop app has no way to reach them), so desktop's copies were deleted and
-the base is 282. 257 of them (91.1%) now live once in `app/src`. The 23
+the base is 282. 258 of them (91.5%) now live once in `app/src`. The 22
 that stay per target are listed below (two more now exist on one side only:
 web's `components/title-bar` was deleted and `utils/html.ts` is only web's),
 in four kinds: the shell and entry points, the editor (Tiptap against the
@@ -74,7 +74,6 @@ Each is a few lines.
 | `components/diff-viewer/index.tsx`                         | Web scrolls both versions together with react-scroll-sync over DOM scroll containers and renders HTML; desktop has neither.                                                                                                           |
 | `components/editor/index.tsx`                              | Web mounts Tiptap; desktop hosts the native editor with its toolbar and host actions.                                                                                                                                                 |
 | `components/editor/picker-files.ts`                        | Web hashes a browser File as a stream with hash-wasm and measures images with an `Image`; desktop hashes the PickedFile's bytes with the platform's xxh64 and leaves image sizes to the native editor.                                |
-| `components/editor/table-of-contents-host.ts`              | Web styles rows with theme-ui CSS (px padding, `.active`) and highlights the headings in view by listening to the editor's DOM scroll; the native editor reports no scroll position, so desktop highlights none.                      |
 | `components/editor/title-box-host.ts`                      | Web's title is a DOM textarea that sizes itself (`field-sizing`, a resize fallback), with spellcheck, text direction and Enter moving to the editor; the kit's native text field has none of those, so desktop passes only its style. |
 | `components/hash-router/index.tsx`                         | Web renders the editor tabs from the hash router; desktop mounts them in its layout and resolves hash routes once the database host is ready.                                                                                         |
 | `components/importer/components/file-provider-handler.tsx` | Web takes files from react-dropzone and hashes them with hash-wasm; desktop picks files through @platform.                                                                                                                            |

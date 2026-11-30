@@ -17,14 +17,16 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import { IEditor, NoteStatistics } from "./types";
+import type { EditorScroll } from "./active-headings";
 import createStore from "../../common/store";
 import BaseStore from "../../stores";
 import type { EditorHeading as TOCItem } from "@notesnook/ui-kit";
 import type { ToolbarDefinition } from "../../common/toolbar-types";
 import Config from "../../utils/config";
 import { getCurrentPreset } from "../../common/toolbar-config";
+import { getActiveHeadingIds } from "./active-headings";
 import { EDITOR_LINE_HEIGHT, EDITOR_ZOOM } from "./common";
 
 type EditorConfig = {
@@ -133,6 +135,36 @@ export function useNoteStatistics(): NoteStatistics {
         spaces: { total: 0 }
       }
   );
+}
+
+const scrolls = new Map<string, EditorScroll>();
+const scrollListeners = new Set<() => void>();
+
+/**
+ * The editor's scroll position, as the shell or surface that owns the scroll
+ * container reports it. An engine that doesn't report it (the native editor)
+ * leaves it unset, and no heading counts as in view.
+ */
+export function setEditorScroll(sessionId: string, scroll?: EditorScroll) {
+  const old = scrolls.get(sessionId);
+  if (old?.top === scroll?.top && old?.height === scroll?.height) return;
+  if (scroll) scrolls.set(sessionId, scroll);
+  else scrolls.delete(sessionId);
+  scrollListeners.forEach((listener) => listener());
+}
+
+export function useActiveHeadingIds(sessionId: string, headings: TOCItem[]) {
+  const key = useSyncExternalStore(
+    (listener) => {
+      scrollListeners.add(listener);
+      return () => scrollListeners.delete(listener);
+    },
+    () => {
+      const scroll = scrolls.get(sessionId);
+      return scroll ? getActiveHeadingIds(headings, scroll).join(",") : "";
+    }
+  );
+  return useMemo(() => new Set(key ? key.split(",") : []), [key]);
 }
 
 export function useEditorConfig() {

@@ -32,8 +32,7 @@ import {
   type TreeNode,
   type VirtualizedTreeHandle
 } from "../virtualized-tree";
-import { useEditorManager } from "./manager";
-import { tocItemProps, tocItemSx, useActiveHeading } from "./table-of-contents-host";
+import { useActiveHeadingIds, useEditorManager } from "./manager";
 
 type TableOfContentsProps = {
   sessionId: string;
@@ -46,7 +45,7 @@ function TableOfContents(props: TableOfContentsProps) {
     (store) => store.editors[sessionId]?.tableOfContents
   );
   const headings = tableOfContents ?? [];
-  useActiveHeading(sessionId, headings, treeRef);
+  const activeIds = useActiveHeadingIds(sessionId, headings);
 
   return (
     <Section title={strings.toc()} sx={{ flex: 1, px: "spacing4" }}>
@@ -96,64 +95,92 @@ function TableOfContents(props: TableOfContentsProps) {
               }
               return nodes;
             }}
-            renderItem={({ item, collapse, expand, expanded }) => (
-              <Button
-                variant="menuitem"
-                key={item.id}
-                data-test-id="toc-item"
-                {...tocItemProps(item.id)}
-                onClick={() =>
-                  useEditorManager
-                    .getState()
-                    .getEditor(sessionId)
-                    ?.editor?.scrollToHeading(item.id)
-                }
-                sx={tocItemSx(item.depth)}
-              >
-                {item.hasChildren ? (
-                  <Button
-                    variant="secondary"
-                    onClick={(e) => {
-                      e?.stopPropagation?.();
-                      expanded ? collapse() : expand();
-                    }}
-                    sx={{
-                      bg: "transparent",
-                      p: 0,
-                      borderRadius: 100,
-                      width: 14,
-                      height: 14,
-                      flexShrink: 0,
-                      alignItems: "center",
-                      justifyContent: "center"
-                    }}
-                  >
-                    <CaretDown
-                      size={11}
-                      color="icon"
-                      sx={{
-                        transform: [{ rotate: expanded ? "0deg" : "-90deg" }]
+            renderItem={({ item, collapse, expand, expanded }) => {
+              const active = activeIds.has(item.id);
+              return (
+                <Button
+                  variant="menuitem"
+                  key={item.id}
+                  data-test-id="toc-item"
+                  onClick={() =>
+                    useEditorManager
+                      .getState()
+                      .getEditor(sessionId)
+                      ?.editor?.scrollToHeading(item.id)
+                  }
+                  sx={{
+                    flexDirection: "row",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "spacing3",
+                    width: "100%",
+                    textAlign: "left",
+                    borderRadius: "radius1",
+                    mb: "spacing1",
+                    pl:
+                      item.depth === 0
+                        ? "spacing2"
+                        : `${5 + 10 * item.depth}px`,
+                    pr: "spacing2",
+                    py: "spacing2",
+                    ...(active
+                      ? { color: "accent-selected", bg: "background-selected" }
+                      : {})
+                  }}
+                >
+                  {item.hasChildren ? (
+                    <Button
+                      variant="secondary"
+                      onClick={(e) => {
+                        e?.stopPropagation?.();
+                        expanded ? collapse() : expand();
                       }}
-                    />
-                  </Button>
-                ) : (
-                  <Flex
+                      sx={{
+                        bg: "transparent",
+                        p: 0,
+                        borderRadius: 100,
+                        width: 14,
+                        height: 14,
+                        flexShrink: 0,
+                        alignItems: "center",
+                        justifyContent: "center"
+                      }}
+                    >
+                      <CaretDown
+                        size={11}
+                        color={active ? "accent-selected" : "icon"}
+                        sx={{
+                          transform: [{ rotate: expanded ? "0deg" : "-90deg" }]
+                        }}
+                      />
+                    </Button>
+                  ) : (
+                    <Flex
+                      sx={{
+                        width: 14,
+                        height: 14,
+                        alignItems: "center",
+                        justifyContent: "center",
+                        flexShrink: 0
+                      }}
+                    >
+                      <Circle
+                        size={5}
+                        color={active ? "accent-selected" : "icon"}
+                      />
+                    </Flex>
+                  )}
+                  <Text
                     sx={{
-                      width: 14,
-                      height: 14,
-                      alignItems: "center",
-                      justifyContent: "center",
-                      flexShrink: 0
+                      fontSize: "xs",
+                      color: active ? "paragraph-selected" : "paragraph"
                     }}
                   >
-                    <Circle size={5} color="icon" />
-                  </Flex>
-                )}
-                <Text sx={{ fontSize: "xs", color: "paragraph" }}>
-                  {item.data.title}
-                </Text>
-              </Button>
-            )}
+                    {item.data.title}
+                  </Text>
+                </Button>
+              );
+            }}
           />
         )}
       </Flex>
