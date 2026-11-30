@@ -6,6 +6,9 @@
   "description": "The code shared by the web and desktop clients: screens, dialogs, stores and the @platform contracts. Consumed from source, never built.",
   "main": "src/index.ts",
   "types": "src/index.ts",
+  "dependencies": {
+    "comlink": "^4.4.2"
+  },
   "scripts": {
     "tsc": "tsc --noEmit -p .",
     "lint": "eslint src --ext .ts,.tsx",

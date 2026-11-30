@@ -17,7 +17,9 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+// The network-check worker's entry, shared by web (a Vite worker) and desktop (a
+// react-native-workers runtime). Both runtimes expose the module over comlink.
 import { expose } from "comlink";
-import { createNetworkCheckModule } from "../../../../app/src/workers/network-check";
+import { createNetworkCheckModule } from "./network-check";
 
 expose(createNetworkCheckModule());

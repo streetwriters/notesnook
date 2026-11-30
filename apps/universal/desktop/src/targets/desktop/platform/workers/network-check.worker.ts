@@ -17,7 +17,6 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { expose } from "comlink";
-import { createNetworkCheckModule } from "../../../../../../app/src/workers/network-check";
-
-expose(createNetworkCheckModule());
+// The bundler (rn-workers-bundle) only finds worker entries under this project's
+// own src/, so this stub makes the shared worker (app/) a worker bundle.
+import "../../../../../../app/src/workers/network-check.worker";

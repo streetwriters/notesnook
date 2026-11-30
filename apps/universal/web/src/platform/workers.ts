@@ -24,7 +24,7 @@ import type {
   TaskSchedulerEvent,
   TaskSchedulerModule
 } from "../../../app/src/workers/task-scheduler";
-import NetworkCheckWorker from "./workers/network-check.worker.ts?worker";
+import NetworkCheckWorker from "../../../app/src/workers/network-check.worker.ts?worker";
 import TaskSchedulerWorker from "./workers/task-scheduler.worker.ts?worker";
 
 export const workers: Workers = {
