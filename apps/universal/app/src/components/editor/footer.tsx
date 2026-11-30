@@ -75,7 +75,7 @@ function useFooterStatistics() {
 }
 
 const statisticsPanelSx = {
-  width: "fit-content",
+  width: ["100%", "fit-content"] as string[],
   minWidth: "120px",
   border: "1px solid",
   borderColor: "border-secondary",
