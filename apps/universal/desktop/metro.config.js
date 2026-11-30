@@ -65,6 +65,16 @@ const config = mergeConfig(base, {
       if (moduleName.endsWith(".css")) {
         return { type: "empty" };
       }
+      // React Query's .mjs build names its DOM batching file explicitly, so
+      // Metro never tries the .native variant (react-native's
+      // unstable_batchedUpdates); the DOM one reads the empty react-dom.
+      if (moduleName === "./reactBatchedUpdates.mjs") {
+        return context.resolveRequest(
+          context,
+          "./reactBatchedUpdates.native.mjs",
+          platform
+        );
+      }
       if (
         moduleName === "react-dom" ||
         moduleName === "crypto" ||

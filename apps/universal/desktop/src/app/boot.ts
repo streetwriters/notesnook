@@ -18,7 +18,6 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { EV, EVENTS } from "@notesnook/core";
-import { notifyManager } from "@tanstack/react-query";
 import { config, environment, history, lifecycle } from "@platform";
 import { db, initializeDatabase } from "./common/db";
 import { initLocaleSync } from "../targets/locale-sync";
@@ -27,18 +26,9 @@ import { DEFAULT_ITERATIONS, useKeyStore } from "./interfaces/key-store";
 import { randomBytes } from "./interfaces/subtle";
 import { setDatabaseFailed, setDatabaseReady } from "./stores/boot-store";
 import Config from "./utils/config";
-import { unstable_batchedUpdates } from "react-native";
 import { setNetworkDisabled } from "./utils/network-policy";
 import { assertSecureRandom } from "./utils/secure-random";
 import { logStartup } from "./utils/startup";
-
-// React Query's .mjs build names its DOM batching file explicitly
-// ("./reactBatchedUpdates.mjs"), so Metro never picks the .native one and the
-// batch function ends up as ReactDOM.unstable_batchedUpdates, which is undefined
-// here. Set react-native's own.
-notifyManager.setBatchNotifyFunction((callback) =>
-  unstable_batchedUpdates(callback, undefined)
-);
 
 export type BootState = {
   status: "ready";
