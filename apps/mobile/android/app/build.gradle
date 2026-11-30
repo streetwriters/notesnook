@@ -142,7 +142,7 @@ android {
         if (project.hasProperty("prBuildNumber")) {
             versionCode Integer.parseInt(prBuildNumber())
         } else {
-            versionCode 3123
+            versionCode 3124
         }
         versionName getNpmVersion()
         testBuildType System.getProperty('testBuildType', 'debug')
