@@ -138,6 +138,9 @@ const config = mergeConfig(base, {
 
 const { withWorkers } = require("@ammarahmed/react-native-workers/metro");
 
+// webGlobals: workers get fetch, Headers, URL, AbortController… (network-check
+// polls the server from a worker, see app/src/utils/network-check.ts).
 module.exports = withWorkers(
-  require("@react-native-gpui/pdf/metro.cjs")(config)
+  require("@react-native-gpui/pdf/metro.cjs")(config),
+  { webGlobals: true }
 );

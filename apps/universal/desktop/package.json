@@ -25,7 +25,7 @@
   "dependencies": {
     "@ammarahmed/react-native-eventsource": "1.2.0",
     "@ammarahmed/react-native-sodium": "2.0.0-alpha.3",
-    "@ammarahmed/react-native-workers": "^1.0.0-alpha.5",
+    "@ammarahmed/react-native-workers": "^1.0.0-alpha.6",
     "@formatjs/intl-locale": "4.0.0",
     "@formatjs/intl-pluralrules": "5.2.14",
     "@hazae41/foras": "^2.1.4",
