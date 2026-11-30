@@ -27,4 +27,8 @@ export interface ImageCompressor {
       quality: number;
     }
   ): Promise<Uint8Array>;
+  /** The image's size in pixels, or undefined when it can't be read. */
+  dimensions(
+    file: PickedFile
+  ): Promise<{ width: number; height: number } | undefined>;
 }

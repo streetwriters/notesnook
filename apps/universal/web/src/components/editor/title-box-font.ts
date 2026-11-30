@@ -17,18 +17,9 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { crypto, type PickedFile } from "@platform";
+import { getFontById } from "@notesnook/editor";
 
-export async function hashFile(file: PickedFile) {
-  return {
-    type: "xxh64" as const,
-    hash: await crypto.xxh64(await file.bytes())
-  };
-}
-
-/** The native editor reads image sizes itself. */
-export function getImageDimensions(
-  _file: PickedFile
-): Promise<{ width: number; height: number } | undefined> {
-  return Promise.resolve(undefined);
+/** The title's font: web has the editor's font list. */
+export function getTitleFont(fontFamily: string) {
+  return getFontById(fontFamily)?.font || "heading";
 }

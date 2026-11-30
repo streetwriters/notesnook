@@ -37,5 +37,20 @@ export const crypto: Crypto = {
       0
     );
     return hash.toString(16).padStart(16, "0");
+  },
+  async xxh64Stream(reader) {
+    const hasher = XXH.h64(0);
+    // eslint-disable-next-line no-constant-condition
+    while (true) {
+      const { value } = await reader.read();
+      if (!value) break;
+      hasher.update(
+        value.buffer.slice(
+          value.byteOffset,
+          value.byteOffset + value.byteLength
+        ) as ArrayBuffer
+      );
+    }
+    return hasher.digest().toString(16).padStart(16, "0");
   }
 };

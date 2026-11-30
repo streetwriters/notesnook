@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import type { PickedFile as File } from "@platform";
+import { crypto, imageCompressor, type PickedFile as File } from "@platform";
 import type { EditorAttachment as Attachment } from "@notesnook/ui-kit";
 import type { SerializedKey } from "@notesnook/crypto";
 import { strings } from "@notesnook/intl";
@@ -27,7 +27,6 @@ import { getUploadedFileSize, writeEncryptedFile } from "../../common/fs";
 import { showToast } from "../../utils/toast";
 import { showFilePicker } from "../../utils/file-picker";
 import { Queue } from "../../utils/queue";
-import { getImageDimensions, hashFile } from "./picker-files";
 import { AttachFilesDialog } from "../../dialogs/attach-files-dialog";
 
 export async function insertAttachments(
@@ -155,7 +154,7 @@ async function pickImage(
 ): Promise<Attachment | undefined> {
   try {
     const hash = await addAttachment(file, options);
-    const dimensions = await getImageDimensions(file);
+    const dimensions = await imageCompressor.dimensions(file);
     return {
       type: "image",
       filename: file.name,
@@ -196,7 +195,11 @@ async function addAttachment(
   const { expectedFileHash } = options;
   let forceWrite = options.forceWrite;
 
-  const { hash, type: hashType } = await hashFile(file);
+  const stream = file.stream?.();
+  const hash = stream
+    ? await crypto.xxh64Stream(stream.getReader())
+    : await crypto.xxh64(await file.bytes());
+  const hashType = "xxh64";
 
   if (expectedFileHash && hash !== expectedFileHash)
     throw new Error(

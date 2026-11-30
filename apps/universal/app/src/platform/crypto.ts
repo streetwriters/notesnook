@@ -85,4 +85,8 @@ export interface Crypto {
   readonly subtle: SubtleCryptoLike;
   getRandomValues<T extends ArrayBufferView>(array: T): T;
   xxh64(data: string | Uint8Array): Promise<string>;
+  /** xxh64 of a stream read chunk by chunk, without holding all of it. */
+  xxh64Stream(reader: {
+    read(): Promise<{ done?: boolean; value?: Uint8Array }>;
+  }): Promise<string>;
 }

@@ -72,7 +72,7 @@ import {
 import { EVENTS } from "@notesnook/core";
 import { db } from "../../common/db";
 import Titlebox from "./title-box";
-import { resizeTextarea } from "./title-box-host";
+import { resizeTextarea } from "../../utils/resize-textarea";
 import Config from "../../utils/config";
 import { ScopedThemeProvider } from "../theme-provider";
 import { showToast } from "../../utils/toast";

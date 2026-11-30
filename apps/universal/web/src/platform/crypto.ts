@@ -25,5 +25,17 @@ export const crypto: Crypto = {
   },
   getRandomValues: (array) =>
     globalThis.crypto.getRandomValues(array as never) as typeof array,
-  xxh64: async (data) => (await import("hash-wasm")).xxhash64(data)
+  xxh64: async (data) => (await import("hash-wasm")).xxhash64(data),
+  async xxh64Stream(reader) {
+    const { createXXHash64 } = await import("hash-wasm");
+    const hasher = await createXXHash64();
+    hasher.init();
+    // eslint-disable-next-line no-constant-condition
+    while (true) {
+      const { value } = await reader.read();
+      if (!value) break;
+      hasher.update(value);
+    }
+    return hasher.digest("hex");
+  }
 };

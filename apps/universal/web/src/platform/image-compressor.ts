@@ -37,5 +37,20 @@ export const imageCompressor: ImageCompressor = {
           : maxWidth
     });
     return new Uint8Array(await blob.arrayBuffer());
+  },
+  dimensions(file) {
+    return new Promise((resolve) => {
+      const image = new Image();
+      const uri = file.uri;
+      image.onload = () => {
+        URL.revokeObjectURL(uri);
+        resolve({ width: image.naturalWidth, height: image.naturalHeight });
+      };
+      image.onerror = () => {
+        URL.revokeObjectURL(uri);
+        resolve(undefined);
+      };
+      image.src = uri;
+    });
   }
 };

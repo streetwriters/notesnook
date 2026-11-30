@@ -17,27 +17,22 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-export { replaceDateTime } from "../../utils/replace-date-time";
+type Growable = {
+  style?: { height: string };
+  scrollHeight?: number;
+};
 
-/** The textarea's per-target props and style. The native text field sizes
- * itself, and has no spellcheck, direction or wrap attributes. */
-export function useTitleBoxHost(
-  _id: string,
-  _title: string,
-  fontFamily: string,
-  _spellcheck: boolean
-) {
-  return {
-    props: {},
-    sx: {
-      m: 0,
-      py: 1,
-      px: 0,
-      fontFamily: fontFamily === "monospace" ? "monospace" : "heading",
-      fontSize: 28.8,
-      lineHeight: 35,
-      fontWeight: "heading",
-      width: "100%"
-    }
-  } as const;
+/**
+ * Grows a textarea to fit its text, for browsers without `field-sizing`.
+ * Elements that size themselves (the native text field) have no style or
+ * scroll height, and are left alone.
+ */
+export function resizeTextarea(input: unknown) {
+  const element = input as Growable | null | undefined;
+  if (!element?.style || !element.scrollHeight) return;
+
+  element.style.height = "auto";
+  setTimeout(() => {
+    if (element.style) element.style.height = `${element.scrollHeight}px`;
+  }, 0);
 }

@@ -55,5 +55,19 @@ export const imageCompressor: ImageCompressor = {
     return new Uint8Array(
       await fs.promises.readFile(result.uri.replace(/^file:\/\//, ""))
     );
+  },
+  async dimensions(file) {
+    try {
+      const uri = await sourceUri(file);
+      return await new Promise((resolve, reject) =>
+        Image.getSize(
+          uri,
+          (width, height) => resolve({ width, height }),
+          reject
+        )
+      );
+    } catch {
+      return undefined;
+    }
   }
 };
