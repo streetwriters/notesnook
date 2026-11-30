@@ -3675,7 +3675,7 @@ msgstr "Maximale Dateigröße überschritten. Bitte führen Sie ein Upgrade Ihre
 msgid "File too big"
 msgstr "Datei zu groß"
 
-#: src/strings.ts:3287
+#: src/strings.ts:3289
 msgid "File upload failed"
 msgstr "Datei konnte nicht hochgeladen werden"
 
@@ -5325,7 +5325,7 @@ msgstr "Keine"
 msgid "Normal mode"
 msgstr "Normalmodus"
 
-#: src/strings.ts:3287
+#: src/strings.ts:3288
 msgid "Not enough storage space available. Free up some space and try again."
 msgstr ""
 
@@ -8080,7 +8080,11 @@ msgstr "Die Erinnerung beginnt am {date} um {time}."
 msgid "The security key for unlocking the app. This is the most secure method."
 msgstr "Der Sicherheitsschlüssel zum Entsperren der App. Dies ist die sicherste Methode."
 
-#: src/strings.ts:3289
+#: src/strings.ts:3293
+msgid "The selected file doesn't match the original attachment. Please select the same file."
+msgstr ""
+
+#: src/strings.ts:3291
 msgid "The upload was interrupted by a network problem. It will retry automatically when your connection is back."
 msgstr "Das Hochladen wurde durch ein Netzwerkproblem unterbrochen. Es wird automatisch erneut versucht, sobald Ihre Verbindung wiederhergestellt ist."
 

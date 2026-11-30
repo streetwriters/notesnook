@@ -3288,5 +3288,7 @@ Continue without attachments?`,
     t`Not enough storage space available. Free up some space and try again.`,
   uploadFailed: () => t`File upload failed`,
   uploadNetworkError: () =>
-    t`The upload was interrupted by a network problem. It will retry automatically when your connection is back.`
+    t`The upload was interrupted by a network problem. It will retry automatically when your connection is back.`,
+  reuploadFileMismatch: () =>
+    t`The selected file doesn't match the original attachment. Please select the same file.`
 };
