@@ -26,7 +26,7 @@ import {
   Note as NoteType,
   createInternalLink
 } from "@notesnook/core";
-import { Button, Flex, Text } from "@theme-ui/components";
+import { Box, Button, Flex, Text } from "@theme-ui/components";
 import { LinkAttributes } from "@notesnook/editor";
 import {
   NoteResolvedData,
@@ -145,7 +145,7 @@ export const NoteLinkingDialog = DialogManager.register(
           sx={{
             flexDirection: "column",
             gap: "spacing7",
-            p: "spacing7",
+            py: "spacing7",
             overflow: "hidden",
             flex: 1,
             minHeight: 0
@@ -213,15 +213,14 @@ export const NoteLinkingDialog = DialogManager.register(
               />
             ) : (
               <Flex
-                sx={{ flexDirection: "column", gap: "spacing4", flexShrink: 0 }}
+                sx={{
+                  flexDirection: "column",
+                  gap: "spacing4",
+                  flexShrink: 0,
+                  px: "spacing7"
+                }}
               >
                 {selectedNoteRow}
-                {filteredBlocks?.length === 0 ? (
-                  <EmptyState
-                    title={strings.noResultsFound()}
-                    descriptionFontSize="sm"
-                  />
-                ) : null}
                 {blockLinkingAvailability &&
                 !blockLinkingAvailability.isAllowed ? (
                   <Flex
@@ -235,7 +234,10 @@ export const NoteLinkingDialog = DialogManager.register(
                       {blockLinkingAvailability.error}{" "}
                       <Button
                         variant="anchor"
-                        sx={{ fontSize: "3xs", lineHeight: 1 }}
+                        sx={{
+                          fontSize: "3xs",
+                          overflow: "visible"
+                        }}
                         onClick={() =>
                           UpgradeDialog.show({
                             feature: blockLinkingAvailability
@@ -248,6 +250,12 @@ export const NoteLinkingDialog = DialogManager.register(
                     </HelperText>
                   </Flex>
                 ) : null}
+                {filteredBlocks?.length === 0 ? (
+                  <EmptyState
+                    title={strings.noResultsFound()}
+                    descriptionFontSize="sm"
+                  />
+                ) : null}
               </Flex>
             )
           ) : notes ? (
@@ -257,12 +265,14 @@ export const NoteLinkingDialog = DialogManager.register(
                   title={strings.noResultsFound()}
                   description={`We couldn’t find any note matching “${noteQuery}”.`}
                   descriptionFontSize="sm"
+                  fill
                 />
               ) : (
                 <EmptyState
                   title={strings.notePlaceholder.title()}
                   description="Create a note first, then you can link to it here."
                   descriptionFontSize="xs"
+                  fill
                 />
               )
             ) : (
@@ -279,7 +289,7 @@ export const NoteLinkingDialog = DialogManager.register(
                   minHeight: 0
                 }}
                 itemContent={(index) => (
-                  <div style={{ height: NOTE_ITEM_HEIGHT }}>
+                  <Box sx={{ height: NOTE_ITEM_HEIGHT, px: "spacing7" }}>
                     <ResolvedItem items={notes} index={index} type="note">
                       {({ item: note, data }) => (
                         <NoteItem
@@ -294,7 +304,7 @@ export const NoteLinkingDialog = DialogManager.register(
                         />
                       )}
                     </ResolvedItem>
-                  </div>
+                  </Box>
                 )}
               />
             )
@@ -306,7 +316,7 @@ export const NoteLinkingDialog = DialogManager.register(
 );
 
 function SelectedNoteHeader({ context }: { context?: ListContext }) {
-  return <Flex sx={{ pb: "spacing4" }}>{context?.header}</Flex>;
+  return <Flex sx={{ pb: "spacing4", px: "spacing7" }}>{context?.header}</Flex>;
 }
 
 function SearchField(props: {
@@ -318,7 +328,7 @@ function SearchField(props: {
       autoFocus
       placeholder={props.placeholder}
       leftIcon={MagnifyingGlass}
-      sx={{ flexShrink: 0 }}
+      sx={{ flexShrink: 0, mx: "spacing7" }}
       styles={{
         input: {
           pl: "spacing10",
@@ -478,7 +488,14 @@ function HelperText(props: React.PropsWithChildren) {
 function BlockItem(props: { block: ContentBlock; onClick: () => void }) {
   const { block, onClick } = props;
   return (
-    <Flex sx={{ flexDirection: "column", gap: "spacing2", pb: "spacing2" }}>
+    <Flex
+      sx={{
+        flexDirection: "column",
+        gap: "spacing2",
+        pb: "spacing2",
+        px: "spacing7"
+      }}
+    >
       <Button
         variant="menuitem"
         sx={{
@@ -552,6 +569,7 @@ function EmptyState(props: {
   title: string;
   description?: string;
   descriptionFontSize: "xs" | "sm";
+  fill?: boolean;
 }) {
   return (
     <Flex
@@ -561,7 +579,9 @@ function EmptyState(props: {
         justifyContent: "center",
         gap: "spacing3",
         py: "spacing9",
-        textAlign: "center"
+        px: "spacing7",
+        textAlign: "center",
+        ...(props.fill ? { flex: 1, minHeight: 0 } : {})
       }}
     >
       <Text
