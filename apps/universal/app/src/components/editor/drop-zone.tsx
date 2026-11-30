@@ -17,10 +17,10 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Box, Flex, Text, type UIDragEvent } from "@notesnook/ui-kit";
 import { strings } from "@notesnook/intl";
-import { files as platformFiles } from "@platform";
+import { files as platformFiles, keyboard } from "@platform";
 import { Attachment } from "../icons";
 import { useEditorManager } from "./manager";
 import { AttachFilesDialog } from "../../dialogs/attach-files-dialog";
@@ -47,10 +47,15 @@ export function useFileDrop() {
     onDragEnter: (event: UIDragEvent) => {
       if (hasFiles(event)) setVisible(true);
     },
-    onKeyDown: (event: { key: string }) => {
-      if (event.key === "Escape") hide();
-    }
+    // Not a key handler: on desktop a key handler on the root takes the keys
+    // (and the clicks) of everything inside it.
   };
+
+  // Escape closes the overlay, wherever the focus is.
+  useEffect(() => {
+    if (!visible) return;
+    return keyboard.register(["escape"], hide, { allowInTextInput: true });
+  }, [visible, hide]);
 
   const allowDrop = (event: UIDragEvent) => {
     if (!hasFiles(event)) return;
