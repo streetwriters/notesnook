@@ -786,8 +786,8 @@ function toIEditor(editor: Editor): IEditor {
         })
         .run();
     },
-    attachFiles: async (...files: Attachment[]) =>
-      editor.commands.insertAttachment(...files),
+    attachFiles: async (...files) =>
+      editor.commands.insertAttachment(...(files as Attachment[])),
     sendAttachmentProgress: (hash, progress) =>
       editor.commands.updateAttachment(
         {

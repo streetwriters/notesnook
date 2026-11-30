@@ -27,13 +27,14 @@ export interface EditorSelection {
 }
 
 export interface EditorAttachment {
-  type: "image" | "file" | "web-clip";
+  type: "image" | "file" | "web-clip" | "audio";
   hash: string;
   filename: string;
   mime: string;
   size: number;
-  width?: number;
-  height?: number;
+  /** A number of pixels, or a CSS size for a web clip. */
+  width?: number | string;
+  height?: number | string;
 }
 
 /**
@@ -110,6 +111,8 @@ export interface EditorHeading {
   level: number;
   title: string;
   id: string;
+  /** Offset from the top of the document, for engines that know it (Tiptap). */
+  top?: number;
 }
 
 export interface EditorStatistics {

@@ -17,7 +17,8 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { scrollIntoViewById, TOCItem } from "@notesnook/editor";
+import { scrollIntoViewById } from "@notesnook/editor";
+import type { EditorHeading as TOCItem } from "@notesnook/ui-kit";
 import { strings } from "@notesnook/intl";
 import { Button, Flex, Text } from "@notesnook/ui-kit";
 import React, { useLayoutEffect } from "react";
@@ -55,9 +56,10 @@ function TableOfContents(props: TableOfContentsProps) {
 
         const next = tableOfContents.at(i + 1);
         const viewport = scrollTop + height - 160;
-        const lessThanNext = next ? scrollTop <= next.top : true;
-        const isInViewport = toc.top <= viewport && toc.top >= scrollTop;
-        const isActive = scrollTop >= toc.top && lessThanNext;
+        const lessThanNext = next ? scrollTop <= (next.top ?? 0) : true;
+        const top = toc.top ?? 0;
+        const isInViewport = top <= viewport && top >= scrollTop;
+        const isActive = scrollTop >= top && lessThanNext;
 
         element.classList.toggle("active", isActive || isInViewport);
       }
