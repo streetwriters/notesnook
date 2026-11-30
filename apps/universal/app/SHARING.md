@@ -13,7 +13,7 @@ Before sharing began (commit 3ec31cd77), 284 file paths existed in both
 clients' app folders. Two of them, `views/recovery.tsx` and
 `views/email-confirmed.tsx`, are web-only (the links open in a browser, and the
 desktop app has no way to reach them), so desktop's copies were deleted and
-the base is 282. 246 of them (87.2%) now live once in `app/src`. The 34
+the base is 282. 247 of them (87.6%) now live once in `app/src`. The 33
 that stay per target are listed below (two more now exist on one side only:
 web's `components/title-bar` was deleted and `utils/html.ts` is only web's),
 in four kinds: the shell and entry points, the editor (Tiptap against the
@@ -70,7 +70,6 @@ Each is a few lines.
 | `app.tsx`                                                                                                                  | Web's shell is a DOM page (ScopedThemeProvider, CSS font sizes); desktop's takes the title-bar inset, the kit's TitleBar and PopoverHost, and waits for the database host. |
 | `bootstrap.tsx`                                                                                                            | Web's routes are lazy `import()`s and read the browser history; Hermes can't lazy-load, so desktop's routes hold their components.                                                          |
 | `root.tsx`                                                                                                                 | Web mounts with react-dom's `createRoot`; desktop runs `boot()` on the GPUI root view (with its demo and platform smoke screens).                                                           |
-| `common/dialog-manager.tsx`                                                                                                | Web renders each dialog in its own DOM root; desktop has no document and renders dialogs in a store-driven host.                                                                            |
 | `components/attachment/index.tsx`                                                                                          | Web's rows are table rows in a TableVirtuoso; desktop's are flex rows with fixed column widths.                                                                                             |
 | `components/diff-viewer/index.tsx`                                                                                         | Web scrolls both versions together with react-scroll-sync over DOM scroll containers and renders HTML; desktop has neither.                                                                 |
 | `components/editor/action-bar.tsx`                                                                                         | Web reorders tabs with @dnd-kit; desktop with the kit's SortableList.                                                                                                                       |

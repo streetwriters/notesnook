@@ -31,6 +31,7 @@ import { AuthProps } from "./views/auth";
 import { loadDatabase } from "./hooks/use-database";
 import { setDatabaseReady } from "./stores/boot-store";
 import AppLock from "./views/app-lock";
+import { DialogHost } from "./common/dialog-manager";
 import { Text } from "@notesnook/ui-kit";
 import { EV, EVENTS } from "@notesnook/core";
 import { useEffect, useState } from "react";
@@ -63,6 +64,7 @@ export async function startApp(children?: React.ReactNode) {
                   persistence={persistence}
                 />
               </AppLock>
+              <DialogHost />
               {children}
             </BaseThemeProvider>
           </GlobalErrorHandler>

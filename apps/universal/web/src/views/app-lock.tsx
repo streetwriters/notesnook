@@ -127,6 +127,10 @@ export default function AppLock(props: PropsWithChildren<unknown>) {
   useEffect(() => {
     if (isLocked) {
       DialogManager.closeAll();
+      // modals opened outside the dialog manager must not stay over the lock
+      document
+        .querySelectorAll(".ReactModalPortal,[data-react-modal-body-trap]")
+        .forEach((elem) => elem.remove());
     }
   }, [isLocked]);
 
