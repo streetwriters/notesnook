@@ -1753,8 +1753,28 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - react-native-upload (7.0.0-alpha.0):
-    - React
+  - react-native-upload (7.0.0-alpha.2):
+    - hermes-engine
+    - RCTRequired
+    - RCTTypeSafety
+    - React-Core
+    - React-Core-prebuilt
+    - React-debug
+    - React-Fabric
+    - React-featureflags
+    - React-graphics
+    - React-ImageManager
+    - React-jsi
+    - React-NativeModulesApple
+    - React-RCTFabric
+    - React-renderercss
+    - React-rendererdebug
+    - React-utils
+    - ReactCodegen
+    - ReactCommon/turbomodule/bridging
+    - ReactCommon/turbomodule/core
+    - ReactNativeDependencies
+    - Yoga
   - react-native-view-shot (4.0.3):
     - hermes-engine
     - RCTRequired
@@ -2724,7 +2744,7 @@ DEPENDENCIES:
   - react-native-notification-sounds (from `../node_modules/react-native-notification-sounds`)
   - react-native-orientation-locker (from `../node_modules/react-native-orientation-locker`)
   - react-native-pdf (from `../node_modules/react-native-pdf`)
-  - react-native-quick-sqlite (from `../node_modules/react-native-quick-sqlite`)
+  - react-native-quick-sqlite (from `.prebuilt-xcframeworks/.cache/react-native-quick-sqlite`)
   - react-native-restart (from `../node_modules/react-native-restart`)
   - react-native-safe-area-context (from `../node_modules/react-native-safe-area-context`)
   - react-native-screenguard (from `../node_modules/react-native-screenguard`)
@@ -2928,7 +2948,7 @@ EXTERNAL SOURCES:
   react-native-pdf:
     :path: "../node_modules/react-native-pdf"
   react-native-quick-sqlite:
-    :path: "../node_modules/react-native-quick-sqlite"
+    :path: ".prebuilt-xcframeworks/.cache/react-native-quick-sqlite"
   react-native-restart:
     :path: "../node_modules/react-native-restart"
   react-native-safe-area-context:
@@ -3138,14 +3158,14 @@ SPEC CHECKSUMS:
   react-native-notification-sounds: ce106d58df0dd384bccbd2e84fb53accab7cc068
   react-native-orientation-locker: cc6f357b289a2e0dd2210fea0c52cb8e0727fdaa
   react-native-pdf: 70836b3b48595c7f85a3aa2b5d122b175c455733
-  react-native-quick-sqlite: 15185b3686360eb422afd193391be7f8877329e7
+  react-native-quick-sqlite: 3d5b4b7537c9764d8be5c956accc561a4d8b0514
   react-native-restart: f2a57ccec2e6481deb1f19958ac60c0813313784
   react-native-safe-area-context: 42a1b4f8774b577d03b53de7326e3d5757fe9513
   react-native-screenguard: 4daf8cb9c41b1c5a37c1db285832c481459ed4de
   react-native-share-extension: fdc6aaab51591a2d445df239c446aaa3a99658ec
   react-native-sodium: 21de87eedfd6469925b8ee521de20885b1b5d552
   react-native-theme-switch-animation: eaa4470e7539e317c7612e60028d6ee902fe1183
-  react-native-upload: 44bc4d02c398fd3d4ab2856a00c9bb106d27a45e
+  react-native-upload: e3c1f3026cc6b739fc4e98319eaca95c33fd173e
   react-native-view-shot: fb3c0774edb448f42705491802a455beac1502a2
   react-native-webview: 3e303e80cadb5f17118c8c1502aa398e9287e415
   React-NativeModulesApple: b50b7150a4f573d8466c43d8af38d2610fe17d92
