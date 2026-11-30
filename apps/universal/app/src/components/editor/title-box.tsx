@@ -25,8 +25,8 @@ import { Textarea } from "@notesnook/ui-kit";
 import { useEditorStore } from "../../stores/editor-store";
 import { useStore as useSettingsStore } from "../../stores/setting-store";
 import { AppEventManager, AppEvents } from "../../common/app-events";
-import { replaceDateTime } from "../../utils/replace-date-time";
 import { useEditorConfig, useEditorManager } from "./manager";
+import { replaceDateTime, useTitleBoxHost } from "./title-box-host";
 
 type TitleBoxProps = {
   id: string;
@@ -49,6 +49,10 @@ function TitleBox(props: TitleBoxProps) {
   const { readonly, id } = props;
   const pendingChanges = useRef<string | undefined>(undefined);
   const sessionType = useEditorStore((store) => store.getSession(id)?.type);
+  const spellcheck = useEditorStore((store) => {
+    const session = store.getSession(id);
+    return session && "note" in session ? !!session.note?.spellcheck : false;
+  });
   const storedTitle = useEditorStore((store) => {
     const session = store.getSession(id);
     return session && "note" in session ? session.note?.title ?? "" : "";
@@ -88,25 +92,18 @@ function TitleBox(props: TitleBoxProps) {
     };
   }, [id]);
 
+  const host = useTitleBoxHost(id, title, editorConfig.fontFamily, spellcheck);
+
   return (
     <Textarea
+      {...host.props}
       data-test-id="editor-title"
       variant="clean"
       value={title}
       placeholder={strings.noteTitle()}
       readOnly={readonly}
       rows={1}
-      sx={{
-        m: 0,
-        py: 1,
-        px: 0,
-        fontFamily:
-          editorConfig.fontFamily === "monospace" ? "monospace" : "heading",
-        fontSize: 28.8,
-        lineHeight: 35,
-        fontWeight: "heading",
-        width: "100%"
-      }}
+      sx={host.sx}
       onChange={({ target: { value: text } }) => {
         const submitted = /[\r\n]/.test(text);
         const next = replaceDateTime(text, dateFormat, timeFormat).replace(
