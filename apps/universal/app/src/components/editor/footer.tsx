@@ -34,17 +34,58 @@ import {
   Checks,
   Asterisk
 } from "../icons";
-import { useEditorConfig, useEditorManager } from "./manager";
+import {
+  useEditorConfig,
+  useEditorManager,
+  useNoteStatistics
+} from "./manager";
 import { getFormattedDate } from "@notesnook/common";
 import { MAX_AUTO_SAVEABLE_WORDS, NoteStatistics } from "./types";
 import { strings } from "@notesnook/intl";
 import { EDITOR_ZOOM } from "./common";
 import { useWindowControls } from "../../hooks/use-window-controls";
-import { Fragment, useRef, useState } from "react";
+import { Fragment, useMemo, useRef, useState } from "react";
 import { windowControls } from "@platform";
 import { Box, PopupPresenter } from "@notesnook/ui-kit";
-import { statisticsPanelSx, useFooterStatistics } from "./footer-host";
+import { getNoteStatistics } from "../../utils/note-statistics";
 import { saveContent } from "./index";
+
+/**
+ * The note's counts. Until the editor reports (the native one queries on
+ * load), count the stored note, so a reopened long note shows its words and
+ * the auto-save notice at once.
+ */
+function useFooterStatistics() {
+  const reported = useNoteStatistics();
+  const stored = useEditorStore((store) => {
+    const session = store.getActiveSession();
+    const data =
+      session && "content" in session ? session.content?.data : undefined;
+    return typeof data === "string" ? data : undefined;
+  });
+  const hasReported = useEditorManager((store) =>
+    store.activeEditorId
+      ? !!store.editors[store.activeEditorId]?.statistics
+      : false
+  );
+  return useMemo(
+    () => (hasReported ? reported : getNoteStatistics(stored)),
+    [hasReported, reported, stored]
+  );
+}
+
+const statisticsPanelSx = {
+  width: "fit-content",
+  minWidth: "120px",
+  border: "1px solid",
+  borderColor: "border-secondary",
+  borderRadius: "radius2",
+  boxShadow: "menu",
+  bg: "background",
+  flexDirection: "column",
+  py: "spacing2",
+  justifyContent: "center"
+} as const;
 
 const SAVE_STATE_ICON_MAP = {
   "-1": Asterisk,

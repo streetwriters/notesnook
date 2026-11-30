@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import type { EditorStatistics } from "@notesnook/ui-kit";
+import type { NoteStatistics } from "../components/editor/types";
 
 const BLOCK =
   /<\/?(p|div|br|li|ul|ol|h[1-6]|tr|table|pre|blockquote|hr)\b[^>]*>/gi;
@@ -40,7 +40,7 @@ export function htmlToParagraphs(html: string) {
     .filter((line) => line.length > 0);
 }
 
-export function getNoteStatistics(html: string | undefined): EditorStatistics {
+export function getNoteStatistics(html: string | undefined): NoteStatistics {
   const paragraphs = htmlToParagraphs(html ?? "");
   const text = paragraphs.join(" ");
   const words = text.length > 0 ? text.split(/\s+/).length : 0;

@@ -13,7 +13,7 @@ Before sharing began (commit 3ec31cd77), 284 file paths existed in both
 clients' app folders. Two of them, `views/recovery.tsx` and
 `views/email-confirmed.tsx`, are web-only (the links open in a browser, and the
 desktop app has no way to reach them), so desktop's copies were deleted and
-the base is 282. 256 of them (90.8%) now live once in `app/src`. The 24
+the base is 282. 257 of them (91.1%) now live once in `app/src`. The 23
 that stay per target are listed below (two more now exist on one side only:
 web's `components/title-bar` was deleted and `utils/html.ts` is only web's),
 in four kinds: the shell and entry points, the editor (Tiptap against the
@@ -72,7 +72,6 @@ Each is a few lines.
 | `root.tsx`                                                 | Web mounts with react-dom's `createRoot`; desktop runs `boot()` on the GPUI root view (with its demo and platform smoke screens).                                                                                                     |
 | `components/attachment/index.tsx`                          | Web's rows are table rows in a TableVirtuoso; desktop's are flex rows with fixed column widths.                                                                                                                                       |
 | `components/diff-viewer/index.tsx`                         | Web scrolls both versions together with react-scroll-sync over DOM scroll containers and renders HTML; desktop has neither.                                                                                                           |
-| `components/editor/footer-host.ts`                         | Tiptap reports its counts as soon as it loads, so web reads them from the manager; desktop counts the stored note until the native editor reports. The statistics panel's width and shadow are web CSS values.                        |
 | `components/editor/index.tsx`                              | Web mounts Tiptap; desktop hosts the native editor with its toolbar and host actions.                                                                                                                                                 |
 | `components/editor/picker-files.ts`                        | Web hashes a browser File as a stream with hash-wasm and measures images with an `Image`; desktop hashes the PickedFile's bytes with the platform's xxh64 and leaves image sizes to the native editor.                                |
 | `components/editor/table-of-contents-host.ts`              | Web styles rows with theme-ui CSS (px padding, `.active`) and highlights the headings in view by listening to the editor's DOM scroll; the native editor reports no scroll position, so desktop highlights none.                      |
