@@ -34,21 +34,17 @@ import {
   Checks,
   Asterisk
 } from "../icons";
-import {
-  useEditorConfig,
-  useEditorManager,
-  useNoteStatistics
-} from "./manager";
+import { useEditorConfig, useEditorManager } from "./manager";
 import { getFormattedDate } from "@notesnook/common";
 import { MAX_AUTO_SAVEABLE_WORDS, NoteStatistics } from "./types";
 import { strings } from "@notesnook/intl";
 import { EDITOR_ZOOM } from "./common";
 import { useWindowControls } from "../../hooks/use-window-controls";
-import { useRef, useState } from "react";
-import { PopupPresenter } from "@notesnook/ui";
-import { Box } from "@notesnook/ui-kit";
-import { saveContent } from "./index";
+import { Fragment, useRef, useState } from "react";
 import { windowControls } from "@platform";
+import { Box, PopupPresenter } from "@notesnook/ui-kit";
+import { statisticsPanelSx, useFooterStatistics } from "./footer-host";
+import { saveContent } from "./index";
 
 const SAVE_STATE_ICON_MAP = {
   "-1": Asterisk,
@@ -71,7 +67,7 @@ function EditorFooterSeparator() {
 
 function EditorFooter() {
   const { isFullscreen } = useWindowControls();
-  const statistics = useNoteStatistics();
+  const statistics = useFooterStatistics();
   const session = useEditorStore((store) => store.getActiveSession());
   const { editorConfig, setEditorConfig } = useEditorConfig();
   const editorMargins = useEditorStore((store) => store.editorMargins);
@@ -127,24 +123,26 @@ function EditorFooter() {
           height: "100%"
         }}
       >
-        {tools.map((tool) => (
-          <>
-            <StatusBarItem
-              variant="button"
-              data-test-id={tool.title}
-              disabled={!tool.enabled}
-              title={tool.title}
-              key={tool.title}
-              onClick={tool.onClick}
-              sx={{ display: tool.hidden ? "none" : "flex" }}
-              icon={tool.icon}
-            />
-            {!tool.hidden && <EditorFooterSeparator />}
-          </>
-        ))}
+        {tools
+          .filter((tool) => !tool.hidden)
+          .map((tool) => (
+            <Fragment key={tool.title}>
+              <StatusBarItem
+                variant="button"
+                data-test-id={tool.title}
+                disabled={!tool.enabled}
+                title={tool.title}
+                onClick={tool.onClick}
+                sx={{ display: tool.hidden ? "none" : "flex" }}
+                icon={tool.icon}
+              />
+              {!tool.hidden && <EditorFooterSeparator />}
+            </Fragment>
+          ))}
         <Flex sx={{ alignItems: "center", gap: "spacing3" }}>
           <StatusBarItem
             variant="button"
+            data-test-id="editor-zoom-out"
             icon={Minus}
             onClick={() =>
               setEditorConfig({
@@ -158,6 +156,7 @@ function EditorFooter() {
           />
           <StatusBarItem
             variant="button"
+            data-test-id="editor-zoom"
             title={strings.clickToReset(strings.zoom().toLocaleLowerCase())}
             onClick={() => setEditorConfig({ zoom: EDITOR_ZOOM.DEFAULT })}
             sx={{ width: "34px" }}
@@ -165,6 +164,7 @@ function EditorFooter() {
           />
           <StatusBarItem
             variant="button"
+            data-test-id="editor-zoom-in"
             icon={Plus}
             onClick={() =>
               setEditorConfig({
@@ -213,22 +213,12 @@ function EditorFooter() {
         }}
       >
         <Flex
-          sx={{
-            width: ["100%", "fit-content"],
-            minWidth: "120px",
-            border: "1px solid",
-            borderColor: "border-secondary",
-            borderRadius: "radius2",
-            boxShadow: "0 4px 25px 0 rgba(0, 0, 0, 0.05)",
-            bg: "background",
-            flexDirection: "column",
-            py: "spacing2",
-            justifyContent: "center"
-          }}
+          sx={statisticsPanelSx}
         >
           {Object.entries(statistics).map(([key, value]) => (
             <Flex
               key={key}
+              data-test-id={`editor-statistics-${key}`}
               sx={{
                 justifyContent: "space-between",
                 gap: "spacing4",
@@ -242,7 +232,10 @@ function EditorFooter() {
               <Text sx={{ color: "paragraph", fontSize: "xxs" }}>
                 {value.total}
                 {value.selected ? (
-                  <span> ({strings.selectedWords(value.selected)})</span>
+                  <Text as="span">
+                    {" "}
+                    ({strings.selectedWords(value.selected)})
+                  </Text>
                 ) : (
                   ""
                 )}
@@ -289,10 +282,7 @@ function EditorFooter() {
           sx={{
             cursor: saveState === SaveState.NotSaved ? "pointer" : "default",
             ":hover": {
-              bg:
-                saveState === SaveState.NotSaved
-                  ? "hover"
-                  : "initial !important"
+              bg: saveState === SaveState.NotSaved ? "hover" : "transparent"
             }
           }}
           onClick={() => {
