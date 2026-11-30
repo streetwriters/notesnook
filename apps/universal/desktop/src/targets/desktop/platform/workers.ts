@@ -50,7 +50,7 @@ export const workers: Workers = {
     };
   },
   createNetworkCheck() {
-    const worker = new Worker("./workers/network-check.worker", { nativeModules: true });
+    const worker = new Worker("../../../../../app/src/workers/network-check.worker", { nativeModules: true });
     const remote = wrap<NetworkCheckModule>(worker);
     return {
       waitForInternet: () => remote.waitForInternet(),
