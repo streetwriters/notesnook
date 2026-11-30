@@ -1,0 +1,4 @@
+- Faster, more reliable file uploads, including large files
+- Minor bug fixes and improvements
+
+Thank you for using Notesnook!
