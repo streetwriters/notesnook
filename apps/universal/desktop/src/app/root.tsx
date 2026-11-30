@@ -26,6 +26,7 @@ import { Demo, type Status } from "./demo";
 import { PlatformSmoke } from "./platform-smoke";
 import { OtpHarness } from "./otp-harness";
 import { RecoveryKeyHarness } from "./recovery-key-harness";
+import { ErrorBoundaryHarness } from "./error-boundary-harness";
 import { getRoute } from "./bootstrap";
 import { useStore as useNoteStore } from "./stores/note-store";
 import { useBootStore } from "./stores/boot-store";
@@ -34,7 +35,8 @@ import { createMigrationOverlay } from "./utils/migration-overlay";
 import { logStartup } from "./utils/startup";
 import AppLock from "./views/app-lock";
 import { BaseThemeProvider } from "./components/theme-provider";
-import { ErrorBoundary, GlobalErrorHandler } from "./components/error-boundary";
+import { ErrorBoundary } from "./components/error-boundary";
+import { GlobalErrorHandler } from "./components/error-boundary/global-error-handler";
 import { Logo } from "./components/navigation-menu/logo";
 import { useKeyStore } from "./interfaces/key-store";
 import { usePathname } from "./navigation";
@@ -44,7 +46,15 @@ import {
 } from "./components/window-reveal";
 
 export type RootProps = BootOptions & {
-  screen?: "app" | "demo" | "platform" | "otp" | "recovery-key";
+  screen?:
+    | "app"
+    | "demo"
+    | "platform"
+    | "otp"
+    | "recovery-key"
+    | "error-boundary"
+    | "global-error"
+    | "global-rejection";
   titleBarInset?: number;
   colorScheme: "light" | "dark";
   onToggleColorScheme: () => void;
@@ -115,6 +125,24 @@ function RootContent(props: RootProps) {
       </BaseThemeProvider>
     );
   if (screen === "recovery-key") return null;
+  if (
+    screen === "error-boundary" ||
+    screen === "global-error" ||
+    screen === "global-rejection"
+  )
+    return (
+      <BaseThemeProvider sx={{ flex: 1, bg: "background" }}>
+        <ErrorBoundaryHarness
+          fault={
+            screen === "global-error"
+              ? "timer"
+              : screen === "global-rejection"
+              ? "rejection"
+              : "render"
+          }
+        />
+      </BaseThemeProvider>
+    );
   if (state.status !== "error")
     return (
       <ErrorBoundary>

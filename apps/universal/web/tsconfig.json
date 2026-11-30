@@ -165,6 +165,9 @@
       ],
       "@rehookify/datepicker": [
         "./node_modules/@rehookify/datepicker/dist/index.d.ts"
+      ],
+      "react-error-boundary": [
+        "./node_modules/react-error-boundary/dist/react-error-boundary.cjs.d.mts"
       ]
     }
   },

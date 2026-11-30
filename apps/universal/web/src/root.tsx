@@ -20,11 +20,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import { createRoot } from "react-dom/client";
 import { init, Routes } from "./bootstrap";
 import { BaseThemeProvider } from "./components/theme-provider";
-import {
-  ErrorBoundary,
-  ErrorComponent,
-  GlobalErrorHandler
-} from "./components/error-boundary";
+import { ErrorBoundary, ErrorComponent } from "./components/error-boundary";
+import { GlobalErrorHandler } from "./components/error-boundary/global-error-handler";
 import { useKeyStore } from "./interfaces/key-store";
 import { usePromise } from "@notesnook/common";
 import { AuthProps } from "./views/auth";
