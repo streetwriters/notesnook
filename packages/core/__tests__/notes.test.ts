@@ -454,6 +454,24 @@ test("export note to txt", () =>
     expect(txt.includes("Hello")).toBeTruthy();
   }));
 
+test("export note to txt preserves long lines and paragraph breaks", async () => {
+  const first =
+    "De Belastingdienst krijgt regelmatig vragen over de fiscale gevolgen van het onverplicht aflossen van een overbedelingsschuld.";
+  const second =
+    "In principe leidt de aflossing van een schuld niet tot een gift.";
+  const { db, id } = await noteTest({
+    title: "Plain text",
+    content: {
+      type: "tiptap",
+      data: `<p data-spacing="single">${first}</p><hr><p>${second}</p>`
+    }
+  });
+
+  expect(await db.notes.export(id, { format: "txt" })).toBe(
+    `Plain text\n\n${first}\n\n${"-".repeat(80)}\n\n${second}`
+  );
+});
+
 test("deleting a colored note should remove it from that color", () =>
   noteTest().then(async ({ db, id }) => {
     const colorId = await db.colors.add({
