@@ -19,39 +19,26 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { useEffect, useMemo } from "react";
 import { files, shell } from "@platform";
-import { strings } from "@notesnook/intl";
 import { db } from "../../common/db";
 import { handleInternalLink } from "../../common";
 import { parseInternalLink } from "@notesnook/core";
+import { saveAttachment } from "../../common/attachments";
 import {
-  previewImageAttachment,
-  saveAttachment
-} from "../../common/attachments";
+  attachPickedFiles,
+  canAttach,
+  pickAndAttach,
+  pickInternalLink,
+  previewAttachment
+} from "./attachment-actions";
 import { decryptAttachmentToTempFile } from "./attachment-temp";
 import { removeTempFile } from "../../common/fs";
-import { useEditorStore } from "../../stores/editor-store";
-import { useStore as useUserStore } from "../../stores/user-store";
-import { AttachFilesDialog } from "../../dialogs/attach-files-dialog";
-import { ConfirmDialog } from "../../dialogs/confirm";
-import { NoteLinkingDialog } from "../../dialogs/note-linking-dialog";
 import { showToast } from "../../utils/toast";
 import { writeToClipboard } from "../../utils/clipboard";
-import { insertAttachments } from "./picker";
-import type { EditorAttachment as Attachment } from "@notesnook/ui-kit";
-import { useEditorManager } from "./manager";
 import {
   createEditorHostActions,
   type DesktopEditorHost,
   type HostActionDeps
 } from "./host-actions";
-
-function attachToEditor(sessionId: string) {
-  return (attachments: Attachment[]) =>
-    useEditorManager
-      .getState()
-      .getEditor(sessionId)
-      ?.editor?.attachFiles(...attachments);
-}
 
 function appDeps(sessionId: string): HostActionDeps {
   return {
@@ -63,45 +50,11 @@ function appDeps(sessionId: string): HostActionDeps {
     openUrl: (url) => shell.openUrl(url),
     openPath: (path) => shell.openPath(path),
     saveAttachment,
-    async previewAttachment({ hash, type }) {
-      try {
-        const attachment = await db.attachments.attachment(hash);
-        if (!attachment)
-          throw new Error(`No attachment found with hash ${hash}`);
-        if (attachment.mimeType.startsWith("image/") || type === "image") {
-          await previewImageAttachment(attachment);
-        } else if (attachment.mimeType.startsWith("application/pdf")) {
-          useEditorStore.setState({ documentPreview: { hash } });
-        } else {
-          showToast("error", strings.attachmentPreviewFailed());
-        }
-      } catch (e) {
-        showToast(
-          "error",
-          (e as Error).message || strings.attachmentPreviewFailed()
-        );
-      }
-    },
-    canAttach() {
-      if (useUserStore.getState().isLoggedIn) return true;
-      ConfirmDialog.show({
-        title: strings.notLoggedIn(),
-        subtitle: strings.loginToUploadAttachments(),
-        positiveButtonText: strings.okay()
-      });
-      return false;
-    },
-    pickAndAttach: (mime) => insertAttachments(mime, attachToEditor(sessionId)),
-    async attachFiles(files) {
-      await AttachFilesDialog.show({
-        files,
-        onDone: attachToEditor(sessionId)
-      });
-    },
-    async pickInternalLink(attributes) {
-      const link = await NoteLinkingDialog.show({ attributes });
-      return link || undefined;
-    },
+    previewAttachment: (attachment) => previewAttachment(sessionId, attachment),
+    canAttach,
+    pickAndAttach: (mime) => pickAndAttach(sessionId, mime),
+    attachFiles: (files) => attachPickedFiles(sessionId, files),
+    pickInternalLink,
     async lookupLink(url) {
       const link = parseInternalLink(url);
       if (!link) return;

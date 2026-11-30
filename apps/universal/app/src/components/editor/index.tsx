@@ -59,7 +59,7 @@ import type { EditorHandle } from "@notesnook/ui-kit/contracts/editor";
 import Header from "./header";
 import type { AttachmentProgress } from "./picker";
 import { useFileDrop } from "./drop-zone";
-import { AttachFilesDialog } from "../../dialogs/attach-files-dialog";
+import { attachPickedFiles } from "./attachment-actions";
 import { setEditorScroll, useEditorManager } from "./manager";
 import { EVENTS } from "@notesnook/core";
 import { db } from "../../common/db";
@@ -566,16 +566,7 @@ export function Editor(props: EditorProps) {
         }}
         onContentChange={onContentChange}
         onSave={onSave}
-        onAttachFiles={async (files) => {
-          await AttachFilesDialog.show({
-            files,
-            onDone: (attachments) => {
-              const editor = useEditorManager.getState().getEditor(id)?.editor;
-              if (!editor) return;
-              editor?.attachFiles(...attachments);
-            }
-          });
-        }}
+        onAttachFiles={(files) => attachPickedFiles(id, files)}
         onAutoSaveDisabled={() => {
           setEditorSaveState(id, SaveState.NotSaved);
           if (autoSaveToast.show === false) return;

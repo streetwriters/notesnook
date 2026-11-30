@@ -32,21 +32,10 @@ import Tiptap from "./tiptap";
 import { useEditorManager } from "./manager";
 import { toPickedFile } from "../../platform/files";
 import type { ShellSurfaceProps } from "./types";
-import { useEditorStore } from "../../stores/editor-store";
-import { useStore as useUserStore } from "../../stores/user-store";
-import { db } from "../../common/db";
-import {
-  saveAttachment,
-  downloadAttachment,
-  previewImageAttachment
-} from "../../common/attachments";
-import { insertAttachments } from "./picker";
-import { NoteLinkingDialog } from "../../dialogs/note-linking-dialog";
-import { ConfirmDialog } from "../../dialogs/confirm";
-import { showToast } from "../../utils/toast";
+import { downloadAttachment } from "../../common/attachments";
+import { createAttachmentActions } from "./attachment-actions";
 import { logger } from "../../utils/logger";
 import Config from "../../utils/config";
-import { strings } from "@notesnook/intl";
 
 /** What the shell hands the surface: the contract's props plus the title box
  * and header as children, which go inside the editor's scroll area. */
@@ -56,63 +45,7 @@ export type TiptapSurfaceProps = ShellSurfaceProps & { children?: ReactNode };
 function useTiptapHost(sessionId: string): EditorHostActions {
   return useMemo(
     () => ({
-      downloadAttachment: (attachment) => saveAttachment(attachment.hash),
-      previewAttachment: async (data) => {
-        try {
-          const { hash, type } = data;
-          const attachment = await db.attachments.attachment(hash);
-          if (!attachment)
-            throw new Error("No attachment found with hash: " + hash);
-          if (attachment.mimeType.startsWith("image/") || type === "image") {
-            await previewImageAttachment(attachment);
-          } else if (
-            type === "file" &&
-            attachment.mimeType.startsWith("application/pdf")
-          ) {
-            useEditorStore.setState({ documentPreview: { hash } });
-            const blob = await downloadAttachment(hash, "blob", sessionId);
-            if (!blob) {
-              useEditorStore.setState({ documentPreview: undefined });
-              return;
-            }
-            useEditorStore.setState({
-              documentPreview: { url: URL.createObjectURL(blob), hash }
-            });
-          } else {
-            logger.info("Attachment cannot be previewed", {
-              hash,
-              type,
-              mimeType: attachment?.mimeType
-            });
-            showToast("error", strings.attachmentPreviewFailed());
-          }
-        } catch (e) {
-          logger.error(e, "Failed to preview attachment", { data });
-          showToast(
-            "error",
-            (e as Error).message || strings.attachmentPreviewFailed()
-          );
-        }
-      },
-      openAttachmentPicker: async (type) => {
-        if (!useUserStore.getState().isLoggedIn) {
-          ConfirmDialog.show({
-            title: strings.notLoggedIn(),
-            subtitle: strings.loginToUploadAttachments(),
-            positiveButtonText: strings.okay()
-          });
-          return;
-        }
-
-        const mime = type === "file" ? "*/*" : "image/*";
-        await insertAttachments(mime, (attachments) => {
-          const editor = useEditorManager
-            .getState()
-            .getEditor(sessionId)?.editor;
-          if (!editor) return;
-          editor?.attachFiles(...attachments);
-        });
-      },
+      ...createAttachmentActions(sessionId),
       getAttachmentData: async (attachment) => {
         logger.debug("Getting attachment data", {
           hash: attachment.hash,
@@ -132,13 +65,6 @@ function useTiptapHost(sessionId: string): EditorHostActions {
           });
 
         return result;
-      },
-      createInternalLink: async (attributes) => {
-        const link = await NoteLinkingDialog.show({ attributes });
-        // Tiptap's link may carry `title: null`; the contract's does not.
-        return (link || undefined) as
-          | { href: string; title?: string }
-          | undefined;
       }
     }),
     [sessionId]
