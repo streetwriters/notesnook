@@ -80,7 +80,8 @@ type Scope = {
 type Report = (error: unknown) => void;
 
 /** Browsers: window `error` and `unhandledrejection` events. Returns its cleanup. */
-function listenOnWindow(win: WindowLike | undefined, report: Report) {
+function listenOnWindow(report: Report) {
+  const win = (globalThis as Scope).window;
   if (!win?.addEventListener) return () => undefined;
 
   const handleError = (e: ErrorLike) => {
@@ -114,7 +115,8 @@ function listenOnWindow(win: WindowLike | undefined, report: Report) {
  * React Native on Hermes: uncaught errors go to `ErrorUtils`, unhandled
  * promise rejections to Hermes' rejection tracker. Returns its cleanup.
  */
-function listenOnHermes(scope: Scope, report: Report) {
+function listenOnHermes(report: Report) {
+  const scope = globalThis as Scope;
   const utils = scope.ErrorUtils;
   const previous = utils?.getGlobalHandler?.();
   utils?.setGlobalHandler?.((error, isFatal) => {
@@ -144,9 +146,8 @@ export function GlobalErrorHandler(props: PropsWithChildren) {
   const { showBoundary } = useErrorBoundary();
 
   useEffect(() => {
-    const scope = globalThis as Scope;
-    const stopWindow = listenOnWindow(scope.window, showBoundary);
-    const stopHermes = listenOnHermes(scope, showBoundary);
+    const stopWindow = listenOnWindow(showBoundary);
+    const stopHermes = listenOnHermes(showBoundary);
     return () => {
       stopWindow();
       stopHermes();
