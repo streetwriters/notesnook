@@ -90,15 +90,10 @@ export type {
   VirtuosoHandle,
   VirtuosoProps
 } from "react-virtuoso";
-export { SortableList } from "./sortable-list";
 export { Popover, PopoverHost, ResponsivePresenter } from "./popover";
 // The menu and popup hosts are the ones apps/universal/web already uses.
 export { MenuPresenter, PopupPresenter } from "@notesnook/ui";
-export type {
-  MenuItem,
-  MenuButtonItem,
-  PositionOptions
-} from "@notesnook/ui";
+export type { MenuItem, MenuButtonItem, PositionOptions } from "@notesnook/ui";
 export { useThemeUI } from "@theme-ui/core";
 export { alpha } from "@theme-ui/color";
 export { keyframes } from "@emotion/react";
@@ -154,3 +149,11 @@ export { dataColor } from "../shared/style/data-color";
 // Freeze is React's Activity behind the same contract.
 export { Freeze } from "react-freeze";
 export { DomRoot, HTMLElement, ReactDOM } from "./react-dom";
+
+import { createSortableList } from "../shared/sortable-list";
+import { Flex } from "./primitives";
+
+// The DOM's pointer events carry the pageX, pageY and buttons the list reads.
+export const SortableList = createSortableList(
+  Flex as unknown as Parameters<typeof createSortableList>[0]
+);

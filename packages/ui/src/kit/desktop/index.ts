@@ -25,7 +25,6 @@ export { LayoutRoot, ScrollContainer } from "./layout";
 export { Pane, SplitPane } from "./split-pane";
 export { GroupedVirtuoso, TableVirtuoso, Virtuoso } from "./lists";
 export { MenuPresenter } from "./menu";
-export { SortableList } from "./sortable-list";
 export * from "./overlays";
 export * from "./primitives";
 export { ColorPicker } from "./color-picker";
@@ -45,3 +44,8 @@ export { Freeze } from "./freeze";
 export { DomRoot, HTMLElement, ReactDOM } from "./react-dom";
 export { keyframes } from "../shared/style/css-motion";
 export { TITLE_BAR_HEIGHT, TitleBar } from "./title-bar";
+
+import { createSortableList } from "../shared/sortable-list";
+import { Flex } from "./primitives";
+
+export const SortableList = createSortableList(Flex);
