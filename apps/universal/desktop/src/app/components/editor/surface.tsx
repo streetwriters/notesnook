@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { forwardRef } from "react";
+import { forwardRef, useEffect, useRef } from "react";
 import { strings } from "@notesnook/intl";
 import {
   EditorSurface as NativeSurface,
@@ -53,6 +53,17 @@ export const EditorSurface = forwardRef<EditorHandle, ShellSurfaceProps>(
       onAttachFiles
     } = props;
     const host = useEditorHostActions(sessionId);
+    const handle = useRef<EditorHandle | null>(null);
+
+    // A session can turn into another note's (a blank tab opening a note)
+    // after the editor has loaded: the surface only reloads on a new session
+    // or nonce, so load what the shell now holds when it differs.
+    const stored = content?.();
+    useEffect(() => {
+      if (stored === undefined) return;
+      const editor = handle.current;
+      if (editor && editor.getContent() !== stored) editor.updateContent(stored);
+    }, [stored]);
     const deniedPermissions = useDeniedPermissions();
 
     return (
@@ -85,11 +96,12 @@ export const EditorSurface = forwardRef<EditorHandle, ShellSurfaceProps>(
               .getState()
               .updateEditor(sessionId, { canUndo, canRedo })
           }
-          onReady={(handle) => {
+          onReady={(ready) => {
+            handle.current = ready;
             useEditorManager
               .getState()
-              .setEditor(sessionId, { editor: handle });
-            onReady?.(handle);
+              .setEditor(sessionId, { editor: ready });
+            onReady?.(ready);
           }}
           onAutoSaveDisabled={onAutoSaveDisabled}
           host={host}

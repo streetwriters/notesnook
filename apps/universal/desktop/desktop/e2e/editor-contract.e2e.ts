@@ -33,6 +33,24 @@ afterAll(async () => {
   await app.close();
 });
 
+type TreeNode = { testID?: string; text?: string; children?: TreeNode[]; frame?: { y: number } };
+
+// The text of a node is on its children (a label inside a button).
+const textIn = (node: TreeNode): string =>
+  [node.text ?? "", ...(node.children ?? []).map(textIn)].join("");
+
+async function textsOf(testID: string) {
+  const found: TreeNode[] = [];
+  const walk = (node: TreeNode) => {
+    if (node.testID === testID) found.push(node);
+    else (node.children ?? []).forEach(walk);
+  };
+  walk(await app.tree());
+  return found
+    .sort((a, b) => (a.frame?.y ?? 0) - (b.frame?.y ?? 0))
+    .map((node) => textIn(node).trim());
+}
+
 const MISSING: Partial<Record<Ability, string>> = {
   typeBody: "the native editor's body can't be typed into by the test driver",
   undo: "needs typing in the native editor's body",
@@ -55,8 +73,8 @@ const driver: EditorDriver = {
     return (await app.getProps(field.tag)).text ?? "";
   },
   async wordCount() {
-    const [entry] = await app.query("testID", "editor-word-count", true);
-    return parseInt(entry?.text ?? "", 10);
+    const [text] = await textsOf("editor-word-count");
+    return parseInt(text ?? "", 10);
   },
   async waitForWords(words) {
     await settle(async () => expect(await this.wordCount()).toBe(words));
@@ -67,13 +85,7 @@ const driver: EditorDriver = {
     await settle(async () =>
       expect(await count(app, "toc-item")).toBeGreaterThan(0)
     );
-    const items = await app.query("testID", "toc-item", true);
-    items.sort(
-      (a: { frame: { y: number } }, b: { frame: { y: number } }) =>
-        a.frame.y - b.frame.y
-    );
-    // A heading's text is a child of its row.
-    return items.map((item: { text?: string }) => (item.text ?? "").trim());
+    return await textsOf("toc-item");
   }
 };
 
