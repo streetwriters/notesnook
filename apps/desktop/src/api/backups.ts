@@ -28,19 +28,23 @@ import { app } from "electron";
 
 const t = initTRPC.create();
 
-const activeStreams = new Map<string, { stream: WriteStream; path: string }>();
+const activeStreams = new Map<
+  string,
+  { stream: WriteStream; path: string; error?: Error }
+>();
 
 function generateId() {
   return Math.random().toString(36).slice(2);
 }
 
-function getStreamOrThrow(id: string, operation: "write" | "close") {
+async function getStreamOrThrow(id: string, operation: "write" | "close") {
   const entry = activeStreams.get(id);
   if (!entry) {
     throw new Error(
       `Backup stream not found during ${operation}. The stream may have already been closed or was never opened. Stream id: ${id}`
     );
   }
+  if (entry.error) return discardAndThrow(id, entry.error);
   return entry.stream;
 }
 
@@ -54,6 +58,13 @@ async function discard(id: string) {
     entry.stream.destroy();
   });
   await rm(entry.path, { force: true });
+}
+
+async function discardAndThrow(id: string, error: Error): Promise<never> {
+  await discard(id).catch(() => {
+    // the original error wins
+  });
+  throw error;
 }
 
 export const backupsRouter = t.router({
@@ -81,18 +92,22 @@ export const backupsRouter = t.router({
 
       mkdirSync(resolvedBackupDir, { recursive: true });
       const stream = createWriteStream(backupPath, { encoding: "utf-8" });
+      const entry: { stream: WriteStream; path: string; error?: Error } = {
+        stream,
+        path: backupPath
+      };
       // A failed write also emits "error"; without a listener that would be
-      // an uncaught exception. The write mutation handles cleanup.
-      stream.on("error", (e) => console.error("Backup stream error", e));
+      // an uncaught exception. write and close throw the stored error.
+      stream.on("error", (e) => (entry.error = e));
       const id = generateId();
-      activeStreams.set(id, { stream, path: backupPath });
+      activeStreams.set(id, entry);
       return id;
     }),
 
   write: t.procedure
     .input(z.object({ id: z.string(), chunk: z.string() }))
     .mutation(async ({ input }) => {
-      const stream = getStreamOrThrow(input.id, "write");
+      const stream = await getStreamOrThrow(input.id, "write");
       try {
         await new Promise<void>((resolve, reject) => {
           stream.write(Buffer.from(input.chunk, "base64"), (err) =>
@@ -100,21 +115,22 @@ export const backupsRouter = t.router({
           );
         });
       } catch (e) {
-        await discard(input.id);
-        throw e;
+        await discardAndThrow(input.id, e as Error);
       }
     }),
 
   close: t.procedure
     .input(z.object({ id: z.string() }))
-    .mutation(({ input }) => {
-      const stream = getStreamOrThrow(input.id, "close");
-      return new Promise<void>((resolve) => {
-        stream.end(() => {
-          activeStreams.delete(input.id);
-          resolve();
+    .mutation(async ({ input }) => {
+      const stream = await getStreamOrThrow(input.id, "close");
+      try {
+        await new Promise<void>((resolve, reject) => {
+          stream.end((err?: Error | null) => (err ? reject(err) : resolve()));
         });
-      });
+      } catch (e) {
+        await discardAndThrow(input.id, e as Error);
+      }
+      activeStreams.delete(input.id);
     }),
 
   abort: t.procedure
