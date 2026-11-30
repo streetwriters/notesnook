@@ -90,6 +90,30 @@ Each is a few lines.
 | `views/app-lock.tsx`                                       | Web detects idle time from DOM activity events; desktop has none and reveals its window.                                                                                                                                              |
 | `views/checkout.tsx`, `views/payments.tsx`                 | Web runs Paddle's checkout (and posts to the mobile webview bridge); desktop can't run Paddle.js.                                                                                                                                     |
 
+## The editor: shared, and what stays per target
+
+The shell (tabs, title box, footer, toolbar, table of contents, search,
+attachment progress, drop zone, scroll and sync handling, the toolbar
+settings and note-linking dialogs) lives once in `app/src/components/editor/`
+and the dialogs and `common/toolbar-*` it uses. It talks to an engine only
+through the kit's `EditorSurface` contract (`app/EDITOR.md`). What stays per
+target, and why:
+
+| Per target                                                                                                           | Why                                                                                                                                                                       |
+| -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `components/editor/surface.tsx`                                                                                      | The engine import (`@notesnook/editor` vs `@notesnook/editor-native`) and the controller construction: Tiptap's `useEditor` on web, the native view's props and handle on desktop. |
+| `web/.../tiptap.tsx`, and the web `utils/web-extension-*.ts`, `utils/*.worker.ts`                                    | Tiptap's extensions, schema and DOM needs (`ProseMirror` view, `window` selection, CSS), and web's extension server and clipper, which exist only in a browser.         |
+| `desktop/.../{host-actions,use-host-actions,use-denied-permissions,attachment-temp}.ts`, `utils/note-statistics.ts`, `utils/replace-date-time.ts` | The native editor asks its host for what Tiptap does inside itself (counts, date/time placeholders, plan-denied commands, attachment temp files). The attachment actions themselves are shared (`components/editor/attachment-actions.ts`). |
+| `components/editor/preview-document.ts`                                                                              | Blob URL (web) against `data:` URL (the native viewer has no `URL.createObjectURL`).                                                                                      |
+
+The editor contract suite (`app/e2e/editor-contract.ts`) is one list of cases
+(load, edit, save, undo, search, table of contents, attach) over an
+`EditorDriver`; `web/__e2e__/editor-contract.test.ts` and
+`desktop/desktop/e2e/editor-contract.e2e.ts` each implement the driver. A case
+the driver can't do is skipped with its reason, not passed: the native body
+can't be typed into or read through the test driver yet, and attaching needs
+a signed-in account on both.
+
 ## Web-only files (`web/src`)
 
 | Path                                                                                             | Why                                                                                                                      |

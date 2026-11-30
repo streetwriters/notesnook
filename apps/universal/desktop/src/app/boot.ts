@@ -40,6 +40,8 @@ export type BootState = {
 export type SeedNote = {
   title: string;
   content?: string;
+  /** The note's HTML as is, instead of `content` wrapped in a paragraph. */
+  html?: string;
   dateCreated?: number;
   dateEdited?: number;
   favorite?: boolean;
@@ -128,7 +130,7 @@ async function seedNotes(notes: SeedNote[]) {
       title: note.title,
       content: {
         type: "tiptap",
-        data: `<p>${note.content ?? note.title}</p>`
+        data: note.html ?? `<p>${note.content ?? note.title}</p>`
       },
       favorite: note.favorite,
       dateCreated: note.dateCreated,
