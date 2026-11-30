@@ -13,7 +13,7 @@ Before sharing began (commit 3ec31cd77), 284 file paths existed in both
 clients' app folders. Two of them, `views/recovery.tsx` and
 `views/email-confirmed.tsx`, are web-only (the links open in a browser, and the
 desktop app has no way to reach them), so desktop's copies were deleted and
-the base is 282. 260 of them (92.2%) now live once in `app/src`. The 20
+the base is 282. 261 of them (92.6%) now live once in `app/src`. The 19
 that stay per target are listed below (two more now exist on one side only:
 web's `components/title-bar` was deleted and `utils/html.ts` is only web's),
 in four kinds: the shell and entry points, the editor (Tiptap against the
@@ -72,7 +72,7 @@ Each is a few lines.
 | `root.tsx`                                                 | Web mounts with react-dom's `createRoot`; desktop runs `boot()` on the GPUI root view (with its demo and platform smoke screens).                                                                                                     |
 | `components/attachment/index.tsx`                          | Web's rows are table rows in a TableVirtuoso; desktop's are flex rows with fixed column widths.                                                                                                                                       |
 | `components/diff-viewer/index.tsx`                         | Web scrolls both versions together with react-scroll-sync over DOM scroll containers and renders HTML; desktop has neither.                                                                                                           |
-| `components/editor/index.tsx`                              | Web mounts Tiptap; desktop hosts the native editor with its toolbar and host actions.                                                                                                                                                 |
+| `components/editor/surface.tsx`                            | The editor engine behind the shell's props: web mounts Tiptap and builds its host actions; desktop wraps the native editor and adds its toolbar spacer, host actions, denied permissions and state publishing to the editor manager. |
 | `components/editor/title-box-font.ts`                      | The title's font: web resolves the editor's font list (`getFontById`, from Tiptap's package); the native text field has only its monospace and heading fonts. |
 | `components/hash-router/index.tsx`                         | Web renders the editor tabs from the hash router; desktop mounts them in its layout and resolves hash routes once the database host is ready.                                                                                         |
 | `components/importer/components/file-provider-handler.tsx` | Web takes files from react-dropzone and hashes them with hash-wasm; desktop picks files through @platform.                                                                                                                            |
@@ -106,7 +106,6 @@ Each is a few lines.
 | `utils/data-transfer.ts`, `utils/html.ts`                                                        | DOM drag images and HTML helpers only web's per-target code uses.                                                        |
 | `utils/service-worker-version.ts`                                                                | Asks a waiting service worker which version it would install; the version itself is shared (`app/src/utils/version.ts`). |
 | `components/editor/tiptap.tsx`                                                                   | The Tiptap editor.                                                                                                       |
-| `components/editor/surface.tsx`                                                                  | Tiptap behind the kit's `EditorSurface` contract; desktop's is `targets/desktop/ui/editor.tsx`.                          |
 | `components/pdf-preview/links-plugin.tsx`                                                        | Part of web's PDF viewer.                                                                                                |
 | `components/announcements/body.jsx`, `components/auth-container/index.jsx`                       | Laid out with CSS grid and window links; desktop has its own `.tsx`.                                                     |
 | `re-exports/react-qrcode-logo.ts`                                                                | Lazy QR code import.                                                                                                     |

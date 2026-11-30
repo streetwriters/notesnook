@@ -25,15 +25,17 @@ import React, {
   Suspense,
   useLayoutEffect,
   useCallback,
-  useMemo
+  useMemo,
+  type ComponentRef
 } from "react";
 import {
   Button,
   Flex,
   Freeze,
   Progress,
+  ScrollContainer,
   Text,
-  TITLE_BAR_HEIGHT
+  ThemeScope
 } from "@notesnook/ui-kit";
 import Properties from "../properties";
 import {
@@ -44,47 +46,36 @@ import {
   NewEditorSession,
   ReadonlyEditorSession,
   EditorSession,
-  DocumentPreview,
   LockedEditorSession
 } from "../../stores/editor-store";
 import {
   useStore as useAppStore,
   store as appstore
 } from "../../stores/app-store";
-import { useStore as useUserStore } from "../../stores/user-store";
 import { useStore as useSearchStore } from "../../stores/search-store";
 import { AppEventManager, AppEvents } from "../../common/app-events";
-import { FlexScrollContainer } from "../scroll-container";
 import { EditorSurface } from "./surface";
 import type { EditorHandle } from "@notesnook/ui-kit/contracts/editor";
 import Header from "./header";
-import { AttachmentProgress, insertAttachments } from "./picker";
+import type { AttachmentProgress } from "./picker";
 import { useFileDrop } from "./drop-zone";
 import { AttachFilesDialog } from "../../dialogs/attach-files-dialog";
 import { setEditorScroll, useEditorManager } from "./manager";
-import {
-  saveAttachment,
-  downloadAttachment,
-  previewImageAttachment
-} from "../../common/attachments";
 import { EVENTS } from "@notesnook/core";
 import { db } from "../../common/db";
 import Titlebox from "./title-box";
 import Config from "../../utils/config";
-import { ScopedThemeProvider } from "../theme-provider";
 import { showToast } from "../../utils/toast";
 import { Item, MaybeDeletedItem, isDeleted } from "@notesnook/core";
 import { debounce, debounceWithId } from "@notesnook/common";
 import { UnlockView } from "../unlock";
 import DiffViewer from "../diff-viewer";
-import { scrollIntoViewById } from "@notesnook/editor";
-import { EditorActionBar } from "./action-bar";
 import { logger } from "../../utils/logger";
-import { NoteLinkingDialog } from "../../dialogs/note-linking-dialog";
 import { strings } from "@notesnook/intl";
 import { Pane, SplitPane } from "../split-pane";
-import { ConfirmDialog } from "../../dialogs/confirm";
 import { lifecycle } from "@platform";
+
+type ScrollElement = ComponentRef<typeof ScrollContainer>;
 
 const PDFPreview = React.lazy(() => import("../pdf-preview"));
 
@@ -136,16 +127,16 @@ export default function TabsView() {
   const { rootProps, overlay } = useFileDrop();
 
   return (
-    <>
-      <ScopedThemeProvider
-        scope="editor"
+    <ThemeScope scope="editor">
+      <Flex
+        data-test-id="editor-tabs-view"
         {...rootProps}
         sx={{
           bg: "background",
           flex: 1,
           overflow: "hidden",
-          display: "flex",
-          flexDirection: "column"
+          flexDirection: "column",
+          position: "relative"
         }}
       >
         <SplitPane
@@ -163,14 +154,28 @@ export default function TabsView() {
               if (!session) return null;
               return (
                 <Freeze key={session.id} freeze={tab.id !== activeTabId}>
-                  {session.type === "locked" ? (
-                    <UnlockNoteView session={session} />
-                  ) : session.type === "conflicted" ||
-                    session.type === "diff" ? (
-                    <DiffViewer session={session} />
-                  ) : (
-                    <MemoizedEditorView session={session} />
-                  )}
+                  <Flex
+                    data-test-id={
+                      tab.id === activeTabId
+                        ? "editor-session-active"
+                        : "editor-session"
+                    }
+                    sx={{
+                      flex: 1,
+                      flexDirection: "column",
+                      alignSelf: "stretch",
+                      overflow: "hidden"
+                    }}
+                  >
+                    {session.type === "locked" ? (
+                      <UnlockNoteView session={session} />
+                    ) : session.type === "conflicted" ||
+                      session.type === "diff" ? (
+                      <DiffViewer session={session} />
+                    ) : (
+                      <MemoizedEditorView session={session} />
+                    )}
+                  </Flex>
                 </Freeze>
               );
             })}
@@ -178,38 +183,41 @@ export default function TabsView() {
 
           {documentPreview ? (
             <Pane id="pdf-preview-panel" initialSize={435} minSize={435}>
-              <ScopedThemeProvider
-                scope="editorSidebar"
-                id="editorSidebar"
-                sx={{
-                  display: "flex",
-                  flexDirection: "column",
-                  overflow: "hidden",
-                  borderLeft: "1px solid var(--border)",
-                  height: "100%",
-                  bg: "background"
-                }}
-              >
-                {documentPreview.url ? (
-                  <Suspense
-                    fallback={
-                      <DownloadAttachmentProgress hash={documentPreview.hash} />
-                    }
-                  >
-                    <PDFPreview
-                      fileUrl={documentPreview.url}
-                      hash={documentPreview.hash}
-                      onClose={() =>
-                        useEditorStore.setState({
-                          documentPreview: undefined
-                        })
+              <ThemeScope scope="editorSidebar">
+                <Flex
+                  id="editorSidebar"
+                  sx={{
+                    flex: 1,
+                    flexDirection: "column",
+                    overflow: "hidden",
+                    borderLeft: "1px solid",
+                    borderLeftColor: "border",
+                    bg: "background"
+                  }}
+                >
+                  {documentPreview.url ? (
+                    <Suspense
+                      fallback={
+                        <DownloadAttachmentProgress
+                          hash={documentPreview.hash}
+                        />
                       }
-                    />
-                  </Suspense>
-                ) : (
-                  <DownloadAttachmentProgress hash={documentPreview.hash} />
-                )}
-              </ScopedThemeProvider>
+                    >
+                      <PDFPreview
+                        fileUrl={documentPreview.url}
+                        hash={documentPreview.hash}
+                        onClose={() =>
+                          useEditorStore.setState({
+                            documentPreview: undefined
+                          })
+                        }
+                      />
+                    </Suspense>
+                  ) : (
+                    <DownloadAttachmentProgress hash={documentPreview.hash} />
+                  )}
+                </Flex>
+              </ThemeScope>
             </Pane>
           ) : null}
 
@@ -223,8 +231,8 @@ export default function TabsView() {
             )}
         </SplitPane>
         {overlay}
-      </ScopedThemeProvider>
-    </>
+      </Flex>
+    </ThemeScope>
   );
 }
 
@@ -256,7 +264,7 @@ function EditorView({
     | DeletedEditorSession;
 }) {
   const lastChangedTime = useRef<number>(0);
-  const root = useRef<HTMLDivElement>(null);
+  const root = useRef<ComponentRef<typeof Flex>>(null);
 
   const isFocusMode = useAppStore((store) => store.isFocusMode);
   const editor = useEditorManager((store) => store.editors[session.id]?.editor);
@@ -317,14 +325,14 @@ function EditorView({
     const unsub = useSearchStore.subscribe(
       (store) => store.isSearching,
       (value) => {
-        if (!value) element?.classList.remove("searching");
+        if (!value) element?.classList?.remove("searching");
       }
     );
 
     const element = root.current;
-    element?.classList.add("active", "searching");
+    element?.classList?.add("active", "searching");
     return () => {
-      element?.classList.remove("active", "searching");
+      element?.classList?.remove("active", "searching");
       unsub();
     };
   }, [editor]);
@@ -339,6 +347,7 @@ function EditorView({
     <Flex
       ref={root}
       id="editorContainer"
+      data-test-id="editor-container"
       sx={{
         position: "relative",
         alignSelf: "stretch",
@@ -354,11 +363,8 @@ function EditorView({
         nonce={1}
         content={getContent}
         session={session}
-        onPreviewDocument={(preview) =>
-          useEditorStore.setState({ documentPreview: preview })
-        }
         onContentChange={() => (lastChangedTime.current = Date.now())}
-        onSelectionChange={() => root.current?.classList.remove("searching")}
+        onSelectionChange={() => root.current?.classList?.remove("searching")}
         onSave={(data) => {
           const currentSession = useEditorStore
             .getState()
@@ -447,7 +453,7 @@ function DownloadAttachmentProgress(props: DownloadAttachmentProgressProps) {
       />
       <Button
         variant="secondary"
-        mt={2}
+        sx={{ mt: 2 }}
         onClick={() => {
           const note = useEditorStore.getState().getActiveNote();
           useEditorStore.setState({ documentPreview: undefined });
@@ -476,7 +482,6 @@ type EditorProps = {
   onContentChange?: () => void;
   onSelectionChange?: () => void;
   onSave?: (html: string) => void;
-  onPreviewDocument?: (preview: DocumentPreview) => void;
 };
 export function Editor(props: EditorProps) {
   const {
@@ -487,8 +492,7 @@ export function Editor(props: EditorProps) {
     onSelectionChange,
     nonce,
     options,
-    onContentChange,
-    onPreviewDocument
+    onContentChange
   } = props;
   const { readonly, headless, spellcheck } = options || {
     headless: false,
@@ -541,8 +545,10 @@ export function Editor(props: EditorProps) {
     };
   }, [id]);
 
+  const scrollRef = useRef<ScrollElement | null>(null);
+
   return (
-    <EditorChrome {...props}>
+    <EditorChrome {...props} scrollRef={scrollRef}>
       <EditorSurface
         sessionId={id}
         isHydrating={!!session.needsHydration}
@@ -550,12 +556,9 @@ export function Editor(props: EditorProps) {
         readonly={readonly}
         spellcheck={spellcheck}
         content={content}
-        downloadOptions={{
-          corsHost: Config.get("corsProxy", "https://cors.notesnook.com")
-        }}
         onReady={(editor) => {
           restoreSelection(editor, id);
-          restoreScrollPosition(session);
+          restoreScrollPosition(scrollRef.current, session);
         }}
         onSelectionChange={({ from, to }) => {
           Config.set(`${id}:selection`, { from, to });
@@ -572,92 +575,6 @@ export function Editor(props: EditorProps) {
               editor?.attachFiles(...attachments);
             }
           });
-        }}
-        host={{
-          downloadAttachment: (attachment) => saveAttachment(attachment.hash),
-          previewAttachment: async (data) => {
-            try {
-              const { hash, type } = data;
-              const attachment = await db.attachments.attachment(hash);
-              if (!attachment)
-                throw new Error("No attachment found with hash: " + hash);
-              if (
-                attachment.mimeType.startsWith("image/") ||
-                type === "image"
-              ) {
-                await previewImageAttachment(attachment);
-              } else if (
-                onPreviewDocument &&
-                type === "file" &&
-                attachment.mimeType.startsWith("application/pdf")
-              ) {
-                onPreviewDocument({ hash });
-                const blob = await downloadAttachment(hash, "blob", id);
-                if (!blob) {
-                  useEditorStore.setState({ documentPreview: undefined });
-                  return;
-                }
-                onPreviewDocument({ url: URL.createObjectURL(blob), hash });
-              } else {
-                logger.info("Attachment cannot be previewed", {
-                  hash,
-                  type,
-                  mimeType: attachment?.mimeType
-                });
-                showToast("error", strings.attachmentPreviewFailed());
-              }
-            } catch (e) {
-              logger.error(e, "Failed to preview attachment", { data });
-              showToast(
-                "error",
-                (e as Error).message || strings.attachmentPreviewFailed()
-              );
-            }
-          },
-          openAttachmentPicker: async (type) => {
-            if (!useUserStore.getState().isLoggedIn) {
-              ConfirmDialog.show({
-                title: strings.notLoggedIn(),
-                subtitle: strings.loginToUploadAttachments(),
-                positiveButtonText: strings.okay()
-              });
-              return;
-            }
-
-            const mime = type === "file" ? "*/*" : "image/*";
-            await insertAttachments(mime, (attachments) => {
-              const editor = useEditorManager.getState().getEditor(id)?.editor;
-              if (!editor) return;
-              editor?.attachFiles(...attachments);
-            });
-          },
-          getAttachmentData: async (attachment) => {
-            logger.debug("Getting attachment data", {
-              hash: attachment.hash,
-              type: attachment.type
-            });
-
-            const result = await downloadAttachment(
-              attachment.hash,
-              attachment.type === "web-clip" ? "text" : "base64",
-              id?.toString()
-            );
-
-            if (!result)
-              logger.debug("Got no result after downloading attachment", {
-                hash: attachment.hash,
-                type: attachment.type
-              });
-
-            return result;
-          },
-          createInternalLink: async (attributes) => {
-            const link = await NoteLinkingDialog.show({ attributes });
-            // Tiptap's link may carry `title: null`; the contract's does not.
-            return (link || undefined) as
-              | { href: string; title?: string }
-              | undefined;
-          }
         }}
         onAutoSaveDisabled={() => {
           setEditorSaveState(id, SaveState.NotSaved);
@@ -690,79 +607,88 @@ export function Editor(props: EditorProps) {
   );
 }
 
-function EditorChrome(props: PropsWithChildren<EditorProps>) {
-  const { id, options, children } = props;
+function EditorChrome(
+  props: PropsWithChildren<EditorProps> & {
+    scrollRef: React.MutableRefObject<ScrollElement | null>;
+  }
+) {
+  const { id, options, children, scrollRef } = props;
   const { focusMode, headless, onRequestFocus } = options || {
     headless: false,
     readonly: false,
     focusMode: false
   };
   const editorMargins = useEditorStore((store) => store.editorMargins);
-  const editorContainerRef = useRef<HTMLElement>(null);
-  const editorScrollRef = useRef<HTMLElement>(null);
+  const setScrollRef = useCallback(
+    (element: ScrollElement | null) => {
+      scrollRef.current = element;
+    },
+    [scrollRef]
+  );
   const saveScrollPosition = useMemo(
     () =>
-      debounce((e: { target: unknown }) => {
-        if (e.target instanceof HTMLElement) {
-          const scrollTop = e.target.scrollTop;
-          Config.set(`${id}:scroll-position`, scrollTop);
-        }
+      debounce((scrollTop: number) => {
+        Config.set(`${id}:scroll-position`, scrollTop);
       }, 500),
     [id]
   );
 
   useEffect(() => {
-    const element = editorScrollRef.current;
+    const element = scrollRef.current;
     if (!element) return;
     setEditorScroll(id, {
       top: element.scrollTop,
       height: element.clientHeight
     });
     return () => setEditorScroll(id, undefined);
-  }, [id]);
+  }, [id, scrollRef]);
 
   if (headless) return <>{children}</>;
 
   return (
-    <>
-      <FlexScrollContainer
-        id={`editorScroll_${id}`}
-        scrollRef={editorScrollRef}
-        style={{
-          display: "flex",
-          flexDirection: "column",
+    <ScrollContainer
+      id={`editorScroll_${id}`}
+      ref={setScrollRef}
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        flex: 1,
+        height: "auto",
+        // The editor's full-bleed rule (tiptap.tsx) measures this width.
+        containerType: "inline-size"
+      }}
+      suppressScrollX
+      onScroll={() => {
+        const element = scrollRef.current;
+        if (!element) return;
+        setEditorScroll(id, {
+          top: element.scrollTop,
+          height: element.clientHeight
+        });
+        saveScrollPosition(element.scrollTop);
+      }}
+    >
+      <Flex
+        className="editor"
+        sx={{
           flex: 1,
-          // The editor's full-bleed rule (tiptap.tsx) measures this width.
-          containerType: "inline-size"
+          flexDirection: "column",
+          alignSelf: ["stretch", focusMode ? "center" : "stretch", "center"],
+          maxWidth: editorMargins ? 850 : undefined,
+          width: "100%",
+          pl: [2, 6],
+          pr: [2, 6]
         }}
-        suppressScrollX
-        onScroll={(e) => {
-          if (e.target instanceof HTMLElement)
-            setEditorScroll(id, {
-              top: e.target.scrollTop,
-              height: e.target.clientHeight
-            });
-          saveScrollPosition(e);
-        }}
+        onClick={onRequestFocus}
       >
-        <Flex
-          ref={editorContainerRef}
-          variant="columnFill"
-          className="editor"
-          sx={{
-            alignSelf: ["stretch", focusMode ? "center" : "stretch", "center"],
-            maxWidth: editorMargins ? "min(100%, 850px)" : "auto",
-            width: "100%"
-          }}
-          pl={[2, 6]}
-          pr={[2, 6]}
-          onClick={onRequestFocus}
-        >
-          {children}
-        </Flex>
-      </FlexScrollContainer>
-    </>
+        {children}
+      </Flex>
+    </ScrollContainer>
   );
+}
+
+function getEditor(sessionId: string) {
+  return useEditorManager.getState().getEditor(sessionId)?.editor;
 }
 
 function useScrollToBlock(session: EditorSession) {
@@ -771,7 +697,7 @@ function useScrollToBlock(session: EditorSession) {
   );
   useEffect(() => {
     if (!blockId) return;
-    scrollIntoViewById(blockId);
+    getEditor(session.id)?.scrollToBlock?.(blockId);
     useEditorStore.getState().updateSession(session.id, [session.type], {
       activeBlockId: undefined
     });
@@ -785,49 +711,37 @@ function useScrollToSearchResult(session: EditorSession) {
 
   useEffect(() => {
     if (id === undefined) return;
-    const scrollContainer = document.getElementById(
-      `editorScroll_${session.id}`
-    );
-    scrollContainer?.closest(".active")?.classList.add("searching");
-    const element = scrollContainer?.querySelector(`nn-search-result#${id}`);
-    setTimeout(
-      () =>
-        element?.scrollIntoView({
-          block: "center",
-          behavior: "instant"
-        }),
-      100
-    );
+    getEditor(session.id)?.scrollToSearchResult?.(id);
     useEditorStore.getState().updateSession(session.id, [session.type], {
       activeSearchResultId: undefined
     });
   }, [session.id, session.type, id]);
 }
 
-function restoreScrollPosition(session: EditorSession) {
-  if (session?.activeBlockId) return scrollIntoViewById(session.activeBlockId);
+/**
+ * Scrolls back to where the user left the note. The note's content may not be
+ * laid out yet, so it waits (up to 30 seconds) until the scrollable is tall
+ * enough.
+ */
+function restoreScrollPosition(
+  scroll: ScrollElement | null,
+  session: EditorSession
+) {
+  if (session?.activeBlockId)
+    return getEditor(session.id)?.scrollToBlock?.(session.activeBlockId);
 
-  const scrollContainer = document.getElementById(`editorScroll_${session.id}`);
-  const scrollPosition = Config.get(`${session.id}:scroll-position`, 0);
-  if (scrollContainer) {
-    if (scrollContainer.scrollHeight < scrollPosition) {
-      const observer = new ResizeObserver(() => {
-        if (scrollContainer.scrollHeight >= scrollPosition) {
-          observer.disconnect();
-          requestAnimationFrame(
-            () => (scrollContainer.scrollTop = scrollPosition)
-          );
-          clearTimeout(timeout);
-        }
-      });
-      observer.observe(scrollContainer);
-      // eslint-disable-next-line no-var
-      var timeout = setTimeout(() => {
-        observer.disconnect();
-      }, 30 * 1000);
-    } else
-      requestAnimationFrame(() => (scrollContainer.scrollTop = scrollPosition));
-  }
+  const position = Config.get<number>(`${session.id}:scroll-position`, 0);
+  if (!scroll || !position) return;
+
+  const startedAt = Date.now();
+  const attempt = () => {
+    if (scroll.scrollHeight >= position) {
+      scroll.scrollTop = position;
+    } else if (Date.now() - startedAt < 30 * 1000) {
+      setTimeout(attempt, 100);
+    }
+  };
+  setTimeout(attempt);
 }
 
 function restoreSelection(editor: Pick<EditorHandle, "focus">, id: string) {
@@ -841,25 +755,21 @@ function restoreSelection(editor: Pick<EditorHandle, "focus">, id: string) {
 type UnlockNoteViewProps = { session: LockedEditorSession };
 function UnlockNoteView(props: UnlockNoteViewProps) {
   const { session } = props;
-  const root = useRef<HTMLDivElement>(null);
+  const root = useRef<ComponentRef<typeof Flex>>(null);
 
   useLayoutEffect(() => {
     const element = root.current;
-    element?.classList.add("active");
+    element?.classList?.add("active");
     return () => {
-      element?.classList.remove("active");
+      element?.classList?.remove("active");
     };
   }, []);
 
   return (
-    <div
-      style={{
-        display: "flex",
-        overflow: "hidden",
-        alignItems: "center",
-        flex: 1
-      }}
+    <Flex
       ref={root}
+      data-test-id="unlock-note-view"
+      sx={{ overflow: "hidden", alignItems: "center", flex: 1 }}
     >
       <UnlockView
         buttonTitle={strings.openNote()}
@@ -884,6 +794,6 @@ function UnlockNoteView(props: UnlockNoteViewProps) {
           });
         }}
       />
-    </div>
+    </Flex>
   );
 }

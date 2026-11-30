@@ -17,7 +17,9 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import type { ReactNode } from "react";
 import type { EditorAttachment as Attachment } from "@notesnook/ui-kit";
+import type { EditorSurfaceProps } from "@notesnook/ui-kit/contracts/editor";
 
 export const MAX_AUTO_SAVEABLE_WORDS = IS_TESTING ? 100 : 100_000;
 
@@ -54,4 +56,33 @@ export interface IEditor {
   getContent: () => string;
   getSelection: () => { from: number; to: number };
   scrollToHeading: (id: string) => void;
+  /** Scrolls a block (by the id Tiptap gives it) into view; engines without block ids leave it out. */
+  scrollToBlock?: (id: string) => void;
+  /** Scrolls the search result with this id to the middle; engines that mark results in the DOM only. */
+  scrollToSearchResult?: (id: string) => void;
 }
+
+/**
+ * What the shell (`index.tsx`) gives a target's `EditorSurface`: the contract's
+ * session, content and save props, plus the title box and header as children,
+ * which a surface renders above the document. A surface builds what is
+ * engine-specific itself: the host actions, the denied permissions, and what
+ * it publishes to the editor manager.
+ */
+export type ShellSurfaceProps = Pick<
+  EditorSurfaceProps,
+  | "sessionId"
+  | "readonly"
+  | "nonce"
+  | "content"
+  | "onContentChange"
+  | "onSave"
+  | "onSelectionChange"
+  | "onReady"
+  | "onAutoSaveDisabled"
+  | "onAttachFiles"
+> & {
+  isHydrating?: boolean;
+  spellcheck?: boolean;
+  children?: ReactNode;
+};

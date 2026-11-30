@@ -19,33 +19,131 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import {
   forwardRef,
-  useEffect,
   useImperativeHandle,
   useMemo,
-  useRef,
   type ReactNode
 } from "react";
-import {
-  type Attachment,
-  type DownloadOptions,
-  type LinkAttributes
-} from "@notesnook/editor";
+import { type Attachment, type LinkAttributes } from "@notesnook/editor";
 import type {
   EditorHandle,
-  EditorSurfaceProps
+  EditorHostActions
 } from "@notesnook/ui-kit/contracts/editor";
 import Tiptap from "./tiptap";
 import { useEditorManager } from "./manager";
 import { toPickedFile } from "../../platform/files";
+import type { ShellSurfaceProps } from "./types";
+import { useEditorStore } from "../../stores/editor-store";
+import { useStore as useUserStore } from "../../stores/user-store";
+import { db } from "../../common/db";
+import {
+  saveAttachment,
+  downloadAttachment,
+  previewImageAttachment
+} from "../../common/attachments";
+import { insertAttachments } from "./picker";
+import { NoteLinkingDialog } from "../../dialogs/note-linking-dialog";
+import { ConfirmDialog } from "../../dialogs/confirm";
+import { showToast } from "../../utils/toast";
+import { logger } from "../../utils/logger";
+import Config from "../../utils/config";
+import { strings } from "@notesnook/intl";
 
-/** What web adds to the contract: the title box and header go inside the
- * editor's scroll area, and a few inputs only Tiptap's DOM host needs. */
-export type TiptapSurfaceProps = EditorSurfaceProps & {
-  children?: ReactNode;
-  isHydrating?: boolean;
-  spellcheck?: boolean;
-  downloadOptions?: DownloadOptions;
-};
+/** What the shell hands the surface: the contract's props plus the title box
+ * and header as children, which go inside the editor's scroll area. */
+export type TiptapSurfaceProps = ShellSurfaceProps & { children?: ReactNode };
+
+/** What Tiptap's editor asks the app for: attachments, previews and links. */
+function useTiptapHost(sessionId: string): EditorHostActions {
+  return useMemo(
+    () => ({
+      downloadAttachment: (attachment) => saveAttachment(attachment.hash),
+      previewAttachment: async (data) => {
+        try {
+          const { hash, type } = data;
+          const attachment = await db.attachments.attachment(hash);
+          if (!attachment)
+            throw new Error("No attachment found with hash: " + hash);
+          if (attachment.mimeType.startsWith("image/") || type === "image") {
+            await previewImageAttachment(attachment);
+          } else if (
+            type === "file" &&
+            attachment.mimeType.startsWith("application/pdf")
+          ) {
+            useEditorStore.setState({ documentPreview: { hash } });
+            const blob = await downloadAttachment(hash, "blob", sessionId);
+            if (!blob) {
+              useEditorStore.setState({ documentPreview: undefined });
+              return;
+            }
+            useEditorStore.setState({
+              documentPreview: { url: URL.createObjectURL(blob), hash }
+            });
+          } else {
+            logger.info("Attachment cannot be previewed", {
+              hash,
+              type,
+              mimeType: attachment?.mimeType
+            });
+            showToast("error", strings.attachmentPreviewFailed());
+          }
+        } catch (e) {
+          logger.error(e, "Failed to preview attachment", { data });
+          showToast(
+            "error",
+            (e as Error).message || strings.attachmentPreviewFailed()
+          );
+        }
+      },
+      openAttachmentPicker: async (type) => {
+        if (!useUserStore.getState().isLoggedIn) {
+          ConfirmDialog.show({
+            title: strings.notLoggedIn(),
+            subtitle: strings.loginToUploadAttachments(),
+            positiveButtonText: strings.okay()
+          });
+          return;
+        }
+
+        const mime = type === "file" ? "*/*" : "image/*";
+        await insertAttachments(mime, (attachments) => {
+          const editor = useEditorManager
+            .getState()
+            .getEditor(sessionId)?.editor;
+          if (!editor) return;
+          editor?.attachFiles(...attachments);
+        });
+      },
+      getAttachmentData: async (attachment) => {
+        logger.debug("Getting attachment data", {
+          hash: attachment.hash,
+          type: attachment.type
+        });
+
+        const result = await downloadAttachment(
+          attachment.hash,
+          attachment.type === "web-clip" ? "text" : "base64",
+          sessionId
+        );
+
+        if (!result)
+          logger.debug("Got no result after downloading attachment", {
+            hash: attachment.hash,
+            type: attachment.type
+          });
+
+        return result;
+      },
+      createInternalLink: async (attributes) => {
+        const link = await NoteLinkingDialog.show({ attributes });
+        // Tiptap's link may carry `title: null`; the contract's does not.
+        return (link || undefined) as
+          | { href: string; title?: string }
+          | undefined;
+      }
+    }),
+    [sessionId]
+  );
+}
 
 /**
  * The editor handle for a session. It forwards to the editor Tiptap publishes
@@ -84,11 +182,9 @@ export const EditorSurface = forwardRef<EditorHandle, TiptapSurfaceProps>(
       children,
       isHydrating,
       spellcheck,
-      downloadOptions,
       readonly,
       nonce,
       content,
-      host,
       onReady,
       onSave,
       onContentChange,
@@ -97,50 +193,9 @@ export const EditorSurface = forwardRef<EditorHandle, TiptapSurfaceProps>(
       onAutoSaveDisabled
     } = props;
 
+    const host = useTiptapHost(sessionId);
     const handle = useMemo(() => createTiptapHandle(sessionId), [sessionId]);
     useImperativeHandle(ref, () => handle, [handle]);
-
-    // The latest callbacks, for the subscriptions below that outlive a render.
-    const latest = useRef(props);
-    latest.current = props;
-
-    useEffect(() => {
-      const { subscribe } = useEditorManager;
-      const unsubscribers = [
-        subscribe(
-          (s) => s.editors[sessionId]?.statistics,
-          (statistics) => {
-            if (statistics) latest.current.onStatisticsChange?.(statistics);
-          }
-        ),
-        subscribe(
-          (s) => s.editors[sessionId]?.tableOfContents,
-          (toc) => {
-            if (!toc) return;
-            latest.current.onHeadingsChange?.(
-              toc.map(({ level, title, id }) => ({ level, title, id }))
-            );
-          }
-        ),
-        subscribe(
-          (s) => {
-            const editor = s.editors[sessionId];
-            return editor ? `${!!editor.canUndo}:${!!editor.canRedo}` : "";
-          },
-          (state) => {
-            if (!state) return;
-            const [canUndo, canRedo] = state.split(":");
-            latest.current.onUndoRedoChange?.({
-              canUndo: canUndo === "true",
-              canRedo: canRedo === "true"
-            });
-          }
-        )
-      ];
-      return () => {
-        for (const unsubscribe of unsubscribers) unsubscribe();
-      };
-    }, [sessionId]);
 
     return (
       <Tiptap
@@ -150,22 +205,22 @@ export const EditorSurface = forwardRef<EditorHandle, TiptapSurfaceProps>(
         readonly={readonly}
         spellcheck={spellcheck}
         content={content}
-        downloadOptions={downloadOptions}
+        downloadOptions={{
+          corsHost: Config.get("corsProxy", "https://cors.notesnook.com")
+        }}
         onLoad={() => onReady?.(handle)}
         onSelectionChange={({ from, to }) => onSelectionChange?.({ from, to })}
         onContentChange={() => onContentChange?.()}
         onChange={(getHtml) => onSave?.(getHtml())}
         onDownloadAttachment={(attachment) =>
-          host?.downloadAttachment?.(attachment)
+          host.downloadAttachment?.(attachment)
         }
         onPreviewAttachment={(attachment) =>
-          host?.previewAttachment?.(attachment)
+          host.previewAttachment?.(attachment)
         }
-        onInsertAttachment={(type) => host?.openAttachmentPicker?.(type)}
-        onGetAttachmentData={
-          host?.getAttachmentData
-            ? async (attachment) => host.getAttachmentData?.(attachment)
-            : undefined
+        onInsertAttachment={(type) => host.openAttachmentPicker?.(type)}
+        onGetAttachmentData={async (attachment) =>
+          host.getAttachmentData?.(attachment)
         }
         // Tiptap only takes over pasted files when this is set.
         onAttachFiles={
@@ -174,7 +229,7 @@ export const EditorSurface = forwardRef<EditorHandle, TiptapSurfaceProps>(
             : undefined
         }
         onInsertInternalLink={async (attributes) =>
-          (await host?.createInternalLink?.(
+          (await host.createInternalLink?.(
             attributes as { href: string; title?: string } | undefined
           )) as LinkAttributes | undefined
         }

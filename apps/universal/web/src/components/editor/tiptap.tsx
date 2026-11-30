@@ -283,7 +283,7 @@ function TipTap(props: TipTapProps) {
           editor.commands.focus("start", { scrollIntoView: true });
         oldNonce.current = nonce;
 
-        const instance = toIEditor(editor as Editor);
+        const instance = toIEditor(editor as Editor, id);
         if (onLoad) onLoad(instance);
 
         const totalWords = getTotalWords(editor as Editor);
@@ -768,7 +768,7 @@ function TiptapWrapper(
 }
 export default TiptapWrapper;
 
-function toIEditor(editor: Editor): IEditor {
+function toIEditor(editor: Editor, sessionId: string): IEditor {
   return {
     focus: ({ position, scrollIntoView } = {}) => {
       if (typeof position === "object")
@@ -812,7 +812,23 @@ function toIEditor(editor: Editor): IEditor {
       const { from, to } = editor.state.selection;
       return { from, to };
     },
-    scrollToHeading: (id) => scrollIntoViewById(id, "scroll-margin-top: 35px;")
+    scrollToHeading: (id) => scrollIntoViewById(id, "scroll-margin-top: 35px;"),
+    scrollToBlock: (id) => scrollIntoViewById(id),
+    scrollToSearchResult: (id) => {
+      const scrollContainer = document.getElementById(
+        `editorScroll_${sessionId}`
+      );
+      scrollContainer?.closest(".active")?.classList.add("searching");
+      const element = scrollContainer?.querySelector(`nn-search-result#${id}`);
+      setTimeout(
+        () =>
+          element?.scrollIntoView({
+            block: "center",
+            behavior: "instant"
+          }),
+        100
+      );
+    }
   };
 }
 
