@@ -268,6 +268,25 @@ function EditorView({
 
   const isFocusMode = useAppStore((store) => store.isFocusMode);
   const editor = useEditorManager((store) => store.editors[session.id]?.editor);
+  // focus the editor when it appears and when another note opens in it, but
+  // not when a new note is saved (it is the same note and has the focus)
+  const focusKey = "note" in session ? session.note?.id : session.id;
+  const lastFocus = useRef<
+    { editor?: typeof editor; type: string; data: unknown } | undefined
+  >(undefined);
+  useEffect(() => {
+    const previous = lastFocus.current;
+    const data = session.content?.data;
+    lastFocus.current = { editor, type: session.type, data };
+    const savedNewNote =
+      !!previous &&
+      previous.editor === editor &&
+      previous.type === "new" &&
+      session.type !== "new" &&
+      previous.data === data;
+    if (!savedNewNote) editor?.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editor, focusKey]);
 
   useEffect(() => {
     const event = db.eventManager.subscribe(
@@ -320,8 +339,6 @@ function EditorView({
   }, [editor, session]);
 
   useLayoutEffect(() => {
-    editor?.focus();
-
     const unsub = useSearchStore.subscribe(
       (store) => store.isSearching,
       (value) => {
