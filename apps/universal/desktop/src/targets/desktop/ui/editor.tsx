@@ -298,7 +298,7 @@ export const EditorSurface = forwardRef<
             // automatically do not report edits (the web editor does the same).
             if (hidden.current || latest.current.readonly || !autoSave.enabled)
               return;
-            latest.current.onContentChange?.(html.current);
+            latest.current.onContentChange?.();
           }}
           onSave={({ html: saved }) => {
             html.current = saved;

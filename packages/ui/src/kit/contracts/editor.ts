@@ -78,6 +78,15 @@ export interface EditorHostActions {
    */
   resolveAttachmentPath?(hash: string): Promise<string | undefined>;
   /**
+   * The attachment's data for an engine that takes it through JS (Tiptap):
+   * base64 for images and files, the HTML text for a web clip. The native
+   * editor uses `resolveAttachmentPath` instead.
+   */
+  getAttachmentData?(attachment: {
+    hash: string;
+    type: "image" | "file" | "web-clip" | "audio";
+  }): Promise<string | undefined>;
+  /**
    * What an internal link (`nn://…`) points to, for the link popups: the type
    * and title of the note, notebook, tag or color. Undefined for other URLs.
    */
@@ -133,7 +142,17 @@ export interface EditorSurfaceProps {
   placeholder?: string;
   nonce?: number;
   content: () => string | undefined;
-  onContentChange?: (html: string) => void;
+  /**
+   * The document changed (any change, also one from `updateContent`). The
+   * shell uses it to stamp when the user last edited; it reads the HTML
+   * through `onSave` or `getContent`, so no HTML is serialised for it.
+   */
+  onContentChange?: () => void;
+  /**
+   * The HTML to save: after a user edit (the surface skips edits it was told
+   * not to save: `updateContent`, read-only, auto-save disabled) and on an
+   * explicit save (Ctrl/Cmd+S).
+   */
   onSave?: (html: string) => void;
   onSelectionChange?: (selection: EditorSelection) => void;
   onStatisticsChange?: (statistics: EditorStatistics) => void;

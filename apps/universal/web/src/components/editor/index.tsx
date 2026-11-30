@@ -55,7 +55,9 @@ import { useStore as useUserStore } from "../../stores/user-store";
 import { useStore as useSearchStore } from "../../stores/search-store";
 import { AppEventManager, AppEvents } from "../../common/app-events";
 import { FlexScrollContainer } from "../scroll-container";
-import Tiptap, { OnChangeHandler } from "./tiptap";
+import { EditorSurface } from "./surface";
+import { pickedFileToFile } from "../../platform/files";
+import type { EditorHandle } from "@notesnook/ui-kit/contracts/editor";
 import Header from "./header";
 import { Attachment } from "../icons";
 import { AttachmentProgress, insertAttachments } from "./picker";
@@ -77,7 +79,6 @@ import { debounce, debounceWithId } from "@notesnook/common";
 import { UnlockView } from "../unlock";
 import DiffViewer from "../diff-viewer";
 import { scrollIntoViewById } from "@notesnook/editor";
-import { IEditor } from "./types";
 import { EditorActionBar } from "./action-bar";
 import { logger } from "../../utils/logger";
 import { NoteLinkingDialog } from "../../dialogs/note-linking-dialog";
@@ -360,7 +361,7 @@ function EditorView({
         }
         onContentChange={() => (lastChangedTime.current = Date.now())}
         onSelectionChange={() => root.current?.classList.remove("searching")}
-        onSave={(content, ignoreEdit) => {
+        onSave={(data) => {
           const currentSession = useEditorStore
             .getState()
             .getSession(session.id);
@@ -373,7 +374,6 @@ function EditorView({
             : [currentSession];
 
           const currentSessionId = session.id;
-          const data = content();
           for (const session of sessions) {
             if (
               session?.type !== "default" &&
@@ -395,7 +395,7 @@ function EditorView({
             id: session.id,
             length: data.length
           });
-          deferredSave(session.id, session.id, ignoreEdit, data);
+          deferredSave(session.id, session.id, false, data);
         }}
         options={{
           readonly: session?.type === "readonly" || session?.type === "deleted",
@@ -477,7 +477,7 @@ type EditorProps = {
   options?: EditorOptions;
   onContentChange?: () => void;
   onSelectionChange?: () => void;
-  onSave?: OnChangeHandler;
+  onSave?: (html: string) => void;
   onPreviewDocument?: (preview: DocumentPreview) => void;
 };
 export function Editor(props: EditorProps) {
@@ -545,8 +545,8 @@ export function Editor(props: EditorProps) {
 
   return (
     <EditorChrome {...props}>
-      <Tiptap
-        id={id}
+      <EditorSurface
+        sessionId={id}
         isHydrating={!!session.needsHydration}
         nonce={nonce}
         readonly={readonly}
@@ -555,9 +555,8 @@ export function Editor(props: EditorProps) {
         downloadOptions={{
           corsHost: Config.get("corsProxy", "https://cors.notesnook.com")
         }}
-        onLoad={(editor) => {
-          editor = editor || useEditorManager.getState().getEditor(id)?.editor;
-          if (editor) restoreSelection(editor, id);
+        onReady={(editor) => {
+          restoreSelection(editor, id);
           restoreScrollPosition(session);
         }}
         onSelectionChange={({ from, to }) => {
@@ -565,82 +564,9 @@ export function Editor(props: EditorProps) {
           onSelectionChange?.();
         }}
         onContentChange={onContentChange}
-        onChange={onSave}
-        onDownloadAttachment={(attachment) => saveAttachment(attachment.hash)}
-        onPreviewAttachment={async (data) => {
-          try {
-            const { hash, type } = data;
-            const attachment = await db.attachments.attachment(hash);
-            if (!attachment)
-              throw new Error("No attachment found with hash: " + hash);
-            if (attachment.mimeType.startsWith("image/") || type === "image") {
-              await previewImageAttachment(attachment);
-            } else if (
-              onPreviewDocument &&
-              type === "file" &&
-              attachment.mimeType.startsWith("application/pdf")
-            ) {
-              onPreviewDocument({ hash });
-              const blob = await downloadAttachment(hash, "blob", id);
-              if (!blob) {
-                useEditorStore.setState({ documentPreview: undefined });
-                return;
-              }
-              onPreviewDocument({ url: URL.createObjectURL(blob), hash });
-            } else {
-              logger.info("Attachment cannot be previewed", {
-                hash,
-                type,
-                mimeType: attachment?.mimeType
-              });
-              showToast("error", strings.attachmentPreviewFailed());
-            }
-          } catch (e) {
-            logger.error(e, "Failed to preview attachment", { data });
-            showToast(
-              "error",
-              (e as Error).message || strings.attachmentPreviewFailed()
-            );
-          }
-        }}
-        onInsertAttachment={async (type) => {
-          if (!useUserStore.getState().isLoggedIn) {
-            ConfirmDialog.show({
-              title: strings.notLoggedIn(),
-              subtitle: strings.loginToUploadAttachments(),
-              positiveButtonText: strings.okay()
-            });
-            return;
-          }
-
-          const mime = type === "file" ? "*/*" : "image/*";
-          await insertAttachments(mime, (attachments) => {
-            const editor = useEditorManager.getState().getEditor(id)?.editor;
-            if (!editor) return;
-            editor?.attachFiles(...attachments);
-          });
-        }}
-        onGetAttachmentData={async (attachment) => {
-          logger.debug("Getting attachment data", {
-            hash: attachment.hash,
-            type: attachment.type
-          });
-
-          const result = await downloadAttachment(
-            attachment.hash,
-            attachment.type === "web-clip" ? "text" : "base64",
-            id?.toString()
-          );
-
-          if (!result)
-            logger.debug("Got no result after downloading attachment", {
-              hash: attachment.hash,
-              type: attachment.type
-            });
-
-          return result;
-        }}
-        onAttachFiles={async (files) => {
+        onSave={onSave}
+        onAttachFiles={async (pickedFiles) => {
+          const files = await Promise.all(pickedFiles.map(pickedFileToFile));
           await AttachFilesDialog.show({
             files,
             onDone: (attachments) => {
@@ -650,9 +576,91 @@ export function Editor(props: EditorProps) {
             }
           });
         }}
-        onInsertInternalLink={async (attributes) => {
-          const link = await NoteLinkingDialog.show({ attributes });
-          return link || undefined;
+        host={{
+          downloadAttachment: (attachment) => saveAttachment(attachment.hash),
+          previewAttachment: async (data) => {
+            try {
+              const { hash, type } = data;
+              const attachment = await db.attachments.attachment(hash);
+              if (!attachment)
+                throw new Error("No attachment found with hash: " + hash);
+              if (
+                attachment.mimeType.startsWith("image/") ||
+                type === "image"
+              ) {
+                await previewImageAttachment(attachment);
+              } else if (
+                onPreviewDocument &&
+                type === "file" &&
+                attachment.mimeType.startsWith("application/pdf")
+              ) {
+                onPreviewDocument({ hash });
+                const blob = await downloadAttachment(hash, "blob", id);
+                if (!blob) {
+                  useEditorStore.setState({ documentPreview: undefined });
+                  return;
+                }
+                onPreviewDocument({ url: URL.createObjectURL(blob), hash });
+              } else {
+                logger.info("Attachment cannot be previewed", {
+                  hash,
+                  type,
+                  mimeType: attachment?.mimeType
+                });
+                showToast("error", strings.attachmentPreviewFailed());
+              }
+            } catch (e) {
+              logger.error(e, "Failed to preview attachment", { data });
+              showToast(
+                "error",
+                (e as Error).message || strings.attachmentPreviewFailed()
+              );
+            }
+          },
+          openAttachmentPicker: async (type) => {
+            if (!useUserStore.getState().isLoggedIn) {
+              ConfirmDialog.show({
+                title: strings.notLoggedIn(),
+                subtitle: strings.loginToUploadAttachments(),
+                positiveButtonText: strings.okay()
+              });
+              return;
+            }
+
+            const mime = type === "file" ? "*/*" : "image/*";
+            await insertAttachments(mime, (attachments) => {
+              const editor = useEditorManager.getState().getEditor(id)?.editor;
+              if (!editor) return;
+              editor?.attachFiles(...attachments);
+            });
+          },
+          getAttachmentData: async (attachment) => {
+            logger.debug("Getting attachment data", {
+              hash: attachment.hash,
+              type: attachment.type
+            });
+
+            const result = await downloadAttachment(
+              attachment.hash,
+              attachment.type === "web-clip" ? "text" : "base64",
+              id?.toString()
+            );
+
+            if (!result)
+              logger.debug("Got no result after downloading attachment", {
+                hash: attachment.hash,
+                type: attachment.type
+              });
+
+            return result;
+          },
+          createInternalLink: async (attributes) => {
+            const link = await NoteLinkingDialog.show({ attributes });
+            // Tiptap's link may carry `title: null`; the contract's does not.
+            return (link || undefined) as
+              | { href: string; title?: string }
+              | undefined;
+          }
         }}
         onAutoSaveDisabled={() => {
           setEditorSaveState(id, SaveState.NotSaved);
@@ -680,7 +688,7 @@ export function Editor(props: EditorProps) {
             <Header id={id} readonly={readonly || false} />
           </>
         )}
-      </Tiptap>
+      </EditorSurface>
     </EditorChrome>
   );
 }
@@ -964,7 +972,7 @@ function restoreScrollPosition(session: EditorSession) {
   }
 }
 
-function restoreSelection(editor: IEditor, id: string) {
+function restoreSelection(editor: Pick<EditorHandle, "focus">, id: string) {
   setTimeout(() => {
     editor.focus({
       position: Config.get(`${id}:selection`)
