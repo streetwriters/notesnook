@@ -77,74 +77,80 @@ type Scope = {
   HermesInternal?: HermesLike;
 };
 
+type Report = (error: unknown) => void;
+
+/** Browsers: window `error` and `unhandledrejection` events. Returns its cleanup. */
+function listenOnWindow(win: WindowLike | undefined, report: Report) {
+  if (!win?.addEventListener) return () => undefined;
+
+  const handleError = (e: ErrorLike) => {
+    if (
+      e.filename &&
+      EXTENSION_URL_PREFIXES.some((prefix) => e.filename?.startsWith(prefix))
+    )
+      return;
+    const error = new Error(e.message);
+    error.stack = `${e.filename}:${e.lineno}:${e.colno}`;
+    report(e.error || error);
+  };
+  const handleUnhandledRejection = (e: { reason: unknown }) => {
+    if (
+      e.reason instanceof TypeError &&
+      IGNORED_ERRORS.includes(e.reason.message)
+    )
+      return;
+    if (isFromBrowserExtension(e.reason)) return;
+    report(e.reason);
+  };
+  win.addEventListener("unhandledrejection", handleUnhandledRejection);
+  win.addEventListener("error", handleError);
+  return () => {
+    win.removeEventListener("unhandledrejection", handleUnhandledRejection);
+    win.removeEventListener("error", handleError);
+  };
+}
+
+/**
+ * React Native on Hermes: uncaught errors go to `ErrorUtils`, unhandled
+ * promise rejections to Hermes' rejection tracker. Returns its cleanup.
+ */
+function listenOnHermes(scope: Scope, report: Report) {
+  const utils = scope.ErrorUtils;
+  const previous = utils?.getGlobalHandler?.();
+  utils?.setGlobalHandler?.((error, isFatal) => {
+    report(error);
+    // React Native's own handler still logs the error
+    previous?.(error, isFatal);
+  });
+
+  const hermes = scope.HermesInternal;
+  if (hermes?.hasPromise?.())
+    hermes.enablePromiseRejectionTracker?.({
+      allRejections: true,
+      onUnhandled: (_id, error) => report(error),
+      onHandled: () => undefined
+    });
+
+  return () => {
+    if (previous) utils?.setGlobalHandler?.(previous);
+  };
+}
+
 /**
  * Sends uncaught errors and unhandled promise rejections to the error
- * boundary. A browser reports them as window events (ignoring the ones that
- * come from extensions); React Native reports uncaught errors to `ErrorUtils`
- * and Hermes tracks unhandled rejections. Each hook is skipped where the
- * runtime doesn't have it.
+ * boundary, from whichever of the browser and Hermes the app runs on.
  */
 export function GlobalErrorHandler(props: PropsWithChildren) {
   const { showBoundary } = useErrorBoundary();
 
   useEffect(() => {
     const scope = globalThis as Scope;
-    const cleanups: (() => void)[] = [];
-
-    const win = scope.window;
-    if (win?.addEventListener) {
-      const handleError = (e: ErrorLike) => {
-        if (
-          e.filename &&
-          EXTENSION_URL_PREFIXES.some((prefix) =>
-            e.filename?.startsWith(prefix)
-          )
-        )
-          return;
-        const error = new Error(e.message);
-        error.stack = `${e.filename}:${e.lineno}:${e.colno}`;
-        showBoundary(e.error || error);
-      };
-      const handleUnhandledRejection = (e: { reason: unknown }) => {
-        if (
-          e.reason instanceof TypeError &&
-          IGNORED_ERRORS.includes(e.reason.message)
-        )
-          return;
-        if (isFromBrowserExtension(e.reason)) return;
-        showBoundary(e.reason);
-      };
-      win.addEventListener("unhandledrejection", handleUnhandledRejection);
-      win.addEventListener("error", handleError);
-      cleanups.push(() => {
-        win.removeEventListener(
-          "unhandledrejection",
-          handleUnhandledRejection
-        );
-        win.removeEventListener("error", handleError);
-      });
-    }
-
-    const utils = scope.ErrorUtils;
-    const previous = utils?.getGlobalHandler?.();
-    if (utils?.setGlobalHandler) {
-      utils.setGlobalHandler((error, isFatal) => {
-        showBoundary(error);
-        // React Native's own handler still logs the error
-        previous?.(error, isFatal);
-      });
-      if (previous) cleanups.push(() => utils.setGlobalHandler?.(previous));
-    }
-
-    const hermes = scope.HermesInternal;
-    if (hermes?.hasPromise?.())
-      hermes.enablePromiseRejectionTracker?.({
-        allRejections: true,
-        onUnhandled: (_id, error) => showBoundary(error),
-        onHandled: () => undefined
-      });
-
-    return () => cleanups.forEach((cleanup) => cleanup());
+    const stopWindow = listenOnWindow(scope.window, showBoundary);
+    const stopHermes = listenOnHermes(scope, showBoundary);
+    return () => {
+      stopWindow();
+      stopHermes();
+    };
   }, [showBoundary]);
 
   return <>{props.children}</>;
