@@ -26,7 +26,6 @@ import {
   SortableList
 } from "@notesnook/ui-kit";
 import React from "react";
-import { environment } from "@platform";
 import {
   ArrowLeft,
   ArrowRight,
@@ -72,20 +71,17 @@ import { Menu } from "../../hooks/use-menu";
 import { useStore as useAppStore } from "../../stores/app-store";
 import { useEditorManager } from "./manager";
 import { AppEventManager, AppEvents } from "../../common/app-events";
-import { useWindowControls } from "../../hooks/use-window-controls";
 import { useStore as useMonographStore } from "../../stores/monograph-store";
 import { useStore as useUserStore } from "../../stores/user-store";
 import { db } from "../../common/db";
 import { PublishDialog } from "../publish-view";
 import useMobile from "../../hooks/use-mobile";
 import { strings } from "@notesnook/intl";
-import { getWindowControls } from "../title-bar";
 import useTablet from "../../hooks/use-tablet";
-import { isMac } from "../../utils/platform";
 import { CREATE_BUTTON_MAP } from "../../common";
 import { getDragData } from "../../utils/data-transfer";
 import { saveContent } from "./index";
-import { IS_DESKTOP_APP } from "../../dialogs/desktop-bridge";
+import { useActionBarChrome, useTabStripDom } from "./action-bar-host";
 import { CommandPaletteDialog } from "../../dialogs/command-palette";
 
 type ToolButton = {
@@ -109,8 +105,6 @@ export function EditorActionBar({
   isSidebarCollapsed,
   onSidebarToggle
 }: EditorActionBarProps) {
-  const { isMaximized, isFullscreen, hasNativeWindowControls } =
-    useWindowControls();
   const activeTab = useEditorStore((store) => store.getActiveTab());
   const activeSession = useEditorStore((store) =>
     activeTab ? store.getSession(activeTab.sessionId) : undefined
@@ -175,30 +169,11 @@ export function EditorActionBar({
       toggled: propertiesTab !== undefined
     }
   ];
-  const windowControls = getWindowControls(
-    hasNativeWindowControls,
-    isFullscreen,
-    isMaximized,
-    isTablet,
-    isMobile
-  );
-  const areWindowControlsVisible = windowControls.some(
-    (control) => !control.hidden
-  );
+  const chrome = useActionBarChrome({ isMobile, isTablet });
 
   return (
     <>
-      {IS_DESKTOP_APP &&
-        isMac() &&
-        !isFullscreen &&
-        !environment.hasNativeTitlebar && (
-          <Separator
-            sx={{
-              alignSelf: "center",
-              mx: "spacing4"
-            }}
-          />
-        )}
+      {chrome.leading}
       <Button
         data-test-id="sidebar-toggle"
         sx={{
@@ -250,10 +225,7 @@ export function EditorActionBar({
         sx={{
           alignItems: "center",
           justifyContent: "center",
-          mr:
-            hasNativeWindowControls && !isMac() && !isMobile && !isTablet
-              ? `calc(100vw - env(titlebar-area-width))`
-              : 0,
+          mr: chrome.endMargin,
           ml: "spacing2",
           gap: "spacing2",
           flexShrink: 0,
@@ -336,54 +308,7 @@ export function EditorActionBar({
           </React.Fragment>
         ))}
       </Flex>
-      {areWindowControlsVisible && (
-        <>
-          <Separator
-            sx={{
-              alignSelf: "center",
-              mr: "spacing4"
-            }}
-          />
-          <Flex
-            sx={{
-              alignItems: "center",
-              justifyContent: "center",
-              gap: "spacing3",
-              flexShrink: 0,
-              my: "spacing3"
-            }}
-          >
-            {windowControls.map((tool, index) => (
-              <Button
-                data-test-id={tool.title}
-                disabled={!tool.enabled}
-                variant={tool.title === "Close" ? "error" : "secondary"}
-                title={tool.title}
-                key={tool.title}
-                sx={{
-                  borderRadius: "radius1",
-                  width: "20px",
-                  height: "20px",
-                  justifyContent: "center",
-                  alignItems: "center",
-                  bg: "transparent",
-                  display: tool.hidden ? "none" : "Flex",
-                  flexShrink: 0,
-                  "&:hover svg path": {
-                    fill:
-                      tool.title === "Close"
-                        ? "var(--accentForeground-error) !important"
-                        : "var(--icon)"
-                  }
-                }}
-                onClick={tool.onClick}
-              >
-                <tool.icon size={15} />
-              </Button>
-            ))}
-          </Flex>
-        </>
-      )}
+      {chrome.trailing}
     </>
   );
 }
@@ -396,6 +321,10 @@ const TabStrip = React.memo(function TabStrip() {
   const canGoBack = useEditorStore((store) => store.canGoBack);
   const canGoForward = useEditorStore((store) => store.canGoForward);
   const isFocusMode = useAppStore((store) => store.isFocusMode);
+  const activeSessionId = useEditorStore(
+    (store) => store.getActiveSession()?.id
+  );
+  const tabsDom = useTabStripDom(currentTab, activeSessionId);
 
   return (
     <Flex sx={{ flex: 1 }}>
@@ -482,6 +411,7 @@ const TabStrip = React.memo(function TabStrip() {
               .openSession(noteId, { openInNewTab: true });
           }}
           data-test-id="tabs"
+          {...tabsDom}
         >
           <ReorderableList
             items={tabs}
@@ -858,7 +788,11 @@ function ReorderableList<T extends { id: string }>(
   );
 }
 
-function Separator({ sx }: { sx?: React.ComponentProps<typeof Box>["sx"] }) {
+export function Separator({
+  sx
+}: {
+  sx?: React.ComponentProps<typeof Box>["sx"];
+}) {
   return (
     <Box
       sx={{
