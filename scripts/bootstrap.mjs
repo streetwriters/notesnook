@@ -93,6 +93,14 @@ if (IS_BOOTSTRAP_ALL) {
     dependencyMap
   );
   // analyzeDependencyMap(dependencyMap);
+  // the targets compile the shared app from source, so its own packages
+  // (comlink for the network-check worker) must be installed too
+  const app = scopes["universal-app"];
+  if (
+    ["universal-web", "universal-desktop"].includes(args.scope) &&
+    !dependencies.includes(app)
+  )
+    dependencies.push(app);
   await bootstrapPackages(dependencies);
 }
 
