@@ -109,11 +109,18 @@ export const UpgradeDialog = DialogManager.register(function UpgradeDialog(
         sx={{
           flexDirection: "column",
           gap: "spacing7",
-          px: "spacing7",
-          overflowY: "auto"
+          minHeight: 0
         }}
       >
-        <Flex sx={{ flexDirection: "column", gap: "spacing6" }}>
+        <Flex
+          sx={{
+            flexDirection: "column",
+            gap: "spacing6",
+            px: "spacing7",
+            overflowY: "auto",
+            minHeight: 0
+          }}
+        >
           {feature.error ? (
             <Flex
               sx={{
@@ -295,7 +302,14 @@ export const UpgradeDialog = DialogManager.register(function UpgradeDialog(
             </Text>
           </Flex>
         </Flex>
-        <Flex sx={{ flexDirection: "column", gap: "spacing4" }}>
+        <Flex
+          sx={{
+            flexDirection: "column",
+            gap: "spacing4",
+            px: "spacing7",
+            flexShrink: 0
+          }}
+        >
           {!subscription || subscription.plan === SubscriptionPlan.FREE ? (
             <>
               <Button
