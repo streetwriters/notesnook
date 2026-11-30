@@ -23,9 +23,10 @@ import {
   Text,
   Box,
   ScrollContainer,
-  SortableList
+  SortableList,
+  type UIElement
 } from "@notesnook/ui-kit";
-import React from "react";
+import React, { useEffect, useRef, type RefObject } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -81,7 +82,9 @@ import useTablet from "../../hooks/use-tablet";
 import { CREATE_BUTTON_MAP } from "../../common";
 import { getDragData } from "../../utils/data-transfer";
 import { saveContent } from "./index";
-import { useActionBarChrome, useTabStripDom } from "./action-bar-host";
+import { environment } from "@platform";
+import { useWindowControls } from "../../hooks/use-window-controls";
+import { isMac } from "../../utils/platform";
 import { CommandPaletteDialog } from "../../dialogs/command-palette";
 
 type ToolButton = {
@@ -105,6 +108,7 @@ export function EditorActionBar({
   isSidebarCollapsed,
   onSidebarToggle
 }: EditorActionBarProps) {
+  const { isFullscreen, hasNativeWindowControls } = useWindowControls();
   const activeTab = useEditorStore((store) => store.getActiveTab());
   const activeSession = useEditorStore((store) =>
     activeTab ? store.getSession(activeTab.sessionId) : undefined
@@ -169,11 +173,11 @@ export function EditorActionBar({
       toggled: propertiesTab !== undefined
     }
   ];
-  const chrome = useActionBarChrome({ isMobile, isTablet });
-
   return (
     <>
-      {chrome.leading}
+      {isMac() && !isFullscreen && !environment.hasNativeTitlebar && (
+        <Separator sx={{ alignSelf: "center", mx: "spacing4" }} />
+      )}
       <Button
         data-test-id="sidebar-toggle"
         sx={{
@@ -225,7 +229,11 @@ export function EditorActionBar({
         sx={{
           alignItems: "center",
           justifyContent: "center",
-          mr: chrome.endMargin,
+          // the window's own buttons sit in the title bar area, so stay clear
+          mr:
+            hasNativeWindowControls && !isMac() && !isMobile && !isTablet
+              ? `calc(100vw - env(titlebar-area-width))`
+              : 0,
           ml: "spacing2",
           gap: "spacing2",
           flexShrink: 0,
@@ -308,7 +316,6 @@ export function EditorActionBar({
           </React.Fragment>
         ))}
       </Flex>
-      {chrome.trailing}
     </>
   );
 }
@@ -324,7 +331,19 @@ const TabStrip = React.memo(function TabStrip() {
   const activeSessionId = useEditorStore(
     (store) => store.getActiveSession()?.id
   );
-  const tabsDom = useTabStripDom(currentTab, activeSessionId);
+  const scrollRef = useRef<UIElement>(null);
+  const activeTabRef = useRef<UIElement>(null);
+
+  // keep the active tab in view
+  useEffect(() => {
+    if (!currentTab) return;
+
+    activeTabRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "nearest",
+      inline: "nearest"
+    });
+  }, [activeSessionId, currentTab]);
 
   return (
     <Flex sx={{ flex: 1 }}>
@@ -379,6 +398,7 @@ const TabStrip = React.memo(function TabStrip() {
         </Button>
       </Flex>
       <ScrollContainer
+        ref={scrollRef}
         className="tabsScroll"
         suppressScrollY
         style={{ flex: "0 1 auto", minWidth: 0, height: "100%" }}
@@ -387,6 +407,11 @@ const TabStrip = React.memo(function TabStrip() {
           "--ms-track-size": "6px"
         })}
         thumbStyle={() => ({ height: 3 })}
+        onWheel={(e) => {
+          // turn the wheel into horizontal scrolling
+          if (!scrollRef.current || e.deltaX !== 0) return;
+          scrollRef.current.scrollLeft += e.deltaY;
+        }}
       >
         <Flex
           sx={{
@@ -411,7 +436,6 @@ const TabStrip = React.memo(function TabStrip() {
               .openSession(noteId, { openInNewTab: true });
           }}
           data-test-id="tabs"
-          {...tabsDom}
         >
           <ReorderableList
             items={tabs}
@@ -432,7 +456,7 @@ const TabStrip = React.memo(function TabStrip() {
               tabs.splice(to, 0, fromTab);
               useEditorStore.setState({ tabs });
             }}
-            renderItem={({ item: tab, index: i }) => {
+            renderItem={({ item: tab, index: i, isDragging }) => {
               const session = useEditorStore
                 .getState()
                 .getSession(tab.sessionId);
@@ -454,6 +478,8 @@ const TabStrip = React.memo(function TabStrip() {
                   }
                   isUnsaved={isUnsaved}
                   isActive={tab.id === currentTab}
+                  isDragging={isDragging}
+                  activeTabRef={activeTabRef}
                   isPinned={!!tab.pinned}
                   isLocked={isLockedSession(session)}
                   isRevealInListDisabled={isFocusMode}
@@ -556,6 +582,8 @@ type TabProps = {
   isUnsaved: boolean;
   isRevealInListDisabled: boolean;
   type: SessionType;
+  isDragging: boolean;
+  activeTabRef: RefObject<UIElement | null>;
   onFocus: () => void;
   onClose: () => void;
   onCloseOthers: () => void;
@@ -571,6 +599,8 @@ function Tab(props: TabProps) {
     id,
     title,
     isActive,
+    isDragging,
+    activeTabRef,
     isPinned,
     isLocked,
     isUnsaved,
@@ -599,8 +629,9 @@ function Tab(props: TabProps) {
     : FileText;
   return (
     <Flex
+      ref={isActive ? (activeTabRef as RefObject<UIElement>) : undefined}
       id={`tab-${id}`}
-      className={`tab${isActive ? " active" : ""}`}
+      className={`tab${isActive || isDragging ? " active" : ""}`}
       group="tab"
       data-test-id={`tab-${id}`}
       onDragOver={(e) => {
@@ -710,6 +741,7 @@ function Tab(props: TabProps) {
             whiteSpace: "nowrap",
             textOverflow: "ellipsis",
             overflowX: "hidden",
+            pointerEvents: "none",
             maxWidth: 120,
             color: isActive ? "paragraph-selected" : "paragraph-secondary"
           }}
@@ -748,7 +780,7 @@ function Tab(props: TabProps) {
             display: "flex",
             justifyContent: "center",
             alignItems: "center",
-            opacity: isActive ? 1 : 0,
+            opacity: isActive || isDragging ? 1 : 0,
             ":group-hover": { group: "tab", style: { opacity: 1 } },
             p: 0
           }}
@@ -765,7 +797,11 @@ function Tab(props: TabProps) {
 
 type ReorderableListProps<T> = {
   items: T[];
-  renderItem: (props: { item: T; index: number }) => JSX.Element | null;
+  renderItem: (props: {
+    item: T;
+    index: number;
+    isDragging: boolean;
+  }) => JSX.Element | null;
   moveItem: (from: number, to: number) => void;
 };
 
@@ -783,7 +819,9 @@ function ReorderableList<T extends { id: string }>(
         if (from < 0 || to < 0) return;
         moveItem(from, to);
       }}
-      renderItem={(item) => <Item item={item} index={items.indexOf(item)} />}
+      renderItem={(item, { isDragging }) => (
+        <Item item={item} index={items.indexOf(item)} isDragging={isDragging} />
+      )}
     />
   );
 }
