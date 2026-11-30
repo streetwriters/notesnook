@@ -180,6 +180,15 @@
       ],
       "@notesnook/editor-ui/utils/font.js": [
         "../../../packages/editor-ui/dist/types/utils/font.d.ts"
+      ],
+      "comlink": [
+        "./node_modules/comlink/dist/umd/comlink.d.ts"
+      ],
+      "diffblazer": [
+        "./node_modules/diffblazer/dist/index.d.ts"
+      ],
+      "htmlparser2": [
+        "./node_modules/htmlparser2/lib/esm/index.d.ts"
       ]
     }
   },

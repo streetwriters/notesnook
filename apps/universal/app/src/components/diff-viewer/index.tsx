@@ -24,14 +24,15 @@ import { strings } from "@notesnook/intl";
 import { diff } from "diffblazer";
 import {
   Button,
-  EditorSurface,
   Flex,
   ScrollContainer,
   Text,
   useScrollSync
 } from "@notesnook/ui-kit";
 import { Copy, Restore } from "../icons";
+import { Editor } from "../editor";
 import ContentToggle from "./content-toggle";
+import { DiffTitle } from "./diff-title";
 import { UnlockView } from "../unlock";
 import { store as notesStore } from "../../stores/note-store";
 import { db } from "../../common/db";
@@ -40,23 +41,6 @@ import {
   type ConflictedEditorSession,
   type DiffEditorSession
 } from "../../stores/editor-store";
-
-function ReadonlyContent(props: {
-  id: string;
-  data: () => string | undefined;
-  nonce?: number;
-}) {
-  return (
-    <Flex data-test-id={`readonly-editor-${props.id}`} sx={{ flex: 1 }}>
-      <EditorSurface
-        sessionId={props.id}
-        readonly
-        nonce={props.nonce}
-        content={props.data}
-      />
-    </Flex>
-  );
-}
 
 type DiffViewerProps = { session: ConflictedEditorSession | DiffEditorSession };
 function DiffViewer(props: DiffViewerProps) {
@@ -101,13 +85,13 @@ function DiffViewer(props: DiffViewerProps) {
     });
   }, [session]);
 
-  const title =
-    session.type === "diff" && session.oldTitle
-      ? `${session.oldTitle} \u2192 ${session.note.title}`
-      : session.note.title;
-
   return (
     <Flex
+      // web's end-to-end tests find the open diff viewer as `.active`
+      ref={(el) => {
+        if (el) el.classList.add("active");
+      }}
+      className="diffviewer"
       data-test-id="diff-viewer"
       sx={{
         flex: 1,
@@ -116,12 +100,10 @@ function DiffViewer(props: DiffViewerProps) {
         overflow: "hidden"
       }}
     >
-      <Text
-        variant="heading"
-        sx={{ lineClamp: 1, flexShrink: 0, textAlign: "center", pt: 10 }}
-      >
-        {title}
-      </Text>
+      <DiffTitle
+        oldTitle={session.type === "diff" ? session.oldTitle : undefined}
+        title={session.note.title}
+      />
       <Flex
         sx={{
           flexDirection: "row",
@@ -268,9 +250,10 @@ function DiffViewer(props: DiffViewerProps) {
                   }}
                 />
                 <ScrollContainer {...pane("first")}>
-                  <ReadonlyContent
+                  <ReadonlyVersion
                     id={content.id}
-                    data={() => content.data as string}
+                    session={session}
+                    content={() => content.data as string}
                     nonce={content.dateEdited}
                   />
                 </ScrollContainer>
@@ -322,9 +305,10 @@ function DiffViewer(props: DiffViewerProps) {
                   }}
                 />
                 <ScrollContainer {...pane("second")}>
-                  <ReadonlyContent
+                  <ReadonlyVersion
                     id={`${conflictedContent.id}-conflicted`}
-                    data={() =>
+                    session={session}
+                    content={() =>
                       content.locked
                         ? (conflictedContent.data as string)
                         : diff(
@@ -345,6 +329,25 @@ function DiffViewer(props: DiffViewerProps) {
 }
 
 export default DiffViewer;
+
+function ReadonlyVersion(props: {
+  id: string;
+  session: ConflictedEditorSession | DiffEditorSession;
+  content: () => string | undefined;
+  nonce?: number;
+}) {
+  return (
+    <Flex data-test-id={`readonly-editor-${props.id}`} sx={{ flex: 1, px: 2 }}>
+      <Editor
+        id={props.id}
+        session={props.session}
+        content={props.content}
+        nonce={props.nonce}
+        options={{ readonly: true, headless: true }}
+      />
+    </Flex>
+  );
+}
 
 async function resolveConflict({
   note,
