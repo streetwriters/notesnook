@@ -72,7 +72,6 @@ import {
 import { EVENTS } from "@notesnook/core";
 import { db } from "../../common/db";
 import Titlebox from "./title-box";
-import { resizeTextarea } from "../../utils/resize-textarea";
 import Config from "../../utils/config";
 import { ScopedThemeProvider } from "../theme-provider";
 import { showToast } from "../../utils/toast";
@@ -86,7 +85,6 @@ import { logger } from "../../utils/logger";
 import { NoteLinkingDialog } from "../../dialogs/note-linking-dialog";
 import { strings } from "@notesnook/intl";
 import { Pane, SplitPane } from "../split-pane";
-import { isMobile } from "../../hooks/use-mobile";
 import { ConfirmDialog } from "../../dialogs/confirm";
 import { lifecycle } from "@platform";
 
@@ -725,46 +723,6 @@ function EditorChrome(props: PropsWithChildren<EditorProps>) {
     return () => setEditorScroll(id, undefined);
   }, [id]);
 
-  useEffect(() => {
-    if (!editorScrollRef.current) return;
-    function onResize(
-      entries: ResizeObserverEntry[],
-      _observer: ResizeObserver
-    ) {
-      const editor = editorContainerRef.current?.querySelector(
-        ".ProseMirror"
-      ) as HTMLElement | undefined;
-      const parent = editorScrollRef.current?.getBoundingClientRect();
-      const child = editorContainerRef.current?.getBoundingClientRect();
-      if (!parent || !child || !editor || entries.length <= 0) return;
-
-      const CONTAINER_MARGIN = isMobile() ? 10 : 30;
-      const negativeSpace = Math.abs(
-        parent.left - child.left - CONTAINER_MARGIN
-      );
-
-      requestAnimationFrame(() => {
-        if (!isMobile()) {
-          editor.style.marginLeft = `-${negativeSpace}px`;
-          editor.style.marginRight = `-${negativeSpace}px`;
-
-          editor.style.paddingLeft = `${negativeSpace}px`;
-          editor.style.paddingRight = `${negativeSpace}px`;
-        }
-      });
-
-      const editorTitle = document.querySelector(`#editor-title-${id}`);
-      if (editorTitle instanceof HTMLTextAreaElement) {
-        resizeTextarea(editorTitle);
-      }
-    }
-    const observer = new ResizeObserver(onResize);
-    observer.observe(editorScrollRef.current);
-    return () => {
-      observer.disconnect();
-    };
-  }, []);
-
   if (headless) return <>{children}</>;
 
   return (
@@ -775,7 +733,9 @@ function EditorChrome(props: PropsWithChildren<EditorProps>) {
         style={{
           display: "flex",
           flexDirection: "column",
-          flex: 1
+          flex: 1,
+          // The editor's full-bleed rule (tiptap.tsx) measures this width.
+          containerType: "inline-size"
         }}
         suppressScrollX
         onScroll={(e) => {

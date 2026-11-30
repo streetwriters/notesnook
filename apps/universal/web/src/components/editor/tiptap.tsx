@@ -692,6 +692,15 @@ function TiptapWrapper(
         flex: 1,
         flexDirection: "column",
         ".tiptap.ProseMirror": { height: "100%" },
+        // The editor spans the whole scroll area, so selection and wide blocks
+        // reach the gutters, with padding that keeps the text in the column.
+        // `cqw` is the scroll container's width (index.tsx).
+        "@media (min-width: 481px)": {
+          ".tiptap.ProseMirror": {
+            marginInline: "calc((100% - 100cqw) / 2)",
+            paddingInline: "calc((100cqw - 100%) / 2)"
+          }
+        },
         ".editor-container": {
           opacity: isHydrating ? 0 : 1,
           zoom: editorConfig.zoom + "%",

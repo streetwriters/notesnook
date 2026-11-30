@@ -35,6 +35,41 @@ test("focus mode", async ({ page }) => {
   ).toMatchSnapshot("focus-mode.jpg", { maxDiffPixelRatio: 0.01 });
 });
 
+test("the editor spans the scroll area while the text stays in the column", async ({
+  page
+}) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  const app = new AppModel(page);
+  await app.goto();
+  const notes = await app.goToNotes();
+  await notes.createNote(NOTE);
+
+  const boxes = await page.evaluate(() => {
+    const scroll = document.querySelector("[id^=editorScroll_]")!;
+    const editor = scroll.querySelector(".ProseMirror")!;
+    const title = scroll.querySelector("[data-test-id=editor-title]")!;
+    const rect = (el: Element) => el.getBoundingClientRect();
+    return {
+      scroll: [rect(scroll).left, rect(scroll).right],
+      editor: [rect(editor).left, rect(editor).right],
+      title: [rect(title).left, rect(title).right]
+    };
+  });
+
+  expect(boxes.editor[0]).toBeCloseTo(boxes.scroll[0], 0);
+  expect(boxes.editor[1]).toBeCloseTo(boxes.scroll[1], 0);
+  // The column is at most 850px wide and centred, so the title is inset by the
+  // gap on each side plus the 30px padding.
+  const width = boxes.scroll[1] - boxes.scroll[0];
+  expect(boxes.title[1] - boxes.title[0]).toBeLessThanOrEqual(850);
+  expect(boxes.title[0] - boxes.scroll[0]).toBeCloseTo(
+    boxes.scroll[1] - boxes.title[1],
+    0
+  );
+  expect(boxes.title[0] - boxes.scroll[0]).toBeGreaterThan(30);
+  expect(width).toBeGreaterThan(850);
+});
+
 test("full screen in focus mode", async ({ page, headless }) => {
   // fullscreen doesn't work in headless mode
   if (headless) return;
