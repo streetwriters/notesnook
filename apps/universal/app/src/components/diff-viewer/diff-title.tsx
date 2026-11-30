@@ -32,7 +32,14 @@ export function DiffTitle(props: { oldTitle?: string; title: string }) {
     <Text
       variant="heading"
       data-test-id="diff-title"
-      sx={{ lineClamp: 1, flexShrink: 0, textAlign: "center", pt: 10 }}
+      sx={{
+        flexShrink: 0,
+        whiteSpace: "nowrap",
+        overflow: "hidden",
+        textOverflow: "ellipsis",
+        textAlign: "center",
+        paddingTop: 10
+      }}
     >
       {oldTitle
         ? diffTitle(oldTitle, title).map((segment, index) =>

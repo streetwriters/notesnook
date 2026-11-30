@@ -44,6 +44,9 @@ layout contract exists for them yet. The share is reported, not enforced.
 
 Shared code type-checks twice: against the web kit and web platform in
 `web`'s `tsc`, and against the kit and platform contracts in `desktop`'s.
+When a file both clients have moves to `app/src`, web's version is the base:
+it keeps web's markup, styling and behaviour, and changes only what desktop
+cannot run.
 Small behaviour differences sit behind `environment.platform` in the shared
 file; a difference in what a module imports goes into a small per-target
 module both targets give at the same path.
