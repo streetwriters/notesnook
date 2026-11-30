@@ -277,10 +277,11 @@ async function matchReuploadImage(
     const res = await compressImage(path, type, image.size);
     if (res.original) return;
 
-    if ((await hashFile(res.uri)) === expectedHash) {
+    const compressedPath =
+      Platform.OS === "ios" ? res.uri.replace("file://", "") : res.uri;
+    if ((await hashFile(compressedPath)) === expectedHash) {
       unlinkFile(path);
-      image.path =
-        Platform.OS === "ios" ? res.uri.replace("file://", "") : res.uri;
+      image.path = compressedPath;
       image.size = res.size;
     } else {
       unlinkFile(res.uri);
@@ -295,13 +296,12 @@ const handleImageResponse = async (
   options: PickerOptions
 ) => {
   const isNewNote = options.noteId === undefined;
-  // attachFile mutates options.reupload, so capture the caller's value first.
-  const isReupload = options.reupload;
-  const result = isReupload
+  const expectedHash = options.hash;
+  const result = expectedHash
     ? undefined
     : await AttachImage.present(response, options.context);
 
-  if (!isReupload && !result) return;
+  if (!expectedHash && !result) return;
   const compress = result?.compress;
 
   // Delete pre-compressed images that will not be used.
@@ -316,10 +316,8 @@ const handleImageResponse = async (
 
   for (const [index, image] of response.entries()) {
     const type = getCompressionType(image.mime);
-    if (isReupload) {
-      if (type && options.hash) {
-        await matchReuploadImage(image, type, options.hash);
-      }
+    if (expectedHash) {
+      if (type) await matchReuploadImage(image, type, expectedHash);
     } else if (compress && type) {
       const path = Platform.OS === "ios" ? "file://" + image.path : image.path;
       const res =
