@@ -23,7 +23,6 @@ import {
   Button,
   Flex,
   Text,
-  type EditorHandle,
   type EditorHeading as TOCItem
 } from "@notesnook/ui-kit";
 import { CaretDown, Circle } from "../icons";
@@ -34,6 +33,7 @@ import {
   type VirtualizedTreeHandle
 } from "../virtualized-tree";
 import { useEditorManager } from "./manager";
+import { tocItemProps, tocItemSx, useActiveHeading } from "./table-of-contents-host";
 
 type TableOfContentsProps = {
   sessionId: string;
@@ -46,6 +46,7 @@ function TableOfContents(props: TableOfContentsProps) {
     (store) => store.editors[sessionId]?.tableOfContents
   );
   const headings = tableOfContents ?? [];
+  useActiveHeading(sessionId, headings, treeRef);
 
   return (
     <Section title={strings.toc()} sx={{ flex: 1, px: "spacing4" }}>
@@ -100,31 +101,22 @@ function TableOfContents(props: TableOfContentsProps) {
                 variant="menuitem"
                 key={item.id}
                 data-test-id="toc-item"
+                {...tocItemProps(item.id)}
                 onClick={() =>
-                  // The native editor scrolls to the heading itself; web
-                  // scrolls the DOM node with `scrollIntoViewById`.
-                  (
-                    useEditorManager.getState().getEditor(sessionId)?.editor as
-                      | EditorHandle
-                      | undefined
-                  )?.scrollToHeading(item.id)
+                  useEditorManager
+                    .getState()
+                    .getEditor(sessionId)
+                    ?.editor?.scrollToHeading(item.id)
                 }
-                sx={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  gap: "spacing3",
-                  width: "100%",
-                  borderRadius: "radius1",
-                  mb: "spacing1",
-                  pl: item.depth === 0 ? 4 : 5 + 10 * item.depth,
-                  pr: "spacing2",
-                  py: "spacing2"
-                }}
+                sx={tocItemSx(item.depth)}
               >
                 {item.hasChildren ? (
                   <Button
                     variant="secondary"
-                    onClick={() => (expanded ? collapse() : expand())}
+                    onClick={(e) => {
+                      e?.stopPropagation?.();
+                      expanded ? collapse() : expand();
+                    }}
                     sx={{
                       bg: "transparent",
                       p: 0,

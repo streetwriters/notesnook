@@ -53,4 +53,5 @@ export interface IEditor {
   startSearch: () => void;
   getContent: () => string;
   getSelection: () => { from: number; to: number };
+  scrollToHeading: (id: string) => void;
 }

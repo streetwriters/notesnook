@@ -38,7 +38,8 @@ import {
   getTableOfContents,
   getChangedNodes,
   LinkAttributes,
-  type Selection
+  type Selection,
+  scrollIntoViewById
 } from "@notesnook/editor";
 import { Box, Flex } from "@notesnook/ui-kit";
 import {
@@ -801,7 +802,8 @@ function toIEditor(editor: Editor): IEditor {
     getSelection: () => {
       const { from, to } = editor.state.selection;
       return { from, to };
-    }
+    },
+    scrollToHeading: (id) => scrollIntoViewById(id, "scroll-margin-top: 35px;")
   };
 }
 

@@ -26,7 +26,6 @@ import {
   type ReactNode
 } from "react";
 import {
-  scrollIntoViewById,
   type Attachment,
   type DownloadOptions,
   type LinkAttributes
@@ -67,7 +66,7 @@ export function createTiptapHandle(sessionId: string): EditorHandle {
     sendAttachmentProgress: (hash, progress) =>
       editor()?.sendAttachmentProgress(hash, progress),
     startSearch: () => editor()?.startSearch(),
-    scrollToHeading: (id) => scrollIntoViewById(id, "scroll-margin-top: 35px;")
+    scrollToHeading: (id) => editor()?.scrollToHeading(id)
   };
 }
 
