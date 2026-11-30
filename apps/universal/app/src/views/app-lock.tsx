@@ -36,15 +36,25 @@ import { CredentialWithoutSecret, useKeyStore } from "../interfaces/key-store";
 import { strings } from "@notesnook/intl";
 import { DialogManager } from "../common/dialog-manager";
 import { lifecycle, windowControls } from "@platform";
+import { useWindowReveal } from "../components/window-reveal";
+import { askPin } from "../dialogs/settings/app-lock-settings";
 
 export default function AppLock(props: PropsWithChildren<unknown>) {
   const credentials = useKeyStore((store) => store.activeCredentials());
   const isLocked = useKeyStore((store) => store.isLocked);
+  const isInitialized = useKeyStore((store) => store.isInitialized);
   const _lockAfter = useKeyStore((store) => store.secrets.lockAfter);
   const lockAfter = usePromise(async () => {
-    if (isLocked) return null;
+    if (isLocked || !isInitialized) return null;
     return (await useKeyStore.getState().getValue("lockAfter")) || 0;
-  }, [isLocked, _lockAfter]);
+  }, [isLocked, isInitialized, _lockAfter]);
+
+  // a window that starts hidden (desktop) is shown once the lock screen is
+  // drawn; does nothing where no WindowRevealProvider is mounted (web)
+  const markContentReady = useWindowReveal();
+  useEffect(() => {
+    if (isLocked) markContentReady();
+  }, [isLocked, markContentReady]);
 
   const [error, setError] = useState<string>();
   const [isUnlocking, setIsUnlocking] = useState(false);
@@ -210,6 +220,7 @@ export default function AppLock(props: PropsWithChildren<unknown>) {
                       />
                       <Button
                         variant="accent"
+                        data-test-id="app-lock-submit"
                         disabled={isUnlocking}
                         sx={{ borderRadius: 100, px: 30 }}
                         onClick={() => unlockWithPassword(credential)}
@@ -222,6 +233,7 @@ export default function AppLock(props: PropsWithChildren<unknown>) {
                   return (
                     <Button
                       key={credential.id}
+                      data-test-id="app-lock-use-security-key"
                       variant="secondary"
                       type="button"
                       onClick={async () => {
@@ -229,7 +241,10 @@ export default function AppLock(props: PropsWithChildren<unknown>) {
                         setIsUnlocking(true);
                         try {
                           const { encryptionKey } =
-                            await WebAuthn.getEncryptionKey(credential.config);
+                            await WebAuthn.getEncryptionKey(
+                              credential.config,
+                              await askPin()
+                            );
                           await useKeyStore
                             .getState()
                             .unlock({ ...credential, key: encryptionKey });

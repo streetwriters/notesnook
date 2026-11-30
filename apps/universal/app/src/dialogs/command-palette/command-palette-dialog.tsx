@@ -24,20 +24,18 @@ import {
   usePromise
 } from "@notesnook/common";
 import { EVENTS, fuzzy, Note, Notebook, Reminder, Tag } from "@notesnook/core";
+import { Box, Button, Flex, Text, useWindowSize } from "@notesnook/ui-kit";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  Button,
-  Flex,
-  Text,
-  useWindowSize,
-  Virtuoso,
-  type VirtuosoHandle
+  GroupedVirtuoso,
+  GroupedVirtuosoHandle,
+  CalculateViewLocation
 } from "@notesnook/ui-kit";
-import { environment } from "@platform";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { decodeHTML, escapeUTF8 } from "entities";
 import { db } from "../../common/db";
 import { BaseDialogProps, DialogManager } from "../../common/dialog-manager";
+import Dialog from "../../components/dialog";
 import { Close, SearchIcon } from "../../components/icons";
+import { CustomScrollbarsVirtualList } from "../../components/list-container";
 import { useEditorStore } from "../../stores/editor-store";
 import { strings } from "@notesnook/intl";
 import { isMac } from "../../utils/platform";
@@ -51,42 +49,31 @@ import {
   removeRecentCommand,
   addRecentCommand
 } from "./commands";
+import { decodeHTML, escapeUTF8 } from "entities";
 import { truncateString } from "../../common";
-import { Field } from "../components/field";
-import Dialog from "../../components/dialog";
+import Field from "../../components/field";
+import { environment } from "@platform";
 
 type CommandPaletteDialogProps = BaseDialogProps<boolean> & {
   isCommandMode: boolean;
 };
 
-type Row =
-  | { kind: "group"; label: string; key: string }
-  | { kind: "command"; command: Command; index: number; key: string };
+const COMMAND_PALETTE_STICKY_HEADER_HEIGHT = 32;
 
-function HighlightedText(props: {
-  html: string;
-  selected?: boolean;
-  numberOfLines?: number;
-}) {
+/**
+ * Escaped HTML whose search matches are wrapped in `<b>` (see
+ * RESULT_PREFIX_SUFFIX), drawn as text with the matches in bold.
+ */
+function HighlightedText(props: { html: string }) {
   const parts = props.html.split(/(<b>.*?<\/b>)/g).filter(Boolean);
   return (
-    <Text
-      variant="body"
-      sx={{
-        lineClamp: props.numberOfLines ?? 1,
-        color: "paragraph",
-        fontSize: "xs"
-      }}
-    >
+    <>
       {parts.map((part, index) =>
         part.startsWith("<b>") ? (
           <Text
+            as="span"
             key={index}
-            sx={{
-              color: "accentForeground",
-              fontWeight: "bold",
-              fontSize: "xs"
-            }}
+            sx={{ color: "accent-foreground", fontWeight: "bold" }}
           >
             {decodeHTML(part.slice(3, -4))}
           </Text>
@@ -94,7 +81,7 @@ function HighlightedText(props: {
           decodeHTML(part)
         )
       )}
-    </Text>
+    </>
   );
 }
 
@@ -103,78 +90,61 @@ export const CommandPaletteDialog = DialogManager.register(
     const [selected, setSelected] = useState<number>(0);
     const [query, setQuery] = useState<string>("");
     const { height: windowHeight } = useWindowSize();
-    const listRef = useRef<VirtuosoHandle>(null);
-    const onSearch = useMemo(
-      () => debounce((text: string) => setQuery(text), 100),
-      []
-    );
+    const virtuosoRef = useRef<GroupedVirtuosoHandle>(null);
     const { search: dbSearch } = useDatabaseFuzzySearch();
-    const defaultCommands = useRef<Command[] | undefined>(undefined);
+    const defaultCommands = useRef<Command[]>();
+
+    const select = useCallback((index: number) => {
+      setSelected(index);
+      virtuosoRef.current?.scrollIntoView({
+        index: index,
+        calculateViewLocation: calculateCommandItemLocation
+      });
+    }, []);
 
     const commands = usePromise(async () => {
-      setSelected(0);
+      select(0);
       if (!defaultCommands.current)
         defaultCommands.current = await getDefaultCommands();
       const commands = props.isCommandMode
         ? sortCommands(commandSearch(query, defaultCommands.current))
         : await dbSearch(query);
-      return { commands };
-    }, [dbSearch, query]);
-
-    const rows = useMemo<Row[]>(() => {
-      if (commands.status !== "fulfilled") return [];
-      const result: Row[] = [];
-      let lastGroup: string | undefined;
-      commands.value.commands.forEach((command, index) => {
-        if (command.group !== lastGroup) {
-          lastGroup = command.group;
-          result.push({
-            kind: "group",
-            key: `group-${command.group}-${index}`,
-            label:
-              command.group === "recent" ? strings.recents() : command.group
-          });
+      const groups = commands.reduce(
+        (acc, command) => {
+          const index = acc.keys.indexOf(command.group);
+          if (index === -1) {
+            acc.keys.push(command.group);
+            acc.counts.push(1);
+          } else {
+            acc.counts[index]++;
+          }
+          return acc;
+        },
+        { counts: [], keys: [] } as {
+          counts: number[];
+          keys: string[];
         }
-        result.push({
-          kind: "command",
-          command,
-          index,
-          key: `${command.id}-${index}`
-        });
-      });
-      return result;
-    }, [commands]);
-
-    const select = useCallback(
-      (index: number) => {
-        setSelected(index);
-        const rowIndex = rows.findIndex(
-          (row) => row.kind === "command" && row.index === index
-        );
-        if (rowIndex > -1)
-          listRef.current?.scrollToIndex({ index: rowIndex, align: "center" });
-      },
-      [rows]
-    );
-
-    const execute = (command: Command, openInNewTab: boolean) => {
-      command.action?.(command, { openInNewTab });
-      addRecentCommand(command);
-      props.onClose(false);
-    };
+      );
+      return { commands, groups };
+    }, [dbSearch, query]);
 
     return (
       <Dialog
         isOpen={true}
         width={650}
-        onClose={() => props.onClose(false)}
+        onClose={() => {
+          props.onClose(false);
+        }}
         noScroll
+        sx={{
+          fontFamily: "body"
+        }}
       >
         <Flex
+          variant="columnFill"
           sx={{
-            flexDirection: "column",
-            height: Math.min(500, windowHeight * 0.6),
-            overflow: "hidden"
+            overflow: "hidden",
+            height: Math.min(500, windowHeight * 0.6)
           }}
           onKeyDown={(e) => {
             if (commands.status !== "fulfilled") return;
@@ -209,7 +179,11 @@ export const CommandPaletteDialog = DialogManager.register(
 
               const command = commands.value.commands[selected];
               if (!command) return;
-              execute(command, e.ctrlKey || e.metaKey);
+              command.action?.(command, {
+                openInNewTab: e.ctrlKey || e.metaKey
+              });
+              addRecentCommand(command);
+              props.onClose(false);
             }
             if (e.key === "ArrowDown") {
               e.preventDefault();
@@ -235,106 +209,162 @@ export const CommandPaletteDialog = DialogManager.register(
             sx={{
               px: "spacing7",
               pb: "spacing6",
-              borderBottom: "1px solid",
-              borderBottomColor: "separator"
+              borderBottom: "1px solid var(--separator)",
+              input: {
+                pl: "spacing10",
+                pr: "spacing4",
+                py: "spacing6",
+                fontSize: "sm"
+              }
             }}
-            styles={{ input: { pl: "spacing10", pr: "spacing4" } }}
-            onChange={(e) => onSearch(e.target.value)}
+            onChange={debounce((e) => {
+              setQuery(e.target.value);
+            }, 100)}
             leftIcon={SearchIcon}
           />
-          {rows.length === 0 && commands.status === "fulfilled" ? (
-            <Flex
-              sx={{ flex: 1, justifyContent: "center", alignItems: "center" }}
-            >
-              <Text sx={{ color: "paragraph-secondary", fontSize: "sm" }}>
-                {query
-                  ? strings.noResultsFound(query)
-                  : strings.noRecentSearches()}
-              </Text>
-            </Flex>
-          ) : (
-            <Virtuoso
-              ref={listRef}
-              totalCount={rows.length}
-              defaultItemHeight={32}
-              computeItemKey={(index) => rows[index].key}
-              style={{ flex: 1 }}
-              itemContent={(rowIndex) => {
-                const row = rows[rowIndex];
-                if (!row) return null;
-                if (row.kind === "group")
-                  return (
-                    <Flex
-                      sx={{
-                        bg: "background",
-                        px: "spacing7",
-                        pt: "spacing6",
-                        pb: "spacing4"
-                      }}
-                    >
-                      <Text
-                        sx={{
-                          color: "heading-secondary",
-                          fontSize: "3xs",
-                          fontWeight: 500,
-                          letterSpacing: 0.33
-                        }}
-                      >
-                        {decodeHTML(truncateString(row.label, 200))}
-                      </Text>
-                    </Flex>
-                  );
-                const { command, index } = row;
-                return (
-                  <Flex
-                    onClick={(e) => execute(command, e.ctrlKey || e.metaKey)}
+          <GroupedVirtuoso
+            ref={virtuosoRef}
+            components={{
+              Scroller: CustomScrollbarsVirtualList,
+              Footer: () => (
+                <div
+                  className="footer"
+                  style={{
+                    height: "15px"
+                  }}
+                />
+              ),
+              EmptyPlaceholder: () => (
+                <Flex
+                  sx={{
+                    height: "90%",
+                    justifyContent: "center",
+                    alignItems: "center"
+                  }}
+                >
+                  <Text
                     sx={{
-                      cursor: "pointer",
-                      flexDirection: "row",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      py: "spacing2",
-                      px: "spacing2",
-                      mx: "spacing7",
-                      borderRadius: "radius1",
-                      bg:
-                        index === selected
-                          ? "background-selected"
-                          : "transparent",
-                      ":hover": {
-                        bg: index === selected ? "hover-selected" : "hover"
-                      }
+                      color: "paragraph-secondary",
+                      fontSize: "sm"
                     }}
                   >
-                    <Flex
+                    {query
+                      ? strings.noResultsFound(query)
+                      : strings.noRecentSearches()}
+                  </Text>
+                </Flex>
+              ),
+              TopItemList: ({ ...props }) => (
+                <Box as="div" className="top-item-list" {...props} />
+              )
+            }}
+            groupCounts={
+              commands.status === "fulfilled"
+                ? commands.value.groups.counts
+                : []
+            }
+            groupContent={(groupIndex) => {
+              if (commands.status !== "fulfilled") return null;
+              const label =
+                commands.value.groups.keys[groupIndex] === "recent"
+                  ? strings.recents()
+                  : commands.value.groups.keys[groupIndex];
+
+              return (
+                <Box
+                  sx={{
+                    bg: "background",
+                    px: "spacing7",
+                    pt: "spacing6",
+                    pb: "spacing4"
+                  }}
+                >
+                  <Text
+                    sx={{
+                      color: "heading-secondary",
+                      fontSize: "3xs",
+                      fontWeight: 500,
+                      letterSpacing: "0.33px"
+                    }}
+                  >
+                    <HighlightedText html={truncateString(label, 200)} />
+                  </Text>
+                </Box>
+              );
+            }}
+            itemContent={(index) => {
+              if (commands.status !== "fulfilled") return null;
+
+              const command = commands.value.commands[index];
+              if (!command) return null;
+
+              return (
+                <Flex
+                  key={index}
+                  onClick={(e) => {
+                    command.action?.(command, {
+                      openInNewTab: e.ctrlKey || e.metaKey
+                    });
+                    addRecentCommand(command);
+                    props.onClose(false);
+                  }}
+                  sx={{
+                    cursor: "pointer",
+                    display: "flex",
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    py: "spacing2",
+                    px: "spacing2",
+                    mx: "spacing7",
+                    borderRadius: "radius1",
+                    bg:
+                      index === selected
+                        ? "background-selected"
+                        : "transparent",
+                    ":hover:not(:disabled):not(:active)": {
+                      bg: index === selected ? "hover-selected" : "hover",
+                      ".command-icon": {
+                        bg: "hover-secondary"
+                      }
+                    }
+                  }}
+                >
+                  <Flex
+                    sx={{
+                      gap: "spacing3",
+                      alignItems: "center"
+                    }}
+                  >
+                    {command.icon && (
+                      <Box
+                        className="command-icon"
+                        sx={{
+                          flexShrink: 0,
+                          bg: "background-secondary",
+                          width: "25px",
+                          height: "25px",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          borderRadius: "radius1"
+                        }}
+                      >
+                        <command.icon
+                          size={13}
+                          color={index === selected ? "icon-selected" : "icon"}
+                        />
+                      </Box>
+                    )}
+                    <Text
+                      variant="body"
                       sx={{
-                        flexDirection: "row",
-                        gap: "spacing3",
-                        alignItems: "center",
-                        flex: 1,
-                        minWidth: 0
+                        textOverflow: "ellipsis",
+                        overflow: "hidden",
+                        color: "paragraph",
+                        fontSize: "xs"
                       }}
                     >
-                      {command.icon && (
-                        <Flex
-                          sx={{
-                            flexShrink: 0,
-                            bg: "background-secondary",
-                            width: 25,
-                            height: 25,
-                            alignItems: "center",
-                            justifyContent: "center",
-                            borderRadius: "radius1"
-                          }}
-                        >
-                          <command.icon
-                            size={13}
-                            color={
-                              index === selected ? "icon-selected" : "icon"
-                            }
-                          />
-                        </Flex>
-                      )}
                       <HighlightedText
                         html={
                           query
@@ -342,34 +372,36 @@ export const CommandPaletteDialog = DialogManager.register(
                             : truncateString(command.title, 200)
                         }
                       />
-                    </Flex>
-                    {command.group === "recent" && (
-                      <Button
-                        title={strings.removeFromRecents()}
-                        onClick={async () => {
-                          removeRecentCommand(command.id);
-                          defaultCommands.current = await getDefaultCommands();
-                          if (commands.status !== "pending") commands.refresh();
-                        }}
-                        variant="secondary"
-                        sx={{
-                          bg: "transparent",
-                          borderRadius: "radius1",
-                          width: 20,
-                          height: 20,
-                          alignItems: "center",
-                          justifyContent: "center",
-                          flexShrink: 0
-                        }}
-                      >
-                        <Close size={13} />
-                      </Button>
-                    )}
+                    </Text>
                   </Flex>
-                );
-              }}
-            />
-          )}
+                  {command.group === "recent" && (
+                    <Button
+                      title={strings.removeFromRecents()}
+                      onClick={async (e) => {
+                        e.stopPropagation();
+                        removeRecentCommand(command.id);
+                        defaultCommands.current = await getDefaultCommands();
+                        commands.refresh();
+                      }}
+                      variant="secondary"
+                      sx={{
+                        bg: "transparent",
+                        borderRadius: "radius1",
+                        width: "20px",
+                        height: "20px",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        flexShrink: 0
+                      }}
+                    >
+                      <Close size={13} />
+                    </Button>
+                  )}
+                </Flex>
+              );
+            }}
+          />
         </Flex>
         <Flex
           sx={{
@@ -378,7 +410,7 @@ export const CommandPaletteDialog = DialogManager.register(
             px: "spacing7",
             py: "spacing4",
             gap: "spacing5",
-            justifyContent: "flex-end",
+            justifyContent: "end",
             alignItems: "center"
           }}
         >
@@ -387,7 +419,6 @@ export const CommandPaletteDialog = DialogManager.register(
               <Flex
                 key={key.key}
                 sx={{
-                  flexDirection: "row",
                   alignItems: "center",
                   justifyContent: "center",
                   gap: "spacing2"
@@ -435,10 +466,10 @@ function commandSearch(query: string, commands: Command[]) {
 }
 
 function useDatabaseFuzzySearch() {
-  const notes = useRef<Note[] | undefined>(undefined);
-  const notebooks = useRef<Notebook[] | undefined>(undefined);
-  const tags = useRef<Tag[] | undefined>(undefined);
-  const reminders = useRef<Reminder[] | undefined>(undefined);
+  const notes = useRef<Note[]>();
+  const notebooks = useRef<Notebook[]>();
+  const tags = useRef<Tag[]>();
+  const reminders = useRef<Reminder[]>();
 
   const updateCollections = useCallback(async (force = false) => {
     if (force || !notes.current)
@@ -553,6 +584,38 @@ async function getSessionsAsCommands() {
 
   return commands;
 }
+
+/**
+ * This override is required to ensure smooth scrolling when moving between
+ * command palette items using the keyboard. Without this the selected item
+ * is not visible when moving up/down in the command palette.
+ */
+const calculateCommandItemLocation: CalculateViewLocation = ({
+  itemTop,
+  itemBottom,
+  viewportTop,
+  viewportBottom,
+  locationParams: { behavior, align, ...rest }
+}) => {
+  const topOffset = viewportTop + COMMAND_PALETTE_STICKY_HEADER_HEIGHT;
+  const itemInView = itemTop >= topOffset && itemBottom <= viewportBottom;
+  if (itemInView) return null;
+  return {
+    ...rest,
+    offset:
+      itemBottom > viewportBottom
+        ? itemBottom - viewportBottom
+        : itemTop - topOffset,
+    behavior,
+    align:
+      align ??
+      (itemBottom > viewportBottom
+        ? "end"
+        : itemTop < topOffset
+        ? "start"
+        : "center")
+  };
+};
 
 function getCommandPaletteHelp(isCommandMode: boolean) {
   return [

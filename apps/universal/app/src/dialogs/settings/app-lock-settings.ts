@@ -449,7 +449,7 @@ function hexToBytes(hex: string) {
 }
 
 // Desktop asks for the security key's PIN; the browser asks itself.
-async function askPin() {
+export async function askPin() {
   if (environment.platform === "web") return "";
   let pin = "";
   const ok = await showPasswordDialog({

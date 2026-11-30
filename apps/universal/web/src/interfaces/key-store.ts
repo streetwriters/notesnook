@@ -135,6 +135,8 @@ class KeyStore extends BaseStore<KeyStore> {
   credentials: SerializableCredential[] = [];
   secrets: Record<string, EncryptedData> = {};
   isLocked = false;
+  /** Set once init() has read the credentials and secrets. */
+  isInitialized = false;
 
   constructor(
     private readonly dbName: string,
@@ -169,7 +171,8 @@ class KeyStore extends BaseStore<KeyStore> {
     this.set({
       credentials,
       secrets,
-      isLocked: credentials.some((c) => c.active)
+      isLocked: credentials.some((c) => c.active),
+      isInitialized: true
     });
   };
 

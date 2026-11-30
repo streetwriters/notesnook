@@ -34,12 +34,15 @@ import {
   isReminderToday
 } from "@notesnook/core";
 import { strings } from "@notesnook/intl";
-import { SchemeColors, Theme } from "@notesnook/theme";
-import { MenuItem } from "@notesnook/ui";
-import { alpha } from "@theme-ui/color";
-import { ThemeUIStyleObject } from "@theme-ui/css";
-import { useThemeUI } from "@theme-ui/core";
-import { Flex, Text } from "@notesnook/ui-kit";
+import type { SchemeColors, Theme } from "@notesnook/theme";
+import {
+  alpha,
+  dataColor,
+  Flex,
+  Text,
+  type MenuItem,
+  type ThemeUIStyleObject
+} from "@notesnook/ui-kit";
 import React from "react";
 import { db } from "../../common/db";
 import { exportNote, exportNotes } from "../../common/export";
@@ -114,7 +117,7 @@ import TimeAgo from "../time-ago";
 import { NoteExpiryDateDialog } from "../../dialogs/note-expiry-date-dialog";
 import { copyNoteLink, withFeatureCheck } from "../../common";
 import { useStore as useSelectionStore } from "../../stores/selection-store";
-import { clipboard, shell } from "@platform";
+import { clipboard, environment, shell } from "@platform";
 
 type NoteProps = NoteResolvedData & {
   item: NoteType;
@@ -140,7 +143,7 @@ function Note(props: NoteProps) {
   } = props;
   const note = item;
   const isOpened = useEditorStore((store) => store.isNoteOpen(item.id));
-  const primary: SchemeColors = color ? color.colorCode : "accent-selected";
+  const primary = toThemeColor(color?.colorCode);
   const dateFormat = useSettingStore((store) => store.dateFormat);
   const isSelected = useSelectionStore((store) =>
     store.selectedItems.includes(item.id)
@@ -274,7 +277,7 @@ function Note(props: NoteProps) {
                 <NoteFavorite
                   data-test-id="favorite"
                   size={11}
-                  color="#E5C131"
+                  color={dataColor("#E5C131")}
                 />
               )}
               {note.expiryDate?.value ? (
@@ -342,12 +345,18 @@ export default React.memo(Note, function (prevProps, nextProps) {
 //     .pin(note.id);
 // };
 
+// A note's colour as the theme takes it: its hex code, or the accent when it
+// has none (or one that is not a hex code).
+function toThemeColor(colorCode: string | undefined): SchemeColors {
+  return colorCode && /^#[0-9a-f]{6}$/i.test(colorCode)
+    ? (dataColor(colorCode) as SchemeColors)
+    : "accent-selected";
+}
+
 const getFormats = () => [
-  {
-    type: "pdf" as const,
-    title: "PDF",
-    icon: FilePdf
-  },
+  ...(environment.features.print
+    ? [{ type: "pdf" as const, title: "PDF", icon: FilePdf }]
+    : []),
   {
     type: "md" as const,
     title: "Markdown",
@@ -478,6 +487,7 @@ export const noteMenuItems: (
       type: "button",
       key: "print",
       title: strings.print(),
+      isHidden: !environment.features.print,
       //isDisabled: !isSynced,
       iconComponent: Printer,
       onClick: async () => {
@@ -739,7 +749,7 @@ function colorsToMenuItems(
               key: color.id,
               title: color.title,
               icon: Circle.path,
-              styles: { icon: { color: color.colorCode } },
+              styles: { icon: { color: toThemeColor(color.colorCode) } },
               isChecked,
               onClick: () => store.setColor(color.id, isChecked, ...ids)
             } satisfies MenuItem;
@@ -974,7 +984,7 @@ function getMetadataItems(props: {
         key="favorite"
         data-test-id="favorite"
         size={15}
-        color="#E5C131"
+        color={dataColor("#E5C131")}
       />
     ),
     attachments?.total ? (

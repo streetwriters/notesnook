@@ -79,14 +79,12 @@ describe("app lock with the soft authenticator", () => {
     await expectClosed(app, "settings-navigation-menu");
     await clickId(app, "lock-app");
     await clickId(app, "app-lock-use-security-key");
-    await settle(async () =>
-      expect(await count(app, "app-lock-security-key-pin")).toBe(1)
-    );
-    await typeInto(app, "app-lock-security-key-pin", PIN);
-    await app.press("enter");
+    await settle(async () => expect(await count(app, "pin")).toBe(1));
+    await typeInto(app, "pin", PIN);
+    await clickId(app, "dialog-yes");
     await settle(async () =>
       expect(await count(app, "app")).toBeGreaterThan(0)
     );
-    expect(await count(app, "app-lock-security-key-pin")).toBe(0);
+    expect(await count(app, "pin")).toBe(0);
   });
 });
