@@ -17,10 +17,15 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { lifecycle } from "@platform";
+import { workers, type WorkerHandle } from "@platform";
+import type { NetworkCheckModule } from "../workers/network-check";
 
+// The network check runs in a worker, started the first time it is asked for.
 export class NetworkCheck {
+  private network?: WorkerHandle<NetworkCheckModule>;
+
   waitForInternet() {
-    return lifecycle.waitForInternet();
+    this.network ??= workers.createNetworkCheck();
+    return this.network.waitForInternet();
   }
 }

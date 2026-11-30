@@ -16,25 +16,12 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
-import { expose } from "comlink";
 
-const module = {
-  async waitForInternet() {
-    let retries = 3;
-    while (retries-- > 0) {
-      try {
-        const response = await fetch("https://api.notesnook.com/health");
-        if (response.ok) return true;
-      } catch {
-        // ignore
-      }
+import { defineModule } from "@ammarahmed/react-native-workers";
+import type { NetworkCheckModule } from "../../../../../../app/src/workers/network-check";
 
-      // wait a bit before trying again.
-      await new Promise((resolve) => setTimeout(resolve, 2500));
-    }
-    return false;
-  }
-};
-
-expose(module);
-export type NetworkCheck = typeof module;
+// The contract the main thread and the network-check worker share.
+export const networkCheck = defineModule<{
+  worker: NetworkCheckModule;
+  events: Record<string, never>;
+}>("network-check");

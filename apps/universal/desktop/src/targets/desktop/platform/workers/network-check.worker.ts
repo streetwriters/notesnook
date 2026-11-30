@@ -17,20 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import NetworkCheckWorker from "./network-check.worker.ts?worker";
-import type { NetworkCheck as NetworkWorker } from "./network-check.worker";
-import { wrap, Remote } from "comlink";
+import { createNetworkCheckModule } from "../../../../../../app/src/workers/network-check";
+import { networkCheck } from "./network-check.module";
 
-export class NetworkCheck {
-  private worker!: globalThis.Worker;
-  private network!: Remote<NetworkWorker>;
-
-  constructor() {
-    this.worker = new NetworkCheckWorker();
-    this.network = wrap<NetworkWorker>(this.worker);
-  }
-
-  waitForInternet() {
-    return this.network.waitForInternet();
-  }
-}
+networkCheck.worker(createNetworkCheckModule());

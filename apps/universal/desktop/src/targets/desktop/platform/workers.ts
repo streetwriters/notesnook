@@ -19,6 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { Worker } from "@ammarahmed/react-native-workers";
 import type { Workers } from "../../../../../app/src/platform";
+import { networkCheck } from "./workers/network-check.module";
 import { taskScheduler } from "./workers/task-scheduler.module";
 
 export const workers: Workers = {
@@ -43,6 +44,18 @@ export const workers: Workers = {
       stopAllWithPrefix: async (prefix) => {
         await ready;
         return remote.stopAllWithPrefix(prefix);
+      },
+      terminate: () => worker.terminate()
+    };
+  },
+  createNetworkCheck() {
+    const worker = new Worker("./workers/network-check.worker");
+    const remote = networkCheck.host(worker, {});
+    const ready = remote.$ready();
+    return {
+      waitForInternet: async () => {
+        await ready;
+        return remote.waitForInternet();
       },
       terminate: () => worker.terminate()
     };

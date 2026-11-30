@@ -17,6 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import type { NetworkCheckModule } from "../workers/network-check";
 import type {
   TaskSchedulerEvent,
   TaskSchedulerModule
@@ -27,8 +28,8 @@ import type {
  * web, a react-native-workers runtime on desktop). What a worker does lives in
  * `app/src/workers`; a target decides how it is started and talked to.
  *
- * A native worker has no network (there is no `fetch` in one), so work that
- * talks to a server stays on the main thread.
+ * Work that talks to a server (the network check) runs in a worker too: a native
+ * worker has `fetch` (react-native-workers' `webGlobals`).
  */
 export interface Workers {
   /**
@@ -38,6 +39,8 @@ export interface Workers {
   createTaskScheduler(
     onEvent: (event: TaskSchedulerEvent) => void
   ): WorkerHandle<TaskSchedulerModule>;
+  /** Starts a worker that polls the server until it answers (see `waitForInternet`). */
+  createNetworkCheck(): WorkerHandle<NetworkCheckModule>;
 }
 
 /** The module a worker runs, with every call turned async, and a way to stop it. */

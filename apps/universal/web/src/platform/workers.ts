@@ -19,10 +19,12 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { wrap } from "comlink";
 import type { Workers, WorkerHandle } from "../../../app/src/platform";
+import type { NetworkCheckModule } from "../../../app/src/workers/network-check";
 import type {
   TaskSchedulerEvent,
   TaskSchedulerModule
 } from "../../../app/src/workers/task-scheduler";
+import NetworkCheckWorker from "./workers/network-check.worker.ts?worker";
 import TaskSchedulerWorker from "./workers/task-scheduler.worker.ts?worker";
 
 export const workers: Workers = {
@@ -37,6 +39,18 @@ export const workers: Workers = {
     const remote = wrap<TaskSchedulerModule>(
       worker
     ) as unknown as WorkerHandle<TaskSchedulerModule>;
+    return new Proxy(remote, {
+      get: (target, key) =>
+        key === "terminate"
+          ? () => worker.terminate()
+          : (target as never)[key as never]
+    });
+  },
+  createNetworkCheck() {
+    const worker = new NetworkCheckWorker();
+    const remote = wrap<NetworkCheckModule>(
+      worker
+    ) as unknown as WorkerHandle<NetworkCheckModule>;
     return new Proxy(remote, {
       get: (target, key) =>
         key === "terminate"
