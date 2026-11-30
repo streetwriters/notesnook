@@ -48,6 +48,7 @@ import {
   PresetId,
   setToolbarPreset
 } from "../../../common/toolbar-config";
+import { useToolbarConfig } from "../../../components/editor/manager";
 import { showToast } from "../../../utils/toast";
 import { Pro } from "../../../components/icons";
 import { checkFeature } from "../../../common";
@@ -63,6 +64,7 @@ export function CustomizeToolbar() {
   const [items, setItems] = useState<TreeNode[]>([]);
   const [currentPreset, setCurrentPreset] = useState<Preset>();
   const customToolbarPreset = useIsFeatureAvailable("customToolbarPreset");
+  const { setToolbarConfig } = useToolbarConfig();
 
   useEffect(() => {
     if (!currentPreset) return;
@@ -81,12 +83,13 @@ export function CustomizeToolbar() {
 
   useEffect(() => {
     (async () => {
-      if (!currentPreset || !items.length) return;
+      if (!currentPreset) return;
       const tools = unflatten(items).slice(0, -1);
       await setToolbarPreset(
         currentPreset.id,
         tools as ToolbarGroupDefinition[]
       );
+      setToolbarConfig(tools);
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items]);
@@ -125,7 +128,7 @@ export function CustomizeToolbar() {
               />
               <Text variant="body">{preset.title}</Text>
               {preset.id === "custom" && !customToolbarPreset?.isAllowed ? (
-                <Pro color="accent" size={18} />
+                <Pro color="orange" size={18} />
               ) : null}
             </Flex>
           ))}

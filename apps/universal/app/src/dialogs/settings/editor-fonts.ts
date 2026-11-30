@@ -17,9 +17,5 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { getFontById } from "@notesnook/editor";
-
-/** The title's font: web has the editor's font list. */
-export function getTitleFont(fontFamily: string) {
-  return getFontById(fontFamily)?.font || "heading";
-}
+// The fonts the editor offers, from the editor UI package both editors share.
+export { getFonts } from "@notesnook/editor-ui/utils/font.js";

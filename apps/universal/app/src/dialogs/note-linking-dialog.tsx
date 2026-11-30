@@ -28,7 +28,6 @@ import {
   createInternalLink
 } from "@notesnook/core";
 import { Button, Flex, Text } from "@notesnook/ui-kit";
-import { LinkAttributes } from "@notesnook/editor";
 import {
   NoteResolvedData,
   ResolvedItem,
@@ -41,6 +40,13 @@ import { strings } from "@notesnook/intl";
 import { Virtuoso } from "@notesnook/ui-kit";
 import { CustomScrollbarsVirtualList } from "../components/list-container";
 import { UpgradeDialog } from "./buy-dialog/upgrade-dialog";
+
+/** A link as the editor holds it; each engine adds its own attributes. */
+export type LinkAttributes = {
+  href: string;
+  title?: string;
+  [key: string]: unknown;
+};
 
 export type NoteLinkingDialogProps = BaseDialogProps<LinkAttributes | false> & {
   attributes?: LinkAttributes;
@@ -90,8 +96,12 @@ export const NoteLinkingDialog = DialogManager.register(
         noScroll
       >
         <Flex
-          variant="columnFill"
-          sx={{ mx: 3, overflow: "hidden", height: 500 }}
+          sx={{
+            flexDirection: "column",
+            mx: 3,
+            overflow: "hidden",
+            height: 500
+          }}
         >
           {selectedNote ? (
             <>
@@ -242,7 +252,7 @@ export const NoteLinkingDialog = DialogManager.register(
                   }}
                   style={{ height: "100%", width: "100%" }}
                   itemContent={(index) => (
-                    <div style={{ height: 28 }}>
+                    <Flex sx={{ height: 28 }}>
                       <ResolvedItem items={notes} index={index} type="note">
                         {({ item: note, data }) => (
                           <Button
@@ -271,7 +281,7 @@ export const NoteLinkingDialog = DialogManager.register(
                           </Button>
                         )}
                       </ResolvedItem>
-                    </div>
+                    </Flex>
                   )}
                 />
               )}

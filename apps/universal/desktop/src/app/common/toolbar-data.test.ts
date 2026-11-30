@@ -20,8 +20,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import { createRequire } from "node:module";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import * as desktopDefinitions from "./toolbar-definitions";
-import { Icons } from "./toolbar-icons";
+import * as desktopDefinitions from "../../../../app/src/common/toolbar-definitions";
+import { Icons } from "../../../../app/src/common/toolbar-icons";
 
 // Mobile imports the toolbar data from `@notesnook/editor-ui/dist/cjs/...`.
 // Load the built files by that path, so a layout change that would break the

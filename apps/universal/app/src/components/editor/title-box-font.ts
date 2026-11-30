@@ -17,9 +17,9 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// The web app takes the toolbar types from @notesnook/editor, which
-// re-exports @notesnook/editor-ui's; desktop imports editor-ui directly.
-export type {
-  ToolbarDefinition,
-  ToolbarGroupDefinition
-} from "@notesnook/editor";
+import { getFontById } from "@notesnook/editor-ui/utils/font.js";
+
+/** The title's font: the editor's font for the note, else the heading font. */
+export function getTitleFont(fontFamily: string) {
+  return getFontById(fontFamily)?.font || "heading";
+}
