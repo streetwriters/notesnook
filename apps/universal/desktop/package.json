@@ -7,7 +7,8 @@
   "scripts": {
     "start": "react-native start",
     "build": "node scripts/with-hermes.mjs react-native run-desktop --release --no-launch",
-    "desktop": "node scripts/with-hermes.mjs react-native run-desktop",
+    "desktop": "npm run bundle:workers && node scripts/with-hermes.mjs react-native run-desktop",
+    "bundle:workers": "rn-workers-bundle --platform desktop --out desktop/build",
     "prefetch:hermes": "node scripts/prefetch-hermes.mjs",
     "tsc": "tsc --noEmit",
     "lint": "eslint src --ext .ts,.tsx",
