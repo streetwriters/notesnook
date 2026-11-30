@@ -61,9 +61,11 @@ async function discard(id: string) {
 }
 
 async function discardAndThrow(id: string, error: Error): Promise<never> {
-  await discard(id).catch(() => {
+  try {
+    await discard(id);
+  } catch {
     // the original error wins
-  });
+  }
   throw error;
 }
 
@@ -115,7 +117,10 @@ export const backupsRouter = t.router({
           );
         });
       } catch (e) {
-        await discardAndThrow(input.id, e as Error);
+        await discardAndThrow(
+          input.id,
+          activeStreams.get(input.id)?.error ?? (e as Error)
+        );
       }
     }),
 
@@ -128,7 +133,10 @@ export const backupsRouter = t.router({
           stream.end((err?: Error | null) => (err ? reject(err) : resolve()));
         });
       } catch (e) {
-        await discardAndThrow(input.id, e as Error);
+        await discardAndThrow(
+          input.id,
+          activeStreams.get(input.id)?.error ?? (e as Error)
+        );
       }
       activeStreams.delete(input.id);
     }),
