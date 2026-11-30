@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Button,
   Flex,
@@ -66,8 +66,16 @@ export function CustomizeToolbar() {
   const customToolbarPreset = useIsFeatureAvailable("customToolbarPreset");
   const { setToolbarConfig } = useToolbarConfig();
 
+  // set when a move switches to the custom preset: the items already hold the
+  // move, so the preset effect must not rebuild them from the old order
+  const keepItems = useRef(false);
+
   useEffect(() => {
     if (!currentPreset) return;
+    if (keepItems.current) {
+      keepItems.current = false;
+      return;
+    }
     const items = flatten(getPresetTools(currentPreset));
     items.push(createTrash());
     items.push(...flatten([getDisabledTools(items)]).slice(1));
@@ -158,11 +166,13 @@ export function CustomizeToolbar() {
             !(await checkFeature(customToolbarPreset))
           )
             return;
-          if (currentPreset.id !== "custom")
+          if (currentPreset.id !== "custom") {
+            keepItems.current = true;
             setCurrentPreset({
               ...getPreset("custom"),
               tools: getPresetTools(currentPreset)
             });
+          }
           const activeItem = items.find((item) => item.id === activeId);
           if (!activeItem) return;
           if (isGroup(activeItem) || isSubgroup(activeItem))

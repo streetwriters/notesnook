@@ -21,12 +21,12 @@ describe("getActiveHeadingIds", () => {
     ]);
   });
 
-  it("marks nothing for headings that report no position beyond the top", () => {
+  it("marks nothing for headings that report no position", () => {
     expect(
       getActiveHeadingIds([{ id: "x", level: 1, title: "X" }], {
         top: 100,
         height: 800
       })
-    ).toEqual(["x"]);
+    ).toEqual([]);
   });
 });

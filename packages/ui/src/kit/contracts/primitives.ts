@@ -70,6 +70,12 @@ export interface PointerMoveEvent {
   pageX: number;
   pageY: number;
   buttons: number;
+  /**
+   * Keeps delivering this pointer's events to the element that got this one,
+   * even outside it, until the button is released. Only where the target can
+   * (the browser); absent elsewhere.
+   */
+  capture?(): void;
 }
 
 export type ElementTag =

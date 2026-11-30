@@ -80,10 +80,7 @@ export async function previewAttachment(
     if (!attachment) throw new Error("No attachment found with hash: " + hash);
     if (attachment.mimeType.startsWith("image/") || type === "image") {
       await previewImageAttachment(attachment);
-    } else if (
-      type === "file" &&
-      attachment.mimeType.startsWith("application/pdf")
-    ) {
+    } else if (attachment.mimeType.startsWith("application/pdf")) {
       await previewDocument(hash, sessionId);
     } else {
       logger.info("Attachment cannot be previewed", {

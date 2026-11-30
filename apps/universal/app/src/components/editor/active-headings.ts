@@ -29,10 +29,14 @@ export function getActiveHeadingIds(
   const ids: string[] = [];
   for (let i = 0; i < headings.length; i++) {
     const heading = headings[i];
+    // an engine that doesn't report where headings are (the native editor)
+    // has nothing to highlight; without this every heading sits at 0
+    if (heading.top === undefined) continue;
     const next = headings.at(i + 1);
     const viewport = scrollTop + height - 160;
-    const lessThanNext = next ? scrollTop <= (next.top ?? 0) : true;
-    const top = heading.top ?? 0;
+    const lessThanNext =
+      next?.top !== undefined ? scrollTop <= next.top : true;
+    const top = heading.top;
     const isInViewport = top <= viewport && top >= scrollTop;
     const isActive = scrollTop >= top && lessThanNext;
     if (isActive || isInViewport) ids.push(heading.id);

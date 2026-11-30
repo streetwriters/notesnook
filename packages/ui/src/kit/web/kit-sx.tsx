@@ -84,6 +84,8 @@ function withOffset(handler: (event: any) => void) {
     const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
     event.x = event.clientX - rect.left;
     event.y = event.clientY - rect.top;
+    const target = event.currentTarget as HTMLElement;
+    event.capture = () => target.setPointerCapture?.(event.pointerId);
     handler(event);
   };
 }

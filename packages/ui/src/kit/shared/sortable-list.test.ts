@@ -127,4 +127,35 @@ describe("SortableList", () => {
     call("list", "onPointerUp", {});
     expect(onMove).not.toHaveBeenCalled();
   });
+
+  it("captures the pointer once the drag starts, and only then", () => {
+    const capture = vi.fn();
+    render(vi.fn(), [{ id: "a" }, { id: "b" }]);
+    call("w0", "onPointerDown", { pageX: 0, pageY: 0 });
+    call("list", "onPointerMove", { pageX: 4, pageY: 0, buttons: 1, capture });
+    expect(capture).not.toHaveBeenCalled();
+    call("list", "onPointerMove", { pageX: 40, pageY: 0, buttons: 1, capture });
+    expect(capture).toHaveBeenCalledTimes(1);
+  });
+
+  it("ignores Enter and Space from a control inside an item", () => {
+    const onMove = vi.fn();
+    render(onMove, [{ id: "a" }, { id: "b" }]);
+    const item = {};
+    const preventDefault = vi.fn();
+    call("w0", "onKeyDown", {
+      key: "Enter",
+      target: {},
+      currentTarget: item,
+      preventDefault
+    });
+    expect(preventDefault).not.toHaveBeenCalled();
+    call("w0", "onKeyDown", {
+      key: "Enter",
+      target: item,
+      currentTarget: item,
+      preventDefault
+    });
+    expect(preventDefault).toHaveBeenCalledTimes(1);
+  });
 });

@@ -130,11 +130,11 @@ export function createSortableList(Flex: FlexComponent) {
             : event.pageX - current.x;
           const dx = event.pageX - current.x;
           const dy = event.pageY - current.y;
-          setDrag({
-            ...current,
-            delta,
-            active: current.active || Math.hypot(dx, dy) >= DRAG_DISTANCE
-          });
+          const active =
+            current.active || Math.hypot(dx, dy) >= DRAG_DISTANCE;
+          // keep hearing the pointer when it leaves the list during a drag
+          if (active && !current.active) event.capture?.();
+          setDrag({ ...current, delta, active });
         }}
         onPointerUp={finish}
       >
@@ -177,6 +177,8 @@ export function createSortableList(Flex: FlexComponent) {
                 })
               }
               onKeyDown={(event) => {
+                // keys from controls inside the item (a close button) are theirs
+                if (event.target !== event.currentTarget) return;
                 if (event.key === "Escape") return setPicked(undefined);
                 if (event.key === " " || event.key === "Enter") {
                   if (!picking) {
