@@ -756,7 +756,7 @@ checksum = "2af50177e190e07a26ab74f8b1efbfe2ef87da2116221318cb1c2e82baf7de06"
 [[package]]
 name = "bench_metrics"
 version = "0.1.0"
-source = "git+https://github.com/streetwriters/gpui-fast?rev=af2bd3a#af2bd3a21f11504b9ad6f3125bb12701aa3eefa9"
+source = "git+https://github.com/streetwriters/gpui-fast?rev=f8229b9#f8229b94adeb0b246b9d37aa92eb6d0e3c4861fd"
 dependencies = [
  "anyhow",
  "criterion",
@@ -1348,7 +1348,7 @@ dependencies = [
 [[package]]
 name = "collections"
 version = "0.1.0"
-source = "git+https://github.com/streetwriters/gpui-fast?rev=af2bd3a#af2bd3a21f11504b9ad6f3125bb12701aa3eefa9"
+source = "git+https://github.com/streetwriters/gpui-fast?rev=f8229b9#f8229b94adeb0b246b9d37aa92eb6d0e3c4861fd"
 dependencies = [
  "gpui_util",
  "indexmap",
@@ -2048,7 +2048,7 @@ dependencies = [
 [[package]]
 name = "derive_refineable"
 version = "0.1.0"
-source = "git+https://github.com/streetwriters/gpui-fast?rev=af2bd3a#af2bd3a21f11504b9ad6f3125bb12701aa3eefa9"
+source = "git+https://github.com/streetwriters/gpui-fast?rev=f8229b9#f8229b94adeb0b246b9d37aa92eb6d0e3c4861fd"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -3205,7 +3205,7 @@ dependencies = [
 [[package]]
 name = "gpui"
 version = "0.2.2"
-source = "git+https://github.com/streetwriters/gpui-fast?rev=af2bd3a#af2bd3a21f11504b9ad6f3125bb12701aa3eefa9"
+source = "git+https://github.com/streetwriters/gpui-fast?rev=f8229b9#f8229b94adeb0b246b9d37aa92eb6d0e3c4861fd"
 dependencies = [
  "accesskit",
  "anyhow",
@@ -3285,7 +3285,7 @@ dependencies = [
 [[package]]
 name = "gpui_apple"
 version = "0.1.0"
-source = "git+https://github.com/streetwriters/gpui-fast?rev=af2bd3a#af2bd3a21f11504b9ad6f3125bb12701aa3eefa9"
+source = "git+https://github.com/streetwriters/gpui-fast?rev=f8229b9#f8229b94adeb0b246b9d37aa92eb6d0e3c4861fd"
 dependencies = [
  "anyhow",
  "async-task",
@@ -3322,9 +3322,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "gpui_cpu_renderer"
+version = "0.1.0"
+source = "git+https://github.com/streetwriters/gpui-fast?rev=f8229b9#f8229b94adeb0b246b9d37aa92eb6d0e3c4861fd"
+dependencies = [
+ "anyhow",
+ "gpui",
+ "image",
+ "log",
+ "rayon",
+ "tiny-skia",
+]
+
+[[package]]
 name = "gpui_ios"
 version = "0.1.0"
-source = "git+https://github.com/streetwriters/gpui-fast?rev=af2bd3a#af2bd3a21f11504b9ad6f3125bb12701aa3eefa9"
+source = "git+https://github.com/streetwriters/gpui-fast?rev=f8229b9#f8229b94adeb0b246b9d37aa92eb6d0e3c4861fd"
 dependencies = [
  "anyhow",
  "block2 0.6.2",
@@ -3345,7 +3358,7 @@ dependencies = [
 [[package]]
 name = "gpui_linux"
 version = "0.1.0"
-source = "git+https://github.com/streetwriters/gpui-fast?rev=af2bd3a#af2bd3a21f11504b9ad6f3125bb12701aa3eefa9"
+source = "git+https://github.com/streetwriters/gpui-fast?rev=f8229b9#f8229b94adeb0b246b9d37aa92eb6d0e3c4861fd"
 dependencies = [
  "accesskit",
  "accesskit_unix",
@@ -3390,7 +3403,7 @@ dependencies = [
 [[package]]
 name = "gpui_macos"
 version = "0.1.0"
-source = "git+https://github.com/streetwriters/gpui-fast?rev=af2bd3a#af2bd3a21f11504b9ad6f3125bb12701aa3eefa9"
+source = "git+https://github.com/streetwriters/gpui-fast?rev=f8229b9#f8229b94adeb0b246b9d37aa92eb6d0e3c4861fd"
 dependencies = [
  "accesskit",
  "accesskit_macos",
@@ -3430,7 +3443,7 @@ dependencies = [
 [[package]]
 name = "gpui_macros"
 version = "0.1.0"
-source = "git+https://github.com/streetwriters/gpui-fast?rev=af2bd3a#af2bd3a21f11504b9ad6f3125bb12701aa3eefa9"
+source = "git+https://github.com/streetwriters/gpui-fast?rev=f8229b9#f8229b94adeb0b246b9d37aa92eb6d0e3c4861fd"
 dependencies = [
  "heck 0.5.0",
  "proc-macro2",
@@ -3441,23 +3454,26 @@ dependencies = [
 [[package]]
 name = "gpui_platform"
 version = "0.1.0"
-source = "git+https://github.com/streetwriters/gpui-fast?rev=af2bd3a#af2bd3a21f11504b9ad6f3125bb12701aa3eefa9"
+source = "git+https://github.com/streetwriters/gpui-fast?rev=f8229b9#f8229b94adeb0b246b9d37aa92eb6d0e3c4861fd"
 dependencies = [
  "anyhow",
  "console_error_panic_hook",
  "gpui",
+ "gpui_apple",
+ "gpui_cpu_renderer",
  "gpui_ios",
  "gpui_linux",
  "gpui_macos",
  "gpui_web",
  "gpui_wgpu",
  "gpui_windows",
+ "log",
 ]
 
 [[package]]
 name = "gpui_shared_string"
 version = "0.1.0"
-source = "git+https://github.com/streetwriters/gpui-fast?rev=af2bd3a#af2bd3a21f11504b9ad6f3125bb12701aa3eefa9"
+source = "git+https://github.com/streetwriters/gpui-fast?rev=f8229b9#f8229b94adeb0b246b9d37aa92eb6d0e3c4861fd"
 dependencies = [
  "schemars",
  "serde",
@@ -3467,7 +3483,7 @@ dependencies = [
 [[package]]
 name = "gpui_util"
 version = "0.1.0"
-source = "git+https://github.com/streetwriters/gpui-fast?rev=af2bd3a#af2bd3a21f11504b9ad6f3125bb12701aa3eefa9"
+source = "git+https://github.com/streetwriters/gpui-fast?rev=f8229b9#f8229b94adeb0b246b9d37aa92eb6d0e3c4861fd"
 dependencies = [
  "anyhow",
  "log",
@@ -3477,7 +3493,7 @@ dependencies = [
 [[package]]
 name = "gpui_web"
 version = "0.1.0"
-source = "git+https://github.com/streetwriters/gpui-fast?rev=af2bd3a#af2bd3a21f11504b9ad6f3125bb12701aa3eefa9"
+source = "git+https://github.com/streetwriters/gpui-fast?rev=f8229b9#f8229b94adeb0b246b9d37aa92eb6d0e3c4861fd"
 dependencies = [
  "anyhow",
  "async-channel",
@@ -3506,7 +3522,7 @@ dependencies = [
 [[package]]
 name = "gpui_wgpu"
 version = "0.1.0"
-source = "git+https://github.com/streetwriters/gpui-fast?rev=af2bd3a#af2bd3a21f11504b9ad6f3125bb12701aa3eefa9"
+source = "git+https://github.com/streetwriters/gpui-fast?rev=f8229b9#f8229b94adeb0b246b9d37aa92eb6d0e3c4861fd"
 dependencies = [
  "anyhow",
  "ash",
@@ -3534,7 +3550,7 @@ dependencies = [
 [[package]]
 name = "gpui_windows"
 version = "0.1.0"
-source = "git+https://github.com/streetwriters/gpui-fast?rev=af2bd3a#af2bd3a21f11504b9ad6f3125bb12701aa3eefa9"
+source = "git+https://github.com/streetwriters/gpui-fast?rev=f8229b9#f8229b94adeb0b246b9d37aa92eb6d0e3c4861fd"
 dependencies = [
  "accesskit",
  "accesskit_windows",
@@ -3796,7 +3812,7 @@ dependencies = [
 [[package]]
 name = "http_client"
 version = "0.1.0"
-source = "git+https://github.com/streetwriters/gpui-fast?rev=af2bd3a#af2bd3a21f11504b9ad6f3125bb12701aa3eefa9"
+source = "git+https://github.com/streetwriters/gpui-fast?rev=f8229b9#f8229b94adeb0b246b9d37aa92eb6d0e3c4861fd"
 dependencies = [
  "anyhow",
  "bytes",
@@ -6871,7 +6887,7 @@ dependencies = [
 [[package]]
 name = "refineable"
 version = "0.1.0"
-source = "git+https://github.com/streetwriters/gpui-fast?rev=af2bd3a#af2bd3a21f11504b9ad6f3125bb12701aa3eefa9"
+source = "git+https://github.com/streetwriters/gpui-fast?rev=f8229b9#f8229b94adeb0b246b9d37aa92eb6d0e3c4861fd"
 dependencies = [
  "derive_refineable",
 ]
@@ -7285,6 +7301,7 @@ dependencies = [
  "objc2-foundation 0.3.2",
  "rn-gpui-module",
  "rn-gpui-module-build",
+ "windows 0.62.2",
  "windows-sys 0.59.0",
 ]
 
@@ -7596,7 +7613,7 @@ dependencies = [
 [[package]]
 name = "scheduler"
 version = "0.1.0"
-source = "git+https://github.com/streetwriters/gpui-fast?rev=af2bd3a#af2bd3a21f11504b9ad6f3125bb12701aa3eefa9"
+source = "git+https://github.com/streetwriters/gpui-fast?rev=f8229b9#f8229b94adeb0b246b9d37aa92eb6d0e3c4861fd"
 dependencies = [
  "async-task",
  "backtrace",
@@ -8244,7 +8261,7 @@ checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
 [[package]]
 name = "sum_tree"
 version = "0.1.0"
-source = "git+https://github.com/streetwriters/gpui-fast?rev=af2bd3a#af2bd3a21f11504b9ad6f3125bb12701aa3eefa9"
+source = "git+https://github.com/streetwriters/gpui-fast?rev=f8229b9#f8229b94adeb0b246b9d37aa92eb6d0e3c4861fd"
 dependencies = [
  "heapless",
  "rayon",
@@ -10745,7 +10762,7 @@ dependencies = [
 [[package]]
 name = "ztracing"
 version = "0.1.0"
-source = "git+https://github.com/streetwriters/gpui-fast?rev=af2bd3a#af2bd3a21f11504b9ad6f3125bb12701aa3eefa9"
+source = "git+https://github.com/streetwriters/gpui-fast?rev=f8229b9#f8229b94adeb0b246b9d37aa92eb6d0e3c4861fd"
 dependencies = [
  "tracing",
  "ztracing_macro",
@@ -10754,7 +10771,7 @@ dependencies = [
 [[package]]
 name = "ztracing_macro"
 version = "0.1.0"
-source = "git+https://github.com/streetwriters/gpui-fast?rev=af2bd3a#af2bd3a21f11504b9ad6f3125bb12701aa3eefa9"
+source = "git+https://github.com/streetwriters/gpui-fast?rev=f8229b9#f8229b94adeb0b246b9d37aa92eb6d0e3c4861fd"
 
 [[package]]
 name = "zune-core"

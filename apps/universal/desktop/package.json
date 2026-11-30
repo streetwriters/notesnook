@@ -49,7 +49,7 @@
     "@react-native-community/netinfo": "~11.4.1",
     "@react-native-gpui/clipboard": "1.16.0",
     "@react-native-gpui/codegen": "0.87.0-alpha.2",
-    "@react-native-gpui/core": "0.87.0-alpha.5",
+    "@react-native-gpui/core": "0.87.0-alpha.6",
     "@react-native-gpui/crypto": "0.0.2",
     "@react-native-gpui/device-info": "14.1.0",
     "@react-native-gpui/fs": "0.0.1-alpha.1",

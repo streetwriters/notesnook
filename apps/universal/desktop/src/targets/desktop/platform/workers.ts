@@ -49,7 +49,7 @@ export const workers: Workers = {
     };
   },
   createNetworkCheck() {
-    const worker = new Worker("./workers/network-check.worker");
+    const worker = new Worker("./workers/network-check.worker", { nativeModules: true });
     const remote = networkCheck.host(worker, {});
     const ready = remote.$ready();
     return {
