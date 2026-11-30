@@ -580,6 +580,7 @@ function SearchPopover(props: SearchPopoverProps) {
               height: "12px",
               p: 0,
               border: "none",
+              borderRadius: 0,
               outline: "none",
               bg: "transparent",
               fontFamily: "body",
