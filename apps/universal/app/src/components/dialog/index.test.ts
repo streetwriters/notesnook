@@ -88,7 +88,6 @@ vi.mock("../icons", () => ({
   }
 }));
 
-
 beforeEach(() => {
   modal.props = undefined;
 });
@@ -104,7 +103,10 @@ test("renders through the kit's Modal, in the dialog theme scope", async () => {
   const onOpen = vi.fn();
   const onClose = vi.fn();
   const view = await render(
-    dialog({ testId: "confirm-dialog", title: "Delete?", onOpen, onClose }, "Body")
+    dialog(
+      { testId: "confirm-dialog", title: "Delete?", onOpen, onClose },
+      "Body"
+    )
   );
 
   expect(modal.appElement).toBe("#root");
@@ -129,7 +131,9 @@ test("isOpen false renders nothing; a missing isOpen means open", async () => {
 });
 
 test("keeps the test ids the e2e specs use", async () => {
-  const view = await render(dialog({ testId: "add-notebook-dialog", title: "T" }));
+  const view = await render(
+    dialog({ testId: "add-notebook-dialog", title: "T" })
+  );
   expect(view.byTestId("add-notebook-dialog-backdrop")).toBeDefined();
   expect(view.byTestId("add-notebook-dialog")).toBeDefined();
   expect(view.byTestId("dialog-title")).toBeDefined();
@@ -156,10 +160,26 @@ test("a press that starts inside and ends on the backdrop does not close it", as
   const onClose = vi.fn();
   const view = await render(dialog({ testId: "d", onClose }, "Body"));
 
+  // the press bubbles from the dialog to the backdrop
   view.byTestId("d").props.onMouseDown();
+  view.byTestId("d-backdrop").props.onMouseDown();
   view.byTestId("d-backdrop").props.onClick(click);
   expect(onClose).not.toHaveBeenCalled();
 
+  view.byTestId("d-backdrop").props.onMouseDown();
+  view.byTestId("d-backdrop").props.onClick(click);
+  expect(onClose).toHaveBeenCalledTimes(1);
+});
+
+test("a click inside whose click a child stops does not swallow the next backdrop click", async () => {
+  const onClose = vi.fn();
+  const view = await render(dialog({ testId: "d", onClose }, "Body"));
+
+  // a press inside; a child handles the click, so the dialog's onClick never runs
+  view.byTestId("d").props.onMouseDown();
+  view.byTestId("d-backdrop").props.onMouseDown();
+
+  view.byTestId("d-backdrop").props.onMouseDown();
   view.byTestId("d-backdrop").props.onClick(click);
   expect(onClose).toHaveBeenCalledTimes(1);
 });
@@ -188,7 +208,12 @@ test("a disabled or loading button does not fire and shows a spinner", async () 
   const yes = vi.fn();
   const view = await render(
     dialog({
-      positiveButton: { text: "Save", onClick: yes, disabled: true, loading: true }
+      positiveButton: {
+        text: "Save",
+        onClick: yes,
+        disabled: true,
+        loading: true
+      }
     })
   );
   const button = view.byTestId("dialog-yes");

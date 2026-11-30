@@ -79,8 +79,12 @@ const JUSTIFY = {
 function BaseDialog(props: React.PropsWithChildren<DialogProps>) {
   const theme = useThemeStore((store) => store.colorScheme);
   // A press that starts inside the dialog and ends on the backdrop (selecting
-  // text, say) is not a click on the backdrop.
+  // text, say) is not a click on the backdrop. Every press reaches the
+  // backdrop's mousedown last, so it decides from what the dialog saw: a click
+  // inside whose click event a child stops would otherwise leave the flag set
+  // and swallow the next press on the backdrop.
   const pressedInside = useRef(false);
+  const downInside = useRef(false);
 
   return (
     <Modal
@@ -120,6 +124,10 @@ function BaseDialog(props: React.PropsWithChildren<DialogProps>) {
         data-test-id={
           props.testId ? `${props.testId}-backdrop` : "dialog-backdrop"
         }
+        onMouseDown={() => {
+          pressedInside.current = downInside.current;
+          downInside.current = false;
+        }}
         onClick={() => {
           if (pressedInside.current) {
             pressedInside.current = false;
@@ -127,23 +135,25 @@ function BaseDialog(props: React.PropsWithChildren<DialogProps>) {
           }
           props.onClose?.();
         }}
-        sx={{
-          display: "flex",
-          flex: 1,
-          // Without this the backdrop grows with a long dialog and the
-          // dialog's percentage max-height never limits it.
-          minHeight: 0,
-          flexDirection: "column",
-          justifyContent: "center",
-          bg: "backdrop",
-          cursor: "default"
-        } as never}
+        sx={
+          {
+            display: "flex",
+            flex: 1,
+            // Without this the backdrop grows with a long dialog and the
+            // dialog's percentage max-height never limits it.
+            minHeight: 0,
+            flexDirection: "column",
+            justifyContent: "center",
+            bg: "backdrop",
+            cursor: "default"
+          } as never
+        }
       >
         <ScopedThemeProvider
           scope="dialog"
           injectCssVars
           data-test-id={props.testId ?? "dialog"}
-          onMouseDown={() => (pressedInside.current = true)}
+          onMouseDown={() => (downInside.current = true)}
           onClick={(e) => {
             pressedInside.current = false;
             e.stopPropagation();
@@ -155,25 +165,27 @@ function BaseDialog(props: React.PropsWithChildren<DialogProps>) {
               props.onClose?.();
             }
           }}
-          sx={{
-            display: "flex",
-            flexDirection: "column",
-            width: ["100%", "90%", props.width || 480],
-            maxHeight: ["100%", "80%", props.height || "70%"],
-            bg: "background",
-            alignSelf: "center",
-            position: "relative",
-            overflow: "hidden",
-            cursor: "default",
-            // The kit types `boxShadow` as a theme token; this is the shadow
-            // apps/universal/web's dialog draws.
-            boxShadow: (theme === "dark"
-              ? undefined
-              : "0px 4px 34px 0px rgba(0, 0, 0, 0.1)") as never,
-            borderRadius: "radius4",
+          sx={
+            {
+              display: "flex",
+              flexDirection: "column",
+              width: ["100%", "90%", props.width || 480],
+              maxHeight: ["100%", "80%", props.height || "70%"],
+              bg: "background",
+              alignSelf: "center",
+              position: "relative",
+              overflow: "hidden",
+              cursor: "default",
+              // The kit types `boxShadow` as a theme token; this is the shadow
+              // apps/universal/web's dialog draws.
+              boxShadow: (theme === "dark"
+                ? undefined
+                : "0px 4px 34px 0px rgba(0, 0, 0, 0.1)") as never,
+              borderRadius: "radius4",
 
-            ...props.sx
-          } as never}
+              ...props.sx
+            } as never
+          }
         >
           <Flex
             sx={{
