@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { Cipher } from "@notesnook/crypto";
+import { Cipher, SerializedKey } from "@notesnook/crypto";
 import Database from "./index.js";
 import { EVENTS } from "../common.js";
 import { isCipher } from "../utils/crypto.js";
@@ -33,7 +33,6 @@ export const VAULT_ERRORS = {
 export default class Vault {
   private vaultPassword?: string;
   private erasureTimeout = 0;
-  private key = "svvaads1212#2123";
 
   private get password() {
     return this.vaultPassword;
@@ -69,6 +68,12 @@ export default class Vault {
     });
   }
 
+  private async getVaultEncryptionKey(): Promise<SerializedKey> {
+    const masterKey = await this.db.user.getMasterKey();
+    if (!masterKey) throw new Error("No master key available for vault encryption.");
+    return masterKey;
+  }
+
   get unlocked() {
     return !!this.vaultPassword;
   }
@@ -76,9 +81,10 @@ export default class Vault {
   async create(password: string) {
     const vaultKey = await this.getKey();
     if (!vaultKey || !isCipher(vaultKey)) {
+      const encryptionKey = await this.getVaultEncryptionKey();
       const encryptedData = await this.db
         .storage()
-        .encrypt({ password }, this.key);
+        .encrypt(encryptionKey, JSON.stringify({ password }));
       await this.setKey(encryptedData);
       this.password = password;
     }
@@ -96,7 +102,12 @@ export default class Vault {
     if (!vaultKey || !(await this.exists(vaultKey)))
       throw new Error(VAULT_ERRORS.noVault);
     try {
-      await this.db.storage().decrypt({ password }, vaultKey);
+      const encryptionKey = await this.getVaultEncryptionKey();
+      const decrypted = await this.db.storage().decrypt(encryptionKey, vaultKey);
+      const { password: storedPassword } = JSON.parse(decrypted);
+      if (storedPassword !== password) {
+        throw new Error("Wrong password");
+      }
     } catch (e) {
       throw new Error(VAULT_ERRORS.wrongPassword);
     }
@@ -139,11 +150,12 @@ export default class Vault {
         }
       }
 
+      const encryptionKey = await this.getVaultEncryptionKey();
       await this.db.vaults.add({
         id: vault.id,
         key: await this.db
           .storage()
-          .encrypt({ password: newPassword }, this.key)
+          .encrypt(encryptionKey, JSON.stringify({ password: newPassword }))
       });
     }
   }
@@ -269,9 +281,10 @@ export default class Vault {
     password: string,
     sessionId?: string
   ) {
+    const encryptionKey = await this.getVaultEncryptionKey();
     const encryptedContent = await this.db
       .storage()
-      .encrypt({ password }, JSON.stringify(content.data));
+      .encrypt(encryptionKey, JSON.stringify(content.data));
 
     return await this.db.content.add({
       noteId,
@@ -288,9 +301,10 @@ export default class Vault {
     if (!isCipher(encryptedContent.data))
       return encryptedContent as unknown as NoteContent<false>;
 
+    const encryptionKey = await this.getVaultEncryptionKey();
     const decryptedContent = await this.db
       .storage()
-      .decrypt({ password }, encryptedContent.data);
+      .decrypt(encryptionKey, encryptedContent.data);
 
     return <NoteContent<false>>{
       type: encryptedContent.type,
