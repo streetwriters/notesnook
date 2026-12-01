@@ -33,6 +33,7 @@ export const VAULT_ERRORS = {
 export default class Vault {
   private vaultPassword?: string;
   private erasureTimeout = 0;
+  private readonly LEGACY_KEY = "svvaads1212#2123";
 
   private get password() {
     return this.vaultPassword;
@@ -101,16 +102,54 @@ export default class Vault {
     const vaultKey = await this.getKey();
     if (!vaultKey || !(await this.exists(vaultKey)))
       throw new Error(VAULT_ERRORS.noVault);
+    
+    let isValidPassword = false;
+    let needsMigration = false;
+    
+    // First try with master key (new encryption)
     try {
       const encryptionKey = await this.getVaultEncryptionKey();
       const decrypted = await this.db.storage().decrypt(encryptionKey, vaultKey);
       const { password: storedPassword } = JSON.parse(decrypted);
-      if (storedPassword !== password) {
-        throw new Error("Wrong password");
-      }
+      isValidPassword = storedPassword === password;
     } catch (e) {
+      // Master key decryption failed, try legacy key
+      try {
+        const legacyKey = { key: this.LEGACY_KEY, salt: "" } as SerializedKey;
+        const decrypted = await this.db.storage().decrypt(legacyKey, vaultKey);
+        const { password: storedPassword } = JSON.parse(decrypted);
+        isValidPassword = storedPassword === password;
+        needsMigration = isValidPassword;
+      } catch (legacyError) {
+        isValidPassword = false;
+      }
+    }
+    
+    if (!isValidPassword) {
       throw new Error(VAULT_ERRORS.wrongPassword);
     }
+    
+    // If migration needed, re-encrypt with master key
+    if (needsMigration) {
+      try {
+        const encryptionKey = await this.getVaultEncryptionKey();
+        const reEncrypted = await this.db
+          .storage()
+          .encrypt(encryptionKey, JSON.stringify({ password }));
+        
+        const vault = await this.db.vaults.default();
+        if (vault) {
+          await this.db.vaults.add({
+            id: vault.id,
+            key: reEncrypted
+          });
+        }
+      } catch (migrationError) {
+        // Migration failed but password is valid, continue anyway
+        logger.error(migrationError, "Failed to migrate vault encryption key");
+      }
+    }
+    
     this.password = password;
     return true;
   }
@@ -281,10 +320,9 @@ export default class Vault {
     password: string,
     sessionId?: string
   ) {
-    const encryptionKey = await this.getVaultEncryptionKey();
     const encryptedContent = await this.db
       .storage()
-      .encrypt(encryptionKey, JSON.stringify(content.data));
+      .encrypt({ password }, JSON.stringify(content.data));
 
     return await this.db.content.add({
       noteId,
@@ -301,10 +339,9 @@ export default class Vault {
     if (!isCipher(encryptedContent.data))
       return encryptedContent as unknown as NoteContent<false>;
 
-    const encryptionKey = await this.getVaultEncryptionKey();
     const decryptedContent = await this.db
       .storage()
-      .decrypt(encryptionKey, encryptedContent.data);
+      .decrypt({ password }, encryptedContent.data);
 
     return <NoteContent<false>>{
       type: encryptedContent.type,
