@@ -15,10 +15,19 @@ index c75347f..76d9b9e 100644
                  in.close();
              }
 diff --git a/node_modules/react-native-blob-util/android/src/main/java/com/ReactNativeBlobUtil/ReactNativeBlobUtilReq.java b/node_modules/react-native-blob-util/android/src/main/java/com/ReactNativeBlobUtil/ReactNativeBlobUtilReq.java
-index 9aee829..0ecc59b 100644
+index 9aee829..029030d 100644
 --- a/node_modules/react-native-blob-util/android/src/main/java/com/ReactNativeBlobUtil/ReactNativeBlobUtilReq.java
 +++ b/node_modules/react-native-blob-util/android/src/main/java/com/ReactNativeBlobUtil/ReactNativeBlobUtilReq.java
-@@ -634,7 +634,9 @@ public class ReactNativeBlobUtilReq extends BroadcastReceiver implements Runnabl
+@@ -73,6 +73,8 @@ import okhttp3.RequestBody;
+ import okhttp3.Response;
+ import okhttp3.ResponseBody;
+ import okhttp3.TlsVersion;
++import okio.BufferedSource;
++import okio.Okio;
+ 
+ 
+ public class ReactNativeBlobUtilReq extends BroadcastReceiver implements Runnable {
+@@ -634,7 +636,9 @@ public class ReactNativeBlobUtilReq extends BroadcastReceiver implements Runnabl
       */
      private void done(Response resp) {
          boolean isBlobResp = isBlobResponse(resp);
@@ -29,7 +38,7 @@ index 9aee829..0ecc59b 100644
          switch (responseType) {
              case KeepInMemory:
                  try {
-@@ -652,7 +654,7 @@ public class ReactNativeBlobUtilReq extends BroadcastReceiver implements Runnabl
+@@ -652,7 +656,7 @@ public class ReactNativeBlobUtilReq extends BroadcastReceiver implements Runnabl
                          ins.close();
                          os.flush();
                          os.close();
@@ -38,7 +47,7 @@ index 9aee829..0ecc59b 100644
                      }
                      // response data directly pass to JS context as string.
                      else {
-@@ -674,11 +676,11 @@ public class ReactNativeBlobUtilReq extends BroadcastReceiver implements Runnabl
+@@ -674,11 +678,11 @@ public class ReactNativeBlobUtilReq extends BroadcastReceiver implements Runnabl
                                  invoke_callback("Error from file transformer:" + e.getLocalizedMessage(), null);
                                  return;
                              }
@@ -52,7 +61,7 @@ index 9aee829..0ecc59b 100644
                              return;
                          }
                          try {
-@@ -688,21 +690,21 @@ public class ReactNativeBlobUtilReq extends BroadcastReceiver implements Runnabl
+@@ -688,21 +692,21 @@ public class ReactNativeBlobUtilReq extends BroadcastReceiver implements Runnabl
                              decoder.decode(ByteBuffer.wrap(b));
                              // If the data contains invalid characters the following lines will be skipped.
                              String utf8 = new String(b, charSet);
@@ -78,7 +87,22 @@ index 9aee829..0ecc59b 100644
                  }
                  break;
              case FileStorage:
-@@ -742,18 +744,18 @@ public class ReactNativeBlobUtilReq extends BroadcastReceiver implements Runnabl
+@@ -712,7 +716,13 @@ public class ReactNativeBlobUtilReq extends BroadcastReceiver implements Runnabl
+                     // In order to write response data to `destPath` we have to invoke this method.
+                     // It uses customized response body which is able to report download progress
+                     // and write response data to destination path.
+-                    responseBody.bytes();
++                    // Drain the source instead of bytes(), which throws for bodies over 2 GiB.
++                    BufferedSource source = responseBody.source();
++                    try {
++                        source.readAll(Okio.blackhole());
++                    } finally {
++                        source.close();
++                    }
+                 } catch (Exception ignored) {
+ //                    ignored.printStackTrace();
+                 }
+@@ -742,18 +752,18 @@ public class ReactNativeBlobUtilReq extends BroadcastReceiver implements Runnabl
                  }
  
                  if (ReactNativeBlobUtilFileResp != null && !ReactNativeBlobUtilFileResp.isDownloadComplete()) {
@@ -101,6 +125,21 @@ index 9aee829..0ecc59b 100644
                  }
                  break;
          }
+diff --git a/node_modules/react-native-blob-util/android/src/main/java/com/ReactNativeBlobUtil/Response/ReactNativeBlobUtilFileResp.java b/node_modules/react-native-blob-util/android/src/main/java/com/ReactNativeBlobUtil/Response/ReactNativeBlobUtilFileResp.java
+index 161f547..f38d177 100644
+--- a/node_modules/react-native-blob-util/android/src/main/java/com/ReactNativeBlobUtil/Response/ReactNativeBlobUtilFileResp.java
++++ b/node_modules/react-native-blob-util/android/src/main/java/com/ReactNativeBlobUtil/Response/ReactNativeBlobUtilFileResp.java
+@@ -72,10 +72,6 @@ public class ReactNativeBlobUtilFileResp extends ResponseBody {
+ 
+     @Override
+     public long contentLength() {
+-        if (originalBody.contentLength() > Integer.MAX_VALUE) {
+-            // This is a workaround for a bug Okio buffer where it can't handle larger than int.
+-            return Integer.MAX_VALUE;
+-        }
+         return originalBody.contentLength();
+     }
+ 
 diff --git a/node_modules/react-native-blob-util/fetch.js b/node_modules/react-native-blob-util/fetch.js
 index 97e5263..640aaea 100644
 --- a/node_modules/react-native-blob-util/fetch.js
