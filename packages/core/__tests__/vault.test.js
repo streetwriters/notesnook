@@ -329,6 +329,72 @@ test("vault password is cleared after specified time", () =>
     expect(db.vault.unlocked).toBe(false);
   }));
 
+test("vault migration from legacy key", () =>
+  databaseTest().then(async (db) => {
+    // Create vault with legacy key (simulating old version)
+    const legacyKey = "svvaads1212#2123";
+    const { password } = { password: "testpassword" };
+    
+    // Encrypt password with legacy key
+    const legacyEncrypted = await db.storage().encrypt(
+      { key: legacyKey, salt: "" },
+      JSON.stringify({ password })
+    );
+    
+    // Set vault with legacy encrypted key
+    await db.vaults.add({
+      title: "Default",
+      key: legacyEncrypted
+    });
+    
+    // Try to unlock - should trigger migration
+    await expect(db.vault.unlock(password)).resolves.toBe(true);
+    expect(db.vault.unlocked).toBe(true);
+    
+    // Verify migration happened - vault key should now be encrypted with master key
+    const vault = await db.vaults.default();
+    expect(vault).toBeDefined();
+    expect(vault.key).toBeDefined();
+    
+    // Try to unlock again - should work with migrated key
+    await db.vault.lock();
+    await expect(db.vault.unlock(password)).resolves.toBe(true);
+  }));
+
+test("vault migration with wrong password", () =>
+  databaseTest().then(async (db) => {
+    // Create vault with legacy key
+    const legacyKey = "svvaads1212#2123";
+    const { password } = { password: "testpassword" };
+    
+    const legacyEncrypted = await db.storage().encrypt(
+      { key: legacyKey, salt: "" },
+      JSON.stringify({ password })
+    );
+    
+    await db.vaults.add({
+      title: "Default",
+      key: legacyEncrypted
+    });
+    
+    // Try to unlock with wrong password - should fail
+    await expect(db.vault.unlock("wrongpassword")).rejects.toThrow(
+      /ERR_WRONG_PASSWORD/
+    );
+    expect(db.vault.unlocked).toBe(false);
+  }));
+
+test("vault unlock with new encryption (no migration needed)", () =>
+  databaseTest().then(async (db) => {
+    // Create vault normally (uses master key)
+    await expect(db.vault.create("password")).resolves.toBe(true);
+    
+    // Unlock should work without migration
+    await db.vault.lock();
+    await expect(db.vault.unlock("password")).resolves.toBe(true);
+    expect(db.vault.unlocked).toBe(true);
+  }));
+
 // test("remove note from vault if it isn't encrypted", () =>
 //   noteTest().then(async ({ db, id }) => {
 //     await db.vault.create("password");
