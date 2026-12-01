@@ -31,12 +31,7 @@ import { db } from "../../common/db";
 import { verifyAccount } from "../../common";
 import { strings } from "@notesnook/intl";
 import { InboxHistoryDialog } from "../inbox-history-dialog";
-import {
-  CheckIcon,
-  KeyIcon,
-  TrayArrowDown,
-  XSquare
-} from "../../components/icons";
+import { KeyIcon, TrayArrowDown, XSquare } from "../../components/icons";
 
 const isInboxEnabled = () => useSettingStore.getState().isInboxEnabled;
 const subscribeToInboxState = (
@@ -65,7 +60,7 @@ export const InboxSettings: SettingsGroup[] = [
     settings: [
       {
         key: "toggle-inbox",
-        icon: CheckIcon,
+        icon: TrayArrowDown,
         get title() {
           return strings.enableInboxAPI();
         },

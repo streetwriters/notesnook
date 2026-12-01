@@ -139,8 +139,23 @@ export const ConfirmDialog = DialogManager.register(function ConfirmDialog(
               <Field
                 as={input.multiline ? "textarea" : "input"}
                 key={id}
-                label={input.title}
-                helpText={input.helpText}
+                label={
+                  input.helpText
+                    ? `${input.title} (${input.helpText})`
+                    : input.title
+                }
+                sx={{ mt: "spacing6" }}
+                styles={
+                  input.multiline
+                    ? {
+                        input: {
+                          height: "100px",
+                          px: "spacing4",
+                          py: "spacing6"
+                        }
+                      }
+                    : undefined
+                }
                 defaultValue={input.defaultValue}
                 required={input.required}
                 onChange={(e) => {

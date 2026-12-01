@@ -48,7 +48,7 @@ export const AuthenticationSettings: SettingsGroup[] = [
             action: async () => {
               const result = await showPasswordDialog({
                 title: strings.changePassword(),
-                message: strings.changePasswordDesc(),
+                subtitle: strings.changePasswordDesc(),
                 inputs: {
                   oldPassword: {
                     label: strings.oldPassword(),

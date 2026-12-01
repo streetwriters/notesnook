@@ -36,6 +36,7 @@ type SelectProps = {
   onChange: (value: string) => void;
   icon?: Icon;
   menuPosition?: { align?: "start" | "end"; yOffset?: number };
+  menuSx?: ThemeUIStyleObject;
   fallbackToFirst?: boolean;
   id?: string;
 };
@@ -52,7 +53,6 @@ const variantStyles: Record<SelectProps["variant"], ThemeUIStyleObject> = {
     color: "heading",
     fontSize: "xs",
     fontWeight: 500,
-    lineHeight: 1,
     border: "1px solid",
     borderColor: "border",
     borderRadius: "radius2",
@@ -79,6 +79,7 @@ export function Select(props: SelectProps) {
     options,
     onChange,
     menuPosition,
+    menuSx,
     fallbackToFirst,
     id
   } = props;
@@ -110,7 +111,8 @@ export function Select(props: SelectProps) {
               isTargetAbsolute: true,
               location: "below",
               ...menuPosition
-            }
+            },
+            sx: menuSx
           }
         );
       }}

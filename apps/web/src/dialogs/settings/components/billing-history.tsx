@@ -42,8 +42,8 @@ function CopyIdIcon({ id }: { id: string }) {
         size: 20,
         p: 0,
         borderRadius: "3px",
-        bg: "hover",
-        ":hover:not(:disabled):not(:active)": { bg: "hover-secondary" }
+        bg: "transparent",
+        ":hover:not(:disabled):not(:active)": { bg: "hover" }
       }}
     >
       <Icon size={15} />

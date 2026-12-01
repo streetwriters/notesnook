@@ -113,7 +113,7 @@ const PasswordDialog = DialogManager.register(function PasswordDialog<
           <Field
             autoFocus={index === 0}
             sx={{
-              mt: "spacing6",
+              mt: "spacing7",
               input: {
                 fontSize: "sm",
                 px: "spacing4",

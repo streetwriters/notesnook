@@ -42,6 +42,7 @@ import {
   Shield
 } from "../../components/icons";
 import { BackupAttachmentsNote } from "./components/backup-attachments-note";
+import { LastBackups } from "./components/last-backups";
 
 function getNextBackupTime(
   offset: number,
@@ -81,33 +82,9 @@ export const BackupExportSettings: SettingsGroup[] = [
         key: "create-backup",
         icon: CloudArrowDown,
         title: strings.backupNow(),
-        description: () => {
-          const s = useSettingStore.getState();
-          const formattedFullBackupTime = s.lastFullBackupTime
-            ? formatDate(s.lastFullBackupTime, {
-                type: "date-time",
-                dateFormat: s.dateFormat,
-                timeFormat: s.timeFormat
-              })
-            : strings.never();
-          const formattedPartialBackupTime = s.lastBackupTime
-            ? formatDate(s.lastBackupTime, {
-                type: "date-time",
-                dateFormat: s.dateFormat,
-                timeFormat: s.timeFormat
-              })
-            : strings.never();
-          return `${strings.backupNowDesc()}\n${strings.lastBackupOn(
-            formattedFullBackupTime,
-            "full"
-          )}\n${strings.lastBackupOn(formattedPartialBackupTime, "partial")}`;
-        },
-        onStateChange: (listener) =>
-          useSettingStore.subscribe(
-            (s) => `${s.lastBackupTime}-${s.lastFullBackupTime}`,
-            listener
-          ),
+        description: strings.backupNowDesc(),
         components: [
+          { type: "custom", component: LastBackups, placement: "description" },
           {
             type: "dropdown",
             options: [

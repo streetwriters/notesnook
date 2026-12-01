@@ -314,7 +314,6 @@ function ApiKeyItem({ apiKey, onRevoke }: ApiKeyItemProps) {
               flex: 1,
               minWidth: 0,
               fontSize: "sm",
-              lineHeight: 1,
               color: "paragraph",
               userSelect: "text",
               overflow: "hidden",
@@ -518,6 +517,7 @@ const AddApiKeyDialog = DialogManager.register(function AddApiKeyDialog(
             onChange={(value) => setSelectedExpiry(Number(value))}
             icon={CaretDownOutline}
             menuPosition={{ align: "start", yOffset: 5 }}
+            menuSx={{ minWidth: "fit-content" }}
           />
         </Flex>
       </Flex>

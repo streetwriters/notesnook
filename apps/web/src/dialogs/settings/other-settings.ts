@@ -369,7 +369,8 @@ export const SupportSettings: SettingsGroup[] = [
             action: () => {},
             copyText: "support@streetwriters.co",
             title: strings.copy(),
-            variant: "bordered"
+            variant: "bordered",
+            px: "spacing5"
           },
           {
             type: "button",
@@ -377,7 +378,8 @@ export const SupportSettings: SettingsGroup[] = [
               window.open("mailto:support@streetwriters.co", "_blank");
             },
             title: strings.send(),
-            variant: "secondary"
+            variant: "secondary",
+            px: "spacing8"
           }
         ]
       },
@@ -411,13 +413,15 @@ export const SupportSettings: SettingsGroup[] = [
             type: "button",
             action: clearLogs,
             title: strings.clear(),
-            variant: "errorSecondary"
+            variant: "errorSecondary",
+            px: "spacing8"
           },
           {
             type: "button",
             action: downloadLogs,
             title: strings.network.download(),
-            variant: "secondary"
+            variant: "secondary",
+            px: "spacing8"
           }
         ]
       }

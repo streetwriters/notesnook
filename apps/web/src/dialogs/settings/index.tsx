@@ -625,9 +625,10 @@ function SettingButton(props: {
       sx={{
         fontSize: "xs",
         flexShrink: 0,
-        ...(component.variant === "errorSecondary"
-          ? { borderWidth: "1px" }
-          : {})
+        ...(component.px ? { px: component.px } : {}),
+        ...(component.variant === "secondary"
+          ? { border: "1px solid transparent" }
+          : { borderWidth: "1px" })
       }}
       onClick={() => {
         if (component.copyText) {
@@ -734,7 +735,9 @@ function SettingItem(props: { item: Setting }) {
     !ItemIcon &&
     !item.description &&
     components.length > 0 &&
-    components.every((c) => c.type === "custom" && c.placement !== "trailing");
+    components.every(
+      (c) => c.type === "custom" && (c.placement ?? "block") === "block"
+    );
 
   return (
     <Flex sx={{ flexDirection: "column" }} data-test-id={`setting-${item.key}`}>
@@ -806,6 +809,12 @@ function SettingItem(props: { item: Setting }) {
                     )
                   }}
                 />
+              )}
+              {components.map((component, index) =>
+                component.type === "custom" &&
+                component.placement === "description" ? (
+                  <component.component key={index} />
+                ) : null
               )}
             </Flex>
           </Flex>
@@ -902,7 +911,8 @@ function SettingItem(props: { item: Setting }) {
         </RowContainer>
       )}
       {components.map((component, index) =>
-        component.type === "custom" && component.placement !== "trailing" ? (
+        component.type === "custom" &&
+        (component.placement ?? "block") === "block" ? (
           <Box key={index} sx={{ px: "spacing5", pb: "spacing6" }}>
             <component.component />
           </Box>
@@ -914,14 +924,11 @@ function SettingItem(props: { item: Setting }) {
 
 export function SelectComponent(props: Omit<DropdownSettingComponent, "type">) {
   const { onSelectionChanged, options } = props;
-  const selectedOption = usePromise(
-    () => props.selectedOption(),
-    [props.selectedOption]
-  );
-  const selectedValue =
-    selectedOption.status === "fulfilled"
-      ? String(selectedOption.value)
-      : undefined;
+  const selectedOption = usePromise(() => props.selectedOption(), [props]);
+  const lastSelectedValue = useRef<string>();
+  if (selectedOption.status === "fulfilled")
+    lastSelectedValue.current = String(selectedOption.value);
+  const selectedValue = lastSelectedValue.current;
 
   return (
     <Select
@@ -930,6 +937,7 @@ export function SelectComponent(props: Omit<DropdownSettingComponent, "type">) {
       options={options.map((o) => ({ ...o, value: String(o.value) }))}
       onChange={onSelectionChanged}
       menuPosition={{ align: "end", yOffset: 5 }}
+      menuSx={{ minWidth: "100px" }}
     />
   );
 }

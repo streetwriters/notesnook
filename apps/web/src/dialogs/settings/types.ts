@@ -129,6 +129,7 @@ export type ButtonSettingComponent = BaseSettingComponent<"button"> & {
   action: () => void | Promise<unknown>;
   copyText?: string | (() => string);
   variant: "secondary" | "bordered" | "errorSecondary";
+  px?: string;
 };
 
 export type IconSettingComponent = BaseSettingComponent<"icon"> & {
@@ -177,7 +178,7 @@ export type TextInputSettingComponent = BaseSettingComponent<"input"> & {
 
 export type CustomSettingComponent = BaseSettingComponent<"custom"> & {
   component: () => JSX.Element | null;
-  placement?: "block" | "trailing";
+  placement?: "block" | "trailing" | "description";
 };
 
 export function isSectionKey(key: string): key is SectionKeys {

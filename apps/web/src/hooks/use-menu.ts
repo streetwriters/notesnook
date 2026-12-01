@@ -19,6 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { shallow } from "zustand/shallow";
 import { MenuItem, PositionOptions } from "@notesnook/ui";
+import { ThemeUIStyleObject } from "@theme-ui/css";
 import { desktop } from "../common/desktop-bridge";
 import { isMac } from "../utils/platform";
 import createStore from "../common/store";
@@ -28,6 +29,7 @@ type MenuOptions = {
   blocking?: boolean;
   title?: string;
   forceCustom?: boolean;
+  sx?: ThemeUIStyleObject;
 };
 type MenuStore = {
   isOpen: boolean;

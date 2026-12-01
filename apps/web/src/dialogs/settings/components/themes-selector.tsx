@@ -77,7 +77,7 @@ function ThemesList() {
     "all"
   );
 
-  const [isApplying, setIsApplying] = useState(false);
+  const [applyingThemeId, setApplyingThemeId] = useState<string>();
   const setCurrentTheme = useThemeStore((store) => store.setTheme);
   const user = useUserStore((store) => store.user);
   const darkTheme = useThemeStore((store) => store.darkTheme);
@@ -128,7 +128,7 @@ function ThemesList() {
   const setTheme = useCallback(
     async (theme: ThemeMetadata) => {
       if (isThemeCurrentlyApplied(theme.id)) return;
-      setIsApplying(true);
+      setApplyingThemeId(theme.id);
       try {
         const fullTheme = await ThemesRouter.installTheme.query({
           id: theme.id,
@@ -146,7 +146,7 @@ function ThemesList() {
             `${strings.failedToInstallTheme()} ${strings.error()}: ` + e.message
           );
       } finally {
-        setIsApplying(false);
+        setApplyingThemeId(undefined);
       }
     },
     [isThemeCurrentlyApplied, setCurrentTheme, user?.id]
@@ -293,7 +293,8 @@ function ThemesList() {
                     key={theme.id}
                     theme={theme}
                     isApplied={isThemeCurrentlyApplied(theme.id)}
-                    isApplying={isApplying}
+                    isApplying={applyingThemeId === theme.id}
+                    isBusy={!!applyingThemeId}
                     setTheme={setTheme}
                   />
                 </Box>
@@ -315,10 +316,11 @@ type ThemeItemProps = {
   theme: ThemeMetadata;
   isApplied: boolean;
   isApplying: boolean;
+  isBusy: boolean;
   setTheme: (theme: ThemeMetadata) => Promise<void>;
 };
 function ThemeItem(props: ThemeItemProps) {
-  const { theme, isApplied, isApplying, setTheme } = props;
+  const { theme, isApplied, isApplying, isBusy, setTheme } = props;
 
   return (
     <Flex
@@ -328,9 +330,17 @@ function ThemeItem(props: ThemeItemProps) {
         cursor: "pointer",
         p: "spacing4",
         border: "1px solid",
-        borderColor: isApplied ? "transparent" : "border",
+        borderColor: isApplied
+          ? "transparent"
+          : isApplying
+          ? "hover"
+          : "border",
         borderRadius: "radius4",
-        bg: isApplied ? "background-selected" : "transparent",
+        bg: isApplied
+          ? "background-selected"
+          : isApplying
+          ? "hover"
+          : "transparent",
         ":hover": {
           bg: isApplied ? "background-selected" : "hover",
           borderColor: isApplied ? "transparent" : "hover",
@@ -383,7 +393,6 @@ function ThemeItem(props: ThemeItemProps) {
             sx={{
               fontSize: "md",
               fontWeight: 500,
-              lineHeight: 1,
               color: "heading",
               overflow: "hidden",
               textOverflow: "ellipsis",
@@ -421,7 +430,8 @@ function ThemeItem(props: ThemeItemProps) {
             className="set-as-button"
             variant="new_secondary"
             sx={{
-              visibility: "hidden",
+              visibility: isApplying ? "visible" : "hidden",
+              display: "grid",
               flexShrink: 0,
               px: "spacing4",
               py: "spacing5",
@@ -433,17 +443,29 @@ function ThemeItem(props: ThemeItemProps) {
             }}
             onClick={(e) => {
               e.stopPropagation();
-              setTheme(theme);
+              if (!isBusy) setTheme(theme);
             }}
-            disabled={isApplying}
+            disabled={isBusy && !isApplying}
           >
+            <Text
+              as="span"
+              sx={{
+                gridArea: "1 / 1",
+                color: "inherit",
+                visibility: isApplying ? "hidden" : "visible"
+              }}
+            >
+              {theme.colorScheme === "dark"
+                ? strings.setAsDarkTheme()
+                : strings.setAsLightTheme()}
+            </Text>
             {isApplying ? (
-              <Loading color="accent" size={15} />
-            ) : theme.colorScheme === "dark" ? (
-              strings.setAsDarkTheme()
-            ) : (
-              strings.setAsLightTheme()
-            )}
+              <Loading
+                color="heading"
+                size={13}
+                sx={{ gridArea: "1 / 1", justifySelf: "center" }}
+              />
+            ) : null}
           </Button>
         )}
       </Flex>

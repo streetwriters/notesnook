@@ -383,23 +383,25 @@ export function UserProfile({ minimal }: Props) {
         </Text>
         {user.totalStorage ? (
           <>
-            <Flex
-              sx={{
-                height: 8,
-                borderRadius: "140px",
-                bg: "background-tertiary",
-                overflow: "hidden"
-              }}
-            >
+            {user.totalStorage !== -1 ? (
               <Flex
                 sx={{
-                  width: `${storagePercent}%`,
-                  height: "100%",
+                  height: 8,
                   borderRadius: "140px",
-                  bg: "accent"
+                  bg: "background-tertiary",
+                  overflow: "hidden"
                 }}
-              />
-            </Flex>
+              >
+                <Flex
+                  sx={{
+                    width: `${storagePercent}%`,
+                    height: "100%",
+                    borderRadius: "140px",
+                    bg: "accent"
+                  }}
+                />
+              </Flex>
+            ) : null}
             <Text
               sx={{
                 fontSize: "xs",
