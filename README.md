@@ -1,5 +1,9 @@
 <p align="center">
-<img style="align:center;" src="./resources/icon.png" alt="Notesnook Logo" width="100" />
+  <img
+    src="./resources/readme-banner.png"
+    alt="Notesnook — Notes only you can read"
+    width="100%"
+  />
 </p>
 
 <h1 align="center">Notesnook</h1>
