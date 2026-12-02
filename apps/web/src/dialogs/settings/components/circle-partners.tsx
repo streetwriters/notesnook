@@ -90,7 +90,9 @@ export function CirclePartners() {
   return (
     <>
       {partners.status === "pending" ? (
-        <Loading />
+        <Flex sx={{ justifyContent: "center" }}>
+          <Loading size={15} color="accent" />
+        </Flex>
       ) : partners.status === "rejected" ? (
         <ErrorText error={partners.reason} />
       ) : (
