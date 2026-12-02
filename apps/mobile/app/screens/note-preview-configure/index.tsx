@@ -26,6 +26,7 @@ import { Header } from "../../components/header";
 import Input from "../../components/ui/input";
 import Paragraph from "../../components/ui/typography/paragraph";
 import { useDBItem } from "../../hooks/use-db-item";
+import { NotePreviewWidget } from "../../services/note-preview-widget";
 import useGlobalSafeAreaInsets from "../../hooks/use-global-safe-area-insets";
 import { useSettingStore } from "../../stores/use-setting-store";
 import { NotesnookModule } from "../../utils/notesnook-module";
@@ -42,13 +43,10 @@ const NoteItem = (props: {
   return (
     <TouchableOpacity
       activeOpacity={0.7}
-      onPress={() => {
+      onPress={async () => {
+        if (!item) return;
         const widgetId = NotesnookModule.getWidgetId();
-        NotesnookModule.setString(
-          "appPreview",
-          String(widgetId),
-          JSON.stringify(item)
-        );
+        await NotePreviewWidget.setNote(String(widgetId), item);
         setTimeout(() => {
           NotesnookModule.saveAndFinish();
         });
