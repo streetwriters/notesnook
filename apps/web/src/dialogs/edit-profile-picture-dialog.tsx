@@ -21,7 +21,8 @@ import Dialog from "../components/dialog";
 import { Profile } from "@notesnook/core";
 import AvatarEditor from "react-avatar-editor";
 import { Button, Flex, Slider, Text } from "@theme-ui/components";
-import { Camera, Minus, Plus, User } from "../components/icons";
+import { alpha } from "@theme-ui/color";
+import { Camera, Minus, Plus, UserProfileIcon } from "../components/icons";
 import { useRef, useState } from "react";
 import { showFilePicker } from "../utils/file-picker";
 import { db } from "../common/db";
@@ -113,7 +114,7 @@ export const EditProfilePictureDialog = DialogManager.register(
               size: 139,
               borderRadius: "50%",
               border: "1px solid",
-              borderColor: "border",
+              borderColor: alpha("accent", 0.1),
               flexShrink: 0
             }}
           >
@@ -129,7 +130,8 @@ export const EditProfilePictureDialog = DialogManager.register(
                 scale={scale}
                 style={{
                   width: 119,
-                  height: 119
+                  height: 119,
+                  borderRadius: "50%"
                 }}
               />
             ) : (
@@ -148,7 +150,7 @@ export const EditProfilePictureDialog = DialogManager.register(
                     {initial}
                   </Text>
                 ) : (
-                  <User size={60} />
+                  <UserProfileIcon size={36} />
                 )}
               </Flex>
             )}

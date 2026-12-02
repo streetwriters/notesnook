@@ -27,7 +27,7 @@ import { showToast } from "../../utils/toast";
 import { PromptDialog } from "../prompt";
 import { strings } from "@notesnook/intl";
 import {
-  Envelope,
+  Email,
   EyeSlash,
   HardDrives,
   Network,
@@ -42,7 +42,7 @@ export const PrivacySettings: SettingsGroup[] = [
     settings: [
       {
         key: "marketing",
-        icon: Envelope,
+        icon: Email,
         title: strings.marketingEmails(),
         description: strings.marketingEmailsDesc(),
         onStateChange: (listener) =>

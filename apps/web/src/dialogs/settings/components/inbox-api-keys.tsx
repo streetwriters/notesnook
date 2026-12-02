@@ -103,7 +103,7 @@ function InboxApiKeysEmptyState() {
         sx={{
           fontSize: "xs",
           lineHeight: "normal",
-          color: "paragraph-secondary"
+          color: "paragraph"
         }}
       >
         {strings.createFirstApiKey()}

@@ -119,7 +119,7 @@ export const MultifactorDialog = DialogManager.register(
               onClose={onClose}
             />
           )}
-          <AuthErrorText error={error} />
+          <AuthErrorText error={error} sx={{ mt: "spacing6" }} />
         </Box>
       </Dialog>
     );

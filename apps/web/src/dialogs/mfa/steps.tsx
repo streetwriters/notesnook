@@ -35,11 +35,11 @@ import {
   Loading,
   DeviceMobileCamera,
   Chat,
-  Envelope,
+  Email,
   Download,
   Printer,
   Copy,
-  ArrowsCounterClockwise,
+  ArrowCounterClockwise,
   Checkmark,
   Pro
 } from "../../components/icons";
@@ -135,7 +135,7 @@ const Authenticators: Authenticator[] = [
     type: "email",
     title: strings.mfaEmailTitle(),
     subtitle: strings.mfaEmailDesc(),
-    icon: Envelope
+    icon: Email
   }
 ];
 export type AuthenticatorOnNext = (authenticator: Authenticator) => void;
@@ -144,7 +144,7 @@ export type AuthenticatorTypeOnNext = (type: AuthenticatorType) => void;
 export const steps = {
   choose: (): Step<AuthenticatorOnNext> => ({
     title: strings["2fa"](),
-    description: strings.select2faMethod(),
+    description: "Select method for two-factor authentication",
     component: ({ onNext }) => (
       <ChooseAuthenticator
         onNext={onNext}
@@ -392,7 +392,7 @@ function ChooseAuthenticator(props: ChooseAuthenticatorProps) {
                 height: 15,
                 flexShrink: 0,
                 borderRadius: "50%",
-                border: "1px solid",
+                border: isSelected ? "0.3px solid" : "1px solid",
                 borderColor: isSelected ? "accent" : "border-tertiary",
                 bg: "background",
                 display: "flex",
@@ -468,7 +468,7 @@ function SetupAuthenticatorApp(props: SetupAuthenticatorProps) {
         <Box
           sx={{
             alignSelf: "center",
-            p: "12px",
+            p: "11px",
             bg: "background",
             border: "1px solid",
             borderColor: "border-secondary",
@@ -480,7 +480,8 @@ function SetupAuthenticatorApp(props: SetupAuthenticatorProps) {
               <QRCode
                 value={authenticatorDetails.authenticatorUri}
                 ecLevel={"M"}
-                size={120}
+                size={140}
+                quietZone={0}
               />
             </Suspense>
           ) : (
@@ -524,22 +525,19 @@ function SetupAuthenticatorApp(props: SetupAuthenticatorProps) {
               )}
             </Text>
             <Button
-              variant="secondary"
+              variant="tertiary"
               type="button"
               sx={{
                 display: "flex",
                 fontFamily: "body",
                 alignItems: "center",
                 gap: "spacing3",
-                p: 0,
-                bg: "transparent",
-                border: "none",
                 cursor: "pointer",
-
                 fontSize: "sm",
                 fontWeight: 600,
                 lineHeight: 1,
-                color: "accent"
+                color: "accent",
+                overflow: "visible"
               }}
               onClick={() => {
                 if (!authenticatorDetails.sharedKey) return;
@@ -602,17 +600,13 @@ function SetupEmail(props: SetupAuthenticatorProps) {
           {email}
         </Text>
         <Button
-          variant="secondary"
+          variant="tertiary"
           type="button"
           sx={{
             display: "flex",
             fontFamily: "body",
             alignItems: "center",
-            p: 0,
-            bg: "transparent",
-            border: "none",
             cursor: "pointer",
-
             fontSize: "sm",
             fontWeight: 600,
             lineHeight: 1,
@@ -669,7 +663,7 @@ function SetupSMS(props: SetupAuthenticatorProps) {
         autoFocus
         required
         styles={{
-          input: { flex: 1 }
+          input: { flex: 1, px: "spacing4", py: "spacing6", fontSize: "sm" }
         }}
         placeholder={"+1234567890"}
         onChange={() => {
@@ -795,7 +789,7 @@ function BackupRecoveryCodes(props: TwoFactorEnabledProps) {
       },
       {
         title: strings.regenerate(),
-        icon: ArrowsCounterClockwise,
+        icon: ArrowCounterClockwise,
         action: generate
       }
     ],

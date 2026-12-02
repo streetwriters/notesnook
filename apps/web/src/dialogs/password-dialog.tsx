@@ -136,9 +136,9 @@ const PasswordDialog = DialogManager.register(function PasswordDialog<
           ? Object.entries<Check>(checks).map(([id, check]) => (
               <Label
                 key={id}
-                mt={2}
                 sx={{
-                  fontSize: "body",
+                  mt: "spacing6",
+                  fontSize: "xs",
                   fontFamily: "body",
                   alignItems: "center",
                   color: "paragraph"
@@ -148,7 +148,12 @@ const PasswordDialog = DialogManager.register(function PasswordDialog<
                   id={id}
                   name={id}
                   defaultChecked={check.default}
-                  sx={{ mr: "small", width: 18, height: 18 }}
+                  sx={{
+                    mr: "spacing3",
+                    width: 15,
+                    height: 15,
+                    color: "accent"
+                  }}
                 />
                 {check.text}
               </Label>

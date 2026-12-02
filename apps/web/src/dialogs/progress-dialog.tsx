@@ -87,7 +87,7 @@ export const ProgressDialog = DialogManager.register(function ProgressDialog<T>(
                   alignSelf: "start",
                   bg: "accent",
                   height: "7px",
-                  width: `${(current / total) * 100}%`
+                  width: `${Math.min((current / total) * 100, 100)}%`
                 }}
               />
             </Box>

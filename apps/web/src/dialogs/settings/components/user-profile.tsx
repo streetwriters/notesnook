@@ -18,11 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { Flex, Image, Text } from "@theme-ui/components";
-import {
-  PencilSimple,
-  User as UserIcon,
-  UserProfileIcon
-} from "../../../components/icons";
+import { PencilSimple, UserProfileIcon } from "../../../components/icons";
 import { useStore as useUserStore } from "../../../stores/user-store";
 import { useStore as useSettingStore } from "../../../stores/setting-store";
 import { getObjectIdTimestamp } from "@notesnook/core";
@@ -212,7 +208,7 @@ export function UserProfile({ minimal }: Props) {
               src={profile.profilePicture}
             />
           ) : (
-            <UserIcon size={20} />
+            <UserProfileIcon size={12} />
           )}
         </Flex>
         <Flex
@@ -281,7 +277,7 @@ export function UserProfile({ minimal }: Props) {
               src={profile.profilePicture}
             />
           ) : (
-            <UserIcon size={32} />
+            <UserProfileIcon size={24} />
           )}
           <Flex
             id="profile-picture-edit"
