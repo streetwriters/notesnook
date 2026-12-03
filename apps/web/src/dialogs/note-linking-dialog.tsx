@@ -251,10 +251,7 @@ export const NoteLinkingDialog = DialogManager.register(
                   </Flex>
                 ) : null}
                 {filteredBlocks?.length === 0 ? (
-                  <EmptyState
-                    title={strings.noResultsFound()}
-                    descriptionFontSize="sm"
-                  />
+                  <EmptyState title={strings.noResultsFound()} />
                 ) : null}
               </Flex>
             )
@@ -264,14 +261,12 @@ export const NoteLinkingDialog = DialogManager.register(
                 <EmptyState
                   title={strings.noResultsFound()}
                   description={`We couldn’t find any note matching “${noteQuery}”.`}
-                  descriptionFontSize="sm"
                   fill
                 />
               ) : (
                 <EmptyState
                   title={strings.notePlaceholder.title()}
                   description="Create a note first, then you can link to it here."
-                  descriptionFontSize="xs"
                   fill
                 />
               )
@@ -568,7 +563,6 @@ function BlockItem(props: { block: ContentBlock; onClick: () => void }) {
 function EmptyState(props: {
   title: string;
   description?: string;
-  descriptionFontSize: "xs" | "sm";
   fill?: boolean;
 }) {
   return (
@@ -597,9 +591,9 @@ function EmptyState(props: {
       {props.description ? (
         <Text
           sx={{
-            fontSize: props.descriptionFontSize,
-            lineHeight: props.descriptionFontSize === "sm" ? 1 : "normal",
-            color: "paragraph-secondary"
+            fontSize: "xs",
+            lineHeight: 1.2,
+            color: "paragraph"
           }}
         >
           {props.description}
