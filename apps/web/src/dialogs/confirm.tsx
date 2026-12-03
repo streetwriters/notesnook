@@ -165,16 +165,16 @@ export const ConfirmDialog = DialogManager.register(function ConfirmDialog(
             ))
           : null}
         {checks ? (
-          <Box sx={{ marginTop: "spacing4" }}>
+          <Box sx={{ marginTop: "spacing6" }}>
             {Object.entries<Check>(checks).map(([id, check]) => (
               <Label
                 key={id}
                 id={id}
                 sx={{
                   fontFamily: "body",
-                  fontSize: "md",
+                  fontSize: "xs",
                   color: "paragraph",
-                  lineHeight: 1.4,
+                  lineHeight: 1,
                   display: "flex",
                   alignItems: "center",
                   gap: "spacing3"
@@ -184,8 +184,8 @@ export const ConfirmDialog = DialogManager.register(function ConfirmDialog(
                   name={id}
                   defaultChecked={check.default}
                   sx={{
-                    width: 18,
-                    height: 18,
+                    width: 15,
+                    height: 15,
                     color: "accent",
                     marginRight: 0
                   }}

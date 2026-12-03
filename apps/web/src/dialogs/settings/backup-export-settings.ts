@@ -26,12 +26,6 @@ import { useStore as useSettingStore } from "../../stores/setting-store";
 import { useStore as useAppStore } from "../../stores/app-store";
 import { useStore as useUserStore } from "../../stores/user-store";
 import { desktop } from "../../common/desktop-bridge";
-import { formatDate } from "@notesnook/core";
-import {
-  BACKUP_CRON_EXPRESSIONS,
-  FULL_BACKUP_CRON_EXPRESSIONS
-} from "../../common/notices";
-import { CronosExpression } from "cronosjs";
 import {
   ArrowCounterClockwise,
   CloudArrowDown,
@@ -42,32 +36,11 @@ import {
   Shield
 } from "../../components/icons";
 import { BackupAttachmentsNote } from "./components/backup-attachments-note";
-import { LastBackups } from "./components/last-backups";
-
-function getNextBackupTime(
-  offset: number,
-  type: "full" | "partial"
-): number | undefined {
-  if (offset === 0) return undefined;
-  try {
-    const cronString =
-      type === "full"
-        ? FULL_BACKUP_CRON_EXPRESSIONS[
-            offset as keyof typeof FULL_BACKUP_CRON_EXPRESSIONS
-          ]
-        : BACKUP_CRON_EXPRESSIONS[
-            offset as keyof typeof BACKUP_CRON_EXPRESSIONS
-          ];
-
-    if (!cronString) return undefined;
-
-    const expr = CronosExpression.parse(cronString);
-    const nextDate = expr.nextDate(new Date());
-    return nextDate ? nextDate.getTime() : undefined;
-  } catch (e) {
-    return undefined;
-  }
-}
+import {
+  LastBackups,
+  NextFullBackup,
+  NextPartialBackup
+} from "./components/last-backups";
 
 const getDesktopBackupsDirectoryPath = () =>
   useSettingStore.getState().backupStorageLocation;
@@ -122,26 +95,18 @@ export const BackupExportSettings: SettingsGroup[] = [
         key: "auto-backup",
         icon: CloudCheck,
         title: strings.automaticBackups(),
-        description: () => {
-          const s = useSettingStore.getState();
-          const next = getNextBackupTime(s.backupReminderOffset, "partial");
-          return next
-            ? `${strings.automaticBackupsDesc()}\n${strings.nextBackupOn(
-                formatDate(next, {
-                  type: "date-time",
-                  dateFormat: s.dateFormat,
-                  timeFormat: s.timeFormat
-                }),
-                "partial"
-              )}`
-            : strings.automaticBackupsDesc();
-        },
+        description: strings.automaticBackupsDesc(),
         onStateChange: (listener) =>
           useSettingStore.subscribe(
             (s) => `${s.backupReminderOffset}-${s.lastBackupTime}`,
             listener
           ),
         components: [
+          {
+            type: "custom",
+            component: NextPartialBackup,
+            placement: "description"
+          },
           {
             type: "dropdown",
             options: [
@@ -168,27 +133,18 @@ export const BackupExportSettings: SettingsGroup[] = [
         key: "auto-backup-with-attachments",
         icon: PaperclipHorizontal,
         title: strings.automaticBackupsWithAttachments(),
-        description: () => {
-          const s = useSettingStore.getState();
-          const next = getNextBackupTime(s.fullBackupReminderOffset, "full");
-          const base = strings.automaticBackupsWithAttachmentsDesc()[0];
-          return next
-            ? `${base}\n${strings.nextBackupOn(
-                formatDate(next, {
-                  type: "date-time",
-                  dateFormat: s.dateFormat,
-                  timeFormat: s.timeFormat
-                }),
-                "full"
-              )}`
-            : base;
-        },
+        description: strings.automaticBackupsWithAttachmentsDesc()[0],
         onStateChange: (listener) =>
           useSettingStore.subscribe(
             (s) => `${s.fullBackupReminderOffset}-${s.lastFullBackupTime}`,
             listener
           ),
         components: [
+          {
+            type: "custom",
+            component: NextFullBackup,
+            placement: "description"
+          },
           {
             type: "dropdown",
             options: [

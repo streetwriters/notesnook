@@ -108,10 +108,10 @@ export const THEME_LIGHT: any = {
         backdrop: "#0000001a"
       },
       error: {
-        accent: "#f54b42",
+        accent: "#F23E46",
         accentForeground: "#ffffff",
         paragraph: "#F23E46",
-        background: "#FFEDEE",
+        background: "#FFEAEB",
         border: "#F7999D",
         heading: "#f54b42",
         icon: "#F23E46",

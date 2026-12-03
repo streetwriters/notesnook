@@ -21,6 +21,36 @@ import { Flex, Text } from "@theme-ui/components";
 import { strings } from "@notesnook/intl";
 import { formatDate } from "@notesnook/core";
 import { useStore as useSettingStore } from "../../../stores/setting-store";
+import {
+  BACKUP_CRON_EXPRESSIONS,
+  FULL_BACKUP_CRON_EXPRESSIONS
+} from "../../../common/notices";
+import { CronosExpression } from "cronosjs";
+
+function getNextBackupTime(
+  offset: number,
+  type: "full" | "partial"
+): number | undefined {
+  if (offset === 0) return undefined;
+  try {
+    const cronString =
+      type === "full"
+        ? FULL_BACKUP_CRON_EXPRESSIONS[
+            offset as keyof typeof FULL_BACKUP_CRON_EXPRESSIONS
+          ]
+        : BACKUP_CRON_EXPRESSIONS[
+            offset as keyof typeof BACKUP_CRON_EXPRESSIONS
+          ];
+
+    if (!cronString) return undefined;
+
+    const expr = CronosExpression.parse(cronString);
+    const nextDate = expr.nextDate(new Date());
+    return nextDate ? nextDate.getTime() : undefined;
+  } catch (e) {
+    return undefined;
+  }
+}
 
 export function LastBackups() {
   const lastFullBackupTime = useSettingStore((s) => s.lastFullBackupTime);
@@ -49,4 +79,35 @@ export function LastBackups() {
       </Text>
     </Flex>
   );
+}
+
+function NextBackup({ type }: { type: "full" | "partial" }) {
+  const offset = useSettingStore((s) =>
+    type === "full" ? s.fullBackupReminderOffset : s.backupReminderOffset
+  );
+  const dateFormat = useSettingStore((s) => s.dateFormat);
+  const timeFormat = useSettingStore((s) => s.timeFormat);
+
+  const next = getNextBackupTime(offset, type);
+  if (!next) return null;
+
+  return (
+    <Text
+      variant="body"
+      sx={{ fontSize: "xs", lineHeight: 1, color: "paragraph-secondary" }}
+    >
+      {strings.nextBackupOn(
+        formatDate(next, { type: "date-time", dateFormat, timeFormat }),
+        type
+      )}
+    </Text>
+  );
+}
+
+export function NextPartialBackup() {
+  return <NextBackup type="partial" />;
+}
+
+export function NextFullBackup() {
+  return <NextBackup type="full" />;
 }

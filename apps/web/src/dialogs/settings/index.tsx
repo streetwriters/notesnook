@@ -288,6 +288,7 @@ export const SettingsDialog = DialogManager.register(function SettingsDialog(
       (g) => g.section === (props.activeSection || "profile")
     )
   );
+  const [searchQuery, setSearchQuery] = useState("");
 
   return (
     <SettingsNavigationContext.Provider value={navigation}>
@@ -329,10 +330,11 @@ export const SettingsDialog = DialogManager.register(function SettingsDialog(
           >
             <SettingsSideBar
               activeSection={props.activeSection}
-              onNavigate={(settings) => {
+              onNavigate={(settings, query) => {
                 scrollSettingsToTop();
                 setPages([]);
                 setActiveSettings(settings);
+                setSearchQuery(query || "");
               }}
             />
             <Box
@@ -364,9 +366,30 @@ export const SettingsDialog = DialogManager.register(function SettingsDialog(
                     <SettingsGroupComponent key={index} item={group} />
                   ))
                 ) : (
-                  <Text variant="body" sx={{ color: "paragraph-secondary" }}>
-                    {strings.noResultsFound()}
-                  </Text>
+                  <Flex sx={{ flexDirection: "column", gap: "spacing3" }}>
+                    <Text
+                      variant="subtitle"
+                      sx={{
+                        fontSize: "md",
+                        fontWeight: 600,
+                        lineHeight: 1,
+                        color: "heading"
+                      }}
+                    >
+                      {strings.noResultsForSearch(searchQuery)}
+                    </Text>
+                    <Text
+                      variant="body"
+                      sx={{
+                        fontSize: "sm",
+                        lineHeight: 1.2,
+                        color: "paragraph"
+                      }}
+                    >
+                      No settings match your search. Try a different search
+                      term.
+                    </Text>
+                  </Flex>
                 )}
               </Flex>
             </FlexScrollContainer>
@@ -423,7 +446,7 @@ function SettingsSubPageView(props: {
 }
 
 type SettingsSideBarProps = {
-  onNavigate: (settings: SettingsGroup[]) => void;
+  onNavigate: (settings: SettingsGroup[], query?: string) => void;
   activeSection?: SectionKeys;
 };
 function SettingsSideBar(props: SettingsSideBarProps) {
@@ -485,11 +508,13 @@ function SettingsSideBar(props: SettingsSideBarProps) {
               }
             }}
             onChange={(e) => {
-              const query = e.target.value.toLowerCase().trim();
+              const rawQuery = e.target.value.trim();
+              const query = rawQuery.toLowerCase();
               onNavigate(
                 query
                   ? searchSettings(query)
-                  : SettingsGroups.filter((g) => g.section === route)
+                  : SettingsGroups.filter((g) => g.section === route),
+                rawQuery
               );
             }}
           />

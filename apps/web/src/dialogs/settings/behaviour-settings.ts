@@ -66,7 +66,7 @@ export const BehaviourSettings: SettingsGroup[] = [
 
               const ok = await ConfirmDialog.show({
                 title: strings.changeLanguage(),
-                message: strings.restartAppToApplyChanges(),
+                subtitle: strings.restartAppToApplyChanges(),
                 positiveButtonText: strings.restartNow(),
                 negativeButtonText: strings.cancel()
               });

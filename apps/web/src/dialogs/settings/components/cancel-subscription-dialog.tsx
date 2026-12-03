@@ -18,9 +18,10 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { useState } from "react";
-import { Flex, Text } from "@theme-ui/components";
+import { Box, Flex, Text } from "@theme-ui/components";
+import { strings } from "@notesnook/intl";
 import Dialog from "../../../components/dialog";
-import { Checkbox } from "../../../components/checkbox";
+import Field from "../../../components/field";
 import { BaseDialogProps, DialogManager } from "../../../common/dialog-manager";
 
 const CANCEL_REASONS = [
@@ -28,8 +29,7 @@ const CANCEL_REASONS = [
   "I need more features",
   "Switching to another app",
   "Technical or performance issues",
-  "Using Notesnook less often",
-  "Other"
+  "Using Notesnook less often"
 ];
 
 type CancelSubscriptionDialogProps = BaseDialogProps<boolean>;
@@ -51,48 +51,89 @@ export const CancelSubscriptionDialog = DialogManager.register(
         positiveButton={{
           text: "Cancel subscription",
           variant: "new_error",
+          disabled: !reason,
           onClick: () => onClose(true)
         }}
       >
         <Flex
           sx={{
             flexDirection: "column",
-            gap: "spacing2",
+            gap: "spacing6",
             mt: "spacing6",
             mb: "spacing7"
           }}
         >
-          {CANCEL_REASONS.map((item) => {
-            const checked = reason === item;
-            const toggle = () => setReason(checked ? undefined : item);
-            return (
-              <Flex
-                key={item}
-                onClick={toggle}
-                sx={{
-                  alignItems: "center",
-                  gap: "spacing3",
-                  py: "spacing3",
-                  borderRadius: "10px",
-                  cursor: "pointer"
-                }}
-              >
-                <Checkbox
-                  checked={checked}
-                  onToggle={toggle}
-                  aria-label={item}
-                  size={15}
-                  uncheckedIconColor="icon-disabled"
-                />
-                <Text
-                  variant="body"
-                  sx={{ fontSize: "xs", lineHeight: 1, color: "paragraph" }}
+          <Flex
+            role="radiogroup"
+            sx={{ flexDirection: "column", gap: "spacing4" }}
+          >
+            {CANCEL_REASONS.map((item) => {
+              const selected = reason === item;
+              return (
+                <Flex
+                  key={item}
+                  role="radio"
+                  aria-checked={selected}
+                  tabIndex={0}
+                  onClick={() => setReason(item)}
+                  onKeyDown={(e) => {
+                    if (e.key === " " || e.key === "Enter") {
+                      e.preventDefault();
+                      setReason(item);
+                    }
+                  }}
+                  sx={{
+                    alignItems: "center",
+                    gap: "spacing3",
+                    cursor: "pointer"
+                  }}
                 >
-                  {item}
-                </Text>
-              </Flex>
-            );
-          })}
+                  <Flex
+                    sx={{
+                      width: 15,
+                      height: 15,
+                      flexShrink: 0,
+                      borderRadius: "50%",
+                      border: "1px solid",
+                      borderColor: selected ? "accent" : "border-tertiary",
+                      bg: "background",
+                      alignItems: "center",
+                      justifyContent: "center"
+                    }}
+                  >
+                    {selected && (
+                      <Box
+                        sx={{
+                          width: 8,
+                          height: 8,
+                          borderRadius: "50%",
+                          bg: "accent"
+                        }}
+                      />
+                    )}
+                  </Flex>
+                  <Text
+                    variant="body"
+                    sx={{ fontSize: "xs", lineHeight: 1, color: "paragraph" }}
+                  >
+                    {item}
+                  </Text>
+                </Flex>
+              );
+            })}
+          </Flex>
+          <Field
+            as="textarea"
+            label={`${strings.description()} (${strings.optional()})`}
+            styles={{
+              input: {
+                height: "100px",
+                px: "spacing4",
+                py: "spacing6",
+                resize: "vertical"
+              }
+            }}
+          />
         </Flex>
       </Dialog>
     );
