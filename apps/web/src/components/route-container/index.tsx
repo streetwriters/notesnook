@@ -326,6 +326,9 @@ function Header(props: RouteContainerProps) {
                     color: "paragraph",
                     bg: "background-secondary",
                     borderRadius: "dialog",
+                    ":focus": {
+                      outline: "1px solid var(--accent)"
+                    },
                     "::placeholder": {
                       color: "paragraph-secondary",
                       textAlign: "start"
