@@ -118,7 +118,7 @@ export function SpellCheckerLanguages() {
                     checked={checked}
                     aria-label={lang.name}
                     size={15}
-                    checkboxUncheckedIconColor="icon-disabled"
+                    uncheckedIconColor="icon-disabled"
                     onToggle={() => toggleLanguage(lang.code, !checked)}
                   />
                   <Text

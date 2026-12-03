@@ -82,7 +82,7 @@ export const CancelSubscriptionDialog = DialogManager.register(
                   onToggle={toggle}
                   aria-label={item}
                   size={15}
-                  checkboxUncheckedIconColor="icon-disabled"
+                  uncheckedIconColor="icon-disabled"
                 />
                 <Text
                   variant="body"
