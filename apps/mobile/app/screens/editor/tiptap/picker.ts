@@ -23,7 +23,6 @@ import { strings } from "@notesnook/intl";
 import {
   DocumentPickerOptions,
   keepLocalCopy,
-  KeepLocalCopyResponse,
   pick as pickFile
 } from "@react-native-documents/picker";
 import { basename, dirname } from "pathe";
@@ -39,6 +38,10 @@ import {
 } from "../../../common/filesystem/compress";
 import { santizeUri } from "../../../common/filesystem/utils";
 import AttachImage from "../../../components/dialogs/attach-image-dialog";
+import {
+  endProgress,
+  startProgress
+} from "../../../components/dialogs/progress";
 import { ToastManager } from "../../../services/event-manager";
 import PremiumService from "../../../services/premium";
 import { useSettingStore } from "../../../stores/use-setting-store";
@@ -56,7 +59,10 @@ type PickerOptions = {
   outputType?: "base64" | "url" | "cache";
 };
 
+const SHOW_PROGRESS_FILE_SIZE = 100 * 1024 * 1024;
+
 const file = async (fileOptions: PickerOptions) => {
+  let showingProgress = false;
   try {
     const options: DocumentPickerOptions = {
       mode: "import",
@@ -65,22 +71,9 @@ const file = async (fileOptions: PickerOptions) => {
     await db.attachments.generateKey();
 
     let file;
-    let fileCopyUri: KeepLocalCopyResponse[0];
-    let fileName;
     try {
       useSettingStore.getState().setAppDidEnterBackgroundForAction(true);
       file = (await pickFile(options))[0];
-      fileName = file.name ?? "attachment_" + Date.now();
-      const result = await keepLocalCopy({
-        files: [
-          {
-            uri: file.uri,
-            fileName: fileName
-          }
-        ],
-        destination: "cachesDirectory"
-      });
-      fileCopyUri = result[0];
     } catch (e) {
       DatabaseLogger.error(e as Error, "Error picking file");
       return;
@@ -95,6 +88,27 @@ const file = async (fileOptions: PickerOptions) => {
       });
       return;
     }
+
+    if ((file.size || 0) > SHOW_PROGRESS_FILE_SIZE) {
+      showingProgress = true;
+      startProgress({
+        title: strings.attachingFiles(),
+        paragraph: strings.encrypting(),
+        canHideProgress: false
+      });
+    }
+
+    const fileName = file.name ?? "attachment_" + Date.now();
+    const result = await keepLocalCopy({
+      files: [
+        {
+          uri: file.uri,
+          fileName: fileName
+        }
+      ],
+      destination: "cachesDirectory"
+    });
+    const fileCopyUri = result[0];
 
     if (fileCopyUri.status === "error") {
       ToastManager.show({
@@ -158,6 +172,8 @@ const file = async (fileOptions: PickerOptions) => {
       context: "global"
     });
     DatabaseLogger.error(e);
+  } finally {
+    if (showingProgress) endProgress();
   }
 };
 
