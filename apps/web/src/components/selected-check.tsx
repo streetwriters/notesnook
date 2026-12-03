@@ -54,7 +54,7 @@ export function SelectedCheck({
       size={size}
       checked={selectedItem?.op === "add"}
       aria-label={strings.selectItem()}
-      checkboxUncheckedIconColor="icon-disabled"
+      uncheckedIconColor="icon-disabled"
     />
   );
 }

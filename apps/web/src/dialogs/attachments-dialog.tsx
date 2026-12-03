@@ -17,7 +17,14 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { useEffect, useState, useRef, startTransition } from "react";
+import {
+  useEffect,
+  useState,
+  useRef,
+  useMemo,
+  useCallback,
+  startTransition
+} from "react";
 import { Box, Button, Flex, Text } from "@theme-ui/components";
 import { store, useStore } from "../stores/attachment-store";
 import { useStore as useUserStore } from "../stores/user-store";
@@ -77,7 +84,7 @@ type ToolbarAction = {
   title: string;
   icon: Icon;
   isDestructive?: boolean;
-  onClick: ({ selected }: { selected: string[] }) => void;
+  onClick: ({ selected }: { selected: string[] }) => void | Promise<void>;
 };
 
 const TOOLBAR_ACTIONS: ToolbarAction[] = [
@@ -101,10 +108,25 @@ const TOOLBAR_ACTIONS: ToolbarAction[] = [
   }
 ];
 
-const COLUMNS = [
-  { id: "filename" as const, title: strings.name() },
-  { id: "size" as const, title: strings.size(), width: "30.4%" },
-  { id: "dateUploaded" as const, title: strings.dateUploaded(), width: "30.4%" }
+const COLUMNS: {
+  id: SortOptions["id"];
+  title: string;
+  width?: string;
+  defaultDirection: SortOptions["direction"];
+}[] = [
+  { id: "filename", title: strings.name(), defaultDirection: "asc" },
+  {
+    id: "size",
+    title: strings.size(),
+    width: "30.4%",
+    defaultDirection: "desc"
+  },
+  {
+    id: "dateUploaded",
+    title: strings.dateUploaded(),
+    width: "30.4%",
+    defaultDirection: "asc"
+  }
 ];
 
 const TABLE_STYLE: React.CSSProperties = {
@@ -114,6 +136,7 @@ const TABLE_STYLE: React.CSSProperties = {
 };
 
 const SEARCH_DEBOUNCE_MS = 200;
+const DIALOG_HEIGHT = "min(80vh, 760px)";
 
 type SortOptions = {
   id: "filename" | "size" | "dateUploaded";
@@ -237,7 +260,6 @@ export const AttachmentsDialog = DialogManager.register(
     const [search, setSearch] = useState("");
     const [query, setQuery] = useState("");
     const sortButtonRef = useRef<HTMLButtonElement>(null);
-    const download = useStore((store) => store.download);
 
     useEffect(() => {
       const value = search.trim();
@@ -260,8 +282,12 @@ export const AttachmentsDialog = DialogManager.register(
           ? await db.lookup.attachments(query).sorted(sortOptions)
           : await filterAttachments(route).sorted(sortOptions);
         if (grouping.length > 0) await grouping.item(0, resolveItems);
+        const ids = new Set(await grouping.ids());
         if (isStale) return;
-        startTransition(() => setAttachments(grouping));
+        startTransition(() => {
+          setAttachments(grouping);
+          setSelected((selected) => selected.filter((id) => ids.has(id)));
+        });
       })();
       return () => {
         isStale = true;
@@ -269,7 +295,14 @@ export const AttachmentsDialog = DialogManager.register(
     }, [query, route, sortBy, nonce]);
 
     useEffect(() => {
-      getCounts().then((counts) => startTransition(() => setCounts(counts)));
+      let isStale = false;
+      getCounts().then((counts) => {
+        if (isStale) return;
+        startTransition(() => setCounts(counts));
+      });
+      return () => {
+        isStale = true;
+      };
     }, [nonce]);
 
     const isAllSelected =
@@ -277,107 +310,51 @@ export const AttachmentsDialog = DialogManager.register(
       attachments.length > 0 &&
       selected.length === attachments.length;
 
+    const selectedIds = useMemo(() => new Set(selected), [selected]);
+    const select = useCallback((id: string) => {
+      setSelected((s) =>
+        s.includes(id) ? s.filter((i) => i !== id) : [...s, id]
+      );
+    }, []);
+    const tableContext = useMemo(
+      () =>
+        attachments && {
+          isSelected: (id: string) => selectedIds.has(id),
+          select,
+          attachments
+        },
+      [attachments, selectedIds, select]
+    );
+    const getItemKey = useCallback(
+      (index: number) => attachments?.key(index) ?? index.toString(),
+      [attachments]
+    );
+
     const header = attachments ? (
-      <Box
-        as="tr"
-        sx={{
-          height: 29,
-          bg: "background-secondary",
-          th: { p: 0, fontWeight: "normal", textAlign: "left" },
-          "th:first-of-type": {
-            pl: "spacing3",
-            borderTopLeftRadius: "3px",
-            borderBottomLeftRadius: "3px"
-          },
-          "th:last-of-type": {
-            pr: "spacing3",
-            borderTopRightRadius: "3px",
-            borderBottomRightRadius: "3px"
-          }
-        }}
-      >
-        <Box as="th" sx={{ width: 32 }}>
-          <Flex sx={{ alignItems: "center" }}>
-            <Checkbox
-              checked={isAllSelected}
-              aria-label={strings.selectAll()}
-              size={15}
-              checkboxUncheckedIconColor="icon-disabled"
-              onToggle={async () => {
-                setSelected(!isAllSelected ? await attachments.ids() : []);
-              }}
-            />
-          </Flex>
-        </Box>
-        {COLUMNS.map((column) => (
-          <Box
-            as="th"
-            key={column.id}
-            sx={{
-              width: column.width,
-              cursor: "pointer",
-              ":hover": { bg: "hover" }
-            }}
-            onClick={() => {
-              setSortBy((sortBy) => ({
-                direction:
-                  sortBy.id === column.id && sortBy.direction === "asc"
-                    ? "desc"
-                    : "asc",
-                id: column.id
-              }));
-            }}
-          >
-            <Flex
-              sx={{
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: "spacing2",
-                pr: "spacing3",
-                ml: column.id === "filename" ? "-3px" : 0
-              }}
-            >
-              <Text
-                variant="body"
-                sx={{
-                  fontSize: "xs",
-                  color: "paragraph",
-                  fontWeight: 400,
-                  whiteSpace: "nowrap",
-                  overflow: "hidden",
-                  textOverflow: "ellipsis"
-                }}
-              >
-                {column.title}
-              </Text>
-              {sortBy.id === column.id ? (
-                sortBy.direction === "asc" ? (
-                  <ChevronUp size={16} />
-                ) : (
-                  <ChevronDown size={16} />
-                )
-              ) : null}
-            </Flex>
-          </Box>
-        ))}
-      </Box>
+      <TableHeader
+        isAllSelected={isAllSelected}
+        isPartiallySelected={!isAllSelected && selected.length > 0}
+        onToggleAll={async () =>
+          setSelected(!isAllSelected ? await attachments.ids() : [])
+        }
+        sortBy={sortBy}
+        onSort={setSortBy}
+      />
     ) : null;
 
     return (
       <Dialog
         isOpen={true}
         width={"min(1102px, 90vw)"}
-        height={"min(80vh, 760px)"}
+        height={DIALOG_HEIGHT}
         onClose={() => onClose(false)}
         noScroll
-        sx={{
-          boxShadow: "0px 5px 10px rgba(39, 39, 39, 0.17)",
-          "& > div:first-of-type": { display: "none" }
-        }}
+        noHeader
+        sx={{ boxShadow: "0px 5px 10px rgba(39, 39, 39, 0.17)" }}
       >
         <Flex
           sx={{
-            height: "min(80vh, 760px)",
+            height: DIALOG_HEIGHT,
             overflow: "hidden",
             p: "spacing6",
             gap: "spacing4"
@@ -385,7 +362,7 @@ export const AttachmentsDialog = DialogManager.register(
         >
           <Sidebar
             onDownloadAll={async () =>
-              download(
+              store.get().download(
                 await db.attachments.all.ids({
                   sortBy: "dateCreated",
                   sortDirection: "desc"
@@ -428,9 +405,9 @@ export const AttachmentsDialog = DialogManager.register(
                     variant="new_bordered"
                     key={tool.title}
                     title={tool.title}
-                    onClick={() => {
+                    onClick={async () => {
                       try {
-                        tool.onClick({
+                        await tool.onClick({
                           selected
                         });
                       } catch (e) {
@@ -530,7 +507,9 @@ export const AttachmentsDialog = DialogManager.register(
                       textAlign: "center"
                     }}
                   >
-                    No attachments yet. Upload a file to get started.
+                    {query
+                      ? strings.noResultsForSearch(query)
+                      : strings.noAttachments()}
                   </Text>
                 </Flex>
               </Flex>
@@ -541,21 +520,9 @@ export const AttachmentsDialog = DialogManager.register(
                   header={header}
                   mode="fixed"
                   estimatedSize={29}
-                  getItemKey={(index) => attachments.key(index)}
+                  getItemKey={getItemKey}
                   items={attachments.placeholders}
-                  context={{
-                    isSelected: (id: string) => selected.indexOf(id) > -1,
-                    select: (id: string) => {
-                      setSelected((s) => {
-                        const copy = s.slice();
-                        const index = copy.indexOf(id);
-                        if (index > -1) copy.splice(index, 1);
-                        else copy.push(id);
-                        return copy;
-                      });
-                    },
-                    attachments
-                  }}
+                  context={tableContext}
                   renderRow={AttachmentRow}
                 />
               </FlexScrollContainer>
@@ -566,6 +533,108 @@ export const AttachmentsDialog = DialogManager.register(
     );
   }
 );
+
+type TableHeaderProps = {
+  isAllSelected: boolean;
+  isPartiallySelected: boolean;
+  onToggleAll: () => void;
+  sortBy: SortOptions;
+  onSort: (sortBy: SortOptions) => void;
+};
+function TableHeader({
+  isAllSelected,
+  isPartiallySelected,
+  onToggleAll,
+  sortBy,
+  onSort
+}: TableHeaderProps) {
+  return (
+    <Box
+      as="tr"
+      sx={{
+        height: 29,
+        bg: "background-secondary",
+        th: { p: 0, fontWeight: "normal", textAlign: "left" },
+        "th:first-of-type": {
+          pl: "spacing3",
+          borderTopLeftRadius: "3px",
+          borderBottomLeftRadius: "3px"
+        },
+        "th:last-of-type": {
+          pr: "spacing3",
+          borderTopRightRadius: "3px",
+          borderBottomRightRadius: "3px"
+        }
+      }}
+    >
+      <Box as="th" sx={{ width: 32 }}>
+        <Flex sx={{ alignItems: "center" }}>
+          <Checkbox
+            checked={isAllSelected}
+            indeterminate={isPartiallySelected}
+            aria-label={strings.selectAll()}
+            size={15}
+            uncheckedIconColor="icon-disabled"
+            onToggle={onToggleAll}
+          />
+        </Flex>
+      </Box>
+      {COLUMNS.map((column) => (
+        <Box
+          as="th"
+          key={column.id}
+          sx={{
+            width: column.width,
+            cursor: "pointer",
+            ":hover": { bg: "hover" }
+          }}
+          onClick={() =>
+            onSort({
+              direction:
+                sortBy.id !== column.id
+                  ? column.defaultDirection
+                  : sortBy.direction === "asc"
+                  ? "desc"
+                  : "asc",
+              id: column.id
+            })
+          }
+        >
+          <Flex
+            sx={{
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "spacing2",
+              pr: "spacing3",
+              ml: column.id === "filename" ? "-3px" : 0
+            }}
+          >
+            <Text
+              variant="body"
+              sx={{
+                fontSize: "xs",
+                color: "paragraph",
+                fontWeight: 400,
+                whiteSpace: "nowrap",
+                overflow: "hidden",
+                textOverflow: "ellipsis"
+              }}
+            >
+              {column.title}
+            </Text>
+            {sortBy.id === column.id ? (
+              sortBy.direction === "asc" ? (
+                <ChevronUp size={16} />
+              ) : (
+                <ChevronDown size={16} />
+              )
+            ) : null}
+          </Flex>
+        </Box>
+      ))}
+    </Box>
+  );
+}
 
 function AttachmentRow(
   props: VirtualizedTableRowProps<
@@ -590,10 +659,9 @@ function AttachmentRow(
     );
   return (
     <Attachment
-      key={item.item.id}
       rowRef={props.rowRef}
       style={props.style}
-      item={item?.item}
+      item={item.item}
       isSelected={props.context?.isSelected(item.item.id)}
       onSelected={() => props.context?.select(item.item.id)}
     />
@@ -647,22 +715,52 @@ const routes: { id: Route; icon: Icon; title: string }[] = [
   }
 ];
 
-const sidebarActionStyle = {
-  display: "flex",
-  alignItems: "center",
-  gap: "spacing3",
-  width: "100%",
-  px: "spacing3",
-  py: "spacing4",
-  borderRadius: "radius1",
-  bg: "transparent",
-  fontFamily: "body",
-  fontSize: "xs",
-  fontWeight: 500,
-  lineHeight: 1,
-  color: "buttonForeground-secondary",
-  textAlign: "left"
-} as const;
+type SidebarActionProps = {
+  icon: Icon;
+  title: string;
+  disabled?: boolean;
+  onClick: () => void;
+};
+function SidebarAction({
+  icon: Icon,
+  title,
+  disabled,
+  onClick
+}: SidebarActionProps) {
+  return (
+    <Button
+      variant="secondary"
+      disabled={disabled}
+      title={title}
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        gap: "spacing3",
+        width: "100%",
+        px: "spacing3",
+        py: "spacing4",
+        borderRadius: "radius1",
+        bg: "transparent",
+        fontFamily: "body",
+        fontSize: "xs",
+        fontWeight: 500,
+        lineHeight: 1,
+        color: "buttonForeground-secondary",
+        textAlign: "left",
+        ":hover:not(:disabled)": { bg: "hover" },
+        ":disabled": {
+          opacity: 0.4,
+          bg: "transparent",
+          cursor: "default"
+        }
+      }}
+      onClick={onClick}
+    >
+      <Icon size={15} color="buttonForeground-secondary" />
+      {title}
+    </Button>
+  );
+}
 
 const PROGRESS_RADIUS = 7;
 const PROGRESS_CIRCUMFERENCE = 2 * Math.PI * PROGRESS_RADIUS;
@@ -722,7 +820,8 @@ function Sidebar(props: SidebarProps) {
   const downloadStatus = useStore((store) => store.status);
   const cancelDownload = useStore((store) => store.cancel);
   const user = useUserStore((store) => store.user);
-  const result = usePromise(() => db.attachments.totalSize());
+  const nonce = useStore((store) => store.nonce);
+  const result = usePromise(() => db.attachments.totalSize(), [nonce]);
 
   const storagePercent =
     user?.totalStorage && user.totalStorage > 0
@@ -799,19 +898,10 @@ function Sidebar(props: SidebarProps) {
         </Flex>
       </Flex>
       <Flex sx={{ flexDirection: "column", gap: "spacing4" }}>
-        <Button
-          variant="secondary"
-          disabled={!!downloadStatus}
+        <SidebarAction
+          icon={PaintBrushHousehold}
           title={strings.clearCache()}
-          sx={{
-            ...sidebarActionStyle,
-            ":hover:not(:disabled)": { bg: "hover" },
-            ":disabled": {
-              opacity: 0.4,
-              bg: "transparent",
-              cursor: "default"
-            }
-          }}
+          disabled={!!downloadStatus}
           onClick={async () => {
             if (
               await ConfirmDialog.show({
@@ -825,12 +915,17 @@ function Sidebar(props: SidebarProps) {
               showToast("success", strings.cacheCleared());
             }
           }}
-        >
-          <PaintBrushHousehold size={15} color="buttonForeground-secondary" />
-          {strings.clearCache()}
-        </Button>
+        />
         {downloadStatus ? (
-          <Flex sx={{ ...sidebarActionStyle, py: 0, height: 35 }}>
+          <Flex
+            sx={{
+              alignItems: "center",
+              gap: "spacing3",
+              width: "100%",
+              px: "spacing3",
+              height: 35
+            }}
+          >
             <ProgressCircle
               progress={downloadStatus.current / downloadStatus.total}
             />
@@ -866,18 +961,11 @@ function Sidebar(props: SidebarProps) {
             </Button>
           </Flex>
         ) : (
-          <Button
-            variant="secondary"
+          <SidebarAction
+            icon={ArrowDownSvgIcon}
             title={strings.downloadAllAttachments()}
-            sx={{
-              ...sidebarActionStyle,
-              ":hover:not(:disabled)": { bg: "hover" }
-            }}
             onClick={() => onDownloadAll()}
-          >
-            <ArrowDownSvgIcon size={15} color="buttonForeground-secondary" />
-            {strings.downloadAllAttachments()}
-          </Button>
+          />
         )}
         <Box sx={{ height: "1px", bg: "separator" }} />
         <Flex sx={{ flexDirection: "column", gap: "spacing3" }}>
@@ -923,29 +1011,33 @@ function Sidebar(props: SidebarProps) {
 }
 
 async function getCounts(): Promise<Record<Route, number>> {
-  return {
-    all: await db.attachments.all.count(),
-    documents: await db.attachments.documents.count(),
-    images: await db.attachments.images.count(),
-    videos: await db.attachments.videos.count(),
-    audio: await db.attachments.audios.count(),
-    uploads: await db.attachments.pending.count(),
-    orphaned: await db.attachments.orphaned.count()
-  };
+  const counts = await Promise.all(
+    ROUTE_IDS.map((route) => filterAttachments(route).count())
+  );
+  return Object.fromEntries(
+    ROUTE_IDS.map((route, i) => [route, counts[i]])
+  ) as Record<Route, number>;
 }
 
+const ROUTE_IDS: Route[] = [
+  "all",
+  "images",
+  "documents",
+  "videos",
+  "audio",
+  "uploads",
+  "orphaned"
+];
+
 function filterAttachments(route: Route) {
-  return route === "all"
-    ? db.attachments.all
-    : route === "images"
-    ? db.attachments.images
-    : route === "videos"
-    ? db.attachments.videos
-    : route === "documents"
-    ? db.attachments.documents
-    : route === "orphaned"
-    ? db.attachments.orphaned
-    : route === "audio"
-    ? db.attachments.audios
-    : db.attachments.pending;
+  const filters = {
+    all: db.attachments.all,
+    images: db.attachments.images,
+    documents: db.attachments.documents,
+    videos: db.attachments.videos,
+    audio: db.attachments.audios,
+    uploads: db.attachments.pending,
+    orphaned: db.attachments.orphaned
+  } satisfies Record<Route, unknown>;
+  return filters[route];
 }

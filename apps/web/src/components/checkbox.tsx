@@ -17,10 +17,15 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { Checkbox as CheckboxIcon, CheckboxUnchecked } from "./icons";
+import {
+  Checkbox as CheckboxIcon,
+  CheckboxIntermediate,
+  CheckboxUnchecked
+} from "./icons";
 
 type CheckboxProps = {
   checked: boolean;
+  indeterminate?: boolean;
   onToggle?: (
     event:
       | React.MouseEvent<HTMLDivElement>
@@ -29,27 +34,33 @@ type CheckboxProps = {
   "aria-label": string;
   "data-test-id"?: string;
   size?: number;
-  checkboxUncheckedIconColor: string;
-  checkboxUncheckedIconClassname?: string;
+  uncheckedIconColor: string;
+  uncheckedIconClassname?: string;
 };
 
 export function Checkbox(props: CheckboxProps) {
   const {
     checked,
+    indeterminate,
     onToggle,
     "aria-label": ariaLabel,
     "data-test-id": dataTestId,
     size = 18,
-    checkboxUncheckedIconColor,
-    checkboxUncheckedIconClassname
+    uncheckedIconColor,
+    uncheckedIconClassname
   } = props;
 
-  const Icon = checked ? CheckboxIcon : CheckboxUnchecked;
+  const isActive = checked || indeterminate;
+  const Icon = checked
+    ? CheckboxIcon
+    : indeterminate
+    ? CheckboxIntermediate
+    : CheckboxUnchecked;
 
   return (
     <Icon
       role="checkbox"
-      aria-checked={checked}
+      aria-checked={indeterminate && !checked ? "mixed" : checked}
       aria-label={ariaLabel}
       tabIndex={0}
       data-test-id={dataTestId}
@@ -69,8 +80,8 @@ export function Checkbox(props: CheckboxProps) {
         }
       }}
       size={size}
-      color={checked ? "accent" : checkboxUncheckedIconColor}
-      className={checked ? undefined : checkboxUncheckedIconClassname}
+      color={isActive ? "accent" : uncheckedIconColor}
+      className={isActive ? undefined : uncheckedIconClassname}
       sx={{
         alignItems: "center",
         cursor: "pointer",

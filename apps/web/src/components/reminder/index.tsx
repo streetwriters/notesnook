@@ -130,8 +130,8 @@ function Reminder(props: ReminderProps) {
                 }
                 data-test-id="reminder-complete"
                 size={15}
-                checkboxUncheckedIconColor="border"
-                checkboxUncheckedIconClassname="reminder-checkbox-unchecked-icon"
+                uncheckedIconColor="border"
+                uncheckedIconClassname="reminder-checkbox-unchecked-icon"
               />
               <Text
                 data-test-id="title"
