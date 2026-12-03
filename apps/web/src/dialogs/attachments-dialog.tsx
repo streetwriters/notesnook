@@ -71,7 +71,7 @@ import {
 } from "../components/virtualized-table";
 import { FlexScrollContainer } from "../components/scroll-container";
 import { BaseDialogProps, DialogManager } from "../common/dialog-manager";
-import { ConfirmDialog } from "./confirm";
+import { ClearCacheDialog } from "./clear-cache-dialog";
 import { showToast } from "../utils/toast";
 import { Loader } from "../components/loader";
 import { strings } from "@notesnook/intl";
@@ -509,7 +509,7 @@ export const AttachmentsDialog = DialogManager.register(
                   >
                     {query
                       ? strings.noResultsForSearch(query)
-                      : strings.noAttachments()}
+                      : "No attachments yet. Upload a file to get started."}
                   </Text>
                 </Flex>
               </Flex>
@@ -903,14 +903,7 @@ function Sidebar(props: SidebarProps) {
           title={strings.clearCache()}
           disabled={!!downloadStatus}
           onClick={async () => {
-            if (
-              await ConfirmDialog.show({
-                title: strings.clearCacheConfirm(),
-                subtitle: strings.clearCacheConfirmDesc(),
-                negativeButtonText: strings.no(),
-                positiveButtonText: strings.yes()
-              })
-            ) {
+            if (await ClearCacheDialog.show({})) {
               await db.fs().clear();
               showToast("success", strings.cacheCleared());
             }
