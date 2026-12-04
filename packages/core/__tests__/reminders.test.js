@@ -505,3 +505,59 @@ async function compareReminder(reminder) {
     dayjs(getUpcomingReminderTime(reminder)).second(0).millisecond(0).valueOf()
   );
 }
+
+test("default reminder queries use the current time without SQLite 'now'", async () => {
+  const db = await databaseTest();
+  const now = new Date(2024, 0, 9, 17, 0, 0, 0);
+  const reminders = [
+    { mode: "once", date: new Date(2024, 0, 9, 18, 0).getTime() },
+    { mode: "once", date: new Date(2024, 0, 9, 16, 0).getTime() },
+    {
+      mode: "repeat",
+      recurringMode: "day",
+      date: new Date(2024, 0, 1, 9, 30).getTime()
+    },
+    {
+      mode: "repeat",
+      recurringMode: "week",
+      selectedDays: [1, 4],
+      date: new Date(2024, 0, 1, 20, 15).getTime()
+    },
+    {
+      mode: "repeat",
+      recurringMode: "month",
+      selectedDays: [5, 20],
+      date: new Date(2024, 0, 1, 8, 45).getTime()
+    }
+  ].map((reminder) => ({ ...reminder, title: "Random reminder" }));
+
+  MockDate.set(now);
+  try {
+    for (const reminder of reminders) {
+      const id = await db.reminders.add(reminder);
+      const query = db
+        .sql()
+        .selectFrom("reminders")
+        .select([
+          createUpcomingReminderTimeQuery().as("dueDate"),
+          createIsReminderActiveQuery().as("isActive")
+        ])
+        .where("id", "=", id);
+
+      expect(query.compile().parameters).not.toContain("now");
+
+      const result = await query.executeTakeFirstOrThrow();
+      expect(result.isActive).toBe(Number(isReminderActive(reminder)));
+      expect(result.dueDate).toBe(
+        reminder.mode === "once"
+          ? reminder.date
+          : dayjs(getUpcomingReminderTime(reminder))
+              .second(0)
+              .millisecond(0)
+              .valueOf()
+      );
+    }
+  } finally {
+    MockDate.reset();
+  }
+});

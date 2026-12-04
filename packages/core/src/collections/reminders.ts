@@ -283,7 +283,11 @@ export function isReminderActive(reminder: Reminder) {
   );
 }
 
-export function createUpcomingReminderTimeQuery(unix = "now") {
+// wa-sqlite's JS VFSes on web don't implement xCurrentTime, so SQLite's
+// 'now' crashes with "null function".
+export function createUpcomingReminderTimeQuery(
+  unix = new Date().toISOString()
+) {
   const now = sql`datetime(${unix}, 'localtime')`;
   const today = sql`date(${unix}, 'localtime')`;
   // time of day at which the reminder fires
@@ -330,7 +334,8 @@ export function createUpcomingReminderTimeQuery(unix = "now") {
 `.$castTo<number>();
 }
 
-export function createIsReminderActiveQuery(now = "now") {
+// see createUpcomingReminderTimeQuery for why 'now' isn't used
+export function createIsReminderActiveQuery(now = new Date().toISOString()) {
   return sql`IIF(
     (disabled IS NULL OR disabled = 0)
     AND (mode != 'once'
