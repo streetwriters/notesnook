@@ -56,8 +56,14 @@ class Vault {
         }
       },
       validate: async ({ password }) => {
-        await db.vault.clear(password);
-        return true;
+        try {
+          await db.vault.clear(password);
+          return true;
+        } catch (e) {
+          if (e instanceof Error && e.message === VAULT_ERRORS.wrongPassword)
+            return false;
+          throw e;
+        }
       }
     });
   }
@@ -139,7 +145,13 @@ class Vault {
         }
       },
       validate: async ({ oldPassword, newPassword }) => {
-        await db.vault.changePassword(oldPassword, newPassword);
+        try {
+          await db.vault.changePassword(oldPassword, newPassword);
+        } catch (e) {
+          if (e instanceof Error && e.message === VAULT_ERRORS.wrongPassword)
+            return false;
+          throw e;
+        }
         showToast("success", strings.passwordChangedSuccessfully());
         return true;
       }
