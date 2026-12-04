@@ -48,10 +48,13 @@ export class WaSqliteWorkerMultipleTabDriver implements Driver {
   private connectionMutex = new Mutex();
   private initializationMutex = new Mutex();
   private readonly serviceName;
+  private readonly connectionLockName;
+  private releaseConnectionLock?: () => void;
 
   constructor(private readonly config: Config) {
     console.log("multi tab driver", config.dbName);
     this.serviceName = `${config.dbName}-service`;
+    this.connectionLockName = `${config.dbName}-connection`;
   }
 
   async init(): Promise<void> {
@@ -172,6 +175,7 @@ export class WaSqliteWorkerMultipleTabDriver implements Driver {
     await this.initializationMutex.waitForUnlock();
     if (this.initializing) {
       await this.initializationMutex.acquire();
+      await this.#acquireConnectionLock();
       return this.connection;
     }
 
@@ -179,7 +183,21 @@ export class WaSqliteWorkerMultipleTabDriver implements Driver {
     // until the single connection has been released.
     await this.connectionMutex.waitForUnlock();
     await this.connectionMutex.acquire();
+    await this.#acquireConnectionLock();
     return this.connection;
+  }
+
+  #acquireConnectionLock() {
+    return new Promise<void>((resolve) => {
+      navigator.locks.request(
+        this.connectionLockName,
+        () =>
+          new Promise<void>((release) => {
+            this.releaseConnectionLock = release;
+            resolve();
+          })
+      );
+    });
   }
 
   async beginTransaction(connection: DatabaseConnection): Promise<void> {
@@ -195,6 +213,9 @@ export class WaSqliteWorkerMultipleTabDriver implements Driver {
   }
 
   async releaseConnection(): Promise<void> {
+    const releaseConnectionLock = this.releaseConnectionLock;
+    this.releaseConnectionLock = undefined;
+    releaseConnectionLock?.();
     this.connectionMutex.release();
   }
 

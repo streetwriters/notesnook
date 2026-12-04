@@ -153,6 +153,7 @@ module.exports = {
         arch: ["x64", "arm64"]
       }
     ],
+    signExts: [".node", ".dll"],
     signtoolOptions: {
       signingHashAlgorithms: ["sha256"],
       sign: "./scripts/sign.js"
