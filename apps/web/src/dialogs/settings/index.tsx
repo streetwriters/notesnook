@@ -962,7 +962,7 @@ export function SelectComponent(props: Omit<DropdownSettingComponent, "type">) {
       options={options.map((o) => ({ ...o, value: String(o.value) }))}
       onChange={onSelectionChanged}
       menuPosition={{ align: "end", yOffset: 5 }}
-      menuSx={{ minWidth: "100px" }}
+      menuSx={{ minWidth: "180px" }}
     />
   );
 }
