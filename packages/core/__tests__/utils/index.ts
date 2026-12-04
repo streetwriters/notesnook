@@ -54,7 +54,7 @@ const TEST_NOTEBOOK2: Partial<Notebook> = {
   description: "Test Description 2"
 };
 
-function databaseTest(type: "memory" | "persistent" = "memory") {
+function createTestDatabase(type: "memory" | "persistent" = "memory") {
   const dir = path.join(tmpdir(), "notesnook-tests-tmp");
   if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
   const dbPath = path.join(dir, `notesnook-${getId()}.sql`);
@@ -83,6 +83,11 @@ function databaseTest(type: "memory" | "persistent" = "memory") {
   betterTrigram.load(betterSqliteDb);
   fts5Html.load(betterSqliteDb);
   betterSqliteDb.loadExtension(getLoadablePath());
+  return db;
+}
+
+function databaseTest(type: "memory" | "persistent" = "memory") {
+  const db = createTestDatabase(type);
   return db.init().then(() => db);
 }
 
@@ -143,6 +148,7 @@ async function loginFakeUser(db) {
 
 export {
   databaseTest,
+  createTestDatabase,
   notebookTest,
   noteTest,
   IMG_CONTENT,

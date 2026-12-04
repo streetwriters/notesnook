@@ -372,7 +372,16 @@ class Database {
     await changeDatabasePassword(this._sql, password);
   }
 
-  async init() {
+  private initPromise?: Promise<void>;
+  init() {
+    this.initPromise ||= this.initialize().catch((e) => {
+      this.initPromise = undefined;
+      throw e;
+    });
+    return this.initPromise;
+  }
+
+  private async initialize() {
     if (!this.options)
       throw new Error(
         "options not specified. Did you forget to call db.setup()?"
