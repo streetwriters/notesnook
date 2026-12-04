@@ -24,7 +24,11 @@ import {
   TreeNode,
   moveItem
 } from "../src/dialogs/settings/components/customize-toolbar";
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
+
+vi.mock("../src/common", () => ({}));
+vi.mock("@notesnook/ui", () => ({}));
+vi.mock("../src/common/toolbar-config", () => ({}));
 
 describe("moveItem function", () => {
   it("should correctly set depth when moving item from subgroup to main group", () => {
