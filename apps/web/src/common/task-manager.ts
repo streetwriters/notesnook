@@ -64,19 +64,23 @@ export class TaskManager {
           key: statusTask.id,
           status: task.title
         });
-        const result = await statusTask.action((progress) => {
-          let percentage: number | undefined = undefined;
-          if (progress.current && progress.total)
-            percentage = Math.round((progress.current / progress.total) * 100);
+        try {
+          return await statusTask.action((progress) => {
+            let percentage: number | undefined = undefined;
+            if (progress.current && progress.total)
+              percentage = Math.round(
+                (progress.current / progress.total) * 100
+              );
 
-          updateStatus({
-            key: statusTask.id,
-            status: progress.text,
-            progress: percentage
+            updateStatus({
+              key: statusTask.id,
+              status: progress.text,
+              progress: percentage
+            });
           });
-        });
-        removeStatus(statusTask.id);
-        return result;
+        } finally {
+          removeStatus(statusTask.id);
+        }
       }
       case "modal": {
         return (await ProgressDialog.show({
