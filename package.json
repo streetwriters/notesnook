@@ -105,6 +105,7 @@
           "start:desktop",
           "test:e2e",
           "test",
+          "test:unit",
           "run-android",
           "run-ios",
           "build-ios",

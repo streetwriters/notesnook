@@ -31,6 +31,27 @@ jobs:
     steps:
       - run: echo true
 
+  unit-test:
+    needs: authorize
+    name: 🧪 Unit tests
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.ref }}
+
+      - name: Setup Node
+        uses: ./.github/actions/setup-node-with-cache
+
+      - name: Install packages
+        run: |
+          npm ci --ignore-scripts --prefer-offline --no-audit
+          npm run bootstrap -- --scope=web
+
+      - name: Run unit tests
+        run: npm run tx @notesnook/web:test:unit
+
   build:
     needs: authorize
     name: Build
