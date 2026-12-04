@@ -17,7 +17,11 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { Virtualizer, useVirtualizer } from "@tanstack/react-virtual";
+import {
+  Virtualizer,
+  measureElement,
+  useVirtualizer
+} from "@tanstack/react-virtual";
 import { Box, BoxProps } from "@theme-ui/components";
 import React, { useLayoutEffect, useRef, useState } from "react";
 
@@ -77,6 +81,9 @@ export function VirtualizedList<T, C>(props: VirtualizedListProps<T, C>) {
     getScrollElement: () =>
       scrollElement || containerRef.current?.closest(".ms-container") || null,
     scrollMargin: scrollMargin ?? measuredOffset,
+    measureElement: (element, entry, instance) =>
+      measureElement(element, entry, instance) ||
+      estimatedSize + (itemGap || 0),
     overscan
   });
 
