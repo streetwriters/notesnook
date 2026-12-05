@@ -24,15 +24,22 @@ import {
   DecorationSource,
   ViewMutationRecord
 } from "prosemirror-view";
-import { Node as PMNode } from "prosemirror-model";
+import { Attrs, Node as PMNode } from "prosemirror-model";
 import { NodeSelection } from "prosemirror-state";
 import { PortalProviderAPI } from "./react-portal-provider.js";
 import {
   ReactNodeViewProps,
   ReactNodeViewOptions,
   GetPosNode,
-  ContentDOM
+  NodeWithAttrs
 } from "./types.js";
+import {
+  patchDOMSpec,
+  renderDOMSpec,
+  RenderedDOMSpec
+} from "./node-view-dom.js";
+import { registerNodeViewStyles } from "./node-view-styles.js";
+import { jsxToDOMSpec } from "./node-view-jsx.js";
 import { Editor, NodeViewRendererProps } from "@tiptap/core";
 import { EmotionThemeProvider } from "@notesnook/theme";
 import { isAndroid, isiOS } from "../../utils/platform.js";
@@ -49,7 +56,8 @@ import { useToolbarStore } from "../../toolbar/stores/toolbar-store.js";
 const portalProviderAPI = new PortalProviderAPI();
 export class ReactNodeView<P extends ReactNodeViewProps> implements NodeView {
   private domRef!: HTMLElement;
-  private contentDOMWrapper?: Node;
+  private chromeDOM?: HTMLElement;
+  private renderedSpec?: RenderedDOMSpec;
 
   contentDOM?: HTMLElement;
   node: PMNode;
@@ -88,22 +96,35 @@ export class ReactNodeView<P extends ReactNodeViewProps> implements NodeView {
    * first render.
    */
   init() {
-    this.domRef = this.createDomRef();
-    this.domRef.ondragstart = (ev) => this.onDragStart(ev);
+    if (this.options.styles)
+      registerNodeViewStyles(this.node.type.name, this.options.styles);
 
-    const { dom: contentDOMWrapper, contentDOM } = this.getContentDOM() ?? {};
-
-    if (this.domRef && contentDOMWrapper) {
-      this.domRef.appendChild(contentDOMWrapper);
-      this.contentDOM = contentDOM ? contentDOM : contentDOMWrapper;
-      this.contentDOMWrapper = contentDOMWrapper || contentDOM;
+    if (this.options.dom) {
+      this.renderedSpec = renderDOMSpec(
+        jsxToDOMSpec(this.options.dom(this.node))
+      );
+      this.domRef = this.renderedSpec.dom;
+      this.contentDOM = this.renderedSpec.contentDOM;
+      this.chromeDOM = document.createElement(
+        this.node.isInline ? "span" : "div"
+      );
+      this.chromeDOM.setAttribute("contenteditable", "false");
+      this.chromeDOM.style.display = "contents";
+      this.domRef.prepend(this.chromeDOM);
+    } else {
+      this.domRef = this.createDomRef();
     }
+    this.domRef.ondragstart = (ev) => this.onDragStart(ev);
 
     // @see ED-3790
     // something gets messed up during mutation processing inside of a
     // nodeView if DOM structure has nested plain "div"s, it doesn't see the
     // difference between them and it kills the nodeView
     this.domRef.classList.add(`${this.node.type.name}-view-content-wrap`);
+    this.options.onUpdate?.(this.node, {
+      dom: this.domRef,
+      contentDOM: this.contentDOM
+    });
     this.render();
 
     return this;
@@ -122,12 +143,10 @@ export class ReactNodeView<P extends ReactNodeViewProps> implements NodeView {
       delete this.domRef.dataset.hidden;
     }
 
-    portalProviderAPI.render(this.Component, this.domRef);
+    portalProviderAPI.render(this.Component, this.chromeDOM || this.domRef);
   }
 
   createDomRef(): HTMLElement {
-    if (this.options.wrapperFactory) return this.options.wrapperFactory();
-
     if (!this.node.isInline) {
       return document.createElement("div");
     }
@@ -136,36 +155,10 @@ export class ReactNodeView<P extends ReactNodeViewProps> implements NodeView {
     return htmlElement;
   }
 
-  getContentDOM(): ContentDOM {
-    if (!this.options.contentDOMFactory) return;
-    if (this.options.contentDOMFactory === true) {
-      const content = document.createElement("div");
-      content.classList.add(
-        `${this.node.type.name.toLowerCase()}-content-wrapper`
-      );
-      content.style.whiteSpace = "inherit";
-      // caret is not visible if content element width is 0px
-      content.style.minWidth = "20px";
-      return { dom: content };
-    }
-    return this.options.contentDOMFactory?.(this.node);
-  }
-
   #updatePos() {
     this.pos = this.getPos();
     this.posEnd = this.pos + this.node.nodeSize;
   }
-
-  handleRef = (node: HTMLElement | null) => this._handleRef(node);
-
-  private _handleRef = (node: HTMLElement | null) => {
-    const contentDOM = this.contentDOMWrapper || this.contentDOM;
-
-    // move the contentDOM node inside the inner reference after rendering
-    if (node && contentDOM && !node.contains(contentDOM)) {
-      node.appendChild(contentDOM);
-    }
-  };
 
   Component: FunctionComponent = () => {
     if (!this.options.component) return null;
@@ -185,7 +178,7 @@ export class ReactNodeView<P extends ReactNodeViewProps> implements NodeView {
           editor={this.editor}
           getPos={this.getPos}
           node={this.node}
-          forwardRef={this._handleRef}
+          contentDOM={this.contentDOM}
           selected={this.selected}
           updateAttributes={(attr, options) =>
             this.updateAttributes(
@@ -239,12 +232,20 @@ export class ReactNodeView<P extends ReactNodeViewProps> implements NodeView {
 
     // View should not process a re-render if this is false.
     // We dont want to destroy the view, so we return true.
-    if (!this.viewShouldUpdate(node)) {
-      this.node = node;
-      return true;
-    }
+    if (
+      this.renderedSpec &&
+      this.options.dom &&
+      !patchDOMSpec(this.renderedSpec, jsxToDOMSpec(this.options.dom(node)))
+    )
+      return false;
 
+    const shouldUpdate = this.viewShouldUpdate(node);
     this.node = node;
+    this.options.onUpdate?.(node, {
+      dom: this.domRef,
+      contentDOM: this.contentDOM
+    });
+    if (!shouldUpdate) return true;
 
     this.#updatePos();
 
@@ -482,7 +483,7 @@ export class ReactNodeView<P extends ReactNodeViewProps> implements NodeView {
   }
 
   destroy() {
-    portalProviderAPI.remove(this.domRef);
+    portalProviderAPI.remove(this.chromeDOM || this.domRef);
     this.domRef.remove();
   }
 }
@@ -499,6 +500,22 @@ export function createNodeView<TProps extends ReactNodeViewProps>(
       component
     }).init();
   };
+}
+
+export function defineReactNodeView<TAttributes = Attrs>(
+  options: Omit<
+    ReactNodeViewOptions<ReactNodeViewProps<TAttributes>>,
+    "dom" | "component"
+  > & {
+    component: React.ComponentType<ReactNodeViewProps<TAttributes>>;
+    dom?: (node: NodeWithAttrs<TAttributes>) => React.ReactElement;
+  }
+) {
+  const { component, ...rest } = options;
+  return createNodeView(
+    component as unknown as React.ComponentType<ReactNodeViewProps>,
+    rest as Omit<ReactNodeViewOptions<ReactNodeViewProps>, "component">
+  );
 }
 
 function forceHandleDrag(event: DragEvent, editor: Editor) {

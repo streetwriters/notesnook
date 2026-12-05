@@ -18,7 +18,6 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { FunctionComponent, PropsWithChildren } from "react";
-import { flushSync } from "react-dom";
 import { EventDispatcher } from "./event-dispatcher.js";
 import { Root, createRoot } from "react-dom/client";
 
@@ -45,15 +44,11 @@ export class PortalProviderAPI extends EventDispatcher<Portals> {
 
   render(Component: FunctionComponent, container: HTMLElement) {
     const root = this.roots.get(container) || createRoot(container);
-    flushSync(() => root.render(<Component />));
+    root.render(<Component />);
     this.roots.set(container, root);
   }
 
   remove(container: HTMLElement) {
-    // if container is already unmounted (maybe by prosemirror),
-    // no need to proceed
-    if (!container.parentNode) return;
-
     const root = this.roots.get(container);
     if (!root) return;
     this.roots.delete(container);
