@@ -3288,5 +3288,6 @@ Continue without attachments?`,
     t`Not enough storage space available. Free up some space and try again.`,
   uploadFailed: () => t`File upload failed`,
   uploadNetworkError: () =>
-    t`The upload was interrupted by a network problem. It will retry automatically when your connection is back.`
+    t`The upload was interrupted by a network problem. It will retry automatically when your connection is back.`,
+  invalidDiscountCode: () => t`This discount code is invalid or has expired.`
 };
