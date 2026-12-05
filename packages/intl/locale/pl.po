@@ -3677,7 +3677,7 @@ msgstr "Przekroczono limit rozmiaru pliku. Przejdź na wyższy plan."
 msgid "File too big"
 msgstr "Plik zbyt duży"
 
-#: src/strings.ts:3287
+#: src/strings.ts:3289
 msgid "File upload failed"
 msgstr "Nie udało się przesłać pliku"
 
@@ -5327,7 +5327,7 @@ msgstr "Brak"
 msgid "Normal mode"
 msgstr "Tryb normalny"
 
-#: src/strings.ts:3287
+#: src/strings.ts:3288
 msgid "Not enough storage space available. Free up some space and try again."
 msgstr ""
 
@@ -8082,7 +8082,7 @@ msgstr "Przypomnienie rozpocznie się {date} o {time}."
 msgid "The security key for unlocking the app. This is the most secure method."
 msgstr "Klucz bezpieczeństwa do odblokowania aplikacji. To najbezpieczniejsza metoda."
 
-#: src/strings.ts:3289
+#: src/strings.ts:3291
 msgid "The upload was interrupted by a network problem. It will retry automatically when your connection is back."
 msgstr "Przesyłanie zostało przerwane z powodu problemu z siecią. Ponowna próba nastąpi automatycznie po przywróceniu połączenia."
 
@@ -8109,6 +8109,10 @@ msgstr "Ta operacja jest NIEODWRACALNA."
 #: src/strings.ts:155
 msgid "This device"
 msgstr "To urządzenie"
+
+#: src/strings.ts:3292
+msgid "This discount code is invalid or has expired."
+msgstr ""
 
 #: src/strings.ts:1563
 msgid "This error can be fixed by rebuilding the search index. This action won't result in any kind of data loss."

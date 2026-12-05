@@ -558,6 +558,16 @@ export function CheckoutPricing(props: CheckoutPricingProps) {
             </Button>
           )}
         </Flex>
+        {!isApplyingCoupon && pricingInfo.invalidCoupon ? (
+          <Text
+            variant="subBody"
+            color="paragraph-error"
+            sx={{ alignSelf: "flex-end" }}
+            data-test-id="checkout-coupon-invalid"
+          >
+            {strings.invalidDiscountCode()}
+          </Text>
+        ) : null}
         <Flex
           sx={{ justifyContent: "space-between", alignSelf: "stretch" }}
           data-test-id={`checkout-price-item`}
