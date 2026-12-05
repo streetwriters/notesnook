@@ -26,7 +26,7 @@ import {
 } from "prosemirror-view";
 import { Attrs, Node as PMNode } from "prosemirror-model";
 import { NodeSelection } from "prosemirror-state";
-import { PortalProviderAPI } from "./react-portal-provider.js";
+import { getPortalProvider } from "./react-portal-provider.js";
 import {
   ReactNodeViewProps,
   ReactNodeViewOptions,
@@ -41,9 +41,7 @@ import {
 import { registerNodeViewStyles } from "./node-view-styles.js";
 import { jsxToDOMSpec } from "./node-view-jsx.js";
 import { Editor, NodeViewRendererProps } from "@tiptap/core";
-import { EmotionThemeProvider } from "@notesnook/theme";
 import { isAndroid, isiOS } from "../../utils/platform.js";
-import { useToolbarStore } from "../../toolbar/stores/toolbar-store.js";
 
 // This is hacky workaround to manually handle serialization when
 // drag/dropping on mobile devices.
@@ -53,7 +51,6 @@ import { useToolbarStore } from "../../toolbar/stores/toolbar-store.js";
 //     slice: Slice
 //   ): { dom: HTMLElement; text: string };
 // }
-const portalProviderAPI = new PortalProviderAPI();
 export class ReactNodeView<P extends ReactNodeViewProps> implements NodeView {
   private domRef!: HTMLElement;
   private chromeDOM?: HTMLElement;
@@ -143,7 +140,10 @@ export class ReactNodeView<P extends ReactNodeViewProps> implements NodeView {
       delete this.domRef.dataset.hidden;
     }
 
-    portalProviderAPI.render(this.Component, this.chromeDOM || this.domRef);
+    getPortalProvider(this.editor).render(
+      this.Component,
+      this.chromeDOM || this.domRef
+    );
   }
 
   createDomRef(): HTMLElement {
@@ -163,34 +163,24 @@ export class ReactNodeView<P extends ReactNodeViewProps> implements NodeView {
   Component: FunctionComponent = () => {
     if (!this.options.component) return null;
     return (
-      <EmotionThemeProvider
-        scope="editor"
-        injectCssVars={false}
-        theme={
-          useToolbarStore.getState().isMobile
-            ? { space: [0, 10, 12, 20] }
-            : undefined
+      <this.options.component
+        {...(this.options.props as P)}
+        pos={this.pos}
+        editor={this.editor}
+        getPos={this.getPos}
+        node={this.node}
+        contentDOM={this.contentDOM}
+        selected={this.selected}
+        updateAttributes={(attr, options) =>
+          this.updateAttributes(
+            attr,
+            this.getPos(),
+            options?.addToHistory,
+            options?.preventUpdate,
+            options?.forceUpdate
+          )
         }
-      >
-        <this.options.component
-          {...(this.options.props as P)}
-          pos={this.pos}
-          editor={this.editor}
-          getPos={this.getPos}
-          node={this.node}
-          contentDOM={this.contentDOM}
-          selected={this.selected}
-          updateAttributes={(attr, options) =>
-            this.updateAttributes(
-              attr,
-              this.getPos(),
-              options?.addToHistory,
-              options?.preventUpdate,
-              options?.forceUpdate
-            )
-          }
-        />
-      </EmotionThemeProvider>
+      />
     );
   };
 
@@ -483,7 +473,7 @@ export class ReactNodeView<P extends ReactNodeViewProps> implements NodeView {
   }
 
   destroy() {
-    portalProviderAPI.remove(this.chromeDOM || this.domRef);
+    getPortalProvider(this.editor).remove(this.chromeDOM || this.domRef);
     this.domRef.remove();
   }
 }
