@@ -28,6 +28,7 @@ import {
 } from "electron";
 import { isDevelopment } from "./utils";
 import { registerProtocol, PROTOCOL_URL } from "./utils/protocol";
+import { setupCheckout } from "./utils/checkout";
 import { configureAutoUpdater } from "./utils/autoupdater";
 import { getBackgroundColor, getTheme, setTheme } from "./utils/theme";
 import { setupMenu } from "./utils/menu";
@@ -140,11 +141,13 @@ async function createWindow() {
     webPreferences: {
       zoomFactor: config.zoomFactor,
       spellcheck: config.isSpellCheckerEnabled,
-      preload: __dirname + "/preload.js"
+      preload: __dirname + "/preload.js",
+      webviewTag: true
     }
   });
 
   createIPCHandler({ router, windows: [mainWindow] });
+  setupCheckout(mainWindow);
   globalThis.window = mainWindow;
   mainWindow.setMenuBarVisibility(false);
   mainWindowState.manage(mainWindow);
