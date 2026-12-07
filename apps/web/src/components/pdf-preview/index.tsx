@@ -577,7 +577,7 @@ function SearchPopover(props: SearchPopoverProps) {
             sx={{
               flex: 1,
               minWidth: 0,
-              height: "12px",
+              height: "20px",
               p: 0,
               border: "none",
               borderRadius: 0,
