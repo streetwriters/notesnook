@@ -456,7 +456,8 @@ export const AttachmentsDialog = DialogManager.register(
                       location: "below",
                       align: "end",
                       yOffset: 5
-                    }
+                    },
+                    sx: { minWidth: 180 }
                   });
                 }}
                 sx={{
