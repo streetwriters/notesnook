@@ -747,7 +747,7 @@ function SidebarAction({
         lineHeight: 1,
         color: "buttonForeground-secondary",
         textAlign: "left",
-        ":hover:not(:disabled)": { bg: "hover" },
+        ":hover:not(:disabled):not(:active)": { bg: "hover" },
         ":disabled": {
           opacity: 0.4,
           bg: "transparent",
@@ -873,7 +873,7 @@ function Sidebar(props: SidebarProps) {
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
         />
-        <Flex sx={{ flexDirection: "column" }}>
+        <Flex sx={{ flexDirection: "column", gap: "spacing1" }}>
           {routes.map((item) => (
             <NavigationItem
               key={item.id}
