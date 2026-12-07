@@ -687,7 +687,7 @@ export const useEditorEvents = (
         case EditorEvents.copyToClipboard: {
           Clipboard.setString(editorMessage.value as string);
           ToastManager.show({
-            message: strings.linkCopied(),
+            message: strings.copied(),
             type: "success"
           });
           break;
