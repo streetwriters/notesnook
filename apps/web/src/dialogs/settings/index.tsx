@@ -648,7 +648,7 @@ function SettingButton(props: {
       title={component.title}
       variant={BUTTON_VARIANTS[component.variant]}
       sx={{
-        fontSize: "xs",
+        fontSize: "sm",
         flexShrink: 0,
         ...(component.px ? { px: component.px } : {}),
         ...(component.variant === "secondary"
