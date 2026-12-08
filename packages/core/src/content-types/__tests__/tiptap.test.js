@@ -132,3 +132,12 @@ test("text export does not hard wrap long lines", () => {
   const tiptap = new Tiptap(`<p>${line}</p>`);
   expect(tiptap.toTXT()).toBe(line);
 });
+
+test("markdown export preserves leading indentation in code blocks", () => {
+  const tiptap = new Tiptap(
+    `<pre><code>\tconst x = 1;\n\tif (x) {\n\t\treturn x;\n\t}</code></pre>`
+  );
+  expect(tiptap.toMD()).toBe(
+    "```\n\tconst x = 1;\n\tif (x) {\n\t\treturn x;\n\t}\n```\n\n"
+  );
+});
