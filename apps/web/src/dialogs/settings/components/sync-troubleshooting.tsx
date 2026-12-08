@@ -22,6 +22,7 @@ import { Box, Button, Flex, Link, Text } from "@theme-ui/components";
 import { strings } from "@notesnook/intl";
 import { useStore as useAppStore } from "../../../stores/app-store";
 import { ConfirmDialog } from "../../confirm";
+import { SyncProgressDialog } from "../../sync-progress-dialog";
 import {
   CloudArrowDown,
   CloudArrowUp,
@@ -29,6 +30,13 @@ import {
   Loading,
   Warning
 } from "../../../components/icons";
+
+function forceSync(type: "send" | "fetch") {
+  const store = useAppStore.getState();
+  if (!store.isSyncEnabled) return;
+  store.sync({ force: true, type });
+  return SyncProgressDialog.show({});
+}
 
 const forcePush = () =>
   ConfirmDialog.show({
@@ -41,7 +49,7 @@ const forcePush = () =>
     negativeButtonText: strings.cancel()
   }).then((result) => {
     if (!result || !result.checks?.accept) return;
-    return useAppStore.getState().sync({ force: true, type: "send" });
+    return forceSync("send");
   });
 
 const forcePull = () =>
@@ -55,7 +63,7 @@ const forcePull = () =>
     negativeButtonText: strings.cancel()
   }).then((result) => {
     if (!result || !result.checks?.accept) return;
-    return useAppStore.getState().sync({ force: true, type: "fetch" });
+    return forceSync("fetch");
   });
 
 export function SyncTroubleshooting() {
