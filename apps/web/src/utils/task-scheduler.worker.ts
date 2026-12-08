@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { CronosTask, CronosExpression } from "cronosjs";
+import { CronosTask, CronosExpression, refreshSchedulerTimer } from "cronosjs";
 import { expose } from "comlink";
 
 const RUNNING_TASKS: Record<string, CronosTask> = {};
@@ -63,6 +63,22 @@ const module = {
     }
   }
 };
+
+const CLOCK_CHECK_INTERVAL = 60 * 1000;
+let lastClockCheck = Date.now();
+setInterval(() => {
+  const now = Date.now();
+  const drift = Math.abs(now - lastClockCheck - CLOCK_CHECK_INTERVAL);
+  lastClockCheck = now;
+  if (drift < 5000) return;
+
+  for (const id in RUNNING_TASKS) {
+    const nextRun = RUNNING_TASKS[id].nextRun;
+    if (nextRun && nextRun.getTime() <= now)
+      globalThis.postMessage({ type: "task-run", id });
+  }
+  refreshSchedulerTimer();
+}, CLOCK_CHECK_INTERVAL);
 
 expose(module);
 export type TaskScheduler = typeof module;
