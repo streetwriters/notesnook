@@ -110,3 +110,25 @@ test("list blocks include their nested lists' content", () => {
   expect(blocks[0].content).toContain("child");
   expect(blocks[0].content).toContain("sibling");
 });
+
+test("markdown export preserves non-breaking spaces", () => {
+  const tiptap = new Tiptap(
+    `<p>at half past four.&nbsp;&nbsp;Nobody came</p><p>The map was <em>almost</em>&nbsp;right</p><p>IF gate = open<br>&nbsp;&nbsp;&nbsp;AND dog = gone<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ELSE note = under&#160;the stone</p>`
+  );
+  expect(tiptap.toMD()).toBe(
+    "at half past four.  Nobody came\n\nThe map was *almost* right\n\nIF gate = open  \n   AND dog = gone  \n      ELSE note = under the stone\n\n"
+  );
+});
+
+test("markdown export omits undefined code block language", () => {
+  const tiptap = new Tiptap(
+    `<pre class="language-undefined"><code>const x = 1;</code></pre>`
+  );
+  expect(tiptap.toMD()).toBe("```\nconst x = 1;\n```\n\n");
+});
+
+test("text export does not hard wrap long lines", () => {
+  const line = "word ".repeat(40).trim();
+  const tiptap = new Tiptap(`<p>${line}</p>`);
+  expect(tiptap.toTXT()).toBe(line);
+});

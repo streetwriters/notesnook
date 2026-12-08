@@ -74,6 +74,7 @@ const converter = new showdown.Converter();
 converter.setFlavor("original");
 
 const splitter = /\W+/gm;
+const NBSP_PLACEHOLDER = "\uE000";
 export class Tiptap {
   constructor(private data: string) {}
 
@@ -82,11 +83,16 @@ export class Tiptap {
   }
 
   toTXT() {
-    return convertHtmlToTxt(this.data);
+    return convertHtmlToTxt(this.data, false);
   }
 
   toMD() {
-    return converter.makeMarkdown(this.data);
+    return converter
+      .makeMarkdown(
+        this.data.replace(/&nbsp;|&#160;|&#xa0;|\u00a0/gi, NBSP_PLACEHOLDER)
+      )
+      .replace(new RegExp(NBSP_PLACEHOLDER, "g"), "\u00a0")
+      .replace(/^```(?:undefined|null)$/gm, "```");
   }
 
   toHeadline() {
