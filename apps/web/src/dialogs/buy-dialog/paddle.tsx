@@ -215,6 +215,7 @@ export function PaddleCheckout(props: PaddleCheckoutProps) {
               ref={webviewRef}
               src={webviewSrc.url}
               partition="checkout"
+              allowpopups={"true" as unknown as boolean}
               style={{
                 height: isLoading ? 0 : "1000px",
                 visibility: isLoading ? "hidden" : "visible",

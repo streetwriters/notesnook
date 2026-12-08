@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { BrowserWindow, session, shell } from "electron";
+import { BrowserWindow, session } from "electron";
 import path from "path";
 import { config } from "./config";
 
@@ -56,7 +56,9 @@ export function setupCheckout(window: BrowserWindow) {
   checkoutSession.webRequest.onBeforeRequest((details, callback) =>
     callback({
       cancel:
-        details.resourceType === "mainFrame" && !details.url.startsWith("data:")
+        details.resourceType === "mainFrame" &&
+        details.webContents?.getType() === "webview" &&
+        !details.url.startsWith("data:")
     })
   );
 
@@ -82,10 +84,10 @@ export function setupCheckout(window: BrowserWindow) {
   );
 
   window.webContents.on("did-attach-webview", (_event, contents) => {
-    contents.setWindowOpenHandler(({ url }) => {
-      if (url.startsWith("https://")) shell.openExternal(url);
-      return { action: "deny" };
-    });
+    contents.setWindowOpenHandler(() => ({
+      action: "allow",
+      overrideBrowserWindowOptions: { parent: window, autoHideMenuBar: true }
+    }));
     if (!checkoutURL) return;
     contents
       .loadURL(getCheckoutPage(checkoutURL), {
