@@ -141,3 +141,19 @@ test("markdown export preserves leading indentation in code blocks", () => {
     "```\n\tconst x = 1;\n\tif (x) {\n\t\treturn x;\n\t}\n```\n\n"
   );
 });
+
+test("markdown export preserves consecutive typed spaces", () => {
+  const tiptap = new Tiptap(
+    `<p>at half past four.  Nobody came</p><p>IF gate = open<br>   AND dog = gone</p>`
+  );
+  expect(tiptap.toMD()).toBe(
+    "at half past four.  Nobody came\n\nIF gate = open  \n\u00a0\u00a0\u00a0AND dog = gone\n\n"
+  );
+});
+
+test("markdown export keeps plain spaces in code blocks", () => {
+  const tiptap = new Tiptap(
+    `<pre><code>if (x) {\n&nbsp;&nbsp;return x;\n}</code></pre>`
+  );
+  expect(tiptap.toMD()).toBe("```\nif (x) {\n  return x;\n}\n```\n\n");
+});
