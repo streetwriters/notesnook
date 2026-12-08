@@ -63,10 +63,8 @@ export function PdfPreview(props: PdfPreviewProps) {
       renderExitFullScreenButton: (props) => (
         <Flex
           sx={{
-            position: "fixed",
+            position: "sticky",
             top: 0,
-            left: 0,
-            right: 0,
             zIndex: 2,
             alignItems: "center",
             bg: "background",
