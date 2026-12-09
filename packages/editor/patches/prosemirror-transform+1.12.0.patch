@@ -1,0 +1,26 @@
+diff --git a/node_modules/prosemirror-transform/dist/index.cjs b/node_modules/prosemirror-transform/dist/index.cjs
+index 41e662c..971d25a 100644
+--- a/node_modules/prosemirror-transform/dist/index.cjs
++++ b/node_modules/prosemirror-transform/dist/index.cjs
+@@ -1042,7 +1042,7 @@ function canJoin(doc, pos) {
+   return joinable($pos.nodeBefore, $pos.nodeAfter) && $pos.parent.canReplace(index, index + 1);
+ }
+ function canAppendWithSubstitutedLinebreaks(a, b) {
+-  if (!b.content.size) a.type.compatibleContent(b.type);
++  if (!b.content.size) return a.type.compatibleContent(b.type);
+   var match = a.contentMatchAt(a.childCount);
+   var linebreakReplacement = a.type.schema.linebreakReplacement;
+   for (var i = 0; i < b.childCount; i++) {
+diff --git a/node_modules/prosemirror-transform/dist/index.js b/node_modules/prosemirror-transform/dist/index.js
+index 850a20c..a18296d 100644
+--- a/node_modules/prosemirror-transform/dist/index.js
++++ b/node_modules/prosemirror-transform/dist/index.js
+@@ -1199,7 +1199,7 @@ function canJoin(doc, pos) {
+ }
+ function canAppendWithSubstitutedLinebreaks(a, b) {
+     if (!b.content.size)
+-        a.type.compatibleContent(b.type);
++        return a.type.compatibleContent(b.type);
+     let match = a.contentMatchAt(a.childCount);
+     let { linebreakReplacement } = a.type.schema;
+     for (let i = 0; i < b.childCount; i++) {
