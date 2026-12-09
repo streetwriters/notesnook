@@ -54,7 +54,9 @@ const PADDLE_API = IS_DEV
 const SUBSCRIBED_EVENTS: CheckoutEventNames[] = [
   CheckoutEventNames.CHECKOUT_LOADED,
   CheckoutEventNames.CHECKOUT_COMPLETED,
-  CheckoutEventNames.CHECKOUT_CUSTOMER_UPDATED
+  CheckoutEventNames.CHECKOUT_CUSTOMER_UPDATED,
+  CheckoutEventNames.CHECKOUT_DISCOUNT_APPLIED,
+  CheckoutEventNames.CHECKOUT_DISCOUNT_REMOVED
 ];
 
 type PaddleCheckoutProps = {
@@ -159,7 +161,10 @@ export function PaddleCheckout(props: PaddleCheckoutProps) {
       const pricingInfo = getPricingInfo(callback_data.data, {
         period: plan.period,
         currencyCode: callback_data.data.currency_code,
-        discountCode: coupon,
+        discountCode:
+          event_name === CheckoutEventNames.CHECKOUT_DISCOUNT_REMOVED
+            ? undefined
+            : coupon,
         countryCode: callback_data.data.customer?.address?.country_code
       });
       if (onPriceUpdated) onPriceUpdated(pricingInfo);
