@@ -158,7 +158,7 @@ export async function createBackup(
         .pipeThrough(createZipStream())
         .pipeTo(writeStream);
     }
-  });
+  }).catch((e) => e as Error);
   if (error) {
     showToast(
       "error",

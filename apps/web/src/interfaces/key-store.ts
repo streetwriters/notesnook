@@ -132,6 +132,7 @@ class KeyStore extends BaseStore<KeyStore> {
   #keyId = "key";
   #wrappingKeyId = "wrappingKey";
   #key?: CryptoKey;
+  #unlockListeners: (() => void)[] = [];
 
   credentials: SerializableCredential[] = [];
   secrets: Record<string, EncryptedData> = {};
@@ -143,6 +144,12 @@ class KeyStore extends BaseStore<KeyStore> {
     get: GetState<KeyStore>
   ) {
     super(setState, get);
+  }
+
+  set(...args: Parameters<BaseStore<KeyStore>["set"]>) {
+    super.set(...args);
+    if (this.get().isLocked) return;
+    for (const resolve of this.#unlockListeners.splice(0)) resolve();
   }
 
   activeCredentials = () => this.get().credentials.filter((c) => c.active);
@@ -358,8 +365,7 @@ class KeyStore extends BaseStore<KeyStore> {
   };
 
   setValue = async <T extends keyof Secrets>(name: T, value: Secrets[T]) => {
-    if (this.get().isLocked)
-      throw new Error("Please unlock the key store to set values.");
+    await this.waitForUnlock();
 
     const encryptedValue = await encrypt(value, await this.getKey());
     await this.#secretStore.set(name, encryptedValue).then(() =>
@@ -372,9 +378,8 @@ class KeyStore extends BaseStore<KeyStore> {
   getValue = async <T extends keyof Secrets>(
     name: T
   ): Promise<Secrets[T] | undefined> => {
-    const { isLocked, secrets } = this.get();
-    if (isLocked) throw new Error("Please unlock the key store to get values.");
-    const blob = secrets[name];
+    await this.waitForUnlock();
+    const blob = this.get().secrets[name];
     if (!blob) return;
     const decryptedBlob = await decrypt(blob, await this.getKey());
     if (defaultSecrets[name] instanceof ArrayBuffer)
@@ -406,6 +411,11 @@ class KeyStore extends BaseStore<KeyStore> {
     }
     await this.#metadataStore.delete("credentials");
     this.set({ credentials: [] });
+  };
+
+  private waitForUnlock = async () => {
+    while (this.get().isLocked)
+      await new Promise<void>((resolve) => this.#unlockListeners.push(resolve));
   };
 
   private getKey = async () => {
