@@ -567,46 +567,44 @@ export const AddReminderDialog = DialogManager.register(
                   {strings.reminderSelectDays()}
                 </Text>
                 <Flex sx={{ gap: "spacing3", alignItems: "stretch", flex: 1 }}>
-                  {recurringModes
-                    .find((item) => item.id === RecurringModes.WEEK)
-                    ?.options.map((day, i) => (
-                      <Button
-                        key={day}
-                        data-test-id={`day-${day}`}
-                        onClick={() => {
-                          setSelectedDays((days) => {
-                            const clone = days.slice();
-                            if (clone.indexOf(day) > -1)
-                              clone.splice(clone.indexOf(day), 1);
-                            else clone.push(day);
-                            return clone;
-                          });
-                        }}
-                        sx={{
-                          flex: 1,
-                          minWidth: 0,
-                          height: "auto",
-                          border: "1px solid",
-                          borderColor: selectedDays.includes(day)
-                            ? "transparent"
-                            : "border",
-                          borderRadius: "radius2",
-                          px: "spacing4",
-                          py: "spacing4",
-                          bg: selectedDays.includes(day)
-                            ? "background-selected"
-                            : "transparent",
-                          color: selectedDays.includes(day)
-                            ? "paragraph-selected"
-                            : "paragraph",
-                          fontSize: "sm",
-                          fontWeight: selectedDays.includes(day) ? 500 : "body",
-                          lineHeight: 1
-                        }}
-                      >
-                        {weekDays[i][0]}
-                      </Button>
-                    ))}
+                  {weekDays.map((day) => (
+                    <Button
+                      key={day}
+                      data-test-id={`day-${day}`}
+                      onClick={() => {
+                        setSelectedDays((days) => {
+                          const clone = days.slice();
+                          if (clone.indexOf(day) > -1)
+                            clone.splice(clone.indexOf(day), 1);
+                          else clone.push(day);
+                          return clone;
+                        });
+                      }}
+                      sx={{
+                        flex: 1,
+                        minWidth: 0,
+                        height: "auto",
+                        border: "1px solid",
+                        borderColor: selectedDays.includes(day)
+                          ? "transparent"
+                          : "border",
+                        borderRadius: "radius2",
+                        px: "spacing4",
+                        py: "spacing4",
+                        bg: selectedDays.includes(day)
+                          ? "background-selected"
+                          : "transparent",
+                        color: selectedDays.includes(day)
+                          ? "paragraph-selected"
+                          : "paragraph",
+                        fontSize: "sm",
+                        fontWeight: selectedDays.includes(day) ? 500 : "body",
+                        lineHeight: 1
+                      }}
+                    >
+                      {strings.weekDayNamesShort[day]()[0]}
+                    </Button>
+                  ))}
                 </Flex>
               </Flex>
             ) : null}
@@ -776,11 +774,10 @@ function timeFormat() {
 
 const WEEK_DAYS = [0, 1, 2, 3, 4, 5, 6] as const;
 const WEEK_DAYS_MON = [1, 2, 3, 4, 5, 6, 0] as const;
+type WeekDay = (typeof WEEK_DAYS)[number];
 
-export function getWeekDays(weekFormat: string) {
-  return (weekFormat === "Sun" ? WEEK_DAYS : WEEK_DAYS_MON).map((day) =>
-    strings.weekDayNamesShort[day]()
-  );
+export function getWeekDays(weekFormat: string): readonly WeekDay[] {
+  return weekFormat === "Sun" ? WEEK_DAYS : WEEK_DAYS_MON;
 }
 
 function getMonthNames() {
@@ -796,7 +793,7 @@ export function getReminderRepeatText(
   recurringMode: ValueOf<typeof RecurringModes>,
   selectedDays: number[],
   date: Dayjs,
-  weekDays: string[]
+  weekDays: readonly WeekDay[]
 ) {
   const time = date.format(timeFormat());
 
@@ -829,16 +826,21 @@ export function getReminderRepeatText(
 function getSelectedDaysText(
   selectedDays: number[],
   recurringMode: ValueOf<typeof RecurringModes>,
-  weekDays: string[]
+  weekDays: readonly WeekDay[]
 ) {
+  const isWeekly = recurringMode === RecurringModes.WEEK;
   return [...selectedDays]
-    .sort((a, b) => a - b)
+    .sort((a, b) =>
+      isWeekly
+        ? weekDays.indexOf(a as WeekDay) - weekDays.indexOf(b as WeekDay)
+        : a - b
+    )
     .map((day, index) => {
       const isLast = index === selectedDays.length - 1;
       const isSecondLast = index === selectedDays.length - 2;
       const joinWith = isSecondLast ? " & " : isLast ? "" : ", ";
-      return recurringMode === RecurringModes.WEEK
-        ? weekDays[day] + joinWith
+      return isWeekly
+        ? strings.weekDayNamesShort[day as WeekDay]() + joinWith
         : `${day}${nth(day)} ${joinWith}`;
     })
     .join("");
