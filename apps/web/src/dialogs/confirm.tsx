@@ -18,7 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { Checkbox, Flex, Label, Text, Box } from "@theme-ui/components";
-import { useRef } from "react";
+import { ReactNode, useRef } from "react";
 import { mdToHtml } from "../utils/md";
 import Dialog from "../components/dialog";
 import { BaseDialogProps, DialogManager } from "../common/dialog-manager";
@@ -45,7 +45,7 @@ export type ConfirmDialogProps = BaseDialogProps<
     }
 > & {
   title: string;
-  subtitle?: string;
+  subtitle?: ReactNode;
   width?: number;
   positiveButtonText?: string;
   positiveButtonVariant?: string;

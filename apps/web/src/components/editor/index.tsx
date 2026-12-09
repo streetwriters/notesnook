@@ -26,7 +26,7 @@ import React, {
   useLayoutEffect,
   useCallback
 } from "react";
-import { Box, Button, Flex, Progress, Text } from "@theme-ui/components";
+import { Box, Button, Flex, Link, Progress, Text } from "@theme-ui/components";
 import Properties from "../properties";
 import {
   useEditorStore,
@@ -601,7 +601,18 @@ export function Editor(props: EditorProps) {
           if (!useUserStore.getState().isLoggedIn) {
             ConfirmDialog.show({
               title: strings.notLoggedIn(),
-              subtitle: strings.loginToUploadAttachments(),
+              subtitle: (
+                <>
+                  Login to upload attachments.{" "}
+                  <Link
+                    href="https://notesnook.com/help/faqs/login-to-upload-attachments"
+                    target="_blank"
+                    sx={{ color: "accent" }}
+                  >
+                    Read more
+                  </Link>
+                </>
+              ),
               positiveButtonText: strings.okay()
             });
             return;
