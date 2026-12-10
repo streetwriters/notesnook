@@ -51,7 +51,7 @@ type DialogProps = SxProp & {
   buttonsAlignment?: "start" | "center" | "end";
   title?: string;
   titleAction?: React.ReactNode;
-  description?: string;
+  description?: React.ReactNode;
   positiveButton?: DialogButtonProps | null;
   negativeButton?: DialogButtonProps | null;
   footer?: React.ReactNode;
