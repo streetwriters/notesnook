@@ -18,16 +18,23 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { useEffect } from "react";
-import { Box, Flex, Text } from "@theme-ui/components";
+import { Flex, Progress, Text } from "@theme-ui/components";
 import { keyframes } from "@emotion/react";
 import Dialog from "../components/dialog";
 import { BaseDialogProps, DialogManager } from "../common/dialog-manager";
 import { useStore as useAppStore } from "../stores/app-store";
 
 const slide = keyframes({
-  from: { left: "-40%" },
-  to: { left: "100%" }
+  from: { marginLeft: "-40%" },
+  to: { marginLeft: "100%" }
 });
+
+const indeterminateBar = {
+  width: "40%",
+  borderRadius: "150px",
+  bg: "currentcolor",
+  animation: `${slide} 1.2s ease-in-out infinite`
+};
 
 export const SyncProgressDialog = DialogManager.register(
   function SyncProgressDialog(props: BaseDialogProps<void>) {
@@ -85,28 +92,17 @@ export const SyncProgressDialog = DialogManager.register(
             mb: "spacing7"
           }}
         >
-          <Box
-            role="progressbar"
+          <Progress
+            aria-label="Syncing your data"
             sx={{
-              position: "relative",
-              overflow: "hidden",
               height: "7px",
               borderRadius: "150px",
-              bg: "background-secondary"
+              color: "accent",
+              bg: "background-secondary",
+              "&:indeterminate::-webkit-progress-bar": indeterminateBar,
+              "&:indeterminate::-moz-progress-bar": indeterminateBar
             }}
-          >
-            <Box
-              sx={{
-                position: "absolute",
-                top: 0,
-                bottom: 0,
-                width: "40%",
-                borderRadius: "150px",
-                bg: "accent",
-                animation: `${slide} 1.2s ease-in-out infinite`
-              }}
-            />
-          </Box>
+          />
           {progressText && (
             <Text
               sx={{
