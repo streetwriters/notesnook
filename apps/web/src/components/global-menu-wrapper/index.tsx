@@ -23,12 +23,12 @@ import useMobile from "../../hooks/use-mobile";
 
 function GlobalMenuWrapper() {
   const { isOpen, closeMenu } = useMenuTrigger();
-  const { items, options, isNative } = useMenu();
+  const { items, options } = useMenu();
   const isMobile = useMobile();
 
   return (
     <MenuPresenter
-      isOpen={isOpen && !isNative}
+      isOpen={isOpen}
       onClose={closeMenu}
       focusOnRender={!options.blocking}
       blocking={options.blocking}
