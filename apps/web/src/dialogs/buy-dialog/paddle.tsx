@@ -54,7 +54,9 @@ const PADDLE_API = IS_DEV
 const SUBSCRIBED_EVENTS: CheckoutEventNames[] = [
   CheckoutEventNames.CHECKOUT_LOADED,
   CheckoutEventNames.CHECKOUT_COMPLETED,
-  CheckoutEventNames.CHECKOUT_CUSTOMER_UPDATED
+  CheckoutEventNames.CHECKOUT_CUSTOMER_UPDATED,
+  CheckoutEventNames.CHECKOUT_DISCOUNT_APPLIED,
+  CheckoutEventNames.CHECKOUT_DISCOUNT_REMOVED
 ];
 
 type PaddleCheckoutProps = {
@@ -71,14 +73,23 @@ export function PaddleCheckout(props: PaddleCheckoutProps) {
   const appliedCouponCode = useRef<string>();
   const checkoutDataRef = useRef<CheckoutEventsData>();
   const checkoutRef = useRef<HTMLIFrameElement>(null);
+  const webviewRef = useRef<HTMLElement>(null);
+  const [webviewSrc, setWebviewSrc] = useState<{ url: string; key: number }>();
   const addressRef = useRef<CheckoutEventsCustomerAddress | undefined>();
   const isMobile = useMobile();
 
   const reloadCheckout = useCallback(() => {
-    if (!checkoutRef.current || !checkoutDataRef.current) return;
+    if (!checkoutDataRef.current) return;
+    const url = getCheckoutURL(checkoutDataRef.current.id, theme);
+    if (IS_DESKTOP_APP) {
+      setIsLoading(true);
+      setWebviewSrc((prev) => ({ url, key: (prev?.key || 0) + 1 }));
+      return;
+    }
+    if (!checkoutRef.current) return;
     setIsLoading(true);
     checkoutRef.current.src = "about:blank";
-    checkoutRef.current.src = getCheckoutURL(checkoutDataRef.current.id, theme);
+    checkoutRef.current.src = url;
   }, [theme]);
 
   useEffect(() => {
@@ -150,18 +161,34 @@ export function PaddleCheckout(props: PaddleCheckoutProps) {
       const pricingInfo = getPricingInfo(callback_data.data, {
         period: plan.period,
         currencyCode: callback_data.data.currency_code,
-        discountCode: coupon,
+        discountCode:
+          event_name === CheckoutEventNames.CHECKOUT_DISCOUNT_REMOVED
+            ? undefined
+            : coupon,
         countryCode: callback_data.data.customer?.address?.country_code
       });
       if (onPriceUpdated) onPriceUpdated(pricingInfo);
       appliedCouponCode.current = pricingInfo.coupon;
       checkoutDataRef.current = callback_data.data || checkoutDataRef.current;
     }
+    const webview = webviewRef.current;
+    function onIpcMessage(ev: Event) {
+      const { channel, args } = ev as Event & {
+        channel: string;
+        args: [PaddleEvent];
+      };
+      if (channel !== "paddle") return;
+      onMessage(
+        new MessageEvent("message", { origin: PADDLE_ORIGIN, data: args[0] })
+      );
+    }
     window.addEventListener("message", onMessage, false);
+    webview?.addEventListener("ipc-message", onIpcMessage);
     return () => {
       window.removeEventListener("message", onMessage, false);
+      webview?.removeEventListener("ipc-message", onIpcMessage);
     };
-  }, [onPriceUpdated, plan, coupon, onCompleted]);
+  }, [onPriceUpdated, plan, coupon, onCompleted, webviewSrc]);
 
   return (
     <ScrollContainer
@@ -186,22 +213,40 @@ export function PaddleCheckout(props: PaddleCheckoutProps) {
         className="checkout-container"
         sx={{ background: "background", overflow: "hidden", px: [0, 30] }}
       >
-        <iframe
-          scrolling="no"
-          frameBorder={"0"}
-          ref={checkoutRef}
-          allow={`payment`} // ${PADDLE_ORIGIN} ${SUBSCRIPTION_MANAGEMENT_URL};`}
-          style={{
-            //   padding: "0px 30px",
-            height: "1000px",
-            width: "100%",
-            display: isLoading ? "none" : "block",
-            flex: 1,
-            outline: "none",
-            border: "none"
-            // minHeight: 500
-          }}
-        />
+        {IS_DESKTOP_APP ? (
+          webviewSrc && (
+            <webview
+              key={webviewSrc.key}
+              ref={webviewRef}
+              src={webviewSrc.url}
+              partition="checkout"
+              allowpopups={"true" as unknown as boolean}
+              style={{
+                height: isLoading ? 0 : "1000px",
+                visibility: isLoading ? "hidden" : "visible",
+                width: "100%",
+                flex: 1
+              }}
+            />
+          )
+        ) : (
+          <iframe
+            scrolling="no"
+            frameBorder={"0"}
+            ref={checkoutRef}
+            allow={`payment`} // ${PADDLE_ORIGIN} ${SUBSCRIPTION_MANAGEMENT_URL};`}
+            style={{
+              //   padding: "0px 30px",
+              height: "1000px",
+              width: "100%",
+              display: isLoading ? "none" : "block",
+              flex: 1,
+              outline: "none",
+              border: "none"
+              // minHeight: 500
+            }}
+          />
+        )}
       </Flex>
     </ScrollContainer>
   );

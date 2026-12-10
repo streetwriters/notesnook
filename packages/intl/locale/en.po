@@ -3676,7 +3676,7 @@ msgstr "File size limit exceeded. Please upgrade your plan."
 msgid "File too big"
 msgstr "File too big"
 
-#: src/strings.ts:3287
+#: src/strings.ts:3289
 msgid "File upload failed"
 msgstr "File upload failed"
 
@@ -5326,7 +5326,7 @@ msgstr "None"
 msgid "Normal mode"
 msgstr "Normal mode"
 
-#: src/strings.ts:3287
+#: src/strings.ts:3288
 msgid "Not enough storage space available. Free up some space and try again."
 msgstr "Not enough storage space available. Free up some space and try again."
 
@@ -8082,7 +8082,7 @@ msgstr "The reminder will start on {date} at {time}."
 msgid "The security key for unlocking the app. This is the most secure method."
 msgstr "The security key for unlocking the app. This is the most secure method."
 
-#: src/strings.ts:3289
+#: src/strings.ts:3291
 msgid "The upload was interrupted by a network problem. It will retry automatically when your connection is back."
 msgstr "The upload was interrupted by a network problem. It will retry automatically when your connection is back."
 
@@ -8109,6 +8109,10 @@ msgstr "This action is IRREVERSIBLE."
 #: src/strings.ts:155
 msgid "This device"
 msgstr "This device"
+
+#: src/strings.ts:3292
+msgid "This discount code is invalid or has expired."
+msgstr "This discount code is invalid or has expired."
 
 #: src/strings.ts:1563
 msgid "This error can be fixed by rebuilding the search index. This action won't result in any kind of data loss."
