@@ -8082,7 +8082,7 @@ msgstr "Der Sicherheitsschlüssel zum Entsperren der App. Dies ist die sicherste
 
 #: src/strings.ts:3294
 msgid "The selected file doesn't match the original attachment. Please select the same file."
-msgstr ""
+msgstr "Die ausgewählte Datei stimmt nicht mit dem ursprünglichen Anhang überein. Bitte wählen Sie dieselbe Datei aus."
 
 #: src/strings.ts:3291
 msgid "The upload was interrupted by a network problem. It will retry automatically when your connection is back."

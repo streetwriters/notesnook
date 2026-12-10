@@ -8082,7 +8082,7 @@ msgstr "La clé de sécurité pour déverrouiller l'application. Il s'agit de la
 
 #: src/strings.ts:3294
 msgid "The selected file doesn't match the original attachment. Please select the same file."
-msgstr ""
+msgstr "Le fichier sélectionné ne correspond pas à la pièce jointe d'origine. Veuillez sélectionner le même fichier."
 
 #: src/strings.ts:3291
 msgid "The upload was interrupted by a network problem. It will retry automatically when your connection is back."

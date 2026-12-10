@@ -8082,7 +8082,7 @@ msgstr "A chave de segurança para desbloquear o app. Este é o método mais seg
 
 #: src/strings.ts:3294
 msgid "The selected file doesn't match the original attachment. Please select the same file."
-msgstr ""
+msgstr "O arquivo selecionado não corresponde ao anexo original. Selecione o mesmo arquivo."
 
 #: src/strings.ts:3291
 msgid "The upload was interrupted by a network problem. It will retry automatically when your connection is back."

@@ -8082,7 +8082,7 @@ msgstr "Ключ безопасности для разблокировки пр
 
 #: src/strings.ts:3294
 msgid "The selected file doesn't match the original attachment. Please select the same file."
-msgstr ""
+msgstr "Выбранный файл не совпадает с исходным вложением. Выберите тот же файл."
 
 #: src/strings.ts:3291
 msgid "The upload was interrupted by a network problem. It will retry automatically when your connection is back."
