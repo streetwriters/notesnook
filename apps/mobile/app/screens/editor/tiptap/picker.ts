@@ -263,7 +263,7 @@ const pick = async (options: PickerOptions) => {
 
 // The image may have been compressed when it was first attached, so check the
 // original and its compressed version against the expected hash.
-async function matchReuploadImage(
+async function matchImageHash(
   image: Image,
   type: "PNG" | "JPEG",
   expectedHash: string
@@ -317,7 +317,7 @@ const handleImageResponse = async (
   for (const [index, image] of response.entries()) {
     const type = getCompressionType(image.mime);
     if (expectedHash) {
-      if (type) await matchReuploadImage(image, type, expectedHash);
+      if (type) await matchImageHash(image, type, expectedHash);
     } else if (compress && type) {
       const path = Platform.OS === "ios" ? "file://" + image.path : image.path;
       const res =
