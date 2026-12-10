@@ -452,7 +452,7 @@ public class RCTNNativeModule extends ReactContextBaseJavaModule {
      * SAF tree uri. Unknown values are -1. Never rejects.
      */
     @ReactMethod
-    public void getBackupStorageInfo(final String treeUri, Promise promise) {
+    public void getStorageInfo(final String treeUri, Promise promise) {
         WritableMap result = Arguments.createMap();
         double internalFree = -1;
         double targetFree = -1;

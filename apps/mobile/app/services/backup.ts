@@ -216,7 +216,7 @@ async function checkStorageSpace(
     let free: number | undefined;
     let targetFree: number | undefined;
     if (Platform.OS === "android" && targetUri) {
-      const info = await NotesnookModule.getBackupStorageInfo(targetUri);
+      const info = await NotesnookModule.getStorageInfo(targetUri);
       if (info.internalFree > 0) {
         free = info.internalFree;
         if (info.targetFree > 0 && !info.sameVolume)
