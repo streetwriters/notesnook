@@ -254,6 +254,8 @@ async function run(
     await RNFetchBlob.fs.mkdir(attachmentsDir);
   }
 
+  let partialBackupFileUri: string | undefined;
+
   try {
     const user = await db.user.getUser();
     DatabaseLogger.info(`Backup started: ${backupType}`);
@@ -306,9 +308,12 @@ async function run(
         "application/nnbackupz"
       );
 
+      partialBackupFileUri = file.uri;
+
       DatabaseLogger.info("Copying backup file to user selected directory...");
 
       await copyFileAsync(`file://${zipOutputFile}`, file.uri);
+      partialBackupFileUri = undefined;
       DatabaseLogger.info("Backup saved to user selected directory.");
 
       path = file.uri;
@@ -352,6 +357,14 @@ async function run(
     backupRunning = false;
     ToastManager.error(e as Error, strings.backupFailed(), context || "global");
 
+    if (partialBackupFileUri) {
+      try {
+        await ScopedStorage.deleteFile(partialBackupFileUri);
+      } catch (err) {
+        DatabaseLogger.error(err, "Error deleting partial backup file");
+      }
+    }
+
     if (
       (e as Error)?.message?.includes("android.net.Uri") &&
       androidBackupDirectory
@@ -361,6 +374,14 @@ async function run(
     }
 
     cleanupAfterBackup(zipSourceFolder, zipOutputFile);
+    if (Platform.OS === "ios") {
+      // On iOS the zip is the backup itself, so only remove it on failure.
+      try {
+        await RNFetchBlob.fs.unlink(zipOutputFile);
+      } catch {
+        /* empty */
+      }
+    }
 
     DatabaseLogger.error(e);
     if (progress) {
