@@ -109,7 +109,7 @@ export async function getPosition(
               }
         ),
         flip({ boundary }),
-        shift({ boundary, padding }),
+        shift({ boundary, padding, crossAxis: true }),
         size({
           boundary,
           padding,
