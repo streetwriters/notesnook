@@ -17,11 +17,10 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { useEffect } from "react";
 import { Flex, Progress, Text } from "@theme-ui/components";
 import { keyframes } from "@emotion/react";
 import Dialog from "../components/dialog";
-import { BaseDialogProps, DialogManager } from "../common/dialog-manager";
+import { DialogManager } from "../common/dialog-manager";
 import { useStore as useAppStore } from "../stores/app-store";
 
 const slide = keyframes({
@@ -37,36 +36,8 @@ const indeterminateBar = {
 };
 
 export const SyncProgressDialog = DialogManager.register(
-  function SyncProgressDialog(props: BaseDialogProps<void>) {
-    const { onClose } = props;
+  function SyncProgressDialog() {
     const syncStatus = useAppStore((store) => store.syncStatus);
-
-    useEffect(() => {
-      let started = useAppStore.getState().isSyncing();
-      let startTimeout = 0;
-
-      const close = () => {
-        clearTimeout(startTimeout);
-        unsubscribe();
-        onClose();
-      };
-      const unsubscribe = useAppStore.subscribe(
-        (store) => store.syncStatus.key,
-        (key) => {
-          if (key === "syncing") started = true;
-          else if (started) close();
-        }
-      );
-
-      startTimeout = setTimeout(() => {
-        if (!started) close();
-      }, 5000) as unknown as number;
-
-      return () => {
-        clearTimeout(startTimeout);
-        unsubscribe();
-      };
-    }, [onClose]);
 
     const progressText =
       syncStatus.key === "syncing" && syncStatus.progress

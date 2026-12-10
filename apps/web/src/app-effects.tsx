@@ -39,17 +39,9 @@ import { hashNavigate, navigate } from "./navigation";
 import { desktop } from "./common/desktop-bridge";
 import { FeatureDialog } from "./dialogs/feature-dialog";
 import { AnnouncementDialog } from "./dialogs/announcement-dialog";
-import { SyncProgressDialog } from "./dialogs/sync-progress-dialog";
 import { logger } from "./utils/logger";
 import { showToast } from "./utils/toast";
 import { strings } from "@notesnook/intl";
-
-async function showFirstSyncProgress() {
-  if (!useStore.getState().isSyncEnabled) return;
-  if (!(await db.user.getUser())) return;
-  if ((await db.lastSynced()) > 0) return;
-  await SyncProgressDialog.show({});
-}
 
 export default function AppEffects() {
   const refreshNavItems = useStore((store) => store.refreshNavItems);
@@ -69,7 +61,6 @@ export default function AppEffects() {
     function initializeApp() {
       initStore();
       initSettingStore();
-      showFirstSyncProgress().catch(logger.error);
 
       (async function () {
         await initEditorStore();
