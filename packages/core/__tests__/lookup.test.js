@@ -168,6 +168,22 @@ test("search should return restored notes", () =>
     expect(filtered).toHaveLength(1);
   }));
 
+test("search trash should not throw for a trashed note without a title", () =>
+  databaseTest().then(async (db) => {
+    const untitledId = await db.notes.add({ title: "will lose its title" });
+    const titledId = await db.notes.add({ title: "world is a heavy tune" });
+    await db.notes.moveToTrash(untitledId);
+    await db.notes.moveToTrash(titledId);
+    await db
+      .sql()
+      .updateTable("notes")
+      .set({ title: null })
+      .where("id", "=", untitledId)
+      .execute();
+
+    expect(await db.lookup.trash("heavy tune").ids()).toStrictEqual([titledId]);
+  }));
+
 test("search reminders", () =>
   databaseTest().then(async (db) => {
     await db.reminders.add({
