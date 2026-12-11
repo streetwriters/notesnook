@@ -6,10 +6,14 @@ import android.appwidget.AppWidgetProvider;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
+import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
+import android.widget.TextView;
 import com.streetwriters.notesnook.datatypes.Note;
 
 import java.util.HashSet;
@@ -35,12 +39,20 @@ public class NotePreviewWidget extends AppWidgetProvider {
             return;
         }
 
+        String body = note.getBody();
+        if (body == null || body.trim().isEmpty()) body = note.getHeadline();
+        if (body == null) body = "";
+
         views.setTextViewText(R.id.widget_title, note.getTitle());
-        views.setTextViewText(R.id.widget_body, note.getHeadline());
-        // Once the user shrinks the widget down to a single row there is no room for the preview
-        // text, and a clipped half-line of it looks like a rendering glitch.
+        views.setTextViewText(R.id.widget_body, body);
+
+        // The body takes the space the title leaves over. RemoteViews cannot measure text, so
+        // estimate how many lines fit and let the TextView ellipsize at that point; this is what
+        // lets a taller widget show more of the note instead of the same two lines.
+        int maxLines = getBodyMaxLines(context, appWidgetManager, appWidgetId);
+        views.setInt(R.id.widget_body, "setMaxLines", maxLines);
         views.setViewVisibility(R.id.widget_body,
-                hasRoomForBody(appWidgetManager, appWidgetId) ? View.VISIBLE : View.GONE);
+                !body.trim().isEmpty() && maxLines > 0 ? View.VISIBLE : View.GONE);
 
         Intent intent = new Intent(context, MainActivity.class);
         intent.putExtra(OpenNoteId, note.getId());
@@ -69,18 +81,50 @@ public class NotePreviewWidget extends AppWidgetProvider {
                 WidgetUtils.getActivityOptionsBundle());
     }
 
+    // Keep these in sync with note_widget.xml: 12dp top + 4dp bottom padding, 4dp gap between the
+    // title and the body, 8dp bottom padding inside the body, 16sp bold title, 14sp body.
+    private static final float WIDGET_VERTICAL_PADDING_DP = 16f;
+    private static final float BODY_TOP_MARGIN_DP = 4f;
+    private static final float BODY_BOTTOM_PADDING_DP = 8f;
+    private static final float TITLE_TEXT_SIZE_SP = 16f;
+    private static final float BODY_TEXT_SIZE_SP = 14f;
+
     /**
-     * Height below which the note preview text is dropped, leaving just the title.
+     * Number of body lines that fit under the title at the widget's current height.
      */
-    private static final int MIN_HEIGHT_FOR_BODY_DP = 70;
-
-    private static boolean hasRoomForBody(AppWidgetManager appWidgetManager, int appWidgetId) {
+    private static int getBodyMaxLines(Context context, AppWidgetManager appWidgetManager,
+                                       int appWidgetId) {
         Bundle options = appWidgetManager.getAppWidgetOptions(appWidgetId);
-        if (options == null) return true;
+        if (options == null) return 1;
 
-        int minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT);
-        // Not reported yet (the widget has just been placed): assume there is room.
-        return minHeight <= 0 || minHeight >= MIN_HEIGHT_FOR_BODY_DP;
+        // The options bundle carries the smallest and largest height the widget can have
+        // (typically landscape and portrait). Pick the bound for the current orientation.
+        int height = options.getInt(isLandscape(context)
+                ? AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT
+                : AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT);
+        // Not reported yet (the widget has just been placed): assume a single line is safe.
+        if (height <= 0) return 1;
+
+        // Use the real line heights (they already include the font scale) instead of a rough
+        // multiplier, so we don't leave a whole line's worth of empty space at the bottom.
+        float titleHeight = textLineHeightDp(context, TITLE_TEXT_SIZE_SP, true);
+        float bodyLineHeight = textLineHeightDp(context, BODY_TEXT_SIZE_SP, false);
+
+        int available = Math.round(height - WIDGET_VERTICAL_PADDING_DP
+                - BODY_TOP_MARGIN_DP - BODY_BOTTOM_PADDING_DP - titleHeight);
+        return Math.max(0, (int) Math.floor(available / bodyLineHeight));
+    }
+
+    private static float textLineHeightDp(Context context, float textSizeSp, boolean bold) {
+        TextView text = new TextView(context);
+        text.setTextSize(TypedValue.COMPLEX_UNIT_SP, textSizeSp);
+        if (bold) text.setTypeface(Typeface.DEFAULT_BOLD);
+        return text.getLineHeight() / context.getResources().getDisplayMetrics().density;
+    }
+
+    private static boolean isLandscape(Context context) {
+        return context.getResources().getConfiguration().orientation
+                == Configuration.ORIENTATION_LANDSCAPE;
     }
 
     @Override
