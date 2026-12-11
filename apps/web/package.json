@@ -79,7 +79,7 @@
     "snarkdown": "^2.0.0",
     "timeago.js": "4.0.2",
     "w3c-keyname": "^2.2.6",
-    "wa-sqlite": "github:streetwriters/wa-sqlite#b3a8401ce62cd60c55a8025e4c31c7feb3a987ad",
+    "wa-sqlite": "github:streetwriters/wa-sqlite#265cbb47ad3c256a5a40e5ef694566cb7a3d7da6",
     "wouter": "2.12.1",
     "zustand": "4.5.5",
     "zustand-mutative": "^1.2.0"
