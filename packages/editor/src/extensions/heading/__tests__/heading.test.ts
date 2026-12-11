@@ -54,6 +54,103 @@ test("collapse heading", () => {
   expect(editor.getHTML()).toMatchSnapshot("heading uncollapsed");
 });
 
+function pressEnter(editor: Editor) {
+  editor.view.dom.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "Enter", bubbles: true })
+  );
+}
+
+test("pressing Enter at the end of a collapsed heading should expand it and add a paragraph at the end of its section", () => {
+  const el = h("div", [
+    h("h3", ["Heading"], { "data-collapsed": "true" }),
+    h("p", ["Text 1"], { "data-hidden": "true" }),
+    h("p", ["Text 2"], { "data-hidden": "true" }),
+    h("p", ["Text 3"], { "data-hidden": "true" })
+  ]);
+  const { editor } = createEditor({
+    extensions: {
+      heading: Heading.configure({ levels: [1, 2, 3, 4, 5, 6] })
+    },
+    initialContent: el.outerHTML
+  });
+
+  editor.commands.setTextSelection("Heading".length + 1);
+  pressEnter(editor);
+
+  const content = editor.getJSON().content ?? [];
+  expect(content).toHaveLength(5);
+  expect(content[0].attrs?.collapsed).toBe(false);
+  expect(content.slice(1, 4).map((node) => node.attrs?.hidden)).toStrictEqual([
+    false,
+    false,
+    false
+  ]);
+  expect(content[4].type).toBe("paragraph");
+  expect(content[4].content).toBeUndefined();
+  expect(editor.state.selection.$from.parent).toBe(editor.state.doc.child(4));
+});
+
+test("pressing Enter at the end of a collapsed heading should expand a nested collapsed heading that ends its section", () => {
+  const el = h("div", [
+    h("h3", ["Heading 3"], { "data-collapsed": "true" }),
+    h("p", ["Text 3"], { "data-hidden": "true" }),
+    h("h4", ["Heading 4"], { "data-hidden": "true", "data-collapsed": "true" }),
+    h("p", ["Text 4"], { "data-hidden": "true" })
+  ]);
+  const { editor } = createEditor({
+    extensions: {
+      heading: Heading.configure({ levels: [1, 2, 3, 4, 5, 6] })
+    },
+    initialContent: el.outerHTML
+  });
+
+  editor.commands.setTextSelection("Heading 3".length + 1);
+  pressEnter(editor);
+
+  const content = editor.getJSON().content ?? [];
+  expect(content).toHaveLength(5);
+  expect(content[0].attrs?.collapsed).toBe(false);
+  expect(content[1].attrs?.hidden).toBe(false);
+  expect(content[2].attrs?.hidden).toBe(false);
+  expect(content[2].attrs?.collapsed).toBe(false);
+  expect(content[3].attrs?.hidden).toBe(false);
+  expect(content[4].type).toBe("paragraph");
+  expect(content[4].attrs?.hidden).toBe(false);
+});
+
+test("pressing Enter at the end of a collapsed heading should keep collapsed nested headings collapsed if they do not end its section", () => {
+  const el = h("div", [
+    h("h3", ["Heading 3"], { "data-collapsed": "true" }),
+    h("h4", ["Heading 4 A"], {
+      "data-hidden": "true",
+      "data-collapsed": "true"
+    }),
+    h("p", ["Text A"], { "data-hidden": "true" }),
+    h("h4", ["Heading 4 B"], { "data-hidden": "true" }),
+    h("p", ["Text B"], { "data-hidden": "true" })
+  ]);
+  const { editor } = createEditor({
+    extensions: {
+      heading: Heading.configure({ levels: [1, 2, 3, 4, 5, 6] })
+    },
+    initialContent: el.outerHTML
+  });
+
+  editor.commands.setTextSelection("Heading 3".length + 1);
+  pressEnter(editor);
+
+  const content = editor.getJSON().content ?? [];
+  expect(content).toHaveLength(6);
+  expect(content[0].attrs?.collapsed).toBe(false);
+  expect(content[1].attrs?.hidden).toBe(false);
+  expect(content[1].attrs?.collapsed).toBe(true);
+  expect(content[2].attrs?.hidden).toBe(true);
+  expect(content[3].attrs?.hidden).toBe(false);
+  expect(content[4].attrs?.hidden).toBe(false);
+  expect(content[5].type).toBe("paragraph");
+  expect(content[5].attrs?.hidden).toBe(false);
+});
+
 test("replacing collapsed heading with another heading level should not unhide content", () => {
   const el = h("div", [
     h("h1", ["A collapsed heading"], { "data-collapsed": "true" }),
