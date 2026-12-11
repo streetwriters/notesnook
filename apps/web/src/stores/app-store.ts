@@ -44,6 +44,7 @@ import { useEditorStore } from "./editor-store";
 import { useEditorManager } from "../components/editor/manager";
 import { exitFullscreen } from "../utils/fullscreen";
 import { NavigationTabItem } from "../components/navigation-menu";
+import { SyncProgressDialog } from "../dialogs/sync-progress-dialog";
 
 type SyncState =
   | "synced"
@@ -62,6 +63,7 @@ const networkCheck = new NetworkCheck();
 let syncStatusTimeout = 0;
 let syncTimeout = 0;
 let pendingSync: SyncOptions | undefined = undefined;
+let firstSyncProgressShown = false;
 
 class AppStore extends BaseStore<AppStore> {
   isFocusMode = false;
@@ -317,11 +319,16 @@ class AppStore extends BaseStore<AppStore> {
       this.updateLastSynced();
 
       try {
+        const showProgress =
+          options.force || (await this.shouldShowFirstSyncProgress());
+        if (showProgress && this.isSyncing()) SyncProgressDialog.show({});
+
         options.offlineMode = settingStore.get().isFullOfflineMode;
         const result = await db.sync(options);
 
         if (!result) return this.updateSyncStatus("failed");
         this.updateSyncStatus("completed", true);
+        Config.remove("showFirstSyncProgress");
 
         await this.updateLastSynced();
 
@@ -334,6 +341,7 @@ class AppStore extends BaseStore<AppStore> {
       } catch (err) {
         if (!(err instanceof Error)) {
           console.error(err);
+          this.updateSyncStatus("failed");
           return;
         }
 
@@ -358,6 +366,17 @@ class AppStore extends BaseStore<AppStore> {
     }, 300) as unknown as number;
   };
 
+  private shouldShowFirstSyncProgress = async () => {
+    if (firstSyncProgressShown || !Config.get("showFirstSyncProgress", false))
+      return false;
+    if ((await db.lastSynced()) > 0) {
+      Config.remove("showFirstSyncProgress");
+      return false;
+    }
+    firstSyncProgressShown = true;
+    return true;
+  };
+
   abortSync = async (status: SyncState = "offline") => {
     if (this.isSyncing()) this.updateSyncStatus("failed");
     else this.updateSyncStatus(status);
@@ -370,6 +389,7 @@ class AppStore extends BaseStore<AppStore> {
     this.set((state) => {
       state.syncStatus = { key, progress: null, type: undefined };
     });
+    if (key !== "syncing") SyncProgressDialog.close();
 
     if (reset) {
       syncStatusTimeout = setTimeout(() => {
