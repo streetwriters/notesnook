@@ -687,7 +687,7 @@ export default class Lookup {
     for (const item of items) {
       if (limit !== undefined && results.size === limit) break;
 
-      const result = match(query, item.title);
+      const result = match(query, item.title ?? "");
       if (result.match) {
         results.set(item.id, { rank: result.score, item });
       }
