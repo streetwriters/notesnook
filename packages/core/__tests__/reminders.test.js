@@ -697,6 +697,55 @@ describe("getUpcomingReminderTime", () => {
   });
 });
 
+describe("start time with seconds and milliseconds", () => {
+  beforeEach(() => MockDate.set(NOW));
+  afterAll(() => MockDate.reset());
+
+  test.each([
+    ["daily", daily("2024-01-01 15:00:37.482")],
+    ["weekly", weekly("2024-01-01 15:00:37.482", [1])],
+    ["monthly", monthly("2024-01-01 15:00:37.482", [1])],
+    ["yearly", yearly("2024-01-01 15:00:37.482")]
+  ])("%s reminder starting later today returns the start", (_, reminder) => {
+    expect(getUpcomingReminderTime(reminder)).toBe(reminder.date);
+  });
+
+  test("later occurrences keep the start's seconds and milliseconds", () => {
+    const reminder = weekly("2024-01-01 15:00:37.482", [1, 3]);
+    expect(getUpcomingReminderTime(reminder, reminder.date)).toBe(
+      at("2024-01-03 15:00:37.482")
+    );
+    expect(
+      getUpcomingReminderTime(reminder, at("2024-01-03 15:00:37.482"))
+    ).toBe(at("2024-01-08 15:00:37.482"));
+  });
+
+  test("SQL upcoming time matches JS", async () => {
+    const db = await databaseTest();
+    for (const reminder of [
+      daily("2024-01-01 15:00:37.482"),
+      weekly("2024-01-01 15:00:37.482", [1]),
+      monthly("2024-01-01 15:00:37.482", [1]),
+      yearly("2024-01-01 15:00:37.482")
+    ]) {
+      const id = await db.reminders.add(reminder);
+      const { dueDate } = await db
+        .sql()
+        .selectFrom("reminders")
+        .select(
+          createUpcomingReminderTimeQuery(
+            dayjs().utc().format("YYYY-MM-DDTHH:mm:ss")
+          ).as("dueDate")
+        )
+        .where("id", "=", id)
+        .executeTakeFirstOrThrow();
+      expect(dueDate).toBe(
+        Math.floor(getUpcomingReminderTime(reminder) / 1000) * 1000
+      );
+    }
+  });
+});
+
 describe("reminder groups", () => {
   beforeEach(() => MockDate.set(NOW));
   afterAll(() => MockDate.reset());
@@ -1170,6 +1219,14 @@ describe("markComplete", () => {
       at("2024-01-02 09:00")
     ]);
     expect(original.date).toBe(at("2024-01-03 09:00"));
+  });
+
+  test("reminder starting later today with seconds and milliseconds completes its first occurrence", async () => {
+    const reminder = daily("2024-01-01 15:00:37.482");
+    const { original, duplicates } = await complete(reminder);
+    expect(duplicates).toHaveLength(1);
+    expect(duplicates[0].date).toBe(reminder.date);
+    expect(original.date).toBe(at("2024-01-02 15:00:37.482"));
   });
 });
 

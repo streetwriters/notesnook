@@ -292,7 +292,7 @@ export function getUpcomingReminderTime(reminder: Reminder, from?: number) {
       .hour(time.hour())
       .minute(time.minute())
       .second(time.second())
-      .millisecond(0);
+      .millisecond(time.millisecond());
   const isPastToday = at(today).isSameOrBefore(now);
   // earliest date on which the reminder can still fire
   const fromDate = isPastToday ? today.add(1, "day") : today;
