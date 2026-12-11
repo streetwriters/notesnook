@@ -30,7 +30,7 @@ import {
   Warn
 } from "../components/icons";
 import Field, { FieldProps } from "../components/field";
-import { getQueryParams, hardNavigate, makeURL } from "../navigation";
+import { hardNavigate, makeURL } from "../navigation";
 import { store as userstore } from "../stores/user-store";
 import { db } from "../common/db";
 import Config from "../utils/config";
@@ -1037,10 +1037,8 @@ export function SubmitButton(props: SubmitButtonProps) {
 }
 
 function _openURL(url: string, _context?: any) {
-  const queryParams = getQueryParams();
-  const redirect = queryParams?.redirect;
   Config.set("skipInitiation", true);
-  hardNavigate(redirect || url);
+  hardNavigate(url);
 }
 
 function maskEmail(email: string) {
