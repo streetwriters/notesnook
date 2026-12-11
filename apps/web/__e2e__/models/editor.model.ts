@@ -177,6 +177,23 @@ export class EditorModel {
     });
   }
 
+  async pasteHTML(html: string) {
+    await this.editAndWait(async () => {
+      await this.content.focus();
+      await this.content.evaluate((element, html) => {
+        const clipboardData = new DataTransfer();
+        clipboardData.setData("text/html", html);
+        element.dispatchEvent(
+          new ClipboardEvent("paste", {
+            clipboardData,
+            bubbles: true,
+            cancelable: true
+          })
+        );
+      }, html);
+    });
+  }
+
   async clear() {
     await this.editAndWait(async () => {
       await this.selectAll();

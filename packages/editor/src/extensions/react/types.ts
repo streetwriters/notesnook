@@ -19,6 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { Editor } from "../../types.js";
 import { Node as PMNode, Attrs } from "prosemirror-model";
+import { NodeViewStyles } from "./node-view-styles.js";
 
 export interface ReactNodeProps {
   selected: boolean;
@@ -26,7 +27,6 @@ export interface ReactNodeProps {
 export type NodeWithAttrs<T> = PMNode & { attrs: T };
 export type GetPos = GetPosNode | boolean;
 export type GetPosNode = () => number;
-export type ForwardRef = (node: HTMLElement | null) => void;
 export type ShouldUpdate = (prevNode: PMNode, nextNode: PMNode) => boolean;
 export type UpdateAttributes<T> = (
   attributes: Partial<T>,
@@ -36,12 +36,6 @@ export type UpdateAttributes<T> = (
     forceUpdate?: boolean;
   }
 ) => void;
-export type ContentDOM =
-  | {
-      dom: HTMLElement;
-      contentDOM?: HTMLElement | null | undefined;
-    }
-  | undefined;
 
 export type ReactNodeViewProps<TAttributes = Attrs> = {
   pos: number | undefined;
@@ -49,8 +43,8 @@ export type ReactNodeViewProps<TAttributes = Attrs> = {
   node: NodeWithAttrs<TAttributes>;
   editor: Editor;
   updateAttributes: UpdateAttributes<TAttributes>;
-  forwardRef?: ForwardRef;
   selected: boolean;
+  contentDOM?: HTMLElement;
 };
 
 export type ReactNodeViewOptions<P> = {
@@ -58,7 +52,11 @@ export type ReactNodeViewOptions<P> = {
   component?: React.ComponentType<P>;
   componentKey?: (node: PMNode) => string;
   shouldUpdate?: ShouldUpdate;
-  contentDOMFactory?: ((node: PMNode) => ContentDOM) | boolean;
-  wrapperFactory?: () => HTMLElement;
+  dom?: (node: PMNode) => React.ReactElement;
+  styles?: NodeViewStyles;
+  onUpdate?: (
+    node: PMNode,
+    elements: { dom: HTMLElement; contentDOM?: HTMLElement }
+  ) => void;
   forceEnableSelection?: boolean;
 };

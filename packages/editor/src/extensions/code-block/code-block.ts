@@ -27,9 +27,8 @@ import {
   Selection
 } from "prosemirror-state";
 import { ResolvedPos, Node as ProsemirrorNode, Slice } from "prosemirror-model";
-import { CodeblockComponent } from "./component.js";
+import { CodeblockView } from "./component.js";
 import { HighlighterPlugin } from "./highlighter.js";
-import { createNodeView } from "../react/index.js";
 import detectIndent from "detect-indent";
 import redent from "redent";
 import stripIndent from "strip-indent";
@@ -589,35 +588,7 @@ export const CodeBlock = Node.create<CodeBlockOptions>({
   },
 
   addNodeView() {
-    return createNodeView(CodeblockComponent, {
-      contentDOMFactory: (node) => {
-        const languageDefinition = Languages.find(
-          (l) =>
-            l.filename === node.attrs.language ||
-            l.alias?.some((a) => a === node.attrs.language)
-        );
-        const content = document.createElement("pre");
-        content.classList.add("node-content-wrapper");
-        content.classList.add(
-          `language-${
-            languageDefinition?.filename ?? languageDefinition?.title ?? "xyz"
-          }`.replace(/\s/, "-")
-        );
-        content.classList.add("scroll-bar");
-        content.style.whiteSpace = "pre";
-        // caret is not visible if content element width is 0px
-        content.style.minWidth = "20px";
-        return { dom: content };
-      },
-      shouldUpdate: ({ attrs: prev }, { attrs: next }) => {
-        return (
-          compareCaretPosition(prev.caretPosition, next.caretPosition) ||
-          prev.language !== next.language ||
-          prev.indentType !== next.indentType ||
-          prev.hidden !== next.hidden
-        );
-      }
-    });
+    return CodeblockView;
   }
 });
 
@@ -698,17 +669,6 @@ function inRange(x: number, a: number, b: number) {
 function indent(options: Indent) {
   const char = options.type === "space" ? " " : "\t";
   return char.repeat(options.amount);
-}
-
-function compareCaretPosition(
-  prev: CaretPosition | undefined,
-  next: CaretPosition | undefined
-): boolean {
-  return (
-    next === undefined ||
-    prev?.column !== next?.column ||
-    prev?.line !== next?.line
-  );
 }
 
 /**

@@ -123,6 +123,14 @@ export class AppModel {
     return new SettingsViewModel(this.page);
   }
 
+  async toggleTheme() {
+    await this.profileDropdown.open(
+      this.page.locator(getTestId("profile-dropdown")),
+      "left"
+    );
+    await this.profileDropdown.clickOnItem("toggle-theme-mode");
+  }
+
   async navigateTo(title: string) {
     if ((await this.getRouteHeader()) === title) return;
     const item = await this.navigation.findItem(title);
