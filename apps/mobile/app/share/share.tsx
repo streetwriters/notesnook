@@ -108,9 +108,15 @@ function makeHtmlFromUrl(url: string) {
 function makeHtmlFromPlainText(text: string) {
   if (!text) return "";
 
-  return `<p>${encodeHTML5(text)
-    .replace(/[\n]+/g, "\n")
-    .replace(/(?:\r\n|\r|\n)/g, "</p><p>")}</p>`;
+  return text
+    .replace(/[\r\n]+$/, "")
+    .split(/\r\n|\r|\n/)
+    .map((line) =>
+      line
+        ? `<p data-spacing="single">${encodeHTML5(line)}</p>`
+        : `<p data-spacing="single"></p>`
+    )
+    .join("");
 }
 
 type DefaultNote = {
