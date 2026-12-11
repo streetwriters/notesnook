@@ -27,7 +27,7 @@ import { FlexScrollContainer } from "../components/scroll-container";
 import { Button, Flex, Text } from "@theme-ui/components";
 import { useStore as useUserStore } from "../stores/user-store";
 import { useEffect } from "react";
-import { getQueryParams, hardNavigate } from "../navigation";
+import { hardNavigate } from "../navigation";
 import { Close } from "../components/icons";
 import { isUserSubscribed } from "../hooks/use-is-user-premium";
 import { strings } from "@notesnook/intl";
@@ -127,7 +127,5 @@ function Plans() {
 export default Plans;
 
 function openURL(url: string) {
-  const queryParams = getQueryParams();
-  const redirect = queryParams?.redirect;
-  hardNavigate(redirect || url);
+  hardNavigate(url);
 }
