@@ -19,7 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { describe, expect, test } from "vitest";
 import { createEditor, h } from "../../../../test-utils";
-import { Link, linkRegex } from "../link";
+import { isUnsafeLink, Link, linkRegex } from "../link";
 
 const input = [
   {
@@ -143,4 +143,38 @@ describe("paste text", () => {
 
     expect(editorElement.outerHTML).toMatchSnapshot();
   });
+});
+
+test.each([
+  "javascript:alert(1)",
+  "JavaScript:alert(1)",
+  " javascript:alert(1)",
+  "java\tscript:alert(1)",
+  "vbscript:msgbox(1)",
+  "data:text/html,<script>alert(1)</script>"
+])("%s is an unsafe link", (href) => {
+  expect(isUnsafeLink(href)).toBe(true);
+});
+
+test.each([
+  "https://example.com",
+  "mailto:a@b.com",
+  "file:///home/user/a.txt",
+  "nn://note/6b1a46a838ec8c11dbcd368b",
+  "example.com",
+  "#heading"
+])("%s is a safe link", (href) => {
+  expect(isUnsafeLink(href)).toBe(false);
+});
+
+test("unsafe links are rendered without href", () => {
+  const { editor } = createEditor({
+    initialContent: `<p><a href="JavaScript:alert(1)">a</a><a href=" javascript:alert(1)">b</a><a href="https://example.com">c</a></p>`,
+    extensions: { link: Link }
+  });
+  const hrefs = Array.from(
+    editor.view.dom.querySelectorAll("a"),
+    (a) => a.getAttribute("href")
+  );
+  expect(hrefs).toEqual([null, null, "https://example.com"]);
 });
