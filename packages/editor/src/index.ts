@@ -25,7 +25,11 @@ import {
 import CharacterCount from "@tiptap/extension-character-count";
 import Color from "@tiptap/extension-color";
 import HorizontalRule from "@tiptap/extension-horizontal-rule";
-import { Link, LinkAttributes } from "./extensions/link/index.js";
+import {
+  isUnsafeLink,
+  Link,
+  LinkAttributes
+} from "./extensions/link/index.js";
 import Placeholder from "@tiptap/extension-placeholder";
 import Subscript from "@tiptap/extension-subscript";
 import Superscript from "@tiptap/extension-superscript";
@@ -398,7 +402,11 @@ const useTiptap = (
         editor.storage.timeFormat = timeFormat;
         editor.storage.dayFormat = dayFormat;
 
-        editor.storage.openLink = openLink;
+        editor.storage.openLink =
+          openLink &&
+          ((url: string, openInNewTab?: boolean) => {
+            if (!isUnsafeLink(url)) openLink(url, openInNewTab);
+          });
         editor.storage.downloadAttachment = downloadAttachment;
         editor.storage.openAttachmentPicker = openAttachmentPicker;
         editor.storage.previewAttachment = previewAttachment;
