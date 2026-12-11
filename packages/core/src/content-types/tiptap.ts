@@ -73,6 +73,7 @@ const ATTRIBUTES = {
 const converter = new showdown.Converter();
 converter.setFlavor("original");
 
+const TXT_LINE_WIDTH = 80;
 const splitter = /\W+/gm;
 export class Tiptap {
   constructor(private data: string) {}
@@ -81,8 +82,12 @@ export class Tiptap {
     return this.data;
   }
 
-  toTXT() {
-    return convertHtmlToTxt(this.data);
+  toTXT(wrap = true) {
+    return convertHtmlToTxt(
+      this.data,
+      wrap ? TXT_LINE_WIDTH : false,
+      TXT_LINE_WIDTH
+    );
   }
 
   toMD() {
@@ -381,15 +386,20 @@ export class Tiptap {
   }
 }
 
-function convertHtmlToTxt(html: string, wrap = true) {
+function convertHtmlToTxt(
+  html: string,
+  wordwrap: number | false,
+  horizontalLineLength?: number
+) {
   return convert(html, {
-    wordwrap: wrap ? 80 : false,
+    wordwrap,
     preserveNewlines: true,
     selectors: [
       { selector: "table", format: "dataTable" },
       { selector: "ul.checklist", format: "taskList" },
       { selector: "ul.simple-checklist", format: "taskList" },
       { selector: "p", format: "paragraph" },
+      { selector: "hr", options: { length: horizontalLineLength } },
       { selector: `a[href^="nn://"]`, format: "internalLink" }
     ],
     formatters: {

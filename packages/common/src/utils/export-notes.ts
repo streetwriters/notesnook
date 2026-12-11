@@ -309,7 +309,7 @@ export async function exportContent(
         ? content.toHTML()
         : format === "md" || format === "md-frontmatter"
         ? content.toMD()
-        : content.toTXT()
+        : content.toTXT(false)
   });
   if (typeof exported === "boolean" && !exported) return;
   return exported;
