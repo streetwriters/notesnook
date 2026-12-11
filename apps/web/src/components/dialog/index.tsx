@@ -34,6 +34,7 @@ type DialogButtonProps = ButtonProps & {
   text: JSX.Element | string;
   loading?: boolean;
   role?: string;
+  variant?: string;
 };
 
 type DialogProps = SxProp & {
@@ -50,11 +51,12 @@ type DialogProps = SxProp & {
   buttonsAlignment?: "start" | "center" | "end";
   title?: string;
   titleAction?: React.ReactNode;
-  description?: string;
+  description?: React.ReactNode;
   positiveButton?: DialogButtonProps | null;
   negativeButton?: DialogButtonProps | null;
   footer?: React.ReactNode;
   noScroll?: boolean;
+  noHeader?: boolean;
 };
 
 function BaseDialog(props: React.PropsWithChildren<DialogProps>) {
@@ -99,7 +101,7 @@ function BaseDialog(props: React.PropsWithChildren<DialogProps>) {
         sx={{
           display: "flex",
           flexDirection: "column",
-          width: ["100%", "90%", props.width || "380px"],
+          width: ["100%", "90%", props.width || "480px"],
           maxHeight: ["100%", "80%", props.height || "70%"],
           height: ["100%", "auto", "auto"],
           bg: "background",
@@ -109,10 +111,10 @@ function BaseDialog(props: React.PropsWithChildren<DialogProps>) {
           justifyContent: "stretch",
           position: "relative",
           overflow: "hidden",
-          boxShadow: `0px 0px 25px 5px ${
-            theme === "dark" ? "#000000aa" : "#0000004e"
+          boxShadow: `0px 4px 34px 0 ${
+            theme === "dark" ? "000000aa" : "rgba(0, 0, 0, 0.1)"
           }`,
-          borderRadius: "dialog",
+          borderRadius: "radius4",
 
           ...props.sx
         }}
@@ -124,70 +126,86 @@ function BaseDialog(props: React.PropsWithChildren<DialogProps>) {
           }
         }}
       >
-        {props.showCloseButton && (
-          <Close
+        {!props.noHeader && (
+          <Flex
             sx={{
-              position: "absolute",
-              cursor: "pointer",
-              top: 0,
-              right: 20,
-              mt: 26,
-              zIndex: 999
+              flexDirection: "row",
+              padding: "spacing7",
+              pb: 0,
+              gap: "spacing3"
             }}
-            size={20}
-            onClick={props.onClose}
-          />
-        )}
-        {props.title || props.description ? (
-          <Flex sx={{ flexDirection: "column" }} p={4} pb={0}>
-            {props.title && (
+          >
+            {props.title || props.description ? (
               <Flex
                 sx={{
-                  alignItems: "center",
-                  justifyContent:
-                    props.textAlignment === "center"
-                      ? "center"
-                      : "space-between",
-                  minWidth: 0
+                  flexDirection: "column",
+                  gap: "spacing4",
+                  flex:
+                    props.titleAction || props.showCloseButton ? 1 : undefined
                 }}
               >
-                <Text
-                  variant="heading"
-                  data-test-id="dialog-title"
-                  sx={{
-                    fontSize: "subheading",
-                    textAlign: props.textAlignment || "left",
-                    color: "paragraph",
-                    minWidth: 0,
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                    whiteSpace: "nowrap"
-                  }}
-                >
-                  {props.title}
-                </Text>
-                {props.titleAction}
+                {props.title && (
+                  <Flex
+                    sx={{
+                      alignItems: "center",
+                      justifyContent:
+                        props.textAlignment === "center"
+                          ? "center"
+                          : "space-between"
+                    }}
+                  >
+                    <Text
+                      variant="heading"
+                      data-test-id="dialog-title"
+                      sx={{
+                        fontSize: "lg",
+                        fontWeight: 600,
+                        lineHeight: "100%",
+                        textAlign: props.textAlignment || "left",
+                        color: "heading",
+                        overflowWrap: "anywhere",
+                        wordSpacing: "wrap"
+                      }}
+                    >
+                      {props.title}
+                    </Text>
+                    {props.titleAction}
+                  </Flex>
+                )}
+                {props.description && (
+                  <Text
+                    variant="body"
+                    sx={{
+                      textAlign: props.textAlignment || "left",
+                      color: "paragraph",
+                      fontSize: "md",
+                      lineHeight: 1.4,
+                      overflowWrap: "anywhere",
+                      wordSpacing: "wrap"
+                    }}
+                  >
+                    {props.description}
+                  </Text>
+                )}
               </Flex>
-            )}
-            {props.description && (
-              <Text
-                variant="body"
+            ) : null}
+            {props.showCloseButton && (
+              <Close
                 sx={{
-                  textAlign: props.textAlignment || "left",
-                  color: "var(--paragraph-secondary)",
-                  overflowWrap: "anywhere",
-                  wordSpacing: "wrap"
+                  cursor: "pointer",
+                  zIndex: 999
                 }}
-              >
-                {props.description}
-              </Text>
+                size={16}
+                onClick={props.onClose}
+              />
             )}
           </Flex>
-        ) : null}
+        )}
+
         {props.noScroll ? (
           <>{props.children}</>
         ) : (
-          <Flex variant="columnFill" sx={{ overflowY: "hidden" }} my={1}>
+          <Flex variant="columnFill" sx={{ overflowY: "hidden" }}>
             <FlexScrollContainer style={{ paddingRight: 20, paddingLeft: 20 }}>
               {props.children}
             </FlexScrollContainer>
@@ -196,16 +214,19 @@ function BaseDialog(props: React.PropsWithChildren<DialogProps>) {
 
         {(props.positiveButton || props.negativeButton) && (
           <Flex
-            sx={{ justifyContent: props.buttonsAlignment || "end" }}
-            bg="var(--background-secondary)"
-            p={1}
-            px={2}
-            mt={2}
+            sx={{
+              justifyContent: props.buttonsAlignment || "end",
+              gap: "spacing4"
+            }}
+            bg="background-secondary"
+            p={0}
+            px="spacing7"
+            py="spacing4"
           >
             {props.negativeButton && (
               <DialogButton
                 {...props.negativeButton}
-                color="paragraph"
+                variant={props.negativeButton.variant || "new_tertiary"}
                 data-test-id="dialog-no"
                 role="negative-button"
               />
@@ -213,7 +234,7 @@ function BaseDialog(props: React.PropsWithChildren<DialogProps>) {
             {props.positiveButton && (
               <DialogButton
                 {...props.positiveButton}
-                color="accent"
+                variant={props.positiveButton.variant || "new_accent"}
                 data-test-id="dialog-yes"
                 role="positive-button"
               />
@@ -239,7 +260,7 @@ export function DialogButton({
   return (
     <Button
       {...props}
-      variant="dialog"
+      variant={props.variant || "dialog"}
       disabled={disabled}
       onClick={disabled ? undefined : onClick}
       data-role={role}
@@ -247,10 +268,12 @@ export function DialogButton({
         maxWidth: "100%",
         textOverflow: "ellipsis",
         overflow: "hidden",
-        whiteSpace: "nowrap"
+        whiteSpace: "nowrap",
+        px: "spacing8",
+        py: "spacing6"
       }}
     >
-      {loading ? <Loading size={16} color="accent" /> : text}
+      {loading ? <Loading size={16} color={"currentColor"} /> : text}
     </Button>
   );
 }
