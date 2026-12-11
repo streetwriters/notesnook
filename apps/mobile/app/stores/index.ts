@@ -120,6 +120,10 @@ export function initAfterSync(type: "full" | "send" = "send") {
     useRelationStore.getState().update();
     useMenuStore.getState().setColorNotes();
     useMenuStore.getState().setMenuPins();
+    // the side menu shows these lists too, but queueRoutesForUpdate only
+    // refreshes them when their screen is focused
+    useNotebookStore.getState().refresh();
+    useTagStore.getState().refresh();
     useUserStore.setState({
       profile: db.settings.getProfile()
     });

@@ -67,6 +67,11 @@ export const SideMenuNotebooks = () => {
   }, [filteredNotebooks]);
 
   const updateNotebooks = React.useCallback(() => {
+    if (!notebooks || notebooks.placeholders.length === 0) {
+      // the filter input is unmounted while the list is empty
+      searchTimer.current && clearTimeout(searchTimer.current);
+      lastQuery.current = undefined;
+    }
     if (lastQuery.current) {
       db.lookup
         .notebooks(lastQuery.current)
