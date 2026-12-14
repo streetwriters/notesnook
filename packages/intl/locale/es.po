@@ -8298,6 +8298,10 @@ msgstr "Cambiar el modo de sangría"
 msgid "Toggle italic"
 msgstr "Alternar cursiva"
 
+#: src/strings.ts:3293
+msgid "Toggle line wrapping"
+msgstr ""
+
 #: src/strings.ts:3246
 msgid "Toggle ordered list"
 msgstr "Alternar lista numerada"
@@ -9059,6 +9063,14 @@ msgstr "Palabras escritas"
 #: src/strings.ts:2591
 msgid "Wrap a query in double quotes to search for an exact match."
 msgstr "Encierra una consulta entre comillas dobles para buscar una coincidencia exacta."
+
+#: src/strings.ts:3295
+msgid "Wrap: off"
+msgstr ""
+
+#: src/strings.ts:3294
+msgid "Wrap: on"
+msgstr ""
 
 #: src/strings.ts:2829
 msgid "Wrapped {year} 🎉"
