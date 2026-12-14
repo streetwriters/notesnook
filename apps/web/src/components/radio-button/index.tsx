@@ -77,8 +77,7 @@ export function RadioButton(props: RadioButtonProps) {
           textOverflow: "ellipsis",
           color: selected ? "paragraph-selected" : "paragraph",
           fontWeight: selected ? 500 : 400,
-          fontSize: "sm",
-          lineHeight: 1
+          fontSize: "sm"
         }}
       >
         {label}
