@@ -654,7 +654,7 @@ export const useAppEvents = ({
       return;
     }
     const user = await db.user.getUser();
-    if (PremiumService.get() && user) {
+    if (user) {
       if (
         SettingsService.get().backupDirectoryAndroid ||
         Platform.OS !== "android"
