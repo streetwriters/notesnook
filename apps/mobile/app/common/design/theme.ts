@@ -110,11 +110,11 @@ export const THEME_LIGHT: any = {
       error: {
         accent: "#f54b42",
         accentForeground: "#ffffff",
-        paragraph: "#FF242E",
-        background: "#FFEDEE",
+        paragraph: "#f23e46",
+        background: "#ffeaeb",
         border: "#F7999D",
         heading: "#f54b42",
-        icon: "#FB2C36",
+        icon: "#f23e46",
         separator: "#E8E8E8",
         placeholder: "#a9a9a9",
         hover: "#00000010",
@@ -140,9 +140,11 @@ export const THEME_LIGHT: any = {
     navigationMenu: {
       primary: {
         background: "#ffffff",
-        paragraph: "#666",
+        paragraph: "#474747",
         icon: "#666",
-        hover: "#eee"
+        hover: "#eee",
+        separator: "#e7e7e7",
+        border: "#e7e7e7"
       },
       secondary: { background: "#EEEEEE" },
       selected: {
