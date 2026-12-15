@@ -16,7 +16,12 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
-import { TiptapOptions, getFontById, useTiptap } from "@notesnook/editor";
+import {
+  EditorPortals,
+  TiptapOptions,
+  getFontById,
+  useTiptap
+} from "@notesnook/editor";
 import { useThemeColors } from "@notesnook/theme";
 import {
   useCallback,
@@ -293,6 +298,7 @@ const Tiptap = ({
           <div ref={contentPlaceholderRef} className="theme-scope-editor" />
         </div>
       </div>
+      <EditorPortals editor={_editor} />
     </>
   );
 };

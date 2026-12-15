@@ -25,24 +25,94 @@ import { useTimer } from "../../hooks/use-timer.js";
 import { Icon } from "@notesnook/ui";
 import { Popup } from "../../toolbar/components/popup.js";
 import { Icons } from "../../toolbar/icons.js";
-import { ReactNodeViewProps } from "../react/types.js";
+import {
+  defineReactNodeView,
+  DOM,
+  NodeViewContent,
+  ReactNodeViewProps
+} from "../react/index.js";
 import { CodeBlockAttributes } from "./code-block.js";
+import { compareCaretPosition } from "./utils.js";
 import Languages from "./languages.json";
-import { useThemeEngineStore } from "@notesnook/theme";
 import { strings } from "@notesnook/intl";
 import { config } from "../../utils/config.js";
 
-export function CodeblockComponent(
-  props: ReactNodeViewProps<CodeBlockAttributes>
-) {
-  const { editor, updateAttributes, node, forwardRef } = props;
+export const CodeblockView = defineReactNodeView<CodeBlockAttributes>({
+  dom: (node) => {
+    const languageDefinition = Languages.find(
+      (l) =>
+        l.filename === node.attrs.language ||
+        l.alias?.some((a) => a === node.attrs.language)
+    );
+    const languageClass = `language-${
+      languageDefinition?.filename ?? languageDefinition?.title ?? "xyz"
+    }`.replace(/\s/, "-");
+    return (
+      <DOM.div
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          borderRadius: "default",
+          overflow: "hidden"
+        }}
+      >
+        <DOM.div
+          className="codeblock-content"
+          autoCorrect="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          sx={{
+            fontFamily: "monospace",
+            whiteSpace: "pre",
+            tabSize: 1,
+            position: "relative",
+            lineHeight: "20px",
+            overflowX: "hidden",
+            display: "flex",
+            pre: {
+              fontFamily: "inherit !important",
+              tabSize: "inherit !important",
+              padding: "10px !important",
+              margin: "0px !important",
+              width: "100%",
+              borderRadius: "0px !important",
+              "::selection,*::selection": {
+                bg: "background-selected",
+                color: "inherit"
+              },
+              "::-moz-selection,*::-moz-selection": {
+                bg: "background-selected",
+                color: "inherit"
+              }
+            }
+          }}
+        >
+          <DOM.pre
+            className={`node-content-wrapper ${languageClass} scroll-bar`}
+            sx={{ whiteSpace: "pre", minWidth: 20 }}
+          >
+            <NodeViewContent />
+          </DOM.pre>
+        </DOM.div>
+      </DOM.div>
+    );
+  },
+  component: CodeblockComponent,
+  shouldUpdate: ({ attrs: prev }, { attrs: next }) =>
+    compareCaretPosition(prev.caretPosition, next.caretPosition) ||
+    prev.language !== next.language ||
+    prev.indentType !== next.indentType ||
+    prev.hidden !== next.hidden,
+  styles: (theme) => `.ProseMirror .codeblock-content { ${theme.codeBlockCSS} }`
+});
+
+function CodeblockComponent(props: ReactNodeViewProps<CodeBlockAttributes>) {
+  const { editor, updateAttributes, node, contentDOM } = props;
   const { language, indentLength, indentType, caretPosition } = node.attrs;
 
   // const [caretPosition, setCaretPosition] = useState<CaretPosition>();
-  const elementRef = useRef<HTMLElement>();
   const [isOpen, setIsOpen] = useState(false);
   const toolbarRef = useRef<HTMLDivElement>(null);
-  const theme = useThemeEngineStore((store) => store.theme);
 
   const { enabled, start } = useTimer(1000);
 
@@ -53,141 +123,95 @@ export function CodeblockComponent(
   return (
     <>
       <Flex
+        ref={toolbarRef}
+        contentEditable={false}
         sx={{
-          flexDirection: "column",
-          borderRadius: "default",
-          overflow: "hidden"
+          order: 1,
+          bg: "var(--background-secondary)",
+          alignItems: "center",
+          justifyContent: "flex-end",
+          borderTop: "1px solid var(--border-secondary)"
         }}
       >
-        <Text
-          ref={(ref) => {
-            elementRef.current = ref ?? undefined;
-            forwardRef?.(ref);
-          }}
-          autoCorrect="off"
-          autoCapitalize="none"
-          css={theme.codeBlockCSS}
-          sx={{
-            pre: {
-              fontFamily: "inherit !important",
-              tabSize: "inherit !important",
-              // background: "transparent !important",
-              padding: "10px !important",
-              margin: "0px !important",
-              width: "100%",
-              borderRadius: `0px !important`,
+        {caretPosition ? (
+          <Text variant={"subBody"} sx={{ mr: 1, mt: "2px" }}>
+            {strings.lineColumn(caretPosition.line, caretPosition.column)}{" "}
+            {caretPosition.selected
+              ? `(${strings.selectedCode(caretPosition.selected)})`
+              : ""}
+          </Text>
+        ) : null}
 
-              "::selection,*::selection": {
-                bg: "background-selected",
-                color: "inherit"
-              },
-              "::-moz-selection,*::-moz-selection": {
-                bg: "background-selected",
-                color: "inherit"
-              }
-            },
-            fontFamily: "monospace",
-            whiteSpace: "pre", // TODO !important
-            tabSize: 1,
-            position: "relative",
-            lineHeight: "20px",
-            // bg: "var(--background-secondary)",
-            // color: "white",
-            overflowX: "hidden",
-            display: "flex"
-          }}
-          spellCheck={false}
-        />
-        <Flex
-          ref={toolbarRef}
-          contentEditable={false}
+        <Button
+          variant={"icon"}
           sx={{
-            bg: "var(--background-secondary)",
-            alignItems: "center",
-            justifyContent: "flex-end",
-            borderTop: "1px solid var(--border-secondary)"
+            p: 1,
+            opacity: "1 !important"
+          }}
+          title={strings.toggleIndentationMode()}
+          disabled={!editor.isEditable}
+          onClick={() => {
+            if (!editor.isEditable) return;
+            editor.commands.changeCodeBlockIndentation({
+              type: indentType === "space" ? "tab" : "space",
+              amount: indentLength
+            });
           }}
         >
-          {caretPosition ? (
-            <Text variant={"subBody"} sx={{ mr: 1, mt: "2px" }}>
-              {strings.lineColumn(caretPosition.line, caretPosition.column)}{" "}
-              {caretPosition.selected
-                ? `(${strings.selectedCode(caretPosition.selected)})`
-                : ""}
-            </Text>
-          ) : null}
+          <Text variant={"subBody"}>
+            {indentType === "space" ? strings.spaces() : strings.tabs()}:{" "}
+            {indentLength}
+          </Text>
+        </Button>
 
-          <Button
-            variant={"icon"}
-            sx={{
-              p: 1,
-              opacity: "1 !important"
-            }}
-            title={strings.toggleIndentationMode()}
-            disabled={!editor.isEditable}
-            onClick={() => {
-              if (!editor.isEditable) return;
-              editor.commands.changeCodeBlockIndentation({
-                type: indentType === "space" ? "tab" : "space",
-                amount: indentLength
-              });
-            }}
-          >
-            <Text variant={"subBody"}>
-              {indentType === "space" ? strings.spaces() : strings.tabs()}:{" "}
-              {indentLength}
-            </Text>
-          </Button>
+        <Button
+          variant={"icon"}
+          sx={{
+            opacity: "1 !important",
+            p: 1,
+            mr: 1,
+            bg: isOpen ? "background-selected" : "transparent"
+          }}
+          disabled={!editor.isEditable}
+          onClick={() => {
+            if (!editor.isEditable) return;
 
+            setIsOpen(true);
+          }}
+          title={strings.changeLanguage()}
+        >
+          <Text variant={"subBody"} spellCheck={false}>
+            {languageDefinition?.title || "Plaintext"}
+          </Text>
+        </Button>
+
+        {node.textContent?.length > 0 ? (
           <Button
             variant={"icon"}
             sx={{
               opacity: "1 !important",
               p: 1,
               mr: 1,
-              bg: isOpen ? "background-selected" : "transparent"
+              bg: "transparent"
             }}
-            disabled={!editor.isEditable}
             onClick={() => {
-              if (!editor.isEditable) return;
-
-              setIsOpen(true);
+              editor.storage.copyToClipboard?.(
+                node.textContent,
+                contentDOM?.parentElement?.innerHTML
+              );
+              start();
             }}
-            title={strings.changeLanguage()}
+            title={strings.copyToClipboard()}
           >
-            <Text variant={"subBody"} spellCheck={false}>
-              {languageDefinition?.title || "Plaintext"}
+            <Text
+              variant={"subBody"}
+              spellCheck={false}
+              sx={{ color: "codeFg" }}
+            >
+              {enabled ? strings.copied() : strings.copy()}
             </Text>
           </Button>
-
-          {node.textContent?.length > 0 ? (
-            <Button
-              variant={"icon"}
-              sx={{
-                opacity: "1 !important",
-                p: 1,
-                mr: 1,
-                bg: "transparent"
-              }}
-              onClick={() => {
-                editor.storage.copyToClipboard?.(
-                  node.textContent,
-                  elementRef?.current?.innerHTML
-                );
-                start();
-              }}
-              title={strings.copyToClipboard()}
-            >
-              <Text
-                variant={"subBody"}
-                spellCheck={false}
-                sx={{ color: "codeFg" }}
-              >
-                {enabled ? strings.copied() : strings.copy()}
-              </Text>
-            </Button>
-          ) : null}
-        </Flex>
+        ) : null}
       </Flex>
       <ResponsivePresenter
         isOpen={isOpen}

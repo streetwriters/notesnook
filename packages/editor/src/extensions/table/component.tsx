@@ -18,7 +18,12 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { Flex } from "@theme-ui/components";
-import { ReactNodeView, ReactNodeViewProps } from "../react/index.js";
+import {
+  DOM,
+  NodeViewContent,
+  ReactNodeView,
+  ReactNodeViewProps
+} from "../react/index.js";
 import { Node as ProsemirrorNode } from "prosemirror-model";
 import { Editor } from "../../types.js";
 import { Editor as TiptapEditor } from "@tiptap/core";
@@ -44,21 +49,11 @@ import { updateColumnsOnResize } from "./prosemirror-tables/tableview.js";
 export function TableComponent(
   props: ReactNodeViewProps & { cellMinWidth: number }
 ) {
-  const { editor, node, forwardRef, cellMinWidth } = props;
-  const colgroupRef = useRef<HTMLTableColElement>(null);
-  const tableRef = useRef<HTMLTableElement>();
+  const { editor, node, contentDOM } = props;
+  const tableRef = useRef(
+    (contentDOM?.parentElement as HTMLTableElement | null) || undefined
+  );
   const { textDirection } = node.attrs;
-
-  useEffect(() => {
-    if (!colgroupRef.current || !tableRef.current) return;
-
-    updateColumnsOnResize(
-      node,
-      colgroupRef.current,
-      tableRef.current,
-      cellMinWidth
-    );
-  }, [node, cellMinWidth]);
 
   // useEffect(() => {
   //   function transactionListener({
@@ -102,26 +97,6 @@ export function TableComponent(
           </>
         ) : null}
       </DesktopOnly>
-      <div
-        dir={textDirection}
-        className="scroll-bar"
-        style={{
-          overflowY: "hidden",
-          overflowX: "auto",
-          WebkitOverflowScrolling: "touch",
-          maxWidth: "100%"
-        }}
-      >
-        <table
-          ref={(ref) => {
-            forwardRef?.(ref);
-            tableRef.current = ref || undefined;
-          }}
-        >
-          <colgroup ref={colgroupRef} />
-          {/* <tbody /> */}
-        </table>
-      </div>
     </>
   );
 }
@@ -150,14 +125,36 @@ export function TableNodeView(editor: TiptapEditor) {
               prev.firstChild?.childCount !== next.firstChild?.childCount
             );
           },
-          contentDOMFactory: () => {
-            const dom = document.createElement("tbody");
-            return { dom };
-          },
-          wrapperFactory: () => {
-            const dom = document.createElement("div");
-            dom.style.position = "relative";
-            return dom;
+          dom: (node) => (
+            <DOM.div sx={{ position: "relative" }}>
+              <DOM.div
+                className="scroll-bar"
+                dir={node.attrs.textDirection || undefined}
+                sx={{
+                  overflowY: "hidden",
+                  overflowX: "auto",
+                  WebkitOverflowScrolling: "touch",
+                  maxWidth: "100%"
+                }}
+              >
+                <DOM.table>
+                  <DOM.colgroup />
+                  <DOM.tbody>
+                    <NodeViewContent />
+                  </DOM.tbody>
+                </DOM.table>
+              </DOM.div>
+            </DOM.div>
+          ),
+          onUpdate: (node, { contentDOM }) => {
+            const table = contentDOM?.parentElement as HTMLTableElement | null;
+            if (!table) return;
+            updateColumnsOnResize(
+              node,
+              table.firstChild as HTMLTableColElement,
+              table,
+              cellMinWidth
+            );
           }
         }
       );

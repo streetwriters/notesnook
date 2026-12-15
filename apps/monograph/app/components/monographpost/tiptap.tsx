@@ -16,7 +16,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
-import { useTiptap } from "@notesnook/editor";
+import { EditorPortals, useTiptap } from "@notesnook/editor";
 import { writeToClipboard } from "./clipboard";
 
 export type TipTapProps = {
@@ -27,7 +27,7 @@ export type TipTapProps = {
 
 export default function TipTap(props: TipTapProps) {
   const { onLoad, content, editorContainer } = props;
-  useTiptap(
+  const editor = useTiptap(
     {
       isMobile: false,
       element: editorContainer(),
@@ -42,5 +42,5 @@ export default function TipTap(props: TipTapProps) {
     },
     []
   );
-  return null;
+  return <EditorPortals editor={editor} />;
 }

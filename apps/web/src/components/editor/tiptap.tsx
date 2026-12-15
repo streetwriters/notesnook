@@ -24,6 +24,7 @@ import "@notesnook/editor/styles/fonts.css";
 import {
   Toolbar,
   useTiptap,
+  EditorPortals,
   Editor,
   AttachmentType,
   usePermissionHandler,
@@ -585,6 +586,7 @@ function TipTap(props: TipTapProps) {
           />
         </ScrollContainer>
       </ScopedThemeProvider>
+      <EditorPortals editor={editor} />
     </>
   );
 }

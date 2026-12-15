@@ -20,10 +20,21 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import { Box, Flex, Input, Text } from "@theme-ui/components";
 import { useMemo } from "react";
 import { ToolButton } from "../../toolbar/components/tool-button.js";
-import { ReactNodeViewProps } from "../react/index.js";
+import {
+  defineReactNodeView,
+  DOM,
+  NodeViewContent,
+  ReactNodeViewProps
+} from "../react/index.js";
+import { hasSameAttributes } from "../../utils/prosemirror.js";
 import { type TaskListAttributes } from "./task-list.js";
 import { replaceDateTime } from "../date-time/index.js";
-import { deleteCheckedItems, sortList, toggleChildren } from "./utils.js";
+import {
+  countCheckedItems,
+  deleteCheckedItems,
+  sortList,
+  toggleChildren
+} from "./utils.js";
 import TaskList from "@tiptap/extension-task-list";
 import TaskItem from "@tiptap/extension-task-item";
 import { useIsMobile } from "../../toolbar/stores/toolbar-store.js";
@@ -31,10 +42,41 @@ import { Icons } from "../../toolbar/icons.js";
 import { Icon } from "@notesnook/ui";
 import { strings } from "@notesnook/intl";
 
-export function TaskListComponent(
-  props: ReactNodeViewProps<TaskListAttributes>
-) {
-  const { editor, getPos, node, updateAttributes, forwardRef, pos } = props;
+export const TaskListView = defineReactNodeView<TaskListAttributes>({
+  dom: (node) => (
+    <DOM.div>
+      <DOM.ul
+        className="tasklist-content-wrapper"
+        dir={node.attrs.textDirection || undefined}
+        contentEditable={node.attrs.readonly ? false : undefined}
+        sx={{
+          whiteSpace: "inherit",
+          display: "block",
+          p: 0,
+          marginBlock: 0,
+          marginInlineStart: 0,
+          ".taskitem-content-wrapper > .taskList-view-content-wrap > &": {
+            marginBlockStart: 10,
+            marginInlineStart: -10
+          },
+          '.ProseMirror[contenteditable="true"] .taskitem-content-wrapper > .taskList-view-content-wrap > &':
+            { marginInlineStart: -35 }
+        }}
+      >
+        <NodeViewContent />
+      </DOM.ul>
+    </DOM.div>
+  ),
+  component: TaskListComponent,
+  shouldUpdate: (prev, next) =>
+    !hasSameAttributes(prev.attrs, next.attrs) ||
+    !hasSameAttributes(prev.attrs.stats, next.attrs.stats) ||
+    prev.childCount !== next.childCount ||
+    countCheckedItems(prev).checked !== countCheckedItems(next).checked
+});
+
+function TaskListComponent(props: ReactNodeViewProps<TaskListAttributes>) {
+  const { editor, getPos, node, updateAttributes, pos } = props;
   const { title, textDirection, readonly, stats } = node.attrs;
   const isMobile = useIsMobile();
   const checked = stats.total > 0 && stats.total === stats.checked;
@@ -228,40 +270,6 @@ export function TaskListComponent(
           </Text>
         </Flex>
       )}
-      <Box
-        ref={forwardRef}
-        dir={textDirection}
-        contentEditable={editor.isEditable && !readonly}
-        onPaste={(e) => {
-          if (readonly) e.preventDefault();
-        }}
-        sx={{
-          "ul.tasklist-content-wrapper": {
-            display: "block",
-            paddingInlineStart: 0,
-            marginBlockStart: isNested ? 10 : 0,
-            marginBlockEnd: 0,
-            marginInlineStart: isNested ? (editor.isEditable ? -35 : -10) : 0,
-            padding: 0
-          },
-          li: {
-            listStyleType: "none",
-            position: "relative",
-            marginTop: 2,
-            marginBottom: 0,
-
-            display: "flex",
-            bg: "background",
-            borderRadius: "default",
-            ":hover > div > div > .dragHandle": {
-              opacity: editor.isEditable ? 1 : 0
-            },
-            ":hover > div > .taskItemTools": {
-              opacity: 1
-            }
-          }
-        }}
-      />
     </>
   );
 }

@@ -19,8 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { mergeAttributes, wrappingInputRule } from "@tiptap/core";
 import { TaskList } from "@tiptap/extension-task-list";
-import { createNodeView } from "../react/index.js";
-import { TaskListComponent } from "./component.js";
+import { TaskListView } from "./component.js";
 import { Plugin, PluginKey, NodeSelection } from "prosemirror-state";
 import { inputRegex } from "@tiptap/extension-task-item";
 import { dropPoint } from "prosemirror-transform";
@@ -28,7 +27,6 @@ import {
   findChildrenByType,
   getDeletedNodes,
   getParentAttributes,
-  hasSameAttributes,
   findParentNodeClosestToPos,
   getExactChangedNodes
 } from "../../utils/prosemirror.js";
@@ -152,22 +150,7 @@ export const TaskListNode = TaskList.extend({
   },
 
   addNodeView() {
-    return createNodeView(TaskListComponent, {
-      contentDOMFactory: () => {
-        const content = document.createElement("ul");
-        content.classList.add(`${this.name.toLowerCase()}-content-wrapper`);
-        content.style.whiteSpace = "inherit";
-        return { dom: content };
-      },
-      shouldUpdate: (prev, next) => {
-        return (
-          !hasSameAttributes(prev.attrs, next.attrs) ||
-          !hasSameAttributes(prev.attrs.stats, next.attrs.stats) ||
-          prev.childCount !== next.childCount ||
-          countCheckedItems(prev).checked !== countCheckedItems(next).checked
-        );
-      }
-    });
+    return TaskListView;
   },
   addProseMirrorPlugins() {
     const thisType = this.type;

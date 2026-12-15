@@ -97,3 +97,14 @@ export function getLines(node: Node) {
   const { lines } = node.attrs as CodeBlockAttributes;
   return lines || [];
 }
+
+export function compareCaretPosition(
+  prev: CaretPosition | undefined,
+  next: CaretPosition | undefined
+): boolean {
+  return (
+    next === undefined ||
+    prev?.column !== next?.column ||
+    prev?.line !== next?.line
+  );
+}

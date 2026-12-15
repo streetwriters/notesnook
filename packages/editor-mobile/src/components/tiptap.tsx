@@ -16,7 +16,13 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
-import { Editor, TiptapOptions, Toolbar, useTiptap } from "@notesnook/editor";
+import {
+  Editor,
+  EditorPortals,
+  TiptapOptions,
+  Toolbar,
+  useTiptap
+} from "@notesnook/editor";
 import { useEffect } from "react";
 import { useTabContext } from "../hooks/useTabStore";
 import { EmotionEditorToolbarTheme } from "../theme-factory";
@@ -63,6 +69,7 @@ export default function TiptapEditorWrapper(props: {
           />
         </EmotionEditorToolbarTheme>
       )}
+      <EditorPortals editor={editor} />
     </>
   );
 }
