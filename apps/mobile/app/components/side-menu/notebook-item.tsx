@@ -116,7 +116,7 @@ export const NotebookItem = ({
       style={{
         paddingLeft: itemPadding,
         width: "100%",
-        opacity: item.disabled ? 0.5 : 1
+        opacity: item.disabled ? 0.3 : 1
       }}
     >
       <View
