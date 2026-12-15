@@ -33,6 +33,7 @@ import {
   eCloseSheet,
   eMenuItemUpdate
 } from "../../../utils/events";
+import { Radius, Spacing } from "../../../common/design/spacing";
 import { SideMenuItem } from "../../../utils/menu-items";
 import { AppFontSize } from "../../../utils/size";
 import { DefaultAppStyles } from "../../../utils/styles";
@@ -64,13 +65,14 @@ export const MenuItemProperties = ({ item }: { item: SideMenuItem }) => {
     <View
       style={{
         width: "100%",
+        paddingHorizontal: Spacing.LEVEL_2,
         justifyContent: "center",
         alignItems: "center"
       }}
     >
       {[
         {
-          title: strings.setAsHomepage(),
+          title: strings.setAsHomepageTitle(),
           onPress: async () => {
             if (!featuresAvailable?.customHomepage.isAllowed) {
               ToastManager.show({
@@ -153,14 +155,13 @@ export const MenuItemProperties = ({ item }: { item: SideMenuItem }) => {
         <Pressable
           key={item.title}
           style={{
-            paddingVertical: DefaultAppStyles.GAP_VERTICAL,
+            padding: Spacing.LEVEL_1,
             alignItems: "center",
             flexDirection: "row",
             justifyContent: "flex-start",
             gap: DefaultAppStyles.GAP_SMALL,
-            borderRadius: 0,
-            paddingHorizontal: DefaultAppStyles.GAP,
-            opacity: item.disabled || item.locked ? 0.6 : 1
+            borderRadius: Radius.XS,
+            opacity: item.disabled ? 0.4 : item.locked ? 0.6 : 1
           }}
           onPress={() => {
             item.onPress();
@@ -173,12 +174,25 @@ export const MenuItemProperties = ({ item }: { item: SideMenuItem }) => {
               gap: DefaultAppStyles.GAP_SMALL
             }}
           >
-            <AppIcon
-              color={colors.secondary.icon}
-              name={item.icon}
-              size={AppFontSize.xl}
-            />
-            <Paragraph>{item.title}</Paragraph>
+            <View
+              style={{
+                width: 32,
+                height: 32,
+                borderRadius: Radius.XS,
+                backgroundColor: colors.secondary.background,
+                alignItems: "center",
+                justifyContent: "center"
+              }}
+            >
+              <AppIcon
+                color={colors.secondary.icon}
+                name={item.icon}
+                size={16}
+              />
+            </View>
+            <Paragraph fontSize="MD" color={colors.primary.heading}>
+              {item.title}
+            </Paragraph>
           </View>
           {item.locked ? (
             <AppIcon
@@ -190,7 +204,7 @@ export const MenuItemProperties = ({ item }: { item: SideMenuItem }) => {
           ) : item.type === "switch" && item.state ? (
             <AppIcon
               name="check"
-              size={AppFontSize.lg}
+              size={16}
               color={colors.primary.accent}
               style={{ marginLeft: "auto" }}
             />
