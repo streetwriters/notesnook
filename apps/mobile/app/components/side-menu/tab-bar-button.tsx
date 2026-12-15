@@ -102,8 +102,9 @@ export const TabBarButton = ({
 
       {label && (
         <Paragraph
-          color={isActive ? colors.primary.heading : colors.secondary.heading}
-          fontFamily={isActive ? "MEDIUM" : "REGULAR"}
+          color={
+            isActive ? colors.selected.paragraph : colors.primary.paragraph
+          }
           fontSize={"XS"}
         >
           {label}

@@ -141,6 +141,15 @@ const SyncStatusButton = () => {
 
   if (!user || isLoggingOut) return null;
 
+  const buttonStyle = {
+    width: 28,
+    height: 28,
+    borderRadius: 6,
+    borderWidth: isFailed ? 0.5 : 0,
+    borderColor: colors.primary.border,
+    backgroundColor: isFailed ? colors.primary.background : colors.primary.hover
+  };
+
   return (
     <View
       style={{
@@ -152,11 +161,7 @@ const SyncStatusButton = () => {
       {syncing ? (
         <View
           style={{
-            width: 28,
-            height: 28,
-            borderRadius: 6,
-            borderWidth: 1,
-            borderColor: colors.primary.border,
+            ...buttonStyle,
             justifyContent: "center",
             alignItems: "center"
           }}
@@ -179,13 +184,7 @@ const SyncStatusButton = () => {
           tooltipPosition={NativeTooltip.POSITIONS.BOTTOM}
           size={AppFontSize.lg}
           color={getIconColor()}
-          style={{
-            width: 28,
-            height: 28,
-            borderRadius: 6,
-            borderWidth: 1,
-            borderColor: colors.primary.border
-          }}
+          style={buttonStyle}
         />
       )}
 
