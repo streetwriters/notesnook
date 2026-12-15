@@ -279,9 +279,7 @@ const TabBar = (props: SimpleTabBarProps) => {
           flexDirection: "row",
           width: "100%",
           justifyContent: "space-between",
-          paddingHorizontal: isSelectionEnabled
-            ? Spacing.LEVEL_3 + Spacing.LEVEL_5
-            : Spacing.LEVEL_2,
+          paddingHorizontal: Spacing.LEVEL_2,
           backgroundColor: colors.primary.background,
           paddingTop: Spacing.LEVEL_2
         }}
