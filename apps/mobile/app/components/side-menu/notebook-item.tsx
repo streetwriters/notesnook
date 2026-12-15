@@ -379,13 +379,16 @@ export const NotebookItem = ({
           >
             <AppIcon
               name="plus"
-              size={14}
+              size={16}
+              color={colors.primary.icon}
               style={{
                 marginTop: -2
               }}
               iconFamily="notesnook"
             />
-            <Heading fontSize="SM">{strings.createSubnotebook()}</Heading>
+            <Heading fontSize="SM" color={colors.secondary.paragraph}>
+              {strings.createSubnotebook()}
+            </Heading>
           </Pressable>
         </View>
       ) : null}
