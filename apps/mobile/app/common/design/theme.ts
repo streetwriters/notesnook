@@ -43,7 +43,7 @@ export const THEME_LIGHT: any = {
       primary: {
         accent: "#008836",
         accentForeground: "#ffffff",
-        paragraph: "#666666",
+        paragraph: "#474747",
         background: "#ffffff",
         border: "#E2E2E2",
         heading: "#181818",
@@ -88,7 +88,7 @@ export const THEME_LIGHT: any = {
         background: "#ffffff",
         border: "#E8E8E8",
         heading: "#212121",
-        icon: "#DADADA",
+        icon: "#c2c2c2",
         separator: "#E8E8E8",
         placeholder: "#a9a9a9",
         hover: "#00000010",
