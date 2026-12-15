@@ -187,6 +187,10 @@ export const deleteItems = async (
           enabled: false,
           selection: {}
         });
+        ToastManager.show({
+          message: strings.actions.deleted.tag(itemIds.length),
+          type: "success"
+        });
       },
       context: context
     });
