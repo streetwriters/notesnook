@@ -117,9 +117,6 @@ const SyncStatusButton = () => {
 
     if (isFailed) {
       presentSheet({
-        icon: "warning-circle",
-        iconColor: colors.error.accent,
-        iconBackground: colors.error.shade,
         title: strings.anErrorOccured(),
         paragraph: strings.anErrorOccuredDuringSync(),
         actionsArray: [
