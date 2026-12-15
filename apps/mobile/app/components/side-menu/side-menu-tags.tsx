@@ -71,13 +71,13 @@ const TagItem = (props: {
   return (
     <View
       style={{
-        paddingHorizontal: Spacing.LEVEL_3,
+        paddingHorizontal: Spacing.LEVEL_2,
         marginBottom: Spacing.LEVEL_0
       }}
     >
       {item ? (
         <Pressable
-          type={isFocused ? "selected" : "transparent"}
+          type={isFocused || isSelected ? "selected" : "transparent"}
           onLongPress={() => {
             Properties.present(item, false, [
               {
@@ -172,7 +172,7 @@ const TagItem = (props: {
               size={16}
               color={
                 isSelected
-                  ? [colors.primary.accent, colors.primary.accentForeground]
+                  ? [colors.selected.accent, colors.selected.accentForeground]
                   : colors.primary.icon
               }
             />
@@ -180,8 +180,12 @@ const TagItem = (props: {
             <>
               {item?.id && totalNotes.totalNotes?.(item?.id) !== undefined ? (
                 <Paragraph
-                  size={AppFontSize.sm}
-                  color={colors.secondary.paragraph}
+                  fontSize="XS"
+                  color={
+                    isFocused
+                      ? colors.selected.paragraph
+                      : colors.primary.paragraph
+                  }
                   style={{
                     marginLeft: DefaultAppStyles.GAP_SMALL
                   }}
@@ -331,7 +335,6 @@ export const SideMenuTags = () => {
               <View
                 style={{
                   backgroundColor: colors.primary.background,
-                  paddingTop: Spacing.LEVEL_1,
                   paddingBottom: Spacing.LEVEL_3
                 }}
               >
@@ -342,7 +345,7 @@ export const SideMenuTags = () => {
           />
           <View
             style={{
-              paddingHorizontal: Spacing.LEVEL_3
+              paddingHorizontal: Spacing.LEVEL_2
             }}
           >
             <View
@@ -361,6 +364,7 @@ export const SideMenuTags = () => {
                 style={{
                   fontFamily: "Inter-Regular",
                   fontSize: AppFontSize.sm,
+                  color: colors.primary.paragraph,
                   paddingTop: 0,
                   paddingBottom: 0
                 }}
@@ -379,7 +383,7 @@ export const SideMenuTags = () => {
                 placeholderTextColor={colors.secondary.placeholder}
               />
 
-              <AppIcon name="funnel" size={14} iconFamily="notesnook" />
+              <AppIcon name="funnel" size={16} iconFamily="notesnook" />
             </View>
           </View>
         </>
