@@ -89,7 +89,8 @@ const file = async (fileOptions: PickerOptions) => {
       return;
     }
 
-    if ((file.size || 0) > SHOW_PROGRESS_FILE_SIZE) {
+    const canShowProgress = !fileOptions.reupload;
+    if (canShowProgress && (file.size || 0) > SHOW_PROGRESS_FILE_SIZE) {
       showingProgress = true;
       startProgress({
         title: strings.attachingFiles(),
