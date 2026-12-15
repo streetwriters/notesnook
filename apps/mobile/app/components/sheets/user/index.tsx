@@ -163,7 +163,7 @@ export const UserSheet = () => {
             alignItems: "center",
             gap: Spacing.LEVEL_2,
             width: "100%",
-            paddingHorizontal: Spacing.LEVEL_3
+            paddingHorizontal: Spacing.LEVEL_4
           }}
         >
           {userProfile?.profilePicture ? (
@@ -172,16 +172,16 @@ export const UserSheet = () => {
                 uri: userProfile?.profilePicture
               }}
               style={{
-                width: 32,
-                height: 32,
+                width: 40,
+                height: 40,
                 borderRadius: Radius.XXL
               }}
             />
           ) : (
             <View
               style={{
-                width: 32,
-                height: 32,
+                width: 40,
+                height: 40,
                 borderRadius: Radius.XXL,
                 alignItems: "center",
                 justifyContent: "center",
@@ -207,7 +207,7 @@ export const UserSheet = () => {
                   fontSize: AppFontSize.lg,
                   lineHeight: AppFontSize.lg
                 }}
-                fontFamily="MEDIUM"
+                fontFamily="SEMI_BOLD"
                 color={colors.primary.heading}
               >
                 {userProfile?.fullName || strings.account()}
@@ -251,7 +251,7 @@ export const UserSheet = () => {
 
       <View
         style={{
-          paddingHorizontal: Spacing.LEVEL_3
+          paddingHorizontal: Spacing.LEVEL_4
         }}
       >
         <View
@@ -265,18 +265,20 @@ export const UserSheet = () => {
         />
       </View>
 
-      <View style={{ gap: Spacing.LEVEL_0 }}>
+      <View
+        style={{ gap: Spacing.LEVEL_0, paddingHorizontal: Spacing.LEVEL_2 }}
+      >
         {actionItems.map((item) =>
           item.hidden ? null : (
             <Pressable
               key={item.key}
               style={{
-                paddingVertical: Spacing.LEVEL_1,
+                padding: Spacing.LEVEL_1,
+                borderRadius: Radius.XS,
                 alignItems: "center",
                 flexDirection: "row",
                 justifyContent: "flex-start",
-                gap: Spacing.LEVEL_2,
-                paddingHorizontal: Spacing.LEVEL_3
+                gap: Spacing.LEVEL_2
               }}
               onPress={() => {
                 item.onPress();
@@ -293,11 +295,7 @@ export const UserSheet = () => {
                 }}
               >
                 <AppIcon
-                  color={
-                    item.key === "logout"
-                      ? colors.static.red
-                      : colors.primary.icon
-                  }
+                  color={colors.primary.icon}
                   iconFamily="notesnook"
                   name={item.icon}
                   size={16}
@@ -310,7 +308,7 @@ export const UserSheet = () => {
                     fontSize: AppFontSize.md,
                     lineHeight: AppFontSize.md
                   }}
-                  fontFamily="SEMI_BOLD"
+                  fontFamily="REGULAR"
                 >
                   {item.title}
                 </Heading>
