@@ -158,11 +158,10 @@ export const MoveNotebook = (props: NavigationProps<"MoveNotebook">) => {
         <NotebookItemWrapper
           index={index}
           item={item}
-          hideNoteCount
           onPress={async () => {
             if (item.disabled) {
               ToastManager.show({
-                type: "info",
+                type: "error",
                 message: strings.cannotMoveNotebooksHere()
               });
               return;
@@ -296,18 +295,17 @@ export const MoveNotebook = (props: NavigationProps<"MoveNotebook">) => {
               }}
             />
 
+            <LineSeparator paddingVertical={Spacing.LEVEL_3} />
+
             {moveToTopEnabled && tree.length > 0 ? (
               <Button
                 title={strings.moveToTop()}
                 style={{
                   alignSelf: "flex-start",
                   width: "100%",
-                  justifyContent: "space-between",
-                  marginTop: Spacing.LEVEL_2
+                  marginBottom: Spacing.LEVEL_3
                 }}
-                icon="arrow-up-bold"
-                iconPosition="right"
-                type="accent"
+                type="plain-outline"
                 onPress={async () => {
                   for (const notebook of selectedNotebooks) {
                     if (
@@ -335,13 +333,6 @@ export const MoveNotebook = (props: NavigationProps<"MoveNotebook">) => {
                 }}
               />
             ) : null}
-
-            <LineSeparator
-              paddingVertical={Spacing.LEVEL_3}
-              style={{
-                paddingBottom: Spacing.LEVEL_0
-              }}
-            />
           </View>
         }
         ListEmptyComponent={
@@ -373,13 +364,11 @@ const NotebookItemWrapper = React.memo(
   ({
     item,
     index,
-    onPress,
-    hideNoteCount
+    onPress
   }: {
     item: TreeItem;
     index: number;
     onPress: () => void;
-    hideNoteCount?: boolean;
   }) => {
     const expanded = useNotebookExpandedStore(
       (state) => state.expanded[item.notebook.id]
@@ -435,13 +424,6 @@ const NotebookItemWrapper = React.memo(
               useNotebookTreeStore.getState().removeChildren(item.notebook.id);
             }
           }}
-          style={{
-            paddingVertical: Spacing.LEVEL_2
-          }}
-          subNotebookButtonStyle={{
-            paddingVertical: Spacing.LEVEL_2
-          }}
-          hideNoteCount={hideNoteCount}
           disableExpand={disableExpand}
           selected={selected}
           selectionEnabled={selectionEnabled}
