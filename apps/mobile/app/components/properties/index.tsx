@@ -249,7 +249,9 @@ export const Properties = ({
                   />
                 ) : null}
 
-                <Heading fontSize="XL">{item.title}</Heading>
+                <Heading fontSize="XL" style={{ flexShrink: 1 }}>
+                  {item.title}
+                </Heading>
 
                 {editAction ? (
                   <IconButton
