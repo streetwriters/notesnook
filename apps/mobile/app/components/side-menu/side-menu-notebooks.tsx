@@ -161,7 +161,6 @@ export const SideMenuNotebooks = () => {
               <View
                 style={{
                   backgroundColor: colors.primary.background,
-                  paddingTop: Spacing.LEVEL_1,
                   paddingBottom: Spacing.LEVEL_3
                 }}
               >
@@ -171,7 +170,7 @@ export const SideMenuNotebooks = () => {
             renderItem={renderItem}
           />
 
-          <View style={{ paddingHorizontal: Spacing.LEVEL_3 }}>
+          <View style={{ paddingHorizontal: Spacing.LEVEL_2 }}>
             <View
               style={{
                 width: "100%",
@@ -190,7 +189,7 @@ export const SideMenuNotebooks = () => {
                   fontSize: AppFontSize.sm,
                   paddingTop: 0,
                   paddingBottom: 0,
-                  color: colors.secondary.paragraph
+                  color: colors.primary.paragraph
                 }}
                 cursorColor={colors.primary.accent}
                 onChangeText={async (value: string) => {
@@ -202,7 +201,7 @@ export const SideMenuNotebooks = () => {
                 }}
                 placeholderTextColor={colors.primary.placeholder}
               />
-              <AppIcon name="funnel" size={14} iconFamily="notesnook" />
+              <AppIcon name="funnel" size={16} iconFamily="notesnook" />
             </View>
           </View>
         </>
@@ -252,7 +251,7 @@ const NotebookItemWrapper = React.memo(
     return (
       <View
         style={{
-          paddingHorizontal: Spacing.LEVEL_3
+          paddingHorizontal: Spacing.LEVEL_2
         }}
       >
         <NotebookItem

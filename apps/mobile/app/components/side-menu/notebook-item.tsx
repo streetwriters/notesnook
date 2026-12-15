@@ -108,8 +108,8 @@ export const NotebookItem = ({
     item.depth === 0
       ? undefined
       : item.depth < 6
-        ? Spacing.LEVEL_2 * item.depth
-        : Spacing.LEVEL_2 * 5;
+        ? Spacing.LEVEL_3 * item.depth
+        : Spacing.LEVEL_3 * 5;
 
   return (
     <View
@@ -195,8 +195,7 @@ export const NotebookItem = ({
               gap: Spacing.LEVEL_1
             }}
           >
-            {item.depth === 0 &&
-            (!selectionEnabled || selectionCheckboxLocation === "right") ? (
+            {!selectionEnabled || selectionCheckboxLocation === "right" ? (
               <AppIcon
                 size={AppFontSize.md}
                 color={
@@ -279,9 +278,17 @@ export const NotebookItem = ({
             ) : null}
 
             {item.hasChildren || hideNoteCount || selectionEnabled ? null : (
-              <Paragraph style={{
-                minWidth: 10
-              }} fontSize="SM" color={colors.secondary.paragraph}>
+              <Paragraph
+                style={{
+                  minWidth: 10
+                }}
+                fontSize="XS"
+                color={
+                  isFocused
+                    ? colors.selected.paragraph
+                    : colors.primary.paragraph
+                }
+              >
                 {totalNotes?.(notebook?.id) || 0}
               </Paragraph>
             )}
@@ -345,7 +352,7 @@ export const NotebookItem = ({
           style={{
             width: "100%",
             flexDirection: "row",
-            paddingLeft: (item.depth + 1) * Spacing.LEVEL_2
+            paddingLeft: (item.depth + 1) * Spacing.LEVEL_3
           }}
         >
           <View
