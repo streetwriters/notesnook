@@ -29,7 +29,6 @@ import { useSettingStore } from "../../stores/use-setting-store";
 import { useTagStore } from "../../stores/use-tag-store";
 import { useThemeStore } from "../../stores/use-theme-store";
 import { deleteItems } from "../../utils/functions";
-import { AppFontSize } from "../../utils/size";
 import { DefaultAppStyles } from "../../utils/styles";
 import { presentDialog } from "../dialog/functions";
 import { AddNotebookSheet } from "../sheets/add-notebook";
@@ -399,8 +398,6 @@ const TabBar = (props: SimpleTabBarProps) => {
                 type="accent"
                 testID="check"
                 title={strings.done()}
-                icon={"check"}
-                iconSize={AppFontSize.lg - 2}
               />
             ) : (
               <>
