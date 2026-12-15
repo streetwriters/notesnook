@@ -117,7 +117,9 @@ export function extendHomeRoute(route: string) {
 }
 
 export function hardNavigate(route: string, search?: string) {
-  window.open(makeURL(route, getCurrentHash(), search), "_self");
+  const url = makeURL(route, getCurrentHash(), search);
+  url.searchParams.delete("note");
+  window.open(url, "_self");
 }
 
 export function makeURL(route: string, hash?: string, search?: string) {
