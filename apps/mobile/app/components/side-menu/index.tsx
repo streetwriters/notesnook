@@ -192,8 +192,10 @@ export const SideMenu = React.memo(
         style={{
           flex: 1,
           backgroundColor: colors.primary.background,
+          borderRightWidth: 1,
+          borderRightColor: colors.primary.separator,
           paddingTop: Math.max(insets.top, Spacing.LEVEL_4),
-          paddingBottom: Math.max(insets.bottom, Spacing.LEVEL_4) + Spacing.LEVEL_1
+          paddingBottom: Math.max(insets.bottom, Spacing.LEVEL_4)
         }}
       >
         <SimpleTabView
@@ -269,7 +271,8 @@ const TabBar = (props: SimpleTabBarProps) => {
     <View
       style={{
         width: "100%",
-        paddingHorizontal: Spacing.LEVEL_3
+        borderTopWidth: dragging ? 0 : 1,
+        borderTopColor: colors.primary.separator
       }}
     >
       <View
@@ -277,10 +280,10 @@ const TabBar = (props: SimpleTabBarProps) => {
           flexDirection: "row",
           width: "100%",
           justifyContent: "space-between",
-          paddingHorizontal: isSelectionEnabled ? Spacing.LEVEL_5 : 0,
+          paddingHorizontal: isSelectionEnabled
+            ? Spacing.LEVEL_3 + Spacing.LEVEL_5
+            : Spacing.LEVEL_2,
           backgroundColor: colors.primary.background,
-          borderTopWidth: 1,
-          borderTopColor: colors.primary.separator,
           paddingTop: Spacing.LEVEL_2
         }}
       >

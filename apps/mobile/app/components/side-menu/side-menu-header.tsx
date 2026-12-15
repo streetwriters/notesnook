@@ -48,7 +48,9 @@ const SettingsIcon = () => {
         width: 32,
         height: 32,
         borderRadius: 100,
-        overflow: "hidden"
+        overflow: "hidden",
+        borderWidth: userProfile?.profilePicture ? 0 : 1,
+        borderColor: colors.primary.border
       }}
     >
       {userProfile?.profilePicture ? (
@@ -63,9 +65,9 @@ const SettingsIcon = () => {
         />
       ) : (
         <AppIcon
-          name="cog-outline"
+          name="account-outline"
           color={colors.primary.icon}
-          size={AppFontSize.xl}
+          size={AppFontSize.lg}
         />
       )}
     </Pressable>
@@ -80,7 +82,7 @@ export const SideMenuHeader = (props: { rightButtons?: IconButtonProps[] }) => {
         flexDirection: "row",
         justifyContent: "space-between",
         alignItems: "center",
-        paddingHorizontal: Spacing.LEVEL_3
+        paddingHorizontal: Spacing.LEVEL_2
       }}
     >
       <View

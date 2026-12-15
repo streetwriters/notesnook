@@ -150,8 +150,7 @@ export function MenuItem({
         paddingHorizontal: Spacing.LEVEL_1,
         justifyContent: "space-between",
         alignItems: "center",
-        paddingVertical: Spacing.LEVEL_1,
-        marginBottom: Spacing.LEVEL_0
+        paddingVertical: Spacing.LEVEL_1
       }}
     >
       <View
@@ -189,7 +188,6 @@ export function MenuItem({
             isFocused ? colors.selected.paragraph : colors.primary.paragraph
           }
           style={{ flexShrink: 1 }}
-          fontFamily={isFocused ? "MEDIUM" : "REGULAR"}
           fontSize="SM"
         >
           {item.title}
@@ -199,7 +197,7 @@ export function MenuItem({
       <Paragraph
         fontSize="XS"
         color={
-          isFocused ? colors.selected.paragraph : colors.secondary.paragraph
+          isFocused ? colors.selected.paragraph : colors.primary.paragraph
         }
         style={{
           marginLeft: Spacing.LEVEL_1
