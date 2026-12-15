@@ -140,7 +140,7 @@ export const AddNotebookSheet = ({
       <View
         style={{
           paddingHorizontal: Spacing.LEVEL_3,
-          gap: Spacing.LEVEL_4
+          gap: Spacing.LEVEL_2
         }}
       >
         <DialogHeader
