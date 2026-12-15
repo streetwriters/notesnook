@@ -98,7 +98,7 @@ export const THEME_LIGHT: any = {
         accent: "#008836",
         accentForeground: "#ffffff",
         paragraph: "#181818",
-        background: "#00883610",
+        background: "#0088361a",
         border: "#008836",
         heading: "#212121",
         icon: "#181818",
@@ -139,14 +139,14 @@ export const THEME_LIGHT: any = {
     },
     navigationMenu: {
       primary: {
-        background: "#f7f7f7",
+        background: "#ffffff",
         paragraph: "#666",
         icon: "#666",
         hover: "#eee"
       },
       secondary: { background: "#EEEEEE" },
       selected: {
-        background: "#00883610",
+        background: "#0088361a",
         hover: "#eee"
       }
     },
