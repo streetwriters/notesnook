@@ -8080,6 +8080,10 @@ msgstr "De herinnering start op {date} om {time}."
 msgid "The security key for unlocking the app. This is the most secure method."
 msgstr "De beveiligingssleutel om de app te ontgrendelen. Dit is de veiligste methode."
 
+#: src/strings.ts:3294
+msgid "The selected file doesn't match the original attachment. Please select the same file."
+msgstr "Het geselecteerde bestand komt niet overeen met de oorspronkelijke bijlage. Selecteer hetzelfde bestand."
+
 #: src/strings.ts:3291
 msgid "The upload was interrupted by a network problem. It will retry automatically when your connection is back."
 msgstr "Het uploaden is onderbroken door een netwerkprobleem. Het wordt automatisch opnieuw geprobeerd zodra je verbinding hersteld is."
