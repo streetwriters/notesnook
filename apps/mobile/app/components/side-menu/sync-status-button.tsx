@@ -32,7 +32,6 @@ import Animated, {
 } from "react-native-reanimated";
 import Sync from "../../services/sync";
 import { SyncStatus, useUserStore } from "../../stores/use-user-store";
-import { AppFontSize } from "../../utils/size";
 import NativeTooltip from "../../utils/tooltip";
 import AppIcon from "../ui/AppIcon";
 import { IconButton } from "../ui/icon-button";
@@ -167,7 +166,7 @@ const SyncStatusButton = () => {
             <AppIcon
               name="user-sheet-sync"
               iconFamily="notesnook"
-              size={AppFontSize.lg}
+              size={16}
               color={getIconColor()}
             />
           </Animated.View>
@@ -179,7 +178,7 @@ const SyncStatusButton = () => {
           onPress={onPress}
           tooltipText={tooltipText}
           tooltipPosition={NativeTooltip.POSITIONS.BOTTOM}
-          size={AppFontSize.lg}
+          size={16}
           color={getIconColor()}
           style={buttonStyle}
         />
