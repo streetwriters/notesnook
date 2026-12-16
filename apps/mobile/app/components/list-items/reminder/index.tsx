@@ -117,6 +117,7 @@ const ReminderItem = React.memo(
             onLongPress={() => startSelection(item, isSheet)}
             style={{
               width: "auto",
+              alignSelf: "flex-start",
               marginRight: 10
             }}
           >
