@@ -28,7 +28,7 @@ import { getContainerBorder } from "../../../utils/colors";
 import { NotesnookModule } from "../../../utils/notesnook-module";
 import { Toast } from "../../toast";
 import { useReduceMotion } from "../../../hooks/use-reduce-motion";
-import { Spacing } from "../../../common/design/spacing";
+import { Radius, Spacing } from "../../../common/design/spacing";
 
 /**
  *
@@ -73,9 +73,9 @@ const SheetWrapper = ({
       width: largeTablet || smallTablet ? width : "100%",
       backgroundColor: colors.primary.background,
       zIndex: 10,
-      borderTopRightRadius: 35,
+      borderTopRightRadius: Radius.LG,
       paddingTop: Spacing.LEVEL_4,
-      borderTopLeftRadius: 35,
+      borderTopLeftRadius: Radius.LG,
       alignSelf: "center",
       borderBottomRightRadius: 0,
       borderBottomLeftRadius: 0,
@@ -138,8 +138,8 @@ const SheetWrapper = ({
         indicatorStyle={{
           width: 100,
           height: 5,
-          backgroundColor: colors.secondary.background,
-          marginBottom: 0,
+          backgroundColor: colors.primary.separator,
+          marginBottom: Spacing.LEVEL_3,
           marginTop: 0
         }}
         statusBarTranslucent
@@ -152,7 +152,7 @@ const SheetWrapper = ({
           keyboardHandlerDisabled ? false : sheetKeyboardHandler
         }
         closeOnPressBack={closeOnTouchBackdrop}
-        indicatorColor={colors.secondary.background}
+        indicatorColor={colors.primary.separator}
         onOpen={_onOpen}
         enableGesturesInScrollView={enableGesturesInScrollView}
         defaultOverlayOpacity={overlayOpacity}
