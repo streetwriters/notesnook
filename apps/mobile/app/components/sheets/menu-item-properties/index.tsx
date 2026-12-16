@@ -132,6 +132,7 @@ export const MenuItemProperties = ({ item }: { item: SideMenuItem }) => {
                       title: strings.clearTrashConfirm(),
                       paragraph: strings.clearTrashDesc(),
                       positiveText: strings.clear(),
+                      positiveType: "error",
                       positivePress: async () => {
                         await db.trash.clear();
                         useTrashStore.getState().clear();
