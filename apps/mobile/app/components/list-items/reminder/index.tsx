@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 import { getFormattedReminderTime } from "@notesnook/common";
-import { isReminderActive, Reminder } from "@notesnook/core";
+import { getReminderGroup, Reminder } from "@notesnook/core";
 import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
 import React, { useState } from "react";
@@ -62,7 +62,7 @@ const ReminderItem = React.memo(
     const selectionMode = useSelectionStore((state) => state.selectionMode);
     const [selected] = useIsSelected(item);
 
-    const isPast = !item.disabled && !isReminderActive(item);
+    const isPast = getReminderGroup(item) === "Past";
     const recurringMode =
       item.mode === "repeat" && item.recurringMode
         ? strings.reminderRecurringMode[item.recurringMode]()
