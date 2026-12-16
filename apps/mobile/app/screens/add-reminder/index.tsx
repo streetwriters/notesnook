@@ -899,7 +899,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
           }}
         >
           <Button
-            title={strings.createReminder()}
+            title={reminder ? strings.saveChanges() : strings.createReminder()}
             type="accent"
             width="100%"
             fontSize={AppFontSize.md}
