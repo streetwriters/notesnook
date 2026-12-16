@@ -22,6 +22,7 @@ import {
   usePromise
 } from "@notesnook/common";
 import { Note, Reminder } from "@notesnook/core";
+import dayjs from "dayjs";
 import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -258,6 +259,28 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
       return [...days, day];
     });
   };
+
+  function nth(n: number) {
+    return (
+      ["st", "nd", "rd"][(((((n < 0 ? -n : n) + 90) % 100) - 10) % 10) - 1] ||
+      "th"
+    );
+  }
+
+  function getSelectedDaysText(selectedDays: number[]) {
+    return [...selectedDays]
+      .sort((a, b) => a - b)
+      .map((day, index) => {
+        const isLast = index === selectedDays.length - 1;
+        const isSecondLast = index === selectedDays.length - 2;
+        const joinWith = isSecondLast ? " & " : isLast ? "" : ", ";
+        return recurringMode === "week"
+          ? strings.weekDayNames[day as keyof typeof strings.weekDayNames]() +
+              joinWith
+          : `${day}${nth(day)} ${joinWith}`;
+      })
+      .join("");
+  }
 
   async function saveReminder() {
     try {
@@ -593,18 +616,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                         />{" "}
                         {selectDayError}
                       </Paragraph>
-                    ) : (
-                      <Paragraph
-                        fontSize="SM"
-                        color={colors.primary.paragraph}
-                        lineHeight="100%"
-                        style={{ fontStyle: "italic" }}
-                      >
-                        {recurringMode === "month"
-                          ? strings.reminderSelecetDateHelp()
-                          : strings.reminderSelectedDayHelp()}
-                      </Paragraph>
-                    )}
+                    ) : null}
                   </View>
                 ) : null}
               </>
@@ -642,6 +654,37 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                 onPress={() => openPicker("time")}
               />
             </View>
+            {reminderMode === "repeat" && !allDay ? (
+              <Paragraph
+                fontSize="XS"
+                lineHeight="100%"
+                color={colors.secondary.paragraph}
+                style={{ fontStyle: "italic" }}
+              >
+                {recurringMode === "day"
+                  ? strings.reminderRepeatStrings.day(
+                      getFormattedDate(date, "time")
+                    )
+                  : recurringMode === "year"
+                    ? strings.reminderRepeatStrings.year(
+                        `${dayjs(date).format("MMMM D")}, ${getFormattedDate(date, "time")}`
+                      )
+                    : selectedDays.length === 7 && recurringMode === "week"
+                      ? strings.reminderRepeatStrings.week.daily(
+                          getFormattedDate(date, "time")
+                        )
+                      : selectedDays.length === 0
+                        ? strings.reminderRepeatStrings[
+                            recurringMode as "week" | "month"
+                          ].selectDays()
+                        : strings.reminderRepeatStrings.repeats(
+                            1,
+                            recurringMode as string,
+                            getSelectedDaysText(selectedDays),
+                            getFormattedDate(date, "time")
+                          )}
+              </Paragraph>
+            ) : null}
             {dateError ? (
               <Paragraph fontSize="XS" color={colors.error.icon}>
                 <AppIcon
