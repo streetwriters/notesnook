@@ -127,10 +127,12 @@ export const NotebookItem = ({
         {item.depth > 0 ? (
           <View
             style={{
-              height: "100%",
+              position: "absolute",
+              top: 0,
+              bottom: 0,
+              left: 0,
               width: 1,
-              backgroundColor: colors.primary.border,
-              marginRight: Spacing.LEVEL_1
+              backgroundColor: colors.primary.border
             }}
           />
         ) : null}
@@ -195,6 +197,36 @@ export const NotebookItem = ({
               gap: Spacing.LEVEL_1
             }}
           >
+            {item.hasChildren ? (
+              <IconButton
+                size={16}
+                color={
+                  selected || isFocused
+                    ? colors.selected.icon
+                    : colors.primary.icon
+                }
+                testID={`expand-notebook-${index}`}
+                onPress={() => {
+                  if (!disableExpand) {
+                    onToggleExpanded?.();
+                  }
+                }}
+                top={0}
+                bottom={0}
+                right={0}
+                left={0}
+                style={{
+                  borderRadius: defaultBorderRadius,
+                  width: 16,
+                  height: 16
+                }}
+                iconFamily="notesnook"
+                name={expanded ? "caret-down" : "caret-right"}
+              />
+            ) : (
+              <View style={{ width: 16, height: 16 }} />
+            )}
+
             {!selectionEnabled || selectionCheckboxLocation === "right" ? (
               <AppIcon
                 size={AppFontSize.md}
@@ -203,7 +235,6 @@ export const NotebookItem = ({
                     ? colors.selected.icon
                     : colors.primary.icon
                 }
-                testID={item.hasChildren ? `expand-notebook-${index}` : ""}
                 style={{
                   borderRadius: defaultBorderRadius
                 }}
@@ -314,35 +345,6 @@ export const NotebookItem = ({
                 }}
               />
             ) : null}
-
-            {item.hasChildren ? (
-              <IconButton
-                size={12}
-                color={
-                  selected || isFocused
-                    ? colors.selected.icon
-                    : colors.primary.icon
-                }
-                testID={item.hasChildren ? `expand-notebook-${index}` : ""}
-                onPress={() => {
-                  if (item.hasChildren && !disableExpand) {
-                    onToggleExpanded?.();
-                  }
-                }}
-                top={0}
-                bottom={0}
-                right={0}
-                left={0}
-                style={{
-                  borderRadius: defaultBorderRadius,
-                  width: 12,
-                  height: 12,
-                  marginRight: 1.5
-                }}
-                iconFamily="notesnook"
-                name={expanded ? "chevron-up" : "chevron-down"}
-              />
-            ) : null}
           </View>
         </Pressable>
       </View>
@@ -357,10 +359,12 @@ export const NotebookItem = ({
         >
           <View
             style={{
-              height: "100%",
+              position: "absolute",
+              top: 0,
+              bottom: 0,
+              left: (item.depth + 1) * Spacing.LEVEL_3,
               width: 1,
-              backgroundColor: colors.primary.border,
-              marginRight: Spacing.LEVEL_1
+              backgroundColor: colors.primary.border
             }}
           />
           <Pressable
