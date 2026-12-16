@@ -211,10 +211,10 @@ export const NotebookItem = ({
                     onToggleExpanded?.();
                   }
                 }}
-                top={0}
-                bottom={0}
-                right={0}
-                left={0}
+                top={10}
+                bottom={10}
+                right={4}
+                left={10}
                 style={{
                   borderRadius: defaultBorderRadius,
                   width: 16,
