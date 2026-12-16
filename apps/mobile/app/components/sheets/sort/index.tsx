@@ -35,6 +35,7 @@ import {
 } from "../../../hooks/use-group-options";
 import React, { RefObject, useEffect, useRef, useState } from "react";
 import { FlatList, View } from "react-native";
+import { ScrollView } from "react-native-actions-sheet";
 import { eSendEvent } from "../../../services/event-manager";
 import { RouteName } from "../../../stores/use-navigation-store";
 import { useNotebookStore } from "../../../stores/use-notebook-store";
@@ -253,13 +254,18 @@ const Sort = ({
   }, [data]);
 
   return (
-    <View
+    <ScrollView
       style={{
         width: "100%",
         backgroundColor: colors.primary.background,
+        maxHeight: "100%"
+      }}
+      contentContainerStyle={{
         justifyContent: "space-between",
         gap: Spacing.LEVEL_3
       }}
+      nestedScrollEnabled
+      bounces={false}
     >
       <View
         style={{
@@ -432,7 +438,7 @@ const Sort = ({
           </View>
         </>
       ) : null}
-    </View>
+    </ScrollView>
   );
 };
 
