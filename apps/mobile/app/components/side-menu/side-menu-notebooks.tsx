@@ -43,6 +43,7 @@ import { LegendList } from "@legendapp/list";
 import { useRelationStore } from "../../stores/use-relation-store";
 import { AddNotebookSheet } from "../sheets/add-notebook";
 import { Spacing } from "../../common/design/spacing";
+import Paragraph from "../ui/typography/paragraph";
 import { KeyboardAvoidingView, Platform } from "react-native";
 useSideMenuNotebookSelectionStore.setState({
   multiSelect: true
@@ -157,6 +158,11 @@ export const SideMenuNotebooks = () => {
             bouncesZoom={false}
             overScrollMode="never"
             estimatedItemSize={30}
+            contentContainerStyle={
+              tree.length === 0 && lastQuery.current
+                ? { flexGrow: 1 }
+                : undefined
+            }
             ListHeaderComponent={
               <View
                 style={{
@@ -166,6 +172,26 @@ export const SideMenuNotebooks = () => {
               >
                 <SideMenuHeader />
               </View>
+            }
+            ListEmptyComponent={
+              lastQuery.current ? (
+                <View
+                  style={{
+                    flex: 1,
+                    justifyContent: "center",
+                    alignItems: "center",
+                    paddingHorizontal: Spacing.LEVEL_3
+                  }}
+                >
+                  <Paragraph
+                    fontSize="SM"
+                    color={colors.primary.paragraph}
+                    style={{ textAlign: "center" }}
+                  >
+                    {strings.noResultsForSearch(lastQuery.current)}
+                  </Paragraph>
+                </View>
+              ) : null
             }
             renderItem={renderItem}
           />
