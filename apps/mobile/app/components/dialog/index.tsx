@@ -171,9 +171,8 @@ export const Dialog = ({ context = "global" }: { context?: string }) => {
   };
 
   const isDestructive =
-    dialogInfo?.iconType === "error" ||
-    (dialogInfo?.positiveType !== undefined &&
-      DESTRUCTIVE_POSITIVE_TYPES.includes(dialogInfo.positiveType));
+    dialogInfo?.positiveType !== undefined &&
+    DESTRUCTIVE_POSITIVE_TYPES.includes(dialogInfo.positiveType);
 
   return visible && dialogInfo ? (
     <BaseDialog
