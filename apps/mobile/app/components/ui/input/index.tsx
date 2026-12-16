@@ -285,7 +285,9 @@ const Input = ({
             onSubmitEditing={onSubmit}
             style={textStyle}
             secureTextEntry={secureTextEntry && secureEntry}
-            placeholderTextColor={colors.primary.placeholder}
+            placeholderTextColor={
+              restProps.placeholderTextColor ?? colors.primary.placeholder
+            }
           />
 
           <View
