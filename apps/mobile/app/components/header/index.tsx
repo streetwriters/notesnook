@@ -23,6 +23,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Platform, View, ViewStyle } from "react-native";
 import { notesnook } from "../../../e2e/test.ids";
 import { Radius, Spacing } from "../../common/design/spacing";
+import { FontSizes } from "../../common/design/font";
 import {
   eSubscribeEvent,
   eUnSubscribeEvent
@@ -134,10 +135,12 @@ export const Header = ({
               Navigation.popToTop();
             }}
             style={{
-              width: 20,
-              height: 20
+              width: canGoBack ? undefined : 20,
+              height: canGoBack ? undefined : 20,
+              padding: canGoBack ? Spacing.LEVEL_1 : 0,
+              borderRadius: Radius.XXS
             }}
-            size={20}
+            size={canGoBack ? FontSizes.MD : 20}
             name={canGoBack ? "arrow-back" : "menu"}
             iconFamily="notesnook"
             color={colors.primary.icon}

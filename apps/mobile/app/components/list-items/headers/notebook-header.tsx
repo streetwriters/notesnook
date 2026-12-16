@@ -25,7 +25,6 @@ import React from "react";
 import { View } from "react-native";
 import { AppFontSize } from "../../../utils/size";
 import { DefaultAppStyles } from "../../../utils/styles";
-import AppIcon from "../../ui/AppIcon";
 import Heading from "../../ui/typography/heading";
 import Paragraph from "../../ui/typography/paragraph";
 import { IconButton } from "../../ui/icon-button";
@@ -47,15 +46,14 @@ export const NotebookHeader = ({
     <View
       style={{
         paddingHorizontal: DefaultAppStyles.GAP,
-        marginTop: DefaultAppStyles.GAP,
-        backgroundColor: colors.secondary.background
+        marginTop: DefaultAppStyles.GAP
       }}
     >
       <View
         style={{
           width: "100%",
           gap: DefaultAppStyles.GAP_VERTICAL,
-          paddingVertical: DefaultAppStyles.GAP
+          paddingBottom: DefaultAppStyles.GAP
         }}
       >
         {breadcrumbs && breadcrumbs.length > 0 ? (
@@ -100,8 +98,6 @@ export const NotebookHeader = ({
           </View>
         ) : null}
 
-        <AppIcon name="notebook" size={AppFontSize.xxl} />
-
         <View>
           <Heading size={AppFontSize.lg}>{notebook.title}</Heading>
           {notebook.description ? (
@@ -117,11 +113,11 @@ export const NotebookHeader = ({
             gap: DefaultAppStyles.GAP_SMALL
           }}
         >
-          <Paragraph size={AppFontSize.xxs} color={colors.secondary.paragraph}>
+          <Paragraph size={AppFontSize.xs} color={colors.secondary.paragraph}>
             {strings.notes(totalNotes || 0)}
           </Paragraph>
 
-          <Paragraph color={colors.secondary.paragraph} size={AppFontSize.xxs}>
+          <Paragraph color={colors.secondary.paragraph} size={AppFontSize.xs}>
             {getFormattedDate(notebook.dateModified, "date-time")}
           </Paragraph>
         </View>

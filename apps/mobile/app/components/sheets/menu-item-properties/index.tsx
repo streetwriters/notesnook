@@ -147,7 +147,8 @@ export const MenuItemProperties = ({ item }: { item: SideMenuItem }) => {
                     });
                   }, 500);
                 },
-                icon: "delete-sweep-outline",
+                icon: "trash",
+                iconFamily: "notesnook" as const,
                 disabled: !trash || trash?.length === 0
               }
             ]
@@ -188,6 +189,7 @@ export const MenuItemProperties = ({ item }: { item: SideMenuItem }) => {
               <AppIcon
                 color={colors.secondary.icon}
                 name={item.icon}
+                iconFamily={"iconFamily" in item ? item.iconFamily : undefined}
                 size={16}
               />
             </View>

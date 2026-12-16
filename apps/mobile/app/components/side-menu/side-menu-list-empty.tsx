@@ -104,9 +104,10 @@ export const SideMenuListEmpty = (props: SideMenuListEmptyProps) => {
             <Button
               title={props.placeholderButtonTitle}
               onPress={props.onPressPlaceholderButton}
+              fontSize={AppFontSize.md}
               style={{
                 marginTop: Spacing.LEVEL_4,
-                paddingVertical: Spacing.LEVEL_3,
+                paddingVertical: Spacing.LEVEL_1,
                 paddingHorizontal: Spacing.LEVEL_3
               }}
               type="accent"

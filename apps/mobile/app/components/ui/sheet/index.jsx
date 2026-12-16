@@ -74,7 +74,7 @@ const SheetWrapper = ({
       backgroundColor: colors.primary.background,
       zIndex: 10,
       borderTopRightRadius: Radius.LG,
-      paddingTop: Spacing.LEVEL_4,
+      paddingTop: Spacing.LEVEL_3,
       borderTopLeftRadius: Radius.LG,
       alignSelf: "center",
       borderBottomRightRadius: 0,

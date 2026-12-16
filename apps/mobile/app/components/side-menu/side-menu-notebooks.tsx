@@ -33,6 +33,7 @@ import { Properties } from "../properties";
 import { NotebookItem } from "./notebook-item";
 import { SideMenuHeader } from "./side-menu-header";
 import { SideMenuListEmpty } from "./side-menu-list-empty";
+import { SideMenuSortButton } from "./sort-button";
 import {
   useSideMenuNotebookExpandedStore,
   useSideMenuNotebookSelectionStore,
@@ -42,7 +43,6 @@ import { LegendList } from "@legendapp/list";
 import { useRelationStore } from "../../stores/use-relation-store";
 import { AddNotebookSheet } from "../sheets/add-notebook";
 import { Spacing } from "../../common/design/spacing";
-import AppIcon from "../ui/AppIcon";
 import { KeyboardAvoidingView, Platform } from "react-native";
 useSideMenuNotebookSelectionStore.setState({
   multiSelect: true
@@ -170,13 +170,17 @@ export const SideMenuNotebooks = () => {
             renderItem={renderItem}
           />
 
-          <View style={{ paddingHorizontal: Spacing.LEVEL_2 }}>
+          <View
+            style={{
+              borderTopColor: colors.primary.separator,
+              borderTopWidth: 1
+            }}
+          >
             <View
               style={{
                 width: "100%",
                 backgroundColor: colors.primary.background,
-                borderTopColor: colors.primary.separator,
-                borderTopWidth: 1,
+                paddingHorizontal: Spacing.LEVEL_2,
                 paddingVertical: Spacing.LEVEL_2,
                 flexDirection: "row",
                 justifyContent: "space-between"
@@ -201,7 +205,7 @@ export const SideMenuNotebooks = () => {
                 }}
                 placeholderTextColor={colors.primary.placeholder}
               />
-              <AppIcon name="funnel" size={16} iconFamily="notesnook" />
+              <SideMenuSortButton type="notebook" />
             </View>
           </View>
         </>

@@ -69,6 +69,7 @@ interface InputProps extends TextInputProps {
     onPress: () => void;
     testID?: string;
     size?: number;
+    style?: ViewStyle;
   };
   buttons?: React.ReactNode;
   onBlurInput?: () => void;
@@ -329,6 +330,7 @@ const Input = ({
                 bottom={10}
                 onPress={button.onPress}
                 color={button.color}
+                style={button.style}
               />
             )}
           </View>

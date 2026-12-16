@@ -93,7 +93,11 @@ export const DateMeta = ({
             gap: compact ? 6 : Spacing.LEVEL_1
           }}
         >
-          <Paragraph fontSize="XS" color={colors.secondary.paragraph}>
+          <Paragraph
+            fontSize="XS"
+            lineHeight={compact ? "100%" : undefined}
+            color={colors.secondary.paragraph}
+          >
             {strings.dateDescFromKey(
               key as
                 | "dateDeleted"
@@ -105,6 +109,7 @@ export const DateMeta = ({
           </Paragraph>
           <Paragraph
             fontSize="XS"
+            lineHeight={compact ? "100%" : undefined}
             color={compact ? colors.primary.paragraph : colors.primary.heading}
             fontFamily="MEDIUM"
           >

@@ -184,8 +184,7 @@ export const NotebookItem = ({
             borderWidth: 0,
             paddingVertical: Spacing.LEVEL_1,
             paddingHorizontal: Spacing.LEVEL_1,
-            marginBottom:
-              expanded && item.hasChildren ? Spacing.LEVEL_0 : undefined,
+            marginBottom: Spacing.LEVEL_0,
             ...style
           }}
         >
@@ -239,7 +238,7 @@ export const NotebookItem = ({
                   borderRadius: defaultBorderRadius
                 }}
                 iconFamily="notesnook"
-                name={"bookmark"}
+                name={"book"}
               />
             ) : null}
 
@@ -308,7 +307,7 @@ export const NotebookItem = ({
               </View>
             ) : null}
 
-            {item.hasChildren || hideNoteCount || selectionEnabled ? null : (
+            {hideNoteCount || selectionEnabled ? null : (
               <Paragraph
                 style={{
                   minWidth: 10
@@ -338,7 +337,9 @@ export const NotebookItem = ({
                 style={{
                   width: undefined,
                   height: undefined,
-                  borderRadius: defaultBorderRadius
+                  padding: Spacing.LEVEL_0,
+                  marginLeft: Spacing.LEVEL_1,
+                  borderRadius: Radius.XXS
                 }}
                 onPress={() => {
                   onAddNotebook();
