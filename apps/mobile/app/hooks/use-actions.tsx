@@ -739,7 +739,7 @@ export const useActions = ({
   ) {
     actions.push({
       id: "default-homepage",
-      title: strings.setAsHomepage(),
+      title: strings.setAsHomepageTitle(),
       icon: "house",
       isToggle: true,
       checked: isHomepage,
@@ -1354,7 +1354,7 @@ export const useActions = ({
     actions.push({
       id: "copy-link",
       title: strings.copyLink(),
-      icon: "link",
+      icon: "copy",
       onPress: () => {
         const link = createInternalLink(item.type, item.id);
         Clipboard.setHTML(`<a href="${link}" >${item.title}</a>`, link);

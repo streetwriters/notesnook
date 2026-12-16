@@ -25,15 +25,12 @@ import React, {
   useRef,
   useState
 } from "react";
-import { TextInput, View, ViewStyle, useWindowDimensions } from "react-native";
-import { Radius, Spacing } from "../../common/design/spacing";
-import { DDS } from "../../services/device-detection";
+import { TextInput, View, useWindowDimensions } from "react-native";
+import { Spacing } from "../../common/design/spacing";
 import {
   eSubscribeEvent,
   eUnSubscribeEvent
 } from "../../services/event-manager";
-import { getContainerBorder } from "../../utils/colors";
-import { getElevationStyle } from "../../utils/elevation";
 import { eCloseSimpleDialog, eOpenSimpleDialog } from "../../utils/events";
 import { DefaultAppStyles } from "../../utils/styles";
 import { AppFontSize } from "../../utils/size";
@@ -45,6 +42,7 @@ import Input from "../ui/input";
 import { FormInput, type FormRef } from "../ui/input/form-input";
 import { Notice } from "../ui/notice";
 import BaseDialog from "./base-dialog";
+import DialogContainer from "./dialog-container";
 import DialogButtons from "./dialog-buttons";
 import DialogHeader from "./dialog-header";
 import { DialogInfo } from "./functions";
@@ -158,18 +156,6 @@ export const Dialog = ({ context = "global" }: { context?: string }) => {
     hide();
   };
 
-  const style: ViewStyle = {
-    ...getElevationStyle(5),
-    width: DDS.isTab ? 500 : screenWidth - Spacing.LEVEL_3 * 2,
-    maxHeight: 450,
-    borderRadius: Radius.MD,
-    backgroundColor: colors.primary.background,
-    gap:
-      dialogInfo?.form || dialogInfo?.input ? Spacing.LEVEL_4 : Spacing.LEVEL_3,
-    ...getContainerBorder(colors.primary.border, 0.5),
-    overflow: "hidden"
-  };
-
   const isDestructive =
     dialogInfo?.positiveType !== undefined &&
     DESTRUCTIVE_POSITIVE_TYPES.includes(dialogInfo.positiveType);
@@ -213,14 +199,15 @@ export const Dialog = ({ context = "global" }: { context?: string }) => {
         : dialogInfo.component}
 
       {dialogInfo.component ? null : (
-        <View
-          style={[
-            {
-              paddingVertical: Spacing.LEVEL_3,
-              paddingHorizontal: Spacing.LEVEL_2
-            },
-            style
-          ]}
+        <DialogContainer
+          style={{
+            paddingVertical: Spacing.LEVEL_3,
+            paddingHorizontal: Spacing.LEVEL_2,
+            gap:
+              dialogInfo?.form || dialogInfo?.input
+                ? Spacing.LEVEL_4
+                : Spacing.LEVEL_3
+          }}
         >
           <View
             style={[
@@ -340,7 +327,7 @@ export const Dialog = ({ context = "global" }: { context?: string }) => {
               isDestructive ? "destructive" : dialogInfo.positiveType
             }
           />
-        </View>
+        </DialogContainer>
       )}
       <Toast context="local" />
     </BaseDialog>

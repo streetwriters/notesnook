@@ -27,17 +27,16 @@ import Animated, {
   useSharedValue,
   withTiming
 } from "react-native-reanimated";
-import Icon from "react-native-vector-icons/MaterialCommunityIcons";
 import { notesnook } from "../../../e2e/test.ids";
 import { editorState } from "../../screens/editor/tiptap/utils";
 import { useSelectionStore } from "../../stores/use-selection-store";
 import { useSettingStore } from "../../stores/use-setting-store";
 import { getElevationStyle } from "../../utils/elevation";
-import { AppFontSize, normalize } from "../../utils/size";
 import { DefaultAppStyles } from "../../utils/styles";
 import { hexToRGBA, RGB_Linear_Shade } from "../../utils/colors";
 import useGlobalSafeAreaInsets from "../../hooks/use-global-safe-area-insets";
 import AppIcon from "../ui/AppIcon";
+import { Radius, Spacing } from "../../common/design/spacing";
 
 interface FloatingButtonProps {
   onPress: () => void;
@@ -150,12 +149,15 @@ const FloatingButton = ({
         activeOpacity={0.95}
         style={{
           ...getElevationStyle(5),
-          borderRadius: size === "small" ? 15 : 20,
+          borderRadius: size === "small" ? Radius.S : Radius.LG,
           borderTopWidth: 0,
           borderBottomWidth: 0,
           borderLeftWidth: 0,
           borderRightWidth: 0,
-          backgroundColor: colors.primary.accent
+          backgroundColor:
+            size === "small"
+              ? colors.selected.background
+              : colors.primary.accent
         }}
         onPress={onPress}
       >
@@ -163,12 +165,15 @@ const FloatingButton = ({
           style={{
             alignItems: "center",
             justifyContent: "center",
-            height: 55,
-            width: 55,
+            height: size === "small" ? undefined : 55,
+            width: size === "small" ? undefined : 55,
+            padding: size === "small" ? Spacing.LEVEL_3 : 0,
             backgroundColor: color
               ? RGB_Linear_Shade(0.87, hexToRGBA(color))
-              : colors.primary.accent,
-            borderRadius: size === "small" ? 15 : 20
+              : size === "small"
+                ? colors.selected.background
+                : colors.primary.accent,
+            borderRadius: size === "small" ? Radius.S : Radius.LG
           }}
         >
           <AppIcon
@@ -182,8 +187,13 @@ const FloatingButton = ({
                     : "plus"
             }
             iconFamily="notesnook"
-            color={color || colors.primary.accentForeground}
-            size={24}
+            color={
+              color ||
+              (size === "small"
+                ? colors.selected.icon
+                : colors.primary.accentForeground)
+            }
+            size={size === "small" ? 20 : 24}
           />
         </View>
       </TouchableOpacity>

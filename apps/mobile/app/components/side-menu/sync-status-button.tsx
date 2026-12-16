@@ -66,7 +66,7 @@ const SyncStatusButton = () => {
 
   const getIconColor = (): string => {
     if (syncing) return colors.primary.accent;
-    if (isSynced) return colors.primary.accent;
+    if (isSynced) return colors.primary.icon;
     return colors.secondary.icon;
   };
 

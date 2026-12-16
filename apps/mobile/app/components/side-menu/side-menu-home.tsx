@@ -152,7 +152,7 @@ export function SideMenuHome() {
           paddingVertical: Spacing.LEVEL_3
         }}
       >
-        {dayjs().month() !== 11 ? (
+        {dayjs().month() === 11 ? (
           <>
             {(subscriptionType === SubscriptionPlan.FREE ||
               !subscriptionType ||

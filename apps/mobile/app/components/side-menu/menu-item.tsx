@@ -54,9 +54,11 @@ export function MenuItem({
 }) {
   const [itemCount, setItemCount] = useState(0);
   const { colors } = useThemeColors();
-  const isFocused = useNavigationStore(
+  const isRouteFocused = useNavigationStore(
     (state) => state.focusedRouteId === item.id
   );
+  const dragging = useSideBarDraggingStore((state) => state.dragging);
+  const isFocused = isRouteFocused && !dragging;
   const totalNotes = useTotalNotes(
     item.dataType as "notebook" | "tag" | "color"
   );
@@ -150,7 +152,8 @@ export function MenuItem({
         paddingHorizontal: Spacing.LEVEL_1,
         justifyContent: "space-between",
         alignItems: "center",
-        paddingVertical: Spacing.LEVEL_1
+        paddingVertical: Spacing.LEVEL_1,
+        marginBottom: Spacing.LEVEL_0
       }}
     >
       <View

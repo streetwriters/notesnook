@@ -231,7 +231,7 @@ const NotebookScreen = ({ route, navigation }: NavigationProps<"Notebook">) => {
         }}
       >
         <FloatingButton
-          icon="file-tree"
+          icon="book"
           testID="notebookTreeSheet"
           size="small"
           onPress={() => {

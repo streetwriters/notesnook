@@ -33,6 +33,7 @@ import { useIsFeatureAvailable } from "@notesnook/common";
 import PaywallSheet from "../sheets/paywall";
 import { strings } from "@notesnook/intl";
 import { ToastManager } from "../../services/event-manager";
+import { Spacing } from "../../common/design/spacing";
 
 interface ReorderableListProps<T extends { id: string }>
   extends Omit<DraxListProps<T>, "renderItem" | "data" | "renderItemContent"> {
@@ -104,6 +105,12 @@ function ReorderableList<T extends { id: string }>({
               size={16}
               top={0}
               bottom={0}
+              style={{
+                width: undefined,
+                height: undefined,
+                padding: Spacing.LEVEL_2,
+                alignSelf: "center"
+              }}
               onPress={() => {
                 const _hiddenItems = hiddenItemsState.slice();
                 const index = _hiddenItems.indexOf(info.item.id);

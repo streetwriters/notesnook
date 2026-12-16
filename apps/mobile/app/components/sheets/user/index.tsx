@@ -21,16 +21,14 @@ import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
 import { useNetInfo } from "@react-native-community/netinfo";
 import React from "react";
-import { Image, Linking, View } from "react-native";
+import { ActivityIndicator, Image, Linking, View } from "react-native";
 import { useSheetRef } from "react-native-actions-sheet";
 import useSyncProgress from "../../../hooks/use-sync-progress";
 import { presentSheet, ToastManager } from "../../../services/event-manager";
 import Navigation from "../../../services/navigation";
 import { SyncStatus, useUserStore } from "../../../stores/use-user-store";
-import { getObfuscatedEmail } from "../../../utils/functions";
 import { AppFontSize } from "../../../utils/size";
 import { AuthMode } from "../../auth/common";
-import { Card } from "../../list/card";
 import AppIcon from "../../ui/AppIcon";
 import { Pressable } from "../../ui/pressable";
 import { TimeSince } from "../../ui/time-since";
@@ -82,7 +80,6 @@ export const UserSheet = () => {
       key: "sync",
       icon: "user-sheet-sync",
       title: strings.syncNow(),
-      subtitle: syncSubtitle,
       onPress: () => {
         if (!user) return;
         Sync.run();
@@ -93,7 +90,6 @@ export const UserSheet = () => {
       key: "settings",
       icon: "user-sheet-settings",
       title: strings.settings(),
-      subtitle: strings.preferencesAndAppLock(),
       onPress: () => {
         ref.current?.hide();
         Navigation.navigate("Settings");
@@ -103,7 +99,6 @@ export const UserSheet = () => {
       key: "support",
       icon: "user-sheet-support",
       title: strings.emailSupport(),
-      subtitle: strings.responseWithin24Hours(),
       onPress: () => {
         Clipboard.setString("support@streetwriters.co");
         ToastManager.show({
@@ -127,7 +122,6 @@ export const UserSheet = () => {
       key: "documentation",
       icon: "user-sheet-docs",
       title: strings.documentation(),
-      subtitle: strings.tutorialsAndHelpCenter(),
       onPress: async () => {
         Linking.openURL("https://docs.notesnook.com");
       }
@@ -136,7 +130,6 @@ export const UserSheet = () => {
       key: "logout",
       icon: "user-sheet-logout",
       title: strings.logout(),
-      subtitle: strings.signOutFromThisDevice(),
       onPress: async () => {
         ref.current?.hide();
         await sleep(300);
@@ -152,102 +145,126 @@ export const UserSheet = () => {
         width: "100%",
         justifyContent: "center",
         backgroundColor: colors.primary.background,
-        paddingTop: Spacing.LEVEL_2,
         gap: Spacing.LEVEL_3
       }}
     >
-      {user ? (
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            gap: Spacing.LEVEL_2,
-            width: "100%",
-            paddingHorizontal: Spacing.LEVEL_4
-          }}
-        >
-          {userProfile?.profilePicture ? (
-            <Image
-              source={{
-                uri: userProfile?.profilePicture
-              }}
-              style={{
-                width: 40,
-                height: 40,
-                borderRadius: Radius.XXL
-              }}
-            />
-          ) : (
-            <View
-              style={{
-                width: 40,
-                height: 40,
-                borderRadius: Radius.XXL,
-                alignItems: "center",
-                justifyContent: "center",
-                backgroundColor: colors.secondary.background
-              }}
-            >
-              <AppIcon
-                name="account-outline"
-                size={16}
-                color={colors.secondary.icon}
-              />
-            </View>
-          )}
-
+      <Pressable
+        type="transparent"
+        disabled={!!user}
+        onPress={() => {
+          ref.current?.hide();
+          Navigation.navigate("Auth", {
+            mode: AuthMode.login
+          });
+        }}
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "flex-start",
+          gap: Spacing.LEVEL_2,
+          width: "100%",
+          borderRadius: 0,
+          paddingHorizontal: Spacing.LEVEL_4
+        }}
+      >
+        {user && userProfile?.profilePicture ? (
+          <Image
+            source={{
+              uri: userProfile?.profilePicture
+            }}
+            style={{
+              width: Spacing.LEVEL_8,
+              height: Spacing.LEVEL_8,
+              borderRadius: Radius.XXL
+            }}
+          />
+        ) : (
           <View
             style={{
-              flex: 1
+              width: Spacing.LEVEL_8,
+              height: Spacing.LEVEL_8,
+              borderRadius: Radius.XXL,
+              alignItems: "center",
+              justifyContent: "center",
+              backgroundColor: colors.secondary.background
             }}
           >
-            <View style={{ gap: Spacing.LEVEL_1 }}>
-              <Heading
-                style={{
-                  fontSize: AppFontSize.lg,
-                  lineHeight: AppFontSize.lg
-                }}
-                fontFamily="SEMI_BOLD"
-                color={colors.primary.heading}
-              >
-                {userProfile?.fullName || strings.account()}
-              </Heading>
+            <AppIcon
+              name="account-outline"
+              size={16}
+              color={colors.secondary.icon}
+            />
+          </View>
+        )}
+
+        <View
+          style={{
+            flex: 1
+          }}
+        >
+          <View style={{ gap: Spacing.LEVEL_1 }}>
+            <Heading
+              style={{
+                fontSize: AppFontSize.lg,
+                lineHeight: AppFontSize.lg
+              }}
+              fontFamily="SEMI_BOLD"
+              color={colors.primary.heading}
+            >
+              {user
+                ? userProfile?.fullName || strings.account()
+                : strings.loginMessageActionText()}
+            </Heading>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                gap: Spacing.LEVEL_1
+              }}
+            >
               <Paragraph
                 style={{
-                  fontSize: AppFontSize.xs,
-                  lineHeight: AppFontSize.xs
+                  fontSize: AppFontSize.sm,
+                  lineHeight: AppFontSize.sm
                 }}
                 color={colors.primary.paragraph}
               >
-                {getObfuscatedEmail(user.email)}
+                {canShowLastSyncedTime ? (
+                  <>
+                    {syncSubtitle}{" "}
+                    <TimeSince
+                      style={{
+                        fontSize: AppFontSize.sm,
+                        color: colors.primary.paragraph
+                      }}
+                      updateFrequency={30 * 1000}
+                      time={lastSynced as number}
+                    />
+                  </>
+                ) : (
+                  syncSubtitle
+                )}
               </Paragraph>
+              {user ? (
+                <View
+                  style={{
+                    width: Spacing.LEVEL_1,
+                    height: Spacing.LEVEL_1,
+                    borderRadius: Radius.XXL,
+                    backgroundColor:
+                      lastSyncStatus === SyncStatus.Failed
+                        ? colors.error.accent
+                        : colors.success.accent
+                  }}
+                />
+              ) : null}
             </View>
           </View>
         </View>
-      ) : (
-        <View
-          style={{
-            width: "100%"
-          }}
-        >
-          <Card
-            customMessage={{
-              visible: true,
-              message: strings.notLoggedIn(),
-              actionText: strings.loginMessageActionText(),
-              icon: "account-outline",
-              id: "log-in",
-              type: "normal",
-              onPress: () => {
-                ref.current?.hide();
-                Navigation.navigate("Auth", {
-                  mode: AuthMode.login
-                });
-              }
-            }}
-          />
-        </View>
-      )}
+        {syncing ? (
+          <ActivityIndicator size="small" color={colors.primary.icon} />
+        ) : null}
+      </Pressable>
 
       <View
         style={{
@@ -265,9 +282,7 @@ export const UserSheet = () => {
         />
       </View>
 
-      <View
-        style={{ gap: Spacing.LEVEL_0, paddingHorizontal: Spacing.LEVEL_2 }}
-      >
+      <View style={{ paddingHorizontal: Spacing.LEVEL_2 }}>
         {actionItems.map((item) =>
           item.hidden ? null : (
             <Pressable
@@ -286,8 +301,8 @@ export const UserSheet = () => {
             >
               <View
                 style={{
-                  width: 32,
-                  height: 32,
+                  width: Spacing.LEVEL_7,
+                  height: Spacing.LEVEL_7,
                   borderRadius: Radius.XS,
                   alignItems: "center",
                   justifyContent: "center",
@@ -302,41 +317,15 @@ export const UserSheet = () => {
                 />
               </View>
 
-              <View style={{ flex: 1, gap: Spacing.LEVEL_1 }}>
-                <Heading
-                  style={{
-                    fontSize: AppFontSize.md,
-                    lineHeight: AppFontSize.md
-                  }}
-                  fontFamily="REGULAR"
-                >
-                  {item.title}
-                </Heading>
-
-                <Paragraph
-                  style={{
-                    fontSize: AppFontSize.sm,
-                    lineHeight: AppFontSize.sm
-                  }}
-                  color={colors.primary.paragraph}
-                >
-                  {item.key === "sync" && canShowLastSyncedTime ? (
-                    <>
-                      {item.subtitle}{" "}
-                      <TimeSince
-                        style={{
-                          fontSize: AppFontSize.sm,
-                          color: colors.primary.paragraph
-                        }}
-                        updateFrequency={30 * 1000}
-                        time={lastSynced as number}
-                      />
-                    </>
-                  ) : (
-                    item.subtitle
-                  )}
-                </Paragraph>
-              </View>
+              <Heading
+                style={{
+                  fontSize: AppFontSize.md,
+                  lineHeight: AppFontSize.md
+                }}
+                fontFamily="REGULAR"
+              >
+                {item.title}
+              </Heading>
             </Pressable>
           )
         )}

@@ -295,7 +295,13 @@ export const MoveNotebook = (props: NavigationProps<"MoveNotebook">) => {
                   );
                 },
                 color: colors.primary.icon,
-                size: AppFontSize.md
+                size: AppFontSize.md,
+                style: {
+                  width: undefined,
+                  height: undefined,
+                  padding: Spacing.LEVEL_0,
+                  borderRadius: Radius.XXS
+                }
               }}
             />
 
@@ -429,7 +435,6 @@ const NotebookItemWrapper = React.memo(
             }
           }}
           disableExpand={disableExpand}
-          hideNoteCount
           selected={selected}
           selectionEnabled={selectionEnabled}
           selectionStore={useNotebookSelectionStore}

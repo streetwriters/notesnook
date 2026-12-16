@@ -43,7 +43,7 @@ import { Items } from "./items";
 import { Tags } from "./tags";
 import { Dialog } from "../dialog";
 import AppIcon from "../ui/AppIcon";
-import { Spacing } from "../../common/design/spacing";
+import { Radius, Spacing } from "../../common/design/spacing";
 import { Button } from "../ui/button";
 import ManageTags from "../../screens/manage-tags";
 import ColorPicker from "../dialogs/color-picker";
@@ -94,7 +94,10 @@ export const Properties = ({
     }
   });
   const editAction = actions.find(
-    (action) => action.id === "edit-notebook" || action.id === "rename-tag"
+    (action) =>
+      action.id === "edit-notebook" ||
+      action.id === "rename-tag" ||
+      action.id === "rename-color"
   );
   useEffect(() => {
     async function getNotebooks() {
@@ -122,69 +125,6 @@ export const Properties = ({
     );
   }
 
-  if (item.type === "color") {
-    return (
-      <ScrollView
-        keyboardShouldPersistTaps="always"
-        keyboardDismissMode="none"
-        style={{
-          backgroundColor: colors.primary.background,
-          maxHeight: "100%"
-        }}
-        nestedScrollEnabled
-        bounces={false}
-      >
-        <View
-          style={{
-            paddingHorizontal: Spacing.LEVEL_2,
-            gap: Spacing.LEVEL_3
-          }}
-        >
-          <View
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              gap: Spacing.LEVEL_1 + Spacing.LEVEL_0 / 2
-            }}
-          >
-            <View
-              style={{
-                width: 32,
-                height: 32,
-                borderRadius: 100,
-                backgroundColor: item.colorCode
-              }}
-            />
-            <Heading fontSize="LG" style={{ flexShrink: 1 }}>
-              {item.title}
-            </Heading>
-          </View>
-
-          <DateMeta item={item} compact />
-
-          <View
-            style={{
-              width: "100%",
-              borderBottomWidth: 1,
-              borderColor: colors.primary.separator
-            }}
-          />
-
-          <Items
-            item={item}
-            buttons={buttons}
-            actions={actions}
-            close={() => {
-              close?.();
-            }}
-          />
-        </View>
-        <SheetProvider context="properties" />
-        <Dialog context="properties" />
-      </ScrollView>
-    );
-  }
-
   return (
     <ScrollView
       keyboardShouldPersistTaps="always"
@@ -193,8 +133,7 @@ export const Properties = ({
         backgroundColor: colors.primary.background,
         borderBottomRightRadius: DDS.isLargeTablet() ? 10 : 1,
         borderBottomLeftRadius: DDS.isLargeTablet() ? 10 : 1,
-        maxHeight: "100%",
-        paddingTop: Spacing.LEVEL_3
+        maxHeight: "100%"
       }}
       nestedScrollEnabled
       bounces={false}
@@ -287,7 +226,7 @@ export const Properties = ({
             <View
               style={{
                 flexDirection: "row",
-                justifyContent: "space-between",
+                justifyContent: "space-between"
               }}
             >
               <View
@@ -298,6 +237,16 @@ export const Properties = ({
                   gap: Spacing.LEVEL_1
                 }}
               >
+                {item.type === "color" ? (
+                  <View
+                    style={{
+                      width: Spacing.LEVEL_7,
+                      height: Spacing.LEVEL_7,
+                      borderRadius: Radius.XXL,
+                      backgroundColor: item.colorCode
+                    }}
+                  />
+                ) : null}
                 <Heading fontSize="XL" style={{ flexShrink: 1 }}>
                   {item.title}
                 </Heading>
@@ -363,7 +312,14 @@ export const Properties = ({
             <LineSeparator paddingVertical={Spacing.LEVEL_3} />
           ) : null}
 
-          <DateMeta item={item} />
+          <DateMeta
+            item={item}
+            compact={
+              item.type === "notebook" ||
+              item.type === "tag" ||
+              item.type === "color"
+            }
+          />
 
           {item.type === "note" && colorNotes.length > 0 ? (
             <View>
@@ -476,7 +432,7 @@ export const Properties = ({
 
 Properties.present = async (
   item: PropertiesItem,
-  isSheet: boolean = false,
+  isSheet = false,
   buttons: Action[] = []
 ) => {
   if (!item) return;

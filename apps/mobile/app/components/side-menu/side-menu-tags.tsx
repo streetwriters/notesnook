@@ -37,6 +37,7 @@ import { Pressable } from "../ui/pressable";
 import Paragraph from "../ui/typography/paragraph";
 import { SideMenuHeader } from "./side-menu-header";
 import { SideMenuListEmpty } from "./side-menu-list-empty";
+import { SideMenuSortButton } from "./sort-button";
 import { useSideMenuTagsSelectionStore } from "./stores";
 import { LegendList, LegendListRenderItemProps } from "@legendapp/list";
 import { useRelationStore } from "../../stores/use-relation-store";
@@ -71,8 +72,7 @@ const TagItem = (props: {
   return (
     <View
       style={{
-        paddingHorizontal: Spacing.LEVEL_2,
-        marginBottom: Spacing.LEVEL_0
+        paddingHorizontal: Spacing.LEVEL_2
       }}
     >
       {item ? (
@@ -134,7 +134,9 @@ const TagItem = (props: {
             alignItems: "center",
             flexDirection: "row",
             borderRadius: Radius.XS,
-            padding: Spacing.LEVEL_1
+            paddingHorizontal: Spacing.LEVEL_1,
+            paddingVertical: Spacing.LEVEL_1,
+            marginBottom: Spacing.LEVEL_0
           }}
         >
           <View
@@ -345,15 +347,15 @@ export const SideMenuTags = () => {
           />
           <View
             style={{
-              paddingHorizontal: Spacing.LEVEL_2
+              borderTopColor: colors.primary.separator,
+              borderTopWidth: 1
             }}
           >
             <View
               style={{
                 width: "100%",
                 backgroundColor: colors.primary.background,
-                borderTopColor: colors.primary.separator,
-                borderTopWidth: 1,
+                paddingHorizontal: Spacing.LEVEL_2,
                 paddingVertical: Spacing.LEVEL_2,
                 flexDirection: "row",
                 justifyContent: "space-between"
@@ -383,7 +385,7 @@ export const SideMenuTags = () => {
                 placeholderTextColor={colors.secondary.placeholder}
               />
 
-              <AppIcon name="funnel" size={16} iconFamily="notesnook" />
+              <SideMenuSortButton type="tag" />
             </View>
           </View>
         </>
