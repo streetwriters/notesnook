@@ -196,10 +196,11 @@ export const SectionHeader = React.memo<
                 />
                 <IconButton
                   hidden={
-                    dataType !== "note" &&
-                    dataType !== "notebook" &&
-                    screen !== "Notes" &&
-                    screen !== "Search"
+                    dataType === "reminder" ||
+                    (dataType !== "note" &&
+                      dataType !== "notebook" &&
+                      screen !== "Notes" &&
+                      screen !== "Search")
                   }
                   style={{
                     width: 30,
