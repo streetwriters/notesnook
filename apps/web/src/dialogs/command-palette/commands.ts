@@ -24,6 +24,7 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowTopRight,
+  ClearCache,
   createIcon,
   Icon,
   Plus,
@@ -63,6 +64,7 @@ export interface Command extends BaseCommand {
   icon?: Icon;
   action: (command: Command, options?: { openInNewTab?: boolean }) => void;
   excludeFromRecents?: boolean;
+  keepOpen?: boolean;
 }
 
 export interface RecentCommand extends BaseCommand {
@@ -249,6 +251,17 @@ const staticCommands: Command[] = [
   }
 ];
 
+export const clearRecentsCommand: Command = {
+  id: "clear-recents",
+  title: "Clear recents",
+  icon: ClearCache,
+  action: () => Config.remove(RECENT_COMMANDS_SAVE_KEY),
+  group: "recent",
+  type: "command",
+  excludeFromRecents: true,
+  keepOpen: true
+};
+
 export async function getDefaultCommands(): Promise<Command[]> {
   const recentCommands: Command[] = [];
   for (const recentCommand of getRecentCommands()) {
@@ -256,6 +269,7 @@ export async function getDefaultCommands(): Promise<Command[]> {
     const resolvedCommand = await resolveRecentCommand(recentCommand);
     if (resolvedCommand) recentCommands.push(resolvedCommand);
   }
+  if (recentCommands.length > 0) recentCommands.push(clearRecentsCommand);
 
   return [
     ...recentCommands,
