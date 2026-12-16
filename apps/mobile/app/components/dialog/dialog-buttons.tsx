@@ -33,7 +33,8 @@ const DialogButtons = ({
   negativeTitle = strings.cancel(),
   loading,
   doneText,
-  positiveType
+  positiveType,
+  paddingHorizontal = Spacing.LEVEL_3
 }: {
   onPressPositive?: () => void;
   onPressNegative: () => void;
@@ -42,6 +43,7 @@ const DialogButtons = ({
   loading?: boolean;
   doneText?: string;
   positiveType?: ButtonProps["type"];
+  paddingHorizontal?: number;
 }) => {
   const { colors, isDark } = useThemeColors();
 
@@ -50,7 +52,8 @@ const DialogButtons = ({
       style={[
         {
           flexDirection: "row",
-          gap: Spacing.LEVEL_2
+          gap: Spacing.LEVEL_2,
+          paddingHorizontal
         }
       ]}
     >

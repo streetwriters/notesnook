@@ -320,6 +320,7 @@ export const Dialog = ({ context = "global" }: { context?: string }) => {
             ) : null}
           </View>
           <DialogButtons
+            paddingHorizontal={0}
             onPressNegative={onNegativePress}
             onPressPositive={
               (dialogInfo.positivePress || dialogInfo.form?.onFormSubmit) &&
