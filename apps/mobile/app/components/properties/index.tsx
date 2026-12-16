@@ -35,7 +35,6 @@ import { AppFontSize } from "../../utils/size";
 import { DefaultAppStyles } from "../../utils/styles";
 import SheetProvider from "../sheet-provider";
 import { IconButton } from "../ui/icon-button";
-import { Pressable } from "../ui/pressable";
 import { ReminderTime } from "../ui/reminder-time";
 import Heading from "../ui/typography/heading";
 import Paragraph from "../ui/typography/paragraph";
@@ -120,6 +119,70 @@ export const Properties = ({
       <Paragraph style={{ marginVertical: 10, alignSelf: "center" }}>
         {strings.noNotePropertiesNotice()}
       </Paragraph>
+    );
+  }
+
+  if (item.type === "color") {
+    return (
+      <ScrollView
+        keyboardShouldPersistTaps="always"
+        keyboardDismissMode="none"
+        style={{
+          backgroundColor: colors.primary.background,
+          maxHeight: "100%",
+          paddingTop: Spacing.LEVEL_3
+        }}
+        nestedScrollEnabled
+        bounces={false}
+      >
+        <View
+          style={{
+            paddingHorizontal: Spacing.LEVEL_2,
+            gap: Spacing.LEVEL_3
+          }}
+        >
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: Spacing.LEVEL_1 + Spacing.LEVEL_0 / 2
+            }}
+          >
+            <View
+              style={{
+                width: 32,
+                height: 32,
+                borderRadius: 100,
+                backgroundColor: item.colorCode
+              }}
+            />
+            <Heading fontSize="LG" style={{ flexShrink: 1 }}>
+              {item.title}
+            </Heading>
+          </View>
+
+          <DateMeta item={item} compact />
+
+          <View
+            style={{
+              width: "100%",
+              borderBottomWidth: 1,
+              borderColor: colors.primary.separator
+            }}
+          />
+
+          <Items
+            item={item}
+            buttons={buttons}
+            actions={actions}
+            close={() => {
+              close?.();
+            }}
+          />
+        </View>
+        <SheetProvider context="properties" />
+        <Dialog context="properties" />
+      </ScrollView>
     );
   }
 
@@ -236,19 +299,6 @@ export const Properties = ({
                   gap: Spacing.LEVEL_1
                 }}
               >
-                {item.type === "color" ? (
-                  <Pressable
-                    type="accent"
-                    accentColor={item.colorCode}
-                    accentText={colors.static.white}
-                    style={{
-                      width: 8,
-                      height: 8,
-                      borderRadius: 100
-                    }}
-                  />
-                ) : null}
-
                 <Heading fontSize="XL" style={{ flexShrink: 1 }}>
                   {item.title}
                 </Heading>
