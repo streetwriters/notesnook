@@ -129,8 +129,7 @@ export const Properties = ({
         keyboardDismissMode="none"
         style={{
           backgroundColor: colors.primary.background,
-          maxHeight: "100%",
-          paddingTop: Spacing.LEVEL_3
+          maxHeight: "100%"
         }}
         nestedScrollEnabled
         bounces={false}
