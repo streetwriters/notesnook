@@ -54,7 +54,7 @@ const SectionLabel = ({ children }: { children: string }) => {
   const { colors } = useThemeColors();
   return (
     <Paragraph
-      fontSize="SM"
+      fontSize="XS"
       fontFamily="MEDIUM"
       color={colors.primary.accent}
       style={{ paddingHorizontal: Spacing.LEVEL_2 }}
@@ -258,8 +258,7 @@ const Sort = ({
         width: "100%",
         backgroundColor: colors.primary.background,
         justifyContent: "space-between",
-        gap: Spacing.LEVEL_3,
-        paddingTop: Spacing.LEVEL_3
+        gap: Spacing.LEVEL_3
       }}
     >
       <View
