@@ -81,6 +81,7 @@ const COLUMN_BAR_ITEMS: ActionId[] = [
   "move-notebook",
   "edit-reminder",
   "pin",
+  "mark-complete-reminder",
   "disable-reminder",
   "default-notebook",
   "default-tag",

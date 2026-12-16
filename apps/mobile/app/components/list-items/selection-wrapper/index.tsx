@@ -40,6 +40,14 @@ type SelectionWrapperProps = PropsWithChildren<{
   hideSeparator?: boolean;
 }>;
 
+export const startSelection = (item: Item, isSheet?: boolean) => {
+  if (isSheet) return;
+  if (useSelectionStore.getState().selectionMode !== item.type) {
+    useSelectionStore.getState().setSelectionMode(item.type);
+  }
+  useSelectionStore.getState().setSelectedItem(item.id);
+};
+
 const SelectionWrapper = ({
   item,
   onPress,
@@ -68,13 +76,7 @@ const SelectionWrapper = ({
     itemId.current = item.id;
   }
 
-  const onLongPress = () => {
-    if (isSheet) return;
-    if (useSelectionStore.getState().selectionMode !== item.type) {
-      useSelectionStore.getState().setSelectionMode(item.type);
-    }
-    useSelectionStore.getState().setSelectedItem(item.id);
-  };
+  const onLongPress = () => startSelection(item, isSheet);
 
   return (
     <>

@@ -20,7 +20,7 @@ import { getFormattedReminderTime } from "@notesnook/common";
 import { getReminderGroup, Reminder } from "@notesnook/core";
 import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
-import React, { useState } from "react";
+import React from "react";
 import { View, ViewStyle } from "react-native";
 import { notesnook } from "../../../../e2e/test.ids";
 import { Radius, Spacing } from "../../../common/design/spacing";
@@ -28,17 +28,16 @@ import { AppFontSize } from "../../../utils/size";
 import useIsSelected from "../../../hooks/use-selected";
 import AddReminder from "../../../screens/add-reminder";
 import { eSendEvent } from "../../../services/event-manager";
-import {
-  selectItem,
-  useSelectionStore
-} from "../../../stores/use-selection-store";
+import { selectItem } from "../../../stores/use-selection-store";
 import { eCloseSheet } from "../../../utils/events";
+import { toggleReminderCompleted } from "../../../utils/reminders";
 import { Properties } from "../../properties";
 import AppIcon from "../../ui/AppIcon";
 import { IconButton } from "../../ui/icon-button";
+import { Pressable } from "../../ui/pressable";
 import Heading from "../../ui/typography/heading";
 import Paragraph from "../../ui/typography/paragraph";
-import SelectionWrapper from "../selection-wrapper";
+import SelectionWrapper, { startSelection } from "../selection-wrapper";
 
 const ReminderItem = React.memo(
   ({
@@ -51,17 +50,20 @@ const ReminderItem = React.memo(
     isSheet: boolean;
   }) => {
     const { colors } = useThemeColors();
-    const [checked, setChecked] = useState(false);
     const openReminder = () => {
       if (selectItem(item)) return;
+      if (item.completedAt) {
+        Properties.present(item, isSheet);
+        return;
+      }
       AddReminder.present(item, undefined);
       if (isSheet) {
         eSendEvent(eCloseSheet);
       }
     };
-    const selectionMode = useSelectionStore((state) => state.selectionMode);
     const [selected] = useIsSelected(item);
 
+    const isInactive = item.disabled || !!item.completedAt;
     const isPast = getReminderGroup(item) === "Past";
     const recurringMode =
       item.mode === "repeat" && item.recurringMode
@@ -88,11 +90,7 @@ const ReminderItem = React.memo(
 
     return (
       <SelectionWrapper
-        onPress={() => {
-          if (selectItem(item)) return;
-
-          setChecked(!checked);
-        }}
+        onPress={openReminder}
         item={item}
         isSheet={isSheet}
         hideSeparator
@@ -108,27 +106,39 @@ const ReminderItem = React.memo(
           paddingHorizontal: Spacing.LEVEL_3
         }}
       >
-        {/* Leading "done" checkbox — visual only for now, not yet wired. */}
-        <AppIcon
-          name={checked ? "checkbox" : "box-empty"}
-          iconFamily="notesnook"
-          color={
-            checked
-              ? [colors.primary.accent, colors.primary.accentForeground]
-              : colors.disabled.icon
-          }
-          size={16}
-          style={{
-            marginRight: 10
-          }}
-        />
+        {item.mode !== "permanent" ? (
+          <Pressable
+            type="transparent"
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            onPress={() => {
+              if (selectItem(item)) return;
+              toggleReminderCompleted(item);
+            }}
+            onLongPress={() => startSelection(item, isSheet)}
+            style={{
+              width: "auto",
+              marginRight: 10
+            }}
+          >
+            <AppIcon
+              name={item.completedAt ? "checkbox" : "box-empty"}
+              iconFamily="notesnook"
+              color={
+                item.completedAt
+                  ? [colors.primary.accent, colors.primary.accentForeground]
+                  : colors.disabled.icon
+              }
+              size={16}
+            />
+          </Pressable>
+        ) : null}
 
         <View
           style={{
             flexGrow: 1,
             flexShrink: 1,
             gap: Spacing.LEVEL_1,
-            opacity: item.disabled ? 0.5 : 1
+            opacity: isInactive ? 0.5 : 1
           }}
         >
           <View style={{ gap: 6 }}>
@@ -143,7 +153,7 @@ const ReminderItem = React.memo(
                 lineHeight="100%"
                 style={{
                   flexShrink: 1,
-                  textDecorationLine: item.disabled ? "line-through" : "none"
+                  textDecorationLine: isInactive ? "line-through" : "none"
                 }}
                 color={colors.primary.heading}
               >
