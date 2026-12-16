@@ -28,7 +28,13 @@ import { Radius, Spacing } from "../../common/design/spacing";
 import { presentDateTimePicker } from "../date-time-picker";
 import AppIcon from "../ui/AppIcon";
 import Paragraph from "../ui/typography/paragraph";
-export const DateMeta = ({ item }: { item: Item }) => {
+export const DateMeta = ({
+  item,
+  compact
+}: {
+  item: Item;
+  compact?: boolean;
+}) => {
   const { colors } = useThemeColors();
   const [dateCreated, setDateCreated] = useState(item.dateCreated);
 
@@ -73,18 +79,18 @@ export const DateMeta = ({ item }: { item: Item }) => {
         }
         style={{
           flexDirection: "row",
-          width: "48.5%",
+          ...(compact ? { flex: 1 } : { width: "48.5%" }),
           justifyContent: "space-between",
           backgroundColor: colors.secondary.background,
           borderRadius: Radius.XS,
-          padding: Spacing.LEVEL_2,
+          padding: compact ? Spacing.LEVEL_1 : Spacing.LEVEL_2,
           gap: Spacing.LEVEL_1,
           alignItems: "center"
         }}
       >
         <View
           style={{
-            gap: Spacing.LEVEL_1
+            gap: compact ? 6 : Spacing.LEVEL_1
           }}
         >
           <Paragraph fontSize="XS" color={colors.secondary.paragraph}>
@@ -99,7 +105,7 @@ export const DateMeta = ({ item }: { item: Item }) => {
           </Paragraph>
           <Paragraph
             fontSize="XS"
-            color={colors.primary.heading}
+            color={compact ? colors.primary.paragraph : colors.primary.heading}
             fontFamily="MEDIUM"
           >
             {getFormattedDate(

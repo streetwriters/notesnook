@@ -168,6 +168,62 @@ function ActionRowItem({
   );
 }
 
+function ColorActionRow({ item }: { item: Action }) {
+  const { colors } = useThemeColors();
+  const checked = React.useSyncExternalStore(
+    item.checkedState?.subscribe ?? noopSubscribe,
+    () => (item.checkedState ? item.checkedState.get() : !!item.checked)
+  );
+
+  return (
+    <Pressable
+      onPress={item.onPress}
+      type={checked ? "selected" : "transparent"}
+      testID={"icon-" + item.id}
+      style={{
+        width: "100%",
+        flexDirection: "row",
+        justifyContent: "flex-start",
+        alignItems: "center",
+        gap: Spacing.LEVEL_1 + Spacing.LEVEL_0 / 2,
+        padding: Spacing.LEVEL_1,
+        borderRadius: Radius.XS,
+        borderWidth: 0,
+        opacity: item.locked ? 0.5 : 1
+      }}
+    >
+      <View
+        style={{
+          width: 32,
+          height: 32,
+          borderRadius: Radius.XS,
+          backgroundColor: colors.secondary.background,
+          justifyContent: "center",
+          alignItems: "center"
+        }}
+      >
+        <AppIcon
+          name={item.icon}
+          iconFamily="notesnook"
+          allowFontScaling
+          size={16}
+          color={colors.primary.icon}
+        />
+      </View>
+      <Paragraph
+        fontSize="MD"
+        fontFamily="REGULAR"
+        color={
+          item.id === "trash" ? colors.error.paragraph : colors.primary.heading
+        }
+        style={{ flexShrink: 1 }}
+      >
+        {item.title}
+      </Paragraph>
+    </Pressable>
+  );
+}
+
 export const Items = ({
   item,
   close,
@@ -420,6 +476,20 @@ export const Items = ({
     }
     return chunks;
   };
+
+  if (item.type === "color") {
+    return (
+      <View>
+        {[
+          ...actionItems.slice(0, buttons.length),
+          ...preferenceItems,
+          ...actionItems.slice(buttons.length)
+        ].map((action) => (
+          <ColorActionRow key={action.id} item={action} />
+        ))}
+      </View>
+    );
+  }
 
   return (
     <View>
