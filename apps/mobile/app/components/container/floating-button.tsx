@@ -148,7 +148,7 @@ const FloatingButton = ({
         testID={testID || notesnook.buttons.add}
         activeOpacity={0.95}
         style={{
-          ...getElevationStyle(5),
+          ...(size === "small" ? {} : getElevationStyle(5)),
           borderRadius: size === "small" ? Radius.S : Radius.LG,
           borderTopWidth: 0,
           borderBottomWidth: 0,
@@ -167,11 +167,11 @@ const FloatingButton = ({
             justifyContent: "center",
             height: size === "small" ? undefined : 55,
             width: size === "small" ? undefined : 55,
-            padding: size === "small" ? Spacing.LEVEL_3 : 0,
+            padding: size === "small" ? Spacing.LEVEL_2 : 0,
             backgroundColor: color
               ? RGB_Linear_Shade(0.87, hexToRGBA(color))
               : size === "small"
-                ? colors.selected.background
+                ? undefined
                 : colors.primary.accent,
             borderRadius: size === "small" ? Radius.S : Radius.LG
           }}
