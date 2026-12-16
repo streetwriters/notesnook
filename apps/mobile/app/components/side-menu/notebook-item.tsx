@@ -385,13 +385,17 @@ export const NotebookItem = ({
             <AppIcon
               name="plus"
               size={16}
-              color={colors.primary.icon}
+              color={colors.secondary.icon}
               style={{
                 marginTop: -2
               }}
               iconFamily="notesnook"
             />
-            <Heading fontSize="SM" color={colors.secondary.paragraph}>
+            <Heading
+              fontSize="SM"
+              fontFamily="REGULAR"
+              color={colors.primary.paragraph}
+            >
               {strings.createSubnotebook()}
             </Heading>
           </Pressable>
