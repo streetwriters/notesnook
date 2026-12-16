@@ -50,6 +50,7 @@ import {
   useNotebookStore
 } from "../../stores/use-notebook-store";
 import { eUpdateNotebookRoute } from "../../utils/events";
+import { AppFontSize } from "../../utils/size";
 import {
   checkParentSelected,
   findRootNotebookId,
@@ -252,6 +253,8 @@ export const MoveNotebook = (props: NavigationProps<"MoveNotebook">) => {
           >
             <Input
               placeholder={strings.searchNotebooks()}
+              fontSize={AppFontSize.sm}
+              placeholderTextColor={colors.primary.paragraph}
               onChangeText={(value) => {
                 lastQuery.current = value;
                 searchTimer.current = setTimeout(() => {
@@ -291,7 +294,8 @@ export const MoveNotebook = (props: NavigationProps<"MoveNotebook">) => {
                     lastQuery.current
                   );
                 },
-                color: colors.primary.icon
+                color: colors.primary.icon,
+                size: AppFontSize.md
               }}
             />
 
@@ -425,6 +429,7 @@ const NotebookItemWrapper = React.memo(
             }
           }}
           disableExpand={disableExpand}
+          hideNoteCount
           selected={selected}
           selectionEnabled={selectionEnabled}
           selectionStore={useNotebookSelectionStore}
