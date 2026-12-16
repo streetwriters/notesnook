@@ -54,7 +54,7 @@ const onPressFloatingButton = () => {
         context: "local"
       });
     },
-    positiveType: "accent"
+    positiveType: "error"
   });
 };
 const PLACEHOLDER_DATA = (trashCleanupInterval = 7) => ({

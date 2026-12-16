@@ -465,7 +465,7 @@ export const useActions = ({
           });
         },
         positiveText: strings.delete(),
-        positiveType: "accent"
+        positiveType: "error"
       });
       return;
     }
