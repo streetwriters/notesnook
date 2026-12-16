@@ -138,7 +138,6 @@ export type Action = {
   checked?: boolean;
   pro?: boolean;
   hidden?: boolean;
-  activeColor?: string;
   type?: ButtonProps["type"];
   locked?: boolean;
   checkedState?: {
@@ -587,8 +586,7 @@ export const useActions = ({
         icon: "arrow-square-out",
         onPress: createMenuShortcut,
         isToggle: true,
-        checked: isPinnedToMenu,
-        activeColor: colors.error.paragraph
+        checked: isPinnedToMenu
       },
       {
         id: "default-tag",
@@ -1041,8 +1039,7 @@ export const useActions = ({
         onPress: addToFavorites,
         isToggle: true,
         checked: item.favorite,
-        pro: true,
-        activeColor: "orange"
+        pro: true
       },
       {
         id: "spell-check",
