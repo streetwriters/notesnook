@@ -40,7 +40,11 @@ import { RouteName } from "../../../stores/use-navigation-store";
 import { useNotebookStore } from "../../../stores/use-notebook-store";
 import { useTagStore } from "../../../stores/use-tag-store";
 import { GROUP, SORT } from "../../../utils/constants";
-import { eGroupOptionsUpdated, refreshNotesPage } from "../../../utils/events";
+import {
+  eCloseSheet,
+  eGroupOptionsUpdated,
+  refreshNotesPage
+} from "../../../utils/events";
 import { AppFontSize } from "../../../utils/size";
 import { DefaultAppStyles } from "../../../utils/styles";
 import AppIcon from "../../ui/AppIcon";
@@ -155,7 +159,7 @@ const Sort = ({
       index: item.index,
       animated: true
     });
-    close();
+    eSendEvent(eCloseSheet);
   };
 
   useEffect(() => {
