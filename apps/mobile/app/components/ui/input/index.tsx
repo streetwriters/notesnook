@@ -32,13 +32,13 @@ import {
   ViewStyle
 } from "react-native";
 import isURL from "validator/lib/isURL";
-import { Spacing } from "../../../common/design/spacing";
+import { Radius, Spacing } from "../../../common/design/spacing";
 import {
   validateEmail,
   validatePass,
   validateUsername
 } from "../../../services/validation";
-import { AppFontSize, defaultBorderRadius } from "../../../utils/size";
+import { AppFontSize } from "../../../utils/size";
 import { IconButton } from "../icon-button";
 import Paragraph from "../typography/paragraph";
 import { useInputError } from "./input-error-context";
@@ -100,7 +100,7 @@ const Input = ({
   onBlurInput,
   onPress,
   height = 45,
-  fontSize = AppFontSize.sm,
+  fontSize = AppFontSize.xs,
   onFocusInput,
   buttons,
   marginRight,
@@ -133,8 +133,8 @@ const Input = ({
   const color = error
     ? colors.error.border
     : focus
-      ? customColor || colors.secondary.border
-      : colors.primary.border;
+      ? customColor || colors.primary.accent
+      : "transparent";
 
   const validate = async (value: string) => {
     if (!validationType) return;
@@ -213,8 +213,9 @@ const Input = ({
 
   const style: ViewStyle = {
     borderWidth: 1,
-    borderRadius: defaultBorderRadius,
-    borderColor: error ? colors.static.red : color,
+    borderRadius: Radius.XS,
+    backgroundColor: colors.secondary.background,
+    borderColor: color,
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
@@ -251,7 +252,7 @@ const Input = ({
             style={{
               marginBottom: Spacing.LEVEL_1
             }}
-            color={colors.primary.paragraph}
+            color={colors.secondary.paragraph}
             fontSize="XS"
           >
             {label}
