@@ -161,10 +161,10 @@ export const UserSheet = () => {
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "flex-start",
-          gap: Spacing.LEVEL_2,
+          gap: Spacing.LEVEL_1 + Spacing.LEVEL_0 / 2,
           width: "100%",
           borderRadius: 0,
-          paddingHorizontal: Spacing.LEVEL_4
+          paddingHorizontal: Spacing.LEVEL_2
         }}
       >
         {user && userProfile?.profilePicture ? (
@@ -202,7 +202,7 @@ export const UserSheet = () => {
             flex: 1
           }}
         >
-          <View style={{ gap: Spacing.LEVEL_1 }}>
+          <View style={{ gap: Spacing.LEVEL_0 + Spacing.LEVEL_0 / 2 }}>
             <Heading
               style={{
                 fontSize: AppFontSize.lg,
@@ -225,7 +225,7 @@ export const UserSheet = () => {
               <Paragraph
                 style={{
                   fontSize: AppFontSize.sm,
-                  lineHeight: AppFontSize.sm
+                  lineHeight: AppFontSize.sm * 1.2
                 }}
                 color={colors.primary.paragraph}
               >
@@ -268,7 +268,7 @@ export const UserSheet = () => {
 
       <View
         style={{
-          paddingHorizontal: Spacing.LEVEL_4
+          paddingHorizontal: Spacing.LEVEL_2
         }}
       >
         <View
@@ -293,7 +293,7 @@ export const UserSheet = () => {
                 alignItems: "center",
                 flexDirection: "row",
                 justifyContent: "flex-start",
-                gap: Spacing.LEVEL_2
+                gap: Spacing.LEVEL_1 + Spacing.LEVEL_0 / 2
               }}
               onPress={() => {
                 item.onPress();
