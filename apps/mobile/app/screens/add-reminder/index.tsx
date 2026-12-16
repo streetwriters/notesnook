@@ -308,7 +308,8 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
         });
       }
 
-      const hasPermission = await Notifications.checkAndRequestPermissions(true);
+      const hasPermission =
+        await Notifications.checkAndRequestPermissions(true);
       if (hasPermission) {
         Notifications.scheduleNotification(_reminder as Reminder);
       }
@@ -369,6 +370,10 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
               label={strings.title()}
               defaultValue={reminder?.title || referencedItem?.title}
               placeholder={strings.reminderTitlePlaceholder()}
+              fontSize={AppFontSize.sm}
+              inputStyle={{
+                paddingVertical: Spacing.LEVEL_2
+              }}
               onChangeText={(text) => (title.current = text)}
               onSubmitEditing={() => {
                 descriptionRef.current?.focus();
@@ -388,6 +393,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
               containerStyle={{
                 maxHeight: 100
               }}
+              fontSize={AppFontSize.sm}
               multiline
               textAlignVertical="top"
               inputStyle={{
@@ -399,7 +405,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
           </View>
 
           {/* Reminder frequency */}
-          <View style={{ gap: Spacing.LEVEL_3 }}>
+          <View style={{ gap: Spacing.LEVEL_2 }}>
             <Heading fontSize="LG" lineHeight="100%">
               {strings.reminderFrequency()}
             </Heading>
@@ -414,7 +420,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                 justifyContent: "space-between",
                 gap: Spacing.LEVEL_1,
                 padding: Spacing.LEVEL_2,
-                borderRadius: Radius.S
+                borderRadius: Radius.XS
               }}
             >
               <View style={{ flex: 1, gap: Spacing.LEVEL_1 }}>
@@ -427,7 +433,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                 </Heading>
                 <Paragraph
                   fontSize="SM"
-                  color={colors.secondary.paragraph}
+                  color={colors.primary.paragraph}
                   lineHeight="120%"
                 >
                   {strings.reminderFrequencyDescription(currentFrequency)}
@@ -436,7 +442,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
               <AppIcon
                 name={frequencyExpanded ? "chevron-up" : "chevron-down"}
                 iconFamily="notesnook"
-                size={12}
+                size={AppFontSize.md}
                 color={colors.primary.icon}
               />
             </Pressable>
@@ -488,20 +494,16 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
 
                 {showDaySelector ? (
                   <View style={{ gap: Spacing.LEVEL_2 }}>
-                    <Paragraph
-                      fontSize="SM"
-                      color={colors.primary.paragraph}
-                      lineHeight="100%"
-                    >
+                    <Heading fontSize="LG" lineHeight="100%">
                       {recurringMode === "month"
                         ? strings.selectDate()
                         : strings.reminderSelectDays()}
-                    </Paragraph>
+                    </Heading>
                     <View>
                       <ScrollView
                         horizontal
                         contentContainerStyle={{
-                          gap: Spacing.LEVEL_1
+                          gap: Spacing.LEVEL_1_5
                         }}
                       >
                         {recurringMode === "week"
@@ -514,13 +516,14 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                                     type={selected ? "selected" : "transparent"}
                                     onPress={() => toggleDay(day)}
                                     style={{
-                                      width: 35,
-                                      height: 32,
+                                      width: "auto",
+                                      paddingHorizontal: Spacing.LEVEL_2,
+                                      paddingVertical: Spacing.LEVEL_1,
                                       justifyContent: "center",
                                       alignItems: "center",
                                       borderRadius: Radius.XS,
                                       borderWidth: selected ? 0 : 1,
-                                      borderColor: colors.primary.border
+                                      borderColor: colors.secondary.border
                                     }}
                                   >
                                     <Heading
@@ -531,7 +534,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                                       lineHeight="100%"
                                       color={
                                         selected
-                                          ? colors.primary.accent
+                                          ? colors.primary.heading
                                           : colors.secondary.paragraph
                                       }
                                     >
@@ -552,13 +555,14 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                                   type={selected ? "selected" : "transparent"}
                                   onPress={() => toggleDay(day)}
                                   style={{
-                                    width: 35,
-                                    height: 32,
+                                    width: "auto",
+                                    paddingHorizontal: Spacing.LEVEL_2,
+                                    paddingVertical: Spacing.LEVEL_1,
                                     borderRadius: Radius.XS,
                                     justifyContent: "center",
                                     alignItems: "center",
                                     borderWidth: selected ? 0 : 1,
-                                    borderColor: colors.primary.border
+                                    borderColor: colors.secondary.border
                                   }}
                                 >
                                   <Heading
@@ -569,7 +573,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                                     lineHeight="100%"
                                     color={
                                       selected
-                                        ? colors.primary.accent
+                                        ? colors.primary.heading
                                         : colors.secondary.paragraph
                                     }
                                   >
@@ -608,7 +612,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
           </View>
 
           {/* Date & time */}
-          <View style={{ gap: Spacing.LEVEL_3 }}>
+          <View style={{ gap: Spacing.LEVEL_2 }}>
             <Heading fontSize="LG" lineHeight="100%">
               {showDatePicker
                 ? strings.selectDateAndTime()
@@ -867,14 +871,14 @@ function DateTimeField({
         alignItems: "center",
         justifyContent: "space-between",
         gap: Spacing.LEVEL_1,
+        height: Spacing.LEVEL_8,
         paddingHorizontal: Spacing.LEVEL_2,
-        paddingVertical: Spacing.LEVEL_3,
         borderRadius: Radius.S
       }}
     >
       <Paragraph
         fontSize="SM"
-        lineHeight="100%"
+        lineHeight="120%"
         color={
           placeholder ? colors.primary.placeholder : colors.primary.paragraph
         }
@@ -885,7 +889,7 @@ function DateTimeField({
       <AppIcon
         name={icon}
         iconFamily="notesnook"
-        size={16}
+        size={AppFontSize.md}
         color={colors.secondary.icon}
       />
     </Pressable>
