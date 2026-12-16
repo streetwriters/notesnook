@@ -41,7 +41,8 @@ export type ButtonTypes =
   | "accent-outline"
   | "secondary-outline"
   | "secondary-simple"
-  | "error-shade-outline";
+  | "error-shade-outline"
+  | "destructive";
 
 type ButtonVariant = {
   primary: string;
@@ -266,6 +267,12 @@ const buttonTypes = (
     primary: colors.static.orange,
     text: colors.static.white,
     selected: colors.static.orange
+  },
+  destructive: {
+    primary: colors.static.red,
+    text: colors.static.white,
+    selected: getColorLinearShade(colors.static.red, 0.1, isDark),
+    borderWidth: 0
   }
 });
 
