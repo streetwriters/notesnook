@@ -42,16 +42,82 @@ import { useTagStore } from "../../../stores/use-tag-store";
 import { GROUP, SORT } from "../../../utils/constants";
 import { eGroupOptionsUpdated, refreshNotesPage } from "../../../utils/events";
 import { AppFontSize } from "../../../utils/size";
-import { DefaultAppStyles } from "../../../utils/styles";
 import AppIcon from "../../ui/AppIcon";
-import { Button } from "../../ui/button";
 import { Pressable } from "../../ui/pressable";
 import Heading from "../../ui/typography/heading";
 import Paragraph from "../../ui/typography/paragraph";
 import Navigation from "../../../services/navigation";
 import { Radius, Spacing } from "../../../common/design/spacing";
-import { getElevationStyle } from "../../../utils/elevation";
 import { useMessageStore } from "../../../stores/use-message-store";
+
+const SectionLabel = ({ children }: { children: string }) => {
+  const { colors } = useThemeColors();
+  return (
+    <Paragraph
+      fontSize="SM"
+      fontFamily="MEDIUM"
+      color={colors.primary.accent}
+      style={{ paddingHorizontal: Spacing.LEVEL_2 }}
+    >
+      {children}
+    </Paragraph>
+  );
+};
+
+const SortRow = ({
+  label,
+  selected,
+  onPress
+}: {
+  label: string;
+  selected: boolean;
+  onPress: () => void;
+}) => {
+  const { colors } = useThemeColors();
+  return (
+    <Pressable
+      type={selected ? "selected" : "transparent"}
+      style={{
+        width: "100%",
+        justifyContent: "space-between",
+        alignItems: "center",
+        flexDirection: "row",
+        borderRadius: Radius.XS,
+        borderWidth: 0,
+        padding: Spacing.LEVEL_1
+      }}
+      onPress={onPress}
+    >
+      <Paragraph
+        fontSize="MD"
+        fontFamily="REGULAR"
+        color={colors.primary.heading}
+      >
+        {label}
+      </Paragraph>
+      <View
+        style={{
+          width: 16,
+          height: 16,
+          borderRadius: 4,
+          borderWidth: 1,
+          borderColor: selected ? colors.primary.accent : colors.disabled.icon,
+          backgroundColor: selected ? colors.primary.accent : "transparent",
+          alignItems: "center",
+          justifyContent: "center"
+        }}
+      >
+        {selected ? (
+          <AppIcon
+            name="check"
+            size={12}
+            color={colors.primary.accentForeground}
+          />
+        ) : null}
+      </View>
+    </Pressable>
+  );
+};
 
 const Sort = ({
   dataType,
@@ -201,36 +267,50 @@ const Sort = ({
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between",
-          paddingHorizontal: DefaultAppStyles.GAP
+          paddingHorizontal: Spacing.LEVEL_2
         }}
       >
         <Heading fontSize="LG">{strings.sortBy()}</Heading>
 
-        {/* <Button
-          title={getSortButtonTitle()}
-          icon={
-            groupOptions?.sortDirection === "asc"
-              ? "sort-ascending"
-              : "sort-descending"
-          }
-          height={30}
-          iconPosition="right"
-          fontSize={AppFontSize.sm}
+        <Pressable
           type="plain"
-          style={{
-            paddingHorizontal: DefaultAppStyles.GAP_SMALL
+          onPress={() => {
+            updateGroupOptions({
+              ...groupOptions,
+              sortDirection:
+                groupOptions?.sortDirection === "asc" ? "desc" : "asc"
+            });
           }}
-          onPress={setOrderBy}
-        /> */}
+          style={{
+            width: "auto",
+            flexDirection: "row",
+            alignItems: "center",
+            gap: Spacing.LEVEL_1,
+            borderWidth: 0
+          }}
+        >
+          <AppIcon
+            size={12}
+            name={
+              groupOptions?.sortDirection === "asc"
+                ? "sort-ascending"
+                : "sort-descending"
+            }
+            color={colors.secondary.icon}
+          />
+          <Paragraph fontSize="XS" color={colors.primary.paragraph}>
+            {getSortButtonTitle(
+              groupOptions?.sortDirection === "asc" ? "asc" : "desc"
+            )}
+          </Paragraph>
+        </Pressable>
       </View>
 
       <View
         style={{
           flexDirection: "column",
           justifyContent: "flex-start",
-          borderBottomColor: colors.primary.border,
-          paddingHorizontal: Spacing.LEVEL_3,
-          gap: Spacing.LEVEL_3
+          paddingHorizontal: Spacing.LEVEL_2
         }}
       >
         {Object.keys(SORT).map((item) => {
@@ -256,158 +336,42 @@ const Sort = ({
           }
 
           return (
-            <View
+            <SortRow
               key={item}
-              style={{
-                gap: Spacing.LEVEL_2
+              label={strings.sortByStrings[
+                item as keyof typeof strings.sortByStrings
+              ]()}
+              selected={groupOptions?.sortBy === item}
+              onPress={async () => {
+                const _groupOptions: GroupOptions = {
+                  ...groupOptions,
+                  sortBy: item as SortOptions["sortBy"]
+                };
+                await updateGroupOptions(_groupOptions);
               }}
-            >
-              <Pressable
-                type={
-                  groupOptions?.sortBy === item
-                    ? "selected"
-                    : "secondary-outline"
-                }
-                style={{
-                  width: "100%",
-                  justifyContent: "space-between",
-                  flexDirection: "row",
-                  borderRadius: Radius.XS,
-                  paddingHorizontal: Spacing.LEVEL_2,
-                  paddingVertical: Spacing.LEVEL_2
-                }}
-                onPress={async () => {
-                  const _groupOptions: GroupOptions = {
-                    ...groupOptions,
-                    sortBy: item as SortOptions["sortBy"]
-                  };
-                  await updateGroupOptions(_groupOptions);
-                }}
-              >
-                <Paragraph
-                  color={
-                    groupOptions?.sortBy === item
-                      ? colors.primary.heading
-                      : colors.primary.paragraph
-                  }
-                  fontFamily={
-                    groupOptions?.sortBy === item ? "MEDIUM" : "REGULAR"
-                  }
-                >
-                  {strings.sortByStrings[
-                    item as keyof typeof strings.sortByStrings
-                  ]()}
-                </Paragraph>
-
-                {groupOptions?.sortBy === item ? (
-                  <AppIcon
-                    size={AppFontSize.lg}
-                    name="radio-button"
-                    iconFamily="notesnook"
-                    color={[colors.selected.accent, "white"]}
-                  />
-                ) : null}
-              </Pressable>
-
-              {groupOptions.sortBy === item ? (
-                <View
-                  style={{
-                    backgroundColor: colors.secondary.background,
-                    borderRadius: Radius.S,
-                    padding: Spacing.LEVEL_1,
-                    flexDirection: "row",
-                    gap: Spacing.LEVEL_2
-                  }}
-                >
-                  <Button
-                    style={{
-                      flexGrow: 1,
-                      borderRadius: Radius.XS,
-                      ...(groupOptions?.sortDirection === "desc"
-                        ? getElevationStyle(10)
-                        : {})
-                    }}
-                    type={
-                      groupOptions?.sortDirection === "desc"
-                        ? "accent-background"
-                        : "plain"
-                    }
-                    title={getSortButtonTitle("desc")}
-                    onPress={() => {
-                      const _groupOptions: GroupOptions = {
-                        ...groupOptions,
-                        sortDirection: "desc"
-                      };
-                      updateGroupOptions(_groupOptions);
-                    }}
-                  />
-
-                  <Button
-                    style={{
-                      flexGrow: 1,
-                      borderRadius: Radius.XS,
-                      ...(groupOptions?.sortDirection === "asc"
-                        ? getElevationStyle(10)
-                        : {})
-                    }}
-                    type={
-                      groupOptions?.sortDirection === "asc"
-                        ? "accent-background"
-                        : "plain"
-                    }
-                    title={getSortButtonTitle("asc")}
-                    onPress={() => {
-                      const _groupOptions: GroupOptions = {
-                        ...groupOptions,
-                        sortDirection: "asc"
-                      };
-                      updateGroupOptions(_groupOptions);
-                    }}
-                  />
-                </View>
-              ) : null}
-            </View>
+            />
           );
         })}
       </View>
 
       {!hideGroupOptions ? (
         <>
-          <View
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              justifyContent: "space-between",
-              paddingHorizontal: Spacing.LEVEL_3,
-              paddingBottom: Spacing.LEVEL_3
-            }}
-          >
-            <Heading fontSize="LG">{strings.groupBy()}</Heading>
-          </View>
+          <SectionLabel>{strings.groupBy()}</SectionLabel>
 
           <View
             style={{
-              flexDirection: "row",
-              flexWrap: "wrap",
-              paddingHorizontal: Spacing.LEVEL_3,
-              gap: Spacing.LEVEL_2
+              paddingHorizontal: Spacing.LEVEL_2
             }}
           >
             {Object.keys(GROUP).map((item) => (
-              <Pressable
+              <SortRow
                 key={item}
-                type={
+                label={strings.groupByStrings[
+                  item as keyof typeof strings.groupByStrings
+                ]()}
+                selected={
                   groupOptions?.groupBy === GROUP[item as keyof typeof GROUP]
-                    ? "selected"
-                    : "secondary-outline"
                 }
-                style={{
-                  flexDirection: "row",
-                  width: "auto",
-                  borderRadius: 100,
-                  paddingHorizontal: Spacing.LEVEL_3,
-                  paddingVertical: Spacing.LEVEL_1
-                }}
                 onPress={async () => {
                   const _groupOptions: GroupOptions = {
                     ...groupOptions,
@@ -415,24 +379,7 @@ const Sort = ({
                   };
                   await updateGroupOptions(_groupOptions);
                 }}
-              >
-                <Paragraph
-                  fontFamily={
-                    groupOptions?.groupBy === GROUP[item as keyof typeof GROUP]
-                      ? "MEDIUM"
-                      : "REGULAR"
-                  }
-                  color={
-                    groupOptions?.groupBy === GROUP[item as keyof typeof GROUP]
-                      ? colors.primary.heading
-                      : colors.secondary.paragraph
-                  }
-                >
-                  {strings.groupByStrings[
-                    item as keyof typeof strings.groupByStrings
-                  ]()}
-                </Paragraph>
-              </Pressable>
+              />
             ))}
           </View>
         </>
@@ -440,17 +387,7 @@ const Sort = ({
 
       {!hideJumpToSection && groups ? (
         <>
-          <View
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              justifyContent: "space-between",
-              paddingHorizontal: Spacing.LEVEL_3,
-              paddingBottom: Spacing.LEVEL_3
-            }}
-          >
-            <Heading fontSize="LG">{strings.jumpToGroup()}</Heading>
-          </View>
+          <SectionLabel>{strings.jumpToGroup()}</SectionLabel>
 
           <View
             style={{
