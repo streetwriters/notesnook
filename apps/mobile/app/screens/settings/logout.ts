@@ -36,6 +36,7 @@ export async function logoutUser() {
     title: strings.logout(),
     paragraph: strings.logoutConfirmation(),
     positiveText: strings.logout(),
+    positiveType: "error",
     check: {
       info: strings.backupDataBeforeLogout(),
       defaultValue: true
