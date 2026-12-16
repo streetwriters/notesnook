@@ -28,7 +28,7 @@ import {
 } from "@notesnook/core";
 import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
-import React, { RefObject } from "react";
+import React, { RefObject, useEffect, useState } from "react";
 import { FlatList, View } from "react-native";
 import { Radius, Spacing } from "../../../common/design/spacing";
 import { useIsCompactModeEnabled } from "../../../hooks/use-is-compact-mode-enabled";
@@ -76,6 +76,20 @@ export const SectionHeader = React.memo<
     const isCompactModeEnabled = useIsCompactModeEnabled(
       dataType as "note" | "notebook" | "searchResult"
     );
+    const [groupCount, setGroupCount] = useState<number>();
+
+    useEffect(() => {
+      if (dataType !== "reminder") return;
+      data?.groups?.().then((groups) => {
+        const position = groups.findIndex(
+          (group) => group.group.title === item.title
+        );
+        if (position === -1) return;
+        setGroupCount(
+          (groups[position + 1]?.index ?? data.length) - groups[position].index
+        );
+      });
+    }, [data, dataType, item.title]);
 
     return (
       <View
@@ -95,21 +109,48 @@ export const SectionHeader = React.memo<
             justifyContent: "space-between"
           }}
         >
-          <Paragraph
-            fontSize="SM"
-            fontFamily="MEDIUM"
+          <View
             style={{
-              alignSelf: "center",
-              textAlignVertical: "center"
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 6
             }}
-            color={colors.primary.accent}
           >
-            {!item.title || item.title === ""
-              ? screen === "Search"
-                ? strings.results(itemCount || 0)
-                : strings.pinned()
-              : item.title}
-          </Paragraph>
+            <Paragraph
+              fontSize="SM"
+              fontFamily="MEDIUM"
+              style={{
+                alignSelf: "center",
+                textAlignVertical: "center"
+              }}
+              color={colors.primary.accent}
+            >
+              {!item.title || item.title === ""
+                ? screen === "Search"
+                  ? strings.results(itemCount || 0)
+                  : strings.pinned()
+                : item.title}
+            </Paragraph>
+            {dataType === "reminder" && groupCount !== undefined ? (
+              <>
+                <View
+                  style={{
+                    width: 4,
+                    height: 4,
+                    borderRadius: 100,
+                    backgroundColor: colors.primary.accent
+                  }}
+                />
+                <Paragraph
+                  fontSize="SM"
+                  fontFamily="MEDIUM"
+                  color={colors.primary.accent}
+                >
+                  {groupCount}
+                </Paragraph>
+              </>
+            ) : null}
+          </View>
 
           <View
             style={{
@@ -194,6 +235,7 @@ export const SectionHeader = React.memo<
   },
   (prev, next) => {
     if (prev.item.title !== next.item.title) return false;
+    if (next.dataType === "reminder" && prev.data !== next.data) return false;
     if (prev.itemCount !== next.itemCount) return false;
     if (prev.groupOptions?.groupBy !== next.groupOptions.groupBy) return false;
     if (prev.groupOptions?.sortDirection !== next.groupOptions.sortDirection)
