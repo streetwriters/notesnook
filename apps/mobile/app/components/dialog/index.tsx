@@ -36,6 +36,7 @@ import { getContainerBorder } from "../../utils/colors";
 import { getElevationStyle } from "../../utils/elevation";
 import { eCloseSimpleDialog, eOpenSimpleDialog } from "../../utils/events";
 import { DefaultAppStyles } from "../../utils/styles";
+import { AppFontSize } from "../../utils/size";
 import { sleep } from "../../utils/time";
 import { Toast } from "../toast";
 import { ButtonProps } from "../ui/button";
@@ -313,8 +314,15 @@ export const Dialog = ({ context = "global" }: { context?: string }) => {
                   setChecked(!checked);
                 }}
                 title={dialogInfo.check.info}
+                type="transparent"
+                fontSize={AppFontSize.sm}
+                fontFamily="REGULAR"
+                iconColor={checked ? undefined : colors.disabled.icon}
                 style={{
-                  marginTop: -Spacing.LEVEL_1
+                  marginTop: -Spacing.LEVEL_1,
+                  paddingHorizontal: 0,
+                  paddingVertical: 0,
+                  borderWidth: 0
                 }}
               />
             ) : null}
