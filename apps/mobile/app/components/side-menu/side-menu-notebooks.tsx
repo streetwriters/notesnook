@@ -159,7 +159,7 @@ export const SideMenuNotebooks = () => {
             overScrollMode="never"
             estimatedItemSize={30}
             contentContainerStyle={
-              tree.length === 0 && lastQuery.current
+              filteredNotebooks?.placeholders.length === 0 && lastQuery.current
                 ? { flexGrow: 1 }
                 : undefined
             }
@@ -174,6 +174,7 @@ export const SideMenuNotebooks = () => {
               </View>
             }
             ListEmptyComponent={
+              filteredNotebooks?.placeholders.length === 0 &&
               lastQuery.current ? (
                 <View
                   style={{
@@ -188,7 +189,7 @@ export const SideMenuNotebooks = () => {
                     color={colors.primary.paragraph}
                     style={{ textAlign: "center" }}
                   >
-                    {strings.noResultsForSearch(lastQuery.current)}
+                    {strings.noResultsForSearch(lastQuery.current.trim())}
                   </Paragraph>
                 </View>
               ) : null
