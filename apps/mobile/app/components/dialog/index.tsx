@@ -25,8 +25,8 @@ import React, {
   useRef,
   useState
 } from "react";
-import { TextInput, View, ViewStyle } from "react-native";
-import { Spacing } from "../../common/design/spacing";
+import { TextInput, View, ViewStyle, useWindowDimensions } from "react-native";
+import { Radius, Spacing } from "../../common/design/spacing";
 import { DDS } from "../../services/device-detection";
 import {
   eSubscribeEvent,
@@ -35,10 +35,10 @@ import {
 import { getContainerBorder } from "../../utils/colors";
 import { getElevationStyle } from "../../utils/elevation";
 import { eCloseSimpleDialog, eOpenSimpleDialog } from "../../utils/events";
-import { defaultBorderRadius } from "../../utils/size";
 import { DefaultAppStyles } from "../../utils/styles";
 import { sleep } from "../../utils/time";
 import { Toast } from "../toast";
+import { ButtonProps } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
 import Input from "../ui/input";
 import { FormInput, type FormRef } from "../ui/input/form-input";
@@ -48,8 +48,16 @@ import DialogButtons from "./dialog-buttons";
 import DialogHeader from "./dialog-header";
 import { DialogInfo } from "./functions";
 
+const DESTRUCTIVE_POSITIVE_TYPES: ButtonProps["type"][] = [
+  "error",
+  "errorShade",
+  "error-outline",
+  "error-shade-outline"
+];
+
 export const Dialog = ({ context = "global" }: { context?: string }) => {
   const { colors } = useThemeColors();
+  const { width: screenWidth } = useWindowDimensions();
   const [visible, setVisible] = useState<boolean>();
   const [checked, setChecked] = useState<boolean>();
   const [loading, setLoading] = useState<boolean>();
@@ -151,14 +159,20 @@ export const Dialog = ({ context = "global" }: { context?: string }) => {
 
   const style: ViewStyle = {
     ...getElevationStyle(5),
-    width: DDS.isTab ? 400 : "85%",
+    width: DDS.isTab ? 500 : screenWidth - Spacing.LEVEL_3 * 2,
     maxHeight: 450,
-    borderRadius: defaultBorderRadius,
+    borderRadius: Radius.MD,
     backgroundColor: colors.primary.background,
-    gap: Spacing.LEVEL_4,
+    gap:
+      dialogInfo?.form || dialogInfo?.input ? Spacing.LEVEL_4 : Spacing.LEVEL_3,
     ...getContainerBorder(colors.primary.border, 0.5),
     overflow: "hidden"
   };
+
+  const isDestructive =
+    dialogInfo?.iconType === "error" ||
+    (dialogInfo?.positiveType !== undefined &&
+      DESTRUCTIVE_POSITIVE_TYPES.includes(dialogInfo.positiveType));
 
   return visible && dialogInfo ? (
     <BaseDialog
@@ -202,7 +216,8 @@ export const Dialog = ({ context = "global" }: { context?: string }) => {
         <View
           style={[
             {
-              paddingVertical: Spacing.LEVEL_4
+              paddingVertical: Spacing.LEVEL_3,
+              paddingHorizontal: Spacing.LEVEL_2
             },
             style
           ]}
@@ -210,7 +225,6 @@ export const Dialog = ({ context = "global" }: { context?: string }) => {
           <View
             style={[
               {
-                paddingHorizontal: Spacing.LEVEL_3,
                 gap: Spacing.LEVEL_4
               }
             ]}
@@ -314,7 +328,9 @@ export const Dialog = ({ context = "global" }: { context?: string }) => {
             loading={loading}
             positiveTitle={dialogInfo.positiveText}
             negativeTitle={dialogInfo.negativeText}
-            positiveType={dialogInfo.positiveType}
+            positiveType={
+              isDestructive ? "destructive" : dialogInfo.positiveType
+            }
           />
         </View>
       )}
