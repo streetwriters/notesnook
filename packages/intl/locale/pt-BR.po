@@ -8298,6 +8298,10 @@ msgstr "Alternar o modo de recuo"
 msgid "Toggle italic"
 msgstr "Alternar itálico"
 
+#: src/strings.ts:3293
+msgid "Toggle line wrapping"
+msgstr ""
+
 #: src/strings.ts:3246
 msgid "Toggle ordered list"
 msgstr "Alternar lista numerada"
@@ -9059,6 +9063,14 @@ msgstr "Palavras escritas"
 #: src/strings.ts:2591
 msgid "Wrap a query in double quotes to search for an exact match."
 msgstr "Envolva a pesquisa em aspas duplas para buscar uma correspondência exata."
+
+#: src/strings.ts:3295
+msgid "Wrap: off"
+msgstr ""
+
+#: src/strings.ts:3294
+msgid "Wrap: on"
+msgstr ""
 
 #: src/strings.ts:2829
 msgid "Wrapped {year} 🎉"

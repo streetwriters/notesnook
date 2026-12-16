@@ -36,7 +36,8 @@ export function CodeblockComponent(
   props: ReactNodeViewProps<CodeBlockAttributes>
 ) {
   const { editor, updateAttributes, node, forwardRef } = props;
-  const { language, indentLength, indentType, caretPosition } = node.attrs;
+  const { language, indentLength, indentType, caretPosition, wrapLines } =
+    node.attrs;
 
   // const [caretPosition, setCaretPosition] = useState<CaretPosition>();
   const elementRef = useRef<HTMLElement>();
@@ -66,7 +67,11 @@ export function CodeblockComponent(
           }}
           autoCorrect="off"
           autoCapitalize="none"
-          css={theme.codeBlockCSS}
+          css={[
+            theme.codeBlockCSS,
+            wrapLines &&
+              "pre { white-space: pre-wrap !important; overflow-wrap: anywhere !important; }"
+          ]}
           sx={{
             pre: {
               fontFamily: "inherit !important",
@@ -87,7 +92,7 @@ export function CodeblockComponent(
               }
             },
             fontFamily: "monospace",
-            whiteSpace: "pre", // TODO !important
+            whiteSpace: wrapLines ? "pre-wrap" : "pre", // TODO !important
             tabSize: 1,
             position: "relative",
             lineHeight: "20px",
@@ -136,6 +141,27 @@ export function CodeblockComponent(
             <Text variant={"subBody"}>
               {indentType === "space" ? strings.spaces() : strings.tabs()}:{" "}
               {indentLength}
+            </Text>
+          </Button>
+
+          <Button
+            variant={"icon"}
+            sx={{
+              opacity: "1 !important",
+              p: 1
+            }}
+            title={strings.toggleLineWrapping()}
+            disabled={!editor.isEditable}
+            onClick={() => {
+              if (!editor.isEditable) return;
+              updateAttributes(
+                { wrapLines: !wrapLines },
+                { addToHistory: true, preventUpdate: false }
+              );
+            }}
+          >
+            <Text variant={"subBody"}>
+              {wrapLines ? strings.wrapOn() : strings.wrapOff()}
             </Text>
           </Button>
 

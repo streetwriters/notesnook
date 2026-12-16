@@ -8298,6 +8298,10 @@ msgstr "Inspringmodus wisselen"
 msgid "Toggle italic"
 msgstr "Cursief in-/uitschakelen"
 
+#: src/strings.ts:3293
+msgid "Toggle line wrapping"
+msgstr ""
+
 #: src/strings.ts:3246
 msgid "Toggle ordered list"
 msgstr "Genummerde lijst in-/uitschakelen"
@@ -9059,6 +9063,14 @@ msgstr "Geschreven woorden"
 #: src/strings.ts:2591
 msgid "Wrap a query in double quotes to search for an exact match."
 msgstr "Plaats een zoekopdracht tussen dubbele quotes om op een exacte overeenkomst te zoeken."
+
+#: src/strings.ts:3295
+msgid "Wrap: off"
+msgstr ""
+
+#: src/strings.ts:3294
+msgid "Wrap: on"
+msgstr ""
 
 #: src/strings.ts:2829
 msgid "Wrapped {year} 🎉"

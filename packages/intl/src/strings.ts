@@ -3289,5 +3289,8 @@ Continue without attachments?`,
   uploadFailed: () => t`File upload failed`,
   uploadNetworkError: () =>
     t`The upload was interrupted by a network problem. It will retry automatically when your connection is back.`,
-  invalidDiscountCode: () => t`This discount code is invalid or has expired.`
+  invalidDiscountCode: () => t`This discount code is invalid or has expired.`,
+  toggleLineWrapping: () => t`Toggle line wrapping`,
+  wrapOn: () => t`Wrap: on`,
+  wrapOff: () => t`Wrap: off`
 };

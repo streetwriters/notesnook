@@ -48,6 +48,7 @@ export type CodeBlockAttributes = {
   indentType: Indent["type"];
   indentLength: number;
   language: string;
+  wrapLines: boolean;
   lines: CodeLine[];
   caretPosition?: CaretPosition;
 };
@@ -167,6 +168,18 @@ export const CodeBlock = Node.create<CodeBlockOptions>({
           }
           return {
             "data-indent-length": attributes.indentLength
+          };
+        }
+      },
+      wrapLines: {
+        default: false,
+        parseHTML: (element) => element.dataset.wrapLines === "true",
+        renderHTML: (attributes) => {
+          if (!attributes.wrapLines) {
+            return {};
+          }
+          return {
+            "data-wrap-lines": "true"
           };
         }
       },
@@ -614,6 +627,7 @@ export const CodeBlock = Node.create<CodeBlockOptions>({
           compareCaretPosition(prev.caretPosition, next.caretPosition) ||
           prev.language !== next.language ||
           prev.indentType !== next.indentType ||
+          prev.wrapLines !== next.wrapLines ||
           prev.hidden !== next.hidden
         );
       }
