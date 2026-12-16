@@ -262,7 +262,7 @@ export function FormInput({
   buttonLeft,
   buttons,
   height,
-  fontSize = AppFontSize.sm,
+  fontSize = AppFontSize.xs,
   inputStyle = {},
   containerStyle = {},
   wrapperStyle = {},
@@ -298,7 +298,7 @@ export function FormInput({
 
   const borderColor = useMemo(() => {
     if (fieldError) return colors.error.border;
-    if (focused) return customColor || colors.selected.border;
+    if (focused) return customColor || colors.primary.accent;
     return "transparent";
   }, [colors, customColor, fieldError, focused]);
 
@@ -427,17 +427,29 @@ export function FormInput({
       </TouchableOpacity>
 
       {fieldError ? (
-        <Paragraph
-          size={AppFontSize.xs}
-          style={[{ marginTop: 5, color: colors.error.icon }, errorStyle]}
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            gap: Spacing.LEVEL_1,
+            marginTop: Spacing.LEVEL_1
+          }}
         >
           <AppIcon
-            color={colors.error.accent}
-            name="alert-circle-outline"
-            size={AppFontSize.sm - 1}
-          />{" "}
-          {fieldError}
-        </Paragraph>
+            color={colors.error.paragraph}
+            name="warning-circle"
+            iconFamily="notesnook"
+            size={12}
+          />
+          <Paragraph
+            fontSize="XS"
+            lineHeight="120%"
+            color={colors.error.paragraph}
+            style={[{ flexShrink: 1 }, errorStyle]}
+          >
+            {fieldError}
+          </Paragraph>
+        </View>
       ) : null}
     </View>
   );
