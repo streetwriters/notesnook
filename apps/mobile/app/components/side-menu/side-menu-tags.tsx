@@ -333,6 +333,11 @@ export const SideMenuTags = () => {
             estimatedItemSize={35}
             bouncesZoom={false}
             overScrollMode="never"
+            contentContainerStyle={
+              !filteredTags?.placeholders.length && lastQuery.current
+                ? { flexGrow: 1 }
+                : undefined
+            }
             ListHeaderComponent={
               <View
                 style={{
@@ -342,6 +347,26 @@ export const SideMenuTags = () => {
               >
                 <SideMenuHeader />
               </View>
+            }
+            ListEmptyComponent={
+              lastQuery.current ? (
+                <View
+                  style={{
+                    flex: 1,
+                    justifyContent: "center",
+                    alignItems: "center",
+                    paddingHorizontal: Spacing.LEVEL_3
+                  }}
+                >
+                  <Paragraph
+                    fontSize="SM"
+                    color={colors.primary.paragraph}
+                    style={{ textAlign: "center" }}
+                  >
+                    {strings.noResultsForSearch(lastQuery.current.trim())}
+                  </Paragraph>
+                </View>
+              ) : null
             }
             renderItem={renderItem}
           />
