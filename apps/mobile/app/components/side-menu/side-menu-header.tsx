@@ -64,11 +64,7 @@ const SettingsIcon = () => {
           }}
         />
       ) : (
-        <AppIcon
-          name="account-outline"
-          color={colors.primary.icon}
-          size={AppFontSize.lg}
-        />
+        <AppIcon name="account-outline" color={colors.primary.icon} size={16} />
       )}
     </Pressable>
   );
@@ -111,7 +107,7 @@ export const SideMenuHeader = (props: { rightButtons?: IconButtonProps[] }) => {
         style={{
           flexDirection: "row",
           alignItems: "center",
-          gap: Spacing.LEVEL_2
+          gap: Spacing.LEVEL_1
         }}
       >
         {props.rightButtons?.map((button, index) => (

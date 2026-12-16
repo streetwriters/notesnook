@@ -67,7 +67,7 @@ import { AppNavigationStack } from "./navigation-stack";
 import type { PaneWidths } from "../screens/editor/wrapper";
 import { NavigationProps } from "../services/navigation";
 
-const MOBILE_SIDEBAR_SIZE = 0.85;
+const MOBILE_SIDEBAR_SIZE = 0.82;
 
 let SideMenu: any = null;
 let EditorWrapper: any = null;
