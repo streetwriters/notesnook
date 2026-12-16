@@ -85,7 +85,6 @@ const Sort = ({
     }[]
   >();
   const offsets = useRef<number[]>([]);
-  const scrollRef = useRef<RefObject<FlatList>>(undefined);
   const [currentIndex, setCurrentIndex] = useState(0);
   const currentScrollPosition = useRef(0);
 
@@ -155,7 +154,7 @@ const Sort = ({
   }, [data]);
 
   const onPress = (item: { index: number; group: GroupHeader }) => {
-    scrollRef.current?.current?.scrollToIndex({
+    ref?.current?.scrollToIndex({
       index: item.index,
       animated: true
     });
