@@ -81,6 +81,7 @@ export const UserSheet = () => {
       key: "sync",
       icon: "user-sheet-sync",
       title: strings.syncNow(),
+      subtitle: "Tap to sync your notes",
       onPress: () => {
         if (!user) return;
         Sync.run();
@@ -91,6 +92,7 @@ export const UserSheet = () => {
       key: "settings",
       icon: "user-sheet-settings",
       title: strings.settings(),
+      subtitle: strings.preferencesAndAppLock(),
       onPress: () => {
         ref.current?.hide();
         Navigation.navigate("Settings");
@@ -100,6 +102,7 @@ export const UserSheet = () => {
       key: "support",
       icon: "user-sheet-support",
       title: strings.emailSupport(),
+      subtitle: strings.responseWithin24Hours(),
       onPress: () => {
         Clipboard.setString("support@streetwriters.co");
         ToastManager.show({
@@ -123,6 +126,7 @@ export const UserSheet = () => {
       key: "documentation",
       icon: "user-sheet-docs",
       title: strings.documentation(),
+      subtitle: strings.tutorialsAndHelpCenter(),
       onPress: async () => {
         Linking.openURL("https://docs.notesnook.com");
       }
@@ -131,6 +135,7 @@ export const UserSheet = () => {
       key: "logout",
       icon: "user-sheet-logout",
       title: strings.logout(),
+      subtitle: strings.signOutFromThisDevice(),
       onPress: async () => {
         ref.current?.hide();
         await sleep(300);
@@ -162,7 +167,7 @@ export const UserSheet = () => {
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "flex-start",
-          gap: Spacing.LEVEL_1 + Spacing.LEVEL_0 / 2,
+          gap: Spacing.LEVEL_1,
           width: "100%",
           borderRadius: 0,
           paddingHorizontal: Spacing.LEVEL_2
@@ -192,7 +197,7 @@ export const UserSheet = () => {
           >
             <AppIcon
               name="account-outline"
-              size={16}
+              size={AppFontSize.md}
               color={colors.secondary.icon}
             />
           </View>
@@ -203,11 +208,11 @@ export const UserSheet = () => {
             flex: 1
           }}
         >
-          <View style={{ gap: Spacing.LEVEL_0 + Spacing.LEVEL_0 / 2 }}>
+          <View style={{ gap: Spacing.LEVEL_0_5 }}>
             <Heading
               style={{
-                fontSize: AppFontSize.lg,
-                lineHeight: AppFontSize.lg * LineHeightMultipliers["120%"]
+                fontSize: AppFontSize.xl,
+                lineHeight: AppFontSize.xl * LineHeightMultipliers["120%"]
               }}
               fontFamily="SEMI_BOLD"
               color={colors.primary.heading}
@@ -220,13 +225,13 @@ export const UserSheet = () => {
               style={{
                 flexDirection: "row",
                 alignItems: "center",
-                gap: Spacing.LEVEL_1
+                gap: Spacing.LEVEL_0_5
               }}
             >
               <Paragraph
                 style={{
                   fontSize: AppFontSize.sm,
-                  lineHeight: AppFontSize.sm * 1.2
+                  lineHeight: AppFontSize.sm * LineHeightMultipliers["120%"]
                 }}
                 color={colors.primary.paragraph}
               >
@@ -289,12 +294,12 @@ export const UserSheet = () => {
             <Pressable
               key={item.key}
               style={{
-                padding: Spacing.LEVEL_1,
+                padding: Spacing.LEVEL_2,
                 borderRadius: Radius.XS,
                 alignItems: "center",
                 flexDirection: "row",
                 justifyContent: "flex-start",
-                gap: Spacing.LEVEL_1 + Spacing.LEVEL_0 / 2
+                gap: Spacing.LEVEL_1
               }}
               onPress={() => {
                 item.onPress();
@@ -314,19 +319,33 @@ export const UserSheet = () => {
                   color={colors.primary.icon}
                   iconFamily="notesnook"
                   name={item.icon}
-                  size={16}
+                  size={AppFontSize.md}
                 />
               </View>
 
-              <Heading
-                style={{
-                  fontSize: AppFontSize.md,
-                  lineHeight: AppFontSize.md * LineHeightMultipliers["120%"]
-                }}
-                fontFamily="REGULAR"
-              >
-                {item.title}
-              </Heading>
+              <View style={{ flex: 1, gap: Spacing.LEVEL_0_5 }}>
+                <Heading
+                  style={{
+                    fontSize: AppFontSize.sm,
+                    lineHeight: AppFontSize.sm * LineHeightMultipliers["120%"]
+                  }}
+                  fontFamily="MEDIUM"
+                  color={colors.primary.heading}
+                >
+                  {item.title}
+                </Heading>
+                {item.subtitle ? (
+                  <Paragraph
+                    style={{
+                      fontSize: AppFontSize.xs,
+                      lineHeight: AppFontSize.xs * LineHeightMultipliers["120%"]
+                    }}
+                    color={colors.primary.paragraph}
+                  >
+                    {item.subtitle}
+                  </Paragraph>
+                ) : null}
+              </View>
             </Pressable>
           )
         )}
