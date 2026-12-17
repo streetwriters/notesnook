@@ -42,7 +42,6 @@ import { eUpdateNotebookRoute } from "../../utils/events";
 import { rootNavigatorRef } from "../../utils/global-refs";
 import { findRootNotebookId } from "../../utils/notebooks";
 import { openEditor, setOnFirstSave } from "../notes/common";
-import { Spacing } from "../../common/design/spacing";
 
 const NotebookScreen = ({ route, navigation }: NavigationProps<"Notebook">) => {
   const [notes, setNotes] = useState<VirtualizedGrouping<Note>>();
@@ -184,9 +183,6 @@ const NotebookScreen = ({ route, navigation }: NavigationProps<"Notebook">) => {
             route: route.name,
             items: selector
           });
-        }}
-        style={{
-          paddingHorizontal: Spacing.LEVEL_2
         }}
         id={notebook?.id}
       />

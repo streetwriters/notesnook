@@ -36,6 +36,7 @@ import AppIcon from "../AppIcon";
 import { IconButton } from "../icon-button";
 import Paragraph from "../typography/paragraph";
 import { Radius, Spacing } from "../../../common/design/spacing";
+import { LineHeightMultipliers } from "../../../common/design/font";
 
 export type FormValues = Record<string, string>;
 export type FormErrors = Partial<Record<string, string>>;
@@ -262,7 +263,7 @@ export function FormInput({
   buttonLeft,
   buttons,
   height,
-  fontSize = AppFontSize.xs,
+  fontSize = AppFontSize.sm,
   inputStyle = {},
   containerStyle = {},
   wrapperStyle = {},
@@ -311,6 +312,7 @@ export function FormInput({
     justifyContent: "space-between",
     alignItems: "center",
     paddingHorizontal: Spacing.LEVEL_2,
+    minHeight: restProps.multiline ? undefined : Spacing.LEVEL_8,
     ...containerStyle
   };
 
@@ -319,9 +321,11 @@ export function FormInput({
     fontSize: fontSize,
     color:
       onPress && loading ? colors.primary.accent : colors.primary.paragraph,
-    paddingTop: Spacing.LEVEL_3,
-    paddingBottom: Spacing.LEVEL_3,
-    lineHeight: fontSize + fontSize * 0.2,
+    paddingTop: restProps.multiline ? Spacing.LEVEL_2 : 0,
+    paddingBottom: restProps.multiline ? Spacing.LEVEL_2 : 0,
+    ...(restProps.multiline
+      ? { lineHeight: fontSize * LineHeightMultipliers["120%"] }
+      : { alignSelf: "stretch", textAlignVertical: "center" }),
     flexGrow: 1,
     flexShrink: 1,
     fontFamily: "Inter-Regular",
@@ -385,7 +389,7 @@ export function FormInput({
           style={{
             flexDirection: "row",
             justifyContent: "center",
-            height: height ? (35 > height ? height : 35) : undefined,
+            height: height ? Math.min(Spacing.LEVEL_7, height) : undefined,
             alignItems: "center"
           }}
         >
