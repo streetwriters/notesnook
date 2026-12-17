@@ -25,11 +25,8 @@ import {
 import { Heading as TiptapHeading } from "@tiptap/extension-heading";
 import { Node } from "@tiptap/pm/model";
 import { Plugin, PluginKey, Selection, Transaction } from "@tiptap/pm/state";
+import { Mapping } from "@tiptap/pm/transform";
 import { Callout } from "../callout/callout.js";
-import {
-  changedDescendants,
-  findParentNodeOfTypeClosestToPos
-} from "../../utils/prosemirror.js";
 import {
   AttributeUpdate,
   BatchAttributeStep
@@ -417,48 +414,61 @@ const headingUpdatePlugin = new Plugin({
     if (!hasDocChanges) return null;
 
     const tr = newState.tr;
-    const oldDoc = oldState.doc;
-    const newDoc = newState.doc;
+    const mapping = new Mapping();
+    for (const transaction of transactions) {
+      mapping.appendMapping(transaction.mapping);
+    }
     let modified = false;
 
-    function check(newNode: Node, pos: number, oldNode?: Node) {
-      if (!oldNode) return;
-
-      if (
-        oldNode.type.name !== "heading" ||
-        oldNode.attrs.level === newNode.attrs.level
-      ) {
-        return;
-      }
+    oldState.doc.descendants((oldNode, oldPos) => {
+      // headings can only be inside block containers (e.g. callouts)
+      if (oldNode.type.name !== "heading") return !oldNode.isTextblock;
+      if (!oldNode.attrs.collapsed) return false;
 
       /**
-       * if the level of a collapsed heading is changed,
-       * we need to reset visibility of all the nodes under it as there
-       * might be a heading of same or higher level previously
-       * hidden under this heading
+       * if the heading was deleted, replaced, wrapped in another node or
+       * joined with the previous block, we map to before the affected range
+       * to get the node that took its place.
        */
-      if (newNode.type.name === "heading" && newNode.attrs.collapsed) {
-        toggleNodesUnderPos(tr, pos, oldNode.attrs.level, false);
-        toggleNodesUnderPos(tr, pos, newNode.attrs.level, true);
-        modified = true;
-        return;
-      }
+      const depth = oldState.doc.resolve(oldPos).depth;
+      const mapped = mapping.mapResult(oldPos);
+      let pos =
+        mapped.deleted || newState.doc.resolve(mapped.pos).depth !== depth
+          ? mapping.map(oldPos, -1)
+          : mapped.pos;
+      // pos can be inside the inline content of a joined block
+      const $pos = newState.doc.resolve(pos);
+      if ($pos.depth > depth) pos = $pos.before(depth + 1);
 
-      if (newNode.type.name !== "heading" && oldNode.attrs.collapsed) {
-        if (
-          newNode.type.name === "text" &&
-          findParentNodeOfTypeClosestToPos(newDoc.resolve(pos), oldNode.type)
-            ?.node === oldNode
-        ) {
-          return;
+      const newNode = newState.doc.nodeAt(pos);
+      if (newNode?.type.name === "heading") {
+        if (oldNode.attrs.level === newNode.attrs.level) return false;
+
+        /**
+         * if the level of a collapsed heading is changed,
+         * we need to reset visibility of all the nodes under it as there
+         * might be a heading of same or higher level previously
+         * hidden under this heading
+         */
+        if (newNode.attrs.collapsed) {
+          toggleNodesUnderPos(tr, pos, oldNode.attrs.level, false);
+          toggleNodesUnderPos(tr, pos, newNode.attrs.level, true);
+          modified = true;
         }
-
-        toggleNodesUnderPos(tr, pos, oldNode.attrs.level, false);
-        modified = true;
+        return false;
       }
-    }
 
-    changedDescendants(oldDoc, newDoc, 0, check);
+      // when the heading is deleted, the node at pos was hidden under it
+      const nodeBefore = newState.doc.resolve(pos).nodeBefore;
+      toggleNodesUnderPos(
+        tr,
+        newNode?.attrs.hidden && nodeBefore ? pos - nodeBefore.nodeSize : pos,
+        oldNode.attrs.level,
+        false
+      );
+      modified = true;
+      return false;
+    });
 
     return modified ? tr : null;
   }

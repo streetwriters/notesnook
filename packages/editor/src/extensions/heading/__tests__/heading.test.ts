@@ -20,6 +20,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import { test, expect, describe } from "vitest";
 import { createEditor, h } from "../../../../test-utils/index.js";
 import { Heading } from "../heading.js";
+import { BlockId } from "../../block-id/block-id.js";
 import { Editor } from "@tiptap/core";
 
 test("collapse heading", () => {
@@ -143,4 +144,102 @@ test("converting collapsed heading to lower level should unhide higher level hea
   editor.commands.setHeading({ level: 3 });
 
   expect(editor.getHTML()).toMatchSnapshot();
+});
+
+describe("pasting content above collapsed headings", () => {
+  function createCollapsedDoc() {
+    const el = h("div", [
+      h("h1", ["A"], { "data-block-id": "ha" }),
+      h("p", ["a1"], { "data-block-id": "a1" }),
+      h("p", ["a2"], { "data-block-id": "a2" }),
+      h("p", ["a3"], { "data-block-id": "a3" }),
+      h("h1", ["B"], { "data-block-id": "hb", "data-collapsed": "true" }),
+      h("p", ["b1"], { "data-block-id": "b1", "data-hidden": "true" }),
+      h("p", ["b2"], { "data-block-id": "b2", "data-hidden": "true" }),
+      h("h1", ["C"], { "data-block-id": "hc", "data-collapsed": "true" })
+    ]);
+    const { editor } = createEditor({
+      extensions: {
+        heading: Heading.configure({ levels: [1, 2, 3, 4, 5, 6] }),
+        blockId: BlockId
+      },
+      initialContent: el.outerHTML
+    });
+    return editor;
+  }
+
+  function getVisibility(editor: Editor) {
+    const result: { text: string; collapsed: boolean; hidden: boolean }[] = [];
+    editor.state.doc.forEach((node) =>
+      result.push({
+        text: node.textContent,
+        collapsed: !!node.attrs.collapsed,
+        hidden: !!node.attrs.hidden
+      })
+    );
+    return result;
+  }
+
+  for (const [name, text] of [
+    ["multiple lines", "x1\nx2\nx3"],
+    ["a single line", "x1"]
+  ]) {
+    test(`pasting ${name} should keep collapsed headings collapsed`, () => {
+      const editor = createCollapsedDoc();
+      const before = getVisibility(editor);
+
+      // end of the last paragraph under A
+      let pos = 0;
+      editor.state.doc.forEach((node, offset, index) => {
+        if (index === 3) pos = offset + node.nodeSize - 1;
+      });
+      editor.commands.setTextSelection(pos);
+      editor.view.pasteText(text);
+
+      const after = getVisibility(editor);
+      const pasted = after.length - before.length;
+      expect(pasted).toBe(text.split("\n").length - 1);
+      // everything from heading B onwards must be unchanged
+      expect(after.slice(after.length - 4)).toEqual(before.slice(4));
+    });
+  }
+});
+
+describe("removing a collapsed heading should unhide its content", () => {
+  function createDoc() {
+    const el = h("div", [
+      h("p", ["intro"]),
+      h("h1", ["B"], { "data-collapsed": "true" }),
+      h("p", ["b1"], { "data-hidden": "true" }),
+      h("p", ["b2"], { "data-hidden": "true" }),
+      h("h1", ["C"])
+    ]);
+    const { editor } = createEditor({
+      extensions: {
+        heading: Heading.configure({ levels: [1, 2, 3, 4, 5, 6] })
+      },
+      initialContent: el.outerHTML
+    });
+    return editor;
+  }
+
+  function getHiddenNodes(editor: Editor) {
+    const hidden: string[] = [];
+    editor.state.doc.forEach((node) => {
+      if (node.attrs.hidden) hidden.push(node.textContent);
+    });
+    return hidden;
+  }
+
+  test("deleting the whole heading", () => {
+    const editor = createDoc();
+    const from = editor.state.doc.child(0).nodeSize;
+    editor.commands.deleteRange({
+      from,
+      to: from + editor.state.doc.child(1).nodeSize
+    });
+
+    expect(editor.state.doc.childCount).toBe(4);
+    expect(getHiddenNodes(editor)).toEqual([]);
+  });
 });
