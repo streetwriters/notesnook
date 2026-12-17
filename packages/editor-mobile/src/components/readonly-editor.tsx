@@ -102,6 +102,9 @@ const Tiptap = ({
           });
         });
       },
+      copyToClipboard: (text) => {
+        post(EditorEvents.copyToClipboard, text);
+      },
       element: getContentDiv(),
       editable: false,
       editorProps: {

@@ -17,6 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 import React, { useEffect, useState } from "react";
+import Clipboard from "@react-native-clipboard/clipboard";
 import { Platform, View, ViewStyle } from "react-native";
 import { openLinkInBrowser } from "../../utils/functions";
 import {
@@ -88,6 +89,8 @@ export function ReadonlyEditor(props: {
           setLoading(false);
         }, 300);
       });
+    } else if (editorMessage.type === EditorEvents.copyToClipboard) {
+      Clipboard.setString(editorMessage.value as string);
     } else if (editorMessage.type === EditorEvents.getAttachmentData) {
       const attachment = (editorMessage.value as any).attachment as Attachment;
 
