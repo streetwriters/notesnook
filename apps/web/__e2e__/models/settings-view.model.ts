@@ -57,7 +57,7 @@ export class SettingsViewModel {
 
     const logoutButton = this.page
       .locator(getTestId("setting-logout"))
-      .locator('[role="button"]');
+      .locator("button");
 
     await logoutButton.click();
     await confirmDialog(this.page.locator(getTestId("confirm-dialog")));
@@ -66,9 +66,7 @@ export class SettingsViewModel {
       .locator(getTestId("progress-dialog"))
       .waitFor({ state: "hidden" });
 
-    await this.page
-      .locator(getTestId("logged-in"))
-      .waitFor({ state: "hidden" });
+    await this.page.getByText("You are not logged in").waitFor();
   }
 
   async getRecoveryKey(password: string) {
@@ -77,7 +75,7 @@ export class SettingsViewModel {
 
     const backupRecoveryKeyButton = this.page
       .locator(getTestId("setting-recovery-key"))
-      .locator('[role="button"]');
+      .locator("button");
 
     await backupRecoveryKeyButton.click();
     await fillPasswordDialog(this.page, password);
@@ -91,11 +89,6 @@ export class SettingsViewModel {
     const dialog = this.page.locator(getTestId("recovery-key-dialog"));
     await confirmDialog(dialog);
     return key;
-  }
-
-  async isLoggedIn() {
-    const loggedInButton = this.page.locator(getTestId("logged-in"));
-    return await loggedInButton.isVisible();
   }
 
   async isBackupEncryptionEnabled(state: boolean) {
@@ -166,7 +159,7 @@ export class SettingsViewModel {
 
     const restoreBackup = this.page
       .locator(getTestId("setting-restore-backup"))
-      .locator('[role="button"]');
+      .locator("button");
 
     await uploadFile(this.page, restoreBackup, filename);
     if (password) await fillPasswordDialog(this.page, password);

@@ -36,8 +36,8 @@ test("login user", async ({ page }) => {
 
   await app.auth.login(USER.CURRENT);
 
-  const settings = await app.goToSettings();
-  expect(await settings.isLoggedIn()).toBeTruthy();
+  const profile = await app.openProfileDropdown();
+  await expect(profile.menuContainer).toContainText(USER.CURRENT.email!);
 });
 
 test("logout user", async ({ page }) => {
@@ -46,9 +46,11 @@ test("logout user", async ({ page }) => {
   await app.auth.login(USER.CURRENT);
 
   const settings = await app.goToSettings();
-  await settings?.logout();
+  await settings.logout();
+  await settings.close();
 
-  expect(await settings.isLoggedIn()).toBeFalsy();
+  const profile = await app.openProfileDropdown();
+  await expect(profile.menuContainer).toContainText("You are not logged in");
 });
 
 test("check recovery key of user", async ({ page }) => {

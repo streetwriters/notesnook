@@ -92,6 +92,7 @@ export function Notebooks() {
           <ListLoader />
         ) : notebooks.length == 0 ? (
           <Flex
+            data-test-id="list-placeholder"
             sx={{
               justifyContent: "center",
               alignItems: "center",
