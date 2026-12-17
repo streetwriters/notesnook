@@ -63,7 +63,6 @@ function RelationsList(props: NavigationProps<"RelationsList">) {
   const { colors } = useThemeColors();
   const [items, setItems] = useState<VirtualizedGrouping<Item>>();
   const hasNoRelations = !items || items?.placeholders?.length === 0;
-  console.log(listEmptyTitle, listEmptyParagraph);
 
   useEffect(() => {
     db.relations?.[relationType]?.(
@@ -112,18 +111,20 @@ function RelationsList(props: NavigationProps<"RelationsList">) {
               <AppIcon
                 name={IconsByType[referenceType as keyof typeof IconsByType]}
                 iconFamily="notesnook"
-                size={18}
+                size={AppFontSize.lg}
                 color={colors.primary.accentForeground}
               />
             </CirclesBackground>
 
             <View
               style={{
-                gap: Spacing.LEVEL_1,
+                gap: Spacing.LEVEL_0_5,
                 alignItems: "center"
               }}
             >
-              <Heading fontSize="XL">{listEmptyTitle}</Heading>
+              <Heading fontSize="XL" lineHeight="120%">
+                {listEmptyTitle}
+              </Heading>
               <Paragraph
                 style={{
                   textAlign: "center",
@@ -137,7 +138,9 @@ function RelationsList(props: NavigationProps<"RelationsList">) {
             <Button
               onPress={onAdd}
               fontSize={AppFontSize.md}
-              type="accent"
+              type="transparent"
+              icon="plus"
+              iconFamily="notesnook"
               style={{
                 marginTop: Spacing.LEVEL_0
               }}
