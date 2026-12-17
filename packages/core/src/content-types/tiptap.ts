@@ -85,6 +85,15 @@ export class Tiptap {
     return convertHtmlToTxt(this.data);
   }
 
+  /**
+   * Plain text for display, where links are just their label. Unlike toTXT() this does not expose
+   * the stored link target (`[[nn://...|label]]`) and does not hard-wrap at 80 characters, leaving
+   * wrapping to the view that renders it.
+   */
+  toPlainText() {
+    return convertHtmlToTxt(this.data, false, true);
+  }
+
   toMD() {
     return converter.makeMarkdown(this.data);
   }
@@ -381,7 +390,7 @@ export class Tiptap {
   }
 }
 
-function convertHtmlToTxt(html: string, wrap = true) {
+function convertHtmlToTxt(html: string, wrap = true, linkTextOnly = false) {
   return convert(html, {
     wordwrap: wrap ? 80 : false,
     preserveNewlines: true,
@@ -390,7 +399,9 @@ function convertHtmlToTxt(html: string, wrap = true) {
       { selector: "ul.checklist", format: "taskList" },
       { selector: "ul.simple-checklist", format: "taskList" },
       { selector: "p", format: "paragraph" },
-      { selector: `a[href^="nn://"]`, format: "internalLink" }
+      ...(linkTextOnly
+        ? [{ selector: "a", format: "inline" }]
+        : [{ selector: `a[href^="nn://"]`, format: "internalLink" }])
     ],
     formatters: {
       internalLink: (elem, walk, builder) => {
