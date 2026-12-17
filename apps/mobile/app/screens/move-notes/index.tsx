@@ -42,7 +42,6 @@ import {
 } from "../../stores/item-selection-store";
 import { updateNotebook } from "../../utils/notebooks";
 import { AppFontSize } from "../../utils/size";
-import { DefaultAppStyles } from "../../utils/styles";
 import { sendItemUpdateEvent } from "../../services/event-manager";
 const useItemSelectionStore = createItemSelectionStore(true);
 
@@ -119,7 +118,7 @@ export const MoveNotes = (props: NavigationProps<"MoveNotes">) => {
   return (
     <SafeAreaView
       style={{
-        gap: DefaultAppStyles.GAP_VERTICAL,
+        gap: Spacing.LEVEL_2,
         flex: 1,
         backgroundColor: colors.primary.background
       }}
@@ -128,9 +127,9 @@ export const MoveNotes = (props: NavigationProps<"MoveNotes">) => {
 
       <View
         style={{
-          paddingHorizontal: DefaultAppStyles.GAP,
+          paddingHorizontal: Spacing.LEVEL_3,
           flexGrow: 1,
-          gap: DefaultAppStyles.GAP_VERTICAL
+          gap: Spacing.LEVEL_2
         }}
       >
         <Input
@@ -161,7 +160,7 @@ export const MoveNotes = (props: NavigationProps<"MoveNotes">) => {
           size="small"
           type="information"
           style={{
-            paddingVertical: DefaultAppStyles.GAP_VERTICAL_SMALL
+            paddingVertical: Spacing.LEVEL_0_5
           }}
         />
 
@@ -174,7 +173,7 @@ export const MoveNotes = (props: NavigationProps<"MoveNotes">) => {
                 minHeight: 100,
                 justifyContent: "center",
                 alignItems: "center",
-                paddingHorizontal: DefaultAppStyles.GAP
+                paddingHorizontal: Spacing.LEVEL_3
               }}
             >
               {loading ? (
@@ -189,6 +188,9 @@ export const MoveNotes = (props: NavigationProps<"MoveNotes">) => {
               )}
             </View>
           }
+          ItemSeparatorComponent={() => (
+            <View style={{ height: Spacing.LEVEL_0 }} />
+          )}
           style={{ flex: 1 }}
           data={loading ? [] : notes?.placeholders}
           renderItem={renderItem}
