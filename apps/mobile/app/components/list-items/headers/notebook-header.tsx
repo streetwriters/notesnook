@@ -24,11 +24,14 @@ import { useThemeColors } from "@notesnook/theme";
 import React from "react";
 import { View } from "react-native";
 import { AppFontSize } from "../../../utils/size";
-import { DefaultAppStyles } from "../../../utils/styles";
+import { Spacing } from "../../../common/design/spacing";
+import AppIcon from "../../ui/AppIcon";
+import { Properties } from "../../properties";
 import Heading from "../../ui/typography/heading";
 import Paragraph from "../../ui/typography/paragraph";
 import { IconButton } from "../../ui/icon-button";
 import { Pressable } from "../../ui/pressable";
+import LineSeparator from "../../ui/seperator/line-separator";
 import NotebookScreen from "../../../screens/notebook";
 import { db } from "../../../common/database";
 
@@ -42,86 +45,128 @@ export const NotebookHeader = ({
   breadcrumbs: { id: string; title: string }[];
 }) => {
   const { colors } = useThemeColors();
+  const crumbTextStyle = {
+    fontSize: AppFontSize.sm,
+    color: colors.primary.paragraph
+  };
+
+  const separator = (
+    <AppIcon
+      name="chevron-right"
+      size={AppFontSize.sm}
+      color={colors.secondary.icon}
+    />
+  );
+
   return (
-    <View
-      style={{
-        paddingHorizontal: DefaultAppStyles.GAP,
-        marginTop: DefaultAppStyles.GAP
-      }}
-    >
+    <>
+      <View style={{ paddingTop: Spacing.LEVEL_3 }}>
+        <LineSeparator />
+      </View>
       <View
         style={{
           width: "100%",
-          gap: DefaultAppStyles.GAP_VERTICAL,
-          paddingBottom: DefaultAppStyles.GAP
+          padding: Spacing.LEVEL_3,
+          marginBottom: Spacing.LEVEL_3,
+          gap: Spacing.LEVEL_2,
+          backgroundColor: colors.selected.background
         }}
       >
-        {breadcrumbs && breadcrumbs.length > 0 ? (
+        <View
+          style={{
+            flexDirection: "row",
+            justifyContent: "space-between",
+            alignItems: "flex-start"
+          }}
+        >
           <View
             style={{
-              width: "100%",
+              flex: 1,
               flexDirection: "row",
               alignItems: "center",
               flexWrap: "wrap",
-              paddingBottom: DefaultAppStyles.GAP_VERTICAL_SMALL
+              gap: Spacing.LEVEL_0
             }}
           >
-            {breadcrumbs.map((item, index) => (
-              <Pressable
-                onPress={async () => {
-                  const notebook = await db.notebooks.notebook(item.id);
-                  if (!notebook) return;
-                  NotebookScreen.navigate(notebook, true);
-                }}
-                key={item.id}
-                style={{
-                  width: undefined,
-                  flexDirection: "row",
-                  paddingHorizontal: 0,
-                  alignItems: "center"
-                }}
-              >
-                {index === 0 ? null : (
-                  <IconButton
-                    name="chevron-right"
-                    size={16}
-                    top={0}
-                    left={0}
-                    right={0}
-                    bottom={0}
-                    style={{ width: 20, height: 25 }}
-                  />
-                )}
-                <Paragraph size={AppFontSize.xs}>{item.title}</Paragraph>
-              </Pressable>
+            <Paragraph style={crumbTextStyle}>{strings.notebooks()}</Paragraph>
+            {breadcrumbs?.map((item) => (
+              <React.Fragment key={item.id}>
+                {separator}
+                <Pressable
+                  onPress={async () => {
+                    const parent = await db.notebooks.notebook(item.id);
+                    if (!parent) return;
+                    NotebookScreen.navigate(parent, true);
+                  }}
+                  style={{
+                    width: undefined,
+                    paddingHorizontal: 0,
+                    alignItems: "center"
+                  }}
+                >
+                  <Paragraph style={crumbTextStyle}>{item.title}</Paragraph>
+                </Pressable>
+              </React.Fragment>
             ))}
+            {separator}
+            <Paragraph style={crumbTextStyle}>{notebook.title}</Paragraph>
           </View>
-        ) : null}
 
-        <View>
-          <Heading size={AppFontSize.lg}>{notebook.title}</Heading>
-          {notebook.description ? (
-            <Paragraph size={AppFontSize.sm} color={colors.primary.paragraph}>
-              {notebook.description}
-            </Paragraph>
-          ) : null}
+          <IconButton
+            name="dots-vertical"
+            size={AppFontSize.xl}
+            color={colors.primary.icon}
+            onPress={() => {
+              Properties.present(notebook);
+            }}
+          />
         </View>
 
         <View
           style={{
             flexDirection: "row",
-            gap: DefaultAppStyles.GAP_SMALL
+            alignItems: "center",
+            gap: Spacing.LEVEL_1
           }}
         >
-          <Paragraph size={AppFontSize.xs} color={colors.secondary.paragraph}>
-            {strings.notes(totalNotes || 0)}
-          </Paragraph>
+          <AppIcon
+            name="book"
+            iconFamily="notesnook"
+            size={AppFontSize.xl}
+            color={colors.primary.icon}
+          />
+          <Heading
+            fontSize="XL"
+            lineHeight="120%"
+            color={colors.primary.heading}
+            style={{ flexShrink: 1 }}
+          >
+            {notebook.title}
+          </Heading>
+        </View>
 
-          <Paragraph color={colors.secondary.paragraph} size={AppFontSize.xs}>
-            {getFormattedDate(notebook.dateModified, "date-time")}
+        {notebook.description ? (
+          <Paragraph style={crumbTextStyle}>{notebook.description}</Paragraph>
+        ) : null}
+
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            gap: Spacing.LEVEL_0_5
+          }}
+        >
+          <AppIcon
+            name="calendar"
+            iconFamily="notesnook"
+            size={AppFontSize.sm}
+            color={colors.secondary.paragraph}
+          />
+          <Paragraph style={crumbTextStyle}>
+            {`${getFormattedDate(notebook.dateModified, "date")} · ${strings.notes(totalNotes || 0)}`}
           </Paragraph>
         </View>
       </View>
-    </View>
+    </>
   );
 };
