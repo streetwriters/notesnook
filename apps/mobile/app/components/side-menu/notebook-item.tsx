@@ -111,6 +111,9 @@ export const NotebookItem = ({
         ? Spacing.LEVEL_3 * item.depth
         : Spacing.LEVEL_3 * 5;
 
+  const showBookIcon =
+    !selectionEnabled || selectionCheckboxLocation === "right";
+
   return (
     <View
       style={{
@@ -198,7 +201,7 @@ export const NotebookItem = ({
           >
             {item.hasChildren ? (
               <IconButton
-                size={16}
+                size={AppFontSize.md}
                 color={
                   selected || isFocused
                     ? colors.selected.icon
@@ -210,23 +213,19 @@ export const NotebookItem = ({
                     onToggleExpanded?.();
                   }
                 }}
-                top={10}
-                bottom={10}
-                right={4}
-                left={10}
+                top={Spacing.LEVEL_1}
+                bottom={Spacing.LEVEL_1}
+                right={Spacing.LEVEL_0}
+                left={Spacing.LEVEL_1}
                 style={{
                   borderRadius: defaultBorderRadius,
-                  width: 16,
-                  height: 16
+                  width: Spacing.LEVEL_3,
+                  height: Spacing.LEVEL_3
                 }}
                 iconFamily="notesnook"
                 name={expanded ? "caret-down" : "caret-right"}
               />
-            ) : (
-              <View style={{ width: 16, height: 16 }} />
-            )}
-
-            {!selectionEnabled || selectionCheckboxLocation === "right" ? (
+            ) : showBookIcon ? (
               <AppIcon
                 size={AppFontSize.md}
                 color={
@@ -240,7 +239,11 @@ export const NotebookItem = ({
                 iconFamily="notesnook"
                 name={"book"}
               />
-            ) : null}
+            ) : (
+              <View
+                style={{ width: Spacing.LEVEL_3, height: Spacing.LEVEL_3 }}
+              />
+            )}
 
             {selectionEnabled && selectionCheckboxLocation === "left" ? (
               <View
@@ -252,7 +255,7 @@ export const NotebookItem = ({
                 <AppIcon
                   name={selected ? "checkbox" : "box-empty"}
                   iconFamily="notesnook"
-                  size={16}
+                  size={AppFontSize.md}
                   color={
                     selected
                       ? [
@@ -294,7 +297,7 @@ export const NotebookItem = ({
                 <AppIcon
                   name={selected ? "checkbox" : "box-empty"}
                   iconFamily="notesnook"
-                  size={16}
+                  size={AppFontSize.md}
                   color={
                     selected
                       ? [
@@ -310,7 +313,7 @@ export const NotebookItem = ({
             {hideNoteCount || selectionEnabled ? null : (
               <Paragraph
                 style={{
-                  minWidth: 10
+                  minWidth: Spacing.LEVEL_1
                 }}
                 fontSize="XS"
                 color={
@@ -384,11 +387,8 @@ export const NotebookItem = ({
           >
             <AppIcon
               name="plus"
-              size={16}
+              size={AppFontSize.md}
               color={colors.secondary.icon}
-              style={{
-                marginTop: -2
-              }}
               iconFamily="notesnook"
             />
             <Heading
