@@ -30,8 +30,10 @@ export const Spacing = {
 
 export const Radius = {
   XXS: 4,
+  XS_2: 6,
   XS: 8,
-  S: 12,
+  S: 10,
+  S_2: 12,
   MD: 16,
   LG: 20,
   LG_2: 32,
