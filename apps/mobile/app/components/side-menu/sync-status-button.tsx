@@ -41,6 +41,8 @@ import {
   ToastManager
 } from "../../services/event-manager";
 import { eCloseSheet } from "../../utils/events";
+import { AppFontSize } from "../../utils/size";
+import { Radius, Spacing } from "../../common/design/spacing";
 
 const SyncStatusButton = () => {
   const { colors } = useThemeColors();
@@ -138,12 +140,12 @@ const SyncStatusButton = () => {
   if (!user || isLoggingOut) return null;
 
   const buttonStyle = {
-    width: 28,
-    height: 28,
-    borderRadius: 6,
-    borderWidth: isFailed ? 0.5 : 0,
+    width: Spacing.LEVEL_6,
+    height: Spacing.LEVEL_6,
+    borderRadius: Radius.XS,
+    borderWidth: 0.5,
     borderColor: colors.primary.border,
-    backgroundColor: isFailed ? colors.primary.background : colors.primary.hover
+    backgroundColor: colors.primary.background
   };
 
   return (
@@ -166,7 +168,7 @@ const SyncStatusButton = () => {
             <AppIcon
               name="user-sheet-sync"
               iconFamily="notesnook"
-              size={16}
+              size={AppFontSize.md}
               color={getIconColor()}
             />
           </Animated.View>
@@ -178,7 +180,7 @@ const SyncStatusButton = () => {
           onPress={onPress}
           tooltipText={tooltipText}
           tooltipPosition={NativeTooltip.POSITIONS.BOTTOM}
-          size={16}
+          size={AppFontSize.md}
           color={getIconColor()}
           style={buttonStyle}
         />
@@ -189,8 +191,12 @@ const SyncStatusButton = () => {
           name="warning-circle-filled"
           iconFamily="notesnook"
           color={isOffline ? colors.static.orange : colors.error.icon}
-          size={16}
-          style={{ position: "absolute", bottom: -5, right: -5 }}
+          size={AppFontSize.md}
+          style={{
+            position: "absolute",
+            bottom: -Spacing.LEVEL_0,
+            right: -Spacing.LEVEL_0
+          }}
         />
       ) : null}
     </View>
