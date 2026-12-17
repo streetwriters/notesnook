@@ -79,7 +79,7 @@ const DialogHeader = ({
                 alignItems: "center"
               }}
             >
-              <Heading style={{ textAlign: "left" }} fontSize="MD">
+              <Heading style={{ textAlign: "left" }} fontSize="LG">
                 {title}{" "}
                 {titlePart ? (
                   <Text style={{ color: colors.primary.accent }}>
