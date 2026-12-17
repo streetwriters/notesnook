@@ -35,6 +35,7 @@ import { TimeSince } from "../../ui/time-since";
 import Paragraph from "../../ui/typography/paragraph";
 import Sync from "../../../services/sync";
 import { Radius, Spacing } from "../../../common/design/spacing";
+import { LineHeightMultipliers } from "../../../common/design/font";
 import Clipboard from "@react-native-clipboard/clipboard";
 import { logoutUser } from "../../../screens/settings/logout";
 import { sleep } from "../../../utils/time";
@@ -206,7 +207,7 @@ export const UserSheet = () => {
             <Heading
               style={{
                 fontSize: AppFontSize.lg,
-                lineHeight: AppFontSize.lg
+                lineHeight: AppFontSize.lg * LineHeightMultipliers["120%"]
               }}
               fontFamily="SEMI_BOLD"
               color={colors.primary.heading}
@@ -320,7 +321,7 @@ export const UserSheet = () => {
               <Heading
                 style={{
                   fontSize: AppFontSize.md,
-                  lineHeight: AppFontSize.md
+                  lineHeight: AppFontSize.md * LineHeightMultipliers["120%"]
                 }}
                 fontFamily="REGULAR"
               >

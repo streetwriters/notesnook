@@ -159,7 +159,7 @@ export const Header = ({
             }}
           />
         ) : (
-          <Heading fontSize="XL">
+          <Heading fontSize="XL" lineHeight="120%">
             {selectionMode
               ? strings.itemsSelected(selectedItemsList.length)
               : title}
