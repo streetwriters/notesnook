@@ -33,6 +33,7 @@ import {
 } from "react-native";
 import isURL from "validator/lib/isURL";
 import { Radius, Spacing } from "../../../common/design/spacing";
+import { LineHeightMultipliers } from "../../../common/design/font";
 import {
   validateEmail,
   validatePass,
@@ -73,7 +74,6 @@ interface InputProps extends TextInputProps {
   };
   buttons?: React.ReactNode;
   onBlurInput?: () => void;
-  height?: number;
   fontSize?: number;
   onFocusInput?: () => void;
   marginRight?: number;
@@ -100,8 +100,7 @@ const Input = ({
   button,
   onBlurInput,
   onPress,
-  height = 45,
-  fontSize = AppFontSize.xs,
+  fontSize = AppFontSize.sm,
   onFocusInput,
   buttons,
   marginRight,
@@ -221,6 +220,7 @@ const Input = ({
     justifyContent: "space-between",
     alignItems: "center",
     paddingHorizontal: Spacing.LEVEL_2,
+    minHeight: restProps.multiline ? undefined : Spacing.LEVEL_8,
     ...containerStyle
   };
 
@@ -229,9 +229,11 @@ const Input = ({
     fontSize: fontSize,
     color:
       onPress && loading ? colors.primary.accent : colors.primary.paragraph,
-    paddingTop: Spacing.LEVEL_3,
-    paddingBottom: Spacing.LEVEL_3,
-    lineHeight: fontSize + fontSize * 0.3,
+    paddingTop: restProps.multiline ? Spacing.LEVEL_2 : 0,
+    paddingBottom: restProps.multiline ? Spacing.LEVEL_2 : 0,
+    ...(restProps.multiline
+      ? { lineHeight: fontSize * LineHeightMultipliers["130%"] }
+      : { alignSelf: "stretch", textAlignVertical: "center" }),
     flexGrow: 1,
     flexShrink: 1,
     fontFamily: "Inter-Regular",
@@ -295,7 +297,6 @@ const Input = ({
             style={{
               flexDirection: "row",
               justifyContent: "center",
-              height: 35 > height ? height : 35,
               alignItems: "center"
             }}
           >
@@ -303,16 +304,16 @@ const Input = ({
               <IconButton
                 name={secureEntry ? "eye-closed" : "eye-open"}
                 iconFamily="notesnook"
-                size={20}
-                top={10}
-                bottom={10}
+                size={AppFontSize.xl}
+                top={Spacing.LEVEL_1}
+                bottom={Spacing.LEVEL_1}
                 onPress={() => {
                   fwdRef?.current?.blur();
                   setSecureEntry(!secureEntry);
                 }}
                 style={{
-                  width: 25,
-                  marginLeft: 5
+                  width: Spacing.LEVEL_5,
+                  marginLeft: Spacing.LEVEL_0
                 }}
                 color={colors.secondary.icon}
               />
@@ -326,8 +327,8 @@ const Input = ({
                 name={button.icon}
                 iconFamily={button.iconFamily}
                 size={button.size || AppFontSize.xl}
-                top={10}
-                bottom={10}
+                top={Spacing.LEVEL_1}
+                bottom={Spacing.LEVEL_1}
                 onPress={button.onPress}
                 color={button.color}
                 style={button.style}

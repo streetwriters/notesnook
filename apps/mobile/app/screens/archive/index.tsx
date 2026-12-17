@@ -55,9 +55,6 @@ export const Archive = ({ navigation, route }: NavigationProps<"Archive">) => {
         canGoBack={false}
         hasSearch={true}
         id={route.name}
-        style={{
-          paddingHorizontal: Spacing.LEVEL_2
-        }}
         onSearch={() => {
           Navigation.push("Search", {
             placeholder: strings.searchInRoute(route.name),
