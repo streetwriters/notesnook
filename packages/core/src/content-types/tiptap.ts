@@ -18,7 +18,14 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import showdown from "@streetwriters/showdown";
-import { findAll, isTag, removeElement, replaceElement } from "domutils";
+import {
+  findAll,
+  hasChildren,
+  isTag,
+  isText,
+  removeElement,
+  replaceElement
+} from "domutils";
 import {
   DomNode,
   FormatOptions,
@@ -41,7 +48,7 @@ import {
   isNoteLink,
   parseInternalLink
 } from "../utils/internal-link.js";
-import { Element } from "domhandler";
+import { ChildNode, Element } from "domhandler";
 import { render } from "dom-serializer";
 import { logger } from "../logger.js";
 
@@ -74,6 +81,8 @@ const converter = new showdown.Converter();
 converter.setFlavor("original");
 
 const splitter = /\W+/gm;
+const NBSP_PLACEHOLDER = "\uE000";
+const SPACE_PLACEHOLDER = "\uE001";
 export class Tiptap {
   constructor(private data: string) {}
 
@@ -82,11 +91,21 @@ export class Tiptap {
   }
 
   toTXT() {
-    return convertHtmlToTxt(this.data);
+    return convertHtmlToTxt(this.data, false);
   }
 
   toMD() {
-    return converter.makeMarkdown(this.data);
+    const document = parseDocument(this.data);
+    protectSpaces(document.children);
+    return converter
+      .makeMarkdown(render(document, { encodeEntities: "utf8" }))
+      .replace(
+        new RegExp(`^[${NBSP_PLACEHOLDER}${SPACE_PLACEHOLDER}]+`, "gm"),
+        (spaces) => "\u00a0".repeat(spaces.length)
+      )
+      .replace(new RegExp(NBSP_PLACEHOLDER, "g"), "\u00a0")
+      .replace(new RegExp(SPACE_PLACEHOLDER, "g"), " ")
+      .replace(/^```(?:undefined|null)$/gm, "```");
   }
 
   toHeadline() {
@@ -378,6 +397,26 @@ export class Tiptap {
       hashes,
       internalLinks
     };
+  }
+}
+
+function protectSpaces(nodes: ChildNode[], inPre = false) {
+  for (const node of nodes) {
+    if (isText(node)) {
+      if (inPre) {
+        node.data = node.data.replace(/\u00a0/g, " ");
+        continue;
+      }
+      node.data = node.data.replace(/\u00a0/g, NBSP_PLACEHOLDER);
+      if (/[^ \t\r\n]/.test(node.data))
+        node.data = node.data.replace(/ {2,}/g, (spaces) =>
+          SPACE_PLACEHOLDER.repeat(spaces.length)
+        );
+    } else if (hasChildren(node))
+      protectSpaces(
+        node.children,
+        inPre || (isTag(node) && node.name === "pre")
+      );
   }
 }
 
