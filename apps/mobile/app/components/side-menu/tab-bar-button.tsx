@@ -27,6 +27,7 @@ import Animated, {
   withSpring
 } from "react-native-reanimated";
 import { Radius, Spacing } from "../../common/design/spacing";
+import { AppFontSize } from "../../utils/size";
 import AppIcon from "../ui/AppIcon";
 
 type TabBarButtonProps = {
@@ -87,7 +88,7 @@ export const TabBarButton = ({
           {
             backgroundColor: isActive ? colors.selected.background : undefined,
             borderRadius: Radius.XS,
-            padding: Spacing.LEVEL_1 - 1
+            padding: Spacing.LEVEL_0_5
           },
           animatedIconStyle
         ]}
@@ -96,7 +97,7 @@ export const TabBarButton = ({
           name={icon}
           iconFamily="notesnook"
           color={isActive ? colors.selected.icon : colors.secondary.icon}
-          size={16}
+          size={AppFontSize.md}
         />
       </Animated.View>
 
