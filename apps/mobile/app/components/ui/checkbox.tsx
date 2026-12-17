@@ -19,8 +19,15 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { useThemeColors } from "@notesnook/theme";
 import React from "react";
-import { ColorValue, DimensionValue, TextStyle, ViewStyle } from "react-native";
-import { FontFamily } from "../../common/design/font";
+import {
+  ColorValue,
+  DimensionValue,
+  PixelRatio,
+  TextStyle,
+  View,
+  ViewStyle
+} from "react-native";
+import { FontFamily, LineHeightMultipliers } from "../../common/design/font";
 import { Radius, Spacing } from "../../common/design/spacing";
 import { AppFontSize } from "../../utils/size";
 import AppIcon from "./AppIcon";
@@ -57,7 +64,7 @@ export const Checkbox = ({
   textStyle,
   fontSize = AppFontSize.xs,
   fontFamily = "MEDIUM",
-  iconSize = 16,
+  iconSize = AppFontSize.md,
   iconColor,
   width = "100%",
   disabled,
@@ -67,6 +74,22 @@ export const Checkbox = ({
   const { colors } = useThemeColors();
 
   if (!visible) return null;
+
+  const lineHeight = fontSize * LineHeightMultipliers["120%"];
+  const icon = (
+    <AppIcon
+      name={checked ? "checkbox" : "box-empty"}
+      iconFamily="notesnook"
+      allowFontScaling={false}
+      size={iconSize}
+      color={
+        iconColor ||
+        (checked
+          ? [colors.primary.accent, colors.primary.accentForeground]
+          : colors.primary.icon)
+      }
+    />
+  );
 
   return (
     <Pressable
@@ -88,17 +111,18 @@ export const Checkbox = ({
         ...style
       }}
     >
-      <AppIcon
-        name={checked ? "checkbox" : "box-empty"}
-        iconFamily="notesnook"
-        size={iconSize}
-        color={
-          iconColor ||
-          (checked
-            ? [colors.primary.accent, colors.primary.accentForeground]
-            : colors.primary.icon)
-        }
-      />
+      {title ? (
+        <View
+          style={{
+            height: lineHeight * PixelRatio.getFontScale(),
+            justifyContent: "center"
+          }}
+        >
+          {icon}
+        </View>
+      ) : (
+        icon
+      )}
 
       {title ? (
         <Paragraph
@@ -106,7 +130,7 @@ export const Checkbox = ({
           size={fontSize}
           fontFamily={fontFamily}
           color={colors.primary.paragraph}
-          style={[{ flexShrink: 1 }, textStyle]}
+          style={[{ flexShrink: 1, lineHeight }, textStyle]}
         >
           {title}
         </Paragraph>
