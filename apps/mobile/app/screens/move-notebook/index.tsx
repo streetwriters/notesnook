@@ -438,6 +438,7 @@ const NotebookItemWrapper = React.memo(
           selected={selected}
           selectionEnabled={selectionEnabled}
           selectionStore={useNotebookSelectionStore}
+          hideNoteCount
           onItemUpdate={onItemUpdate}
           focused={false}
           onPress={onPress}
