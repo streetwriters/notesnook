@@ -110,6 +110,8 @@ export const NotebookItem = ({
       : item.depth < 6
         ? Spacing.LEVEL_3 * item.depth
         : Spacing.LEVEL_3 * 5;
+  // Children of a depth >= 5 parent are capped at the same padding as the parent.
+  const createRowIndent = item.depth < 5 ? Spacing.LEVEL_3 : 0;
 
   const showBookIcon =
     !selectionEnabled || selectionCheckboxLocation === "right";
@@ -358,7 +360,7 @@ export const NotebookItem = ({
           style={{
             width: "100%",
             flexDirection: "row",
-            paddingLeft: (item.depth + 1) * Spacing.LEVEL_3
+            paddingLeft: createRowIndent
           }}
         >
           <View
@@ -366,7 +368,7 @@ export const NotebookItem = ({
               position: "absolute",
               top: 0,
               bottom: 0,
-              left: (item.depth + 1) * Spacing.LEVEL_3,
+              left: createRowIndent,
               width: 1,
               backgroundColor: colors.primary.border
             }}
