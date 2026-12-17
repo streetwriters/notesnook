@@ -177,7 +177,9 @@ export const Header = ({
           ) : !hasSearch ? (
             <View
               style={{
-                width: Spacing.LEVEL_4,
+                width: canGoBack
+                  ? FontSizes.MD + Spacing.LEVEL_1 * 2
+                  : Spacing.LEVEL_4,
                 height: Spacing.LEVEL_4
               }}
             />
