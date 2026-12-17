@@ -64,7 +64,7 @@ const DialogButtons = ({
         type="plain-outline"
         style={{
           flex: 1,
-          height: 48,
+          minHeight: Spacing.LEVEL_8,
           borderRadius: Radius.S
         }}
         title={negativeTitle}
@@ -76,7 +76,7 @@ const DialogButtons = ({
           testID={notesnook.ids.default.dialog.yes}
           style={{
             flex: 1,
-            height: 48,
+            minHeight: Spacing.LEVEL_8,
             borderRadius: Radius.S
           }}
           loading={loading}
