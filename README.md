@@ -4,6 +4,7 @@
 
 <h1 align="center">Appojournal</h1>
 <h3 align="center">A private journal that stays encrypted on your device.</h3>
+<p align="center"><a href="https://appojournal.pages.dev">Demo</a> | <a href="./SECURITY.md">How it protects you</a></p>
 
 ## What it is
 
@@ -21,7 +22,7 @@ Read [SECURITY.md](./SECURITY.md) for a plain-language explanation of how your j
 
 ## Try it
 
-A public demo runs on Cloudflare Pages. Data you write there is stored only in your own browser.
+Open the demo at **[appojournal.pages.dev](https://appojournal.pages.dev)**. Anything you write there is stored only in your own browser, encrypted with your passphrase.
 
 ## Build it yourself
 
