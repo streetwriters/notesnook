@@ -34,11 +34,7 @@ import { startIdleDetection } from "../utils/idle-detection";
 import { onPageVisibilityChanged } from "../utils/page-visibility";
 import { WebAuthn } from "../utils/webauthn";
 import { getDocumentTitle, setDocumentTitle } from "../utils/dom";
-import {
-  CredentialWithoutSecret,
-  DEFAULT_ITERATIONS,
-  useKeyStore
-} from "../interfaces/key-store";
+import { CredentialWithoutSecret, useKeyStore } from "../interfaces/key-store";
 import { strings } from "@notesnook/intl";
 import { DialogManager } from "../common/dialog-manager";
 
@@ -290,7 +286,8 @@ function SetupPassphrase() {
         type: "password",
         id: "password",
         salt: window.crypto.getRandomValues(new Uint8Array(16)),
-        iterations: DEFAULT_ITERATIONS
+        iterations: undefined,
+        kdf: "argon2id"
       });
       await activate({ type: "password", id: "password", password });
     } catch (e) {
