@@ -95,25 +95,9 @@ export const Reminders = ({
           renderedInRoute="Reminders"
           loading={loading}
           placeholder={{
-            title: strings.yourReminders(),
-            paragraph: strings.remindersEmpty(),
-            button: strings.setReminder(),
-            action: async () => {
-              const reminderFeature =
-                await isFeatureAvailable("activeReminders");
-              if (!reminderFeature.isAllowed) {
-                ToastManager.show({
-                  type: "info",
-                  message: reminderFeature.error,
-                  actionText: strings.upgrade(),
-                  func: () => {
-                    PaywallSheet.present(reminderFeature);
-                  }
-                });
-                return;
-              }
-              AddReminder.present();
-            },
+            illustration: "bell",
+            title: strings.noRemindersToday(),
+            paragraph: strings.noRemindersTodayDesc(),
             loading: strings.loadingReminders()
           }}
         />
