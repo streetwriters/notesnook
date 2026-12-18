@@ -47,7 +47,8 @@ import {
   commandActions,
   commandIcons,
   removeRecentCommand,
-  addRecentCommand
+  addRecentCommand,
+  clearRecentsCommand
 } from "./commands";
 import { escapeUTF8 } from "entities";
 import { truncateString } from "../../common";
@@ -100,6 +101,17 @@ export const CommandPaletteDialog = DialogManager.register(
       return { commands, groups };
     }, [dbSearch, query]);
 
+    const execute = async (command: Command, openInNewTab: boolean) => {
+      command.action?.(command, { openInNewTab });
+      addRecentCommand(command);
+      if (!command.keepOpen) {
+        props.onClose(false);
+        return;
+      }
+      defaultCommands.current = await getDefaultCommands();
+      if (commands.status !== "pending") commands.refresh();
+    };
+
     return (
       <Dialog
         isOpen={true}
@@ -128,7 +140,8 @@ export const CommandPaletteDialog = DialogManager.register(
               e.preventDefault();
               const command = commands.value.commands[selected];
               if (!command) return;
-              if (command.group !== "recent") return;
+              if (command.group !== "recent" || command.excludeFromRecents)
+                return;
               removeRecentCommand(command.id);
               getDefaultCommands().then((resolved) => {
                 defaultCommands.current = resolved;
@@ -155,11 +168,7 @@ export const CommandPaletteDialog = DialogManager.register(
 
               const command = commands.value.commands[selected];
               if (!command) return;
-              command.action?.(command, {
-                openInNewTab: e.ctrlKey || e.metaKey
-              });
-              addRecentCommand(command);
-              props.onClose(false);
+              execute(command, e.ctrlKey || e.metaKey);
             }
             if (e.key === "ArrowDown") {
               e.preventDefault();
@@ -266,13 +275,8 @@ export const CommandPaletteDialog = DialogManager.register(
               return (
                 <Flex
                   key={index}
-                  onClick={(e) => {
-                    command.action?.(command, {
-                      openInNewTab: e.ctrlKey || e.metaKey
-                    });
-                    addRecentCommand(command);
-                    props.onClose(false);
-                  }}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={(e) => execute(command, e.ctrlKey || e.metaKey)}
                   sx={{
                     cursor: "pointer",
                     display: "flex",
@@ -315,26 +319,27 @@ export const CommandPaletteDialog = DialogManager.register(
                       }}
                     />
                   </Flex>
-                  {command.group === "recent" && (
-                    <Button
-                      title={strings.removeFromRecents()}
-                      onClick={async (e) => {
-                        e.stopPropagation();
-                        removeRecentCommand(command.id);
-                        defaultCommands.current = await getDefaultCommands();
-                        commands.refresh();
-                      }}
-                      variant="secondary"
-                      sx={{
-                        bg: "transparent",
-                        p: "small",
-                        borderRadius: 100,
-                        flexShrink: 0
-                      }}
-                    >
-                      <Cross size={12} />
-                    </Button>
-                  )}
+                  {command.group === "recent" &&
+                    !command.excludeFromRecents && (
+                      <Button
+                        title={strings.removeFromRecents()}
+                        onClick={async (e) => {
+                          e.stopPropagation();
+                          removeRecentCommand(command.id);
+                          defaultCommands.current = await getDefaultCommands();
+                          commands.refresh();
+                        }}
+                        variant="secondary"
+                        sx={{
+                          bg: "transparent",
+                          p: "small",
+                          borderRadius: 100,
+                          flexShrink: 0
+                        }}
+                      >
+                        <Cross size={12} />
+                      </Button>
+                    )}
                 </Flex>
               );
             }}
@@ -497,6 +502,7 @@ async function getSessionsAsCommands() {
     const resolvedCommand = await resolveRecentCommand(recentCommand);
     if (resolvedCommand) commands.push(resolvedCommand);
   }
+  if (commands.length > 0) commands.push(clearRecentsCommand);
 
   const sessions = useEditorStore.getState().get().sessions;
   for (const session of sessions) {
