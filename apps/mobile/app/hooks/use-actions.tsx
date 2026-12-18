@@ -75,6 +75,7 @@ import {
 import { deleteItems } from "../utils/functions";
 import { convertNoteToText } from "../utils/note-to-text";
 import { NotesnookModule } from "../utils/notesnook-module";
+import { toggleReminderCompleted } from "../utils/reminders";
 import { sleep } from "../utils/time";
 
 import { presentDateTimePicker } from "../components/date-time-picker";
@@ -97,6 +98,7 @@ export type ActionId =
   | "move-notes"
   | "move-notebook"
   | "disable-reminder"
+  | "mark-complete-reminder"
   | "edit-reminder"
   | "delete-reminder"
   | "delete"
@@ -550,9 +552,21 @@ export const useActions = ({
         }
       },
       {
+        id: "mark-complete-reminder",
+        title: strings.markAsCompleted(),
+        icon: "check-square",
+        hidden: item.mode === "permanent",
+        checked: !!item.completedAt,
+        onPress: async () => {
+          close();
+          await toggleReminderCompleted(item);
+        }
+      },
+      {
         id: "edit-reminder",
         title: strings.editReminder(),
         icon: "pencil-simple",
+        hidden: !!item.completedAt,
         onPress: async () => {
           AddReminder.present(item);
           close();

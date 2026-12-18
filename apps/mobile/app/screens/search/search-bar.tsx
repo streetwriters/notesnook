@@ -26,6 +26,7 @@ import { IconButton } from "../../components/ui/icon-button";
 import Navigation from "../../services/navigation";
 import useNavigationStore from "../../stores/use-navigation-store";
 import { useSelectionStore } from "../../stores/use-selection-store";
+import { Radius, Spacing } from "../../common/design/spacing";
 import { AppFontSize } from "../../utils/size";
 import { DefaultAppStyles } from "../../utils/styles";
 export const SearchBar = ({
@@ -59,16 +60,16 @@ export const SearchBar = ({
           flexDirection: "row",
           alignItems: "center",
           width: "100%",
-          paddingHorizontal: DefaultAppStyles.GAP_SMALL,
-          borderRadius: 10,
-          borderColor: colors.primary.border,
-          borderWidth: 1,
-          paddingVertical: 3
+          gap: Spacing.LEVEL_2,
+          padding: Spacing.LEVEL_2,
+          borderRadius: Radius.XS,
+          backgroundColor: colors.secondary.background
         }}
       >
         <IconButton
           name="arrow-left"
-          size={AppFontSize.xxl}
+          size={AppFontSize.md}
+          style={{ width: Spacing.LEVEL_4, height: Spacing.LEVEL_4 }}
           top={10}
           bottom={10}
           onPress={() => {
@@ -103,7 +104,8 @@ export const SearchBar = ({
         {clearButton ? (
           <IconButton
             name="close"
-            size={AppFontSize.xxl}
+            size={AppFontSize.md}
+            style={{ width: Spacing.LEVEL_4, height: Spacing.LEVEL_4 }}
             top={10}
             testID="clear-search"
             bottom={10}

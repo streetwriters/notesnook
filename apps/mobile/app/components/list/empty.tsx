@@ -25,6 +25,8 @@ import { Spacing } from "../../common/design/spacing";
 import { RouteParams } from "../../stores/use-navigation-store";
 import { AppFontSize } from "../../utils/size";
 import { Button } from "../ui/button";
+import AppIcon from "../ui/AppIcon";
+import CirclesBackground from "../ui/circles-background";
 import Heading from "../ui/typography/heading";
 import Paragraph from "../ui/typography/paragraph";
 
@@ -33,6 +35,7 @@ export type PlaceholderData = {
   paragraph: string;
   button?: string;
   buttonIcon?: string | null;
+  illustration?: string;
   action?: () => void;
   loading?: string;
   type?: string;
@@ -69,7 +72,22 @@ export const Empty = React.memo(function Empty({
       ]}
     >
       {!loading ? (
-        <>
+        <View
+          style={{
+            alignItems: "center",
+            gap: Spacing.LEVEL_7
+          }}
+        >
+          {placeholder?.illustration ? (
+            <CirclesBackground size={100}>
+              <AppIcon
+                iconFamily="notesnook"
+                name={placeholder.illustration}
+                size={AppFontSize.md}
+                color={colors.static.white}
+              />
+            </CirclesBackground>
+          ) : null}
           <View
             style={{
               alignItems: "center",
@@ -77,7 +95,7 @@ export const Empty = React.memo(function Empty({
             }}
           >
             <Heading
-              fontSize="XL"
+              fontSize={placeholder?.illustration ? "MD" : "XL"}
               lineHeight="120%"
               color={colors.primary.heading}
             >
@@ -110,7 +128,7 @@ export const Empty = React.memo(function Empty({
               />
             )}
           </View>
-        </>
+        </View>
       ) : (
         <>
           <View

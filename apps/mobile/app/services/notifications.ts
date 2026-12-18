@@ -67,18 +67,19 @@ let pinned: DisplayedNotification[] = [];
  */
 async function getNextMonthlyReminderDate(
   reminder: Reminder,
-  year: number
+  year: number,
+  from: Dayjs
 ): Promise<Dayjs> {
-  const currentMonth = dayjs().month();
+  const currentMonth = from.month();
   for (let i = currentMonth; i < 12; i++) {
     const sortedDays = reminder.selectedDays?.sort((a, b) => a - b);
     for (const day of sortedDays as number[]) {
       const date = dayjs(reminder.date).year(year).month(i).date(day);
-      if (date.daysInMonth() < day || dayjs().isAfter(date)) continue;
+      if (date.daysInMonth() < day || from.isAfter(date)) continue;
       return date;
     }
   }
-  return await getNextMonthlyReminderDate(reminder, dayjs().year() + 1);
+  return await getNextMonthlyReminderDate(reminder, from.year() + 1, from);
 }
 
 export function textToHTML(src: string) {
@@ -271,7 +272,7 @@ type ReminderWithFormattedTime = Reminder & {
   formattedDateTime?: string;
 };
 
-const RECENTLY_PASSED_WINDOW = 3 * 60 * 60 * 1000;
+export const RECENTLY_PASSED_WINDOW = 3 * 60 * 60 * 1000;
 
 async function updateRemindersForWidget() {
   if (Platform.OS === "ios") return;
@@ -295,6 +296,7 @@ async function updateRemindersForWidget() {
     const recentlyPassed =
       reminder.mode === "once" &&
       !reminder.disabled &&
+      !reminder.completedAt &&
       triggerDate > Date.now() - RECENTLY_PASSED_WINDOW;
 
     if (!isReminderActive(reminder) && !recentlyPassed) continue;
@@ -366,8 +368,9 @@ async function scheduleNotification(
   try {
     const { title, description, priority } = reminder;
     await clearAllPendingTriggersForId(reminder.id);
-    if (reminder.disabled) {
+    if (reminder.disabled || reminder.completedAt) {
       remove(reminder.id);
+      updateRemindersForWidget();
       return;
     }
     const triggers = await getTriggers(reminder);
@@ -740,6 +743,7 @@ async function getTriggers(
     });
   }
   const relativeTime = dayjs(date);
+  const from = dayjs(Math.max(Date.now(), date));
   switch (mode) {
     case "once":
       if (date < Date.now()) break;
@@ -757,14 +761,14 @@ async function getTriggers(
     case "repeat": {
       switch (recurringMode) {
         case "day": {
-          let timestamp = dayjs()
+          let timestamp = from
             .hour(relativeTime.hour())
             .minute(relativeTime.minute());
-          if (timestamp.isBefore(dayjs())) {
+          if (timestamp.isBefore(from)) {
             do {
               timestamp = timestamp.add(1, "day");
               timestamp.second(0);
-            } while (timestamp.isBefore(dayjs()));
+            } while (timestamp.isBefore(from));
           }
           triggers.push({
             timestamp: timestamp.valueOf() as number,
@@ -797,15 +801,15 @@ async function getTriggers(
           }
 
           for (const day of selectedDays) {
-            let timestamp = dayjs()
+            let timestamp = from
               .day(day)
               .hour(relativeTime.hour())
               .minute(relativeTime.minute());
 
-            if (timestamp.isBefore(dayjs())) {
+            if (timestamp.isBefore(from)) {
               do {
                 timestamp = timestamp.add(1, "week");
-              } while (timestamp.isBefore(dayjs()));
+              } while (timestamp.isBefore(from));
             }
 
             triggers.push({
@@ -838,15 +842,15 @@ async function getTriggers(
           }
           if (Platform.OS === "ios") {
             for (const day of selectedDays) {
-              let timestamp = dayjs()
+              let timestamp = from
                 .date(day)
                 .hour(relativeTime.hour())
                 .minute(relativeTime.minute());
 
-              if (timestamp.isBefore(dayjs())) {
+              if (timestamp.isBefore(from)) {
                 do {
                   timestamp = timestamp.add(1, "month");
-                } while (timestamp.isBefore(dayjs()));
+                } while (timestamp.isBefore(from));
               }
               triggers.push({
                 timestamp: timestamp.toDate().getTime() as number,
@@ -861,7 +865,8 @@ async function getTriggers(
           } else {
             const reminderDate = await getNextMonthlyReminderDate(
               reminder,
-              dayjs().year()
+              from.year(),
+              from
             );
             triggers.push({
               timestamp: reminderDate.toDate().getTime() as number,
@@ -876,16 +881,16 @@ async function getTriggers(
           break;
         case "year":
           {
-            let timestamp = dayjs()
+            let timestamp = from
               .month(relativeTime.month())
               .date(relativeTime.date())
               .hour(relativeTime.hour())
               .minute(relativeTime.minute());
             // Timestamp must always be in future.
-            if (timestamp.isBefore(dayjs())) {
+            if (timestamp.isBefore(from)) {
               do {
                 timestamp = timestamp.add(1, "year");
-              } while (timestamp.isBefore(dayjs()));
+              } while (timestamp.isBefore(from));
             }
 
             if (Platform.OS === "ios") {

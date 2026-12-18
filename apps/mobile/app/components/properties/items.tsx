@@ -81,6 +81,7 @@ const COLUMN_BAR_ITEMS: ActionId[] = [
   "move-notebook",
   "edit-reminder",
   "pin",
+  "mark-complete-reminder",
   "disable-reminder",
   "default-notebook",
   "default-tag",
@@ -518,14 +519,16 @@ export const Items = ({
             </View>
           ) : null}
 
-          <View
-            style={{
-              marginVertical: Spacing.LEVEL_3,
-              width: "100%",
-              borderBottomWidth: 1,
-              borderColor: colors.primary.separator
-            }}
-          />
+          {preferenceItems.length > 0 && actionItems.length > 0 ? (
+            <View
+              style={{
+                marginVertical: Spacing.LEVEL_3,
+                width: "100%",
+                borderBottomWidth: 1,
+                borderColor: colors.primary.separator
+              }}
+            />
+          ) : null}
 
           {actionItems.length > 0 ? (
             <View style={{ gap: Spacing.LEVEL_2 }}>
