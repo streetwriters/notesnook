@@ -25,7 +25,6 @@ import {
   CredentialType,
   CredentialWithSecret,
   CredentialWithoutSecret,
-  DEFAULT_ITERATIONS,
   useKeyStore,
   wrongCredentialError
 } from "../../interfaces/key-store";
@@ -288,7 +287,8 @@ async function registerCredential(type: CredentialType) {
           type,
           id: "password",
           salt: window.crypto.getRandomValues(new Uint8Array(16)),
-          iterations: DEFAULT_ITERATIONS
+          iterations: undefined,
+          kdf: "argon2id"
         }).then(() =>
           activate({
             type,
