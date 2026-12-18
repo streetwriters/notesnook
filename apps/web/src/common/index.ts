@@ -60,7 +60,6 @@ import { MenuItem } from "@notesnook/ui";
 import { showFeatureNotAllowedToast } from "./toasts";
 import { UpgradeDialog } from "../dialogs/buy-dialog/upgrade-dialog";
 import { setToolbarPreset } from "./toolbar-config";
-import { useKeyStore } from "../interfaces/key-store";
 import { TaskScheduler } from "../utils/task-scheduler";
 import { path } from "@notesnook-importer/core/dist/src/utils/path";
 
@@ -578,9 +577,7 @@ export async function resetFeatures() {
     "appLock",
     "defaultNotebookAndTag"
   ]);
-  if (!features.appLock.isAllowed) {
-    await useKeyStore.getState().disable();
-  }
+  // Appoknox: the passphrase lock is mandatory and is never turned off here.
 
   if (!features.customHomepage.isAllowed)
     useSettingStore.getState().setHomepage();
