@@ -40,7 +40,7 @@ test.afterAll(async () => {
 });
 
 test.afterEach(async () => {
-  await app.goto(true);
+  await app.goto();
 });
 
 function roundOffPrices(prices: PriceItem[]) {
@@ -147,7 +147,7 @@ test.skip("apply coupon through url", async () => {
 
     planPrices[plan] = roundOffPrices(await pricing.getPrices());
 
-    await app.goto(true);
+    await app.goto();
   }
 
   for (const key in planPrices) {

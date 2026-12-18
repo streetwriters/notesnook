@@ -66,7 +66,7 @@ export class EditorModel {
     this.tabsList = page.locator(getTestId("tabs"));
     this.goBackButton = page.locator(getTestId("go-back"));
     this.goForwardButton = page.locator(getTestId("go-forward"));
-    this.newTabButton = page.locator(getTestId("New tab"));
+    this.newTabButton = page.locator(getTestId("create-new-note"));
     this.undoButton = page.locator(getTestId("Undo"));
     this.redoButton = page.locator(getTestId("Redo"));
   }

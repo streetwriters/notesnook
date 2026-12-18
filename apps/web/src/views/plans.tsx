@@ -112,6 +112,7 @@ function Plans() {
               }}
             />
             <Button
+              data-test-id="close-plans"
               onClick={() => openURL("/")}
               variant="new_bordered"
               sx={{
