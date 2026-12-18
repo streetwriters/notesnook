@@ -74,6 +74,22 @@
         --highlight-color: var(--background-secondary);
       }
 
+      @font-face {
+        font-family: "Inter";
+        font-style: normal;
+        font-display: swap;
+        font-weight: 400;
+        src: url("./assets/fonts/Inter-Regular.woff2") format("woff2");
+      }
+
+      @font-face {
+        font-family: "Inter";
+        font-style: normal;
+        font-display: swap;
+        font-weight: 600;
+        src: url("./assets/fonts/Inter-SemiBold.woff2") format("woff2");
+      }
+
       #splash {
         background-color: var(--background);
         height: 100%;
@@ -85,25 +101,138 @@
         flex-direction: column;
         justify-content: center;
         align-items: center;
+        overflow: hidden;
+        font-family: "Inter", "Noto Sans", Frutiger, Calibri, Myriad, Arial,
+          Ubuntu, Helvetica, -apple-system, BlinkMacSystemFont, sans-serif;
       }
 
-      #splash svg {
-        transform: scale(1);
-        animation: pulse 2s infinite;
+      #splash .splash-blob {
+        position: absolute;
+        left: -268.72px;
+        top: -471.27px;
+        width: 986.057px;
+        height: 1083.659px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
       }
 
-      @keyframes pulse {
-        0% {
-          transform: scale(0.9);
-        }
+      #splash .splash-blob img {
+        flex: none;
+        transform: rotate(-61.3deg);
+      }
 
-        70% {
-          transform: scale(1);
+      @media only screen and (max-width: 480px) {
+        #splash .splash-blob {
+          top: -671.27px;
         }
+      }
 
-        100% {
-          transform: scale(0.9);
+      #splash .splash-content {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 40px;
+        width: 436px;
+        max-width: calc(100% - 40px);
+      }
+
+      #splash .splash-logo {
+        width: 80px;
+        height: 80px;
+      }
+
+      #splash .splash-body {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+        width: 100%;
+      }
+
+      #splash .splash-title {
+        margin: 0;
+        color: var(--heading);
+        font-size: 30px;
+        font-weight: 600;
+        line-height: 1;
+        text-align: center;
+        font-feature-settings: "dlig" 1;
+      }
+
+      #splash .splash-status {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+      }
+
+      #splash .splash-progress {
+        position: relative;
+        width: 100%;
+        height: 8px;
+        border-radius: 150px;
+        background-color: var(--background-secondary);
+        overflow: hidden;
+      }
+
+      #splash .splash-progress-fill {
+        height: 100%;
+        width: 50%;
+        border-radius: 150px;
+        background-color: var(--accent);
+        animation: splash-progress-start 1s ease-out;
+      }
+
+      @keyframes splash-progress-start {
+        from {
+          width: 0%;
         }
+        to {
+          width: 50%;
+        }
+      }
+
+      #splash[data-step="decrypting"] .splash-progress-fill {
+        animation: none;
+        transition: width 4s ease-out;
+      }
+
+      #splash .splash-text {
+        margin: 0;
+        color: var(--paragraph);
+        font-size: 17px;
+        line-height: 1;
+        text-align: center;
+      }
+
+      #splash .splash-divider {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 97px;
+        border-top: 1px solid var(--border);
+      }
+
+      #splash .splash-footer {
+        position: absolute;
+        bottom: 41px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--paragraph-secondary);
+        font-size: 15px;
+        line-height: 1;
+        white-space: nowrap;
+      }
+
+      #splash .splash-footer svg {
+        width: 15px;
+        height: 15px;
+        flex-shrink: 0;
       }
 
       html,
@@ -191,20 +320,38 @@
       </symbol>
     </svg>
     <div id="splash" class="hidden">
-      <svg style="height: 120px">
-        <use href="#themed-logo" />
-      </svg>
-      <span
-        style="
-          margin-top: 10px;
-          font-family: Hack, Consolas, 'Andale Mono', 'Lucida Console',
-            'Liberation Mono', 'Courier New', Courier, monospace;
-          color: var(--paragraph);
-          font-size: 0.8rem;
-        "
-      >
-        Starting up the engines
-      </span>
+      <div class="splash-blob">
+        <img
+          src="./assets/splash-blob.svg"
+          width="885.33"
+          height="639.507"
+          alt=""
+        />
+      </div>
+      <div class="splash-content">
+        <svg class="splash-logo">
+          <use href="#full-logo" />
+        </svg>
+        <div class="splash-body">
+          <p class="splash-title">Your thoughts, all in one place</p>
+          <div class="splash-status">
+            <div class="splash-progress">
+              <div class="splash-progress-fill"></div>
+            </div>
+            <p class="splash-text">Starting up the engines..</p>
+          </div>
+        </div>
+      </div>
+      <div class="splash-divider"></div>
+      <div class="splash-footer">
+        <svg viewBox="0 0 16 16" fill="none">
+          <path
+            d="M13 5H11V3.5C11 2.70435 10.6839 1.94129 10.1213 1.37868C9.55871 0.81607 8.79565 0.5 8 0.5C7.20435 0.5 6.44129 0.81607 5.87868 1.37868C5.31607 1.94129 5 2.70435 5 3.5V5H3C2.73478 5 2.48043 5.10536 2.29289 5.29289C2.10536 5.48043 2 5.73478 2 6V13C2 13.2652 2.10536 13.5196 2.29289 13.7071C2.48043 13.8946 2.73478 14 3 14H13C13.2652 14 13.5196 13.8946 13.7071 13.7071C13.8946 13.5196 14 13.2652 14 13V6C14 5.73478 13.8946 5.48043 13.7071 5.29289C13.5196 5.10536 13.2652 5 13 5ZM6 3.5C6 2.96957 6.21071 2.46086 6.58579 2.08579C6.96086 1.71071 7.46957 1.5 8 1.5C8.53043 1.5 9.03914 1.71071 9.41421 2.08579C9.78929 2.46086 10 2.96957 10 3.5V5H6V3.5ZM13 13H3V6H13V13Z"
+            fill="currentColor"
+          />
+        </svg>
+        <span>Your notes are end-to-end encrypted.</span>
+      </div>
     </div>
     <div id="dialogContainer"></div>
     <div id="floatingViewContainer"></div>
