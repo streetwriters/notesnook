@@ -25,6 +25,7 @@ import {
   CredentialType,
   CredentialWithSecret,
   CredentialWithoutSecret,
+  DEFAULT_LOCK_AFTER,
   useKeyStore,
   wrongCredentialError
 } from "../../interfaces/key-store";
@@ -79,7 +80,10 @@ export const AppLockSettings: SettingsGroup[] = [
               useKeyStore.getState().setValue("lockAfter", parseInt(value));
             },
             selectedOption: async () => {
-              return (await useKeyStore.getState().getValue("lockAfter")) || 0;
+              return (
+                (await useKeyStore.getState().getValue("lockAfter")) ??
+                DEFAULT_LOCK_AFTER
+              );
             }
           }
         ]

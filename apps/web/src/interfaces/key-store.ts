@@ -91,6 +91,8 @@ const defaultSecrets = {
 };
 type Secrets = typeof defaultSecrets;
 
+/** Minutes of inactivity before the journal locks itself. */
+export const DEFAULT_LOCK_AFTER = 5;
 export const DEFAULT_ITERATIONS = 100000;
 const FALLBACK_ITERATIONS = 650000;
 const encoder = new TextEncoder();
@@ -310,6 +312,10 @@ class KeyStore extends BaseStore<KeyStore> {
   relock = () => {
     this.#key = undefined;
     this.set({ isLocked: true });
+    // Hiding the UI isn't enough: the open database and decrypted notes stay
+    // in memory. Reloading throws all of that away, and the app starts
+    // again behind the lock screen.
+    window.location.reload();
   };
 
   /**

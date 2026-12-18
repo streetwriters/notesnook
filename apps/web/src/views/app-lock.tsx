@@ -34,7 +34,11 @@ import { startIdleDetection } from "../utils/idle-detection";
 import { onPageVisibilityChanged } from "../utils/page-visibility";
 import { WebAuthn } from "../utils/webauthn";
 import { getDocumentTitle, setDocumentTitle } from "../utils/dom";
-import { CredentialWithoutSecret, useKeyStore } from "../interfaces/key-store";
+import {
+  CredentialWithoutSecret,
+  DEFAULT_LOCK_AFTER,
+  useKeyStore
+} from "../interfaces/key-store";
 import { strings } from "@notesnook/intl";
 import { DialogManager } from "../common/dialog-manager";
 
@@ -47,7 +51,9 @@ export default function AppLock(props: PropsWithChildren<unknown>) {
   const _lockAfter = useKeyStore((store) => store.secrets.lockAfter);
   const lockAfter = usePromise(async () => {
     if (isLocked) return null;
-    return (await useKeyStore.getState().getValue("lockAfter")) || 0;
+    return (
+      (await useKeyStore.getState().getValue("lockAfter")) ?? DEFAULT_LOCK_AFTER
+    );
   }, [isLocked, _lockAfter]);
 
   const [error, setError] = useState<string>();
@@ -116,18 +122,26 @@ export default function AppLock(props: PropsWithChildren<unknown>) {
     // Older settings could hold -1 ("never"). The lock can no longer be
     // turned off, so treat that like "immediately".
     const minutes = Math.max(0, lockAfter.value);
-    if (minutes > 0) {
-      const stop = startIdleDetection(minutes * 60 * 1000, () =>
-        useKeyStore.getState().relock()
-      );
-      return () => stop();
-    } else {
-      const stop = onPageVisibilityChanged((_, hidden) => {
-        if (hidden) useKeyStore.getState().relock();
-      });
+    const relock = () => useKeyStore.getState().relock();
 
-      return () => stop();
-    }
+    // Always lock after a period of inactivity. "Immediately" (0) also
+    // locks as soon as the tab is hidden, and falls back to the default
+    // idle time while the tab is visible.
+    const stopIdle = startIdleDetection(
+      (minutes || DEFAULT_LOCK_AFTER) * 60 * 1000,
+      relock
+    );
+    const stopVisibility =
+      minutes === 0
+        ? onPageVisibilityChanged((_, hidden) => {
+            if (hidden) relock();
+          })
+        : undefined;
+
+    return () => {
+      stopIdle();
+      stopVisibility?.();
+    };
   }, [lockAfter, credentials]);
 
   useEffect(() => {
