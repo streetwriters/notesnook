@@ -27,8 +27,9 @@ import {
 import { isFeatureAvailable, usePromise } from "@notesnook/common";
 // import { KeyChain } from "../interfaces/key-store";
 import { Button, Flex, Text } from "@theme-ui/components";
-import { Loading, Lock } from "../components/icons";
-import { ErrorText } from "../components/error-text";
+import { Loading } from "../components/icons";
+import { AuthErrorText } from "../components/error-text";
+import UnlockNoteIllustration from "../assets/unlock-note.svg?react";
 import Field from "../components/field";
 import { startIdleDetection } from "../utils/idle-detection";
 import { onPageVisibilityChanged } from "../utils/page-visibility";
@@ -52,6 +53,9 @@ export default function AppLock(props: PropsWithChildren<unknown>) {
   const [isUnlocking, setIsUnlocking] = useState(false);
 
   const passwordRef = useRef<HTMLInputElement>(null);
+  const passwordCredential = credentials.find(
+    (credential) => credential.type === "password"
+  );
   const windowTitle = useRef(getDocumentTitle());
 
   const unlockWithPassword = useCallback(
@@ -139,92 +143,141 @@ export default function AppLock(props: PropsWithChildren<unknown>) {
     return (
       <Flex
         sx={{
-          alignItems: "center",
-          justifyContent: "center",
           height: "100%",
           flexDirection: "column",
-          overflowY: "auto"
+          overflowY: "auto",
+          px: "spacing7",
+          pb: "120px"
         }}
       >
         <Flex
           sx={{
+            m: "auto",
+            py: "spacing7",
             flexDirection: "column",
             alignItems: "center",
-            justifyContent: "center"
+            gap: "spacing9",
+            width: "333px",
+            maxWidth: "100%"
           }}
         >
-          <Lock size={100} sx={{ opacity: 0.2 }} />
-          <Text
-            data-test-id="unlock-note-title"
-            variant="heading"
-            mx={100}
-            mt={25}
-            sx={{ fontSize: 36, textAlign: "center" }}
-          >
-            {strings.unlockNotes()}
-          </Text>
-        </Flex>
-        <Text
-          variant="body"
-          mt={1}
-          mb={4}
-          sx={{
-            textAlign: "center",
-            fontSize: "title",
-            color: "var(--paragraph-secondary)"
-          }}
-        >
-          {strings.verifyItsYou()}
-        </Text>
-
-        {isUnlocking ? (
-          <Loading />
-        ) : (
+          <UnlockNoteIllustration
+            width={210}
+            height={210}
+            style={{ flexShrink: 0 }}
+          />
           <Flex
             sx={{
-              alignSelf: "stretch",
               flexDirection: "column",
               alignItems: "center",
-              justifyContent: "center",
-              gap: 2
+              gap: "spacing7",
+              width: "100%"
+            }}
+          >
+            <Flex
+              sx={{
+                flexDirection: "column",
+                alignItems: "center",
+                gap: "spacing4"
+              }}
+            >
+              <Text
+                data-test-id="unlock-note-title"
+                variant="heading"
+                sx={{
+                  fontSize: "3xl",
+                  fontWeight: 600,
+                  lineHeight: 1,
+                  color: "heading",
+                  textAlign: "center",
+                  wordBreak: "break-word"
+                }}
+              >
+                {strings.unlockNotes()}
+              </Text>
+              <Text
+                variant="body"
+                sx={{
+                  maxWidth: "100%",
+                  textAlign: "center",
+                  fontSize: "lg",
+                  lineHeight: 1.2,
+                  color: "paragraph"
+                }}
+              >
+                {strings.verifyItsYou()}
+              </Text>
+            </Flex>
+            {passwordCredential ? (
+              <Field
+                inputRef={passwordRef}
+                id="password"
+                name="password"
+                data-test-id="app-lock-password"
+                autoFocus
+                required
+                label={strings.enterPassword()}
+                placeholder={strings.enterYourPassword()}
+                type="password"
+                error={error}
+                sx={{ width: "100%" }}
+                styles={{
+                  label: { lineHeight: 1 },
+                  input: {
+                    height: "45px",
+                    px: "spacing4",
+                    py: "spacing6",
+                    fontSize: "sm",
+                    color: "paragraph"
+                  }
+                }}
+                onKeyUp={async (e) => {
+                  if (e.key === "Enter")
+                    await unlockWithPassword(passwordCredential);
+                }}
+              />
+            ) : (
+              <AuthErrorText error={error} />
+            )}
+          </Flex>
+          <Flex
+            sx={{
+              flexDirection: "column",
+              gap: "spacing4",
+              width: "100%"
             }}
           >
             {credentials.map((credential) => {
               switch (credential.type) {
                 case "password":
                   return (
-                    <>
-                      <Field
-                        inputRef={passwordRef}
-                        id="password"
-                        name="password"
-                        data-test-id="app-lock-password"
-                        autoFocus
-                        required
-                        sx={{ width: ["95%", "95%", "25%"] }}
-                        placeholder={strings.enterPassword()}
-                        type="password"
-                        onKeyUp={async (e) => {
-                          if (e.key === "Enter")
-                            await unlockWithPassword(credential);
-                        }}
-                      />
-                      <Button
-                        variant="accent"
-                        disabled={isUnlocking}
-                        sx={{ borderRadius: 100, px: 30 }}
-                        onClick={() => unlockWithPassword(credential)}
-                      >
-                        {strings.continue()}
-                      </Button>
-                    </>
+                    <Button
+                      key={credential.id}
+                      variant="new_accent"
+                      disabled={isUnlocking}
+                      sx={{
+                        width: "100%",
+                        px: "spacing4",
+                        py: "spacing5",
+                        gap: "spacing4",
+                        ":disabled": { opacity: 1 }
+                      }}
+                      onClick={() => unlockWithPassword(credential)}
+                    >
+                      {isUnlocking && (
+                        <Loading size={15} color="currentColor" />
+                      )}
+                      {strings.continue()}
+                    </Button>
                   );
                 case "securityKey":
                   return (
                     <Button
                       key={credential.id}
-                      variant="secondary"
+                      variant="new_secondary"
                       type="button"
+                      disabled={isUnlocking}
+                      sx={{ width: "100%", px: "spacing4", py: "spacing5" }}
                       onClick={async () => {
                         setError(undefined);
                         setIsUnlocking(true);
@@ -247,8 +300,7 @@ export default function AppLock(props: PropsWithChildren<unknown>) {
               }
             })}
           </Flex>
-        )}
-        {error && <ErrorText error={error} />}
+        </Flex>
       </Flex>
     );
 
