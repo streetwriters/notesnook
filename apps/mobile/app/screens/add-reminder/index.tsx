@@ -423,7 +423,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                 minHeight: 80,
                 paddingVertical: Spacing.LEVEL_2
               }}
-              height={80}
+              onChangeText={(text) => (details.current = text)}
             />
           </View>
 
