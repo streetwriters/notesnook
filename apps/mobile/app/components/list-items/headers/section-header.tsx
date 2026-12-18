@@ -80,7 +80,9 @@ export const SectionHeader = React.memo<
 
     useEffect(() => {
       if (dataType !== "reminder") return;
+      let cancelled = false;
       data?.groups?.().then((groups) => {
+        if (cancelled) return;
         const position = groups.findIndex(
           (group) => group.group.title === item.title
         );
@@ -89,7 +91,10 @@ export const SectionHeader = React.memo<
           (groups[position + 1]?.index ?? data.length) - groups[position].index
         );
       });
-    }, [data, dataType, item.title]);
+      return () => {
+        cancelled = true;
+      };
+    }, [data, data?.length, dataType, item.title]);
 
     return (
       <View
@@ -113,7 +118,7 @@ export const SectionHeader = React.memo<
             style={{
               flexDirection: "row",
               alignItems: "center",
-              gap: 6
+              gap: Spacing.LEVEL_0_5
             }}
           >
             <Paragraph
@@ -135,8 +140,8 @@ export const SectionHeader = React.memo<
               <>
                 <View
                   style={{
-                    width: 4,
-                    height: 4,
+                    width: Spacing.LEVEL_0,
+                    height: Spacing.LEVEL_0,
                     borderRadius: 100,
                     backgroundColor: colors.primary.accent
                   }}
