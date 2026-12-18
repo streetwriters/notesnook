@@ -21,6 +21,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Box, Button, Flex, Image, Text } from "@theme-ui/components";
 import {
   Note,
+  Calendar,
   StarOutline,
   Monographs,
   Trash,
@@ -47,7 +48,7 @@ import {
   InternalLink,
   ClearTrash
 } from "../icons";
-import { SortableNavigationItem } from "./navigation-item";
+import NavigationItem, { SortableNavigationItem } from "./navigation-item";
 import {
   getCurrentPath,
   hardNavigate,
@@ -112,6 +113,7 @@ import {
   isFeatureAvailable,
   useIsFeatureAvailable
 } from "@notesnook/common";
+import { openTodayEntry } from "../../common/journal";
 import { shouldShowWrapped } from "../../utils/should-show-wrapped";
 import { writeToClipboard } from "../../utils/clipboard";
 
@@ -446,6 +448,20 @@ function NavigationMenu({
             suppressScrollX={true}
           >
             <Flex sx={{ flexDirection: "column", px: 1, gap: [1, 1, "small"] }}>
+              <NavigationItem
+                id="today"
+                title="Today"
+                icon={Calendar}
+                isCollapsed={isCollapsed}
+                selected={false}
+                data-test-id="journal-today"
+                onClick={() => {
+                  openTodayEntry().catch((e) =>
+                    showToast("error", (e as Error).message)
+                  );
+                  if (isNavPaneCollapsed) setExpanded(false);
+                }}
+              />
               <Routes
                 isCollapsed={isCollapsed}
                 collapse={() => isNavPaneCollapsed && setExpanded(false)}
