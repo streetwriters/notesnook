@@ -19,7 +19,8 @@
   "scripts": {
     "prepublishOnly": "npm run build",
     "build": "node ../../scripts/build.mjs",
-    "watch": "npm run build -- --watch"
+    "watch": "npm run build -- --watch",
+    "test": "vitest run"
   },
   "repository": {
     "type": "git",
