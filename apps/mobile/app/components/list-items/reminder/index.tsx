@@ -16,13 +16,18 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
-import { getFormattedReminderTime } from "@notesnook/common";
+import {
+  formatDate,
+  getFormattedDate,
+  getFormattedReminderTime
+} from "@notesnook/common";
 import { getReminderGroup, Reminder } from "@notesnook/core";
 import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
 import React from "react";
 import { View, ViewStyle } from "react-native";
 import { notesnook } from "../../../../e2e/test.ids";
+import { db } from "../../../common/database";
 import { Radius, Spacing } from "../../../common/design/spacing";
 import { AppFontSize } from "../../../utils/size";
 import useIsSelected from "../../../hooks/use-selected";
@@ -83,10 +88,25 @@ const ReminderItem = React.memo(
       vibrate: "vibrate",
       urgent: "bell"
     }[item.priority];
-    const subtitleSegments = [
-      getFormattedReminderTime(item, false),
-      item.disabled ? strings.disabled() : undefined
-    ].filter(Boolean) as string[];
+    const subtitleSegments = (
+      item.completedAt
+        ? [
+            {
+              text: `${strings.completed()}: ${getFormattedDate(
+                item.completedAt,
+                "time"
+              )}`
+            },
+            {
+              text: formatDate(item.date, {
+                dateFormat: `ddd, ${db.settings.getDateFormat()}`,
+                type: "date"
+              }),
+              strikethrough: true
+            }
+          ]
+        : [{ text: getFormattedReminderTime(item, false) }]
+    ).concat(item.disabled ? [{ text: strings.disabled() }] : []);
 
     return (
       <SelectionWrapper
@@ -96,7 +116,7 @@ const ReminderItem = React.memo(
         hideSeparator
         style={{
           borderWidth: 1,
-          borderColor: colors.primary.border,
+          borderColor: selected ? colors.primary.accent : colors.primary.border,
           borderRadius: Radius.XS,
           marginBottom: Spacing.LEVEL_2,
           paddingHorizontal: Spacing.LEVEL_2,
@@ -109,7 +129,12 @@ const ReminderItem = React.memo(
         {item.mode !== "permanent" ? (
           <Pressable
             type="transparent"
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            hitSlop={{
+              top: Spacing.LEVEL_1_5,
+              bottom: Spacing.LEVEL_1_5,
+              left: Spacing.LEVEL_1_5,
+              right: Spacing.LEVEL_1_5
+            }}
             onPress={() => {
               if (selectItem(item)) return;
               toggleReminderCompleted(item);
@@ -118,7 +143,7 @@ const ReminderItem = React.memo(
             style={{
               width: "auto",
               alignSelf: "flex-start",
-              marginRight: 10
+              marginRight: Spacing.LEVEL_1_5
             }}
           >
             <AppIcon
@@ -129,7 +154,7 @@ const ReminderItem = React.memo(
                   ? [colors.primary.accent, colors.primary.accentForeground]
                   : colors.disabled.icon
               }
-              size={16}
+              size={AppFontSize.md}
             />
           </Pressable>
         ) : null}
@@ -191,16 +216,16 @@ const ReminderItem = React.memo(
               flexDirection: "row",
               alignItems: "center",
               flexWrap: "wrap",
-              gap: 6
+              gap: Spacing.LEVEL_0_5
             }}
           >
             {subtitleSegments.map((segment, i) => (
-              <React.Fragment key={segment}>
+              <React.Fragment key={segment.text}>
                 {i > 0 ? (
                   <View
                     style={{
-                      width: 4,
-                      height: 4,
+                      width: Spacing.LEVEL_0,
+                      height: Spacing.LEVEL_0,
                       borderRadius: 100,
                       backgroundColor: colors.secondary.icon
                     }}
@@ -209,11 +234,16 @@ const ReminderItem = React.memo(
                 <Paragraph
                   fontSize="XS"
                   lineHeight="100%"
+                  style={{
+                    textDecorationLine: segment.strikethrough
+                      ? "line-through"
+                      : "none"
+                  }}
                   color={
                     isPast ? colors.error.paragraph : colors.secondary.paragraph
                   }
                 >
-                  {segment}
+                  {segment.text}
                 </Paragraph>
               </React.Fragment>
             ))}
