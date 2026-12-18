@@ -105,7 +105,7 @@ export default function AppLock(props: PropsWithChildren<unknown>) {
     if (isLocked) {
       windowTitle.current = getDocumentTitle();
       // ../common/dialog-controller  closeOpenedDialog();
-      document.title = `Notesnook 🔒`;
+      document.title = `Appojournal 🔒`;
     } else {
       setDocumentTitle(windowTitle.current);
     }
