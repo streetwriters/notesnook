@@ -74,6 +74,13 @@ import { scrollIntoViewById } from "@notesnook/editor";
 import { IEditor } from "./types";
 import { EditorActionBar } from "./action-bar";
 import { logger } from "../../utils/logger";
+import {
+  debugCaller,
+  debugContent,
+  debugNote,
+  debugSession,
+  editorDebug
+} from "../../utils/editor-debug";
 import { NoteLinkingDialog } from "../../dialogs/note-linking-dialog";
 import { strings } from "@notesnook/intl";
 import { onPageVisibilityChanged } from "../../utils/page-visibility";
@@ -108,6 +115,10 @@ export async function saveContent(
       )
     )
   ]).catch((e) => {
+    editorDebug("saveContent failed", {
+      noteId,
+      error: (e as Error)?.name
+    });
     const { hide } = showToast(
       "error",
       (e as Error).message,
@@ -252,14 +263,47 @@ const MemoizedEditorView = React.memo(EditorView, (prev, next) => {
     prev.session.activeSearchResultId === next.session.activeSearchResultId &&
     prev.session.nonce === next.session.nonce;
 
-  if ("note" in prev.session && "note" in next.session) {
-    return (
-      baseConditions &&
-      prev.session.note.spellcheck === next.session.note.spellcheck
-    );
-  }
+  const isEqual =
+    "note" in prev.session && "note" in next.session
+      ? baseConditions &&
+        prev.session.note.spellcheck === next.session.note.spellcheck
+      : baseConditions;
 
-  return baseConditions;
+  if (!isEqual) {
+    const fields = [
+      "id",
+      "type",
+      "needsHydration",
+      "activeBlockId",
+      "activeSearchResultId",
+      "nonce"
+    ] as const;
+    editorDebug("EditorView memo: re-render", {
+      sessionId: next.session.id,
+      changed: [
+        ...fields
+          .filter((f) => (prev.session as any)[f] !== (next.session as any)[f])
+          .map(
+            (f) =>
+              `${f}: ${String((prev.session as any)[f])} -> ${String(
+                (next.session as any)[f]
+              )}`
+          ),
+        ...("note" in prev.session &&
+        "note" in next.session &&
+        prev.session.note.spellcheck !== next.session.note.spellcheck
+          ? [
+              `note.spellcheck: ${String(
+                prev.session.note.spellcheck
+              )} -> ${String(next.session.note.spellcheck)}`
+            ]
+          : [])
+      ],
+      prev: debugSession(prev.session),
+      next: debugSession(next.session)
+    });
+  }
+  return isEqual;
 });
 function EditorView({
   session
@@ -280,6 +324,25 @@ function EditorView({
     const event = db.eventManager.subscribe(
       EVENTS.syncItemMerged,
       async (item?: MaybeDeletedItem<Item>) => {
+        const isForThisSession =
+          !!item &&
+          session.type !== "new" &&
+          !!session.note &&
+          (item.id === session.note.id ||
+            item.id === session.note.contentId ||
+            ("noteId" in item && item.noteId === session.note.id));
+        if (isForThisSession)
+          editorDebug("EditorView syncItemMerged", {
+            sessionId: session.id,
+            hasEditor: !!editor,
+            isRealtimeSyncEnabled: appstore.get().isRealtimeSyncEnabled,
+            lastChangedTime: lastChangedTime.current,
+            item:
+              (item as any).type === "tiptap"
+                ? debugContent(item)
+                : debugNote(item),
+            session: debugSession(session)
+          });
         if (
           session.type === "new" ||
           !editor ||
@@ -297,6 +360,13 @@ function EditorView({
           item.type === "tiptap" && item.noteId === session.note.id;
         const isNote = item.type === "note" && item.id === session.note.id;
         if (isContent && lastChangedTime.current < item.dateModified) {
+          editorDebug("EditorView syncItemMerged: updating editor content", {
+            sessionId: session.id,
+            locked: item.locked,
+            lastChangedTime: lastChangedTime.current,
+            itemDateModified: item.dateModified,
+            selection: editor.getSelection?.()
+          });
           if (!item.locked) {
             if (!session.content)
               session.content = { type: "tiptap", data: item.data };
@@ -312,7 +382,16 @@ function EditorView({
             session.content = { type: "tiptap", data: result.data };
           else session.content.data = result.data;
           editor.updateContent(result.data);
+        } else if (isContent) {
+          editorDebug("EditorView syncItemMerged: skipped older content", {
+            sessionId: session.id,
+            lastChangedTime: lastChangedTime.current,
+            itemDateModified: item.dateModified
+          });
         } else if (isNote && session.note.title !== item.title) {
+          editorDebug("EditorView syncItemMerged: title changed", {
+            sessionId: session.id
+          });
           AppEventManager.publish(AppEvents.changeNoteTitle, {
             sessionId: session.id,
             title: item.title,
@@ -347,6 +426,20 @@ function EditorView({
   const getContent = useCallback(() => {
     return session.content?.data;
   }, [session.content?.data]);
+
+  useEffect(() => {
+    editorDebug("EditorView getContent changed", {
+      sessionId: session.id,
+      session: debugSession(session),
+      caller: debugCaller()
+    });
+  }, [getContent]);
+
+  useEffect(() => {
+    editorDebug("EditorView mounted", { session: debugSession(session) });
+    return () =>
+      editorDebug("EditorView unmounted", { session: debugSession(session) });
+  }, []);
 
   if (session.needsHydration) return null;
 
@@ -401,6 +494,13 @@ function EditorView({
             // update content in other tabs
             if (session.id !== currentSessionId) {
               const editor = useEditorManager.getState().getEditor(session.id);
+              editorDebug("onSave: updating other session editor", {
+                from: currentSessionId,
+                to: session.id,
+                toTabId: session.tabId,
+                hasEditor: !!editor?.editor,
+                length: data.length
+              });
               editor?.editor?.updateContent(data);
             }
           }
@@ -408,6 +508,14 @@ function EditorView({
           logger.debug("scheduling save", {
             id: session.id,
             length: data.length
+          });
+          editorDebug("onSave scheduling", {
+            id: session.id,
+            noteId,
+            ignoreEdit,
+            length: data.length,
+            sessionsForNote: sessions.map((s) => s && debugSession(s)),
+            currentSession: debugSession(currentSession)
           });
           deferredSave(session.id, session.id, ignoreEdit, data);
         }}
@@ -542,6 +650,7 @@ export function Editor(props: EditorProps) {
 
   useEffect(() => {
     const unsub = onPageVisibilityChanged((_, hidden) => {
+      editorDebug("page visibility changed", { id, hidden });
       if (hidden) {
         saveSessionContentIfNotSaved(id);
       }
@@ -553,6 +662,7 @@ export function Editor(props: EditorProps) {
     return () => {
       const editor = useEditorManager.getState().getEditor(id)?.editor;
       const selection = editor?.getSelection();
+      editorDebug("Editor unmount: saving selection", { id, selection });
       if (selection) Config.set(`${id}:selection`, selection);
     };
   }, [id]);
@@ -570,6 +680,12 @@ export function Editor(props: EditorProps) {
           corsHost: Config.get("corsProxy", "https://cors.notesnook.com")
         }}
         onLoad={(editor) => {
+          editorDebug("Editor onLoad", {
+            id,
+            passedEditor: !!editor,
+            session: debugSession(session),
+            caller: debugCaller()
+          });
           editor = editor || useEditorManager.getState().getEditor(id)?.editor;
           if (editor) restoreSelection(editor, id);
           restoreScrollPosition(session);
@@ -980,6 +1096,11 @@ function restoreScrollPosition(session: EditorSession) {
 
 function restoreSelection(editor: IEditor, id: string) {
   setTimeout(() => {
+    editorDebug("restoreSelection", {
+      id,
+      saved: Config.get(`${id}:selection`),
+      current: editor.getSelection?.()
+    });
     editor.focus({
       position: Config.get(`${id}:selection`)
     });
