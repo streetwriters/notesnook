@@ -81,6 +81,7 @@ export const Home = ({ navigation, route }: NavigationProps<"Notes">) => {
             title: strings.notePlaceholder.title(),
             paragraph: strings.notePlaceholder.description(),
             button: strings.notePlaceholder.button(),
+            illustration: "file-text",
             action: openEditor,
             loading: strings.loadingNotes()
           }}

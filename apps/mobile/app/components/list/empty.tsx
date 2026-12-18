@@ -83,7 +83,7 @@ export const Empty = React.memo(function Empty({
               <AppIcon
                 iconFamily="notesnook"
                 name={placeholder.illustration}
-                size={AppFontSize.md}
+                size={AppFontSize.xl}
                 color={colors.static.white}
               />
             </CirclesBackground>
