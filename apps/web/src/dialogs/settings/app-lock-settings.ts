@@ -18,7 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { strings } from "@notesnook/intl";
-import { checkFeature, verifyAccount } from "../../common";
+import { verifyAccount } from "../../common";
 import { Checkmark } from "../../components/icons";
 import { showPasswordDialog } from "../../dialogs/password-dialog";
 import {
@@ -47,37 +47,6 @@ export const AppLockSettings: SettingsGroup[] = [
       useKeyStore.subscribe((s) => s.credentials, listener),
     settings: [
       {
-        key: "enable-app-lock",
-        get title() {
-          return strings.enableAppLock();
-        },
-        onStateChange: (listener) =>
-          useKeyStore.subscribe((s) => s.credentials, listener),
-        featureId: "appLock",
-        components: [
-          {
-            type: "toggle",
-            toggle: async () => {
-              const { credentials } = useKeyStore.getState();
-              const defaultCredential = credentials
-                .filter((c) => c.active)
-                .at(0);
-
-              if (!defaultCredential) {
-                const verified = await verifyAccount();
-                if (!verified) return;
-
-                await registerCredential("password");
-              } else {
-                await unlockAppLock(defaultCredential);
-              }
-            },
-            isToggled: () =>
-              useKeyStore.getState().credentials.some((c) => c.active)
-          }
-        ]
-      },
-      {
         key: "lock-app-after",
         get title() {
           return strings.lockAppAfter();
@@ -100,8 +69,7 @@ export const AppLockSettings: SettingsGroup[] = [
                 { title: strings.nMinutes(15), value: 15 },
                 { title: strings.nMinutes(30), value: 30 },
                 { title: strings.nMinutes(45), value: 45 },
-                { title: strings.nHour(1), value: 60 },
-                { title: strings.never(), value: -1 }
+                { title: strings.nHour(1), value: 60 }
               ];
             },
             onSelectionChanged: async (value) => {
@@ -366,12 +334,6 @@ async function registerCredential(type: CredentialType) {
       showToast("error", (e as Error).message);
     }
   }
-}
-
-async function unlockAppLock(credential: CredentialWithoutSecret) {
-  await verifyCredential(credential, (cred) =>
-    useKeyStore.getState().unlock(cred, { permanent: true })
-  );
 }
 
 async function deactivateCredential(credential: CredentialWithoutSecret) {

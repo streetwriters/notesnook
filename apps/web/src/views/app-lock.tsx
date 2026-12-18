@@ -34,12 +34,19 @@ import { startIdleDetection } from "../utils/idle-detection";
 import { onPageVisibilityChanged } from "../utils/page-visibility";
 import { WebAuthn } from "../utils/webauthn";
 import { getDocumentTitle, setDocumentTitle } from "../utils/dom";
-import { CredentialWithoutSecret, useKeyStore } from "../interfaces/key-store";
+import {
+  CredentialWithoutSecret,
+  DEFAULT_ITERATIONS,
+  useKeyStore
+} from "../interfaces/key-store";
 import { strings } from "@notesnook/intl";
 import { DialogManager } from "../common/dialog-manager";
 
+export const MIN_PASSPHRASE_LENGTH = 10;
+
 export default function AppLock(props: PropsWithChildren<unknown>) {
   const credentials = useKeyStore((store) => store.activeCredentials());
+  const needsSetup = credentials.length <= 0;
   const isLocked = useKeyStore((store) => store.isLocked);
   const _lockAfter = useKeyStore((store) => store.secrets.lockAfter);
   const lockAfter = usePromise(async () => {
@@ -110,12 +117,15 @@ export default function AppLock(props: PropsWithChildren<unknown>) {
     )
       return;
 
-    if (lockAfter.value > 0) {
-      const stop = startIdleDetection(lockAfter.value * 60 * 1000, () =>
+    // Older settings could hold -1 ("never"). The lock can no longer be
+    // turned off, so treat that like "immediately".
+    const minutes = Math.max(0, lockAfter.value);
+    if (minutes > 0) {
+      const stop = startIdleDetection(minutes * 60 * 1000, () =>
         useKeyStore.getState().relock()
       );
       return () => stop();
-    } else if (lockAfter.value === 0) {
+    } else {
       const stop = onPageVisibilityChanged((_, hidden) => {
         if (hidden) useKeyStore.getState().relock();
       });
@@ -129,6 +139,8 @@ export default function AppLock(props: PropsWithChildren<unknown>) {
       DialogManager.closeAll();
     }
   }, [isLocked]);
+
+  if (needsSetup) return <SetupPassphrase />;
 
   if (isLocked)
     return (
@@ -248,4 +260,122 @@ export default function AppLock(props: PropsWithChildren<unknown>) {
     );
 
   return <>{props.children}</>;
+}
+
+/**
+ * Shown on first launch (and whenever no passphrase is set). The journal
+ * cannot be opened until a passphrase protects the local encryption key, so
+ * nothing on this device can be read without it.
+ */
+function SetupPassphrase() {
+  const [error, setError] = useState<string>();
+  const [isSaving, setIsSaving] = useState(false);
+  const passwordRef = useRef<HTMLInputElement>(null);
+  const confirmRef = useRef<HTMLInputElement>(null);
+
+  const save = useCallback(async () => {
+    setError(undefined);
+    const password = passwordRef.current?.value || "";
+    const confirm = confirmRef.current?.value || "";
+    if (password.length < MIN_PASSPHRASE_LENGTH)
+      return setError(
+        `Use at least ${MIN_PASSPHRASE_LENGTH} characters. A few random words work well.`
+      );
+    if (password !== confirm) return setError("The passphrases don't match.");
+
+    setIsSaving(true);
+    try {
+      const { register, activate } = useKeyStore.getState();
+      await register({
+        type: "password",
+        id: "password",
+        salt: window.crypto.getRandomValues(new Uint8Array(16)),
+        iterations: DEFAULT_ITERATIONS
+      });
+      await activate({ type: "password", id: "password", password });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setIsSaving(false);
+    }
+  }, []);
+
+  return (
+    <Flex
+      sx={{
+        alignItems: "center",
+        justifyContent: "center",
+        height: "100%",
+        flexDirection: "column",
+        overflowY: "auto",
+        gap: 2
+      }}
+    >
+      <Lock size={100} sx={{ opacity: 0.2 }} />
+      <Text
+        data-test-id="setup-passphrase-title"
+        variant="heading"
+        mt={25}
+        sx={{ fontSize: 36, textAlign: "center" }}
+      >
+        Choose a passphrase
+      </Text>
+      <Text
+        variant="body"
+        mb={3}
+        sx={{
+          textAlign: "center",
+          fontSize: "title",
+          color: "var(--paragraph-secondary)",
+          maxWidth: 520,
+          px: 2
+        }}
+      >
+        Your journal is encrypted on this device with this passphrase. Nobody
+        can open it without the passphrase, and it cannot be recovered if you
+        forget it.
+      </Text>
+      {isSaving ? (
+        <Loading />
+      ) : (
+        <>
+          <Field
+            inputRef={passwordRef}
+            id="new-passphrase"
+            name="new-passphrase"
+            data-test-id="setup-passphrase"
+            autoFocus
+            required
+            autoComplete="new-password"
+            sx={{ width: ["95%", "95%", "25%"] }}
+            placeholder="Passphrase"
+            type="password"
+          />
+          <Field
+            inputRef={confirmRef}
+            id="confirm-passphrase"
+            name="confirm-passphrase"
+            data-test-id="setup-passphrase-confirm"
+            required
+            autoComplete="new-password"
+            sx={{ width: ["95%", "95%", "25%"] }}
+            placeholder="Repeat passphrase"
+            type="password"
+            onKeyUp={async (e) => {
+              if (e.key === "Enter") await save();
+            }}
+          />
+          <Button
+            variant="accent"
+            data-test-id="setup-passphrase-submit"
+            sx={{ borderRadius: 100, px: 30 }}
+            onClick={save}
+          >
+            Lock my journal
+          </Button>
+        </>
+      )}
+      {error && <ErrorText error={error} />}
+    </Flex>
+  );
 }
