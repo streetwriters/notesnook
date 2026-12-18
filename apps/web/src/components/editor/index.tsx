@@ -712,11 +712,20 @@ function EditorChrome(props: PropsWithChildren<EditorProps>) {
       ) as HTMLElement | undefined;
       const parent = editorScrollRef.current?.getBoundingClientRect();
       const child = editorContainerRef.current?.getBoundingClientRect();
-      if (!parent || !child || !editor || entries.length <= 0) return;
+      if (
+        !parent ||
+        !child ||
+        !editor ||
+        !editorContainerRef.current ||
+        entries.length <= 0
+      )
+        return;
 
-      const CONTAINER_MARGIN = isMobile() ? 10 : 30;
+      const containerPadding = parseFloat(
+        getComputedStyle(editorContainerRef.current).paddingLeft
+      );
       const negativeSpace = Math.abs(
-        parent.left - child.left - CONTAINER_MARGIN
+        parent.left - child.left - containerPadding
       );
 
       requestAnimationFrame(() => {
@@ -736,6 +745,8 @@ function EditorChrome(props: PropsWithChildren<EditorProps>) {
     }
     const observer = new ResizeObserver(onResize);
     observer.observe(editorScrollRef.current);
+    if (editorContainerRef.current)
+      observer.observe(editorContainerRef.current);
     return () => {
       observer.disconnect();
     };
@@ -767,11 +778,12 @@ function EditorChrome(props: PropsWithChildren<EditorProps>) {
           className="editor"
           sx={{
             alignSelf: ["stretch", focusMode ? "center" : "stretch", "center"],
-            maxWidth: editorMargins ? "min(100%, 850px)" : "auto",
-            width: "100%"
+            maxWidth: editorMargins
+              ? `min(100%, ${752 + 2 * (focusMode ? 20 : 15)}px)`
+              : "auto",
+            width: "100%",
+            px: ["spacing4", focusMode ? "spacing7" : "spacing6"]
           }}
-          pl={[2, 6]}
-          pr={[2, 6]}
           onClick={onRequestFocus}
         >
           {children}

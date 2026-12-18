@@ -225,7 +225,7 @@ class EditorStore extends BaseStore<EditorStore> {
     "editor:properties",
     undefined
   );
-  editorMargins = Config.get("editor:margins", true);
+  editorMargins = Config.get("editor:margins", false);
   history: string[] = [];
 
   getSession = <T extends SessionType[]>(id: string, types?: T) => {
