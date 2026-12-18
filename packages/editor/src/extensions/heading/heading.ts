@@ -143,6 +143,9 @@ export const Heading = TiptapHeading.extend({
           if (endPos === -1) return false;
 
           return commands.command(({ tr }) => {
+            tr.setNodeAttribute(headingPos, "collapsed", false);
+            toggleNodesUnderPos(tr, headingPos, node.attrs.level, false);
+            expandHeadingsEndingAt(tr, headingPos + node.nodeSize, endPos);
             tr.insert(endPos, state.schema.nodes.paragraph.create());
             const newPos = endPos + 1;
             tr.setSelection(Selection.near(tr.doc.resolve(newPos)));
@@ -378,6 +381,37 @@ export function toggleNodesUnderPos(
   if (shouldMoveCursor) {
     const endPos = pos + node.nodeSize - 1;
     tr.setSelection(Selection.near(tr.doc.resolve(endPos)));
+  }
+}
+
+// a paragraph inserted at endPos also belongs to every nested heading whose
+// section runs to endPos, so these must be expanded for it to stay visible.
+function expandHeadingsEndingAt(
+  tr: Transaction,
+  startPos: number,
+  endPos: number
+) {
+  const { doc } = tr;
+  const headings: { pos: number; level: number; collapsed: boolean }[] = [];
+
+  let nextPos = startPos;
+  while (nextPos < endPos) {
+    const nextNode = doc.nodeAt(nextPos);
+    if (!nextNode) break;
+
+    if (nextNode.type.name === "heading") {
+      const { level, collapsed } = nextNode.attrs;
+      while (headings.length && headings[headings.length - 1].level >= level)
+        headings.pop();
+      headings.push({ pos: nextPos, level, collapsed });
+    }
+    nextPos += nextNode.nodeSize;
+  }
+
+  for (const { pos, level, collapsed } of headings) {
+    if (!collapsed) continue;
+    tr.setNodeAttribute(pos, "collapsed", false);
+    toggleNodesUnderPos(tr, pos, level, false);
   }
 }
 
