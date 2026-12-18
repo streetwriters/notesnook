@@ -32,7 +32,6 @@ import {
 import { eOnLoadNote, refreshNotesPage } from "../../utils/events";
 import { fluidTabsRef } from "../../utils/global-refs";
 import { AppFontSize } from "../../utils/size";
-import { DefaultAppStyles } from "../../utils/styles";
 import SheetProvider from "../sheet-provider";
 import { IconButton } from "../ui/icon-button";
 import { ReminderTime } from "../ui/reminder-time";
@@ -296,12 +295,19 @@ export const Properties = ({
               <ReminderTime
                 reminder={item}
                 style={{
+                  width: "100%",
                   justifyContent: "flex-start",
                   borderWidth: 0,
-                  alignSelf: "flex-start",
-                  backgroundColor: "transparent",
-                  paddingHorizontal: 0,
-                  paddingVertical: DefaultAppStyles.GAP_VERTICAL_SMALL
+                  borderRadius: Radius.XS,
+                  backgroundColor: colors.selected.background,
+                  paddingHorizontal: Spacing.LEVEL_1_5,
+                  paddingVertical: Spacing.LEVEL_0_5
+                }}
+                buttonType={{ text: colors.primary.accent }}
+                fontFamily="MEDIUM"
+                textStyle={{
+                  marginLeft: Spacing.LEVEL_0_5,
+                  marginRight: 0
                 }}
                 fontSize={AppFontSize.xs}
               />
