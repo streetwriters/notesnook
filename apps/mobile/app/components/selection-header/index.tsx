@@ -181,8 +181,8 @@ export const SelectionHeader = React.memo(
                   ManageTags.present(selectedItemsList);
                 },
                 visible: type === "note",
-                icon: "pound",
-                iconFamily: "material"
+                icon: "shopping-mode",
+                iconFamily: "notesnook"
               },
               {
                 title: strings.export(),
