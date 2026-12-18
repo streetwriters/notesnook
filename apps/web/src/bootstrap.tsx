@@ -114,7 +114,7 @@ function fallbackRoute(): RouteWithPath {
 
 function checkPrerequisites() {
   if (!window.isSecureContext)
-    throw new Error("Please run Notesnook in a secure (https) context.");
+    throw new Error("Please run Appojournal in a secure (https) context.");
   if (!navigator.locks)
     throw new Error("Your browser does not support the Web Locks API.");
   if (!crypto.subtle)

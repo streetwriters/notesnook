@@ -344,7 +344,7 @@ function NavigationMenu({
                 display: "block"
               }}
             >
-              Notesnook
+              Appojournal
             </Text>
           </Flex>
           <Flex sx={{ gap: "small", alignItems: "center" }}>
