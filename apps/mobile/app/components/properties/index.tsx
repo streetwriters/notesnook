@@ -295,12 +295,19 @@ export const Properties = ({
               <ReminderTime
                 reminder={item}
                 style={{
+                  width: "100%",
                   justifyContent: "flex-start",
                   borderWidth: 0,
-                  alignSelf: "flex-start",
-                  backgroundColor: "transparent",
-                  paddingHorizontal: 0,
+                  borderRadius: Radius.XS,
+                  backgroundColor: colors.selected.background,
+                  paddingHorizontal: Spacing.LEVEL_1_10,
                   paddingVertical: Spacing.LEVEL_0_6
+                }}
+                buttonType={{ text: colors.primary.accent }}
+                fontFamily="MEDIUM"
+                textStyle={{
+                  marginLeft: Spacing.LEVEL_0_6,
+                  marginRight: 0
                 }}
                 fontSize={AppFontSize.xs}
               />
