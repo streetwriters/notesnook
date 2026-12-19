@@ -222,6 +222,7 @@ export function Attachment({
         td: {
           p: 0,
           fontSize: "xs",
+          lineHeight: "text",
           color: "paragraph",
           whiteSpace: "nowrap",
           overflow: "hidden",
