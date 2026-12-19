@@ -1,0 +1,171 @@
+// Integration tests for the sync server. Start it first with
+//   npm run dev   (in servers/sync)
+// then run: npm test
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
+
+const BASE = process.env.SYNC_URL || "http://127.0.0.1:8788";
+const b64 = (n) => randomBytes(n).toString("base64");
+
+async function call(method, path, { token, body, raw } = {}) {
+  const headers = {};
+  if (token) headers.Authorization = `Bearer ${token}`;
+  if (body) headers["Content-Type"] = "application/json";
+  const res = await fetch(BASE + path, {
+    method,
+    headers,
+    body: raw ?? (body ? JSON.stringify(body) : undefined)
+  });
+  const type = res.headers.get("content-type") || "";
+  const data = type.includes("json") ? await res.json() : await res.arrayBuffer();
+  return { status: res.status, data, headers: res.headers };
+}
+
+const username = "test" + randomBytes(4).toString("hex");
+const salt = b64(16);
+const authKey = b64(32);
+let token;
+
+test("health", async () => {
+  const r = await call("GET", "/api/health");
+  assert.equal(r.status, 200);
+  assert.equal(r.data.sync, true);
+  assert.equal(r.headers.get("cache-control"), "no-store");
+});
+
+test("params for unknown user give a stable fake salt", async () => {
+  const a = await call("GET", `/api/auth/params?username=${username}`);
+  const b = await call("GET", `/api/auth/params?username=${username}`);
+  assert.equal(a.status, 200);
+  assert.equal(a.data.salt, b.data.salt);
+  assert.equal(a.data.kdf.alg, "argon2id");
+});
+
+test("register", async () => {
+  const bad = await call("POST", "/api/auth/register", {
+    body: { username: "A!", salt, authKey, keyBundle: "x" }
+  });
+  assert.equal(bad.status, 400);
+  const r = await call("POST", "/api/auth/register", {
+    body: { username, salt, authKey, keyBundle: "bundle-1" }
+  });
+  assert.equal(r.status, 201);
+  assert.ok(r.data.token);
+  token = r.data.token;
+  const dup = await call("POST", "/api/auth/register", {
+    body: { username, salt, authKey, keyBundle: "bundle-1" }
+  });
+  assert.equal(dup.status, 409);
+  const p = await call("GET", `/api/auth/params?username=${username}`);
+  assert.equal(p.data.salt, salt);
+});
+
+test("login", async () => {
+  const wrong = await call("POST", "/api/auth/login", {
+    body: { username, authKey: b64(32) }
+  });
+  assert.equal(wrong.status, 401);
+  const r = await call("POST", "/api/auth/login", { body: { username, authKey } });
+  assert.equal(r.status, 200);
+  assert.equal(r.data.keyBundle, "bundle-1");
+  const acc = await call("GET", "/api/account", { token: r.data.token });
+  assert.equal(acc.data.username, username);
+  const out = await call("POST", "/api/auth/logout", { token: r.data.token });
+  assert.equal(out.status, 200);
+  const after = await call("GET", "/api/account", { token: r.data.token });
+  assert.equal(after.status, 401);
+});
+
+test("requests without a token are refused", async () => {
+  assert.equal((await call("GET", "/api/sync/pull")).status, 401);
+  assert.equal((await call("GET", "/api/account", { token: b64(32) })).status, 401);
+});
+
+test("push and pull", async () => {
+  const p1 = await call("POST", "/api/sync/push", {
+    token,
+    body: { items: [{ id: "a", data: "cipher-a" }, { id: "b", data: "cipher-b" }] }
+  });
+  assert.equal(p1.status, 200);
+  assert.equal(p1.data.seq, 2);
+  const all = await call("GET", "/api/sync/pull?since=0", { token });
+  assert.deepEqual(all.data.items.map((i) => i.id), ["a", "b"]);
+  assert.equal(all.data.more, false);
+
+  // update a, delete b
+  await call("POST", "/api/sync/push", {
+    token,
+    body: { items: [{ id: "a", data: "cipher-a2" }, { id: "b", data: null }] }
+  });
+  const since = await call("GET", "/api/sync/pull?since=2", { token });
+  assert.deepEqual(since.data.items, [
+    { id: "a", seq: 3, data: "cipher-a2" },
+    { id: "b", seq: 4, data: null }
+  ]);
+  assert.equal(since.data.seq, 4);
+
+  const paged = await call("GET", "/api/sync/pull?since=0&limit=1", { token });
+  assert.equal(paged.data.items.length, 1);
+  assert.equal(paged.data.more, true);
+
+  const acc = await call("GET", "/api/account", { token });
+  assert.equal(acc.data.usage.bytes, "cipher-a2".length);
+});
+
+test("push validation", async () => {
+  const bad = await call("POST", "/api/sync/push", {
+    token,
+    body: { items: [{ id: "../x", data: "y" }] }
+  });
+  assert.equal(bad.status, 400);
+  const many = await call("POST", "/api/sync/push", {
+    token,
+    body: { items: Array.from({ length: 101 }, (_, i) => ({ id: "i" + i, data: "x" })) }
+  });
+  assert.equal(many.status, 413);
+});
+
+test("files", async () => {
+  const blob = randomBytes(1000);
+  const up = await call("PUT", "/api/files/file1", { token, raw: blob });
+  assert.equal(up.status, 200);
+  const down = await call("GET", "/api/files/file1", { token });
+  assert.equal(down.status, 200);
+  assert.deepEqual(Buffer.from(down.data), blob);
+  const del = await call("DELETE", "/api/files/file1", { token });
+  assert.equal(del.status, 200);
+  assert.equal((await call("GET", "/api/files/file1", { token })).status, 404);
+});
+
+test("change password keeps data and ends other sessions", async () => {
+  const other = (await call("POST", "/api/auth/login", { body: { username, authKey } })).data.token;
+  const newAuthKey = b64(32);
+  const wrong = await call("PUT", "/api/account/password", {
+    token,
+    body: { authKey: b64(32), newSalt: b64(16), newAuthKey, newKeyBundle: "bundle-2" }
+  });
+  assert.equal(wrong.status, 403);
+  const r = await call("PUT", "/api/account/password", {
+    token,
+    body: { authKey, newSalt: b64(16), newAuthKey, newKeyBundle: "bundle-2" }
+  });
+  assert.equal(r.status, 200);
+  assert.equal((await call("GET", "/api/account", { token: other })).status, 401);
+  const login = await call("POST", "/api/auth/login", { body: { username, authKey: newAuthKey } });
+  assert.equal(login.data.keyBundle, "bundle-2");
+  const pulled = await call("GET", "/api/sync/pull", { token });
+  assert.equal(pulled.data.items.length, 2);
+
+  const del = await call("DELETE", "/api/account", { token, body: { authKey: newAuthKey } });
+  assert.equal(del.status, 200);
+  assert.equal((await call("GET", "/api/account", { token })).status, 401);
+});
+
+test("failed logins are rate limited", async () => {
+  const name = "rl" + randomBytes(4).toString("hex");
+  let last;
+  for (let i = 0; i < 11; i++)
+    last = await call("POST", "/api/auth/login", { body: { username: name, authKey: b64(32) } });
+  assert.equal(last.status, 429);
+});
