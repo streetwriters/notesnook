@@ -28,14 +28,14 @@ import {
 } from "@tiptap/pm/state";
 
 export type JournalTimestampOptions = {
-  /** Insert a timestamp at the start of each new line made with Enter. */
+  /** Add a timestamp at the end of each line when Enter starts a new one. */
   enabled: boolean;
   /** Locale for the timestamp, e.g. "it-IT". Defaults to the browser's. */
   locale?: string;
 };
 
 /**
- * "[19 dic 2026, 08:46] " in the user's language. Uses the month name so
+ * "[19 dic 2026, 08:46]" in the user's language. Uses the month name so
  * the date can't be misread (19/12 vs 12/19).
  */
 export function formatJournalTimestamp(date: Date, locale?: string) {
@@ -46,13 +46,11 @@ export function formatJournalTimestamp(date: Date, locale?: string) {
     hour: "2-digit",
     minute: "2-digit"
   }).format(date);
-  return `[${formatted}] `;
+  return `[${formatted}]`;
 }
 
-/** A line that holds only a timestamp (what an "empty" journal line is). */
-const LONE_TIMESTAMP = /^\[[^\]\n]{1,40}\] ?$/;
-/** A line that already starts with a timestamp. */
-const LEADING_TIMESTAMP = /^\[[^\]\n]{1,40}\] /;
+/** A line that already ends with a timestamp. */
+const TRAILING_TIMESTAMP = /\[[^\]\n]{1,40}\]\s*$/;
 
 const journalTimestampKey = new PluginKey("journalTimestamp");
 
@@ -156,29 +154,27 @@ export const JournalTimestamp = Extension.create<JournalTimestampOptions>({
 
           const split = findSplit(oldState, newState);
           if (!split) return null;
-          const { before, after, afterStart } = split;
+          const { before, afterStart } = split;
 
-          // Enter at the start of a stamped line: the stamp moved down with
-          // the text, nothing to add.
-          if (LEADING_TIMESTAMP.test(after.textContent)) return null;
+          // Only a line with text gets a timestamp: a blank line stays
+          // blank, and a line that already ends with one (Enter pressed
+          // again at the end of an old entry) isn't stamped twice.
+          const text = before.textContent;
+          if (text.trim().length === 0) return null;
+          if (TRAILING_TIMESTAMP.test(text)) return null;
 
-          const stamp = formatJournalTimestamp(new Date(), options.locale);
+          // The line just written ends 2 positions before the new line
+          // starts (closing + opening paragraph tokens).
+          const beforeEnd = afterStart - 2;
+          const stamp =
+            (/\s$/.test(text) ? "" : " ") +
+            formatJournalTimestamp(new Date(), options.locale);
           const tr = newState.tr;
-          tr.insertText(stamp, afterStart);
-
-          // Enter on a line holding only a stamp: clear that line, so a
-          // blank line between entries stays blank instead of stacking
-          // empty stamps.
-          if (
-            after.content.size === 0 &&
-            LONE_TIMESTAMP.test(before.textContent)
-          ) {
-            const beforeStart = afterStart - 2 - before.content.size;
-            tr.delete(beforeStart, beforeStart + before.content.size);
-          }
-
-          const cursor = tr.mapping.map(afterStart, -1) + stamp.length;
-          tr.setSelection(TextSelection.create(tr.doc, cursor));
+          // Plain text, without the marks (bold, links...) of the line.
+          tr.insert(beforeEnd, newState.schema.text(stamp));
+          tr.setSelection(
+            TextSelection.create(tr.doc, tr.mapping.map(afterStart))
+          );
           tr.setMeta(journalTimestampKey, true);
           return tr;
         }

@@ -161,7 +161,7 @@ export const EditorSettings: SettingsGroup[] = [
         key: "journal-timestamps",
         title: "Journal mode",
         description:
-          "Start every new line with the date and time, like [19 Dec 2026, 08:46].",
+          "When you press Enter, end the line you just wrote with the date and time, like [19 Dec 2026, 08:46].",
         onStateChange: (listener) =>
           useSettingStore.subscribe((c) => c.journalTimestamps, listener),
         components: [

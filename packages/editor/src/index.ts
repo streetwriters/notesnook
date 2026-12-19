@@ -142,7 +142,7 @@ export type TiptapOptions = EditorOptions &
     isMobile?: boolean;
     doubleSpacedLines?: boolean;
     enableFontLigatures?: boolean;
-    /** Journal mode: timestamp each new paragraph started with Enter. */
+    /** Journal mode: Enter adds a timestamp at the end of the line just written. */
     journalTimestamps?: boolean;
   } & {
     placeholder: string;
