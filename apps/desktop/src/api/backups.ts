@@ -18,7 +18,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { initTRPC } from "@trpc/server";
-import { createWriteStream, mkdirSync } from "node:fs";
+import { createWriteStream, mkdirSync, type WriteStream } from "node:fs";
+import { rm } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
 import { config } from "../utils/config";
@@ -27,20 +28,45 @@ import { app } from "electron";
 
 const t = initTRPC.create();
 
-const activeStreams = new Map<string, NodeJS.WritableStream>();
+const activeStreams = new Map<
+  string,
+  { stream: WriteStream; path: string; error?: Error }
+>();
 
 function generateId() {
   return Math.random().toString(36).slice(2);
 }
 
-function getStreamOrThrow(id: string, operation: "write" | "close") {
-  const stream = activeStreams.get(id);
-  if (!stream) {
+async function getStreamOrThrow(id: string, operation: "write" | "close") {
+  const entry = activeStreams.get(id);
+  if (!entry) {
     throw new Error(
       `Backup stream not found during ${operation}. The stream may have already been closed or was never opened. Stream id: ${id}`
     );
   }
-  return stream;
+  if (entry.error) return discardAndThrow(id, entry.error);
+  return entry.stream;
+}
+
+async function discard(id: string) {
+  const entry = activeStreams.get(id);
+  if (!entry) return;
+  activeStreams.delete(id);
+  await new Promise<void>((resolve) => {
+    if (entry.stream.closed) return resolve();
+    entry.stream.once("close", () => resolve());
+    entry.stream.destroy();
+  });
+  await rm(entry.path, { force: true });
+}
+
+async function discardAndThrow(id: string, error: Error): Promise<never> {
+  try {
+    await discard(id);
+  } catch {
+    // the original error wins
+  }
+  throw error;
 }
 
 export const backupsRouter = t.router({
@@ -68,38 +94,61 @@ export const backupsRouter = t.router({
 
       mkdirSync(resolvedBackupDir, { recursive: true });
       const stream = createWriteStream(backupPath, { encoding: "utf-8" });
+      const entry: { stream: WriteStream; path: string; error?: Error } = {
+        stream,
+        path: backupPath
+      };
+      // A failed write also emits "error"; without a listener that would be
+      // an uncaught exception. write and close throw the stored error.
+      stream.on("error", (e) => (entry.error = e));
       const id = generateId();
-      activeStreams.set(id, stream);
+      activeStreams.set(id, entry);
       return id;
     }),
 
   write: t.procedure
     .input(z.object({ id: z.string(), chunk: z.string() }))
-    .mutation(({ input }) => {
-      const stream = getStreamOrThrow(input.id, "write");
-      return new Promise<void>((resolve, reject) => {
-        stream.write(Buffer.from(input.chunk, "base64"), (err) =>
-          err ? reject(err) : resolve()
+    .mutation(async ({ input }) => {
+      const stream = await getStreamOrThrow(input.id, "write");
+      try {
+        await new Promise<void>((resolve, reject) => {
+          stream.write(Buffer.from(input.chunk, "base64"), (err) =>
+            err ? reject(err) : resolve()
+          );
+        });
+      } catch (e) {
+        await discardAndThrow(
+          input.id,
+          activeStreams.get(input.id)?.error ?? (e as Error)
         );
-      });
+      }
     }),
 
   close: t.procedure
     .input(z.object({ id: z.string() }))
-    .mutation(({ input }) => {
-      const stream = getStreamOrThrow(input.id, "close");
-      return new Promise<void>((resolve) => {
-        stream.end(() => {
-          activeStreams.delete(input.id);
-          resolve();
+    .mutation(async ({ input }) => {
+      const stream = await getStreamOrThrow(input.id, "close");
+      try {
+        await new Promise<void>((resolve, reject) => {
+          stream.end((err?: Error | null) => (err ? reject(err) : resolve()));
         });
-      });
-    })
+      } catch (e) {
+        await discardAndThrow(
+          input.id,
+          activeStreams.get(input.id)?.error ?? (e as Error)
+        );
+      }
+      activeStreams.delete(input.id);
+    }),
+
+  abort: t.procedure
+    .input(z.object({ id: z.string() }))
+    .mutation(({ input }) => discard(input.id))
 });
 
 app.on("before-quit", () => {
   try {
-    for (const stream of activeStreams.values()) {
+    for (const { stream } of activeStreams.values()) {
       stream.end();
     }
   } catch {
