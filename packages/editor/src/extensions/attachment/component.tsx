@@ -65,11 +65,9 @@ export function AttachmentComponent(props: ReactNodeViewProps<FileAttachment>) {
       <Text
         as="span"
         sx={{
+          variant: "text.truncate",
           ml: "small",
-          fontSize: "body",
-          whiteSpace: "nowrap",
-          textOverflow: "ellipsis",
-          overflow: "hidden"
+          fontSize: "body"
         }}
       >
         {filename}
