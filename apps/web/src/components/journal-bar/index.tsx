@@ -65,8 +65,9 @@ export function JournalBar() {
         justifyContent: "center",
         gap: 2,
         px: 2,
-        borderBottom: "1px solid var(--separator)",
-        bg: "background-secondary",
+        // Appotree's blue bar with a gold mark.
+        background: "linear-gradient(90deg, #173f5e, #20547b)",
+        borderBottom: "2px solid #edc16b",
         overflow: "hidden"
       }}
     >
@@ -75,9 +76,11 @@ export function JournalBar() {
         title="Rename journal"
         onClick={() => JournalSetupDialog.show({ renameOnly: true })}
         sx={{
-          bg: "transparent",
+          bg: "rgba(255,255,255,0.12)",
+          ":hover": { bg: "rgba(255,255,255,0.2) !important" },
           p: 0,
-          px: 1,
+          px: 2,
+          borderRadius: "default",
           minWidth: 0,
           maxWidth: "50%"
         }}
@@ -87,7 +90,7 @@ export function JournalBar() {
           sx={{
             fontWeight: "bold",
             fontSize: "body",
-            color: "heading",
+            color: "#ffffff",
             whiteSpace: "nowrap",
             overflow: "hidden",
             textOverflow: "ellipsis",
@@ -113,24 +116,22 @@ export function JournalBar() {
           border: "1px solid",
           borderColor: online
             ? sessionExpired || syncState === "failed"
-              ? "var(--accent-error)"
-              : "var(--accent)"
-            : "var(--border)",
-          bg: "background"
+              ? "#f7a19b"
+              : "#8fd3a6"
+            : "rgba(255,255,255,0.45)",
+          bg: "transparent",
+          ":hover": { bg: "rgba(255,255,255,0.12) !important" }
         }}
       >
         {online ? (
-          <CloudLock
-            size={14}
-            color={sessionExpired ? "icon-error" : "accent"}
-          />
+          <CloudLock size={14} color={sessionExpired ? "#f7a19b" : "#c8f0d5"} />
         ) : (
-          <LocalDisk size={14} color="icon" />
+          <LocalDisk size={14} color="#ffffff" />
         )}
         <Text
           sx={{
             fontSize: "subBody",
-            color: "paragraph",
+            color: "#e9f1f7",
             whiteSpace: "nowrap",
             overflow: "hidden",
             textOverflow: "ellipsis"
@@ -144,7 +145,7 @@ export function JournalBar() {
         title="Appojournal version"
         sx={{
           fontSize: "subBody",
-          color: "paragraph-secondary",
+          color: "#edc16b",
           whiteSpace: "nowrap",
           flexShrink: 0
         }}
