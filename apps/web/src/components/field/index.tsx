@@ -105,7 +105,6 @@ const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
             flexDirection: "column",
             fontSize: "xs",
             color: "paragraph-secondary",
-            lineHeight: 1.2,
             ...styles?.label
           }}
         >

@@ -486,7 +486,14 @@ function NavigationMenu({
             }}
           >
             <Plus size={15} color="accentForeground" />
-            {isCollapsed ? null : strings.newNote()}
+            {isCollapsed ? null : (
+              <Box
+                as="span"
+                sx={{ variant: "text.truncate", display: "block" }}
+              >
+                {strings.newNote()}
+              </Box>
+            )}
           </Button>
         ) : null}
       </Flex>
