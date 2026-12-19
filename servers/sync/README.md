@@ -63,6 +63,35 @@ The tables are created automatically on first use.
 Without the `DB` binding the app still works in local-only mode, and
 `/api/*` answers `503 sync_not_configured`.
 
+## Optional: e-mail alert on every sign-in
+
+The site owner can get an e-mail each time the app is unlocked with the
+passphrase, and each time someone signs in to (or creates) a sync account.
+The e-mail says what happened, the username (for sync), the browser and
+system, the IP address with an estimated place, and the time. It never
+contains journal content. Alerts are off unless both variables below are set.
+
+1. Create a free account at [Resend](https://resend.com) (3,000 e-mails a
+   month). Without a domain of your own, Resend only delivers to the address
+   you signed up with, which is fine for alerts to yourself.
+2. In Resend, create an API key with "Sending access".
+3. In the Pages project → **Settings → Variables and Secrets**, add:
+   * `ALERT_EMAIL_TO` (text): where alerts go, e.g. `you@example.com`
+     (comma-separated for more than one)
+   * `RESEND_API_KEY` (secret): the key from step 2
+   * optional: `ALERT_EMAIL_FROM` (needs a domain verified in Resend;
+     default `Appojournal <onboarding@resend.dev>`), `ALERT_TIMEZONE`
+     (default `Europe/Rome`)
+4. Redeploy. `https://<your-site>/api/health` should show `"alerts": true`.
+
+To stop anyone from flooding the inbox, `POST /api/alerts/unlock` is capped
+at 10 alerts per IP and 60 in total per hour. Failed attempts send nothing.
+
+Privacy trade-off: with alerts on, every unlock makes the app call the
+site's own server once, so the server (and Resend) learn the IP and time of
+each unlock. Nothing is sent when alerts are off, or when the device is
+offline, and the unlock never waits for it.
+
 ## Develop and test
 
 ```sh
@@ -70,5 +99,9 @@ cd servers/sync
 npm install
 npm run dev        # local server with a local D1 and R2 on :8788
 npm test           # in a second terminal
+
+# e-mail alerts, against a fake Resend started by the test itself:
+npm run dev:alerts
+ALERTS=1 npm test
 npm run typecheck
 ```

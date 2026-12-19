@@ -57,6 +57,16 @@ export interface Env {
   QUOTA_BYTES?: string;
   /** Set to "false" to stop new sign-ups. */
   REGISTRATION_OPEN?: string;
+  /** E-mail address(es) that get an alert on every sign-in/unlock. */
+  ALERT_EMAIL_TO?: string;
+  /** Resend API key (secret). Alerts are off without it. */
+  RESEND_API_KEY?: string;
+  /** Sender. Default "Appojournal <onboarding@resend.dev>". */
+  ALERT_EMAIL_FROM?: string;
+  /** Time zone used in the alert. Default Europe/Rome. */
+  ALERT_TIMEZONE?: string;
+  /** Override of the Resend endpoint, for tests. */
+  RESEND_API_URL?: string;
 }
 
 export interface User {

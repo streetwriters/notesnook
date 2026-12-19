@@ -18,8 +18,13 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 // Cloudflare Pages Function: every request under /api/ goes to the
 // Appojournal sync server in servers/sync. The bindings (DB = D1 database,
-// FILES = R2 bucket) are set in the Cloudflare Pages project settings.
+// FILES = R2 bucket) and the optional alert variables (ALERT_EMAIL_TO,
+// RESEND_API_KEY) are set in the Cloudflare Pages project settings.
 import { Env, handleApi } from "../../servers/sync/src/index";
 
-export const onRequest = (context: { request: Request; env: Env }) =>
-  handleApi(context.request, context.env);
+export const onRequest = (context: {
+  request: Request;
+  env: Env;
+  waitUntil: (promise: Promise<unknown>) => void;
+}) =>
+  handleApi(context.request, context.env, (p) => context.waitUntil(p));

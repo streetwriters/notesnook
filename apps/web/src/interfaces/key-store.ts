@@ -26,6 +26,7 @@ import createStore from "../common/store";
 import { strings } from "@notesnook/intl";
 import { NNCrypto } from "./nncrypto";
 import { flushPendingSaves } from "../utils/pending-saves";
+import { notifyUnlock } from "../utils/unlock-alert";
 
 // Key chain credentials:
 /**
@@ -301,6 +302,7 @@ class KeyStore extends BaseStore<KeyStore> {
     } else this.#key = key;
 
     this.set({ isLocked: false });
+    notifyUnlock();
   };
 
   disable = async () => {
