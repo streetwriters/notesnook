@@ -31,10 +31,7 @@ import { checkFeature } from "../../common";
 import { AttachFilesDialog } from "../../dialogs/attach-files-dialog";
 import { strings } from "@notesnook/intl";
 import Queue from "p-queue";
-import {
-  isUnreadableInSandbox,
-  unreadableInSandboxMessage
-} from "../../utils/sandboxed-file";
+import { getSandboxReadError } from "../../utils/sandboxed-file";
 
 export async function insertAttachments(
   type: string,
@@ -108,9 +105,8 @@ export async function attachFiles(
       try {
         // Checked before the size limit: an unreadable dropped file reports
         // size 0, which would otherwise surface as a bogus plan-limit error.
-        if (await isUnreadableInSandbox(file)) {
-          throw new Error(unreadableInSandboxMessage(file));
-        }
+        const readError = await getSandboxReadError(file);
+        if (readError) throw new Error(readError);
 
         const allowed = await checkFeature("fileSize", {
           value: file.size,

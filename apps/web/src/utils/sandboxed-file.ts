@@ -22,45 +22,36 @@ import { desktop } from "../common/desktop-bridge";
 /**
  * Inside the Flatpak sandbox, a file dragged or pasted in from the host's
  * file manager arrives as a host path the sandbox can't see (the Flathub
- * build only has access to ~/Documents/Notesnook). Chromium still hands us
- * a `File` for it, but with `size` 0, and reading it throws `NotFoundError`.
- * Files picked through the file chooser come through the document portal
- * and are readable, so this only ever flags dropped/pasted files.
+ * build only has access to ~/Documents/Notesnook). Chromium still hands us a
+ * `File` for it, but with `size` 0, and reading it throws `NotFoundError`.
+ * Files picked through the file chooser come through the document portal and
+ * are readable.
  *
- * Outside Flatpak this always returns false without touching the file.
- * Whether we're in Flatpak is asked of the desktop app itself (not taken
- * from callers or the settings store, which reads false until it loads).
+ * Returns the error to show for such a file, or `undefined` when the file is
+ * fine. Outside Flatpak the file is never read.
  */
-export async function isUnreadableInSandbox(file: File): Promise<boolean> {
-  if (!(await isFlatpak())) return false;
-  // A file the sandbox can't see always reports size 0, so any non-empty
-  // file is readable and we skip the extra read.
-  if (file.size > 0) return false;
-  try {
-    await file.arrayBuffer();
-    return false;
-  } catch {
-    return true;
-  }
-}
+export async function getSandboxReadError(
+  file: File
+): Promise<string | undefined> {
+  if (file.size > 0 || !(await isFlatpak())) return;
 
-let flatpak: Promise<boolean> | undefined;
-function isFlatpak(): Promise<boolean> {
-  if (!desktop) return Promise.resolve(false);
-  if (flatpak) return flatpak;
-  const answer = desktop.integration.isFlatpak.query().then(
-    (value: boolean | undefined) => !!value,
-    () => {
-      // Without an answer, still check the file rather than skip the check,
-      // and ask again next time instead of caching the failure.
-      flatpak = undefined;
-      return true;
-    }
+  const readable = await file.arrayBuffer().then(
+    () => true,
+    () => false
   );
-  flatpak = answer;
-  return answer;
+  if (readable) return;
+
+  return `Notesnook can't read "${file.name}". The Flatpak version can't open files dragged or pasted from outside the app. Add it from the editor's + menu > Attachment instead.`;
 }
 
-export function unreadableInSandboxMessage(file: File) {
-  return `Notesnook can't read "${file.name}". The Flatpak version can't open files dragged or pasted from outside the app. Add it from the editor's + menu > Attachment instead.`;
+// Asked of the desktop app rather than read from the settings store, which
+// reports `false` until it has loaded.
+let flatpak: boolean | undefined;
+async function isFlatpak() {
+  if (!desktop) return false;
+  flatpak ??= await desktop.integration.isFlatpak
+    .query()
+    .catch(() => undefined);
+  // No answer yet: check the file anyway rather than skip the check.
+  return flatpak ?? true;
 }
