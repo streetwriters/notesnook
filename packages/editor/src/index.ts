@@ -51,6 +51,7 @@ import { CodeBlock } from "./extensions/code-block/index.js";
 import { Codemark } from "./extensions/code-mark/index.js";
 import { DateTime, DateTimeOptions } from "./extensions/date-time/index.js";
 import { JournalTimestamp } from "./extensions/journal-timestamp/index.js";
+import { NoteLinkTrigger } from "./extensions/note-link-trigger/index.js";
 import { EmbedNode } from "./extensions/embed/index.js";
 import FontFamily from "./extensions/font-family/index.js";
 import FontSize from "./extensions/font-size/index.js";
@@ -351,6 +352,7 @@ const useTiptap = (
         }),
         DateTime.configure({ dateFormat, timeFormat, dayFormat }),
         JournalTimestamp.configure({ enabled: journalTimestamps }),
+        NoteLinkTrigger,
         KeyMap,
         WebClipNode,
         AudioNode,

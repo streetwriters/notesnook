@@ -29,7 +29,7 @@ import { useKeyboardListNavigation } from "../../hooks/use-keyboard-list-navigat
 import { CustomScrollbarsVirtualList, waitForElement } from "../list-container";
 
 export type VirtualizedTreeHandle<T> = {
-  refresh: () => void;
+  refresh: (expandIds?: string[]) => void;
   resetAndRefresh: () => void;
   refreshItem: (
     index: number,
@@ -99,7 +99,8 @@ export function VirtualizedTree<T>(props: TreeViewProps<T>) {
   useImperativeHandle(
     treeRef,
     () => ({
-      async refresh() {
+      async refresh(expandIds?: string[]) {
+        for (const id of expandIds || []) expandedIds[id] = true;
         const { children } = await fetchChildren(
           { id: rootId, depth: -1, data: {} as T, hasChildren: true },
           expandedIds,

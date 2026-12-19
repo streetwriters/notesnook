@@ -21,6 +21,11 @@ import { memo } from "react";
 import MDIIcon from "@mdi/react";
 import {
   mdiPlus,
+  mdiFolderOutline,
+  mdiFileTreeOutline,
+  mdiDragVertical,
+  mdiFolderPlusOutline,
+  mdiNotePlusOutline,
   mdiMinus,
   mdiBookOutline,
   mdiNotebookOutline,
@@ -566,6 +571,11 @@ export const Desktop = createIcon(mdiDesktopClassic);
 export const Notification = createIcon(mdiBellBadgeOutline);
 export const Servers = createIcon(mdiServerSecurity);
 export const Calendar = createIcon(mdiCalendarBlank);
+export const Folder = createIcon(mdiFolderOutline);
+export const FileTree = createIcon(mdiFileTreeOutline);
+export const DragHandle = createIcon(mdiDragVertical);
+export const FolderPlus = createIcon(mdiFolderPlusOutline);
+export const NotePlus = createIcon(mdiNotePlusOutline);
 
 export const WindowMinimize = createIcon("M4 20v-2h16v2H4Z");
 export const WindowMaximize = createIcon("M4 20V4h16v16Zm2-2h12V6H6ZM6 6v12Z");
