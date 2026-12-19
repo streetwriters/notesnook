@@ -19,7 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { describe, expect, test, vi } from "vitest";
 
-// @notesnook/core and @notesnook/intl are aliased to stubs in vitest.config.ts
+
 vi.mock("../src/database.js", () => ({
   database: {
     user: {
