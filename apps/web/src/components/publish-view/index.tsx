@@ -341,14 +341,12 @@ function PublishedLinkCard({
           target="_blank"
           href={url ?? "#"}
           sx={{
+            variant: "text.truncate",
             fontFamily: "body",
             display: "block",
             minWidth: 0,
             color: "accent",
-            textOverflow: "ellipsis",
-            whiteSpace: "nowrap",
             textDecoration: "none",
-            overflow: "hidden",
             fontSize: "xs"
           }}
         >

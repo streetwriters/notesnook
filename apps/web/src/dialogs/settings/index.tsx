@@ -527,9 +527,7 @@ function SettingsSideBar(props: SettingsSideBarProps) {
                 <Text
                   variant="sectionHeading"
                   sx={{
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                    whiteSpace: "nowrap"
+                    variant: "text.truncate"
                   }}
                 >
                   {group.title}

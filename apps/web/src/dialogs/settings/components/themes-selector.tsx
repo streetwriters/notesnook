@@ -391,12 +391,10 @@ function ThemeItem(props: ThemeItemProps) {
           <Text
             variant="body"
             sx={{
+              variant: "text.truncate",
               fontSize: "md",
               fontWeight: 500,
-              color: "heading",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap"
+              color: "heading"
             }}
           >
             {theme.name}

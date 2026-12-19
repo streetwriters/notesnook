@@ -73,8 +73,8 @@ export function RadioButton(props: RadioButtonProps) {
       {proIcon}
       <Text
         sx={{
-          overflow: "hidden",
-          textOverflow: "ellipsis",
+          variant: "text.truncate",
+          whiteSpace: "normal",
           color: selected ? "paragraph-selected" : "paragraph",
           fontWeight: selected ? 500 : 400,
           fontSize: "sm"

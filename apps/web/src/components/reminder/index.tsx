@@ -137,13 +137,11 @@ function Reminder(props: ReminderProps) {
                 data-test-id="title"
                 dir="auto"
                 sx={{
+                  variant: "text.truncate",
                   color: "heading",
                   fontSize: compact ? "xs" : "sm",
                   fontWeight: compact ? 400 : 600,
-                  overflow: "hidden",
-                  textDecoration: completed ? "line-through" : "none",
-                  textOverflow: "ellipsis",
-                  whiteSpace: "nowrap"
+                  textDecoration: completed ? "line-through" : "none"
                 }}
               >
                 {reminder.title}
@@ -197,12 +195,10 @@ function Reminder(props: ReminderProps) {
             data-test-id="description"
             dir="auto"
             sx={{
+              variant: "text.truncate",
               ml: "spacing8",
               color: "paragraph",
-              fontSize: "xs",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap"
+              fontSize: "xs"
             }}
           >
             {reminder.description}

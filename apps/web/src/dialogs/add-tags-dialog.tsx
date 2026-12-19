@@ -183,13 +183,11 @@ function TagItem(props: { tag: Tag }) {
           data-test-id="tag-title"
           title={tag.title}
           sx={{
+            variant: "text.truncate",
             flex: 1,
             minWidth: 0,
             color: isHighlighted ? "paragraph-selected" : "paragraph",
-            fontSize: "sm",
-            textOverflow: "ellipsis",
-            whiteSpace: "nowrap",
-            overflow: "hidden"
+            fontSize: "sm"
           }}
         >
           {tag.title}

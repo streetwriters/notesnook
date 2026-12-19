@@ -413,12 +413,10 @@ export function NotebookItem(props: {
             data-test-id="notebook-title"
             title={notebook.title}
             sx={{
+              variant: "text.truncate",
               minWidth: 0,
               color: isSelected ? "paragraph-selected" : "paragraph",
-              fontSize: "sm",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap",
-              overflow: "hidden"
+              fontSize: "sm"
             }}
           >
             {notebook.title}

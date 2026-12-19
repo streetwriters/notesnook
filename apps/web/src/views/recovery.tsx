@@ -669,12 +669,10 @@ function AuthenticatedAsCard({ user }: { user: User }) {
         <Flex sx={{ flexDirection: "column", gap: "spacing3", minWidth: 0 }}>
           <Text
             sx={{
+              variant: "text.truncate",
               color: "heading",
               fontSize: "sm",
-              fontWeight: 500,
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap"
+              fontWeight: 500
             }}
           >
             Authenticated as {user.email}

@@ -813,8 +813,7 @@ function Tab(props: TabProps) {
           data-test-id="tab-title"
           variant="body"
           sx={{
-            whiteSpace: "nowrap",
-            textOverflow: "ellipsis",
+            variant: "text.truncate",
             overflowX: "hidden",
             pointerEvents: "none",
             maxWidth: 120,

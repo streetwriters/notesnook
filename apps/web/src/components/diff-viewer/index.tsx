@@ -96,10 +96,8 @@ function DiffViewer(props: DiffViewerProps) {
       <Text
         variant="heading"
         sx={{
+          variant: "text.truncate",
           flexShrink: 0,
-          whiteSpace: "nowrap",
-          overflow: "hidden",
-          textOverflow: "ellipsis",
           textAlign: "center",
           paddingTop: 10
         }}

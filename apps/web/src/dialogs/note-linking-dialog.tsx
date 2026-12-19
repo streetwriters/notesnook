@@ -389,12 +389,10 @@ function NoteItem(props: {
       <NoteIconTile />
       <Text
         sx={{
+          variant: "text.truncate",
           fontSize: "xs",
           color: "paragraph",
-          minWidth: 0,
-          overflow: "hidden",
-          textOverflow: "ellipsis",
-          whiteSpace: "nowrap"
+          minWidth: 0
         }}
       >
         {note.title}
@@ -449,13 +447,11 @@ function SelectedNoteItem(
           <Text
             title={note.title}
             sx={{
+              variant: "text.truncate",
               fontSize: "xs",
               fontWeight: 500,
               color: "paragraph-selected",
-              minWidth: 0,
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap"
+              minWidth: 0
             }}
           >
             {note.title}
