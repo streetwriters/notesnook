@@ -30,11 +30,7 @@ export async function isSandboxedFile(file: File): Promise<boolean> {
   );
 }
 
-let flatpak: boolean | undefined;
 async function isFlatpak() {
   if (!desktop) return false;
-  flatpak ??= await desktop.integration.isFlatpak
-    .query()
-    .catch(() => undefined);
-  return flatpak ?? true;
+  return await desktop.integration.isFlatpak.query().catch(() => true);
 }

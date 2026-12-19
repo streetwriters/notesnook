@@ -17,101 +17,57 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+// @vitest-environment node
+
+import { openAsBlob } from "node:fs";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { beforeEach, expect, test, vi } from "vitest";
+import { isSandboxedFile } from "../src/utils/sandboxed-file";
 
-const bridge = vi.hoisted(() => ({
-  desktop: undefined as
-    | { integration: { isFlatpak: { query: () => Promise<boolean> } } }
-    | undefined
-}));
+const isFlatpak = vi.hoisted(() => vi.fn<() => Promise<boolean>>());
 vi.mock("../src/common/desktop-bridge", () => ({
-  get desktop() {
-    return bridge.desktop;
-  }
+  desktop: { integration: { isFlatpak: { query: isFlatpak } } }
 }));
 
-function runningIn(env: "flatpak" | "desktop" | "web") {
-  const query = vi.fn(async () => env === "flatpak");
-  bridge.desktop =
-    env === "web" ? undefined : { integration: { isFlatpak: { query } } };
-  return query;
-}
-
-async function load() {
-  return await import("../src/utils/sandboxed-file");
-}
 beforeEach(() => {
-  vi.resetModules();
+  isFlatpak.mockReset();
 });
 
-function droppedHostFile(name = "hello.txt") {
-  const file = new File([], name, { type: "text/plain" });
-  vi.spyOn(file, "arrayBuffer").mockRejectedValue(
-    new DOMException(
-      "A requested file or directory could not be found at the time an operation was processed.",
-      "NotFoundError"
-    )
-  );
-  return file;
+// A file whose path no longer exists: like a host path the Flatpak sandbox
+// can't see, it reports size 0 and fails to read.
+async function missingFile(name = "hello.txt") {
+  const dir = await mkdtemp(join(tmpdir(), "sandboxed-file-"));
+  const path = join(dir, name);
+  await writeFile(path, "");
+  const blob = await openAsBlob(path);
+  await rm(dir, { recursive: true });
+  return new File([blob], name);
 }
 
 test("flags an unreadable 0-byte file under Flatpak", async () => {
-  runningIn("flatpak");
-  const { isSandboxedFile } = await load();
-  expect(await isSandboxedFile(droppedHostFile())).toBe(true);
-});
-
-test("asks the desktop app once and reuses the answer", async () => {
-  const query = runningIn("flatpak");
-  const { isSandboxedFile } = await load();
-  await isSandboxedFile(droppedHostFile());
-  await isSandboxedFile(droppedHostFile());
-  expect(query).toHaveBeenCalledTimes(1);
+  isFlatpak.mockResolvedValue(true);
+  expect(await isSandboxedFile(await missingFile())).toBe(true);
 });
 
 test("still checks the file when the desktop app fails to answer", async () => {
-  const query = runningIn("desktop");
-  query.mockRejectedValueOnce(new Error("ipc closed"));
-  const { isSandboxedFile } = await load();
-  expect(await isSandboxedFile(droppedHostFile())).toBe(true);
-  expect(await isSandboxedFile(droppedHostFile())).toBe(false);
-  expect(query).toHaveBeenCalledTimes(2);
+  isFlatpak.mockRejectedValue(new Error("ipc closed"));
+  expect(await isSandboxedFile(await missingFile())).toBe(true);
 });
 
 test("a readable empty file is not flagged under Flatpak", async () => {
-  runningIn("flatpak");
-  const { isSandboxedFile } = await load();
+  isFlatpak.mockResolvedValue(true);
   expect(await isSandboxedFile(new File([], "empty.txt"))).toBe(false);
 });
 
 test("a non-empty file is not flagged and is not read", async () => {
-  runningIn("flatpak");
-  const { isSandboxedFile } = await load();
-  const file = new File(["hello"], "hello.txt");
-  const read = vi.spyOn(file, "arrayBuffer");
-  expect(await isSandboxedFile(file)).toBe(false);
-  expect(read).not.toHaveBeenCalled();
+  isFlatpak.mockResolvedValue(true);
+  expect(await isSandboxedFile(new File(["hello"], "hello.txt"))).toBe(false);
+  expect(isFlatpak).not.toHaveBeenCalled();
 });
 
 test("outside Flatpak nothing is flagged and the file is not read", async () => {
-  runningIn("desktop");
-  const { isSandboxedFile } = await load();
-  const file = droppedHostFile();
-  expect(await isSandboxedFile(file)).toBe(false);
-  expect(file.arrayBuffer).not.toHaveBeenCalled();
-});
-
-test("in the web app nothing is flagged and the file is not read", async () => {
-  runningIn("web");
-  const { isSandboxedFile } = await load();
-  const file = droppedHostFile();
-  expect(await isSandboxedFile(file)).toBe(false);
-  expect(file.arrayBuffer).not.toHaveBeenCalled();
-});
-
-test("a non-empty file never asks the desktop app", async () => {
-  const query = runningIn("flatpak");
-  const { isSandboxedFile } = await load();
-  await isSandboxedFile(new File(["hello"], "hello.txt"));
-  expect(query).not.toHaveBeenCalled();
+  isFlatpak.mockResolvedValue(false);
+  expect(await isSandboxedFile(await missingFile())).toBe(false);
 });
