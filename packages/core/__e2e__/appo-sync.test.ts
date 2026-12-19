@@ -178,3 +178,76 @@ run(
   },
   120 * 1000
 );
+
+run(
+  "the note tree (sub-notes, folder text) syncs; edits from two devices merge",
+  async () => {
+    const username = "e2et" + Math.random().toString(36).slice(2, 10);
+    const password = "correct horse battery staple";
+
+    const a = await device();
+    await a.appoSync.signup(username, password);
+    const parent = await a.notes.add({
+      title: "Parent",
+      content: content("parent text")
+    });
+    const child = await a.notes.add({
+      title: "Child",
+      content: content("child text")
+    });
+    // A sub-note is a note -> note relation.
+    await a.relations.add(
+      { type: "note", id: parent! },
+      { type: "note", id: child! }
+    );
+    // A folder's own text lives in a note inside the folder.
+    const folder = await a.notebooks.add({ title: "Folder" });
+    const cover = await a.notes.add({
+      id: "c0ffee" + Math.random().toString(16).slice(2, 12),
+      title: "Folder",
+      content: content("folder text")
+    });
+    await a.notes.addToNotebook(folder!, cover!);
+    await a.sync({ type: "full" });
+
+    const b = await device();
+    await b.appoSync.login(username, password);
+    await b.sync({ type: "full" });
+    const children = await b.relations
+      .from({ type: "note", id: parent! }, "note")
+      .get();
+    expect(children.map((r) => r.toId)).toEqual([child]);
+    const inFolder = await b.relations
+      .from({ type: "notebook", id: folder! }, "note")
+      .get();
+    expect(inFolder.map((r) => r.toId)).toEqual([cover]);
+    const coverNote = await b.notes.note(cover!);
+    expect(
+      (await b.content.get(coverNote!.contentId!))?.data as string
+    ).toContain("folder text");
+
+    // Both devices write in the same note before syncing: nothing is lost
+    // and both end with the same text.
+    const p = (...lines: string[]) => lines.map((l) => `<p>${l}</p>`).join("");
+    await a.notes.add({
+      id: parent!,
+      content: { type: "tiptap", data: p("parent text", "line from A") }
+    });
+    await b.notes.add({
+      id: parent!,
+      content: { type: "tiptap", data: p("parent text edited by B") }
+    });
+    await a.sync({ type: "full" });
+    await b.sync({ type: "full" });
+    await a.sync({ type: "full" });
+    const textOf = async (db: Database) =>
+      (await db.content.get((await db.notes.note(parent!))!.contentId!))
+        ?.data as string;
+    const plain = (html: string) => html.replace(/ data-block-id="[^"]*"/g, "");
+    expect(plain(await textOf(b))).toBe(
+      p("parent text edited by B", "line from A")
+    );
+    expect(await textOf(a)).toBe(await textOf(b));
+  },
+  120 * 1000
+);

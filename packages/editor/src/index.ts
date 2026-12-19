@@ -492,4 +492,4 @@ export {
 export { replaceDateTime } from "./extensions/date-time/index.js";
 export { formatJournalTimestamp } from "./extensions/journal-timestamp/index.js";
 export type * from "./extension-imports.js";
-export { type Selection } from "@tiptap/pm/state";
+export { type Selection, TextSelection } from "@tiptap/pm/state";

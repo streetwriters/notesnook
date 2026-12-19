@@ -32,7 +32,8 @@ import {
   sendSyncProgressEvent
 } from "../../common.js";
 import { logger } from "../../logger.js";
-import Merger from "../sync/merger.js";
+import { AppoMerger } from "./merger.js";
+import { textHash } from "../../utils/html-merge.js";
 import { mergeRemoteItems } from "../sync/index.js";
 import { AutoSync } from "../sync/auto-sync.js";
 import { SYNC_ITEM_TYPES, SyncableItemType } from "../sync/types.js";
@@ -82,20 +83,55 @@ export class AppoSyncError extends Error {
 const STATE_KEY = "appoSync";
 const PUSH_BATCH = 100;
 const PULL_LIMIT = 500;
+/** How often to check for changes from other devices while the app is open. */
+const LIVE_INTERVAL = 3 * 1000;
+/** A full check (with list refresh) at least this often. */
 const FETCH_INTERVAL = 60 * 1000;
+const HISTORY_KEY = "appoSyncHistory:";
+/** Recent versions of each note's text kept for merging. */
+const HISTORY_SIZE = 20;
 
-type Payload = { t: SyncableItemType; v: number; d: string };
+/**
+ * `a`: for note text, hashes of the earlier versions it was written on top
+ * of, newest first, so the receiving device can find a version both devices
+ * had and merge from there.
+ */
+type Payload = { t: SyncableItemType; v: number; d: string; a?: string[] };
+type HistoryEntry = { h: string; t: string };
+
+function plainText(json: string) {
+  const item = JSON.parse(json) as {
+    id: string;
+    type?: string;
+    deleted?: boolean;
+    locked?: boolean;
+    data?: unknown;
+  };
+  const text =
+    !item.deleted &&
+    item.type === "tiptap" &&
+    !item.locked &&
+    typeof item.data === "string"
+      ? item.data
+      : undefined;
+  return { id: item.id, text };
+}
 
 export class AppoSync {
   private readonly logger = logger.scope("AppoSync");
   private readonly mutex = new Mutex();
-  private readonly merger: Merger;
+  private readonly merger: AppoMerger;
   private readonly autoSync: AutoSync;
   private fetchTimer?: ReturnType<typeof setInterval>;
+  private liveTimer?: ReturnType<typeof setInterval>;
+  private polling = false;
+  private onVisible = () => {
+    if (globalThis.document?.visibilityState === "visible") this.poll();
+  };
   private state?: AppoSyncState | null;
 
   constructor(private readonly db: Database) {
-    this.merger = new Merger(db);
+    this.merger = new AppoMerger(db);
     this.autoSync = new AutoSync(db, 1000);
   }
 
@@ -387,14 +423,76 @@ export class AppoSync {
     if (this.fetchTimer) return;
     this.autoSync.start();
     this.fetchTimer = setInterval(() => {
+      if (globalThis.document?.visibilityState === "hidden") return;
       this.db.eventManager.publish(EVENTS.databaseSyncRequested, true, false);
     }, FETCH_INTERVAL);
+    this.liveTimer = setInterval(() => this.poll(), LIVE_INTERVAL);
+    globalThis.document?.addEventListener("visibilitychange", this.onVisible);
   }
 
   stopTimers() {
     this.autoSync.stop();
     if (this.fetchTimer) clearInterval(this.fetchTimer);
+    if (this.liveTimer) clearInterval(this.liveTimer);
     this.fetchTimer = undefined;
+    this.liveTimer = undefined;
+    globalThis.document?.removeEventListener(
+      "visibilitychange",
+      this.onVisible
+    );
+  }
+
+  /**
+   * Quick check for changes from other devices, every few seconds while the
+   * app is visible. Changes reach an open note right away; when anything
+   * arrived, a normal sync follows to refresh the lists.
+   */
+  async poll() {
+    if (this.polling || this.mutex.isLocked()) return;
+    if (globalThis.document?.visibilityState === "hidden") return;
+    if (!(await this.isLoggedIn())) return;
+    this.polling = true;
+    try {
+      // Quiet: progress events would show the app as "syncing" for good.
+      const received = await this.mutex.runExclusive(() => this.pull(true));
+      if (received > 0)
+        this.db.eventManager.publish(EVENTS.databaseSyncRequested, true, false);
+    } catch (e) {
+      logger.error(e, "Live sync check failed.");
+    } finally {
+      this.polling = false;
+    }
+  }
+
+  /** Recent versions of a note's text, oldest first. */
+  private async history(id: string): Promise<HistoryEntry[]> {
+    const entries = await this.db.config().getItem(HISTORY_KEY + id);
+    return Array.isArray(entries) ? (entries as HistoryEntry[]) : [];
+  }
+
+  /** Remembers versions of note text that the server has, for later merges. */
+  private async remember(items: string[]) {
+    const config = this.db.config();
+    for (const json of items) {
+      const { id, text } = plainText(json);
+      if (text === undefined) {
+        await config.removeItem(HISTORY_KEY + id);
+        continue;
+      }
+      const h = textHash(text);
+      const entries = (await this.history(id)).filter((e) => e.h !== h);
+      entries.push({ h, t: text });
+      await config.setItem(HISTORY_KEY + id, entries.slice(-HISTORY_SIZE));
+    }
+  }
+
+  private async loadHistory(ids: string[], parents: Map<string, string[]>) {
+    this.merger.history.clear();
+    this.merger.parents = parents;
+    for (const id of ids) {
+      const entries = await this.history(id);
+      if (entries.length) this.merger.history.set(id, entries);
+    }
   }
 
   /** Runs one sync. Returns false when not signed in. */
@@ -515,7 +613,7 @@ export class AppoSync {
     this.startTimers();
   }
 
-  private async pull() {
+  private async pull(quiet = false) {
     const state = await this.requireState();
     const key = dataKeyToSerialized(state.dataKey);
     let seq = state.seq;
@@ -541,24 +639,37 @@ export class AppoSync {
         const decrypted = await this.db.storage().decryptMulti(key, ciphers);
         const byType = new Map<
           SyncableItemType,
-          { items: string[]; ids: string[]; versions: Map<string, number> }
+          {
+            items: string[];
+            ids: string[];
+            versions: Map<string, number>;
+            parents: Map<string, string[]>;
+          }
         >();
         for (const text of decrypted) {
           const payload = JSON.parse(text) as Payload;
           const id = (JSON.parse(payload.d) as { id: string }).id;
           let group = byType.get(payload.t);
           if (!group) {
-            group = { items: [], ids: [], versions: new Map() };
+            group = {
+              items: [],
+              ids: [],
+              versions: new Map(),
+              parents: new Map()
+            };
             byType.set(payload.t, group);
           }
           group.items.push(payload.d);
           group.ids.push(id);
           group.versions.set(id, payload.v);
+          if (Array.isArray(payload.a)) group.parents.set(id, payload.a);
         }
         // Merge in a fixed order (settings and attachments before notes).
         for (const type of SYNC_ITEM_TYPES) {
           const group = byType.get(type);
           if (!group) continue;
+          if (type === "content")
+            await this.loadHistory(group.ids, group.parents);
           const merged = await mergeRemoteItems(
             this.db,
             this.merger,
@@ -568,6 +679,7 @@ export class AppoSync {
             group.ids
           );
           if (!merged) continue;
+          if (type === "content") await this.remember(group.items);
           if (type === "note" || type === "content") {
             for (const item of merged) {
               this.db.eventManager.publish(EVENTS.syncItemMerged, item);
@@ -577,7 +689,8 @@ export class AppoSync {
           }
         }
         received += ciphers.length;
-        sendSyncProgressEvent(this.db.eventManager, "download", received);
+        if (!quiet)
+          sendSyncProgressEvent(this.db.eventManager, "download", received);
       }
 
       seq = page.seq;
@@ -592,6 +705,7 @@ export class AppoSync {
         .where("id", "in", conflicted)
         .set({ conflicted: true })
         .execute();
+    return received;
   }
 
   private async push(force?: boolean) {
@@ -605,8 +719,20 @@ export class AppoSync {
       PUSH_BATCH,
       force || state.pushAll
     )) {
-      const payloads = batch.items.map((d) =>
-        JSON.stringify({ t: batch.type, v: CURRENT_DATABASE_VERSION, d })
+      const payloads = await Promise.all(
+        batch.items.map(async (d) => {
+          const payload: Payload = {
+            t: batch.type,
+            v: CURRENT_DATABASE_VERSION,
+            d
+          };
+          if (batch.type === "content") {
+            const { id, text } = plainText(d);
+            if (text !== undefined)
+              payload.a = (await this.history(id)).map((e) => e.h).reverse();
+          }
+          return JSON.stringify(payload);
+        })
       );
       const ciphers = await storage.encryptMulti(key, payloads);
       const items = await Promise.all(
@@ -623,6 +749,7 @@ export class AppoSync {
         current.token
       );
       await batch.markSynced();
+      if (batch.type === "content") await this.remember(batch.items);
       // If nobody else wrote in between, our own items need no pulling back.
       const unique = new Set(items.map((i) => i.id)).size;
       if (seq - unique === current.seq)
