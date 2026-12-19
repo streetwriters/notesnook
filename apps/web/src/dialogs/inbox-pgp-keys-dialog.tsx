@@ -23,7 +23,7 @@ import { Button } from "@notesnook/ui";
 import Dialog from "../components/dialog";
 import { BaseDialogProps, DialogManager } from "../common/dialog-manager";
 import { db } from "../common/db";
-import Field from "../components/field";
+import { TextAreaField } from "../components/field/textarea-field";
 import { showToast } from "../utils/toast";
 import { SerializedKeyPair } from "@notesnook/crypto";
 import { ConfirmDialog } from "./confirm";
@@ -200,26 +200,13 @@ function KeyField(props: {
 }) {
   const { label, id, value, onChange, placeholder, disabled } = props;
   return (
-    <Field
+    <TextAreaField
       label={label}
       id={id}
       name={id}
-      as="textarea"
       required
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      styles={{
-        input: {
-          px: "spacing4",
-          py: "spacing6",
-          fontSize: "sm",
-          lineHeight: 1.2,
-          minHeight: "100px",
-          height: value ? "165px" : "100px",
-          resize: "vertical",
-          "::placeholder": { fontSize: "xs", color: "paragraph-secondary" }
-        }
-      }}
       placeholder={placeholder}
       disabled={disabled}
     />

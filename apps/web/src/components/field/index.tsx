@@ -17,40 +17,31 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { forwardRef, useId, useState } from "react";
-import { Button, Flex, Text, InputProps, Input, Label } from "@notesnook/ui";
-import { ThemeUIStyleObject } from "@theme-ui/css";
+import { forwardRef, Ref, useId, useState } from "react";
 import { PasswordVisible, PasswordInvisible, Icon } from "../icons";
-import { useStore as useThemeStore } from "../../stores/theme-store";
-import { AuthErrorText } from "../error-text";
+import {
+  FieldBox,
+  FieldBoxProps,
+  FieldFrame,
+  FieldIconButton,
+  FieldIconButtonProps,
+  FieldLayoutSx,
+  FieldTextButton,
+  FieldTextButtonProps
+} from "./field-box";
 
-type Action = {
-  id?: string;
-  testId?: string;
-  onClick?: React.MouseEventHandler<HTMLButtonElement>;
-  disabled?: boolean;
-  icon?: Icon;
-  component?: JSX.Element;
-  hidden?: boolean;
-  sx?: ThemeUIStyleObject;
-};
-export type FieldProps = InputProps & {
+export type FieldProps = Omit<
+  FieldBoxProps,
+  "appearance" | "invalid" | "before" | "after" | "boxRef" | "sx"
+> & {
   label?: string;
-  helpText?: string;
+  description?: string;
   error?: string;
-  inputRef?: React.Ref<HTMLInputElement>;
-  ["data-test-id"]?: string;
-  validate?: (text: string) => boolean;
-  styles?: {
-    input?: ThemeUIStyleObject;
-    label?: ThemeUIStyleObject;
-    helpText?: ThemeUIStyleObject;
-  };
-  action?: Action;
-  rightActions?: Action[];
-  leftActions?: Action[];
-  leftIcon?: Icon;
-  rightIcon?: Icon;
+  icon?: Icon;
+  iconButton?: FieldIconButtonProps;
+  textButton?: FieldTextButtonProps;
+  boxRef?: Ref<HTMLDivElement>;
+  sx?: FieldLayoutSx;
 };
 
 const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
@@ -59,238 +50,57 @@ const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
 ) {
   const {
     label,
-    styles,
-    helpText,
+    description,
     error,
-    action,
+    icon: TrailingIcon,
+    iconButton,
+    textButton,
     sx,
     id,
     type,
-    inputRef,
-    validate,
     disabled,
-    leftIcon: LeftIcon,
-    rightIcon: RightIcon,
-    ...inputProps
+    ...boxProps
   } = props;
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
-  const colorScheme = useThemeStore((state) => state.colorScheme);
-  const [isValid, setIsValid] = useState(true);
   const errorId = useId();
-  const rightActions = props.rightActions
-    ? props.rightActions.filter((a) => !a.hidden)
-    : action && !action.hidden
-    ? [action]
-    : [];
-  const leftActions = props.leftActions
-    ? props.leftActions.filter((a) => !a.hidden)
-    : [];
+  const isPassword = type === "password";
 
   return (
-    <Flex
-      sx={{
-        // m: "2px",
-        // mr: "2px",
-        opacity: disabled ? 0.7 : 1,
-        gap: "spacing4",
-        ...sx,
-        flexDirection: "column"
-      }}
+    <FieldFrame
+      id={id}
+      label={label}
+      description={description}
+      error={error}
+      errorId={errorId}
+      disabled={disabled}
+      sx={sx}
     >
-      {label && (
-        <Label
-          htmlFor={id}
-          sx={{
-            fontFamily: "body",
-            flexDirection: "column",
-            fontSize: "xs",
-            color: "paragraph-secondary",
-            ...styles?.label
-          }}
-        >
-          {label}{" "}
-          {helpText && (
-            <Text
-              variant="subBody"
-              as="span"
-              sx={{
-                fontWeight: "normal",
-                ...styles?.helpText
-              }}
-            >
-              {helpText}
-            </Text>
-          )}
-        </Label>
-      )}
-
-      <Flex sx={{ position: "relative", flex: 1 }}>
-        <Input
-          {...inputProps}
-          variant={isValid && !error ? inputProps.variant || "input" : "error"}
-          aria-invalid={error ? true : inputProps["aria-invalid"]}
-          aria-describedby={error ? errorId : inputProps["aria-describedby"]}
-          ref={ref || inputRef}
-          id={id}
-          type={isPasswordVisible ? "text" : type || "text"}
-          sx={{
-            flex: 1,
-            pr: rightActions.length > 0 ? 20 : undefined,
-            ...styles?.input,
-            pointerEvents: disabled ? "none" : "all",
-            ":disabled": {
-              bg: "background-disabled"
-            },
-            colorScheme
-          }}
-          onChange={(e) => {
-            const isValid = !validate || validate(e.target.value);
-            setIsValid(isValid);
-            if (isValid && inputProps.onChange) inputProps.onChange(e);
-          }}
-        />
-        {LeftIcon && (
-          <LeftIcon
-            size={15}
-            color="icon"
-            sx={{
-              left: "spacing4",
-              pointerEvents: "none",
-              position: "absolute",
-              top: "50%",
-              transform: "translateY(-50%)",
-              zIndex: 1
-            }}
-          />
-        )}
-        {RightIcon && (
-          <RightIcon
-            size={15}
-            color="icon"
-            sx={{
-              right: "spacing4",
-              pointerEvents: "none",
-              position: "absolute",
-              top: "50%",
-              transform: "translateY(-50%)",
-              zIndex: 1
-            }}
-          />
-        )}
-        {type === "password" && (
-          <Flex
-            onClick={() => setIsPasswordVisible((s) => !s)}
-            variant="rowCenter"
-            sx={{
-              position: "absolute",
-              right: 0,
-              top: 0,
-              bottom: 0,
-              px: 2,
-              cursor: "pointer",
-              borderTopRightRadius: "radius2",
-              borderBottomRightRadius: "radius2",
-              ":hover": { bg: "border" }
-            }}
-          >
-            {isPasswordVisible ? (
-              <PasswordVisible size={15} />
-            ) : (
-              <PasswordInvisible size={15} />
+      <FieldBox
+        {...boxProps}
+        ref={ref}
+        id={id}
+        disabled={disabled}
+        type={isPassword && isPasswordVisible ? "text" : type}
+        invalid={!!error || !!boxProps["aria-invalid"]}
+        aria-describedby={error ? errorId : boxProps["aria-describedby"]}
+        after={
+          <>
+            {textButton && <FieldTextButton {...textButton} />}
+            {iconButton && <FieldIconButton {...iconButton} />}
+            {isPassword && (
+              <FieldIconButton
+                icon={isPasswordVisible ? PasswordVisible : PasswordInvisible}
+                testId="password-visibility-toggle"
+                onClick={() => setIsPasswordVisible((visible) => !visible)}
+              />
             )}
-          </Flex>
-        )}
-
-        {leftActions.length > 0 ? (
-          <Flex
-            sx={{
-              position: "absolute",
-              top: 0,
-              left: 0,
-              height: "100%",
-              borderTopLeftRadius: "radius2",
-              borderBottomLeftRadius: "radius2",
-              overflow: "hidden"
-            }}
-          >
-            {leftActions.map((action) => (
-              <Button
-                id={action.id}
-                key={action.testId}
-                type="button"
-                variant={"secondary"}
-                data-test-id={action.testId}
-                onClick={action.onClick}
-                sx={{
-                  p: 0,
-                  px: 1,
-                  height: "100%",
-                  // bg: "transparent",
-                  borderRadius: 0,
-                  margin: 0,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  ...action.sx
-                }}
-                disabled={action.disabled}
-              >
-                {action.component ? (
-                  action.component
-                ) : action.icon ? (
-                  <action.icon size={20} />
-                ) : null}
-              </Button>
-            ))}
-          </Flex>
-        ) : null}
-        {rightActions.length > 0 ? (
-          <Flex
-            className="rightActions"
-            sx={{
-              position: "absolute",
-              top: 0,
-              right: 0,
-              height: "100%",
-              borderTopRightRadius: "radius2",
-              borderBottomRightRadius: "radius2",
-              overflow: "hidden"
-            }}
-          >
-            {rightActions.map((action) => (
-              <Button
-                id={action.id}
-                key={action.testId}
-                type="button"
-                variant={"secondary"}
-                data-test-id={action.testId}
-                onClick={action.onClick}
-                sx={{
-                  p: 0,
-                  px: 1,
-                  height: "100%",
-                  // bg: "transparent",
-                  borderRadius: 0,
-                  margin: 0,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  ...action.sx
-                }}
-                disabled={action.disabled}
-              >
-                {action.component ? (
-                  action.component
-                ) : action.icon ? (
-                  <action.icon size={15} />
-                ) : null}
-              </Button>
-            ))}
-          </Flex>
-        ) : null}
-      </Flex>
-      <AuthErrorText id={errorId} error={error} />
-    </Flex>
+            {TrailingIcon && (
+              <TrailingIcon size={15} color="icon" sx={{ flexShrink: 0 }} />
+            )}
+          </>
+        }
+      />
+    </FieldFrame>
   );
 });
 

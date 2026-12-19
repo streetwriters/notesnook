@@ -18,8 +18,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { useCallback, useRef, useState } from "react";
-import Field from "../field";
-import { Close, Plus, SearchIcon } from "../icons";
+import { SearchField } from "../field/search-field";
+import { Plus } from "../icons";
 import { Text } from "@theme-ui/components";
 import { VirtualizedList, VirtualizedListProps } from "../virtualized-list";
 import { strings } from "@notesnook/intl";
@@ -59,18 +59,12 @@ export function FilteredList<T>(props: FilteredListProps<T>) {
 
   return (
     <>
-      <Field
-        inputRef={inputRef}
+      <SearchField
+        ref={inputRef}
         data-test-id={"filter-input"}
         autoFocus
         sx={{
-          mb: "spacing7",
-          input: {
-            pl: "spacing10",
-            py: "spacing6",
-            pr: "spacing4",
-            fontSize: "sm"
-          }
+          mb: "spacing7"
         }}
         placeholder={
           items.length <= 0 ? placeholders.empty : placeholders.filter
@@ -81,17 +75,7 @@ export function FilteredList<T>(props: FilteredListProps<T>) {
             await _createNewItem(query);
           }
         }}
-        leftIcon={SearchIcon}
-        rightActions={[
-          {
-            icon: Close,
-            onClick: () => {
-              if (inputRef.current) inputRef.current.value = "";
-              _filter("");
-            },
-            hidden: !query
-          }
-        ]}
+        onClear={() => _filter("")}
       />
 
       {items.length <= 0 && !query && (

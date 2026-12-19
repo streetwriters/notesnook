@@ -20,7 +20,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import { Flex, Text, Input, Box } from "@theme-ui/components";
 import { Button, ButtonProps } from "@notesnook/ui";
 import Dialog from "../../components/dialog";
-import Field from "../../components/field";
+import { SearchField } from "../../components/field/search-field";
 import ToggleSwitch from "../../components/toggle-switch";
 import {
   Palette,
@@ -41,7 +41,6 @@ import {
   Laptop,
   Loading,
   Lock,
-  SearchIcon,
   PencilSimple,
   Pro,
   Question,
@@ -483,31 +482,12 @@ function SettingsSideBar(props: SettingsSideBarProps) {
           }}
         >
           <Text variant="pageHeading">{strings.settings()}</Text>
-          <Field
+          <SearchField
             id="search"
             name="search"
-            variant="clean"
             autoFocus
-            leftIcon={SearchIcon}
             placeholder="Search settings"
             data-test-id="settings-search"
-            sx={{ gap: 0, m: 0, width: "100%", height: "40px" }}
-            styles={{
-              input: {
-                m: 0,
-                py: "spacing6",
-                pr: "spacing4",
-                pl: "spacing10",
-                fontSize: "xs",
-                color: "paragraph",
-                bg: "background-secondary",
-                borderRadius: "dialog",
-                "::placeholder": {
-                  color: "paragraph-secondary",
-                  textAlign: "start"
-                }
-              }
-            }}
             onChange={(e) => {
               const rawQuery = e.target.value.trim();
               const query = rawQuery.toLowerCase();

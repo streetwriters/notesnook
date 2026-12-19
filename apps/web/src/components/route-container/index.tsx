@@ -19,15 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { PropsWithChildren, useEffect, useRef } from "react";
 import { Box, Button, Text, Flex } from "@notesnook/ui";
-import {
-  Close,
-  Menu,
-  SearchIcon,
-  Sliders,
-  ViewList,
-  List,
-  Icon
-} from "../icons";
+import { Sliders, ViewList, List, Icon } from "../icons";
 import { useStore as useSearchStore } from "../../stores/search-store";
 import { useStore as useNoteStore } from "../../stores/note-store";
 import { useStore as useReminderStore } from "../../stores/reminder-store";
@@ -36,7 +28,7 @@ import useMobile from "../../hooks/use-mobile";
 import { showGroupOptionsMenu } from "../group-header";
 import { GroupingKey } from "@notesnook/core";
 import { debounce, usePromise } from "@notesnook/common";
-import Field from "../field";
+import { SearchField } from "../field/search-field";
 import { strings } from "@notesnook/intl";
 import { RouteResult } from "../../navigation/types";
 import { AppEventManager, AppEvents } from "../../common/app-events";
@@ -301,44 +293,11 @@ function Header(props: RouteContainerProps) {
                 flex: 1
               }}
             >
-              <Field
-                inputRef={inputRef}
+              <SearchField
+                ref={inputRef}
                 data-test-id="search-input"
                 id="search"
                 name="search"
-                type="text"
-                variant="clean"
-                leftIcon={!isMobile ? SearchIcon : undefined}
-                sx={{
-                  gap: 0,
-                  m: 0,
-                  width: "100%",
-                  height: "40px"
-                }}
-                styles={{
-                  input: {
-                    m: 0,
-                    p: "spacing4",
-                    pl: "spacing10",
-                    fontSize: "xs",
-                    color: "paragraph",
-                    bg: "background-secondary",
-                    borderRadius: "dialog",
-                    ":focus": {
-                      outline: "1px solid var(--accent)"
-                    },
-                    "::placeholder": {
-                      color: "paragraph-secondary",
-                      textAlign: "start"
-                    },
-                    "& + .rightActions #search-action-button": {
-                      opacity: query ? 1 : 0
-                    },
-                    "&:focus + .rightActions #search-action-button": {
-                      opacity: 1
-                    }
-                  }
-                }}
                 defaultValue={query}
                 placeholder={strings.searchInRoute(headerTitle)}
                 onChange={debounce(
@@ -354,28 +313,13 @@ function Header(props: RouteContainerProps) {
                       searchType: type
                     });
                 }}
-                leftActions={[
-                  {
-                    icon: Menu,
-                    hidden: !isMobile,
-                    id: "hamburger-menu",
-                    onClick: () => {
-                      AppEventManager.publish(AppEvents.toggleSideMenu, true);
-                    }
-                  }
-                ]}
-                rightActions={[
-                  {
-                    icon: Close,
-                    id: "search-action-button",
-                    testId: "search-button",
-                    onClick: () => {
-                      if (inputRef.current) inputRef.current.value = "";
-                      useSearchStore.getState().resetSearch();
-                    },
-                    hidden: !query
-                  }
-                ]}
+                onMenuClick={
+                  isMobile
+                    ? () =>
+                        AppEventManager.publish(AppEvents.toggleSideMenu, true)
+                    : undefined
+                }
+                onClear={() => useSearchStore.getState().resetSearch()}
               />
             </Box>
 

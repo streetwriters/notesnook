@@ -52,7 +52,6 @@ import {
   PaintBrushHousehold,
   Picture,
   Play,
-  SearchIcon,
   Trash,
   Upload,
   Warning
@@ -75,7 +74,7 @@ import { ClearCacheDialog } from "./clear-cache-dialog";
 import { showToast } from "../utils/toast";
 import { Loader } from "../components/loader";
 import { strings } from "@notesnook/intl";
-import Field from "../components/field";
+import { SearchField } from "../components/field/search-field";
 import { Checkbox } from "../components/checkbox";
 import { Menu } from "../hooks/use-menu";
 import { MenuItem, Button } from "@notesnook/ui";
@@ -841,34 +840,11 @@ function Sidebar(props: SidebarProps) {
       }}
     >
       <Flex sx={{ flexDirection: "column", gap: "spacing4" }}>
-        <Field
+        <SearchField
           id="search"
           name="search"
-          type="text"
-          variant="clean"
           autoFocus
-          leftIcon={SearchIcon}
           placeholder={strings.search()}
-          sx={{ gap: 0, m: 0, width: "100%", height: "40px" }}
-          styles={{
-            input: {
-              m: 0,
-              p: "spacing4",
-              pl: "spacing10",
-              fontSize: "xs",
-              color: "paragraph",
-              bg: "background-secondary",
-              borderRadius: "radius2",
-              ":focus": {
-                outline: "1px solid var(--accent)",
-                outlineOffset: "-1px"
-              },
-              "::placeholder": {
-                color: "paragraph-secondary",
-                textAlign: "start"
-              }
-            }
-          }}
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
         />

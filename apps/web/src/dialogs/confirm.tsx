@@ -29,6 +29,7 @@ import { downloadUpdate } from "../utils/updater";
 import { ErrorText } from "../components/error-text";
 import { strings } from "@notesnook/intl";
 import Field from "../components/field";
+import { TextAreaField } from "../components/field/textarea-field";
 
 type Check = { text: string; default?: boolean };
 type Input = {
@@ -136,34 +137,31 @@ export const ConfirmDialog = DialogManager.register(function ConfirmDialog(
           <ErrorText key={text} error={text} sx={{ mt: 0 }} />
         ))}
         {inputs
-          ? Object.entries(inputs).map(([id, input]) => (
-              <Field
-                as={input.multiline ? "textarea" : "input"}
-                key={id}
-                label={
-                  input.helpText
-                    ? `${input.title} (${input.helpText})`
-                    : input.title
-                }
-                sx={{ mt: "spacing6" }}
-                styles={
-                  input.multiline
-                    ? {
-                        input: {
-                          height: "100px",
-                          px: "spacing4",
-                          py: "spacing6"
-                        }
-                      }
-                    : undefined
-                }
-                defaultValue={input.defaultValue}
-                required={input.required}
-                onChange={(e) => {
-                  inputItems.current[id] = e.target.value;
-                }}
-              />
-            ))
+          ? Object.entries(inputs).map(([id, input]) =>
+              input.multiline ? (
+                <TextAreaField
+                  key={id}
+                  label={getInputLabel(input)}
+                  sx={{ mt: "spacing6" }}
+                  defaultValue={input.defaultValue}
+                  required={input.required}
+                  onChange={(e) => {
+                    inputItems.current[id] = e.target.value;
+                  }}
+                />
+              ) : (
+                <Field
+                  key={id}
+                  label={getInputLabel(input)}
+                  sx={{ mt: "spacing6" }}
+                  defaultValue={input.defaultValue}
+                  required={input.required}
+                  onChange={(e) => {
+                    inputItems.current[id] = e.target.value;
+                  }}
+                />
+              )
+            )
           : null}
         {checks ? (
           <Box sx={{ marginTop: "spacing6" }}>
@@ -300,4 +298,8 @@ async function showUpdateDialog({
     positiveButtonText: action.text
   });
   if (result && action.onClick) action.onClick();
+}
+
+function getInputLabel(input: Input) {
+  return input.helpText ? `${input.title} (${input.helpText})` : input.title;
 }
