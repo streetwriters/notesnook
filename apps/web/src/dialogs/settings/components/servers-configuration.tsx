@@ -132,6 +132,9 @@ function Banner(props: {
 export function ServersConfiguration() {
   const [error, setError] = useState<string>();
   const [success, setSuccess] = useState<boolean>();
+  const [invalidHosts, setInvalidHosts] = useState<
+    Partial<Record<HostId, boolean>>
+  >({});
   const [urls, setUrls] = useState<Partial<Record<HostId, string>>>(
     useStore.getState().serverUrls
   );
@@ -189,24 +192,17 @@ export function ServersConfiguration() {
               disabled={isLoggedIn}
               aria-label={`${server.title} URL`}
               placeholder={`e.g. ${server.example}`}
-              validate={(text) => URL.canParse(text)}
+              aria-invalid={invalidHosts[server.host] || undefined}
               defaultValue={urls[server.host]}
-              sx={{ opacity: 1 }}
-              styles={{
-                input: {
-                  height: 45,
-                  py: "spacing6",
-                  px: "spacing4",
-                  fontSize: "sm",
-                  borderRadius: "radius2"
-                }
-              }}
-              onChange={(e) =>
+              onChange={(e) => {
+                const isValid = URL.canParse(e.target.value);
+                setInvalidHosts((s) => ({ ...s, [server.host]: !isValid }));
+                if (!isValid) return;
                 setUrls((s) => {
                   s[server.host] = e.target.value;
                   return s;
-                })
-              }
+                });
+              }}
             />
           </Flex>
         ))}

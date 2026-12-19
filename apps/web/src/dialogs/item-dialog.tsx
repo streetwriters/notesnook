@@ -89,12 +89,7 @@ export const ItemDialog = DialogManager.register(function ItemDialog(
           defaultValue={props.defaultValue}
           sx={{
             mt: "spacing6",
-            mb: "spacing7",
-            input: {
-              fontSize: "sm",
-              px: "spacing4",
-              py: "spacing6"
-            }
+            mb: "spacing7"
           }}
         />
         <ErrorText error={error?.message} />

@@ -129,22 +129,12 @@ export function UnlockView(props: UnlockViewProps) {
           <Field
             id="vaultPassword"
             data-test-id="unlock-note-password"
-            inputRef={passwordRef}
+            ref={passwordRef}
             autoFocus
             label={strings.enterPassword()}
             placeholder={strings.enterYourPassword()}
             type="password"
             sx={{ width: "100%" }}
-            styles={{
-              label: { lineHeight: 1 },
-              input: {
-                height: "45px",
-                px: "spacing4",
-                py: "spacing6",
-                fontSize: "sm",
-                color: "paragraph"
-              }
-            }}
             onKeyUp={async (e) => {
               if (e.key === "Enter") {
                 await submit();

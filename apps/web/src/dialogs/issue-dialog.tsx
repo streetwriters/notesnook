@@ -19,6 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { Flex, Link, Text } from "@theme-ui/components";
 import Field from "../components/field";
+import { TextAreaField } from "../components/field/textarea-field";
 import Dialog from "../components/dialog";
 import { Fragment } from "react";
 import { useForm } from "react-hook-form";
@@ -102,9 +103,7 @@ export const IssueDialog = DialogManager.register(function IssueDialog(
             validate: (title) => !!title.trim() || REQUIRED_FIELD_ERROR
           })}
         />
-        <Field
-          as="textarea"
-          variant="forms.input"
+        <TextAreaField
           label={strings.description()}
           id="body"
           placeholder={strings.issuePlaceholder()}
@@ -112,11 +111,6 @@ export const IssueDialog = DialogManager.register(function IssueDialog(
           {...register("body", {
             validate: (body) => !!body.trim() || REQUIRED_FIELD_ERROR
           })}
-          styles={{
-            input: {
-              minHeight: 150
-            }
-          }}
         />
         <Text
           bg="background-error"

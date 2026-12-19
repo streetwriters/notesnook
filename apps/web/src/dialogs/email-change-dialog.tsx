@@ -20,9 +20,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import { Flex, Text } from "@theme-ui/components";
 import { useCallback, useRef, useState } from "react";
 import { db } from "../common/db";
-import { useTimer } from "../hooks/use-timer";
 import Field from "../components/field";
-import { Loading } from "../components/icons";
+import { CodeField } from "../components/field/code-field";
 import Dialog from "../components/dialog";
 import { BaseDialogProps, DialogManager } from "../common/dialog-manager";
 import { strings } from "@notesnook/intl";
@@ -33,42 +32,27 @@ type EmailChangeState = {
   password: string;
 };
 export type EmailChangeDialogProps = BaseDialogProps<boolean>;
-const inputStyle = {
-  px: "spacing4",
-  py: "spacing6",
-  fontSize: "sm",
-  height: "45px"
-};
-
 export const EmailChangeDialog = DialogManager.register(
   function EmailChangeDialog(props: EmailChangeDialogProps) {
     const [error, setError] = useState<string>();
     const [isLoading, setIsLoading] = useState(false);
     const [emailChangeState, setEmailChangeState] =
       useState<EmailChangeState>();
-    const [isSending, setIsSending] = useState(false);
-    const { elapsed, enabled, setEnabled } = useTimer(`email_change_code`, 60);
 
     const emailRef = useRef<HTMLInputElement>(null);
     const passwordRef = useRef<HTMLInputElement>(null);
     const codeRef = useRef<HTMLInputElement>(null);
 
-    const sendCode = useCallback(
-      async (emailChangeState: EmailChangeState) => {
-        setIsSending(true);
-        try {
-          await db.user.sendVerificationEmail(emailChangeState.newEmail);
-
-          setEnabled(false);
-        } catch (e) {
-          const error = e as Error;
-          setError(error.message);
-        } finally {
-          setIsSending(false);
-        }
-      },
-      [setEnabled]
-    );
+    const sendCode = useCallback(async (emailChangeState: EmailChangeState) => {
+      try {
+        await db.user.sendVerificationEmail(emailChangeState.newEmail);
+        return true;
+      } catch (e) {
+        const error = e as Error;
+        setError(error.message);
+        return false;
+      }
+    }, []);
 
     return (
       <Dialog
@@ -125,7 +109,6 @@ export const EmailChangeDialog = DialogManager.register(
               }
 
               await db.user.sendVerificationEmail(newEmail);
-              setEnabled(false);
               setEmailChangeState({ newEmail, password });
             } catch (e) {
               if (e instanceof Error) setError(e.message);
@@ -141,51 +124,35 @@ export const EmailChangeDialog = DialogManager.register(
           }}
         >
           {emailChangeState ? (
-            <Field
-              inputRef={codeRef}
+            <CodeField
+              timerId="email_change_code"
+              sendLabel={strings.resendCode()}
+              codeSent
+              ref={codeRef}
               id="code"
               name="code"
               label={strings.sixDigitCode()}
-              helpText={strings.enterSixDigitCode()}
+              description={strings.enterSixDigitCode()}
               type="text"
-              styles={{ input: inputStyle }}
               required
-              action={{
-                disabled: isSending || !enabled,
-                component: (
-                  <Text variant={"body"}>
-                    {isSending ? (
-                      <Loading size={18} />
-                    ) : enabled ? (
-                      strings.resendCode()
-                    ) : (
-                      strings.resendCode(elapsed)
-                    )}
-                  </Text>
-                ),
-                onClick: async () => {
-                  await sendCode(emailChangeState);
-                }
-              }}
+              onSend={() => sendCode(emailChangeState)}
             />
           ) : (
             <>
               <Field
-                inputRef={emailRef}
+                ref={emailRef}
                 id="newEmail"
                 name="newEmail"
                 label={strings.newEmail()}
                 type="email"
-                styles={{ input: inputStyle }}
                 required
               />
               <Field
-                inputRef={passwordRef}
+                ref={passwordRef}
                 id="password"
                 name="password"
                 label={strings.accountPassword()}
                 type="password"
-                styles={{ input: inputStyle }}
                 required
               />
               <Text variant="subBody" sx={{ fontSize: "xs" }}>

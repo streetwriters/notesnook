@@ -27,7 +27,7 @@ test("closing search via close button should clear query", async ({ page }) => {
   const notes = await app.goToNotes();
   await notes.createNote(NOTE);
   const searchInput = page.locator(getTestId("search-input"));
-  const searchButton = page.locator(getTestId("search-button"));
+  const searchButton = page.locator(getTestId("search-input-clear"));
 
   await searchInput.focus();
   await page.keyboard.type("test");

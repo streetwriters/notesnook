@@ -190,13 +190,6 @@ export const PublishDialog = DialogManager.register(function PublishDialog(
               validate: (title) => !!title.trim() || strings.titleIsRequired()
             })}
             sx={{ width: "100%" }}
-            styles={{
-              input: {
-                px: "spacing5",
-                py: "spacing6",
-                fontSize: "sm"
-              }
-            }}
           />
 
           {monograph ? (
@@ -538,20 +531,12 @@ function PasswordProtection({
       {enabled ? (
         <Field
           type="password"
-          variant="clean"
           disabled={disabled}
           aria-label={strings.monographPassHeading()}
           placeholder={strings.enterYourPassword()}
           error={error}
           {...inputProps}
           sx={{ width: "100%", mt: "spacing4" }}
-          styles={{
-            input: {
-              px: "spacing4",
-              py: "spacing6",
-              fontSize: "sm"
-            }
-          }}
         />
       ) : null}
     </MonographRow>

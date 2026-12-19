@@ -18,13 +18,11 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import "../app.css";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Flex, Box, Button, Text } from "@notesnook/ui";
-import Field from "../components/field";
+import { CouponField } from "../components/field/coupon-field";
 import { hardNavigate, useQueryParams } from "../navigation";
 import {
-  Coupon,
-  Loading,
   CheckCircle,
   ArrowLeft,
   Cloud,
@@ -753,7 +751,6 @@ function SummaryContent(props: SummaryContentProps) {
   const { price } = pricingInfo;
 
   const [couponInputValue, setCouponInputValue] = useState("");
-  const couponInputRef = useRef<HTMLInputElement>(null);
 
   // keep the displayed value in sync when a coupon gets applied/removed elsewhere
   useEffect(() => {
@@ -957,95 +954,20 @@ function SummaryContent(props: SummaryContentProps) {
 
       <Box sx={{ height: 1, bg: "separator" }} />
 
-      <Field
-        key={couponCode ? "applied" : "empty"}
-        inputRef={couponInputRef}
-        placeholder={strings.enterCouponCode()}
-        defaultValue={couponCode ?? couponInputValue}
-        disabled={!!couponCode}
-        onChange={(e) => setCouponInputValue(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && couponInputValue.trim()) {
-            setIsApplyingCoupon(true);
-            applyCoupon(couponInputValue.trim());
-          }
+      <CouponField
+        value={couponInputValue}
+        appliedCode={couponCode}
+        loading={isApplyingCoupon}
+        onChange={setCouponInputValue}
+        onApply={(code) => {
+          setIsApplyingCoupon(true);
+          applyCoupon(code);
         }}
-        sx={{
-          border: "1px solid var(--border)",
-          borderRadius: "radius2",
-          height: "spacing13",
-          overflow: "hidden",
-          gap: 0
+        onRemove={() => {
+          setIsApplyingCoupon(true);
+          applyCoupon(undefined);
+          setCouponInputValue("");
         }}
-        styles={{
-          input: {
-            border: "none",
-            outline: "none !important",
-            bg: "transparent",
-            fontSize: "sm",
-            color: "paragraph",
-            pl: "38px",
-            pr: "85px",
-            lineHeight: "100%"
-          }
-        }}
-        leftActions={[
-          {
-            testId: "coupon-icon",
-            disabled: true,
-            sx: {
-              width: "38px",
-              pl: "spacing5",
-              pr: "spacing4",
-              justifyContent: "flex-start",
-              bg: "transparent"
-            },
-            component: <Coupon size={15} color="icon" />
-          }
-        ]}
-        rightActions={[
-          {
-            testId: couponCode ? "remove-coupon-button" : "apply-coupon-button",
-            disabled:
-              isApplyingCoupon || (!couponCode && !couponInputValue.trim()),
-            onClick: () => {
-              setIsApplyingCoupon(true);
-              if (couponCode) {
-                applyCoupon(undefined);
-                setCouponInputValue("");
-              } else {
-                applyCoupon(couponInputValue.trim());
-              }
-            },
-            sx: {
-              // width: "85px",
-              // minWidth: "85px",
-              px: 0,
-              bg: "accent",
-              borderRadius: "radius2"
-            },
-            component: (
-              <Button
-                variant="new_accent"
-                sx={{
-                  fontSize: "sm",
-                  fontWeight: 600,
-                  p: "spacing6",
-                  lineHeight: "100%",
-                  borderRadius: "radius2"
-                }}
-              >
-                {isApplyingCoupon ? (
-                  <Loading size={18} />
-                ) : couponCode ? (
-                  strings.remove()
-                ) : (
-                  strings.apply()
-                )}
-              </Button>
-            )
-          }
-        ]}
       />
     </>
   );

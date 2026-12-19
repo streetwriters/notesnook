@@ -20,6 +20,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import NoteItem from "../components/note";
 import Dialog from "../components/dialog";
 import Field from "../components/field";
+import { TextAreaField } from "../components/field/textarea-field";
+import { DateField, TimeField } from "../components/field/date-time-field";
 import { Box, Flex, Label, Text } from "@theme-ui/components";
 import dayjs, { type Dayjs } from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
@@ -28,12 +30,10 @@ import { db } from "../common/db";
 import { useStore } from "../stores/reminder-store";
 import { useStore as useSettingsStore } from "../stores/setting-store";
 import { showToast } from "../utils/toast";
-import { CalendarDots, CaretDown, Clock, Pro } from "../components/icons";
+import { CalendarDots, CaretDown, Pro } from "../components/icons";
 import { RadioButton } from "../components/radio-button";
 import { usePersistentState } from "../hooks/use-persistent-state";
-import { DayPicker } from "../components/day-picker";
 import { PopupPresenter, Button } from "@notesnook/ui";
-import { useStore as useThemeStore } from "../stores/theme-store";
 import { Select } from "../components/select";
 import {
   getFormattedDate,
@@ -45,7 +45,6 @@ import { Note, Reminder } from "@notesnook/core";
 import { BaseDialogProps, DialogManager } from "../common/dialog-manager";
 import { i18n, strings } from "@notesnook/intl";
 import { checkFeature } from "../common";
-import { setTimeOnly, setDateOnly } from "../utils/date-time";
 import Skeleton from "react-loading-skeleton";
 
 dayjs.extend(customParseFormat);
@@ -150,12 +149,9 @@ export const AddReminderDialog = DialogManager.register(
     const [description, setDescription] = useState<string>(
       note?.headline ?? reminder?.description ?? ""
     );
-    const [showCalendar, setShowCalendar] = useState(false);
     const [showMonthlyDays, setShowMonthlyDays] = useState(false);
     const [isReminderDateValid, setIsReminderDateValid] = useState(true);
     const refresh = useStore((state) => state.refresh);
-    const theme = useThemeStore((store) => store.colorScheme);
-    const dateInputRef = useRef<HTMLInputElement>(null);
     const monthlyDaysRef = useRef<HTMLButtonElement>(null);
     const repeatModeAvailability = useIsFeatureAvailable("recurringReminders");
     const referencedNotes = usePromise(async () => {
@@ -247,38 +243,17 @@ export const AddReminderDialog = DialogManager.register(
               value={title}
               placeholder={strings.reminderTitlePlaceholder()}
               data-test-id="title-input"
-              styles={{
-                input: {
-                  height: "45px",
-                  fontSize: "sm",
-                  px: "spacing4",
-                  py: "spacing6"
-                }
-              }}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                 setTitle(e.target.value)
               }
             />
-            <Field
-              as="textarea"
+            <TextAreaField
               id="description"
               label={`${strings.description()} (${strings.optional()})`}
               data-test-id="description-input"
               placeholder={strings.reminderDetailsPlaceholder()}
               value={description}
-              styles={{
-                input: {
-                  height: "100px",
-                  resize: "both",
-                  fontSize: "sm",
-                  px: "spacing4",
-                  py: "spacing6"
-                },
-                helpText: {
-                  fontSize: "xs"
-                }
-              }}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+              onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
                 setDescription(e.target.value)
               }
             />
@@ -349,76 +324,18 @@ export const AddReminderDialog = DialogManager.register(
             }}
           >
             {mode === Modes.ONCE ? (
-              <>
-                <Field
-                  id="date"
-                  label={strings.selectDate()}
-                  required
-                  inputRef={dateInputRef}
-                  data-test-id="date-input"
-                  placeholder={`${db.settings.getDateFormat()}`}
-                  action={{
-                    icon: CalendarDots,
-                    onClick() {
-                      setShowCalendar(true);
-                    }
-                  }}
-                  sx={{ flex: 1 }}
-                  styles={{
-                    input: {
-                      height: "45px",
-                      fontSize: "sm",
-                      px: "spacing4",
-                      py: "spacing6"
-                    }
-                  }}
-                  validate={(t) => {
-                    const isValid = dayjs(
-                      t,
-                      db.settings.getDateFormat(),
-                      true
-                    ).isValid();
-                    setIsReminderDateValid(isValid);
-                    return isValid;
-                  }}
-                  defaultValue={date.format(db.settings.getDateFormat())}
-                  onChange={(e) =>
-                    setDate((d) => setDateOnly(e.target.value, d))
-                  }
-                />
-                <PopupPresenter
-                  isOpen={showCalendar}
-                  onClose={() => setShowCalendar(false)}
-                  position={{
-                    isTargetAbsolute: true,
-                    target: dateInputRef.current,
-                    location: "below",
-                    yOffset: 10
-                  }}
-                >
-                  <DayPicker
-                    sx={{
-                      bg: "background",
-                      p: 2,
-                      boxShadow: `0px 0px 25px 5px ${
-                        theme === "dark" ? "#000000aa" : "#0000004e"
-                      }`,
-                      borderRadius: "dialog",
-                      width: 300
-                    }}
-                    selected={dayjs(date).toDate()}
-                    minDate={new Date()}
-                    maxDate={MAX_DATE}
-                    onSelect={(day) => {
-                      if (!day) return;
-                      const date = getFormattedDate(day, "date");
-                      setDate((d) => setDateOnly(date, d));
-                      if (dateInputRef.current)
-                        dateInputRef.current.value = date;
-                    }}
-                  />
-                </PopupPresenter>
-              </>
+              <DateField
+                id="date"
+                label={strings.selectDate()}
+                required
+                data-test-id="date-input"
+                sx={{ flex: 1 }}
+                value={date}
+                minDate={new Date()}
+                maxDate={MAX_DATE}
+                onChange={setDate}
+                onValidityChange={setIsReminderDateValid}
+              />
             ) : recurringMode === RecurringModes.YEAR ? (
               <Flex sx={{ flex: 1, gap: "spacing6" }}>
                 <ReminderSelect
@@ -608,43 +525,15 @@ export const AddReminderDialog = DialogManager.register(
                 </Flex>
               </Flex>
             ) : null}
-            <Field
+            <TimeField
               id="time"
               label={strings.enterTime()}
               required
               data-test-id="time-input"
-              sx={{
-                flex: 1,
-                alignSelf: "flex-start"
-              }}
-              rightIcon={Clock}
-              placeholder={
-                db.settings.getTimeFormat() === "12-hour"
-                  ? "hh:mm AM/PM"
-                  : "hh:mm"
-              }
-              styles={{
-                input: {
-                  height: "45px",
-                  fontSize: "sm",
-                  pr: "spacing10",
-                  pl: "spacing4",
-                  py: "spacing6"
-                }
-              }}
-              validate={(t) => {
-                const format =
-                  db.settings.getTimeFormat() === "12-hour"
-                    ? "hh:mm a"
-                    : "HH:mm";
-                const isValid = dayjs(t.toLowerCase(), format, true).isValid();
-                setIsReminderDateValid(isValid);
-                return isValid;
-              }}
-              defaultValue={date.format(
-                getTimeFormat(db.settings.getTimeFormat())
-              )}
-              onChange={(e) => setDate((d) => setTimeOnly(e.target.value, d))}
+              sx={{ flex: 1, alignSelf: "flex-start" }}
+              value={date}
+              onChange={setDate}
+              onValidityChange={setIsReminderDateValid}
             />
           </Flex>
         </ReminderSection>

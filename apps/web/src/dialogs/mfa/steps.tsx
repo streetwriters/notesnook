@@ -43,7 +43,7 @@ import {
   Checkmark,
   Pro
 } from "../../components/icons";
-import Field from "../../components/field";
+import { CodeField } from "../../components/field/code-field";
 import { exportToPDF } from "../../common/export";
 import { useTimer } from "../../hooks/use-timer";
 import { phone } from "phone";
@@ -643,10 +643,8 @@ function SetupEmail(props: SetupAuthenticatorProps) {
 
 function SetupSMS(props: SetupAuthenticatorProps) {
   const { onSubmitCode } = props;
-  const [isSending, setIsSending] = useState(false);
   const [error, setError] = useState<string>();
   const [phoneNumber, setPhoneNumber] = useState<string>();
-  const { elapsed, enabled, setEnabled } = useTimer(`2fa.sms`, 60);
   const inputRef = useRef<HTMLInputElement>(null);
 
   return (
@@ -654,16 +652,15 @@ function SetupSMS(props: SetupAuthenticatorProps) {
       codeHelpText={strings.mfaSmsDesc()}
       onSubmitCode={onSubmitCode}
     >
-      <Field
-        inputRef={inputRef}
+      <CodeField
+        timerId="2fa.sms"
+        canSend={!error}
+        ref={inputRef}
         id="phone-number"
         name="phone-number"
         label={strings.phoneNumber()}
         autoFocus
         required
-        styles={{
-          input: { flex: 1, px: "spacing4", py: "spacing6", fontSize: "sm" }
-        }}
         placeholder={"+1234567890"}
         onChange={() => {
           const number = inputRef.current?.value;
@@ -678,39 +675,19 @@ function SetupSMS(props: SetupAuthenticatorProps) {
             setError(strings.enterValidPhone());
           }
         }}
-        action={{
-          disabled: !!error || isSending || !enabled,
-          component: (
-            <Text
-              variant={"body"}
-              sx={{ fontSize: "sm", fontWeight: 600, color: "accent" }}
-            >
-              {isSending ? (
-                <Loading size={15} />
-              ) : enabled ? (
-                strings.sendCode()
-              ) : (
-                strings.resendCode(elapsed)
-              )}
-            </Text>
-          ),
-          onClick: async () => {
-            if (!phoneNumber) {
-              setError(strings.phoneNumberNotEntered());
-              return;
-            }
-
-            setIsSending(true);
-            try {
-              await db.mfa.setup("sms", phoneNumber);
-              setEnabled(false);
-            } catch (e) {
-              const error = e as Error;
-              console.error(error);
-              setError(error.message);
-            } finally {
-              setIsSending(false);
-            }
+        onSend={async () => {
+          if (!phoneNumber) {
+            setError(strings.phoneNumberNotEntered());
+            return false;
+          }
+          try {
+            await db.mfa.setup("sms", phoneNumber);
+            return true;
+          } catch (e) {
+            const error = e as Error;
+            console.error(error);
+            setError(error.message);
+            return false;
           }
         }}
       />

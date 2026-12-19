@@ -113,12 +113,7 @@ const PasswordDialog = DialogManager.register(function PasswordDialog<
           <Field
             autoFocus={index === 0}
             sx={{
-              mt: "spacing7",
-              input: {
-                fontSize: "sm",
-                px: "spacing4",
-                py: "spacing6"
-              }
+              mt: "spacing7"
             }}
             {...input}
             key={id}
@@ -128,7 +123,7 @@ const PasswordDialog = DialogManager.register(function PasswordDialog<
             required
             type="password"
             placeholder={strings.enterYourPassword()}
-            variant={error ? "error" : input.variant}
+            aria-invalid={!!error || undefined}
           />
         ))}
 

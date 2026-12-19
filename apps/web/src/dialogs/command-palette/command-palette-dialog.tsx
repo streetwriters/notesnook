@@ -35,7 +35,7 @@ import {
 import { db } from "../../common/db";
 import { BaseDialogProps, DialogManager } from "../../common/dialog-manager";
 import Dialog from "../../components/dialog";
-import { Close, SearchIcon } from "../../components/icons";
+import { Close } from "../../components/icons";
 import { CustomScrollbarsVirtualList } from "../../components/list-container";
 import { useEditorStore } from "../../stores/editor-store";
 import { strings } from "@notesnook/intl";
@@ -52,7 +52,7 @@ import {
 } from "./commands";
 import { escapeUTF8 } from "entities";
 import { truncateString } from "../../common";
-import Field from "../../components/field";
+import { SearchField } from "../../components/field/search-field";
 
 type CommandPaletteDialogProps = BaseDialogProps<boolean> & {
   isCommandMode: boolean;
@@ -171,30 +171,25 @@ export const CommandPaletteDialog = DialogManager.register(
             }
           }}
         >
-          <Field
-            autoFocus
-            variant="clean"
-            placeholder={
-              props.isCommandMode
-                ? strings.executeACommand()
-                : strings.searchForNotesNotebooksAndTags()
-            }
+          <Box
             sx={{
               px: "spacing7",
               pb: "spacing6",
-              borderBottom: "1px solid var(--separator)",
-              input: {
-                pl: "spacing10",
-                pr: "spacing4",
-                py: "spacing6",
-                fontSize: "sm"
-              }
+              borderBottom: "1px solid var(--separator)"
             }}
-            onChange={debounce((e) => {
-              setQuery(e.target.value);
-            }, 100)}
-            leftIcon={SearchIcon}
-          />
+          >
+            <SearchField
+              autoFocus
+              placeholder={
+                props.isCommandMode
+                  ? strings.executeACommand()
+                  : strings.searchForNotesNotebooksAndTags()
+              }
+              onChange={debounce((e) => {
+                setQuery(e.target.value);
+              }, 100)}
+            />
+          </Box>
           <GroupedVirtuoso
             ref={virtuosoRef}
             components={{

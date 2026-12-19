@@ -482,13 +482,10 @@ const AddApiKeyDialog = DialogManager.register(function AddApiKeyDialog(
         }}
       >
         <Field
-          inputRef={inputRef}
+          ref={inputRef}
           autoFocus
           label={strings.keyName()}
           placeholder={strings.exampleKeyName()}
-          sx={{
-            input: { fontSize: "xs", px: "spacing4", py: "spacing6" }
-          }}
           onKeyUp={async (e) => {
             if (e.key === "Enter") {
               await onSubmit();
