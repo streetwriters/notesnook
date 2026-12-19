@@ -1,0 +1,75 @@
+/*
+This file is part of Appojournal, a fork of the Notesnook project
+(https://notesnook.com/).
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <http://www.gnu.org/licenses/>.
+*/
+
+import * as auth from "./auth";
+import { init } from "./db";
+import * as files from "./files";
+import * as sync from "./sync";
+import { Env } from "./types";
+import { HttpError, errorResponse, json } from "./util";
+
+export type { Env } from "./types";
+
+/** Handles every request under /api/. */
+export async function handleApi(request: Request, env: Env): Promise<Response> {
+  try {
+    const url = new URL(request.url);
+    const path = url.pathname.replace(/\/+$/, "");
+    const method = request.method;
+
+    // Lets the app check whether this server offers sync, without a database.
+    if (path === "/api/health" && method === "GET")
+      return json({ ok: true, sync: !!env.DB, files: !!env.FILES });
+
+    const secret = await init(env.DB);
+    const db = env.DB!;
+
+    switch (`${method} ${path}`) {
+      case "GET /api/auth/params":
+        return await auth.params(db, secret, url);
+      case "POST /api/auth/register":
+        return await auth.register(db, secret, env, request);
+      case "POST /api/auth/login":
+        return await auth.login(db, secret, request);
+      case "POST /api/auth/recover":
+        return await auth.login(db, secret, request, "recovery");
+      case "POST /api/auth/logout":
+        return await auth.logout(db, request);
+      case "GET /api/account":
+        return await auth.account(db, env, request);
+      case "PUT /api/account/password":
+        return await auth.changePassword(db, request);
+      case "DELETE /api/account":
+        return await auth.deleteAccount(db, env, request);
+      case "POST /api/sync/push":
+        return await sync.push(db, env, request);
+      case "GET /api/sync/pull":
+        return await sync.pull(db, request, url);
+    }
+
+    const file = /^\/api\/files\/([^/]+)$/.exec(path);
+    if (file) {
+      if (method === "PUT") return await files.upload(db, env, request, file[1]);
+      if (method === "GET") return await files.download(db, env, request, file[1]);
+      if (method === "DELETE") return await files.remove(db, env, request, file[1]);
+    }
+    throw new HttpError(404, "not_found");
+  } catch (e) {
+    return errorResponse(e);
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "@appojournal/sync-server",
+  "version": "0.1.0",
+  "description": "End-to-end encrypted sync server for Appojournal (Cloudflare Pages Functions + D1 + R2)",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "dev": "mkdir -p .site && echo ok > .site/index.html && cd ../.. && wrangler pages dev servers/sync/.site --d1=DB --r2=FILES --port 8788 --persist-to servers/sync/.wrangler",
+    "test": "node --test test/*.test.mjs",
+    "typecheck": "tsc -p ."
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0",
+    "typescript": "^5.6.0"
+  }
+}
