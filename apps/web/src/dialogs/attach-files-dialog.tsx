@@ -27,10 +27,7 @@ import { checkFeature } from "../common";
 import { AppEventManager, AppEvents } from "../common/app-events";
 import { attachFiles, AttachmentProgress } from "../components/editor/picker";
 import Config from "../utils/config";
-import {
-  ImageCompressionOptions,
-  useStore as useSettingStore
-} from "../stores/setting-store";
+import { ImageCompressionOptions } from "../stores/setting-store";
 import {
   isUnreadableInSandbox,
   unreadableInSandboxMessage
@@ -154,10 +151,7 @@ export const AttachFilesDialog = DialogManager.register(
               })
             );
           } catch (e) {
-            const error = (await isUnreadableInSandbox(
-              state.file,
-              !!useSettingStore.getState().isFlatpak
-            ))
+            const error = (await isUnreadableInSandbox(state.file))
               ? unreadableInSandboxMessage(state.file)
               : (e as Error).message || strings.compressionFailed();
             setFileStates((prev) =>

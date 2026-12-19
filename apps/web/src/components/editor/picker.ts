@@ -31,7 +31,6 @@ import { checkFeature } from "../../common";
 import { AttachFilesDialog } from "../../dialogs/attach-files-dialog";
 import { strings } from "@notesnook/intl";
 import Queue from "p-queue";
-import { useStore as useSettingStore } from "../../stores/setting-store";
 import {
   isUnreadableInSandbox,
   unreadableInSandboxMessage
@@ -109,12 +108,7 @@ export async function attachFiles(
       try {
         // Checked before the size limit: an unreadable dropped file reports
         // size 0, which would otherwise surface as a bogus plan-limit error.
-        if (
-          await isUnreadableInSandbox(
-            file,
-            !!useSettingStore.getState().isFlatpak
-          )
-        ) {
+        if (await isUnreadableInSandbox(file)) {
           throw new Error(unreadableInSandboxMessage(file));
         }
 

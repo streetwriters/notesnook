@@ -17,11 +17,35 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { expect, test, vi } from "vitest";
-import {
-  isUnreadableInSandbox,
-  unreadableInSandboxMessage
-} from "../src/utils/sandboxed-file";
+import { beforeEach, expect, test, vi } from "vitest";
+
+// The desktop app's answer to "are we in Flatpak?". `undefined` bridge is the
+// web app.
+const bridge = vi.hoisted(() => ({
+  desktop: undefined as
+    | { integration: { isFlatpak: { query: () => Promise<boolean> } } }
+    | undefined
+}));
+vi.mock("../src/common/desktop-bridge", () => ({
+  get desktop() {
+    return bridge.desktop;
+  }
+}));
+
+function runningIn(env: "flatpak" | "desktop" | "web") {
+  const query = vi.fn(async () => env === "flatpak");
+  bridge.desktop =
+    env === "web" ? undefined : { integration: { isFlatpak: { query } } };
+  return query;
+}
+
+// The Flatpak answer is cached per module, so each test gets a fresh copy.
+async function load() {
+  return await import("../src/utils/sandboxed-file");
+}
+beforeEach(() => {
+  vi.resetModules();
+});
 
 // What Chromium hands the renderer for a file dropped into the Flatpak from a
 // host path the sandbox can't see: size 0, and reading it rejects.
@@ -37,28 +61,62 @@ function droppedHostFile(name = "hello.txt") {
 }
 
 test("flags an unreadable 0-byte file under Flatpak", async () => {
-  expect(await isUnreadableInSandbox(droppedHostFile(), true)).toBe(true);
+  runningIn("flatpak");
+  const { isUnreadableInSandbox } = await load();
+  expect(await isUnreadableInSandbox(droppedHostFile())).toBe(true);
+});
+
+test("asks the desktop app once and reuses the answer", async () => {
+  const query = runningIn("flatpak");
+  const { isUnreadableInSandbox } = await load();
+  await isUnreadableInSandbox(droppedHostFile());
+  await isUnreadableInSandbox(droppedHostFile());
+  expect(query).toHaveBeenCalledTimes(1);
+});
+
+test("still checks the file when the desktop app fails to answer", async () => {
+  const query = runningIn("desktop");
+  query.mockRejectedValueOnce(new Error("ipc closed"));
+  const { isUnreadableInSandbox } = await load();
+  expect(await isUnreadableInSandbox(droppedHostFile())).toBe(true);
+  // Asked again, and this time the answer (not Flatpak) is used.
+  expect(await isUnreadableInSandbox(droppedHostFile())).toBe(false);
+  expect(query).toHaveBeenCalledTimes(2);
 });
 
 test("a readable empty file is not flagged under Flatpak", async () => {
-  const empty = new File([], "empty.txt");
-  expect(await isUnreadableInSandbox(empty, true)).toBe(false);
+  runningIn("flatpak");
+  const { isUnreadableInSandbox } = await load();
+  expect(await isUnreadableInSandbox(new File([], "empty.txt"))).toBe(false);
 });
 
 test("a non-empty file is not flagged and is not read", async () => {
+  runningIn("flatpak");
+  const { isUnreadableInSandbox } = await load();
   const file = new File(["hello"], "hello.txt");
   const read = vi.spyOn(file, "arrayBuffer");
-  expect(await isUnreadableInSandbox(file, true)).toBe(false);
+  expect(await isUnreadableInSandbox(file)).toBe(false);
   expect(read).not.toHaveBeenCalled();
 });
 
 test("outside Flatpak nothing is flagged and the file is not read", async () => {
+  runningIn("desktop");
+  const { isUnreadableInSandbox } = await load();
   const file = droppedHostFile();
-  expect(await isUnreadableInSandbox(file, false)).toBe(false);
+  expect(await isUnreadableInSandbox(file)).toBe(false);
   expect(file.arrayBuffer).not.toHaveBeenCalled();
 });
 
-test("message names the file and points to the attach menu", () => {
+test("in the web app nothing is flagged and the file is not read", async () => {
+  runningIn("web");
+  const { isUnreadableInSandbox } = await load();
+  const file = droppedHostFile();
+  expect(await isUnreadableInSandbox(file)).toBe(false);
+  expect(file.arrayBuffer).not.toHaveBeenCalled();
+});
+
+test("message names the file and points to the attach menu", async () => {
+  const { unreadableInSandboxMessage } = await load();
   const message = unreadableInSandboxMessage(new File([], "report.pdf"));
   expect(message).toContain('"report.pdf"');
   expect(message).toContain("Attachment");
