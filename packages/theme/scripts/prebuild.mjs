@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 import "isomorphic-fetch";
-import { mkdir, writeFile } from "fs/promises";
+import { mkdir, readFile, writeFile } from "fs/promises";
 import path from "path";
 import { fileURLToPath } from "url";
 import { existsSync } from "fs";
@@ -38,7 +38,10 @@ async function main() {
 
   for (const themeId of DEFAULT_THEMES) {
     const themePath = path.join(THEMES_DIRECTORY, `${themeId}.json`);
-    if (existsSync(themePath)) continue;
+    if (existsSync(themePath)) {
+      await rebrand(themeId, themePath);
+      continue;
+    }
     console.log("Getting", themeId);
 
     const BASE_URL = `https://raw.githubusercontent.com/streetwriters/notesnook-themes/main/themes/${themeId}/v${THEME_COMPATIBILITY_VERSION}`;
@@ -52,7 +55,30 @@ async function main() {
       path.join(THEMES_DIRECTORY, `${themeId}.json`),
       JSON.stringify({ ...theme, $schema: undefined, codeBlockCSS })
     );
+    await rebrand(themeId, themePath);
   }
+}
+
+// Appojournal: the default themes come from Notesnook (GPL-3.0). Keep their
+// colors and license, but show them under the Appojournal name in Settings.
+const THEME_NAMES = {
+  "default-light": "Appojournal Light",
+  "default-dark": "Appojournal Dark"
+};
+async function rebrand(themeId, themePath) {
+  const theme = JSON.parse(await readFile(themePath, "utf-8"));
+  const name = THEME_NAMES[themeId];
+  if (theme.name === name) return;
+  theme.name = name;
+  theme.description = `The default ${theme.colorScheme} theme for Appojournal`;
+  theme.homepage = "https://github.com/informaticaetica/appoknox";
+  theme.authors = [
+    {
+      name: "Appojournal (based on Notesnook by Streetwriters)",
+      url: "https://github.com/informaticaetica/appoknox"
+    }
+  ];
+  await writeFile(themePath, JSON.stringify(theme));
 }
 
 main();
