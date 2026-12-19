@@ -90,12 +90,10 @@ function IconTag(props: IconTagProps) {
       />
       <Text
         sx={{
+          variant: "text.truncate",
           color: highlight ? "accent" : "paragraph",
           fontSize: "3xs",
           fontWeight: "medium",
-          overflow: "hidden",
-          textOverflow: "ellipsis",
-          whiteSpace: "nowrap",
           ...styles?.text
         }}
       >

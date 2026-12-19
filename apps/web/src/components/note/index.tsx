@@ -181,11 +181,9 @@ function Note(props: NoteProps) {
             dir="auto"
             data-test-id={`title`}
             sx={{
+              variant: "text.truncate",
               color: "heading",
               minWidth: 0,
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap",
               fontWeight: 600,
               fontSize: compact ? "xs" : "sm"
             }}

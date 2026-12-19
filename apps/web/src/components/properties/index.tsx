@@ -337,11 +337,9 @@ function Properties({ sessionId }: EditorPropertiesProps) {
                   </Flex>
                   <Text
                     sx={{
+                      variant: "text.truncate",
                       color: "heading",
-                      fontSize: "xs",
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                      whiteSpace: "nowrap"
+                      fontSize: "xs"
                     }}
                   >
                     {strings.copyNoteLink()}
@@ -399,12 +397,9 @@ function Properties({ sessionId }: EditorPropertiesProps) {
                 >
                   <Text
                     sx={{
+                      variant: "text.truncate",
                       color: "heading",
-                      fontSize: "xs",
-                      lineHeight: 1,
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                      whiteSpace: "nowrap"
+                      fontSize: "xs"
                     }}
                   >
                     {item.label}
@@ -415,12 +410,9 @@ function Properties({ sessionId }: EditorPropertiesProps) {
                     }
                     className="selectable"
                     sx={{
+                      variant: "text.truncate",
                       color: "paragraph",
-                      fontSize: "3xs",
-                      lineHeight: 1,
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                      whiteSpace: "nowrap"
+                      fontSize: "3xs"
                     }}
                   >
                     {item.value(session.note[item.key])}

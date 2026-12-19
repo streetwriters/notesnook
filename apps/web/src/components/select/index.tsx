@@ -122,12 +122,10 @@ export function Select(props: SelectProps) {
         <Text
           as="span"
           sx={{
+            variant: "text.truncate",
             fontSize: "inherit",
             fontWeight: "inherit",
-            color: "inherit",
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            whiteSpace: "nowrap"
+            color: "inherit"
           }}
         >
           {selectedTitle}

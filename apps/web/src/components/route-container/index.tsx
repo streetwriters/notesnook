@@ -266,13 +266,11 @@ function Header(props: RouteContainerProps) {
           >
             <Text
               sx={{
+                variant: "text.truncate",
                 color: "heading",
                 fontSize: "lg",
                 fontWeight: "bold",
-                minWidth: 0,
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap",
-                overflow: "hidden"
+                minWidth: 0
               }}
             >
               {headerTitle}

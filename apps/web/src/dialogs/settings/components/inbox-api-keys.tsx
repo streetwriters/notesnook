@@ -311,14 +311,12 @@ function ApiKeyItem({ apiKey, onRevoke }: ApiKeyItemProps) {
         >
           <Text
             sx={{
+              variant: "text.truncate",
               flex: 1,
               minWidth: 0,
               fontSize: "sm",
               color: "paragraph",
-              userSelect: "text",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap"
+              userSelect: "text"
             }}
           >
             {viewing

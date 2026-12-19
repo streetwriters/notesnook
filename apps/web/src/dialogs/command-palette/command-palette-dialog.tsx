@@ -332,8 +332,8 @@ export const CommandPaletteDialog = DialogManager.register(
                     <Text
                       variant="body"
                       sx={{
-                        textOverflow: "ellipsis",
-                        overflow: "hidden",
+                        variant: "text.truncate",
+                        whiteSpace: "normal",
                         color: "paragraph",
                         fontSize: "xs"
                       }}

@@ -158,9 +158,8 @@ export function Notebook(props: NotebookProps) {
             variant={"body"}
             color={isOpened ? "paragraph-selected" : "paragraph"}
             sx={{
+              variant: "text.truncate",
               whiteSpace: "pre",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
               fontWeight: "normal",
               display: "block",
               fontSize: "xs",

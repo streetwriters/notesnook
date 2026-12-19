@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { Button, ButtonProps, Flex, Text } from "@theme-ui/components";
+import { Box, Button, ButtonProps, Flex, Text } from "@theme-ui/components";
 import { SxProp } from "@theme-ui/core";
 import React from "react";
 import ReactModal from "react-modal";
@@ -266,14 +266,17 @@ export function DialogButton({
       data-role={role}
       sx={{
         maxWidth: "100%",
-        textOverflow: "ellipsis",
-        overflow: "hidden",
-        whiteSpace: "nowrap",
         px: "spacing8",
         py: "spacing6"
       }}
     >
-      {loading ? <Loading size={16} color={"currentColor"} /> : text}
+      {loading ? (
+        <Loading size={16} color={"currentColor"} />
+      ) : (
+        <Box as="span" sx={{ variant: "text.truncate", display: "block" }}>
+          {text}
+        </Box>
+      )}
     </Button>
   );
 }

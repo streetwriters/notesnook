@@ -391,12 +391,10 @@ function ThemeItem(props: ThemeItemProps) {
           <Text
             variant="body"
             sx={{
+              variant: "text.truncate",
               fontSize: "md",
               fontWeight: 500,
-              color: "heading",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap"
+              color: "heading"
             }}
           >
             {theme.name}
@@ -404,20 +402,14 @@ function ThemeItem(props: ThemeItemProps) {
           <Text
             variant="body"
             sx={{
+              variant: "text.truncate",
               fontSize: "xs",
-              lineHeight: 1.2,
-              color: "paragraph",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap"
+              color: "paragraph"
             }}
           >
             {theme.authors[0].name}
           </Text>
-          <Text
-            variant="body"
-            sx={{ fontSize: "xs", lineHeight: 1.2, color: "paragraph" }}
-          >
+          <Text variant="body" sx={{ fontSize: "xs", color: "paragraph" }}>
             {theme.colorScheme === "dark" ? strings.dark() : strings.light()}
             &nbsp;
             {theme.totalInstalls

@@ -179,12 +179,10 @@ export function Attachment({
           )}
           <Text
             sx={{
+              variant: "text.truncate",
               color: "paragraph-primary",
               fontSize: "xs",
-              minWidth: 0,
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap"
+              minWidth: 0
             }}
           >
             {item.filename}
@@ -224,6 +222,7 @@ export function Attachment({
         td: {
           p: 0,
           fontSize: "xs",
+          lineHeight: "text",
           color: "paragraph",
           whiteSpace: "nowrap",
           overflow: "hidden",
@@ -288,11 +287,9 @@ export function Attachment({
           )}
           <Text
             sx={{
+              variant: "text.truncate",
               fontSize: "xs",
-              color: "paragraph",
-              whiteSpace: "nowrap",
-              overflow: "hidden",
-              textOverflow: "ellipsis"
+              color: "paragraph"
             }}
           >
             {item.filename}

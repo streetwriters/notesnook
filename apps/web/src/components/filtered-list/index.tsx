@@ -126,12 +126,10 @@ export function FilteredList<T>(props: FilteredListProps<T>) {
         >
           <Text
             sx={{
+              variant: "text.truncate",
               color: "paragraph",
               fontSize: "sm",
-              minWidth: 0,
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap"
+              minWidth: 0
             }}
           >{`${strings.add()} "${query}"`}</Text>
           <Plus size={15} color="icon" sx={{ flexShrink: 0 }} />

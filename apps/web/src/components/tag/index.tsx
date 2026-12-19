@@ -93,10 +93,9 @@ function Tag(props: TagProps) {
             variant={"body"}
             color={isSelected ? "paragraph-selected" : "paragraph"}
             sx={{
+              variant: "text.truncate",
               fontSize: "xs",
               whiteSpace: "pre",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
               fontWeight: "normal",
               display: "block",
               minWidth: 0

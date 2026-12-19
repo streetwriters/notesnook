@@ -136,15 +136,13 @@ function SearchResult(props: SearchResultProps) {
                 <Text
                   data-test-id={`title`}
                   sx={{
+                    variant: "text.truncate",
                     ...textStyle,
                     color: isOpened
                       ? "paragraph-selected"
                       : titleHasMatch
                       ? "paragraph-secondary"
                       : "paragraph",
-                    whiteSpace: "nowrap",
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
                     display: "block",
                     minWidth: 0
                   }}

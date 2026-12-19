@@ -110,15 +110,13 @@ export function MenuButton(props: MenuButtonProps) {
             as="span"
             variant={"body"}
             sx={{
+              variant: "text.truncate",
               fontFamily: "inherit",
               color: variant === "dangerous" ? "paragraph-error" : "paragraph",
               textAlign: "left",
               fontSize: "xxs",
               fontWeight: 400,
               minWidth: 0,
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap",
               ...styles?.title
             }}
           >

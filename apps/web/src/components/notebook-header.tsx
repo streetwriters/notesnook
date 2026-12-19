@@ -226,12 +226,10 @@ function CrumbText(props: { text: string; onClick: () => void }) {
   return (
     <Text
       sx={{
+        variant: "text.truncate",
         fontSize: "3xs",
         textDecoration: "none",
         color: "paragraph-secondary",
-        whiteSpace: "nowrap",
-        textOverflow: "ellipsis",
-        overflow: "hidden",
         cursor: "pointer",
         ":hover": { color: "paragraph-hover" }
       }}

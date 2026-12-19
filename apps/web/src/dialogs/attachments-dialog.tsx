@@ -613,12 +613,10 @@ function TableHeader({
             <Text
               variant="body"
               sx={{
+                variant: "text.truncate",
                 fontSize: "xs",
                 color: "paragraph",
-                fontWeight: 400,
-                whiteSpace: "nowrap",
-                overflow: "hidden",
-                textOverflow: "ellipsis"
+                fontWeight: 400
               }}
             >
               {column.title}

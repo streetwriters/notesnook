@@ -120,10 +120,8 @@ function NavigationItem(
           <Text
             variant="body"
             sx={{
+              variant: "text.truncate",
               fontSize: "xs",
-              whiteSpace: "nowrap",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
               fontWeight: "normal",
               color: selected ? "paragraph-selected" : "paragraph",
               pr: "spacing1"

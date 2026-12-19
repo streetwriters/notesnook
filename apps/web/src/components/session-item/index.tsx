@@ -56,12 +56,9 @@ export function SessionItem(props: SessionItemProps) {
       <Text
         data-test-id="title"
         sx={{
+          variant: "text.truncate",
           color: "paragraph",
-          fontSize: "xs",
-          lineHeight: 1,
-          whiteSpace: "nowrap",
-          textOverflow: "ellipsis",
-          overflow: "hidden"
+          fontSize: "xs"
         }}
       >
         {label}

@@ -216,9 +216,8 @@ function ListItem<TItem extends Item, TContext>(
             data-test-id={`title`}
             variant={"body"}
             sx={{
+              variant: "text.truncate",
               whiteSpace: "pre",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
               fontWeight: isCompact ? "body" : "medium",
               color:
                 selected && heading === "heading"
@@ -244,7 +243,7 @@ function ListItem<TItem extends Item, TContext>(
                 color: "paragraph",
                 fontSize: "xs",
                 width: "100%",
-                lineHeight: "1.2rem",
+                lineHeight: "text",
                 overflow: "hidden",
                 textOverflow: "ellipsis",
                 whiteSpace: "pre-wrap",

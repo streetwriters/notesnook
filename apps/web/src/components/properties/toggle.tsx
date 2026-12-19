@@ -68,11 +68,9 @@ function Toggle(props: ToggleProps) {
         </Flex>
         <Text
           sx={{
+            variant: "text.truncate",
             color: "heading",
-            fontSize: "xs",
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            whiteSpace: "nowrap"
+            fontSize: "xs"
           }}
         >
           {label}
