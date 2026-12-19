@@ -228,6 +228,11 @@ export const SideMenuTags = () => {
   }, []);
 
   const updateTags = React.useCallback(() => {
+    if (!tags || tags.placeholders.length === 0) {
+      // the filter input is unmounted while the list is empty
+      searchTimer.current && clearTimeout(searchTimer.current);
+      lastQuery.current = undefined;
+    }
     if (lastQuery.current) {
       db.lookup
         .tags(lastQuery.current.trim())
