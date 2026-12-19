@@ -86,7 +86,7 @@ function ToastContainer(props: ToastContainerProps) {
           <Button
             variant="dialog"
             sx={{
-              py: "7px",
+              py: "spacing3",
               m: 0,
               flexShrink: 0,
               fontSize: "body",

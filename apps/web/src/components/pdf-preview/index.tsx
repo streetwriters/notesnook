@@ -225,7 +225,7 @@ export function PdfPreview(props: PdfPreviewProps) {
                           disabled={props.isDisabled}
                           title={strings.goToNextPage()}
                           size={20}
-                          sx={{ m: "-3.5px" }}
+                          sx={{ marginBlock: "-3.5px", marginInline: "-3.5px" }}
                           onClick={props.onClick}
                         />
                       )}

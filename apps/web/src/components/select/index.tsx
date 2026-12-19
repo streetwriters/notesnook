@@ -19,7 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { useRef } from "react";
 import { Text } from "@theme-ui/components";
-import { Button } from "@notesnook/ui";
+import { Button, RestrictedSxProp } from "@notesnook/ui";
 import { ThemeUIStyleObject } from "@theme-ui/css";
 import { Menu } from "../../hooks/use-menu";
 import { CaretDown, CaretDownOutline, Icon } from "../icons";
@@ -42,7 +42,7 @@ type SelectProps = {
   id?: string;
 };
 
-const variantStyles: Record<SelectProps["variant"], ThemeUIStyleObject> = {
+const variantStyles: Record<SelectProps["variant"], RestrictedSxProp> = {
   outline: {
     display: "flex",
     alignItems: "center",

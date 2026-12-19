@@ -97,7 +97,7 @@ function _StatusBarItem(
       }
     >
       {StatusIcon ? <StatusIcon size={13} {...iconProps} /> : null}
-      {StatusIcon && hasText ? <Text sx={TEXT_STYLE}>{text}</Text> : text}
+      {hasText ? <Text sx={TEXT_STYLE}>{text}</Text> : null}
     </Button>
   );
 }

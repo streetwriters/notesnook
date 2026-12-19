@@ -114,7 +114,7 @@ function InboxApiKeysEmptyState() {
         onClick={() => createInboxApiKey()}
         sx={{
           px: "spacing6",
-          py: "8px",
+          paddingBlock: "8px",
           fontSize: "xs",
           lineHeight: "16px",
           borderRadius: "radius1"
@@ -333,7 +333,7 @@ function ApiKeyItem({ apiKey, onRevoke }: ApiKeyItemProps) {
             sx={{
               width: 22,
               height: 22,
-              my: "-3.5px",
+              marginBlock: "-3.5px",
               p: 0,
               flexShrink: 0,
               display: "flex",

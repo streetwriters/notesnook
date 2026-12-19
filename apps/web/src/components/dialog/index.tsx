@@ -17,8 +17,8 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { ButtonProps, Flex, Text } from "@theme-ui/components";
-import { Button } from "@notesnook/ui";
+import { Flex, Text } from "@theme-ui/components";
+import { Button, ButtonProps } from "@notesnook/ui";
 import { SxProp } from "@theme-ui/core";
 import React from "react";
 import ReactModal from "react-modal";
@@ -35,7 +35,6 @@ type DialogButtonProps = ButtonProps & {
   text: JSX.Element | string;
   loading?: boolean;
   role?: string;
-  variant?: string;
 };
 
 type DialogProps = SxProp & {

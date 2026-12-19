@@ -28,8 +28,7 @@ import React, {
   useState
 } from "react";
 import { Text, Flex, Box, Image } from "@theme-ui/components";
-import { Button } from "@notesnook/ui";
-import type { ThemeUIStyleObject } from "@theme-ui/css";
+import { Button, RestrictedSxProp } from "@notesnook/ui";
 import { OtpInput } from "../../components/otp-input";
 import { useSessionState } from "../../hooks/use-session-state";
 import {
@@ -319,7 +318,6 @@ function ChooseAuthenticator(props: ChooseAuthenticatorProps) {
               width: "100%",
               textAlign: "left",
 
-              color: "inherit",
               cursor: "pointer",
               border: "1px solid",
               borderColor: isSelected ? "transparent" : "border",
@@ -721,7 +719,7 @@ function SetupSMS(props: SetupAuthenticatorProps) {
   );
 }
 
-const recoveryActionSx: ThemeUIStyleObject = {
+const recoveryActionSx: RestrictedSxProp = {
   display: "flex",
   fontFamily: "body",
   flex: 1,

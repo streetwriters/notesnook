@@ -163,7 +163,8 @@ function DetailsBox(props: { sections: DetailSection[]; copyText: string }) {
           position: "absolute",
           top: "spacing3",
           right: "spacing3",
-          p: "2px",
+          paddingBlock: "2px",
+          paddingInline: "2px",
           opacity: 0,
           ":focus-visible": { opacity: 1 }
         }}

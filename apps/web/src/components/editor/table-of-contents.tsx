@@ -139,7 +139,7 @@ function TableOfContents(props: TableOfContentsProps) {
                   textAlign: "left",
                   borderRadius: "radius1",
                   mb: "spacing1",
-                  pl: (t) =>
+                  paddingInlineStart: (t) =>
                     `${
                       item.depth === 0
                         ? (t as Theme).space?.["spacing2"]
