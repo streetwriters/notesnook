@@ -119,11 +119,37 @@ export async function authenticate(db: D1Database, request: Request) {
   return row;
 }
 
-/** Checks the auth key of an already signed-in user (for risky actions). */
-async function confirmAuthKey(user: User, value: unknown) {
-  const authKey = requireBase64(value, "authKey", 32, 64);
+/**
+ * Checks the password (auth key) or the recovery key (recovery auth key) of
+ * an already signed-in user, for risky actions.
+ */
+async function confirmAuthKey(
+  user: User,
+  body: { authKey?: unknown; recoveryAuthKey?: unknown }
+) {
+  if (body.recoveryAuthKey !== undefined) {
+    const key = requireBase64(body.recoveryAuthKey, "recoveryAuthKey", 32, 64);
+    if (
+      !user.recovery_verifier ||
+      !user.recovery_server_salt ||
+      !safeEqual(
+        await verifier(user.recovery_server_salt, key),
+        user.recovery_verifier
+      )
+    )
+      throw new HttpError(403, "wrong_recovery_key");
+    return;
+  }
+  const authKey = requireBase64(body.authKey, "authKey", 32, 64);
   if (!safeEqual(await verifier(user.server_salt, authKey), user.verifier))
     throw new HttpError(403, "wrong_password");
+}
+
+async function recoveryColumns(value: unknown) {
+  if (value === undefined || value === null) return [null, null];
+  const key = requireBase64(value, "recoveryAuthKey", 32, 64);
+  const salt = randomBase64(16);
+  return [await verifier(salt, key), salt];
 }
 
 // GET /api/auth/params?username=
@@ -159,12 +185,17 @@ export async function register(
   const ip = await ipKey(request, secret);
   await checkLimit(db, "reg:" + ip, LIMITS.register);
 
+  const [recoveryVerifier, recoverySalt] = await recoveryColumns(
+    body.recoveryAuthKey
+  );
+
   const serverSalt = randomBase64(16);
   const result = await db
     .prepare(
       `INSERT OR IGNORE INTO users
-       (username, salt, verifier, server_salt, key_bundle, created_at)
-       VALUES (?, ?, ?, ?, ?, ?) RETURNING id`
+       (username, salt, verifier, server_salt, key_bundle,
+        recovery_verifier, recovery_server_salt, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`
     )
     .bind(
       username,
@@ -172,6 +203,8 @@ export async function register(
       await verifier(serverSalt, authKey),
       serverSalt,
       keyBundle,
+      recoveryVerifier,
+      recoverySalt,
       now()
     )
     .first<{ id: number }>();
@@ -181,11 +214,22 @@ export async function register(
   return json({ token: await createSession(db, result.id) }, 201);
 }
 
-// POST /api/auth/login
-export async function login(db: D1Database, secret: string, request: Request) {
+// POST /api/auth/login     { username, authKey }
+// POST /api/auth/recover   { username, recoveryAuthKey }
+// Both return a session and the key bundle. After a recovery sign-in the
+// device sets a new password with PUT /api/account/password.
+export async function login(
+  db: D1Database,
+  secret: string,
+  request: Request,
+  mode: "password" | "recovery" = "password"
+) {
   const body = await readJson(request, 4 * 1024);
   const username = normalizeUsername(body.username);
-  const authKey = requireBase64(body.authKey, "authKey", 32, 64);
+  const key =
+    mode === "password"
+      ? requireBase64(body.authKey, "authKey", 32, 64)
+      : requireBase64(body.recoveryAuthKey, "recoveryAuthKey", 32, 64);
 
   const ip = await ipKey(request, secret);
   const userKey = "login:" + (await hmac(secret, "user:" + username));
@@ -196,11 +240,21 @@ export async function login(db: D1Database, secret: string, request: Request) {
     .prepare(`SELECT * FROM users WHERE username = ?`)
     .bind(username)
     .first<User>();
+  const [salt, stored] =
+    mode === "password"
+      ? [user?.server_salt, user?.verifier]
+      : [user?.recovery_server_salt, user?.recovery_verifier];
   // Hash even when the user does not exist, so timing looks the same.
-  const expected = await verifier(user?.server_salt || "none", authKey);
-  if (!user || !safeEqual(expected, user.verifier)) {
+  const expected = await verifier(salt || "none", key);
+  if (!user || !stored || !safeEqual(expected, stored)) {
     await recordAttempt(db, userKey, "login:" + ip);
-    throw new HttpError(401, "wrong_credentials", "Wrong username or password");
+    throw new HttpError(
+      401,
+      "wrong_credentials",
+      mode === "password"
+        ? "Wrong username or password"
+        : "Wrong username or recovery key"
+    );
   }
 
   return json({
@@ -226,6 +280,7 @@ export async function account(db: D1Database, env: Env, request: Request) {
     username: user.username,
     createdAt: user.created_at,
     keyBundle: user.key_bundle,
+    hasRecoveryKey: !!user.recovery_verifier,
     usage: { bytes: user.bytes, quota: quota(env) }
   });
 }
@@ -236,7 +291,7 @@ export async function account(db: D1Database, env: Env, request: Request) {
 export async function changePassword(db: D1Database, request: Request) {
   const user = await authenticate(db, request);
   const body = await readJson(request, 16 * 1024);
-  await confirmAuthKey(user, body.authKey);
+  await confirmAuthKey(user, body);
   const salt = requireBase64(body.newSalt, "newSalt", 16, 32);
   const authKey = requireBase64(body.newAuthKey, "newAuthKey", 32, 64);
   const keyBundle = requireString(
@@ -244,14 +299,28 @@ export async function changePassword(db: D1Database, request: Request) {
     "newKeyBundle",
     MAX_KEY_BUNDLE
   );
+  // A new recovery key may be set at the same time; otherwise it is kept.
+  const [recoveryVerifier, recoverySalt] =
+    body.newRecoveryAuthKey === undefined
+      ? [user.recovery_verifier, user.recovery_server_salt]
+      : await recoveryColumns(body.newRecoveryAuthKey);
   const serverSalt = randomBase64(16);
   await db.batch([
     db
       .prepare(
-        `UPDATE users SET salt = ?, verifier = ?, server_salt = ?, key_bundle = ?
+        `UPDATE users SET salt = ?, verifier = ?, server_salt = ?, key_bundle = ?,
+         recovery_verifier = ?, recovery_server_salt = ?
          WHERE id = ?`
       )
-      .bind(salt, await verifier(serverSalt, authKey), serverSalt, keyBundle, user.id),
+      .bind(
+        salt,
+        await verifier(serverSalt, authKey),
+        serverSalt,
+        keyBundle,
+        recoveryVerifier,
+        recoverySalt,
+        user.id
+      ),
     db
       .prepare(`DELETE FROM sessions WHERE user_id = ? AND token_hash != ?`)
       .bind(user.id, user.token_hash)
@@ -267,7 +336,7 @@ export async function deleteAccount(
 ) {
   const user = await authenticate(db, request);
   const body = await readJson(request, 4 * 1024);
-  await confirmAuthKey(user, body.authKey);
+  await confirmAuthKey(user, body);
 
   if (env.FILES) {
     const files = await db

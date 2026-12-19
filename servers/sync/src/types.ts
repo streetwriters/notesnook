@@ -66,6 +66,8 @@ export interface User {
   verifier: string;
   server_salt: string;
   key_bundle: string;
+  recovery_verifier: string | null;
+  recovery_server_salt: string | null;
   seq: number;
   bytes: number;
   created_at: number;

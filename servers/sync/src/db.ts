@@ -30,6 +30,8 @@ const SCHEMA = [
     verifier TEXT NOT NULL,
     server_salt TEXT NOT NULL,
     key_bundle TEXT NOT NULL,
+    recovery_verifier TEXT,
+    recovery_server_salt TEXT,
     seq INTEGER NOT NULL DEFAULT 0,
     bytes INTEGER NOT NULL DEFAULT 0,
     created_at INTEGER NOT NULL

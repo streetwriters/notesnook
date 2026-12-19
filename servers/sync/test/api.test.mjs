@@ -25,6 +25,7 @@ async function call(method, path, { token, body, raw } = {}) {
 const username = "test" + randomBytes(4).toString("hex");
 const salt = b64(16);
 const authKey = b64(32);
+const recoveryAuthKey = b64(32);
 let token;
 
 test("health", async () => {
@@ -48,7 +49,7 @@ test("register", async () => {
   });
   assert.equal(bad.status, 400);
   const r = await call("POST", "/api/auth/register", {
-    body: { username, salt, authKey, keyBundle: "bundle-1" }
+    body: { username, salt, authKey, recoveryAuthKey, keyBundle: "bundle-1" }
   });
   assert.equal(r.status, 201);
   assert.ok(r.data.token);
@@ -160,6 +161,36 @@ test("change password keeps data and ends other sessions", async () => {
   const del = await call("DELETE", "/api/account", { token, body: { authKey: newAuthKey } });
   assert.equal(del.status, 200);
   assert.equal((await call("GET", "/api/account", { token })).status, 401);
+});
+
+test("recovery key signs in and resets the password", async () => {
+  const name = "rec" + randomBytes(4).toString("hex");
+  const pw = b64(32);
+  const rk = b64(32);
+  await call("POST", "/api/auth/register", {
+    body: { username: name, salt, authKey: pw, recoveryAuthKey: rk, keyBundle: "kb-1" }
+  });
+  const wrong = await call("POST", "/api/auth/recover", {
+    body: { username: name, recoveryAuthKey: b64(32) }
+  });
+  assert.equal(wrong.status, 401);
+  const r = await call("POST", "/api/auth/recover", {
+    body: { username: name, recoveryAuthKey: rk }
+  });
+  assert.equal(r.status, 200);
+  assert.equal(r.data.keyBundle, "kb-1");
+  const acc = await call("GET", "/api/account", { token: r.data.token });
+  assert.equal(acc.data.hasRecoveryKey, true);
+  const newPw = b64(32);
+  const ch = await call("PUT", "/api/account/password", {
+    token: r.data.token,
+    body: { recoveryAuthKey: rk, newSalt: b64(16), newAuthKey: newPw, newKeyBundle: "kb-2" }
+  });
+  assert.equal(ch.status, 200);
+  assert.equal((await call("POST", "/api/auth/login", { body: { username: name, authKey: pw } })).status, 401);
+  assert.equal((await call("POST", "/api/auth/login", { body: { username: name, authKey: newPw } })).status, 200);
+  // the old recovery key still works when no new one was set
+  assert.equal((await call("POST", "/api/auth/recover", { body: { username: name, recoveryAuthKey: rk } })).status, 200);
 });
 
 test("failed logins are rate limited", async () => {

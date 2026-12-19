@@ -16,6 +16,7 @@ notes, titles, notebooks, tags or attachments.
 | Password | Never sent. The device sends an auth key derived with Argon2id; the server keeps only `SHA-256(server_salt : auth_key)` |
 | Encryption key | Never sent |
 | Key bundle (the data key, wrapped by the password key and by the recovery key) | No, ciphertext |
+| Recovery key | Never sent. Like the password, only a derived key's salted hash is kept |
 | Notes, notebooks, tags, settings | No, opaque ciphertext under random ids |
 | Attachments | No, opaque blobs in R2 |
 | Sizes, write times, number of items | Yes |
@@ -29,6 +30,10 @@ notes, titles, notebooks, tags or attachments.
   auth key and an encryption key from the password and sends only the auth
   key to `POST /api/auth/register` or `POST /api/auth/login`, which return a
   session token (30 days).
+* **Recovery.** At sign-up the device makes a random recovery key and shows
+  it once. `POST /api/auth/recover` signs in with a key derived from it, and
+  the device then sets a new password with `PUT /api/account/password`,
+  using the recovery key in place of the old password.
 * **Sync.** Each account has a change log. `POST /api/sync/push` stores up to
   100 items `{ id, data }` (data `null` marks a deletion) and gives each the
   next sequence number. `GET /api/sync/pull?since=N` returns everything

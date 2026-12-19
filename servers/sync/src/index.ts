@@ -46,6 +46,8 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
         return await auth.register(db, secret, env, request);
       case "POST /api/auth/login":
         return await auth.login(db, secret, request);
+      case "POST /api/auth/recover":
+        return await auth.login(db, secret, request, "recovery");
       case "POST /api/auth/logout":
         return await auth.logout(db, request);
       case "GET /api/account":
