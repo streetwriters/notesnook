@@ -330,6 +330,14 @@ export function NoteTree(props: {
   );
 }
 
+/** Opens a note in the editor and says so if that fails. */
+function openNote(id: string) {
+  useEditorStore
+    .getState()
+    .openSession(id)
+    .catch((e) => showToast("error", (e as Error).message || String(e)));
+}
+
 function readDrag(dataTransfer: DataTransfer): DragPayload | undefined {
   try {
     const raw = dataTransfer.getData(DRAG_TYPE);
@@ -354,7 +362,7 @@ function SearchRow({
       onClick={() => {
         // Close the sidebar overlay at once; the note loads behind it.
         onOpened();
-        useEditorStore.getState().openSession(note.id);
+        openNote(note.id);
       }}
       sx={{
         alignItems: "center",
@@ -411,7 +419,7 @@ function TreeRow(props: TreeRowProps) {
     if (isNote) {
       // Close the sidebar overlay at once; the note loads behind it.
       props.onOpened();
-      useEditorStore.getState().openSession(entry.item.id);
+      openNote(entry.item.id);
     } else {
       expanded ? collapse() : expand();
     }
@@ -553,12 +561,6 @@ function TreeRow(props: TreeRowProps) {
       data-test-id={`tree-item-${entry.item.title}`}
       id={`id_${entry.item.id}`}
       tabIndex={-1}
-      draggable
-      onDragStart={(e) => {
-        e.stopPropagation();
-        e.dataTransfer.effectAllowed = "move";
-        e.dataTransfer.setData(DRAG_TYPE, JSON.stringify(self));
-      }}
       onDragOver={(e) => {
         if (!e.dataTransfer.types.includes(DRAG_TYPE)) return;
         e.preventDefault();
@@ -654,6 +656,14 @@ function TreeRow(props: TreeRowProps) {
       <Box
         className="tree-handle"
         title="⠿"
+        // Only the handle drags, as in Appotree: a click on the row always
+        // opens the note, even if the pointer moves a little.
+        draggable
+        onDragStart={(e) => {
+          e.stopPropagation();
+          e.dataTransfer.effectAllowed = "move";
+          e.dataTransfer.setData(DRAG_TYPE, JSON.stringify(self));
+        }}
         sx={{ opacity: 0.35, display: "flex", cursor: "grab" }}
         onClick={(e) => {
           e.stopPropagation();
