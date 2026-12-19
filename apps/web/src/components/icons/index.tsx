@@ -482,6 +482,7 @@ export const Safari = createIcon(mdiAppleSafari);
 export const Embed = createIcon(mdiYoutube);
 export const Anonymous = createIcon(mdiIncognito);
 export const CloudLock = createIcon(mdiCloudLockOutline);
+export const LocalDisk = createIcon(mdiHarddisk);
 export const Timebomb = createIcon(mdiBomb);
 export const Issue = createIcon(mdiBugOutline);
 export const ShortcutLink = createIcon(mdiLinkVariant);

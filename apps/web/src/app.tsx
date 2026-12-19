@@ -27,6 +27,7 @@ import { useStore as useSettingStore } from "./stores/setting-store";
 import { Toaster } from "react-hot-toast";
 import NavigationMenu from "./components/navigation-menu";
 import StatusBar from "./components/status-bar";
+import { JournalBar } from "./components/journal-bar";
 import { FlexScrollContainer } from "./components/scroll-container";
 import CachedRouter from "./components/cached-router";
 import { WebExtensionRelay } from "./utils/web-extension-relay";
@@ -125,6 +126,7 @@ function App() {
           height: "100%"
         }}
       >
+        <JournalBar />
         {isMobile ? <MobileAppContents /> : <DesktopAppContents />}
         <Toaster
           containerClassName="toasts-container"

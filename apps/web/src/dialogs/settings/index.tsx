@@ -89,8 +89,8 @@ const sectionGroups: SectionGroup[] = [
   // optional and runs against the Appojournal server (online-sync-settings).
   {
     key: "account",
-    title: "Sync",
-    sections: [{ key: "sync", title: "Online sync", icon: Sync }]
+    title: "Journal",
+    sections: [{ key: "sync", title: "Storage and sync", icon: Sync }]
   },
   {
     key: "customization",

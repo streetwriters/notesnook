@@ -40,6 +40,8 @@ interface KV {
   masterKeyRevision: number;
   /** Online sync session and data key. Never exported in backups. */
   appoSync: AppoSyncState;
+  /** Name the user gave this journal (shown as "<name>.appo"). */
+  journalName: string;
 }
 
 export const KEYS: (keyof KV)[] = [

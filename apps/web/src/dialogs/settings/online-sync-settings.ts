@@ -25,6 +25,11 @@ import { ConfirmDialog } from "../confirm";
 import { db } from "../../common/db";
 import { showToast } from "../../utils/toast";
 import { getTimeAgo } from "@notesnook/common";
+import { JournalSetupDialog } from "../journal-setup-dialog";
+import {
+  JOURNAL_EXTENSION,
+  DEFAULT_JOURNAL_NAME
+} from "../../stores/online-sync-store";
 
 const onSyncState = (listener: (state: unknown, prev: unknown) => void) =>
   useOnlineSyncStore.subscribe((s) => s.username, listener);
@@ -40,10 +45,29 @@ export const OnlineSyncSettings: SettingsGroup[] = [
   {
     key: "online-sync",
     section: "sync",
-    header: "Online sync",
+    header: "Storage and sync",
     onRender: () => useOnlineSyncStore.getState().refresh(),
     onStateChange: onSyncState,
     settings: [
+      {
+        key: "journal-name",
+        title: "Journal name",
+        keywords: ["rename", "file", "appo", "name"],
+        onStateChange: (listener) =>
+          useOnlineSyncStore.subscribe((s) => s.journalName, listener),
+        description: () =>
+          `Shown at the top of the app as ${
+            useOnlineSyncStore.getState().journalName || DEFAULT_JOURNAL_NAME
+          }${JOURNAL_EXTENSION}.`,
+        components: [
+          {
+            type: "button",
+            title: "Rename",
+            variant: "secondary",
+            action: () => JournalSetupDialog.show({ renameOnly: true })
+          }
+        ]
+      },
       {
         key: "online-sync-mode",
         title: "Local only",
