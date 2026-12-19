@@ -1,0 +1,207 @@
+/*
+This file is part of Appojournal, a fork of the Notesnook project
+(https://notesnook.com/).
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <http://www.gnu.org/licenses/>.
+*/
+
+import { SettingsGroup } from "./types";
+import { useStore as useOnlineSyncStore } from "../../stores/online-sync-store";
+import { useStore as useAppStore } from "../../stores/app-store";
+import { showOnlineSyncDialog } from "../online-sync-dialog";
+import { showPasswordDialog } from "../password-dialog";
+import { ConfirmDialog } from "../confirm";
+import { db } from "../../common/db";
+import { showToast } from "../../utils/toast";
+import { getTimeAgo } from "@notesnook/common";
+
+const onSyncState = (listener: (state: unknown, prev: unknown) => void) =>
+  useOnlineSyncStore.subscribe((s) => s.username, listener);
+
+const isSignedIn = () => !!useOnlineSyncStore.getState().username;
+
+async function signIn(mode: "signup" | "login") {
+  if (await showOnlineSyncDialog(mode))
+    await useOnlineSyncStore.getState().onSignedIn();
+}
+
+export const OnlineSyncSettings: SettingsGroup[] = [
+  {
+    key: "online-sync",
+    section: "sync",
+    header: "Online sync",
+    onRender: () => useOnlineSyncStore.getState().refresh(),
+    onStateChange: onSyncState,
+    settings: [
+      {
+        key: "online-sync-mode",
+        title: "Local only",
+        keywords: ["sync", "online", "account", "local", "sign in", "login"],
+        description: () =>
+          useOnlineSyncStore.getState().available
+            ? "Your journal is only on this device. Create an account or sign in to sync it, end-to-end encrypted, with your other devices."
+            : "Your journal is only on this device. Online sync is not set up on this server.",
+        onStateChange: (listener) =>
+          useOnlineSyncStore.subscribe((s) => s.available, listener),
+        isHidden: isSignedIn,
+        components: () =>
+          useOnlineSyncStore.getState().available
+            ? [
+                {
+                  type: "button",
+                  title: "Create account",
+                  variant: "primary",
+                  action: () => signIn("signup")
+                },
+                {
+                  type: "button",
+                  title: "Sign in",
+                  variant: "secondary",
+                  action: () => signIn("login")
+                }
+              ]
+            : []
+      },
+      {
+        key: "online-sync-account",
+        title: "Online sync is on",
+        keywords: ["sync now", "account"],
+        isHidden: () => !isSignedIn(),
+        onStateChange: (listener) =>
+          useAppStore.subscribe((s) => s.lastSynced, listener),
+        description: () => {
+          const { lastSynced } = useAppStore.getState();
+          return `Signed in as ${
+            useOnlineSyncStore.getState().username
+          }. Notes are encrypted on this device before upload. Last synced: ${
+            lastSynced ? getTimeAgo(lastSynced) : "never"
+          }.`;
+        },
+        components: [
+          {
+            type: "button",
+            title: "Sync now",
+            variant: "secondary",
+            action: () => useAppStore.getState().sync({ type: "full" })
+          }
+        ]
+      },
+      {
+        key: "online-sync-password",
+        title: "Change password",
+        description:
+          "Your other devices will be signed out. Your recovery key stays the same.",
+        isHidden: () => !isSignedIn(),
+        components: [
+          {
+            type: "button",
+            title: "Change password",
+            variant: "secondary",
+            action: async () => {
+              const ok = await showPasswordDialog({
+                title: "Change online password",
+                inputs: {
+                  oldPassword: {
+                    label: "Current password",
+                    autoComplete: "current-password"
+                  },
+                  newPassword: {
+                    label: "New password",
+                    autoComplete: "new-password"
+                  },
+                  confirmPassword: {
+                    label: "Confirm new password",
+                    autoComplete: "new-password"
+                  }
+                },
+                validate: async ({
+                  oldPassword,
+                  newPassword,
+                  confirmPassword
+                }) => {
+                  if (newPassword.length < 10)
+                    throw new Error("Use at least 10 characters.");
+                  if (newPassword !== confirmPassword)
+                    throw new Error("The passwords do not match.");
+                  await db.appoSync.changePassword(oldPassword, newPassword);
+                  return true;
+                }
+              });
+              if (ok) showToast("success", "Password changed");
+            }
+          }
+        ]
+      },
+      {
+        key: "online-sync-local",
+        title: "Switch back to local only",
+        description:
+          "Stops syncing on this device and signs out. Your notes stay on this device, and the online copy stays on the server until you delete the account.",
+        isHidden: () => !isSignedIn(),
+        components: [
+          {
+            type: "button",
+            title: "Switch to local only",
+            variant: "secondary",
+            action: async () => {
+              const ok = await ConfirmDialog.show({
+                title: "Switch to local only?",
+                message:
+                  "This device stops syncing. You can sign in again later.",
+                positiveButtonText: "Switch to local only",
+                negativeButtonText: "Cancel"
+              });
+              if (ok) await useOnlineSyncStore.getState().signOut();
+            }
+          }
+        ]
+      },
+      {
+        key: "online-sync-delete",
+        title: "Delete online account",
+        description:
+          "Deletes your account and every encrypted note stored on the server. Notes on this device are kept.",
+        isHidden: () => !isSignedIn(),
+        components: [
+          {
+            type: "button",
+            title: "Delete account",
+            variant: "error",
+            action: async () => {
+              const ok = await showPasswordDialog({
+                title: "Delete online account",
+                message:
+                  "This cannot be undone. Other devices signed in to this account will stop syncing.",
+                inputs: {
+                  password: {
+                    label: "Password",
+                    autoComplete: "current-password"
+                  }
+                },
+                validate: async ({ password }) => {
+                  await db.appoSync.deleteAccount(password);
+                  return true;
+                }
+              });
+              if (ok) {
+                await useOnlineSyncStore.getState().refresh();
+                showToast("success", "Online account deleted");
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+];

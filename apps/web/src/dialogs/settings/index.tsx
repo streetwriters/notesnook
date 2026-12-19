@@ -34,7 +34,8 @@ import {
   Notification,
   Privacy,
   Pro,
-  ShieldLock
+  ShieldLock,
+  Sync
 } from "../../components/icons";
 import NavigationItem from "../../components/navigation-menu/navigation-item";
 import { FlexScrollContainer } from "../../components/scroll-container";
@@ -50,7 +51,7 @@ import {
 import { ProfileSettings } from "./profile-settings";
 import { AuthenticationSettings } from "./auth-settings";
 import { useStore as useUserStore } from "../../stores/user-store";
-import { SyncSettings } from "./sync-settings";
+import { OnlineSyncSettings } from "./online-sync-settings";
 import { BehaviourSettings } from "./behaviour-settings";
 import { DesktopIntegrationSettings } from "./desktop-integration-settings";
 import { NotificationsSettings } from "./notifications-settings";
@@ -84,7 +85,13 @@ type SettingsDialogProps = BaseDialogProps<false> & {
 };
 
 const sectionGroups: SectionGroup[] = [
-  // Appojournal is local-only: no account, subscription or sync sections.
+  // Appojournal has no Notesnook account or subscription sections. Sync is
+  // optional and runs against the Appojournal server (online-sync-settings).
+  {
+    key: "account",
+    title: "Sync",
+    sections: [{ key: "sync", title: "Online sync", icon: Sync }]
+  },
   {
     key: "customization",
     title: strings.customization(),
@@ -136,7 +143,7 @@ const sectionGroups: SectionGroup[] = [
 const SettingsGroups = [
   ...ProfileSettings,
   ...AuthenticationSettings,
-  ...SyncSettings,
+  ...OnlineSyncSettings,
   ...AppearanceSettings,
   ...BehaviourSettings,
   ...DesktopIntegrationSettings,

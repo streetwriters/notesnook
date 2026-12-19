@@ -26,6 +26,7 @@ import {
   SyncTransferItem,
   SYNC_COLLECTIONS_MAP,
   SYNC_ITEM_TYPES,
+  SyncableItemType,
   KeyVersion
 } from "./types.js";
 import { Item, MaybeDeletedItem } from "../../types.js";
@@ -58,48 +59,73 @@ class Collector {
       current.version > max.version ? current : max
     );
 
+    for await (const batch of this.collectPlain(chunkSize, isForceSync)) {
+      const ciphers = await this.db
+        .storage()
+        .encryptMulti(key.key, batch.items);
+      const items = toSyncItem(batch.ids, ciphers, key.version);
+      this.logger.debug(
+        `Collected ${items.length} items for type ${batch.type}`,
+        { ids: batch.ids }
+      );
+      yield { items, type: batch.type, count: items.length };
+      await batch.markSynced();
+    }
+  }
+
+  /**
+   * Yields unsynced items as serialized (not yet encrypted) JSON, by type.
+   * Call `markSynced()` once a batch has been stored remotely.
+   * Shared by the Notesnook sync and the Appojournal sync.
+   */
+  async *collectPlain(
+    chunkSize: number,
+    isForceSync = false
+  ): AsyncGenerator<
+    {
+      type: SyncableItemType;
+      ids: string[];
+      items: string[];
+      markSynced: () => Promise<void>;
+    },
+    void,
+    unknown
+  > {
     for (const itemType of SYNC_ITEM_TYPES) {
       const collectionKey = SYNC_COLLECTIONS_MAP[itemType];
       const collection = this.db[collectionKey].collection;
       for await (const chunk of collection.unsynced(chunkSize, isForceSync)) {
         const modified = chunk.map((i) => [i.id, i.dateModified] as const);
-        const { ids, items: syncableItems } = filterSyncableItems(chunk);
+        const { ids, items } = filterSyncableItems(chunk);
         if (!ids.length) continue;
-        const ciphers = await this.db
-          .storage()
-          .encryptMulti(key.key, syncableItems);
-        const items = toSyncItem(ids, ciphers, key.version);
-        this.logger.debug(
-          `Collected ${items.length} items for type ${itemType}`,
-          { ids }
-        );
-        yield { items, type: itemType, count: items.length };
-
-        await this.db
-          .sql()
-          .updateTable(collection.type)
-          // EDGE CASE:
-          // Sometimes an item can get updated while it's being pushed.
-          // The result is that its `synced` property becomes true even
-          // though it's modification wasn't yet synced.
-          // In order to prevent that, we only set the `synced` property
-          // to true for items whose `dateModified` is still the same as
-          // the one we pushed. Everything else will be collected again in
-          // the next push. Comparing against the pushed value (instead of
-          // the current time) also handles items with a `dateModified` in
-          // the future.
-          .where((eb) =>
-            eb.or(
-              modified.map(([id, dateModified]) =>
-                eb.and([
-                  eb("id", "=", id),
-                  eb("dateModified", "=", dateModified)
-                ])
+        const markSynced = async () => {
+          await this.db
+            .sql()
+            .updateTable(collection.type)
+            // EDGE CASE:
+            // Sometimes an item can get updated while it's being pushed.
+            // The result is that its `synced` property becomes true even
+            // though it's modification wasn't yet synced.
+            // In order to prevent that, we only set the `synced` property
+            // to true for items whose `dateModified` is still the same as
+            // the one we pushed. Everything else will be collected again in
+            // the next push. Comparing against the pushed value (instead of
+            // the current time) also handles items with a `dateModified` in
+            // the future.
+            .where((eb) =>
+              eb.or(
+                modified.map(([id, dateModified]) =>
+                  eb.and([
+                    eb("id", "=", id),
+                    eb("dateModified", "=", dateModified)
+                  ])
+                )
               )
             )
-          )
-          .set({ synced: true })
-          .execute();
+            .set({ synced: true })
+            .execute();
+        };
+        yield { type: itemType, ids, items, markSynced };
       }
     }
   }

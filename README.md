@@ -8,12 +8,12 @@
 
 ## What it is
 
-Appojournal is a free, open source journal that runs in your web browser. Everything you write is encrypted on your own device and locked with a passphrase only you know. There is no account, no cloud and no server that stores your entries. If someone steals your laptop or phone, they can't read your journal.
+Appojournal is a free, open source journal that runs in your web browser. Everything you write is encrypted on your own device and locked with a passphrase only you know. By default there is no account and no cloud: your entries never leave the device. If you want the same journal on several devices, you can turn on **end-to-end encrypted online sync**. If someone steals your laptop or phone, they can't read your journal.
 
 - **Passphrase lock on first launch.** You can't open the app without one, and it can't be turned off.
 - **Strong encryption at rest.** Entries live in an encrypted database in your browser. The key is protected by your passphrase, stretched with Argon2id.
 - **Locks itself.** After 5 minutes of inactivity (configurable), and optionally as soon as you switch tabs. Locking wipes the unlocked data from memory.
-- **Nothing leaves your device.** A strict browser security policy blocks every connection to other servers.
+- **Local only, or synced: you choose.** In local mode nothing leaves your device. With online sync, entries are encrypted on the device first, so the server only stores data it can't read. A strict browser security policy blocks every connection to other servers.
 - **Write every day.** The **Today** button opens today's entry, and every entry is kept in your Journal, one per day.
 
 Read [SECURITY.md](./SECURITY.md) for a plain-language explanation of how your journal is protected and what the limits are.
@@ -42,6 +42,8 @@ npm run start:web          # development server
 - Environment variable: `NODE_VERSION=22`
 
 The security headers, including the Content-Security-Policy, are in `apps/web/public/_headers`, which Cloudflare Pages applies automatically. If you host elsewhere, serve the same headers.
+
+Online sync is optional. To offer it, add a D1 database binding named `DB` to the Pages project (and, later, an R2 bucket named `FILES` for attachments). See [`servers/sync/README.md`](./servers/sync/README.md).
 
 ## Credits and license
 

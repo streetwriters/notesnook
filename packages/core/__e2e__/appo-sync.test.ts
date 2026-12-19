@@ -1,0 +1,126 @@
+/*
+This file is part of Appojournal, a fork of the Notesnook project
+(https://notesnook.com/).
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <http://www.gnu.org/licenses/>.
+*/
+
+// Runs against a local Appojournal sync server:
+//   (servers/sync) npm run dev
+//   (packages/core) APPO_SYNC_URL=http://127.0.0.1:8788 npm run test:e2e -- appo-sync
+import { test, expect } from "vitest";
+import { databaseTest } from "../__tests__/utils/index.js";
+import Database from "../src/api/index.js";
+
+const SERVER = process.env.APPO_SYNC_URL;
+const run = SERVER ? test : test.skip;
+
+async function device() {
+  const db = await databaseTest();
+  db.appoSync.serverOrigin = SERVER;
+  return db;
+}
+
+async function rawServerItems(db: Database) {
+  const state = await db.appoSync.getState();
+  const res = await fetch(`${SERVER}/api/sync/pull?since=0`, {
+    headers: { Authorization: `Bearer ${state!.token}` }
+  });
+  return JSON.stringify(await res.json());
+}
+
+const content = (text: string) => ({
+  type: "tiptap" as const,
+  data: `<p>${text}</p>`
+});
+
+run(
+  "two devices sync notes end-to-end encrypted, recovery works",
+  async () => {
+    const username = "e2e" + Math.random().toString(36).slice(2, 10);
+    const password = "correct horse battery staple";
+
+    // Device A: signs up with existing local notes
+    const a = await device();
+    const noteId = await a.notes.add({
+      title: "Secret diary title",
+      content: content("Dear diary, top secret words")
+    });
+    const notebookId = await a.notebooks.add({ title: "Journal" });
+    await a.notes.addToNotebook(notebookId, noteId!);
+    const { recoveryKey } = await a.appoSync.signup(username, password);
+    expect(recoveryKey).toMatch(/^([0-9a-f]{8}-){7}[0-9a-f]{8}$/);
+    expect(await a.sync({ type: "full" })).toBe(true);
+
+    // The server only has ciphertext
+    const raw = await rawServerItems(a);
+    expect(raw).not.toContain("Secret diary");
+    expect(raw).not.toContain("top secret");
+    expect(raw).not.toContain(noteId);
+    expect(raw).not.toContain('"note"');
+
+    // Wrong password is refused
+    const x = await device();
+    await expect(
+      x.appoSync.login(username, "wrong password")
+    ).rejects.toThrow();
+
+    // Device B: signs in and gets everything
+    const b = await device();
+    await b.appoSync.login(username, password);
+    await b.sync({ type: "full" });
+    const noteB = await b.notes.note(noteId!);
+    expect(noteB?.title).toBe("Secret diary title");
+    const contentB = await b.content.findByNoteId(noteId!);
+    expect(contentB?.data).toContain("top secret words");
+    expect((await b.notebooks.all.items()).map((n) => n.title)).toContain(
+      "Journal"
+    );
+
+    // B edits, A receives
+    await b.notes.add({ id: noteId, title: "Edited on B" });
+    await b.sync({ type: "full" });
+    await a.sync({ type: "full" });
+    expect((await a.notes.note(noteId!))?.title).toBe("Edited on B");
+
+    // A deletes for good, B receives
+    await a.notes.moveToTrash(noteId!);
+    await a.sync({ type: "full" });
+    await b.sync({ type: "full" });
+    expect((await b.notes.note(noteId!))?.title).toBeFalsy();
+
+    // Device C: forgot the password, uses the recovery key
+    const c = await device();
+    await c.appoSync.recover(username, recoveryKey, "a brand new password");
+    await c.sync({ type: "full" });
+    expect((await c.notebooks.all.items()).map((n) => n.title)).toContain(
+      "Journal"
+    );
+    const d = await device();
+    await expect(d.appoSync.login(username, password)).rejects.toThrow();
+    await d.appoSync.login(username, "a brand new password");
+
+    // Going back to local-only keeps local notes; deleting the account
+    // removes the online copy.
+    await b.appoSync.logout();
+    expect(await b.appoSync.isLoggedIn()).toBe(false);
+    expect((await b.notebooks.all.items()).length).toBeGreaterThan(0);
+    await d.appoSync.deleteAccount("a brand new password");
+    const e = await device();
+    await expect(
+      e.appoSync.login(username, "a brand new password")
+    ).rejects.toThrow();
+  },
+  120 * 1000
+);

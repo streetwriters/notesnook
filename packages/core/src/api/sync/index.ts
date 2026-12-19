@@ -56,6 +56,8 @@ import { DownloadableFile } from "../../database/fs.js";
 import { SyncDevices } from "./devices.js";
 import { DefaultColors } from "../../collections/colors.js";
 
+const syncLogger = logger.scope("Sync");
+
 enum LogLevel {
   /** Log level for very low severity diagnostic messages. */
   Trace = 0,
@@ -410,68 +412,15 @@ export class Sync {
       );
     }
 
-    const deserialized: MaybeDeletedItem<Item>[] = [];
-    for (let i = 0; i < decrypted.length; ++i) {
-      const decryptedItem = JSON.parse(decrypted[i]) as MaybeDeletedItem<Item>;
-      const version = versionMap.get(decryptedItem.id);
-      if (version === undefined) {
-        this.logger.error(
-          new Error(
-            `Version not found for item ${decryptedItem.id}. Skipping item.`
-          )
-        );
-        continue;
-      }
-      const item = await deserializeItem(
-        decryptedItem,
-        itemType,
-        version,
-        this.db
-      );
-      if (item) deserialized.push(item);
-    }
-
-    const collectionType = SYNC_COLLECTIONS_MAP[itemType];
-
-    if (!collectionType) {
-      this.logger.error(
-        new Error(
-          `Unknown collection type for item type ${itemType}. Skipping chunk.`
-        )
-      );
-      return;
-    }
-
-    // read, merge & write in one transaction so a local edit can't land
-    // in between and get overwritten by a merge based on a stale local item
-    const items = await this.db.transaction(async (tx) => {
-      const collection = tx[collectionType].collection;
-      const localItems = await collection.records(
-        chunk.items.map((i) => i.id)
-      );
-      let items: (MaybeDeletedItem<Item> | undefined)[] = [];
-      if (itemType === "content") {
-        items = deserialized.map((item) =>
-          this.merger.mergeContent(item, localItems[item.id])
-        );
-      } else {
-        items =
-          itemType === "attachment"
-            ? await Promise.all(
-                deserialized.map((item) =>
-                  this.merger.mergeAttachment(
-                    item as MaybeDeletedItem<Attachment>,
-                    localItems[item.id] as MaybeDeletedItem<Attachment>
-                  )
-                )
-              )
-            : deserialized.map((item) =>
-                this.merger.mergeItem(item, localItems[item.id])
-              );
-      }
-      await collection.put(items as any);
-      return items;
-    });
+    const items = await mergeRemoteItems(
+      this.db,
+      this.merger,
+      itemType,
+      decrypted,
+      versionMap,
+      chunk.items.map((i) => i.id)
+    );
+    if (!items) return;
 
     if (itemType === "note" || itemType === "content") {
       items.forEach((item) =>
@@ -651,6 +600,77 @@ export class Sync {
       }
     });
   }
+}
+
+/**
+ * Merges decrypted remote items of one type into the local database.
+ * Shared by the Notesnook sync and the Appojournal sync.
+ */
+export async function mergeRemoteItems(
+  db: Database,
+  merger: Merger,
+  itemType: SyncableItemType,
+  decrypted: string[],
+  versionMap: Map<string, number>,
+  ids: string[]
+): Promise<(MaybeDeletedItem<Item> | undefined)[] | undefined> {
+  const logger = syncLogger;
+  const deserialized: MaybeDeletedItem<Item>[] = [];
+  for (let i = 0; i < decrypted.length; ++i) {
+    const decryptedItem = JSON.parse(decrypted[i]) as MaybeDeletedItem<Item>;
+    const version = versionMap.get(decryptedItem.id);
+    if (version === undefined) {
+      logger.error(
+        new Error(
+          `Version not found for item ${decryptedItem.id}. Skipping item.`
+        )
+      );
+      continue;
+    }
+    const item = await deserializeItem(decryptedItem, itemType, version, db);
+    if (item) deserialized.push(item);
+  }
+
+  const collectionType = SYNC_COLLECTIONS_MAP[itemType];
+
+  if (!collectionType) {
+    logger.error(
+      new Error(
+        `Unknown collection type for item type ${itemType}. Skipping chunk.`
+      )
+    );
+    return;
+  }
+
+  // read, merge & write in one transaction so a local edit can't land
+  // in between and get overwritten by a merge based on a stale local item
+  const items = await db.transaction(async (tx) => {
+    const collection = tx[collectionType].collection;
+    const localItems = await collection.records(ids);
+    let items: (MaybeDeletedItem<Item> | undefined)[] = [];
+    if (itemType === "content") {
+      items = deserialized.map((item) =>
+        merger.mergeContent(item, localItems[item.id])
+      );
+    } else {
+      items =
+        itemType === "attachment"
+          ? await Promise.all(
+              deserialized.map((item) =>
+                merger.mergeAttachment(
+                  item as MaybeDeletedItem<Attachment>,
+                  localItems[item.id] as MaybeDeletedItem<Attachment>
+                )
+              )
+            )
+          : deserialized.map((item) =>
+              merger.mergeItem(item, localItems[item.id])
+            );
+    }
+    await collection.put(items as any);
+    return items;
+  });
+  return items;
 }
 
 function promiseTimeout(ms: number, promise: Promise<unknown>) {
