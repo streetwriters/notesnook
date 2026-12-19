@@ -18,7 +18,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
-import { Flex, Text, Button } from "@theme-ui/components";
+import { Flex, Text } from "@theme-ui/components";
+import { Button } from "@notesnook/ui";
 import { Copy, Restore } from "../icons";
 import ContentToggle from "./content-toggle";
 import { store as notesStore } from "../../stores/note-store";
@@ -96,10 +97,8 @@ function DiffViewer(props: DiffViewerProps) {
       <Text
         variant="heading"
         sx={{
+          variant: "text.truncate",
           flexShrink: 0,
-          whiteSpace: "nowrap",
-          overflow: "hidden",
-          textOverflow: "ellipsis",
           textAlign: "center",
           paddingTop: 10
         }}

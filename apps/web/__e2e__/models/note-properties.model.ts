@@ -184,6 +184,7 @@ export class NotePropertiesModel extends BaseProperties {
   private readonly propertiesButton: Locator;
   private readonly generalSection: Locator;
   private readonly readonlyToggle: ToggleModel;
+  private readonly historyTab: Locator;
   private readonly sessionItems: Locator;
 
   constructor(page: Page, noteLocator: Locator) {
@@ -194,6 +195,7 @@ export class NotePropertiesModel extends BaseProperties {
       page,
       page.locator(getTestId(`properties-readonly`))
     );
+    this.historyTab = page.locator(getTestId("properties-tab-note-history"));
     this.sessionItems = page.locator(getTestId("session-item"));
   }
 
@@ -244,9 +246,14 @@ export class NotePropertiesModel extends BaseProperties {
     await this.propertiesButton.click();
   }
 
-  async getSessionHistory() {
+  async openHistory() {
     await this.open();
+    await this.historyTab.click();
     await this.sessionItems.first().waitFor();
+  }
+
+  async getSessionHistory() {
+    await this.openHistory();
 
     const history: SessionHistoryItemModel[] = [];
     for await (const item of iterateList(this.sessionItems)) {
@@ -381,7 +388,10 @@ export class NoteContextMenuModel extends BaseProperties {
         for (const subNotebook of notebook.subNotebooks) {
           await addSubNotebookButton.click();
 
-          await fillNotebookDialog(page, subNotebook);
+          const editor = dialog.locator(getTestId("sub-notebook-editor"));
+          await editor.locator("input").fill(subNotebook.title);
+          await editor.locator("input").press("Enter");
+          await editor.waitFor({ state: "detached" });
 
           const subNotebookItem = dialog.locator(getTestId("notebook"), {
             hasText: subNotebook.title

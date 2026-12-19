@@ -256,14 +256,12 @@ export function OpenLink(props: ToolProps) {
           target="_blank"
           variant="body"
           sx={{
+            variant: "text.truncate",
             fontSize: "subBody",
             fontFamily: "body",
             mr: 4,
             color: "accent",
             maxWidth: [150, 250],
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            whiteSpace: "nowrap",
             ":visited": { color: "accent" },
             ":hover": { color: "accent", opacity: 0.8 }
           }}

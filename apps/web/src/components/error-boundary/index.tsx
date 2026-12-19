@@ -20,7 +20,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import { PropsWithChildren, useEffect } from "react";
 import { ErrorText } from "../error-text";
 import { BaseThemeProvider } from "../theme-provider";
-import { Button, Flex, Text } from "@theme-ui/components";
+import { Flex, Text } from "@theme-ui/components";
+import { Button } from "@notesnook/ui";
 import {
   ErrorBoundary as RErrorBoundary,
   FallbackProps,

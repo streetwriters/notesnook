@@ -17,7 +17,8 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { Flex, Button, Text, FlexProps } from "@theme-ui/components";
+import { Flex, Text, FlexProps } from "@theme-ui/components";
+import { Button } from "@notesnook/ui";
 import { getFormattedDate } from "@notesnook/common";
 import { strings } from "@notesnook/intl";
 

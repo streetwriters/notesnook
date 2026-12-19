@@ -111,10 +111,8 @@ export function WebClipComponent(props: ReactNodeViewProps<WebClipAttributes>) {
             <Text
               variant="subBody"
               sx={{
-                ml: 1,
-                whiteSpace: "nowrap",
-                overflow: "hidden",
-                textOverflow: "ellipsis"
+                variant: "text.truncate",
+                ml: 1
               }}
             >
               {title}

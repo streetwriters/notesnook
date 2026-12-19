@@ -91,7 +91,7 @@ function Header(props: HeaderProps) {
                 ? undefined
                 : () => setTag(noteId, tags, tag.title)
             }
-            styles={{ container: { mr: 1 }, text: { fontSize: "body" } }}
+            styles={{ container: { mr: 1 } }}
           />
         ))}
         {!readonly && tags ? (
@@ -195,7 +195,6 @@ export function Autosuggest<T>(props: AutosuggestProps<T>) {
 
       openMenu(toMenuItems(filtered, reset, filterText), {
         blocking: true,
-        forceCustom: true,
         position: {
           target: inputRef.current,
           isTargetAbsolute: true,

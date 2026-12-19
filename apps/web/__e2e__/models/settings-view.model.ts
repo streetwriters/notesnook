@@ -44,6 +44,13 @@ export class SettingsViewModel {
     this.navigation = new NavigationMenuModel(page, "settings-navigation-menu");
   }
 
+  private async findSection(title: string) {
+    // the settings dialog renders its sidebar asynchronously; wait for the
+    // item so that we never look for it before it exists.
+    await this.navigation.waitForItem(title);
+    return await this.navigation.findItem(title);
+  }
+
   async close() {
     await this.page.locator(getTestId("settings-search")).focus();
     await this.page.waitForTimeout(100);
@@ -52,7 +59,7 @@ export class SettingsViewModel {
   }
 
   async logout() {
-    const item = await this.navigation.findItem("Profile");
+    const item = await this.findSection("Profile");
     await item?.click();
 
     const logoutButton = this.page
@@ -66,13 +73,11 @@ export class SettingsViewModel {
       .locator(getTestId("progress-dialog"))
       .waitFor({ state: "hidden" });
 
-    await this.page
-      .locator(getTestId("logged-in"))
-      .waitFor({ state: "hidden" });
+    await this.page.getByText("You are not logged in").waitFor();
   }
 
   async getRecoveryKey(password: string) {
-    const item = await this.navigation.findItem("Profile");
+    const item = await this.findSection("Profile");
     await item?.click();
 
     const backupRecoveryKeyButton = this.page
@@ -93,11 +98,6 @@ export class SettingsViewModel {
     return key;
   }
 
-  async isLoggedIn() {
-    const loggedInButton = this.page.locator(getTestId("logged-in"));
-    return await loggedInButton.isVisible();
-  }
-
   async isBackupEncryptionEnabled(state: boolean) {
     const encyptBackups = this.page
       .locator(getTestId("setting-encrypt-backups"))
@@ -109,7 +109,7 @@ export class SettingsViewModel {
   }
 
   async toggleBackupEncryption(password?: string) {
-    const item = await this.navigation.findItem("Backup & export");
+    const item = await this.findSection("Backup & export");
     await item?.click();
 
     const encyptBackups = this.page
@@ -122,14 +122,15 @@ export class SettingsViewModel {
   }
 
   async createBackup(password?: string) {
-    const item = await this.navigation.findItem("Backup & export");
+    const item = await this.findSection("Backup & export");
     await item?.click();
 
     const saveBackup = async () => {
       const backupData = this.page
         .locator(getTestId("setting-create-backup"))
-        .locator("select");
-      await backupData.selectOption({ value: "partial", label: "Backup" });
+        .locator("button");
+      await backupData.click();
+      await this.page.locator(getTestId("menu-button-partial")).click();
       if (password) await fillPasswordDialog(this.page, password);
     };
 
@@ -160,7 +161,7 @@ export class SettingsViewModel {
   }
 
   async restoreData(filename: string, password?: string) {
-    const item = await this.navigation.findItem("Backup & export");
+    const item = await this.findSection("Backup & export");
     await item?.click();
 
     const restoreBackup = this.page
@@ -172,18 +173,19 @@ export class SettingsViewModel {
   }
 
   async selectImageCompression(option: { value: string; label: string }) {
-    const item = await this.navigation.findItem("Behaviour");
+    const item = await this.findSection("Behaviour");
     await item?.click();
 
     const imageCompressionDropdown = this.page
       .locator(getTestId("setting-image-compression"))
-      .locator("select");
+      .locator("button");
 
-    await imageCompressionDropdown.selectOption(option);
+    await imageCompressionDropdown.click();
+    await this.page.locator(getTestId(`menu-button-${option.value}`)).click();
   }
 
   async enableAppLock(userPassword: string, appLockPassword: string) {
-    const item = await this.navigation.findItem("App lock");
+    const item = await this.findSection("App lock");
     await item?.click();
 
     const appLockSwitch = this.page
@@ -198,7 +200,7 @@ export class SettingsViewModel {
   }
 
   async disableAppLock(appLockPassword: string) {
-    const item = await this.navigation.findItem("App lock");
+    const item = await this.findSection("App lock");
     await item?.click();
 
     const appLockSwitch = this.page
@@ -211,7 +213,7 @@ export class SettingsViewModel {
   }
 
   async setTitleFormat(format: string) {
-    const item = await this.navigation.findItem("Editor");
+    const item = await this.findSection("Editor");
     await item?.click();
 
     const titleFormatInput = this.page
@@ -223,7 +225,7 @@ export class SettingsViewModel {
   async checkForUpdates() {
     await this.navigation.waitFor();
 
-    const item = await this.navigation.findItem("About");
+    const item = await this.findSection("About");
     await item?.click();
 
     const button = this.page
