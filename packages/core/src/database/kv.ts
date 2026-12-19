@@ -21,6 +21,7 @@ import { sql } from "@streetwriters/kysely";
 import { LazyDatabaseAccessor, RawDatabaseSchema } from "./index.js";
 import { Token } from "../api/token-manager.js";
 import { User } from "../types.js";
+import type { AppoSyncState } from "../api/appo-sync/index.js";
 
 interface KV {
   v: number;
@@ -37,6 +38,10 @@ interface KV {
    * Revision of the user when the current master key was set.
    */
   masterKeyRevision: number;
+  /** Online sync session and data key. Never exported in backups. */
+  appoSync: AppoSyncState;
+  /** Name the user gave this journal (shown as "<name>.appo"). */
+  journalName: string;
 }
 
 export const KEYS: (keyof KV)[] = [

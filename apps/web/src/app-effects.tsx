@@ -20,6 +20,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import React, { useEffect } from "react";
 import { useStore } from "./stores/app-store";
 import { useStore as useUserStore } from "./stores/user-store";
+import { useStore as useOnlineSyncStore } from "./stores/online-sync-store";
+import { JournalSetupDialog } from "./dialogs/journal-setup-dialog";
 import { useEditorStore } from "./stores/editor-store";
 import { useStore as useAnnouncementStore } from "./stores/announcement-store";
 import { useStore as useSettingStore } from "./stores/setting-store";
@@ -69,6 +71,10 @@ export default function AppEffects() {
         await refreshNavItems();
         await updateLastSynced();
         await initUser();
+        await useOnlineSyncStore.getState().refresh();
+        // First run: name the journal and choose local or online.
+        if (!useOnlineSyncStore.getState().journalName)
+          await JournalSetupDialog.show({});
         // await resetNotices();
 
         await FeatureDialog.show({ featureName: "highlights" });

@@ -23,6 +23,7 @@ import { FileStorage, FileStorageAccessor } from "../database/fs.js";
 import { Notebooks } from "../collections/notebooks.js";
 import Trash from "../collections/trash.js";
 import Sync, { SyncOptions } from "./sync/index.js";
+import { AppoSync } from "./appo-sync/index.js";
 import { Tags } from "../collections/tags.js";
 import { Colors } from "../collections/colors.js";
 import Vault from "./vault.js";
@@ -290,6 +291,8 @@ class Database {
 
   user = new UserManager(this);
   syncer = new Sync(this);
+  /** Optional end-to-end encrypted online sync (Appojournal server). */
+  appoSync = new AppoSync(this);
   vault = new Vault(this);
   lookup = new Lookup(this);
   backup = new Backup(this);
@@ -571,8 +574,13 @@ class Database {
     return this.kv().write("lastSynced", lastSynced);
   }
 
-  sync(options: SyncOptions) {
-    return this.syncer.start(options);
+  /**
+   * Appojournal syncs only with its own server, and only when the user
+   * chose online mode. In local-only mode this does nothing.
+   */
+  async sync(options: SyncOptions) {
+    if (!(await this.appoSync.isLoggedIn())) return true;
+    return this.appoSync.sync(options);
   }
 
   hasUnsyncedChanges() {

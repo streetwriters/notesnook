@@ -34,6 +34,7 @@ import {
 } from "../icons";
 import { useStore as useUserStore } from "../../stores/user-store";
 import { useStore as useAppStore } from "../../stores/app-store";
+import { useStore as useOnlineSyncStore } from "../../stores/online-sync-store";
 import { hardNavigate, hashNavigate } from "../../navigation";
 import { useAutoUpdater, UpdateStatus } from "../../hooks/use-auto-updater";
 import useStatus, { statusToString } from "../../hooks/use-status";
@@ -51,6 +52,7 @@ import { CommandPaletteDialog } from "../../dialogs/command-palette";
 function StatusBar() {
   const user = useUserStore((state) => state.user);
   const isLoggedIn = useUserStore((state) => state.isLoggedIn);
+  const onlineSyncUser = useOnlineSyncStore((state) => state.username);
   const statuses = useStatus();
   const updateStatus = useAutoUpdater();
   const isFocusMode = useAppStore((state) => state.isFocusMode);
@@ -122,6 +124,8 @@ function StatusBar() {
 
               <SyncStatus />
             </>
+          ) : onlineSyncUser ? (
+            <SyncStatus online />
           ) : null}
           {activeCredentials().length > 0 && (
             <Button
@@ -232,15 +236,18 @@ function statusToInfoText(status: UpdateStatus) {
     : "";
 }
 
-function SyncStatus() {
+function SyncStatus({ online }: { online?: boolean }) {
   const syncStatus = useAppStore((state) => state.syncStatus);
   const lastSynced = useAppStore((state) => state.lastSynced);
   const isSyncEnabled = useAppStore((state) => state.isSyncEnabled);
   const sync = useAppStore((state) => state.sync);
   const user = useUserStore((state) => state.user);
 
-  const status = syncStatusFilters.find((f) =>
-    f.isActive(syncStatus.key, user, lastSynced)
+  // Appojournal online sync has no email to confirm.
+  const status = syncStatusFilters.find(
+    (f) =>
+      !(online && f.key === "emailNotConfirmed") &&
+      f.isActive(syncStatus.key, user, lastSynced)
   );
 
   if (!status) return null;
@@ -306,7 +313,9 @@ const syncStatusFilters: SyncStatusFilter[] = [
     icon: Sync,
     text: ({ lastSynced }) =>
       lastSynced
-        ? `${strings.synced()} ${getTimeAgo(lastSynced, "short", { minInterval: 1000 })}`
+        ? `${strings.synced()} ${getTimeAgo(lastSynced, "short", {
+            minInterval: 1000
+          })}`
         : strings.clickToSync(),
     tooltip: () => strings.allChangesSynced()
   },
