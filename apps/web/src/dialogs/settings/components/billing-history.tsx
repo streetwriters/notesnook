@@ -18,7 +18,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { Check, Copy, Loading } from "../../../components/icons";
-import { Box, Button, Flex, Text } from "@theme-ui/components";
+import { Box, Flex, Text } from "@theme-ui/components";
+import { Button } from "@notesnook/ui";
 import { getFormattedDate, usePromise } from "@notesnook/common";
 import { strings } from "@notesnook/intl";
 import { db } from "../../../common/db";

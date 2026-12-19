@@ -20,7 +20,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import { Fragment, useState } from "react";
 import { getFormattedDate, usePromise } from "@notesnook/common";
 import { InboxItemsHistoryErrorContext } from "@notesnook/core";
-import { Box, Button, Flex, Text } from "@theme-ui/components";
+import { Box, Flex, Text } from "@theme-ui/components";
+import { Button } from "@notesnook/ui";
 import { db } from "../common/db";
 import { BaseDialogProps, DialogManager } from "../common/dialog-manager";
 import Dialog from "../components/dialog";

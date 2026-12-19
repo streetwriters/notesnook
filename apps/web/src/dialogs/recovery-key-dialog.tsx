@@ -18,7 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import React, { useState } from "react";
-import { Text, Flex, Button, Box } from "@theme-ui/components";
+import { Text, Flex, Box } from "@theme-ui/components";
 import Dialog from "../components/dialog";
 import { db } from "../common/db";
 import Logo from "../assets/notesnook-logo.png";
@@ -36,7 +36,7 @@ import {
   FloppyDisk,
   RecoveryKeyShieldCheck
 } from "../components/icons";
-import { ScrollContainer } from "@notesnook/ui";
+import { ScrollContainer, Button } from "@notesnook/ui";
 
 const QRCode = React.lazy(() => import("../re-exports/react-qrcode-logo"));
 type RecoveryKeyDialogProps = BaseDialogProps<false>;

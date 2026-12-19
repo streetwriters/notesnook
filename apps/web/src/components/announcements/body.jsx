@@ -19,11 +19,11 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import {
   Box,
-  Button,
   Flex,
   Image as RebassImage,
   Text as RebassText
 } from "@theme-ui/components";
+import { Button } from "@notesnook/ui";
 import {
   Sync,
   Notebook,

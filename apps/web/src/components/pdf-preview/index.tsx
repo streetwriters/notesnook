@@ -20,7 +20,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import { Worker, Viewer, PasswordStatus } from "@react-pdf-viewer/core";
 import "@react-pdf-viewer/core/lib/styles/index.css";
 import { ToolbarSlot, toolbarPlugin } from "@react-pdf-viewer/toolbar";
-import { Box, Button, Flex, Input, Text } from "@theme-ui/components";
+import { Box, Flex, Input, Text } from "@theme-ui/components";
+import { Button } from "@notesnook/ui";
 import { RenderSearchProps, searchPlugin } from "@react-pdf-viewer/search";
 import "@react-pdf-viewer/search/lib/styles/index.css";
 import React, { PropsWithChildren, useEffect, useRef, useState } from "react";

@@ -24,7 +24,8 @@ import {
   usePromise
 } from "@notesnook/common";
 import { EVENTS, fuzzy, Note, Notebook, Reminder, Tag } from "@notesnook/core";
-import { Box, Button, Flex, Text } from "@theme-ui/components";
+import { Box, Flex, Text } from "@theme-ui/components";
+import { Button } from "@notesnook/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   GroupedVirtuoso,

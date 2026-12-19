@@ -27,7 +27,8 @@ import React, {
   useRef,
   useState
 } from "react";
-import { Text, Flex, Button, Box, Image } from "@theme-ui/components";
+import { Text, Flex, Box, Image } from "@theme-ui/components";
+import { Button } from "@notesnook/ui";
 import type { ThemeUIStyleObject } from "@theme-ui/css";
 import { OtpInput } from "../../components/otp-input";
 import { useSessionState } from "../../hooks/use-session-state";

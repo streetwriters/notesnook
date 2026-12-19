@@ -19,6 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import React from "react";
 import {
+  Box,
   Button as ThemeUIButton,
   ButtonProps as ThemeUIButtonProps
 } from "@theme-ui/components";
@@ -40,8 +41,34 @@ export interface ButtonProps
   sx?: RestrictedSxProp;
 }
 
+export function ButtonLabel(props: React.PropsWithChildren) {
+  return (
+    <Box
+      as="span"
+      sx={{
+        variant: "text.truncate",
+        display: "inline-block",
+        maxWidth: "100%"
+      }}
+    >
+      {props.children}
+    </Box>
+  );
+}
+
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  (props, ref) => {
-    return <ThemeUIButton ref={ref} {...props} />;
+  ({ children, ...props }, ref) => {
+    return (
+      <ThemeUIButton ref={ref} {...props}>
+        {React.Children.map(children, (child) =>
+          (typeof child === "string" && child.trim()) ||
+          typeof child === "number" ? (
+            <ButtonLabel>{child}</ButtonLabel>
+          ) : (
+            child
+          )
+        )}
+      </ThemeUIButton>
+    );
   }
 );

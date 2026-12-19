@@ -24,7 +24,8 @@ import {
   Loading,
   Sparkle
 } from "../../../components/icons";
-import { Button, Link, Flex, Text, Grid } from "@theme-ui/components";
+import { Link, Flex, Text, Grid } from "@theme-ui/components";
+import { Button } from "@notesnook/ui";
 import { usePromise } from "@notesnook/common";
 import { db } from "../../../common/db";
 import { writeToClipboard } from "../../../utils/clipboard";

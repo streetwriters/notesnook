@@ -18,7 +18,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { forwardRef, useEffect, useRef, useState } from "react";
-import { Flex, Button } from "@theme-ui/components";
+import { Flex } from "@theme-ui/components";
+import { Button } from "@notesnook/ui";
 import { SxProp } from "@theme-ui/core";
 import { Plus, Icon } from "../icons";
 import {

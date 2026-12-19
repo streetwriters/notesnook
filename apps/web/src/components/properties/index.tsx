@@ -46,7 +46,8 @@ import {
   Ellipse,
   CloudSlash
 } from "../icons";
-import { Button, Flex, Text, FlexProps, Box } from "@theme-ui/components";
+import { Flex, Text, FlexProps, Box } from "@theme-ui/components";
+import { Button } from "@notesnook/ui";
 import { useThemeUI } from "@theme-ui/core";
 import {
   useEditorStore,

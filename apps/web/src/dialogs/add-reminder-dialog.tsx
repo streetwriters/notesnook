@@ -20,7 +20,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import NoteItem from "../components/note";
 import Dialog from "../components/dialog";
 import Field from "../components/field";
-import { Box, Button, Flex, Label, Text } from "@theme-ui/components";
+import { Box, Flex, Label, Text } from "@theme-ui/components";
 import dayjs, { type Dayjs } from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
 import { useRef, useState } from "react";
@@ -32,7 +32,7 @@ import { CalendarDots, CaretDown, Clock, Pro } from "../components/icons";
 import { RadioButton } from "../components/radio-button";
 import { usePersistentState } from "../hooks/use-persistent-state";
 import { DayPicker } from "../components/day-picker";
-import { PopupPresenter } from "@notesnook/ui";
+import { PopupPresenter, Button } from "@notesnook/ui";
 import { useStore as useThemeStore } from "../stores/theme-store";
 import { Select } from "../components/select";
 import {

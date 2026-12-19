@@ -26,7 +26,8 @@ import {
   Note as NoteType,
   createInternalLink
 } from "@notesnook/core";
-import { Box, Button, Flex, Text } from "@theme-ui/components";
+import { Box, Flex, Text } from "@theme-ui/components";
+import { Button } from "@notesnook/ui";
 import { LinkAttributes } from "@notesnook/editor";
 import {
   NoteResolvedData,

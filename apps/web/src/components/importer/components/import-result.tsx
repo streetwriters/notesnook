@@ -19,7 +19,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { IProvider } from "@notesnook-importer/core";
 import { strings } from "@notesnook/intl";
-import { Button, Flex, Text } from "@theme-ui/components";
+import { Flex, Text } from "@theme-ui/components";
+import { Button } from "@notesnook/ui";
 import { TransformResult } from "../types";
 import { LogMessage, LogsBox } from "./logs-box";
 import { ImportErrors } from "./import-errors";
