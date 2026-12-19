@@ -42,6 +42,7 @@ import {
   Archive,
   Home,
   Notebook as NotebookIcon,
+  FileTree,
   Plus,
   SortBy,
   Tag as TagIcon,
@@ -96,7 +97,8 @@ import { ConfirmDialog } from "../../dialogs/confirm";
 import { showToast } from "../../utils/toast";
 import { strings } from "@notesnook/intl";
 import Tags from "../../views/tags";
-import { Notebooks } from "../../views/notebooks";
+import { NoteTree } from "../../views/note-tree";
+import { treeStrings } from "../../common/tree-strings";
 import {
   checkFeature,
   createSetDefaultHomepageMenuItem,
@@ -183,24 +185,11 @@ const tabs: NavigationTabItem[] = [
     actions: []
   },
   {
+    // Appotree-style tree of folders, notes and sub-notes.
     id: "notebooks",
-    icon: NotebookIcon,
-    title: strings.routes.Notebooks(),
-    actions: [
-      {
-        id: "create-notebook-button",
-        title: CREATE_BUTTON_MAP.notebooks.title,
-        icon: Plus,
-        onClick: CREATE_BUTTON_MAP.notebooks.onClick
-      },
-      {
-        id: "notebooks-sort-button",
-        title: strings.sortBy(),
-        icon: SortBy,
-        onClick: () =>
-          showSortMenu("notebooks", () => useNotebookStore.getState().refresh())
-      }
-    ]
+    icon: FileTree,
+    title: treeStrings().tree,
+    actions: []
   },
   {
     id: "tags",
@@ -430,7 +419,7 @@ function NavigationMenu({
         }}
       >
         <Freeze freeze={isCollapsed || currentTab.id !== "notebooks"}>
-          <Notebooks />
+          <NoteTree />
         </Freeze>
         <Freeze freeze={isCollapsed || currentTab.id !== "tags"}>
           <Tags />
