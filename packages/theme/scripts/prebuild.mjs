@@ -20,7 +20,7 @@ import "isomorphic-fetch";
 import { mkdir, writeFile } from "fs/promises";
 import path from "path";
 import { fileURLToPath } from "url";
-import { existsSync } from "fs";
+import { existsSync, readFileSync } from "fs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -33,12 +33,66 @@ const THEMES_DIRECTORY = path.resolve(
 
 const THEME_COMPATIBILITY_VERSION = 1;
 
+/**
+ * Appojournal look: Appotree's blue (#20547b) and a light blue-grey sidebar
+ * instead of Notesnook's green. Applied on top of the downloaded themes, so
+ * running this again is harmless.
+ */
+const APPO_OVERRIDES = {
+  "default-light": {
+    name: "Appojournal Light",
+    accent: { from: "#008837", to: "#20547b" },
+    scopes: {
+      base: {
+        selected: { background: "#d9ecf9" },
+        secondary: { background: "#f3f6f9" }
+      },
+      navigationMenu: {
+        primary: { background: "#e7edf3", hover: "#d9e3ec" },
+        secondary: { background: "#dde6ee" },
+        selected: { background: "#d0e4f4", hover: "#d9e3ec" }
+      },
+      statusBar: { primary: { background: "#e7edf3" } },
+      contextMenu: { primary: { background: "#f3f6f9" } }
+    }
+  },
+  "default-dark": {
+    name: "Appojournal Dark",
+    accent: { from: "#008837", to: "#5b9fd6" },
+    scopes: {}
+  }
+};
+
+function applyAppoLook(themeId, theme) {
+  const look = APPO_OVERRIDES[themeId];
+  if (!look) return theme;
+  const { codeBlockCSS, ...rest } = theme;
+  const recolored = JSON.parse(
+    JSON.stringify(rest).split(look.accent.from).join(look.accent.to)
+  );
+  recolored.name = look.name;
+  for (const [scope, variants] of Object.entries(look.scopes)) {
+    recolored.scopes[scope] = recolored.scopes[scope] || {};
+    for (const [variant, colors] of Object.entries(variants)) {
+      recolored.scopes[scope][variant] = {
+        ...(recolored.scopes[scope][variant] || {}),
+        ...colors
+      };
+    }
+  }
+  return { ...recolored, codeBlockCSS };
+}
+
 async function main() {
   await mkdir(THEMES_DIRECTORY, { recursive: true });
 
   for (const themeId of DEFAULT_THEMES) {
     const themePath = path.join(THEMES_DIRECTORY, `${themeId}.json`);
-    if (existsSync(themePath)) continue;
+    if (existsSync(themePath)) {
+      const theme = JSON.parse(readFileSync(themePath, "utf-8"));
+      await writeFile(themePath, JSON.stringify(applyAppoLook(themeId, theme)));
+      continue;
+    }
     console.log("Getting", themeId);
 
     const BASE_URL = `https://raw.githubusercontent.com/streetwriters/notesnook-themes/main/themes/${themeId}/v${THEME_COMPATIBILITY_VERSION}`;
@@ -50,7 +104,9 @@ async function main() {
 
     await writeFile(
       path.join(THEMES_DIRECTORY, `${themeId}.json`),
-      JSON.stringify({ ...theme, $schema: undefined, codeBlockCSS })
+      JSON.stringify(
+        applyAppoLook(themeId, { ...theme, $schema: undefined, codeBlockCSS })
+      )
     );
   }
 }
