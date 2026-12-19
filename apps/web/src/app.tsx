@@ -164,6 +164,8 @@ function DesktopAppContents() {
     );
 
     const navEvent = NavigationEvents.subscribe("onNavigate", () => {
+      // The tree tab keeps the notes list hidden.
+      if (useStore.getState().navigationTab === "notebooks") return;
       useStore.getState().toggleListPane(true);
     });
     return () => {
@@ -171,6 +173,21 @@ function DesktopAppContents() {
       event.unsubscribe();
     };
   }, []);
+
+  // The tree tab shows notes itself, so it hides the notes list to leave
+  // two panes: tree and editor, as in Appotree.
+  const navigationTab = useStore((store) => store.navigationTab);
+  useEffect(() => {
+    const show = navigationTab !== "notebooks";
+    useStore.getState().toggleListPane(show);
+    // The split pane reports its saved sizes once it has laid out; apply the
+    // choice again after that.
+    const timeout = setTimeout(
+      () => useStore.getState().toggleListPane(show),
+      300
+    );
+    return () => clearTimeout(timeout);
+  }, [navigationTab]);
 
   useEffect(() => {
     if (isListPaneVisible) {
@@ -207,7 +224,7 @@ function DesktopAppContents() {
           {isFocusMode ? null : (
             <Pane
               id="nav-pane"
-              initialSize={isTablet ? 0 : 250}
+              initialSize={isTablet ? 0 : 300}
               className={`nav-pane`}
               snapSize={150}
               minSize={50}

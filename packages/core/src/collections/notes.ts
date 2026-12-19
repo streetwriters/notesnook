@@ -483,6 +483,8 @@ export class Notes implements ICollection {
       }
 
       for (const relation of await this.db.relations.from(note).get()) {
+        // Sub-notes (note -> note) stay with the original note.
+        if (relation.toType === "note") continue;
         await this.db.relations.add(
           {
             id: duplicateId,

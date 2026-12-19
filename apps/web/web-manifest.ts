@@ -76,7 +76,7 @@ export const WEB_MANIFEST: Partial<ManifestOptions> = {
   ],
   orientation: "any",
   start_url: ".",
-  theme_color: "#1d2433",
+  theme_color: "#0f2a4a",
   background_color: "#ffffff",
   display: "standalone",
   categories: ["productivity", "lifestyle", "education", "books"]

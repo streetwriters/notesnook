@@ -141,28 +141,136 @@
       xmlns="http://www.w3.org/2000/svg"
       style="height: 0; width: 0; z-index: -1; position: absolute"
     >
+      <defs>
+        <linearGradient id="aj-bg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#2a6496" />
+          <stop offset="1" stop-color="#0f2a4a" />
+        </linearGradient>
+        <linearGradient
+          id="aj-gold"
+          gradientUnits="userSpaceOnUse"
+          x1="0"
+          y1="540"
+          x2="0"
+          y2="840"
+        >
+          <stop offset="0" stop-color="#fff0b8" />
+          <stop offset="0.45" stop-color="#edc16b" />
+          <stop offset="1" stop-color="#b8802a" />
+        </linearGradient>
+        <linearGradient id="aj-smoke" x1="1" y1="1" x2="0" y2="0">
+          <stop offset="0" stop-color="#edc16b" />
+          <stop offset="1" stop-color="#fff6d6" />
+        </linearGradient>
+      </defs>
       <symbol id="full-logo" viewBox="0 0 1000 1000">
-        <rect
-          width="1000"
-          height="1000"
-          rx="30%"
-          ry="30%"
-          style="fill: var(--heading)"
-        />
-        <g transform="translate(275,176.95254)">
+        <rect width="1000" height="1000" rx="230" fill="url(#aj-bg)" />
+        <g transform="translate(0,-30)">
           <path
-            style="fill: var(--background)"
-            fill-rule="evenodd"
-            d="M60,0 H390 A60,60 0 0 1 450,60 V586 A60,60 0 0 1 390,646 H60 A60,60 0 0 1 0,586 V60 A60,60 0 0 1 60,0 Z M70,0 H92 V646 H70 Z M195,352 A60,60 0 1 1 255,352 L275,470 H175 Z"
+            d="M850 595 C 910 495 800 450 730 415 C 620 360 690 230 585 210 C 500 195 455 285 520 330 C 565 360 615 310 585 275"
+            fill="none"
+            stroke="url(#aj-smoke)"
+            stroke-width="38"
+            stroke-linecap="round"
+          />
+          <path
+            d="M370 200 L389 249 L438 268 L389 287 L370 336 L351 287 L302 268 L351 249 Z M785 195 L798 230 L833 243 L798 256 L785 291 L772 256 L737 243 L772 230 Z M445 410 L455 436 L481 446 L455 456 L445 482 L435 456 L409 446 L435 436 Z"
+            fill="#fff6d6"
+          />
+          <path
+            d="M285 700 C 170 715 165 595 245 605 C 275 610 290 640 300 668"
+            fill="none"
+            stroke="url(#aj-gold)"
+            stroke-width="34"
+            stroke-linecap="round"
+          />
+          <path
+            fill="url(#aj-gold)"
+            d="M690 690 Q 760 700 800 650 L 870 588 Q 892 572 890 596 L 820 700 Q 770 760 690 765 Z"
+          />
+          <path
+            fill="url(#aj-gold)"
+            d="M270 685 Q 285 800 500 805 Q 715 800 730 685 Z"
+          />
+          <path
+            fill="url(#aj-gold)"
+            d="M280 660 H720 A18 18 0 0 1 720 696 H280 A18 18 0 0 1 280 660 Z"
+          />
+          <path
+            fill="url(#aj-gold)"
+            d="M385 664 Q 388 585 500 578 Q 612 585 615 664 Z"
+          />
+          <path
+            fill="url(#aj-gold)"
+            d="M474 560 A26 26 0 1 0 526 560 A26 26 0 1 0 474 560 Z"
+          />
+          <path
+            fill="url(#aj-gold)"
+            d="M445 800 L 425 845 L 575 845 L 555 800 Z"
+          />
+          <path
+            fill="url(#aj-gold)"
+            d="M409 838 H591 A14 14 0 0 1 591 866 H409 A14 14 0 0 1 409 838 Z"
+          />
+          <path
+            d="M330 715 Q 380 770 470 778"
+            fill="none"
+            stroke="#fff6d6"
+            stroke-opacity="0.55"
+            stroke-width="14"
+            stroke-linecap="round"
           />
         </g>
       </symbol>
-      <symbol id="themed-logo" viewBox="0 0 450 646">
-        <path
-          style="fill: var(--heading)"
-          fill-rule="evenodd"
-          d="M60,0 H390 A60,60 0 0 1 450,60 V586 A60,60 0 0 1 390,646 H60 A60,60 0 0 1 0,586 V60 A60,60 0 0 1 60,0 Z M70,0 H92 V646 H70 Z M195,352 A60,60 0 1 1 255,352 L275,470 H175 Z"
-        />
+      <symbol id="themed-logo" viewBox="150 140 760 760">
+        <g transform="translate(0,-30)">
+          <path
+            d="M850 595 C 910 495 800 450 730 415 C 620 360 690 230 585 210 C 500 195 455 285 520 330 C 565 360 615 310 585 275"
+            fill="none"
+            stroke="var(--heading)"
+            stroke-width="44"
+            stroke-linecap="round"
+          />
+          <path
+            d="M370 200 L389 249 L438 268 L389 287 L370 336 L351 287 L302 268 L351 249 Z M785 195 L798 230 L833 243 L798 256 L785 291 L772 256 L737 243 L772 230 Z M445 410 L455 436 L481 446 L455 456 L445 482 L435 456 L409 446 L435 436 Z"
+            fill="var(--heading)"
+          />
+          <path
+            d="M285 700 C 170 715 165 595 245 605 C 275 610 290 640 300 668"
+            fill="none"
+            stroke="var(--heading)"
+            stroke-width="34"
+            stroke-linecap="round"
+          />
+          <path
+            fill="var(--heading)"
+            d="M690 690 Q 760 700 800 650 L 870 588 Q 892 572 890 596 L 820 700 Q 770 760 690 765 Z"
+          />
+          <path
+            fill="var(--heading)"
+            d="M270 685 Q 285 800 500 805 Q 715 800 730 685 Z"
+          />
+          <path
+            fill="var(--heading)"
+            d="M280 660 H720 A18 18 0 0 1 720 696 H280 A18 18 0 0 1 280 660 Z"
+          />
+          <path
+            fill="var(--heading)"
+            d="M385 664 Q 388 585 500 578 Q 612 585 615 664 Z"
+          />
+          <path
+            fill="var(--heading)"
+            d="M474 560 A26 26 0 1 0 526 560 A26 26 0 1 0 474 560 Z"
+          />
+          <path
+            fill="var(--heading)"
+            d="M445 800 L 425 845 L 575 845 L 555 800 Z"
+          />
+          <path
+            fill="var(--heading)"
+            d="M409 838 H591 A14 14 0 0 1 591 866 H409 A14 14 0 0 1 409 838 Z"
+          />
+        </g>
       </symbol>
     </svg>
     <div id="splash" class="hidden">

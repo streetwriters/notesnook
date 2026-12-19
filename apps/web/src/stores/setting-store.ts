@@ -83,9 +83,10 @@ class SettingStore extends BaseStore<SettingStore> {
     type: "route",
     id: "notes"
   });
+  // The Appotree-style tree ("notebooks" tab) opens first.
   defaultSidebarTab = Config.get<"home" | "notebooks" | "tags">(
     "sidebarTab",
-    "home"
+    "notebooks"
   );
   imageCompression = Config.get(
     "imageCompression",
