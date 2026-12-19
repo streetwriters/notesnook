@@ -92,13 +92,26 @@ export function NotebookHeader(props: {
             <NotebookIcon size={17} color="icon" />
             <Text
               data-test-id="notebook-title"
-              sx={{ fontSize: "md", fontWeight: 500, color: "heading" }}
+              sx={{
+                variant: "text.truncate",
+                minWidth: 0,
+                fontSize: "md",
+                fontWeight: 500,
+                color: "heading"
+              }}
             >
               {notebook.title}
             </Text>
           </Flex>
           {notebook.description && (
-            <Text sx={{ fontSize: "3xs", fontWeight: 400, color: "paragraph" }}>
+            <Text
+              sx={{
+                fontSize: "3xs",
+                fontWeight: 400,
+                lineHeight: "text",
+                color: "paragraph"
+              }}
+            >
               {notebook.description}
             </Text>
           )}
@@ -107,9 +120,7 @@ export function NotebookHeader(props: {
       <Flex sx={{ alignItems: "center", justifyContent: "space-between" }}>
         <Flex sx={{ alignItems: "center", gap: "spacing2" }}>
           <NoteCalendar size={13} color="icon-secondary" />
-          <Text
-            sx={{ fontSize: "3xs", color: "paragraph", lineHeight: "125%" }}
-          >
+          <Text sx={{ fontSize: "3xs", color: "paragraph" }}>
             {formatDate(notebook.dateEdited, { type: "date", dateFormat })}
           </Text>
           <Text sx={{ fontSize: "3xs", color: "icon-disabled" }}>•</Text>

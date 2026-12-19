@@ -367,6 +367,8 @@ function GroupHeader(props: GroupHeaderProps) {
         <Text
           data-test-id="title"
           sx={{
+            variant: "text.truncate",
+            minWidth: 0,
             fontSize: "xs",
             fontWeight: 400,
             color:

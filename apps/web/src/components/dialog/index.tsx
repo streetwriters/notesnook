@@ -179,7 +179,7 @@ function BaseDialog(props: React.PropsWithChildren<DialogProps>) {
                       textAlign: props.textAlignment || "left",
                       color: "paragraph",
                       fontSize: "md",
-                      lineHeight: 1.4,
+                      lineHeight: "text",
                       overflowWrap: "anywhere",
                       wordSpacing: "wrap"
                     }}

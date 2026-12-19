@@ -814,6 +814,7 @@ function Tab(props: TabProps) {
           variant="body"
           sx={{
             variant: "text.truncate",
+            fontSize: "3xs",
             overflowX: "hidden",
             pointerEvents: "none",
             maxWidth: 120,
