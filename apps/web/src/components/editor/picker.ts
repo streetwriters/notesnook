@@ -103,8 +103,7 @@ export async function attachFiles(
       report({ type: "encrypting", index: i });
 
       try {
-        // Checked before the size limit: an unreadable dropped file reports
-        // size 0, which would otherwise surface as a bogus plan-limit error.
+        // Before the size check, which would misreport these 0-byte files.
         const readError = await getSandboxReadError(file);
         if (readError) throw new Error(readError);
 

@@ -19,8 +19,6 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { beforeEach, expect, test, vi } from "vitest";
 
-// The desktop app's answer to "are we in Flatpak?". `undefined` bridge is the
-// web app.
 const bridge = vi.hoisted(() => ({
   desktop: undefined as
     | { integration: { isFlatpak: { query: () => Promise<boolean> } } }
@@ -39,7 +37,6 @@ function runningIn(env: "flatpak" | "desktop" | "web") {
   return query;
 }
 
-// The Flatpak answer is cached per module, so each test gets a fresh copy.
 async function load() {
   return await import("../src/utils/sandboxed-file");
 }
@@ -47,8 +44,6 @@ beforeEach(() => {
   vi.resetModules();
 });
 
-// What Chromium hands the renderer for a file dropped into the Flatpak from a
-// host path the sandbox can't see: size 0, and reading it rejects.
 function droppedHostFile(name = "hello.txt") {
   const file = new File([], name, { type: "text/plain" });
   vi.spyOn(file, "arrayBuffer").mockRejectedValue(
@@ -79,7 +74,6 @@ test("still checks the file when the desktop app fails to answer", async () => {
   query.mockRejectedValueOnce(new Error("ipc closed"));
   const { getSandboxReadError } = await load();
   expect(await getSandboxReadError(droppedHostFile())).toBeDefined();
-  // Asked again, and this time the answer (not Flatpak) is used.
   expect(await getSandboxReadError(droppedHostFile())).toBeUndefined();
   expect(query).toHaveBeenCalledTimes(2);
 });

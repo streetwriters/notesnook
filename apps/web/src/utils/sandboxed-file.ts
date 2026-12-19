@@ -19,17 +19,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { desktop } from "../common/desktop-bridge";
 
-/**
- * Inside the Flatpak sandbox, a file dragged or pasted in from the host's
- * file manager arrives as a host path the sandbox can't see (the Flathub
- * build only has access to ~/Documents/Notesnook). Chromium still hands us a
- * `File` for it, but with `size` 0, and reading it throws `NotFoundError`.
- * Files picked through the file chooser come through the document portal and
- * are readable.
- *
- * Returns the error to show for such a file, or `undefined` when the file is
- * fine. Outside Flatpak the file is never read.
- */
+// Under Flatpak, a file dropped or pasted from a host path the sandbox can't
+// see arrives with size 0 and throws when read.
 export async function getSandboxReadError(
   file: File
 ): Promise<string | undefined> {
@@ -44,14 +35,11 @@ export async function getSandboxReadError(
   return `Notesnook can't read "${file.name}". The Flatpak version can't open files dragged or pasted from outside the app. Add it from the editor's + menu > Attachment instead.`;
 }
 
-// Asked of the desktop app rather than read from the settings store, which
-// reports `false` until it has loaded.
 let flatpak: boolean | undefined;
 async function isFlatpak() {
   if (!desktop) return false;
   flatpak ??= await desktop.integration.isFlatpak
     .query()
     .catch(() => undefined);
-  // No answer yet: check the file anyway rather than skip the check.
   return flatpak ?? true;
 }

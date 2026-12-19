@@ -164,9 +164,6 @@ export const AttachFilesDialog = DialogManager.register(
 
     const processFiles = useCallback(async () => {
       const attachments: Attachment[] = [];
-      // Tracked here: `fileStates` in this closure doesn't see errors
-      // reported below, and a lone failed file must keep the dialog open
-      // so its error stays readable.
       let hasError = fileStates.some((s) => s.status === "error");
       const validIndices = fileStates
         .map((s, i) => (s.status === "error" ? -1 : i))
