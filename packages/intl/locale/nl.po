@@ -5444,6 +5444,10 @@ msgstr "notities dit jaar"
 msgid "Notesnook"
 msgstr "Notesnook"
 
+#: src/strings.ts:3297
+msgid "Notesnook can't read \"{name}\". The Flatpak version can't open files dragged or pasted from outside the app. Add it from the editor's + menu > Attachment instead."
+msgstr ""
+
 #: src/strings.ts:2380
 msgid "Notesnook Circle"
 msgstr "Notesnook Circle"

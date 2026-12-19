@@ -28,6 +28,7 @@ import { AppEventManager, AppEvents } from "../common/app-events";
 import { attachFiles, AttachmentProgress } from "../components/editor/picker";
 import Config from "../utils/config";
 import { ImageCompressionOptions } from "../stores/setting-store";
+import { isSandboxedFile } from "../utils/sandboxed-file";
 import { Attachment } from "@notesnook/editor";
 import {
   CheckCircle,
@@ -147,7 +148,9 @@ export const AttachFilesDialog = DialogManager.register(
               })
             );
           } catch (e) {
-            const error = (e as Error).message || strings.compressionFailed();
+            const error = (await isSandboxedFile(state.file))
+              ? strings.cantReadFileInFlatpak(state.file.name)
+              : (e as Error).message || strings.compressionFailed();
             setFileStates((prev) =>
               updateFileStates(prev, index, { status: "error", error })
             );
@@ -160,6 +163,7 @@ export const AttachFilesDialog = DialogManager.register(
 
     const processFiles = useCallback(async () => {
       const attachments: Attachment[] = [];
+      let hasError = fileStates.some((s) => s.status === "error");
       const validIndices = fileStates
         .map((s, i) => (s.status === "error" ? -1 : i))
         .filter((i) => i !== -1);
@@ -190,6 +194,7 @@ export const AttachFilesDialog = DialogManager.register(
               );
               break;
             case "error":
+              hasError = true;
               setFileStates((prev) =>
                 updateFileStates(prev, index, {
                   status: "error",
@@ -204,7 +209,6 @@ export const AttachFilesDialog = DialogManager.register(
 
       onDone(attachments);
 
-      const hasError = fileStates.some((s) => s.status === "error");
       if (fileStates.length === 1 && !hasError) onClose(false);
     }, [fileStates, onClose, onDone, skipSpecialImageHandling]);
 
