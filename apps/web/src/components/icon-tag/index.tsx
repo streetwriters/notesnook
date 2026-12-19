@@ -112,7 +112,6 @@ function IconTag(props: IconTagProps) {
             justifyContent: "center",
             p: 0,
             border: 0,
-            ml: "spacing1",
             borderRadius: "radius1",
             background: "transparent"
           }}
