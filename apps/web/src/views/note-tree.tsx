@@ -25,6 +25,7 @@ import { db } from "../common/db";
 import { debounce } from "@notesnook/common";
 import {
   TreeEntry,
+  createAppoProject,
   TreeItemType,
   TreeParent,
   createFolderIn,
@@ -109,6 +110,25 @@ export function NoteTree() {
     }
   }
 
+  async function addAppo(parent: TreeParent) {
+    const name = await PromptDialog.show({
+      title: s.appoTitle,
+      description: s.appoDescription
+    });
+    if (!name?.trim()) return;
+    try {
+      const id = await createAppoProject(
+        parent,
+        s.appoPrefix + name.trim(),
+        s.appoTemplate
+      );
+      await useEditorStore.getState().openSession(id);
+      refresh(parent.type === "root" ? [id] : [parent.id, id]);
+    } catch (e) {
+      showToast("error", (e as Error).message);
+    }
+  }
+
   async function addFolder(parent: TreeParent) {
     const title = await PromptDialog.show({ title: s.folderTitle });
     if (!title?.trim()) return;
@@ -166,6 +186,20 @@ export function NoteTree() {
           onClick={() => addFolder({ type: "root" })}
         >
           <FolderPlus size={14} />+ {s.newFolder}
+        </Button>
+        <Button
+          variant="secondary"
+          data-test-id="tree-add-appo"
+          title={s.appoTitle}
+          sx={{
+            py: 1,
+            fontWeight: "bold",
+            color: "accent",
+            border: "1px solid var(--accent)"
+          }}
+          onClick={() => addAppo({ type: "root" })}
+        >
+          + {s.appo}
         </Button>
       </Flex>
       <Input
@@ -258,6 +292,7 @@ export function NoteTree() {
                   onMove={move}
                   onAddNote={addNote}
                   onAddFolder={addFolder}
+                  onAddAppo={addAppo}
                   refresh={refresh}
                 />
               )}
@@ -331,6 +366,7 @@ type TreeRowProps = {
   onMove: (item: DragPayload, target: TreeParent) => Promise<void>;
   onAddNote: (parent: TreeParent) => Promise<void>;
   onAddFolder: (parent: TreeParent) => Promise<void>;
+  onAddAppo: (parent: TreeParent) => Promise<void>;
   refresh: () => void;
 };
 
@@ -450,6 +486,12 @@ function TreeRow(props: TreeRowProps) {
             title: s.newSubNote,
             icon: NotePlus.path,
             onClick: () => props.onAddNote(asParent)
+          },
+          {
+            type: "button",
+            key: "tree-add-appo-in",
+            title: s.appoTitle,
+            onClick: () => props.onAddAppo(asParent)
           },
           {
             type: "button",

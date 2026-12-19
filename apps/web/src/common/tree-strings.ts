@@ -44,7 +44,45 @@ const en = {
   hint: "Drag ⠿ onto a row to nest · Tab / Shift+Tab to indent",
   cantMove: "A folder can only go inside another folder.",
   cantMoveInside: "You can't move an item inside itself.",
-  untitled: "Untitled"
+  untitled: "Untitled",
+  appo: "APPO",
+  appoTitle: "New APPO project",
+  appoDescription:
+    "Name the project. You get Aspiration, Problem, Project with Actions and Deadlines, Opportunity and a progress journal.",
+  appoPrefix: "APPO · ",
+  appoTemplate: {
+    title: "",
+    text: "Which question do I want to tackle? When will I review my decision?",
+    children: [
+      {
+        title: "Aspiration",
+        text: "What do I want? Which concrete sign will tell me I got there?"
+      },
+      {
+        title: "Problem",
+        text: "What is in my way? Which facts have I seen and which guesses must I check?"
+      },
+      {
+        title: "Project",
+        text: "Which test can I run? How will I judge the result?",
+        children: [
+          { title: "Actions", text: "What is the first step? Who will do it?" },
+          {
+            title: "Deadlines",
+            text: "When do I start? On which day will I check my progress?"
+          }
+        ]
+      },
+      {
+        title: "Opportunity",
+        text: "What has become possible? Who could I involve?"
+      },
+      {
+        title: "Progress journal",
+        text: "Date · Forecast · Result · Cost of the choice · Next test"
+      }
+    ]
+  }
 };
 
 const it: typeof en = {
@@ -68,7 +106,45 @@ const it: typeof en = {
   hint: "Trascina ⠿ su una riga per annidare · Tab / Maiusc+Tab per spostare",
   cantMove: "Una cartella può stare solo dentro un'altra cartella.",
   cantMoveInside: "Non puoi spostare un elemento dentro se stesso.",
-  untitled: "Senza titolo"
+  untitled: "Senza titolo",
+  appo: "APPO",
+  appoTitle: "Nuovo progetto APPO",
+  appoDescription:
+    "Dai un nome al progetto. Trovi Aspirazione, Problema, Progetto con Azioni e Scadenze, Opportunità e un diario dei progressi.",
+  appoPrefix: "APPO · ",
+  appoTemplate: {
+    title: "",
+    text: "Quale domanda voglio affrontare? Quando rivedrò la mia decisione?",
+    children: [
+      {
+        title: "Aspirazione",
+        text: "Che cosa desidero? Da quale segnale concreto riconoscerò il risultato?"
+      },
+      {
+        title: "Problema",
+        text: "Che cosa mi ostacola? Quali fatti ho osservato e quali ipotesi devo verificare?"
+      },
+      {
+        title: "Progetto",
+        text: "Quale prova posso fare? Come valuterò il risultato?",
+        children: [
+          { title: "Azioni", text: "Qual è il primo passo? Chi lo farà?" },
+          {
+            title: "Scadenze",
+            text: "Quando inizio? In quale giorno verificherò i progressi?"
+          }
+        ]
+      },
+      {
+        title: "Opportunità",
+        text: "Che cosa è diventato possibile? Chi potrei coinvolgere?"
+      },
+      {
+        title: "Diario dei progressi",
+        text: "Data · Previsione · Risultato · Costo della scelta · Prossima prova"
+      }
+    ]
+  }
 };
 
 export function treeStrings() {

@@ -304,10 +304,25 @@ export async function moveInTree(
   return true;
 }
 
-export async function createNoteIn(parent: TreeParent, title: string) {
+function escapeHtml(text: string) {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+export async function createNoteIn(
+  parent: TreeParent,
+  title: string,
+  options: { text?: string; dateCreated?: number; refresh?: boolean } = {}
+) {
   const id = await db.notes.add({
     title,
-    content: { type: "tiptap", data: "<p></p>" }
+    dateCreated: options.dateCreated,
+    content: {
+      type: "tiptap",
+      data: options.text ? `<p>${escapeHtml(options.text)}</p>` : "<p></p>"
+    }
   });
   if (!id) throw new Error("Could not create the note.");
   if (parent.type !== "root")
@@ -315,6 +330,40 @@ export async function createNoteIn(parent: TreeParent, title: string) {
       { type: parent.type, id: parent.id },
       { type: "note", id }
     );
+  if (options.refresh !== false) await refreshStores();
+  return id;
+}
+
+export type AppoTemplateNode = {
+  title: string;
+  text: string;
+  children?: AppoTemplateNode[];
+};
+
+/**
+ * Builds an APPO project (method by Marco Costanzo, as in Appotree): one
+ * note for the project with Aspiration, Problem, Project (with Actions and
+ * Deadlines), Opportunity and a progress journal below it. Each note starts
+ * with the question it should answer. Returns the project note's id.
+ */
+export async function createAppoProject(
+  parent: TreeParent,
+  title: string,
+  template: AppoTemplateNode
+) {
+  // Distinct creation times keep the sections in the method's order.
+  let clock = Date.now();
+  async function build(node: AppoTemplateNode, under: TreeParent) {
+    const id = await createNoteIn(under, node.title, {
+      text: node.text,
+      dateCreated: clock++,
+      refresh: false
+    });
+    for (const child of node.children || [])
+      await build(child, { type: "note", id });
+    return id;
+  }
+  const id = await build({ ...template, title }, parent);
   await refreshStores();
   return id;
 }
