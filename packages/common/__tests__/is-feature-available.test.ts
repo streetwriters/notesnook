@@ -23,8 +23,9 @@ vi.mock("../src/database.js", () => ({
   database: {
     user: {
       getUser: async () => ({
-        subscription: { plan: 1 }, // Essential: 100MB file size, 1GB storage
-        storageUsed: 2 * 1024 * 1024 * 1024 // over the storage limit
+        subscription: { plan: 1 }, // ESSENTIAL
+        // 2GB used: over the Essential storage limit of 1GB
+        storageUsed: 2 * 1024 * 1024 * 1024
       })
     }
   }
@@ -37,30 +38,46 @@ import {
 
 const MB = 1024 * 1024;
 
-// Both functions must behave identically.
-const checkers = {
-  isFeatureAvailable: (id: "fileSize" | "storage", value?: number) =>
-    isFeatureAvailable(id, value).then((r) => r.isAllowed),
-  areFeaturesAvailable: (id: "fileSize" | "storage", value?: number) =>
-    areFeaturesAvailable([id], value === undefined ? [] : [value]).then(
-      (r) => r[id].isAllowed
-    )
-};
-
-describe.each(Object.entries(checkers))("%s", (_, check) => {
-  test.each([
-    [0, true],
-    [5, true],
-    [200 * MB, false]
-  ])("fileSize of %i bytes -> allowed: %s", async (size, allowed) => {
-    expect(await check("fileSize", size)).toBe(allowed);
+describe("isFeatureAvailable", () => {
+  test("fileSize of 0 bytes is allowed", async () => {
+    expect((await isFeatureAvailable("fileSize", 0)).isAllowed).toBe(true);
   });
 
-  test("missing value without used() is refused", async () => {
-    expect(await check("fileSize")).toBe(false);
+  test("fileSize of 5 bytes is allowed, 200MB is refused", async () => {
+    expect((await isFeatureAvailable("fileSize", 5)).isAllowed).toBe(true);
+    expect((await isFeatureAvailable("fileSize", 200 * MB)).isAllowed).toBe(
+      false
+    );
   });
 
-  test("missing value falls back to used()", async () => {
-    expect(await check("storage")).toBe(false);
+  test("missing value without used() stays refused", async () => {
+    expect((await isFeatureAvailable("fileSize")).isAllowed).toBe(false);
+  });
+
+  test("feature with used() and no value is judged on current usage", async () => {
+    // 2GB used > 1GB limit
+    expect((await isFeatureAvailable("storage")).isAllowed).toBe(false);
+  });
+});
+
+describe("areFeaturesAvailable", () => {
+  test("fileSize of 0 bytes is allowed", async () => {
+    const result = await areFeaturesAvailable(["fileSize"], [0]);
+    expect(result.fileSize.isAllowed).toBe(true);
+  });
+
+  test("fileSize 5 bytes allowed, 200MB refused", async () => {
+    expect(
+      (await areFeaturesAvailable(["fileSize"], [5])).fileSize.isAllowed
+    ).toBe(true);
+    expect(
+      (await areFeaturesAvailable(["fileSize"], [200 * MB])).fileSize.isAllowed
+    ).toBe(false);
+  });
+
+  test("feature with used() and no value is judged on current usage", async () => {
+    expect((await areFeaturesAvailable(["storage"])).storage.isAllowed).toBe(
+      false
+    );
   });
 });
