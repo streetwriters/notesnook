@@ -32,6 +32,7 @@ import {
   createNoteIn,
   getParent,
   getTreeChildren,
+  openFolderCover,
   moveInTree,
   refreshStores,
   trashNoteBranch
@@ -409,19 +410,23 @@ function TreeRow(props: TreeRowProps) {
   const entry = node.data;
   const isNote = entry.type === "note";
   const isOpen = useEditorStore((store) =>
-    isNote ? store.isNoteOpen(entry.item.id) : false
+    store.isNoteOpen(entry.type === "note" ? entry.item.id : entry.coverId)
   );
   const [dropTarget, setDropTarget] = useState(false);
   const self: DragPayload = { type: entry.type, id: entry.item.id };
   const asParent: TreeParent = { type: entry.type, id: entry.item.id };
 
   function open() {
-    if (isNote) {
-      // Close the sidebar overlay at once; the note loads behind it.
-      props.onOpened();
+    // Close the sidebar overlay at once; the note loads behind it.
+    props.onOpened();
+    if (entry.type === "note") {
       openNote(entry.item.id);
     } else {
-      expanded ? collapse() : expand();
+      // A folder has its own text too, like every Appotree node.
+      if (!expanded) expand();
+      openFolderCover(entry.item)
+        .then((id) => openNote(id))
+        .catch((e) => showToast("error", (e as Error).message));
     }
   }
 
@@ -633,7 +638,7 @@ function TreeRow(props: TreeRowProps) {
       {isNote ? (
         <Note size={14} color={isOpen ? "icon-selected" : "icon"} />
       ) : (
-        <Folder size={14} color="icon" />
+        <Folder size={14} color={isOpen ? "icon-selected" : "icon"} />
       )}
       <Text
         variant="body"

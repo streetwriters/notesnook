@@ -35,11 +35,68 @@ import { useStore as useNotebookStore } from "../stores/notebook-store";
 
 export type TreeItemType = "notebook" | "note";
 export type TreeEntry =
-  | { type: "notebook"; item: Notebook; hasChildren: boolean; count: number }
+  | {
+      type: "notebook";
+      item: Notebook;
+      hasChildren: boolean;
+      count: number;
+      /** Id of the note that holds the folder's own text. */
+      coverId: string;
+    }
   | { type: "note"; item: Note; hasChildren: boolean; count: number };
 export type TreeParent = { type: "root" } | { type: TreeItemType; id: string };
 
 const ROOT: TreeParent = { type: "root" };
+
+/**
+ * Every folder has its own text, as every Appotree node does. It lives in a
+ * "cover" note inside the folder, hidden from the tree. Its id is derived
+ * from the folder's id, so every device finds the same note.
+ */
+const coverIds = new Map<string, string>();
+export async function folderCoverId(notebookId: string) {
+  const cached = coverIds.get(notebookId);
+  if (cached) return cached;
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(`appo-folder-note:${notebookId}`)
+  );
+  const id = Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("")
+    .slice(0, 24);
+  coverIds.set(notebookId, id);
+  return id;
+}
+
+async function allCoverIds() {
+  const rows = (await db
+    .sql()
+    .selectFrom("notebooks")
+    .select("id")
+    .execute()) as { id: string }[];
+  return new Set(await Promise.all(rows.map((r) => folderCoverId(r.id))));
+}
+
+/** The folder's own note, created the first time it is opened. */
+export async function openFolderCover(notebook: Notebook) {
+  const id = await folderCoverId(notebook.id);
+  const existing = await db.notes.note(id);
+  if (!existing) {
+    await db.notes.add({
+      id,
+      title: notebook.title,
+      content: { type: "tiptap", data: "<p></p>" }
+    });
+    await db.relations.add(
+      { type: "notebook", id: notebook.id },
+      { type: "note", id }
+    );
+  } else if (existing.title !== notebook.title) {
+    await db.notes.add({ id, title: notebook.title });
+  }
+  return id;
+}
 
 function notDeleted(eb: any, table: string) {
   return eb.and([
@@ -166,13 +223,18 @@ async function withChildInfo(
   ]);
   const count = (rows: { fromId: string }[], id: string) =>
     rows.filter((r) => r.fromId === id).length;
+  const covers = await Promise.all(notebooks.map((n) => folderCoverId(n.id)));
+  const notesIn = (notebookId: string, coverId: string) =>
+    nbNotes.filter((r) => r.fromId === notebookId && r.id !== coverId).length;
 
   return [
     ...notebooks.sort(byCreation).map((item) => {
-      const notesInside = count(nbNotes, item.id);
+      const coverId = covers[notebooks.indexOf(item)];
+      const notesInside = notesIn(item.id, coverId);
       return {
         type: "notebook" as const,
         item,
+        coverId,
         count: notesInside,
         hasChildren: notesInside + count(nbSubs, item.id) > 0
       };
@@ -192,18 +254,24 @@ async function withChildInfo(
 export async function getTreeChildren(parent: TreeParent) {
   if (parent.type === "root") {
     const roots = await db.notebooks.roots.items();
-    const notes = await db.notes.all.items(await rootNoteIds());
+    const covers = await allCoverIds();
+    const notes = await db.notes.all.items(
+      (await rootNoteIds()).filter((id) => !covers.has(id))
+    );
     return withChildInfo(roots, notes);
   }
 
   if (parent.type === "notebook") {
-    const [subs, notes] = await Promise.all([
+    const [subs, notes, coverId] = await Promise.all([
       childNotebookRows([parent.id]),
-      childNoteRows("notebook", [parent.id])
+      childNoteRows("notebook", [parent.id]),
+      folderCoverId(parent.id)
     ]);
     return withChildInfo(
       await db.notebooks.all.items(subs.map((s) => s.id)),
-      await db.notes.all.items(notes.map((n) => n.id))
+      await db.notes.all.items(
+        notes.map((n) => n.id).filter((id) => id !== coverId)
+      )
     );
   }
 
