@@ -31,6 +31,8 @@ What is **not** encrypted: layout preferences such as sidebar order, pane sizes 
 
 Appojournal has no accounts, sync, payments, analytics or announcements. The site sends a strict **Content-Security-Policy** (`connect-src 'self'`), so the browser itself refuses to connect to any other server, even if some leftover code tried to.
 
+Exception, only if the site owner turns it on: **sign-in alerts**. After each unlock the app makes one call to its own site (`/api/alerts/unlock`, no content), and the site e-mails the owner the time, IP address and browser. See [servers/sync/README.md](servers/sync/README.md#optional-e-mail-alert-on-every-sign-in).
+
 ## What it can't protect against
 
 Be honest with yourself about these limits:

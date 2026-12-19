@@ -26,6 +26,7 @@ database does not let anyone sign in, and the encryption key never leaves
 the device, so the server cannot decrypt anything.
 */
 
+import { WaitUntil, queueAlert } from "./alerts";
 import { D1Database, Env, User } from "./types";
 import {
   HttpError,
@@ -172,7 +173,8 @@ export async function register(
   db: D1Database,
   secret: string,
   env: Env,
-  request: Request
+  request: Request,
+  waitUntil?: WaitUntil
 ) {
   if (env.REGISTRATION_OPEN === "false")
     throw new HttpError(403, "registration_closed");
@@ -210,8 +212,10 @@ export async function register(
     .first<{ id: number }>();
   if (!result) throw new HttpError(409, "username_taken");
   await recordAttempt(db, "reg:" + ip);
+  const token = await createSession(db, result.id);
+  await queueAlert(env, request, waitUntil, "register", username);
 
-  return json({ token: await createSession(db, result.id) }, 201);
+  return json({ token }, 201);
 }
 
 // POST /api/auth/login     { username, authKey }
@@ -221,8 +225,10 @@ export async function register(
 export async function login(
   db: D1Database,
   secret: string,
+  env: Env,
   request: Request,
-  mode: "password" | "recovery" = "password"
+  mode: "password" | "recovery" = "password",
+  waitUntil?: WaitUntil
 ) {
   const body = await readJson(request, 4 * 1024);
   const username = normalizeUsername(body.username);
@@ -257,10 +263,15 @@ export async function login(
     );
   }
 
-  return json({
-    token: await createSession(db, user.id),
-    keyBundle: user.key_bundle
-  });
+  const token = await createSession(db, user.id);
+  await queueAlert(
+    env,
+    request,
+    waitUntil,
+    mode === "password" ? "login" : "recovery",
+    user.username
+  );
+  return json({ token, keyBundle: user.key_bundle });
 }
 
 // POST /api/auth/logout
