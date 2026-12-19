@@ -38,6 +38,7 @@ import { ThemeMetadata } from "@notesnook/themes-server";
 import { ThemePreview } from "../../../components/theme-preview";
 import { Loader } from "../../../components/loader";
 import { showToast } from "../../../utils/toast";
+import { writeToClipboard } from "../../../utils/clipboard";
 import { showFilePicker, readFile } from "../../../utils/file-picker";
 import { VirtualizedGrid } from "../../../components/virtualized-grid";
 import { ThemeDetailsDialog } from "../../theme-details-dialog";
@@ -187,9 +188,40 @@ function ThemesList() {
                 acceptedFileTypes: "application/json"
               });
               if (!file) return;
-              const theme = JSON.parse(await readFile(file));
+              let theme;
+              try {
+                theme = JSON.parse(await readFile(file));
+              } catch {
+                return showToast("error", strings.invalidThemeFileFormat(), [
+                  {
+                    text: strings.learnMore(),
+                    onClick: () =>
+                      window.open(
+                        "https://notesnook.com/help/custom-themes/introduction",
+                        "_blank"
+                      )
+                  }
+                ]);
+              }
               const { error } = validateTheme(theme);
-              if (error) return showToast("error", error);
+              if (error) {
+                if (error.includes("missing from the theme")) {
+                  return showToast(
+                    "error",
+                    strings.themeMissingRequiredFields(),
+                    [
+                      {
+                        text: strings.copyLogs(),
+                        onClick: async () => {
+                          await writeToClipboard({ "text/plain": error });
+                          showToast("success", strings.logsCopied());
+                        }
+                      }
+                    ]
+                  );
+                }
+                return showToast("error", error);
+              }
 
               if (
                 await ThemeDetailsDialog.show({
