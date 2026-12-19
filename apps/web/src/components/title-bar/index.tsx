@@ -31,7 +31,8 @@ import {
   WindowMinimize,
   WindowRestore
 } from "../icons";
-import { Button, Flex } from "@theme-ui/components";
+import { Flex } from "@theme-ui/components";
+import { Button } from "@notesnook/ui";
 import useMobile from "../../hooks/use-mobile";
 import useTablet from "../../hooks/use-tablet";
 

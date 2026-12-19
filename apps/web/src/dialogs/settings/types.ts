@@ -19,6 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { FeatureId } from "@notesnook/common";
 import { Icon } from "../../components/icons";
+import { ButtonProps } from "@notesnook/ui";
 
 const SectionKeys = [
   "profile",
@@ -129,7 +130,7 @@ export type ButtonSettingComponent = BaseSettingComponent<"button"> & {
   action: () => void | Promise<unknown>;
   copyText?: string | (() => string);
   variant: "secondary" | "bordered" | "errorSecondary";
-  px?: string;
+  px?: ButtonProps["px"];
 };
 
 export type IconSettingComponent = BaseSettingComponent<"icon"> & {

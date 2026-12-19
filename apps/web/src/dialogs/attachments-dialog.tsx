@@ -25,7 +25,7 @@ import {
   useCallback,
   startTransition
 } from "react";
-import { Box, Button, Flex, Text } from "@theme-ui/components";
+import { Box, Flex, Text } from "@theme-ui/components";
 import { store, useStore } from "../stores/attachment-store";
 import { useStore as useUserStore } from "../stores/user-store";
 import {
@@ -78,7 +78,7 @@ import { strings } from "@notesnook/intl";
 import Field from "../components/field";
 import { Checkbox } from "../components/checkbox";
 import { Menu } from "../hooks/use-menu";
-import { MenuItem } from "@notesnook/ui";
+import { MenuItem, Button } from "@notesnook/ui";
 
 type ToolbarAction = {
   title: string;

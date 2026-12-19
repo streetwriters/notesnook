@@ -18,7 +18,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { useRef, useState, useCallback } from "react";
-import { Flex, Text, Button } from "@theme-ui/components";
+import { Flex, Text } from "@theme-ui/components";
+import { Button } from "@notesnook/ui";
 import Field from "../field";
 import { showToast } from "../../utils/toast";
 import { AuthErrorText } from "../error-text";

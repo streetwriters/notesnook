@@ -17,7 +17,8 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { Flex, Text, Button, Input, Box } from "@theme-ui/components";
+import { Flex, Text, Input, Box } from "@theme-ui/components";
+import { Button, ButtonProps } from "@notesnook/ui";
 import Dialog from "../../components/dialog";
 import Field from "../../components/field";
 import ToggleSwitch from "../../components/toggle-switch";
@@ -625,7 +626,10 @@ function SettingsGroupComponent(props: { item: SettingsGroup }) {
   );
 }
 
-const BUTTON_VARIANTS: Record<ButtonSettingComponent["variant"], string> = {
+const BUTTON_VARIANTS: Record<
+  ButtonSettingComponent["variant"],
+  ButtonProps["variant"]
+> = {
   secondary: "new_secondary",
   bordered: "new_bordered",
   errorSecondary: "new_error_bordered"

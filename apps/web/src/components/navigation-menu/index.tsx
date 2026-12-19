@@ -18,7 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Box, Button, Flex, Image, Text } from "@theme-ui/components";
+import { Box, Flex, Image, Text } from "@theme-ui/components";
 import {
   Trash,
   Archive,
@@ -105,7 +105,7 @@ import {
   verticalListSortingStrategy
 } from "@dnd-kit/sortable";
 import { usePersistentState } from "../../hooks/use-persistent-state";
-import { MenuItem } from "@notesnook/ui";
+import { MenuItem, Button } from "@notesnook/ui";
 import { Color, createInternalLink, Notebook, Tag } from "@notesnook/core";
 import { handleDrop } from "../../common/drop-handler";
 import { Menu, useMenuStore } from "../../hooks/use-menu";
@@ -486,14 +486,7 @@ function NavigationMenu({
             }}
           >
             <Plus size={15} color="accentForeground" />
-            {isCollapsed ? null : (
-              <Box
-                as="span"
-                sx={{ variant: "text.truncate", display: "block" }}
-              >
-                {strings.newNote()}
-              </Box>
-            )}
+            {isCollapsed ? null : strings.newNote()}
           </Button>
         ) : null}
       </Flex>

@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { Box, Button, Flex, FlexProps, Text } from "@theme-ui/components";
+import { Box, Flex, FlexProps, Text } from "@theme-ui/components";
 import {
   getAllTools,
   getToolDefinition,
@@ -59,7 +59,7 @@ import {
 } from "../../../common/toolbar-config";
 import { showToast } from "../../../utils/toast";
 import { DotsNine, Plus, Pro, Trash } from "../../../components/icons";
-import { Icon } from "@notesnook/ui";
+import { Icon, Button } from "@notesnook/ui";
 import { useIsFeatureAvailable } from "@notesnook/common";
 import { strings } from "@notesnook/intl";
 import { checkFeature } from "../../../common";

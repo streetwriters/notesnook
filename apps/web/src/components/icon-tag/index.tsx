@@ -17,7 +17,8 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { Flex, Text, Button } from "@theme-ui/components";
+import { Flex, Text } from "@theme-ui/components";
+import { Button } from "@notesnook/ui";
 import { ThemeUICSSObject } from "@theme-ui/core";
 import { Close, Icon } from "../icons";
 import { strings } from "@notesnook/intl";

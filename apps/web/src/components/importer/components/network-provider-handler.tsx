@@ -22,7 +22,8 @@ import {
   ProviderSettings,
   transform
 } from "@notesnook-importer/core";
-import { Button, Flex } from "@theme-ui/components";
+import { Flex } from "@theme-ui/components";
+import { Button } from "@notesnook/ui";
 import { xxhash64 } from "hash-wasm";
 import { useRef, useState } from "react";
 import { importNote } from "../../../utils/importer";

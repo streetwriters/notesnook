@@ -18,7 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import ListItem from "../list-item";
-import { Box, Button, Flex, Text } from "@theme-ui/components";
+import { Box, Flex, Text } from "@theme-ui/components";
 import { useStore as useNotesStore } from "../../stores/note-store";
 import { createInternalLink, Notebook as NotebookType } from "@notesnook/core";
 import {
@@ -35,7 +35,7 @@ import {
   LinkHorizontal,
   ArrowCounterClockwise
 } from "../icons";
-import { MenuItem } from "@notesnook/ui";
+import { MenuItem, Button } from "@notesnook/ui";
 import { hashNavigate, navigate } from "../../navigation";
 import { useRef } from "react";
 import { handleDrop } from "../../common/drop-handler";

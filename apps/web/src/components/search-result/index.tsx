@@ -18,7 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { HighlightedResult, Match as TMatch } from "@notesnook/core";
-import { Button, Flex, Text } from "@theme-ui/components";
+import { Flex, Text } from "@theme-ui/components";
 import React, { Fragment, useState } from "react";
 import { useEditorStore } from "../../stores/editor-store";
 import { useStore as useNoteStore } from "../../stores/note-store";
@@ -26,7 +26,7 @@ import ListItem from "../list-item";
 import { CaretDownSvgIcon } from "../icons";
 import { noteMenuItems } from "../note";
 import { db } from "../../common/db";
-import { MenuItem } from "@notesnook/ui";
+import { MenuItem, Button } from "@notesnook/ui";
 
 type SearchResultProps = {
   item: HighlightedResult;

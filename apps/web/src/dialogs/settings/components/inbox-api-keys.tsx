@@ -18,7 +18,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { useEffect, useRef, useState } from "react";
-import { Button, Flex, Text } from "@theme-ui/components";
+import { Flex, Text } from "@theme-ui/components";
+import { Button } from "@notesnook/ui";
 import { InboxApiKey } from "@notesnook/core";
 import { db } from "../../../common/db";
 import createStore from "../../../common/store";
@@ -113,7 +114,7 @@ function InboxApiKeysEmptyState() {
         onClick={() => createInboxApiKey()}
         sx={{
           px: "spacing6",
-          py: "8px",
+          paddingBlock: "8px",
           fontSize: "xs",
           lineHeight: "16px",
           borderRadius: "radius1"
@@ -332,7 +333,7 @@ function ApiKeyItem({ apiKey, onRevoke }: ApiKeyItemProps) {
             sx={{
               width: 22,
               height: 22,
-              my: "-3.5px",
+              marginBlock: "-3.5px",
               p: 0,
               flexShrink: 0,
               display: "flex",

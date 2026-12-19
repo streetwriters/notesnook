@@ -24,7 +24,8 @@ import {
   transform
 } from "@notesnook-importer/core";
 import { formatBytes } from "@notesnook/common";
-import { Box, Button, Flex, Input, Text } from "@theme-ui/components";
+import { Box, Flex, Input, Text } from "@theme-ui/components";
+import { Button } from "@notesnook/ui";
 import { xxhash64 } from "hash-wasm";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useDropzone } from "react-dropzone";

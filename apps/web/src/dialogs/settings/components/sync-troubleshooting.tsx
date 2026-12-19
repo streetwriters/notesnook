@@ -18,7 +18,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { useState } from "react";
-import { Box, Button, Flex, Link, Text } from "@theme-ui/components";
+import { Box, Flex, Link, Text } from "@theme-ui/components";
+import { Button } from "@notesnook/ui";
 import { strings } from "@notesnook/intl";
 import { useStore as useAppStore } from "../../../stores/app-store";
 import { ConfirmDialog } from "../../confirm";

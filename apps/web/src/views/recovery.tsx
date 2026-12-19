@@ -18,7 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import React, { useEffect, useMemo, useState, Suspense } from "react";
-import { Button, Flex, Text } from "@theme-ui/components";
+import { Flex, Text } from "@theme-ui/components";
 import { makeURL, useQueryParams } from "../navigation";
 import { db } from "../common/db";
 import { Loader } from "../components/loader";
@@ -33,7 +33,7 @@ import {
 import Config from "../utils/config";
 import { User } from "@notesnook/core";
 import { strings } from "@notesnook/intl";
-import { ScrollContainer } from "@notesnook/ui";
+import { ScrollContainer, Button } from "@notesnook/ui";
 import Logo from "../assets/notesnook-logo.png";
 import {
   KeyIcon,

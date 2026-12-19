@@ -18,7 +18,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Flex, Text, Button, Link } from "@theme-ui/components";
+import { Flex, Text, Link } from "@theme-ui/components";
+import { Button } from "@notesnook/ui";
 import {
   ArrowCounterClockwise,
   Check,
