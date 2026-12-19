@@ -38,6 +38,15 @@ import {
   trashNoteBranch
 } from "../common/note-tree";
 import { treeStrings } from "../common/tree-strings";
+import {
+  PasswordNeededError,
+  countNodes,
+  exportTreeAsOpml,
+  importNodes,
+  readAppotreeFile
+} from "../common/appotree-io";
+import { showFilePicker, readFile } from "../utils/file-picker";
+import { useStore as useOnlineSyncStore } from "../stores/online-sync-store";
 import { openTodayEntry } from "../common/journal";
 import {
   TreeNode,
@@ -138,6 +147,50 @@ export function NoteTree(props: {
     }
   }
 
+  async function importFromAppotree() {
+    const [file] = await showFilePicker({
+      acceptedFileTypes: ".json,.opml,.xml,application/json,text/xml"
+    });
+    if (!file) return;
+    try {
+      const nodes = await readAppotreeFile(
+        file.name,
+        await readFile(file),
+        () => PromptDialog.show({ title: s.importPassword, password: true })
+      );
+      const date = new Date().toLocaleDateString();
+      const folderId = await importNodes(
+        nodes,
+        `${s.importedFolder} · ${date}`
+      );
+      refresh([folderId]);
+      showToast("success", `${countNodes(nodes)} ${s.imported}`);
+    } catch (e) {
+      if (e instanceof PasswordNeededError) return;
+      showToast("error", `${s.importFailed}: ${(e as Error).message}`);
+    }
+  }
+
+  function openMoreMenu() {
+    Menu.openMenu([
+      {
+        type: "button",
+        key: "tree-import-appotree",
+        title: s.importAppotree,
+        onClick: () => importFromAppotree()
+      },
+      {
+        type: "button",
+        key: "tree-export-opml",
+        title: s.exportOpml,
+        onClick: () =>
+          exportTreeAsOpml(
+            useOnlineSyncStore.getState().journalName || "Appojournal"
+          ).catch((e) => showToast("error", (e as Error).message))
+      }
+    ]);
+  }
+
   async function addFolder(parent: TreeParent) {
     const title = await PromptDialog.show({ title: s.folderTitle });
     if (!title?.trim()) return;
@@ -212,6 +265,15 @@ export function NoteTree(props: {
           onClick={() => addAppo({ type: "root" })}
         >
           + {s.appo}
+        </Button>
+        <Button
+          variant="secondary"
+          data-test-id="tree-more"
+          title={s.more}
+          sx={{ py: 1, px: 2 }}
+          onClick={openMoreMenu}
+        >
+          •••
         </Button>
       </Flex>
       <Input
