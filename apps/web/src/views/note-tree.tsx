@@ -68,8 +68,14 @@ const ROW_HEIGHT = 30;
 
 type DragPayload = { type: TreeItemType; id: string };
 
-export function NoteTree() {
+export function NoteTree(props: {
+  /** Called after a note opens, e.g. to close the sidebar overlay. */
+  onNoteOpened?: () => void;
+}) {
   const s = treeStrings();
+  const onNoteOpened = useRef(props.onNoteOpened);
+  onNoteOpened.current = props.onNoteOpened;
+  const opened = useCallback(() => onNoteOpened.current?.(), []);
   const treeRef = useRef<VirtualizedTreeHandle<TreeEntry>>(null);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<NoteType[]>();
@@ -104,6 +110,7 @@ export function NoteTree() {
     try {
       const id = await createNoteIn(parent, title.trim() || s.untitled);
       await useEditorStore.getState().openSession(id);
+      opened();
       refresh(parent.type === "root" ? [] : [parent.id]);
     } catch (e) {
       showToast("error", (e as Error).message);
@@ -123,6 +130,7 @@ export function NoteTree() {
         s.appoTemplate
       );
       await useEditorStore.getState().openSession(id);
+      opened();
       refresh(parent.type === "root" ? [id] : [parent.id, id]);
     } catch (e) {
       showToast("error", (e as Error).message);
@@ -164,7 +172,10 @@ export function NoteTree() {
           sx={{ display: "flex", alignItems: "center", gap: 1, py: 1 }}
           onClick={() =>
             openTodayEntry(new Date(), { showList: false })
-              .then(({ notebookId }) => refresh([notebookId]))
+              .then(({ notebookId }) => {
+                opened();
+                refresh([notebookId]);
+              })
               .catch((e) => showToast("error", (e as Error).message))
           }
         >
@@ -226,7 +237,9 @@ export function NoteTree() {
               {s.noResults}
             </Text>
           ) : (
-            results.map((note) => <SearchRow key={note.id} note={note} />)
+            results.map((note) => (
+              <SearchRow key={note.id} note={note} onOpened={opened} />
+            ))
           )}
         </Box>
       ) : (
@@ -293,6 +306,7 @@ export function NoteTree() {
                   onAddNote={addNote}
                   onAddFolder={addFolder}
                   onAddAppo={addAppo}
+                  onOpened={opened}
                   refresh={refresh}
                 />
               )}
@@ -325,13 +339,23 @@ function readDrag(dataTransfer: DataTransfer): DragPayload | undefined {
   }
 }
 
-function SearchRow({ note }: { note: NoteType }) {
+function SearchRow({
+  note,
+  onOpened
+}: {
+  note: NoteType;
+  onOpened: () => void;
+}) {
   const isOpen = useEditorStore((store) => store.isNoteOpen(note.id));
   return (
     <Flex
       role="button"
       tabIndex={0}
-      onClick={() => useEditorStore.getState().openSession(note.id)}
+      onClick={() => {
+        // Close the sidebar overlay at once; the note loads behind it.
+        onOpened();
+        useEditorStore.getState().openSession(note.id);
+      }}
       sx={{
         alignItems: "center",
         gap: 1,
@@ -367,6 +391,7 @@ type TreeRowProps = {
   onAddNote: (parent: TreeParent) => Promise<void>;
   onAddFolder: (parent: TreeParent) => Promise<void>;
   onAddAppo: (parent: TreeParent) => Promise<void>;
+  onOpened: () => void;
   refresh: () => void;
 };
 
@@ -384,6 +409,8 @@ function TreeRow(props: TreeRowProps) {
 
   function open() {
     if (isNote) {
+      // Close the sidebar overlay at once; the note loads behind it.
+      props.onOpened();
       useEditorStore.getState().openSession(entry.item.id);
     } else {
       expanded ? collapse() : expand();

@@ -419,7 +419,13 @@ function NavigationMenu({
         }}
       >
         <Freeze freeze={isCollapsed || currentTab.id !== "notebooks"}>
-          <NoteTree />
+          <NoteTree
+            onNoteOpened={() => {
+              // On narrow screens the sidebar covers the editor: get it out
+              // of the way so the note shows at once.
+              if (isNavPaneCollapsed) setExpanded(false);
+            }}
+          />
         </Freeze>
         <Freeze freeze={isCollapsed || currentTab.id !== "tags"}>
           <Tags />
