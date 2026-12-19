@@ -156,6 +156,21 @@ export const EditorSettings: SettingsGroup[] = [
             toggle: () => useSettingStore.getState().toggleFontLigatures()
           }
         ]
+      },
+      {
+        key: "journal-timestamps",
+        title: "Journal mode",
+        description:
+          "When you press Enter, end the line you just wrote with the date and time, like [19 Dec 2026, 08:46].",
+        onStateChange: (listener) =>
+          useSettingStore.subscribe((c) => c.journalTimestamps, listener),
+        components: [
+          {
+            type: "toggle",
+            isToggled: () => useSettingStore.getState().journalTimestamps,
+            toggle: () => useSettingStore.getState().toggleJournalTimestamps()
+          }
+        ]
       }
     ]
   },
