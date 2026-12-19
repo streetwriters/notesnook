@@ -187,9 +187,7 @@ function EditorProperties(props: EditorPropertiesProps) {
       sx={{
         display: "flex",
         height: "100%",
-        width: "100%",
-        borderLeft: "1px solid",
-        borderLeftColor: "border"
+        width: "100%"
       }}
     >
       <ScopedThemeProvider
@@ -201,7 +199,9 @@ function EditorProperties(props: EditorPropertiesProps) {
           overflowY: "hidden",
           overflowX: "hidden",
           flexDirection: "column",
-          py: "spacing4"
+          py: "spacing4",
+          borderLeft: "1px solid",
+          borderLeftColor: "border"
         }}
       >
         <Flex sx={{ gap: "spacing2", px: "spacing4" }}>
@@ -1040,6 +1040,7 @@ function Tags({ noteId }: { noteId: string }) {
                 styles={{
                   container: {
                     bg: "background-tertiary",
+                    gap: "spacing1",
                     px: "spacing3",
                     py: "spacing2",
                     ":hover": { bg: "hover" }
@@ -1100,6 +1101,7 @@ function Notebooks({ noteId }: { noteId: string }) {
                 styles={{
                   container: {
                     bg: "background-tertiary",
+                    gap: "spacing1",
                     px: "spacing3",
                     py: "spacing2",
                     ":hover": { bg: "hover" }

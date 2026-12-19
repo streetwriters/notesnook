@@ -72,6 +72,7 @@ function Header(props: HeaderProps) {
           lineHeight: 2.5,
           alignItems: "center",
           flexWrap: "wrap",
+          columnGap: "spacing2",
           opacity: !noteId ? 0.5 : 1
         }}
         data-test-id="tags"
@@ -91,7 +92,13 @@ function Header(props: HeaderProps) {
                 ? undefined
                 : () => setTag(noteId, tags, tag.title)
             }
-            styles={{ container: { mr: 1 } }}
+            styles={{
+              container: {
+                gap: "spacing1",
+                px: "spacing3",
+                py: "spacing2"
+              }
+            }}
           />
         ))}
         {!readonly && tags ? (

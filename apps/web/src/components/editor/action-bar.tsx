@@ -712,7 +712,6 @@ function Tab(props: TabProps) {
         useEditorStore.getState().openSessionInTab(noteId, id);
       }}
       sx={{
-        py: "spacing4",
         px: "spacing3",
         borderRadius: "radius2",
         cursor: "pointer",
@@ -797,10 +796,10 @@ function Tab(props: TabProps) {
       {...listeners}
       {...attributes}
     >
-      <Flex>
+      <Flex sx={{ alignItems: "center", gap: "spacing2" }}>
         <Icon
           data-test-id={`tab-icon${isUnsaved ? "-unsaved" : ""}`}
-          size={14}
+          size={11}
           color={
             isUnsaved
               ? "icon-error"
@@ -820,7 +819,6 @@ function Tab(props: TabProps) {
             maxWidth: 120,
             color: isActive ? "paragraph-selected" : "paragraph-secondary"
           }}
-          ml={1}
         >
           {title}
         </Text>
