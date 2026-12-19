@@ -17,10 +17,10 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 import "isomorphic-fetch";
-import { mkdir, readFile, writeFile } from "fs/promises";
+import { mkdir, writeFile } from "fs/promises";
 import path from "path";
 import { fileURLToPath } from "url";
-import { existsSync } from "fs";
+import { existsSync, readFileSync } from "fs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -33,13 +33,73 @@ const THEMES_DIRECTORY = path.resolve(
 
 const THEME_COMPATIBILITY_VERSION = 1;
 
+/**
+ * Appojournal look: Appotree's blue (#20547b) and a light blue-grey sidebar
+ * instead of Notesnook's green. Applied on top of the downloaded themes, so
+ * running this again is harmless.
+ */
+const APPO_OVERRIDES = {
+  "default-light": {
+    name: "Appojournal Light",
+    accent: { from: "#008837", to: "#20547b" },
+    scopes: {
+      base: {
+        selected: { background: "#d9ecf9" },
+        secondary: { background: "#f3f6f9" }
+      },
+      navigationMenu: {
+        primary: { background: "#e7edf3", hover: "#d9e3ec" },
+        secondary: { background: "#dde6ee" },
+        selected: { background: "#d0e4f4", hover: "#d9e3ec" }
+      },
+      statusBar: { primary: { background: "#e7edf3" } },
+      contextMenu: { primary: { background: "#f3f6f9" } }
+    }
+  },
+  "default-dark": {
+    name: "Appojournal Dark",
+    accent: { from: "#008837", to: "#5b9fd6" },
+    scopes: {}
+  }
+};
+
+function applyAppoLook(themeId, theme) {
+  const look = APPO_OVERRIDES[themeId];
+  if (!look) return theme;
+  const { codeBlockCSS, ...rest } = theme;
+  const recolored = JSON.parse(
+    JSON.stringify(rest).split(look.accent.from).join(look.accent.to)
+  );
+  recolored.name = look.name;
+  // Credit Notesnook (GPL-3.0), but don't present the theme as theirs.
+  recolored.description = `The default ${recolored.colorScheme} theme for Appojournal`;
+  recolored.homepage = "https://github.com/informaticaetica/appoknox";
+  recolored.authors = [
+    {
+      name: "Appojournal (based on Notesnook by Streetwriters)",
+      url: "https://github.com/informaticaetica/appoknox"
+    }
+  ];
+  for (const [scope, variants] of Object.entries(look.scopes)) {
+    recolored.scopes[scope] = recolored.scopes[scope] || {};
+    for (const [variant, colors] of Object.entries(variants)) {
+      recolored.scopes[scope][variant] = {
+        ...(recolored.scopes[scope][variant] || {}),
+        ...colors
+      };
+    }
+  }
+  return { ...recolored, codeBlockCSS };
+}
+
 async function main() {
   await mkdir(THEMES_DIRECTORY, { recursive: true });
 
   for (const themeId of DEFAULT_THEMES) {
     const themePath = path.join(THEMES_DIRECTORY, `${themeId}.json`);
     if (existsSync(themePath)) {
-      await rebrand(themeId, themePath);
+      const theme = JSON.parse(readFileSync(themePath, "utf-8"));
+      await writeFile(themePath, JSON.stringify(applyAppoLook(themeId, theme)));
       continue;
     }
     console.log("Getting", themeId);
@@ -53,32 +113,11 @@ async function main() {
 
     await writeFile(
       path.join(THEMES_DIRECTORY, `${themeId}.json`),
-      JSON.stringify({ ...theme, $schema: undefined, codeBlockCSS })
+      JSON.stringify(
+        applyAppoLook(themeId, { ...theme, $schema: undefined, codeBlockCSS })
+      )
     );
-    await rebrand(themeId, themePath);
   }
-}
-
-// Appojournal: the default themes come from Notesnook (GPL-3.0). Keep their
-// colors and license, but show them under the Appojournal name in Settings.
-const THEME_NAMES = {
-  "default-light": "Appojournal Light",
-  "default-dark": "Appojournal Dark"
-};
-async function rebrand(themeId, themePath) {
-  const theme = JSON.parse(await readFile(themePath, "utf-8"));
-  const name = THEME_NAMES[themeId];
-  if (theme.name === name) return;
-  theme.name = name;
-  theme.description = `The default ${theme.colorScheme} theme for Appojournal`;
-  theme.homepage = "https://github.com/informaticaetica/appoknox";
-  theme.authors = [
-    {
-      name: "Appojournal (based on Notesnook by Streetwriters)",
-      url: "https://github.com/informaticaetica/appoknox"
-    }
-  ];
-  await writeFile(themePath, JSON.stringify(theme));
 }
 
 main();

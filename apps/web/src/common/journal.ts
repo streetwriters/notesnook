@@ -57,7 +57,10 @@ async function getJournalNotebookId() {
  * Opens today's journal entry, creating it (and the Journal notebook) the
  * first time it's needed each day, and shows the Journal notebook's list.
  */
-export async function openTodayEntry(date = new Date()) {
+export async function openTodayEntry(
+  date = new Date(),
+  options: { showList?: boolean } = {}
+) {
   const notebookId = await getJournalNotebookId();
   const prefix = isoDate(date);
 
@@ -73,6 +76,7 @@ export async function openTodayEntry(date = new Date()) {
     note = await db.notes.note(noteId);
   }
 
-  navigate(`/notebooks/${notebookId}`);
+  if (options.showList !== false) navigate(`/notebooks/${notebookId}`);
   if (note) await useEditorStore.getState().openSession(note.id);
+  return { notebookId };
 }

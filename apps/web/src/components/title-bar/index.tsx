@@ -121,7 +121,7 @@ export function TitleBar({
           style={{
             alignSelf: "center",
             height: 16,
-            width: 12,
+            width: 16,
             marginRight: 10,
             marginLeft: 10
           }}
