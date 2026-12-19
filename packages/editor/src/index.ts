@@ -50,6 +50,7 @@ import BulletList from "./extensions/bullet-list/index.js";
 import { CodeBlock } from "./extensions/code-block/index.js";
 import { Codemark } from "./extensions/code-mark/index.js";
 import { DateTime, DateTimeOptions } from "./extensions/date-time/index.js";
+import { JournalTimestamp } from "./extensions/journal-timestamp/index.js";
 import { EmbedNode } from "./extensions/embed/index.js";
 import FontFamily from "./extensions/font-family/index.js";
 import FontSize from "./extensions/font-size/index.js";
@@ -141,6 +142,8 @@ export type TiptapOptions = EditorOptions &
     isMobile?: boolean;
     doubleSpacedLines?: boolean;
     enableFontLigatures?: boolean;
+    /** Journal mode: timestamp each new paragraph started with Enter. */
+    journalTimestamps?: boolean;
   } & {
     placeholder: string;
   };
@@ -168,6 +171,7 @@ const useTiptap = (
     downloadOptions,
     editorProps,
     enableFontLigatures,
+    journalTimestamps = false,
     ...restOptions
   } = options;
 
@@ -346,6 +350,7 @@ const useTiptap = (
           scrollIntoViewOnWindowResize: !isMobile
         }),
         DateTime.configure({ dateFormat, timeFormat, dayFormat }),
+        JournalTimestamp.configure({ enabled: journalTimestamps }),
         KeyMap,
         WebClipNode,
         AudioNode,
@@ -437,6 +442,7 @@ const useTiptap = (
       dayFormat,
       doubleSpacedLines,
       enableFontLigatures,
+      journalTimestamps,
       getLinkData,
       downloadCsvTable,
       options.placeholder
@@ -482,5 +488,6 @@ export {
   type DownloadOptions
 };
 export { replaceDateTime } from "./extensions/date-time/index.js";
+export { formatJournalTimestamp } from "./extensions/journal-timestamp/index.js";
 export type * from "./extension-imports.js";
 export { type Selection } from "@tiptap/pm/state";

@@ -115,6 +115,7 @@ type TipTapProps = {
   dayFormat: DayFormat;
   markdownShortcuts: boolean;
   fontLigatures: boolean;
+  journalTimestamps: boolean;
 };
 
 function countCharacters(text: string) {
@@ -190,7 +191,8 @@ function TipTap(props: TipTapProps) {
     timeFormat,
     dayFormat,
     markdownShortcuts,
-    fontLigatures
+    fontLigatures,
+    journalTimestamps
   } = props;
 
   const autoSave = useRef(true);
@@ -268,6 +270,7 @@ function TipTap(props: TipTapProps) {
       },
       enableInputRules: markdownShortcuts,
       enableFontLigatures: fontLigatures,
+      journalTimestamps,
       downloadOptions,
       doubleSpacedLines,
       dateFormat,
@@ -496,7 +499,8 @@ function TipTap(props: TipTapProps) {
     timeFormat,
     dayFormat,
     markdownShortcuts,
-    fontLigatures
+    fontLigatures,
+    journalTimestamps
   ]);
 
   const editor = useTiptap(
@@ -603,6 +607,7 @@ function TiptapWrapper(
       | "dayFormat"
       | "markdownShortcuts"
       | "fontLigatures"
+      | "journalTimestamps"
     >
   > & {
     isHydrating?: boolean;
@@ -622,6 +627,9 @@ function TiptapWrapper(
     (store) => store.markdownShortcuts
   );
   const fontLigatures = useSettingsStore((store) => store.fontLigatures);
+  const journalTimestamps = useSettingsStore(
+    (store) => store.journalTimestamps
+  );
   const containerRef = useRef<HTMLDivElement>(null);
   const editorContainerRef = useRef<HTMLDivElement>();
   const { editorConfig, setEditorConfig } = useEditorConfig();
@@ -709,7 +717,7 @@ function TiptapWrapper(
       }}
     >
       <TipTap
-        key={`tiptap-${props.id}-${doubleSpacedLines}-${dateFormat}-${timeFormat}-${dayFormat}-${markdownShortcuts}-${fontLigatures}`}
+        key={`tiptap-${props.id}-${doubleSpacedLines}-${dateFormat}-${timeFormat}-${dayFormat}-${markdownShortcuts}-${fontLigatures}-${journalTimestamps}`}
         {...props}
         isMobile={isMobile}
         isTablet={isTablet}
@@ -719,6 +727,7 @@ function TiptapWrapper(
         dayFormat={dayFormat}
         markdownShortcuts={markdownShortcuts}
         fontLigatures={fontLigatures}
+        journalTimestamps={journalTimestamps}
         onLoad={(editor) => {
           if (!isHydrating) {
             onLoad?.(editor);

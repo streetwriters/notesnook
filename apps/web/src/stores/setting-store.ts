@@ -58,6 +58,8 @@ class SettingStore extends BaseStore<SettingStore> {
   doubleSpacedParagraphs = Config.get("doubleSpacedLines", true);
   markdownShortcuts = Config.get("markdownShortcuts", false);
   fontLigatures = Config.get("fontLigatures", false);
+  /** Journal mode: timestamp every new paragraph. On by default. */
+  journalTimestamps = Config.get("journalTimestamps", true);
   notificationsSettings = Config.get("notifications", { reminder: true });
   isFullOfflineMode = Config.get("fullOfflineMode", false);
   serverUrls: Partial<Record<HostId, string>> = Config.get("serverUrls", {});
@@ -267,6 +269,12 @@ class SettingStore extends BaseStore<SettingStore> {
     const fontLigatures = this.get().fontLigatures;
     this.set((state) => (state.fontLigatures = toggleState ?? !fontLigatures));
     Config.set("fontLigatures", !fontLigatures);
+  };
+
+  toggleJournalTimestamps = (toggleState?: boolean) => {
+    const enabled = toggleState ?? !this.get().journalTimestamps;
+    this.set((state) => (state.journalTimestamps = enabled));
+    Config.set("journalTimestamps", enabled);
   };
 
   togglePrivacyMode = async () => {
