@@ -27,6 +27,8 @@ export type PromptDialogProps = BaseDialogProps<undefined | string> & {
   title: string;
   description?: string;
   defaultValue?: string;
+  /** Hide what is typed, for passwords. */
+  password?: boolean;
 };
 
 export const PromptDialog = DialogManager.register(function PromptDialog(
@@ -51,6 +53,7 @@ export const PromptDialog = DialogManager.register(function PromptDialog(
       <Field
         inputRef={inputRef}
         defaultValue={props.defaultValue}
+        type={props.password ? "password" : undefined}
         autoFocus
         onKeyUp={(e) => {
           if (e.key == "Enter") props.onClose(inputRef.current?.value || "");

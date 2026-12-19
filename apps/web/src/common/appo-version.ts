@@ -21,7 +21,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
  * Appojournal's own version, shown in the top bar so it is easy to see
  * which build is loaded. Raise it by 0.01 in every pull request.
  */
-export const APPO_VERSION = "1.03";
+export const APPO_VERSION = "1.05";
 
 /** "v1.01 · f38c15b": version and the commit it was built from. */
 export function appoVersionLabel() {
