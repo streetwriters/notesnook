@@ -32,7 +32,7 @@ import { Pressable, PressableProps } from "../pressable";
 import Heading from "../typography/heading";
 import Paragraph from "../typography/paragraph";
 import { Spacing } from "../../../common/design/spacing";
-import { FontFamily } from "../../../common/design/font";
+import { FontFamily, LineHeightMultipliers } from "../../../common/design/font";
 import AppIcon, { IconProps } from "../AppIcon";
 import { useButton } from "../pressable/use-button";
 export interface ButtonProps extends PressableProps {
@@ -62,7 +62,7 @@ export interface ButtonProps extends PressableProps {
   allowFontScaling?: boolean;
 }
 export const Button = ({
-  height = 45,
+  height,
   width = null,
   onPress,
   loading = false,
@@ -100,6 +100,7 @@ export const Button = ({
   const growFactor = 1 + (fontScale - 1) / 10;
 
   const Component = bold ? Heading : Paragraph;
+  const lineHeight = fontSize * LineHeightMultipliers["120%"];
 
   return (
     <Pressable
@@ -128,8 +129,8 @@ export const Button = ({
           typeof width === "number"
             ? width * growFactor
             : (width as DimensionValue) || undefined,
-        paddingHorizontal: Spacing.LEVEL_3,
-        paddingVertical: Spacing.LEVEL_2,
+        paddingHorizontal: Spacing.LEVEL_2,
+        paddingVertical: (Spacing.LEVEL_8 - lineHeight) / 2,
         borderRadius: defaultBorderRadius,
         alignSelf: "center",
         justifyContent: "center",
@@ -162,6 +163,7 @@ export const Button = ({
           allowFontScaling={allowFontScaling}
           style={[
             {
+              lineHeight,
               marginLeft:
                 icon || (loading && iconPosition === "left")
                   ? Spacing.LEVEL_1

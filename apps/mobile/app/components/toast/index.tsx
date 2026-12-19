@@ -252,7 +252,7 @@ export const Toast = ({
       ToastType,
       { name: string; family: "notesnook" | "material" }
     > = {
-      success: { name: "check-circle", family: "notesnook" },
+      success: { name: "check-circle-outline", family: "material" },
       error: { name: "warning-circle", family: "notesnook" },
       info: { name: "information-outline", family: "material" },
       warning: { name: "warning", family: "notesnook" }
@@ -299,7 +299,7 @@ export const Toast = ({
               !description && !toastOptions.func ? "center" : "flex-start",
             gap: Spacing.LEVEL_1,
             padding: Spacing.LEVEL_1,
-            borderRadius: Radius.S,
+            borderRadius: Radius.XS,
             borderWidth: 1,
             borderColor: variant.border,
             backgroundColor: variant.background,
@@ -317,7 +317,7 @@ export const Toast = ({
                 ? toastOptions.iconFamily
                 : variant.icon.family
             }
-            size={16}
+            size={12}
             color={variant.accent}
           />
 
@@ -331,6 +331,7 @@ export const Toast = ({
               {title ? (
                 <Heading
                   fontSize="XS"
+                  fontFamily="MEDIUM"
                   lineHeight={null}
                   color={colors.primary.heading}
                 >

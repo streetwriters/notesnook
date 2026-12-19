@@ -25,31 +25,38 @@ import React, {
   useRef,
   useState
 } from "react";
-import { TextInput, View, ViewStyle } from "react-native";
+import { TextInput, View, useWindowDimensions } from "react-native";
 import { Spacing } from "../../common/design/spacing";
-import { DDS } from "../../services/device-detection";
 import {
   eSubscribeEvent,
   eUnSubscribeEvent
 } from "../../services/event-manager";
-import { getContainerBorder } from "../../utils/colors";
-import { getElevationStyle } from "../../utils/elevation";
 import { eCloseSimpleDialog, eOpenSimpleDialog } from "../../utils/events";
-import { defaultBorderRadius } from "../../utils/size";
 import { DefaultAppStyles } from "../../utils/styles";
+import { AppFontSize } from "../../utils/size";
 import { sleep } from "../../utils/time";
 import { Toast } from "../toast";
+import { ButtonProps } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
 import Input from "../ui/input";
 import { FormInput, type FormRef } from "../ui/input/form-input";
 import { Notice } from "../ui/notice";
 import BaseDialog from "./base-dialog";
+import DialogContainer from "./dialog-container";
 import DialogButtons from "./dialog-buttons";
 import DialogHeader from "./dialog-header";
 import { DialogInfo } from "./functions";
 
+const DESTRUCTIVE_POSITIVE_TYPES: ButtonProps["type"][] = [
+  "error",
+  "errorShade",
+  "error-outline",
+  "error-shade-outline"
+];
+
 export const Dialog = ({ context = "global" }: { context?: string }) => {
   const { colors } = useThemeColors();
+  const { width: screenWidth } = useWindowDimensions();
   const [visible, setVisible] = useState<boolean>();
   const [checked, setChecked] = useState<boolean>();
   const [loading, setLoading] = useState<boolean>();
@@ -149,16 +156,9 @@ export const Dialog = ({ context = "global" }: { context?: string }) => {
     hide();
   };
 
-  const style: ViewStyle = {
-    ...getElevationStyle(5),
-    width: DDS.isTab ? 400 : "85%",
-    maxHeight: 450,
-    borderRadius: defaultBorderRadius,
-    backgroundColor: colors.primary.background,
-    gap: Spacing.LEVEL_4,
-    ...getContainerBorder(colors.primary.border, 0.5),
-    overflow: "hidden"
-  };
+  const isDestructive =
+    dialogInfo?.positiveType !== undefined &&
+    DESTRUCTIVE_POSITIVE_TYPES.includes(dialogInfo.positiveType);
 
   return visible && dialogInfo ? (
     <BaseDialog
@@ -199,18 +199,19 @@ export const Dialog = ({ context = "global" }: { context?: string }) => {
         : dialogInfo.component}
 
       {dialogInfo.component ? null : (
-        <View
-          style={[
-            {
-              paddingVertical: Spacing.LEVEL_4
-            },
-            style
-          ]}
+        <DialogContainer
+          style={{
+            paddingVertical: Spacing.LEVEL_3,
+            paddingHorizontal: Spacing.LEVEL_2,
+            gap:
+              dialogInfo?.form || dialogInfo?.input
+                ? Spacing.LEVEL_4
+                : Spacing.LEVEL_3
+          }}
         >
           <View
             style={[
               {
-                paddingHorizontal: Spacing.LEVEL_3,
                 gap: Spacing.LEVEL_4
               }
             ]}
@@ -299,13 +300,21 @@ export const Dialog = ({ context = "global" }: { context?: string }) => {
                   setChecked(!checked);
                 }}
                 title={dialogInfo.check.info}
+                type="transparent"
+                fontSize={AppFontSize.sm}
+                fontFamily="REGULAR"
+                iconColor={checked ? undefined : colors.disabled.icon}
                 style={{
-                  marginTop: -Spacing.LEVEL_1
+                  marginTop: -Spacing.LEVEL_1,
+                  paddingHorizontal: 0,
+                  paddingVertical: 0,
+                  borderWidth: 0
                 }}
               />
             ) : null}
           </View>
           <DialogButtons
+            paddingHorizontal={0}
             onPressNegative={onNegativePress}
             onPressPositive={
               (dialogInfo.positivePress || dialogInfo.form?.onFormSubmit) &&
@@ -314,9 +323,11 @@ export const Dialog = ({ context = "global" }: { context?: string }) => {
             loading={loading}
             positiveTitle={dialogInfo.positiveText}
             negativeTitle={dialogInfo.negativeText}
-            positiveType={dialogInfo.positiveType}
+            positiveType={
+              isDestructive ? "destructive" : dialogInfo.positiveType
+            }
           />
-        </View>
+        </DialogContainer>
       )}
       <Toast context="local" />
     </BaseDialog>

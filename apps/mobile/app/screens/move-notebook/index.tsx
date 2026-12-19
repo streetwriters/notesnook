@@ -50,6 +50,7 @@ import {
   useNotebookStore
 } from "../../stores/use-notebook-store";
 import { eUpdateNotebookRoute } from "../../utils/events";
+import { AppFontSize } from "../../utils/size";
 import {
   checkParentSelected,
   findRootNotebookId,
@@ -158,11 +159,10 @@ export const MoveNotebook = (props: NavigationProps<"MoveNotebook">) => {
         <NotebookItemWrapper
           index={index}
           item={item}
-          hideNoteCount
           onPress={async () => {
             if (item.disabled) {
               ToastManager.show({
-                type: "info",
+                type: "error",
                 message: strings.cannotMoveNotebooksHere()
               });
               return;
@@ -253,6 +253,8 @@ export const MoveNotebook = (props: NavigationProps<"MoveNotebook">) => {
           >
             <Input
               placeholder={strings.searchNotebooks()}
+              fontSize={AppFontSize.sm}
+              placeholderTextColor={colors.primary.paragraph}
               onChangeText={(value) => {
                 lastQuery.current = value;
                 searchTimer.current = setTimeout(() => {
@@ -292,9 +294,18 @@ export const MoveNotebook = (props: NavigationProps<"MoveNotebook">) => {
                     lastQuery.current
                   );
                 },
-                color: colors.primary.icon
+                color: colors.primary.icon,
+                size: AppFontSize.md,
+                style: {
+                  width: undefined,
+                  height: undefined,
+                  padding: Spacing.LEVEL_0,
+                  borderRadius: Radius.XXS
+                }
               }}
             />
+
+            <LineSeparator paddingVertical={Spacing.LEVEL_3} />
 
             {moveToTopEnabled && tree.length > 0 ? (
               <Button
@@ -302,12 +313,9 @@ export const MoveNotebook = (props: NavigationProps<"MoveNotebook">) => {
                 style={{
                   alignSelf: "flex-start",
                   width: "100%",
-                  justifyContent: "space-between",
-                  marginTop: Spacing.LEVEL_2
+                  marginBottom: Spacing.LEVEL_3
                 }}
-                icon="arrow-up-bold"
-                iconPosition="right"
-                type="accent"
+                type="plain-outline"
                 onPress={async () => {
                   for (const notebook of selectedNotebooks) {
                     if (
@@ -335,13 +343,6 @@ export const MoveNotebook = (props: NavigationProps<"MoveNotebook">) => {
                 }}
               />
             ) : null}
-
-            <LineSeparator
-              paddingVertical={Spacing.LEVEL_3}
-              style={{
-                paddingBottom: Spacing.LEVEL_0
-              }}
-            />
           </View>
         }
         ListEmptyComponent={
@@ -373,13 +374,11 @@ const NotebookItemWrapper = React.memo(
   ({
     item,
     index,
-    onPress,
-    hideNoteCount
+    onPress
   }: {
     item: TreeItem;
     index: number;
     onPress: () => void;
-    hideNoteCount?: boolean;
   }) => {
     const expanded = useNotebookExpandedStore(
       (state) => state.expanded[item.notebook.id]
@@ -435,17 +434,11 @@ const NotebookItemWrapper = React.memo(
               useNotebookTreeStore.getState().removeChildren(item.notebook.id);
             }
           }}
-          style={{
-            paddingVertical: Spacing.LEVEL_2
-          }}
-          subNotebookButtonStyle={{
-            paddingVertical: Spacing.LEVEL_2
-          }}
-          hideNoteCount={hideNoteCount}
           disableExpand={disableExpand}
           selected={selected}
           selectionEnabled={selectionEnabled}
           selectionStore={useNotebookSelectionStore}
+          hideNoteCount
           onItemUpdate={onItemUpdate}
           focused={false}
           onPress={onPress}

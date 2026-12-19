@@ -174,7 +174,7 @@ const SheetProvider = ({ context = "global" }) => {
                 }}
               >
                 {data.title ? (
-                  <Heading fontSize="XL" lineHeight="100%">
+                  <Heading fontSize="LG" lineHeight="100%">
                     {data.title}
                   </Heading>
                 ) : null}

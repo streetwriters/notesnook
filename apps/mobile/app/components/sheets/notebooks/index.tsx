@@ -44,6 +44,8 @@ import { Properties } from "../../properties";
 import { NotebookItem } from "../../side-menu/notebook-item";
 import { IconButton } from "../../ui/icon-button";
 import Paragraph from "../../ui/typography/paragraph";
+import Heading from "../../ui/typography/heading";
+import { Radius, Spacing } from "../../../common/design/spacing";
 import { AddNotebookSheet } from "../add-notebook";
 import { isFeatureAvailable } from "@notesnook/common";
 import PaywallSheet from "../paywall";
@@ -159,15 +161,17 @@ export const Notebooks = (props: {
           justifyContent: "space-between"
         }}
       >
-        <Paragraph size={AppFontSize.xs} color={colors.secondary.paragraph}>
+        <Heading fontSize="MD" fontFamily="SEMI_BOLD">
           {strings.subNotebooks()}
-        </Paragraph>
+        </Heading>
 
         <IconButton
-          size={AppFontSize.lg}
+          size={AppFontSize.md}
           style={{
-            width: 30,
-            height: 30
+            width: undefined,
+            height: undefined,
+            padding: Spacing.LEVEL_1,
+            borderRadius: Radius.XXS
           }}
           name="plus"
           onPress={async () => {

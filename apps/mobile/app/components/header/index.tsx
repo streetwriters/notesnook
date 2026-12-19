@@ -23,6 +23,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Platform, View, ViewStyle } from "react-native";
 import { notesnook } from "../../../e2e/test.ids";
 import { Radius, Spacing } from "../../common/design/spacing";
+import { FontSizes } from "../../common/design/font";
 import {
   eSubscribeEvent,
   eUnSubscribeEvent
@@ -32,6 +33,7 @@ import { RouteName } from "../../stores/use-navigation-store";
 import { useSelectionStore } from "../../stores/use-selection-store";
 import { useSettingStore } from "../../stores/use-setting-store";
 import { eScrollEvent } from "../../utils/events";
+import { AppFontSize } from "../../utils/size";
 import { fluidTabsRef } from "../../utils/global-refs";
 import { IconButton, IconButtonProps } from "../ui/icon-button";
 import Heading from "../ui/typography/heading";
@@ -107,7 +109,7 @@ export const Header = ({
     <View
       style={{
         paddingHorizontal: Spacing.LEVEL_3,
-        marginTop: Platform.OS === "android" ? 5 : 0
+        marginTop: Platform.OS === "android" ? Spacing.LEVEL_0 : 0
       }}
     >
       <View
@@ -116,6 +118,7 @@ export const Header = ({
             flexDirection: "row",
             justifyContent: "space-between",
             borderRadius: Radius.S,
+            paddingHorizontal: style?.backgroundColor ? 0 : Spacing.LEVEL_2,
             paddingVertical: Spacing.LEVEL_3,
             backgroundColor: colors.secondary.background,
             alignItems: "center"
@@ -134,10 +137,12 @@ export const Header = ({
               Navigation.popToTop();
             }}
             style={{
-              width: 20,
-              height: 20
+              width: canGoBack ? undefined : Spacing.LEVEL_4,
+              height: canGoBack ? undefined : Spacing.LEVEL_4,
+              padding: canGoBack ? Spacing.LEVEL_1 : 0,
+              borderRadius: Radius.XXS
             }}
-            size={20}
+            size={canGoBack ? FontSizes.MD : AppFontSize.xl}
             name={canGoBack ? "arrow-back" : "menu"}
             iconFamily="notesnook"
             color={colors.primary.icon}
@@ -154,7 +159,7 @@ export const Header = ({
             }}
           />
         ) : (
-          <Heading fontSize="XL">
+          <Heading fontSize="XL" lineHeight="120%">
             {selectionMode
               ? strings.itemsSelected(selectedItemsList.length)
               : title}
@@ -172,8 +177,10 @@ export const Header = ({
           ) : !hasSearch ? (
             <View
               style={{
-                width: 20,
-                height: 20
+                width: canGoBack
+                  ? FontSizes.MD + Spacing.LEVEL_1 * 2
+                  : Spacing.LEVEL_4,
+                height: Spacing.LEVEL_4
               }}
             />
           ) : null}
@@ -181,13 +188,13 @@ export const Header = ({
           {hasSearch ? (
             <IconButton
               color={colors.primary.icon}
-              size={20}
+              size={AppFontSize.xl}
               onPress={() => {
                 onSearch?.();
               }}
               style={{
-                width: 20,
-                height: 20
+                width: Spacing.LEVEL_4,
+                height: Spacing.LEVEL_4
               }}
               iconFamily="notesnook"
               name="search"

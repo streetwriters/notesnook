@@ -68,7 +68,7 @@ const ColorPicker = ({
       <Toast context="color-picker" />
       <DialogContainer
         style={{
-          paddingTop: 0,
+          marginTop: -300,
           maxHeight: 600
         }}
       >

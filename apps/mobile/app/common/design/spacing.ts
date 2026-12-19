@@ -18,6 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 export const Spacing = {
   LEVEL_0: 4,
+  LEVEL_0_5: 6,
   LEVEL_1: 8,
   LEVEL_2: 12,
   LEVEL_3: 16,
@@ -30,8 +31,10 @@ export const Spacing = {
 
 export const Radius = {
   XXS: 4,
+  XS_2: 6,
   XS: 8,
-  S: 12,
+  S: 10,
+  S_2: 12,
   MD: 16,
   LG: 20,
   LG_2: 32,

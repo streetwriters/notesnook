@@ -33,6 +33,7 @@ import { Properties } from "../properties";
 import { NotebookItem } from "./notebook-item";
 import { SideMenuHeader } from "./side-menu-header";
 import { SideMenuListEmpty } from "./side-menu-list-empty";
+import { SideMenuSortButton } from "./sort-button";
 import {
   useSideMenuNotebookExpandedStore,
   useSideMenuNotebookSelectionStore,
@@ -42,7 +43,7 @@ import { LegendList } from "@legendapp/list";
 import { useRelationStore } from "../../stores/use-relation-store";
 import { AddNotebookSheet } from "../sheets/add-notebook";
 import { Spacing } from "../../common/design/spacing";
-import AppIcon from "../ui/AppIcon";
+import Paragraph from "../ui/typography/paragraph";
 import { KeyboardAvoidingView, Platform } from "react-native";
 useSideMenuNotebookSelectionStore.setState({
   multiSelect: true
@@ -109,7 +110,8 @@ export const SideMenuNotebooks = () => {
 
         if (allSelected) {
           useSideMenuNotebookSelectionStore.setState({
-            selection: {}
+            selection: {},
+            enabled: false
           });
           return;
         }
@@ -156,27 +158,56 @@ export const SideMenuNotebooks = () => {
             bouncesZoom={false}
             overScrollMode="never"
             estimatedItemSize={30}
+            contentContainerStyle={
+              filteredNotebooks?.placeholders.length === 0 && lastQuery.current
+                ? { flexGrow: 1 }
+                : undefined
+            }
             ListHeaderComponent={
               <View
                 style={{
                   backgroundColor: colors.primary.background,
-                  paddingTop: Spacing.LEVEL_1,
                   paddingBottom: Spacing.LEVEL_3
                 }}
               >
                 <SideMenuHeader />
               </View>
             }
+            ListEmptyComponent={
+              filteredNotebooks?.placeholders.length === 0 &&
+              lastQuery.current ? (
+                <View
+                  style={{
+                    flex: 1,
+                    justifyContent: "center",
+                    alignItems: "center",
+                    paddingHorizontal: Spacing.LEVEL_3
+                  }}
+                >
+                  <Paragraph
+                    fontSize="SM"
+                    color={colors.primary.paragraph}
+                    style={{ textAlign: "center" }}
+                  >
+                    {strings.noResultsForSearch(lastQuery.current.trim())}
+                  </Paragraph>
+                </View>
+              ) : null
+            }
             renderItem={renderItem}
           />
 
-          <View style={{ paddingHorizontal: Spacing.LEVEL_3 }}>
+          <View
+            style={{
+              borderTopColor: colors.primary.separator,
+              borderTopWidth: 1
+            }}
+          >
             <View
               style={{
                 width: "100%",
                 backgroundColor: colors.primary.background,
-                borderTopColor: colors.primary.separator,
-                borderTopWidth: 1,
+                paddingHorizontal: Spacing.LEVEL_2,
                 paddingVertical: Spacing.LEVEL_2,
                 flexDirection: "row",
                 justifyContent: "space-between"
@@ -189,7 +220,7 @@ export const SideMenuNotebooks = () => {
                   fontSize: AppFontSize.sm,
                   paddingTop: 0,
                   paddingBottom: 0,
-                  color: colors.secondary.paragraph
+                  color: colors.primary.paragraph
                 }}
                 cursorColor={colors.primary.accent}
                 onChangeText={async (value: string) => {
@@ -201,7 +232,7 @@ export const SideMenuNotebooks = () => {
                 }}
                 placeholderTextColor={colors.primary.placeholder}
               />
-              <AppIcon name="funnel" size={14} iconFamily="notesnook" />
+              <SideMenuSortButton type="notebook" />
             </View>
           </View>
         </>
@@ -251,7 +282,7 @@ const NotebookItemWrapper = React.memo(
     return (
       <View
         style={{
-          paddingHorizontal: Spacing.LEVEL_3
+          paddingHorizontal: Spacing.LEVEL_2
         }}
       >
         <NotebookItem
@@ -280,6 +311,7 @@ const NotebookItemWrapper = React.memo(
           selected={selected}
           selectionEnabled={selectionEnabled}
           selectionStore={useSideMenuNotebookSelectionStore}
+          canDisableSelectionMode
           onItemUpdate={onItemUpdate}
           focused={focused}
           onPress={() => {
@@ -292,12 +324,32 @@ const NotebookItemWrapper = React.memo(
                 id: "select",
                 title: strings.select(),
                 icon: "check-square",
+                checkedState: {
+                  subscribe: useSideMenuNotebookSelectionStore.subscribe,
+                  get: () => {
+                    const s = useSideMenuNotebookSelectionStore.getState();
+                    return (
+                      !!s.enabled &&
+                      s.selection[item.notebook.id] === "selected"
+                    );
+                  }
+                },
                 onPress: () => {
                   const store = useSideMenuNotebookSelectionStore;
-                  store.setState({
-                    enabled: true,
-                    selection: {}
-                  });
+                  const s = store.getState();
+                  if (
+                    s.enabled &&
+                    s.selection[item.notebook.id] === "selected"
+                  ) {
+                    s.markAs(item.notebook, "deselected");
+                    if (store.getState().getSelectedItemIds().length === 0) {
+                      store.setState({ enabled: false });
+                    }
+                    return;
+                  }
+                  if (!s.enabled) {
+                    store.setState({ enabled: true, selection: {} });
+                  }
                   store.getState().markAs(item.notebook, "selected");
                 }
               }

@@ -20,7 +20,6 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import { strings } from "@notesnook/intl";
 import React from "react";
 import { db } from "../../common/database";
-import { Spacing } from "../../common/design/spacing";
 import DelayLayout from "../../components/delay-layout";
 import { Header } from "../../components/header";
 import List from "../../components/list";
@@ -57,9 +56,6 @@ export const Favorites = ({
         canGoBack={false}
         hasSearch={true}
         id={route.name}
-        style={{
-          paddingHorizontal: Spacing.LEVEL_2
-        }}
         onSearch={() => {
           Navigation.push("Search", {
             placeholder: strings.searchInRoute(route.name),

@@ -43,7 +43,7 @@ export const THEME_LIGHT: any = {
       primary: {
         accent: "#008836",
         accentForeground: "#ffffff",
-        paragraph: "#666666",
+        paragraph: "#474747",
         background: "#ffffff",
         border: "#E2E2E2",
         heading: "#181818",
@@ -60,7 +60,7 @@ export const THEME_LIGHT: any = {
         paragraph: "#858585",
         background: "#F7F7F7",
         border: "#EFEFEF",
-        heading: "#4B4B4B",
+        heading: "#6f6f6f",
         icon: "#666666",
         separator: "#E8E8E8",
         placeholder: "#999999",
@@ -88,7 +88,7 @@ export const THEME_LIGHT: any = {
         background: "#ffffff",
         border: "#E8E8E8",
         heading: "#212121",
-        icon: "#DADADA",
+        icon: "#c2c2c2",
         separator: "#E8E8E8",
         placeholder: "#a9a9a9",
         hover: "#00000010",
@@ -98,7 +98,7 @@ export const THEME_LIGHT: any = {
         accent: "#008836",
         accentForeground: "#ffffff",
         paragraph: "#181818",
-        background: "#00883610",
+        background: "#0088361a",
         border: "#008836",
         heading: "#212121",
         icon: "#181818",
@@ -110,11 +110,11 @@ export const THEME_LIGHT: any = {
       error: {
         accent: "#f54b42",
         accentForeground: "#ffffff",
-        paragraph: "#FF242E",
-        background: "#FFEDEE",
+        paragraph: "#f23e46",
+        background: "#ffeaeb",
         border: "#F7999D",
         heading: "#f54b42",
-        icon: "#FB2C36",
+        icon: "#f23e46",
         separator: "#E8E8E8",
         placeholder: "#a9a9a9",
         hover: "#00000010",
@@ -139,14 +139,16 @@ export const THEME_LIGHT: any = {
     },
     navigationMenu: {
       primary: {
-        background: "#f7f7f7",
-        paragraph: "#666",
+        background: "#ffffff",
+        paragraph: "#474747",
         icon: "#666",
-        hover: "#eee"
+        hover: "#eee",
+        separator: "#e7e7e7",
+        border: "#e7e7e7"
       },
       secondary: { background: "#EEEEEE" },
       selected: {
-        background: "#00883610",
+        background: "#0088361a",
         hover: "#eee"
       }
     },

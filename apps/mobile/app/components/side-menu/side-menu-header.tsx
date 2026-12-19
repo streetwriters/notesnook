@@ -22,7 +22,6 @@ import { Image, View } from "react-native";
 import { NOTESNOOK_LOGO_SVG } from "../../assets/images/assets";
 import { useUserStore } from "../../stores/use-user-store";
 import { AppFontSize } from "../../utils/size";
-import { DefaultAppStyles } from "../../utils/styles";
 import { UserSheet } from "../sheets/user";
 import AppIcon from "../ui/AppIcon";
 import { IconButton, IconButtonProps } from "../ui/icon-button";
@@ -31,7 +30,7 @@ import { SvgView } from "../ui/svg";
 import Heading from "../ui/typography/heading";
 import { useSideBarDraggingStore } from "./dragging-store";
 import SyncStatusButton from "./sync-status-button";
-import { Radius, Spacing } from "../../common/design/spacing";
+import { Spacing } from "../../common/design/spacing";
 
 const SettingsIcon = () => {
   const { colors } = useThemeColors();
@@ -48,7 +47,9 @@ const SettingsIcon = () => {
         width: 32,
         height: 32,
         borderRadius: 100,
-        overflow: "hidden"
+        overflow: "hidden",
+        borderWidth: userProfile?.profilePicture ? 0 : 1,
+        borderColor: colors.primary.border
       }}
     >
       {userProfile?.profilePicture ? (
@@ -62,11 +63,7 @@ const SettingsIcon = () => {
           }}
         />
       ) : (
-        <AppIcon
-          name="cog-outline"
-          color={colors.primary.icon}
-          size={AppFontSize.xl}
-        />
+        <AppIcon name="account-outline" color={colors.primary.icon} size={16} />
       )}
     </Pressable>
   );
@@ -80,7 +77,7 @@ export const SideMenuHeader = (props: { rightButtons?: IconButtonProps[] }) => {
         flexDirection: "row",
         justifyContent: "space-between",
         alignItems: "center",
-        paddingHorizontal: Spacing.LEVEL_3
+        paddingHorizontal: Spacing.LEVEL_2
       }}
     >
       <View
@@ -109,7 +106,7 @@ export const SideMenuHeader = (props: { rightButtons?: IconButtonProps[] }) => {
         style={{
           flexDirection: "row",
           alignItems: "center",
-          gap: Spacing.LEVEL_2
+          gap: Spacing.LEVEL_1
         }}
       >
         {props.rightButtons?.map((button, index) => (

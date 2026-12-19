@@ -46,8 +46,7 @@ export const SideMenuListEmpty = (props: SideMenuListEmptyProps) => {
     >
       <View
         style={{
-          backgroundColor: colors.primary.background,
-          paddingTop: Spacing.LEVEL_1
+          backgroundColor: colors.primary.background
         }}
       >
         <SideMenuHeader />
@@ -71,7 +70,7 @@ export const SideMenuListEmpty = (props: SideMenuListEmptyProps) => {
               <View
                 key={"placeholder" + i}
                 style={{
-                  paddingVertical: DefaultAppStyles.GAP - 1,
+                  paddingVertical: Spacing.LEVEL_3,
                   width: i === 4 ? "80%" : "100%",
                   borderRadius: defaultBorderRadius,
                   backgroundColor: colors.secondary.background,
@@ -85,7 +84,7 @@ export const SideMenuListEmpty = (props: SideMenuListEmptyProps) => {
           <View
             style={{
               alignItems: "center",
-              gap: Spacing.LEVEL_1
+              gap: Spacing.LEVEL_0_5
             }}
           >
             <Heading size={AppFontSize.md} color={colors.primary.heading}>
@@ -105,12 +104,13 @@ export const SideMenuListEmpty = (props: SideMenuListEmptyProps) => {
             <Button
               title={props.placeholderButtonTitle}
               onPress={props.onPressPlaceholderButton}
+              fontSize={AppFontSize.md}
+              icon="plus"
+              iconFamily="notesnook"
               style={{
-                marginTop: Spacing.LEVEL_2,
-                paddingVertical: Spacing.LEVEL_3,
-                paddingHorizontal: Spacing.LEVEL_3
+                marginTop: Spacing.LEVEL_4 - Spacing.LEVEL_0_5
               }}
-              type="accent"
+              type="transparent"
             />
           </View>
         )}

@@ -33,7 +33,7 @@ export const FontFamily = {
   BOLD: "Inter-Bold" // 700
 };
 
-const LineHeightMultipliers = {
+export const LineHeightMultipliers = {
   "100%": 1,
   "110%": 1.1,
   "120%": 1.2,

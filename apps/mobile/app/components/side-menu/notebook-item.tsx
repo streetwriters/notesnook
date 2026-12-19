@@ -108,15 +108,20 @@ export const NotebookItem = ({
     item.depth === 0
       ? undefined
       : item.depth < 6
-        ? Spacing.LEVEL_2 * item.depth
-        : Spacing.LEVEL_2 * 5;
+        ? Spacing.LEVEL_3 * item.depth
+        : Spacing.LEVEL_3 * 5;
+  // Children of a depth >= 5 parent are capped at the same padding as the parent.
+  const createRowIndent = item.depth < 5 ? Spacing.LEVEL_3 : 0;
+
+  const showBookIcon =
+    !selectionEnabled || selectionCheckboxLocation === "right";
 
   return (
     <View
       style={{
         paddingLeft: itemPadding,
         width: "100%",
-        opacity: item.disabled ? 0.5 : 1
+        opacity: item.disabled ? 0.3 : 1
       }}
     >
       <View
@@ -127,10 +132,12 @@ export const NotebookItem = ({
         {item.depth > 0 ? (
           <View
             style={{
-              height: "100%",
+              position: "absolute",
+              top: 0,
+              bottom: 0,
+              left: 0,
               width: 1,
-              backgroundColor: colors.primary.border,
-              marginRight: Spacing.LEVEL_1
+              backgroundColor: colors.primary.border
             }}
           />
         ) : null}
@@ -144,10 +151,7 @@ export const NotebookItem = ({
 
               if (selected) {
                 state.markAs(item.notebook, "deselected");
-                return;
-              }
-
-              if (!state.multiSelect) {
+              } else if (!state.multiSelect) {
                 const keys = Object.keys(state.selection);
                 const nextState: any = {};
                 for (const key in keys) {
@@ -185,8 +189,7 @@ export const NotebookItem = ({
             borderWidth: 0,
             paddingVertical: Spacing.LEVEL_1,
             paddingHorizontal: Spacing.LEVEL_1,
-            marginBottom:
-              expanded && item.hasChildren ? Spacing.LEVEL_0 : undefined,
+            marginBottom: Spacing.LEVEL_0,
             ...style
           }}
         >
@@ -194,11 +197,37 @@ export const NotebookItem = ({
             style={{
               flexDirection: "row",
               alignItems: "center",
+              flexShrink: 1,
               gap: Spacing.LEVEL_1
             }}
           >
-            {item.depth === 0 &&
-            (!selectionEnabled || selectionCheckboxLocation === "right") ? (
+            {item.hasChildren ? (
+              <IconButton
+                size={AppFontSize.md}
+                color={
+                  selected || isFocused
+                    ? colors.selected.icon
+                    : colors.primary.icon
+                }
+                testID={`expand-notebook-${index}`}
+                onPress={() => {
+                  if (!disableExpand) {
+                    onToggleExpanded?.();
+                  }
+                }}
+                top={Spacing.LEVEL_1}
+                bottom={Spacing.LEVEL_1}
+                right={Spacing.LEVEL_0}
+                left={Spacing.LEVEL_1}
+                style={{
+                  borderRadius: defaultBorderRadius,
+                  width: Spacing.LEVEL_3,
+                  height: Spacing.LEVEL_3
+                }}
+                iconFamily="notesnook"
+                name={expanded ? "caret-down" : "caret-right"}
+              />
+            ) : showBookIcon ? (
               <AppIcon
                 size={AppFontSize.md}
                 color={
@@ -206,14 +235,17 @@ export const NotebookItem = ({
                     ? colors.selected.icon
                     : colors.primary.icon
                 }
-                testID={item.hasChildren ? `expand-notebook-${index}` : ""}
                 style={{
                   borderRadius: defaultBorderRadius
                 }}
                 iconFamily="notesnook"
-                name={"bookmark"}
+                name={"book"}
               />
-            ) : null}
+            ) : (
+              <View
+                style={{ width: Spacing.LEVEL_3, height: Spacing.LEVEL_3 }}
+              />
+            )}
 
             {selectionEnabled && selectionCheckboxLocation === "left" ? (
               <View
@@ -225,7 +257,7 @@ export const NotebookItem = ({
                 <AppIcon
                   name={selected ? "checkbox" : "box-empty"}
                   iconFamily="notesnook"
-                  size={16}
+                  size={AppFontSize.md}
                   color={
                     selected
                       ? [
@@ -243,6 +275,7 @@ export const NotebookItem = ({
                 isFocused ? colors.selected.paragraph : colors.primary.paragraph
               }
               fontSize="SM"
+              style={{ flexShrink: 1 }}
             >
               {notebook?.title}
             </Paragraph>
@@ -266,7 +299,7 @@ export const NotebookItem = ({
                 <AppIcon
                   name={selected ? "checkbox" : "box-empty"}
                   iconFamily="notesnook"
-                  size={16}
+                  size={AppFontSize.md}
                   color={
                     selected
                       ? [
@@ -279,10 +312,18 @@ export const NotebookItem = ({
               </View>
             ) : null}
 
-            {item.hasChildren || hideNoteCount || selectionEnabled ? null : (
-              <Paragraph style={{
-                minWidth: 10
-              }} fontSize="SM" color={colors.secondary.paragraph}>
+            {hideNoteCount || selectionEnabled ? null : (
+              <Paragraph
+                style={{
+                  minWidth: Spacing.LEVEL_1
+                }}
+                fontSize="XS"
+                color={
+                  isFocused
+                    ? colors.selected.paragraph
+                    : colors.primary.paragraph
+                }
+              >
                 {totalNotes?.(notebook?.id) || 0}
               </Paragraph>
             )}
@@ -301,40 +342,13 @@ export const NotebookItem = ({
                 style={{
                   width: undefined,
                   height: undefined,
-                  borderRadius: defaultBorderRadius
+                  padding: Spacing.LEVEL_0,
+                  marginLeft: Spacing.LEVEL_1,
+                  borderRadius: Radius.XXS
                 }}
                 onPress={() => {
                   onAddNotebook();
                 }}
-              />
-            ) : null}
-
-            {item.hasChildren ? (
-              <IconButton
-                size={12}
-                color={
-                  selected || isFocused
-                    ? colors.selected.icon
-                    : colors.primary.icon
-                }
-                testID={item.hasChildren ? `expand-notebook-${index}` : ""}
-                onPress={() => {
-                  if (item.hasChildren && !disableExpand) {
-                    onToggleExpanded?.();
-                  }
-                }}
-                top={0}
-                bottom={0}
-                right={0}
-                left={0}
-                style={{
-                  borderRadius: defaultBorderRadius,
-                  width: 12,
-                  height: 12,
-                  marginRight: 1.5
-                }}
-                iconFamily="notesnook"
-                name={expanded ? "chevron-up" : "chevron-down"}
               />
             ) : null}
           </View>
@@ -346,15 +360,17 @@ export const NotebookItem = ({
           style={{
             width: "100%",
             flexDirection: "row",
-            paddingLeft: (item.depth + 1) * Spacing.LEVEL_2
+            paddingLeft: createRowIndent
           }}
         >
           <View
             style={{
-              height: "100%",
+              position: "absolute",
+              top: 0,
+              bottom: 0,
+              left: createRowIndent,
               width: 1,
-              backgroundColor: colors.primary.border,
-              marginRight: Spacing.LEVEL_1
+              backgroundColor: colors.primary.border
             }}
           />
           <Pressable
@@ -373,13 +389,17 @@ export const NotebookItem = ({
           >
             <AppIcon
               name="plus"
-              size={14}
-              style={{
-                marginTop: -2
-              }}
+              size={AppFontSize.md}
+              color={colors.secondary.icon}
               iconFamily="notesnook"
             />
-            <Heading fontSize="SM">{strings.createSubnotebook()}</Heading>
+            <Heading
+              fontSize="SM"
+              fontFamily="REGULAR"
+              color={colors.primary.paragraph}
+            >
+              {strings.createSubnotebook()}
+            </Heading>
           </Pressable>
         </View>
       ) : null}

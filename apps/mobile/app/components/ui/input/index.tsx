@@ -32,13 +32,14 @@ import {
   ViewStyle
 } from "react-native";
 import isURL from "validator/lib/isURL";
-import { Spacing } from "../../../common/design/spacing";
+import { Radius, Spacing } from "../../../common/design/spacing";
+import { LineHeightMultipliers } from "../../../common/design/font";
 import {
   validateEmail,
   validatePass,
   validateUsername
 } from "../../../services/validation";
-import { AppFontSize, defaultBorderRadius } from "../../../utils/size";
+import { AppFontSize } from "../../../utils/size";
 import { IconButton } from "../icon-button";
 import Paragraph from "../typography/paragraph";
 import { useInputError } from "./input-error-context";
@@ -69,10 +70,10 @@ interface InputProps extends TextInputProps {
     onPress: () => void;
     testID?: string;
     size?: number;
+    style?: ViewStyle;
   };
   buttons?: React.ReactNode;
   onBlurInput?: () => void;
-  height?: number;
   fontSize?: number;
   onFocusInput?: () => void;
   marginRight?: number;
@@ -99,7 +100,6 @@ const Input = ({
   button,
   onBlurInput,
   onPress,
-  height = 45,
   fontSize = AppFontSize.sm,
   onFocusInput,
   buttons,
@@ -133,8 +133,8 @@ const Input = ({
   const color = error
     ? colors.error.border
     : focus
-      ? customColor || colors.secondary.border
-      : colors.primary.border;
+      ? customColor || colors.primary.accent
+      : "transparent";
 
   const validate = async (value: string) => {
     if (!validationType) return;
@@ -213,12 +213,14 @@ const Input = ({
 
   const style: ViewStyle = {
     borderWidth: 1,
-    borderRadius: defaultBorderRadius,
-    borderColor: error ? colors.static.red : color,
+    borderRadius: Radius.XS,
+    backgroundColor: colors.secondary.background,
+    borderColor: color,
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
     paddingHorizontal: Spacing.LEVEL_2,
+    minHeight: restProps.multiline ? undefined : Spacing.LEVEL_8,
     ...containerStyle
   };
 
@@ -227,9 +229,11 @@ const Input = ({
     fontSize: fontSize,
     color:
       onPress && loading ? colors.primary.accent : colors.primary.paragraph,
-    paddingTop: Spacing.LEVEL_3,
-    paddingBottom: Spacing.LEVEL_3,
-    lineHeight: fontSize + fontSize * 0.3,
+    paddingTop: restProps.multiline ? Spacing.LEVEL_2 : 0,
+    paddingBottom: restProps.multiline ? Spacing.LEVEL_2 : 0,
+    ...(restProps.multiline
+      ? { lineHeight: fontSize * LineHeightMultipliers["130%"] }
+      : { alignSelf: "stretch", textAlignVertical: "center" }),
     flexGrow: 1,
     flexShrink: 1,
     fontFamily: "Inter-Regular",
@@ -251,7 +255,7 @@ const Input = ({
             style={{
               marginBottom: Spacing.LEVEL_1
             }}
-            color={colors.primary.paragraph}
+            color={colors.secondary.paragraph}
             fontSize="XS"
           >
             {label}
@@ -284,14 +288,15 @@ const Input = ({
             onSubmitEditing={onSubmit}
             style={textStyle}
             secureTextEntry={secureTextEntry && secureEntry}
-            placeholderTextColor={colors.primary.placeholder}
+            placeholderTextColor={
+              restProps.placeholderTextColor ?? colors.primary.placeholder
+            }
           />
 
           <View
             style={{
               flexDirection: "row",
               justifyContent: "center",
-              height: 35 > height ? height : 35,
               alignItems: "center"
             }}
           >
@@ -299,16 +304,16 @@ const Input = ({
               <IconButton
                 name={secureEntry ? "eye-closed" : "eye-open"}
                 iconFamily="notesnook"
-                size={20}
-                top={10}
-                bottom={10}
+                size={AppFontSize.xl}
+                top={Spacing.LEVEL_1}
+                bottom={Spacing.LEVEL_1}
                 onPress={() => {
                   fwdRef?.current?.blur();
                   setSecureEntry(!secureEntry);
                 }}
                 style={{
-                  width: 25,
-                  marginLeft: 5
+                  width: Spacing.LEVEL_5,
+                  marginLeft: Spacing.LEVEL_0
                 }}
                 color={colors.secondary.icon}
               />
@@ -322,10 +327,11 @@ const Input = ({
                 name={button.icon}
                 iconFamily={button.iconFamily}
                 size={button.size || AppFontSize.xl}
-                top={10}
-                bottom={10}
+                top={Spacing.LEVEL_1}
+                bottom={Spacing.LEVEL_1}
                 onPress={button.onPress}
                 color={button.color}
+                style={button.style}
               />
             )}
           </View>

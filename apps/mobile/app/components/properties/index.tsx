@@ -35,7 +35,6 @@ import { AppFontSize } from "../../utils/size";
 import { DefaultAppStyles } from "../../utils/styles";
 import SheetProvider from "../sheet-provider";
 import { IconButton } from "../ui/icon-button";
-import { Pressable } from "../ui/pressable";
 import { ReminderTime } from "../ui/reminder-time";
 import Heading from "../ui/typography/heading";
 import Paragraph from "../ui/typography/paragraph";
@@ -44,7 +43,7 @@ import { Items } from "./items";
 import { Tags } from "./tags";
 import { Dialog } from "../dialog";
 import AppIcon from "../ui/AppIcon";
-import { Spacing } from "../../common/design/spacing";
+import { Radius, Spacing } from "../../common/design/spacing";
 import { Button } from "../ui/button";
 import ManageTags from "../../screens/manage-tags";
 import ColorPicker from "../dialogs/color-picker";
@@ -95,7 +94,10 @@ export const Properties = ({
     }
   });
   const editAction = actions.find(
-    (action) => action.id === "edit-notebook" || action.id === "rename-tag"
+    (action) =>
+      action.id === "edit-notebook" ||
+      action.id === "rename-tag" ||
+      action.id === "rename-color"
   );
   useEffect(() => {
     async function getNotebooks() {
@@ -131,8 +133,7 @@ export const Properties = ({
         backgroundColor: colors.primary.background,
         borderBottomRightRadius: DDS.isLargeTablet() ? 10 : 1,
         borderBottomLeftRadius: DDS.isLargeTablet() ? 10 : 1,
-        maxHeight: "100%",
-        paddingTop: Spacing.LEVEL_3
+        maxHeight: "100%"
       }}
       nestedScrollEnabled
       bounces={false}
@@ -225,7 +226,7 @@ export const Properties = ({
             <View
               style={{
                 flexDirection: "row",
-                justifyContent: "space-between",
+                justifyContent: "space-between"
               }}
             >
               <View
@@ -237,19 +238,18 @@ export const Properties = ({
                 }}
               >
                 {item.type === "color" ? (
-                  <Pressable
-                    type="accent"
-                    accentColor={item.colorCode}
-                    accentText={colors.static.white}
+                  <View
                     style={{
-                      width: 8,
-                      height: 8,
-                      borderRadius: 100
+                      width: Spacing.LEVEL_7,
+                      height: Spacing.LEVEL_7,
+                      borderRadius: Radius.XXL,
+                      backgroundColor: item.colorCode
                     }}
                   />
                 ) : null}
-
-                <Heading fontSize="XL">{item.title}</Heading>
+                <Heading fontSize="XL" style={{ flexShrink: 1 }}>
+                  {item.title}
+                </Heading>
 
                 {editAction ? (
                   <IconButton
@@ -312,7 +312,14 @@ export const Properties = ({
             <LineSeparator paddingVertical={Spacing.LEVEL_3} />
           ) : null}
 
-          <DateMeta item={item} />
+          <DateMeta
+            item={item}
+            compact={
+              item.type === "notebook" ||
+              item.type === "tag" ||
+              item.type === "color"
+            }
+          />
 
           {item.type === "note" && colorNotes.length > 0 ? (
             <View>
@@ -425,7 +432,7 @@ export const Properties = ({
 
 Properties.present = async (
   item: PropertiesItem,
-  isSheet: boolean = false,
+  isSheet = false,
   buttons: Action[] = []
 ) => {
   if (!item) return;

@@ -54,9 +54,11 @@ export function MenuItem({
 }) {
   const [itemCount, setItemCount] = useState(0);
   const { colors } = useThemeColors();
-  const isFocused = useNavigationStore(
+  const isRouteFocused = useNavigationStore(
     (state) => state.focusedRouteId === item.id
   );
+  const dragging = useSideBarDraggingStore((state) => state.dragging);
+  const isFocused = isRouteFocused && !dragging;
   const totalNotes = useTotalNotes(
     item.dataType as "notebook" | "tag" | "color"
   );
@@ -189,7 +191,6 @@ export function MenuItem({
             isFocused ? colors.selected.paragraph : colors.primary.paragraph
           }
           style={{ flexShrink: 1 }}
-          fontFamily={isFocused ? "MEDIUM" : "REGULAR"}
           fontSize="SM"
         >
           {item.title}
@@ -199,7 +200,7 @@ export function MenuItem({
       <Paragraph
         fontSize="XS"
         color={
-          isFocused ? colors.selected.paragraph : colors.secondary.paragraph
+          isFocused ? colors.selected.paragraph : colors.primary.paragraph
         }
         style={{
           marginLeft: Spacing.LEVEL_1

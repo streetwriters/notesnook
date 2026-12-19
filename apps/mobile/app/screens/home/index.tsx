@@ -19,7 +19,6 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { strings } from "@notesnook/intl";
 import React from "react";
-import { Spacing } from "../../common/design/spacing";
 import { FloatingButton } from "../../components/container/floating-button";
 import DelayLayout from "../../components/delay-layout";
 import { Header } from "../../components/header";
@@ -67,9 +66,6 @@ export const Home = ({ navigation, route }: NavigationProps<"Notes">) => {
           });
         }}
         id={route.name}
-        style={{
-          paddingHorizontal: Spacing.LEVEL_2
-        }}
         onPressDefaultRightButton={openEditor}
       />
 

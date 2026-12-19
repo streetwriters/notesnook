@@ -18,12 +18,12 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import React from "react";
-import { View, ViewProps } from "react-native";
+import { View, ViewProps, useWindowDimensions } from "react-native";
 import { DDS } from "../../services/device-detection";
 import { useThemeColors } from "@notesnook/theme";
 import { getElevationStyle } from "../../utils/elevation";
 import { getContainerBorder } from "../../utils/colors";
-import { Radius } from "../../common/design/spacing";
+import { Radius, Spacing } from "../../common/design/spacing";
 
 const DialogContainer = ({
   width,
@@ -36,26 +36,26 @@ const DialogContainer = ({
   noBorder?: boolean;
 }) => {
   const { colors } = useThemeColors();
+  const { width: screenWidth } = useWindowDimensions();
 
   return (
     <View
       {...restProps}
       style={[
-        style,
         {
-          width: width || DDS.isTab ? 500 : "85%",
+          width: width || (DDS.isTab ? 500 : screenWidth - Spacing.LEVEL_3 * 2),
           maxHeight: height || 450,
-          borderRadius: Radius.LG,
+          borderRadius: Radius.MD,
           backgroundColor: colors.primary.background,
-          paddingTop: 12,
-          marginTop: -300
+          overflow: "hidden"
         },
         restProps?.noBorder
           ? {}
           : {
               ...getElevationStyle(5),
-              ...getContainerBorder(colors.secondary.background, 0.8, 0.05)
-            }
+              ...getContainerBorder(colors.primary.border, 0.5)
+            },
+        style
       ]}
     />
   );
