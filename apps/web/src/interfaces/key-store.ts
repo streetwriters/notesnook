@@ -25,6 +25,8 @@ import BaseStore, { GetState, SetState } from "../stores";
 import createStore from "../common/store";
 import { strings } from "@notesnook/intl";
 import { NNCrypto } from "./nncrypto";
+import { flushPendingSaves } from "../utils/pending-saves";
+import { notifyUnlock } from "../utils/unlock-alert";
 
 // Key chain credentials:
 /**
@@ -300,6 +302,7 @@ class KeyStore extends BaseStore<KeyStore> {
     } else this.#key = key;
 
     this.set({ isLocked: false });
+    notifyUnlock();
   };
 
   disable = async () => {
@@ -309,7 +312,10 @@ class KeyStore extends BaseStore<KeyStore> {
     this.#key = undefined;
   };
 
-  relock = () => {
+  relock = async () => {
+    // Write any edit that is still waiting to be saved first: the reload
+    // below would otherwise drop it.
+    await flushPendingSaves().catch(() => {});
     this.#key = undefined;
     this.set({ isLocked: true });
     // Hiding the UI isn't enough: the open database and decrypted notes stay

@@ -20,7 +20,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import React, { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { Textarea } from "@theme-ui/components";
 import { SaveState, useEditorStore } from "../../stores/editor-store";
-import { debounceWithId } from "@notesnook/common";
+import { debounceSave } from "../../utils/pending-saves";
 import { useEditorConfig, useEditorManager } from "./manager";
 import { getFontById } from "@notesnook/editor";
 import { replaceDateTime } from "@notesnook/editor";
@@ -180,7 +180,7 @@ async function onTitleChange(
   pendingChanges.current = false;
 }
 
-const debouncedOnTitleChange = debounceWithId(onTitleChange, 100);
+const debouncedOnTitleChange = debounceSave("title", onTitleChange, 100);
 
 function withSelectionPersist(
   input: HTMLTextAreaElement,

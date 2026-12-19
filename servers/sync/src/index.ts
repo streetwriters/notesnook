@@ -16,6 +16,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import * as alerts from "./alerts";
 import * as auth from "./auth";
 import { init } from "./db";
 import * as files from "./files";
@@ -26,7 +27,11 @@ import { HttpError, errorResponse, json } from "./util";
 export type { Env } from "./types";
 
 /** Handles every request under /api/. */
-export async function handleApi(request: Request, env: Env): Promise<Response> {
+export async function handleApi(
+  request: Request,
+  env: Env,
+  waitUntil?: alerts.WaitUntil
+): Promise<Response> {
   try {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, "");
@@ -34,7 +39,12 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
 
     // Lets the app check whether this server offers sync, without a database.
     if (path === "/api/health" && method === "GET")
-      return json({ ok: true, sync: !!env.DB, files: !!env.FILES });
+      return json({
+        ok: true,
+        sync: !!env.DB,
+        files: !!env.FILES,
+        alerts: alerts.alertsEnabled(env)
+      });
 
     const secret = await init(env.DB);
     const db = env.DB!;
@@ -43,11 +53,13 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
       case "GET /api/auth/params":
         return await auth.params(db, secret, url);
       case "POST /api/auth/register":
-        return await auth.register(db, secret, env, request);
+        return await auth.register(db, secret, env, request, waitUntil);
       case "POST /api/auth/login":
-        return await auth.login(db, secret, request);
+        return await auth.login(db, secret, env, request, "password", waitUntil);
       case "POST /api/auth/recover":
-        return await auth.login(db, secret, request, "recovery");
+        return await auth.login(db, secret, env, request, "recovery", waitUntil);
+      case "POST /api/alerts/unlock":
+        return await alerts.unlock(db, env, request, waitUntil);
       case "POST /api/auth/logout":
         return await auth.logout(db, request);
       case "GET /api/account":

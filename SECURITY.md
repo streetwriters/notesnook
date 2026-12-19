@@ -45,6 +45,8 @@ Attachments (images, files) are not synced yet; they stay on the device where yo
 
 Your **local passphrase** and auto-lock work the same in both modes. Signing out of sync keeps your entries on the device.
 
+Exception, only if the site owner turns it on: **sign-in alerts**. After each unlock the app makes one call to its own site (`/api/alerts/unlock`, no content), and the site e-mails the owner the time, IP address and browser. See [servers/sync/README.md](servers/sync/README.md#optional-e-mail-alert-on-every-sign-in).
+
 ## What it can't protect against
 
 Be honest with yourself about these limits:

@@ -7,7 +7,8 @@
   "scripts": {
     "dev": "mkdir -p .site && echo ok > .site/index.html && cd ../.. && wrangler pages dev servers/sync/.site --d1=DB --r2=FILES --port 8788 --persist-to servers/sync/.wrangler",
     "test": "node --test test/*.test.mjs",
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p .",
+    "dev:alerts": "mkdir -p .site && echo ok > .site/index.html && cd ../.. && wrangler pages dev servers/sync/.site --d1=DB --r2=FILES --port 8788 --persist-to servers/sync/.wrangler --binding ALERT_EMAIL_TO=owner@example.com --binding RESEND_API_KEY=test-key --binding RESEND_API_URL=http://127.0.0.1:8799/emails"
   },
   "devDependencies": {
     "wrangler": "^4.0.0",

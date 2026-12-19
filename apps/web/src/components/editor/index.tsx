@@ -65,7 +65,7 @@ import Config from "../../utils/config";
 import { ScopedThemeProvider } from "../theme-provider";
 import { showToast } from "../../utils/toast";
 import { Item, MaybeDeletedItem, isDeleted } from "@notesnook/core";
-import { debounce, debounceWithId } from "@notesnook/common";
+import { debounce } from "@notesnook/common";
 import { Freeze } from "react-freeze";
 import { UnlockView } from "../unlock";
 import DiffViewer from "../diff-viewer";
@@ -74,6 +74,7 @@ import { scrollIntoViewById } from "@notesnook/editor";
 import { IEditor } from "./types";
 import { EditorActionBar } from "./action-bar";
 import { logger } from "../../utils/logger";
+import { debounceSave } from "../../utils/pending-saves";
 import { NoteLinkingDialog } from "../../dialogs/note-linking-dialog";
 import { strings } from "@notesnook/intl";
 import { onPageVisibilityChanged } from "../../utils/page-visibility";
@@ -121,7 +122,7 @@ export async function saveContent(
     );
   });
 }
-const deferredSave = debounceWithId(saveContent, 100);
+const deferredSave = debounceSave("content", saveContent, 100);
 
 export default function TabsView() {
   const tabs = useEditorStore((store) => store.tabs);
