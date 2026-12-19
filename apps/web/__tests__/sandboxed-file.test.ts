@@ -57,70 +57,61 @@ function droppedHostFile(name = "hello.txt") {
 
 test("flags an unreadable 0-byte file under Flatpak", async () => {
   runningIn("flatpak");
-  const { getSandboxReadError } = await load();
-  expect(await getSandboxReadError(droppedHostFile())).toBeDefined();
+  const { isSandboxedFile } = await load();
+  expect(await isSandboxedFile(droppedHostFile())).toBe(true);
 });
 
 test("asks the desktop app once and reuses the answer", async () => {
   const query = runningIn("flatpak");
-  const { getSandboxReadError } = await load();
-  await getSandboxReadError(droppedHostFile());
-  await getSandboxReadError(droppedHostFile());
+  const { isSandboxedFile } = await load();
+  await isSandboxedFile(droppedHostFile());
+  await isSandboxedFile(droppedHostFile());
   expect(query).toHaveBeenCalledTimes(1);
 });
 
 test("still checks the file when the desktop app fails to answer", async () => {
   const query = runningIn("desktop");
   query.mockRejectedValueOnce(new Error("ipc closed"));
-  const { getSandboxReadError } = await load();
-  expect(await getSandboxReadError(droppedHostFile())).toBeDefined();
-  expect(await getSandboxReadError(droppedHostFile())).toBeUndefined();
+  const { isSandboxedFile } = await load();
+  expect(await isSandboxedFile(droppedHostFile())).toBe(true);
+  expect(await isSandboxedFile(droppedHostFile())).toBe(false);
   expect(query).toHaveBeenCalledTimes(2);
 });
 
 test("a readable empty file is not flagged under Flatpak", async () => {
   runningIn("flatpak");
-  const { getSandboxReadError } = await load();
-  expect(await getSandboxReadError(new File([], "empty.txt"))).toBeUndefined();
+  const { isSandboxedFile } = await load();
+  expect(await isSandboxedFile(new File([], "empty.txt"))).toBe(false);
 });
 
 test("a non-empty file is not flagged and is not read", async () => {
   runningIn("flatpak");
-  const { getSandboxReadError } = await load();
+  const { isSandboxedFile } = await load();
   const file = new File(["hello"], "hello.txt");
   const read = vi.spyOn(file, "arrayBuffer");
-  expect(await getSandboxReadError(file)).toBeUndefined();
+  expect(await isSandboxedFile(file)).toBe(false);
   expect(read).not.toHaveBeenCalled();
 });
 
 test("outside Flatpak nothing is flagged and the file is not read", async () => {
   runningIn("desktop");
-  const { getSandboxReadError } = await load();
+  const { isSandboxedFile } = await load();
   const file = droppedHostFile();
-  expect(await getSandboxReadError(file)).toBeUndefined();
+  expect(await isSandboxedFile(file)).toBe(false);
   expect(file.arrayBuffer).not.toHaveBeenCalled();
 });
 
 test("in the web app nothing is flagged and the file is not read", async () => {
   runningIn("web");
-  const { getSandboxReadError } = await load();
+  const { isSandboxedFile } = await load();
   const file = droppedHostFile();
-  expect(await getSandboxReadError(file)).toBeUndefined();
+  expect(await isSandboxedFile(file)).toBe(false);
   expect(file.arrayBuffer).not.toHaveBeenCalled();
-});
-
-test("message names the file and points to the attach menu", async () => {
-  runningIn("flatpak");
-  const { getSandboxReadError } = await load();
-  const message = await getSandboxReadError(droppedHostFile("report.pdf"));
-  expect(message).toContain('"report.pdf"');
-  expect(message).toContain("Attachment");
-  expect(message).not.toMatch(/larger than|plan/i);
 });
 
 test("a non-empty file never asks the desktop app", async () => {
   const query = runningIn("flatpak");
-  const { getSandboxReadError } = await load();
-  await getSandboxReadError(new File(["hello"], "hello.txt"));
+  const { isSandboxedFile } = await load();
+  await isSandboxedFile(new File(["hello"], "hello.txt"));
   expect(query).not.toHaveBeenCalled();
 });

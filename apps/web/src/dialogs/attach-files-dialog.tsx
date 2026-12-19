@@ -28,7 +28,7 @@ import { AppEventManager, AppEvents } from "../common/app-events";
 import { attachFiles, AttachmentProgress } from "../components/editor/picker";
 import Config from "../utils/config";
 import { ImageCompressionOptions } from "../stores/setting-store";
-import { getSandboxReadError } from "../utils/sandboxed-file";
+import { isSandboxedFile } from "../utils/sandboxed-file";
 import { Attachment } from "@notesnook/editor";
 import {
   CheckCircle,
@@ -148,10 +148,9 @@ export const AttachFilesDialog = DialogManager.register(
               })
             );
           } catch (e) {
-            const error =
-              (await getSandboxReadError(state.file)) ||
-              (e as Error).message ||
-              strings.compressionFailed();
+            const error = (await isSandboxedFile(state.file))
+              ? strings.cantReadFileInFlatpak(state.file.name)
+              : (e as Error).message || strings.compressionFailed();
             setFileStates((prev) =>
               updateFileStates(prev, index, { status: "error", error })
             );

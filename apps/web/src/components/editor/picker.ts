@@ -31,7 +31,7 @@ import { checkFeature } from "../../common";
 import { AttachFilesDialog } from "../../dialogs/attach-files-dialog";
 import { strings } from "@notesnook/intl";
 import Queue from "p-queue";
-import { getSandboxReadError } from "../../utils/sandboxed-file";
+import { isSandboxedFile } from "../../utils/sandboxed-file";
 
 export async function insertAttachments(
   type: string,
@@ -104,8 +104,8 @@ export async function attachFiles(
 
       try {
         // Before the size check, which would misreport these 0-byte files.
-        const readError = await getSandboxReadError(file);
-        if (readError) throw new Error(readError);
+        if (await isSandboxedFile(file))
+          throw new Error(strings.cantReadFileInFlatpak(file.name));
 
         const allowed = await checkFeature("fileSize", {
           value: file.size,

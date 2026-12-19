@@ -21,18 +21,13 @@ import { desktop } from "../common/desktop-bridge";
 
 // Under Flatpak, a file dropped or pasted from a host path the sandbox can't
 // see arrives with size 0 and throws when read.
-export async function getSandboxReadError(
-  file: File
-): Promise<string | undefined> {
-  if (file.size > 0 || !(await isFlatpak())) return;
+export async function isSandboxedFile(file: File): Promise<boolean> {
+  if (file.size > 0 || !(await isFlatpak())) return false;
 
-  const readable = await file.arrayBuffer().then(
-    () => true,
-    () => false
+  return await file.arrayBuffer().then(
+    () => false,
+    () => true
   );
-  if (readable) return;
-
-  return `Notesnook can't read "${file.name}". The Flatpak version can't open files dragged or pasted from outside the app. Add it from the editor's + menu > Attachment instead.`;
 }
 
 let flatpak: boolean | undefined;
