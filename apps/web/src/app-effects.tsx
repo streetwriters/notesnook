@@ -71,7 +71,7 @@ export default function AppEffects() {
         await refreshNavItems();
         await updateLastSynced();
         await initUser();
-        await useOnlineSyncStore.getState().refresh();
+        await useOnlineSyncStore.getState().init();
         // First run: name the journal and choose local or online.
         if (!useOnlineSyncStore.getState().journalName)
           await JournalSetupDialog.show({});

@@ -19,6 +19,7 @@ notes, titles, notebooks, tags or attachments.
 | Recovery key | Never sent. Like the password, only a derived key's salted hash is kept |
 | Notes, notebooks, tags, settings | No, opaque ciphertext under random ids |
 | Attachments | No, opaque blobs in R2 |
+| Journal names | No, encrypted; each journal (space) has a random id |
 | Sizes, write times, number of items | Yes |
 | IP address | Only as a keyed hash, for up to one hour, for rate limiting |
 
@@ -38,6 +39,11 @@ notes, titles, notebooks, tags or attachments.
   100 items `{ id, data }` (data `null` marks a deletion) and gives each the
   next sequence number. `GET /api/sync/pull?since=N` returns everything
   newer than `N`. Conflicts are resolved on the device.
+* **Journals (spaces).** One account can hold up to 50 journals.
+  `GET /api/spaces` lists them, `PUT /api/spaces/:id` saves a journal's
+  encrypted name, `DELETE /api/spaces/:id` (needs the auth key again)
+  deletes a journal and its items. Push and pull take `?space=ID`; without
+  it they use the first journal, so older apps keep working.
 * **Files.** `PUT|GET|DELETE /api/files/:id`, up to 50 MB each.
 * **Account.** `GET /api/account`, `PUT /api/account/password` (re-wraps
   the key bundle and signs out other devices), `DELETE /api/account`

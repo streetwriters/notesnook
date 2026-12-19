@@ -57,6 +57,13 @@ const SCHEMA = [
     size INTEGER NOT NULL,
     PRIMARY KEY (user_id, id)
   )`,
+  `CREATE TABLE IF NOT EXISTS spaces (
+    user_id INTEGER NOT NULL,
+    id TEXT NOT NULL,
+    meta TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (user_id, id)
+  )`,
   `CREATE TABLE IF NOT EXISTS attempts (key TEXT NOT NULL, at INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS attempts_key ON attempts (key, at)`
 ];
@@ -78,6 +85,7 @@ export function init(db: D1Database | undefined): Promise<string> {
   if (!ready) {
     ready = (async () => {
       await db.batch(SCHEMA.map((s) => db.prepare(s)));
+      await migrate(db);
       await db
         .prepare(`INSERT OR IGNORE INTO meta (key, value) VALUES ('secret', ?)`)
         .bind(randomBase64(32))
@@ -93,4 +101,21 @@ export function init(db: D1Database | undefined): Promise<string> {
     });
   }
   return ready;
+}
+
+/**
+ * Upgrades databases created by older versions. Each step is safe to run
+ * again (a failing ALTER means the column is already there).
+ */
+async function migrate(db: D1Database) {
+  // v2: items belong to a "space" (one journal). '' is the first journal.
+  await db
+    .prepare(`ALTER TABLE items ADD COLUMN space TEXT NOT NULL DEFAULT ''`)
+    .run()
+    .catch(() => undefined);
+  await db
+    .prepare(
+      `CREATE INDEX IF NOT EXISTS items_space_seq ON items (user_id, space, seq)`
+    )
+    .run();
 }

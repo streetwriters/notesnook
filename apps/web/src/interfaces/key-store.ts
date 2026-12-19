@@ -27,6 +27,7 @@ import { strings } from "@notesnook/intl";
 import { NNCrypto } from "./nncrypto";
 import { flushPendingSaves } from "../utils/pending-saves";
 import { notifyUnlock } from "../utils/unlock-alert";
+import type { JournalEntry, PendingJournalSetup } from "../common/journals";
 
 // Key chain credentials:
 /**
@@ -89,7 +90,14 @@ function isCredentialWithSecret(
 const defaultSecrets = {
   databaseKey: new ArrayBuffer(0),
   lockAfter: 0,
-  userEncryptionKey: ""
+  userEncryptionKey: "",
+  /** The journals (.appo) on this device; see common/journals.ts. */
+  journals: [] as JournalEntry[],
+  activeJournal: "",
+  /** Database keys of the journals other than the first, base64. */
+  journalKeys: {} as Record<string, string>,
+  /** Set up a journal on its first open (name, online session). */
+  pendingJournalSetup: null as PendingJournalSetup | null
 };
 type Secrets = typeof defaultSecrets;
 
@@ -750,7 +758,7 @@ function toHex(bytes: Uint8Array) {
 }
 
 async function encrypt(
-  data: string | number | boolean | ArrayBuffer,
+  data: string | number | boolean | ArrayBuffer | object | null,
   key: CryptoKey
 ) {
   const iv = window.crypto.getRandomValues(new Uint8Array(12));

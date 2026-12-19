@@ -43,6 +43,7 @@ export * from "./api/pricing.js";
 export * from "./api/circle.js";
 export { VAULT_ERRORS } from "./api/vault.js";
 export type { SyncOptions } from "./api/sync/index.js";
+export type { AppoSyncState, OnlineJournal } from "./api/appo-sync/index.js";
 export { sanitizeTag } from "./collections/tags.js";
 export { default as DataURL } from "./utils/dataurl.js";
 export { type ResolveInternalLink } from "./content-types/tiptap.js";

@@ -27,6 +27,12 @@ import { deriveKey, useKeyStore } from "../interfaces/key-store";
 import { hosts, SubscriptionPlan, SubscriptionStatus } from "@notesnook/core";
 import Config from "../utils/config";
 import { FileStorage } from "../interfaces/fs";
+import {
+  FIRST_JOURNAL_ID,
+  databaseName,
+  getActiveJournalId,
+  getJournalKey
+} from "./journals";
 
 function getHostUrl(hostUrl: keyof typeof hosts, defaultUrl: string) {
   if (IS_TESTING) return defaultUrl;
@@ -38,11 +44,16 @@ const db = database;
 async function initializeDatabase(persistence: DatabasePersistence) {
   performance.mark("start:initializeDatabase");
 
-  let databaseKey = await useKeyStore.getState().getValue("databaseKey");
-  if (!databaseKey) {
-    databaseKey = await deriveKey(generatePassword());
-    await useKeyStore.getState().setValue("databaseKey", databaseKey);
-  }
+  // Each journal (.appo) is its own database with its own key.
+  const journalId = await getActiveJournalId();
+  let databaseKey: ArrayBuffer | undefined;
+  if (journalId === FIRST_JOURNAL_ID) {
+    databaseKey = await useKeyStore.getState().getValue("databaseKey");
+    if (!databaseKey) {
+      databaseKey = await deriveKey(generatePassword());
+      await useKeyStore.getState().setValue("databaseKey", databaseKey);
+    }
+  } else databaseKey = await getJournalKey(journalId);
 
   db.host({
     API_HOST: getHostUrl("API_HOST", "https://api.notesnook.com"),
@@ -106,7 +117,8 @@ async function initializeDatabase(persistence: DatabasePersistence) {
       const limit = await getFeatureLimit(getFeature("maxNoteVersions"));
       return typeof limit.caption === "number" ? limit.caption : undefined;
     },
-    batchSize: 100
+    batchSize: 100,
+    databaseName: databaseName(journalId)
   });
 
   // if (IS_TESTING) {

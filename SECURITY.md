@@ -41,6 +41,8 @@ You can turn on **online sync** in Settings → Online sync, and turn it off aga
 
 What the sync server **can** see: your username, how many items you store and how big they are, when they change, and (as a keyed hash, for one hour, for rate limiting) your IP address. It cannot see any titles, text, notebooks, tags or attachments. The server code is in [`servers/sync`](./servers/sync); its README lists exactly what is stored.
 
+**Several journals.** You can keep more than one journal (`Name.appo`), on the device and in your account. On the device each journal is a separate encrypted database with its own random key; those keys are stored locked by your passphrase, and removing a journal erases its key and its database. In your account each journal is a separate *space* with a random id; its name is encrypted with your data key, so the server sees only how many journals you have, not what they are called.
+
 Attachments (images, files) are not synced yet; they stay on the device where you added them.
 
 Your **local passphrase** and auto-lock work the same in both modes. Signing out of sync keeps your entries on the device.

@@ -124,3 +124,57 @@ run(
   },
   120 * 1000
 );
+
+run(
+  "one account holds several journals, kept apart",
+  async () => {
+    const username = "e2ej" + Math.random().toString(36).slice(2, 10);
+    const password = "correct horse battery staple";
+
+    const a = await device();
+    await a.notes.add({ title: "Main journal entry" });
+    await a.appoSync.signup(username, password);
+    await a.appoSync.saveJournalName("Diario");
+    await a.sync({ type: "full" });
+
+    // A second journal on another device of the same account
+    const b = await device();
+    await b.notes.add({ title: "Work journal entry" });
+    await b.appoSync.login(username, password);
+    const workId = await b.appoSync.createJournal("Lavoro");
+    await b.appoSync.useJournal(workId);
+    await b.sync({ type: "full" });
+    // b only has its own note, not the main journal's
+    expect((await b.notes.all.items()).map((n) => n.title)).toEqual([
+      "Work journal entry"
+    ]);
+
+    const journals = await a.appoSync.listJournals();
+    expect(journals.map((j) => j.name).sort()).toEqual(["Diario", "Lavoro"]);
+
+    // Opening "Lavoro" on a new device brings only its notes
+    const c = await device();
+    await c.appoSync.login(username, password);
+    await c.appoSync.useJournal(workId);
+    await c.sync({ type: "full" });
+    expect((await c.notes.all.items()).map((n) => n.title)).toEqual([
+      "Work journal entry"
+    ]);
+
+    // Handing the session to another local journal works without signing in
+    const d = await device();
+    await d.appoSync.importSession(await a.appoSync.exportSession());
+    await d.sync({ type: "full" });
+    expect((await d.notes.all.items()).map((n) => n.title)).toEqual([
+      "Main journal entry"
+    ]);
+
+    // Deleting an online journal needs the password
+    await expect(a.appoSync.deleteJournal(workId, "nope")).rejects.toThrow();
+    await a.appoSync.deleteJournal(workId, password);
+    expect((await a.appoSync.listJournals()).map((j) => j.name)).toEqual([
+      "Diario"
+    ]);
+  },
+  120 * 1000
+);

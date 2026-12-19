@@ -1,0 +1,400 @@
+/*
+This file is part of Appojournal, a fork of the Notesnook project
+(https://notesnook.com/).
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <http://www.gnu.org/licenses/>.
+*/
+
+import { useEffect, useState } from "react";
+import { Box, Button, Flex, Text } from "@theme-ui/components";
+import Dialog from "../components/dialog";
+import Field from "../components/field";
+import { BaseDialogProps, DialogManager } from "../common/dialog-manager";
+import {
+  CloudLock,
+  Download,
+  Edit,
+  LocalDisk,
+  Loading,
+  Plus,
+  Trash
+} from "../components/icons";
+import type { OnlineJournal } from "@notesnook/core";
+import { db } from "../common/db";
+import {
+  JournalEntry,
+  createJournal,
+  removeJournal,
+  switchJournal
+} from "../common/journals";
+import {
+  DEFAULT_JOURNAL_NAME,
+  JOURNAL_EXTENSION,
+  cleanJournalName,
+  useStore as useOnlineSyncStore
+} from "../stores/online-sync-store";
+import { ConfirmDialog } from "./confirm";
+import { JournalSetupDialog, ChoiceButton } from "./journal-setup-dialog";
+import { showPasswordDialog } from "./password-dialog";
+import { showToast } from "../utils/toast";
+
+/**
+ * All journals (.appo): the ones on this device, local or online, and the
+ * ones in the online account that are not on this device yet. Opening
+ * another journal reloads the app behind the passphrase.
+ */
+export const JournalsDialog = DialogManager.register(function JournalsDialog(
+  props: BaseDialogProps<boolean>
+) {
+  const { onClose } = props;
+  const journals = useOnlineSyncStore((s) => s.journals);
+  const journalId = useOnlineSyncStore((s) => s.journalId);
+  const currentName = useOnlineSyncStore((s) => s.journalName);
+  const username = useOnlineSyncStore((s) => s.username);
+  const [online, setOnline] = useState<OnlineJournal[] | undefined>();
+  const [onlineError, setOnlineError] = useState<string>();
+  const [busy, setBusy] = useState<string>();
+
+  useEffect(() => {
+    if (!username) return;
+    db.appoSync
+      .listJournals()
+      .then(setOnline)
+      .catch((e) => setOnlineError(e instanceof Error ? e.message : String(e)));
+  }, [username]);
+
+  // Online journals of this account that are not on this device.
+  const onDevice = new Set(
+    journals
+      .filter((j) => j.online?.username === username)
+      .map((j) => j.online?.space || "main")
+  );
+  const onlineOnly = (online || []).filter((j) => !onDevice.has(j.id));
+
+  const open = async (id: string) => {
+    setBusy(id);
+    await switchJournal(id);
+  };
+
+  const download = async (journal: OnlineJournal) => {
+    setBusy(journal.id);
+    const session = await db.appoSync.exportSession();
+    const id = await createJournal(journal.name, {
+      ...session,
+      space: journal.id === "main" ? undefined : journal.id
+    });
+    await switchJournal(id);
+  };
+
+  const remove = async (journal: JournalEntry) => {
+    const ok = await ConfirmDialog.show({
+      title: `Remove ${journal.name}${JOURNAL_EXTENSION} from this device?`,
+      message: journal.online
+        ? "It is deleted from this device. The online copy stays in your account, and you can download it again."
+        : "It is deleted from this device for good. It has no online copy: export a backup first if you want to keep it.",
+      positiveButtonText: "Remove",
+      negativeButtonText: "Cancel"
+    });
+    if (!ok) return;
+    await removeJournal(journal.id);
+    await useOnlineSyncStore.getState().refresh();
+    showToast("success", `${journal.name}${JOURNAL_EXTENSION} removed`);
+  };
+
+  const deleteOnline = async (journal: OnlineJournal) => {
+    const ok = await showPasswordDialog({
+      title: `Delete ${journal.name}${JOURNAL_EXTENSION} from the server?`,
+      message:
+        "Every entry of this journal is deleted from your online account. This cannot be undone.",
+      inputs: {
+        password: { label: "Online password", autoComplete: "current-password" }
+      },
+      validate: async ({ password }) => {
+        await db.appoSync.deleteJournal(journal.id, password);
+        return true;
+      }
+    });
+    if (ok) setOnline((list) => list?.filter((j) => j.id !== journal.id));
+  };
+
+  return (
+    <Dialog
+      testId="journals-dialog"
+      isOpen={true}
+      title="Your journals"
+      description="Each journal is a separate .appo file, encrypted with its own key. Opening another one locks the app first: enter your passphrase to continue."
+      onClose={() => onClose(false)}
+      positiveButton={{
+        text: "New journal",
+        onClick: async () => {
+          if (await NewJournalDialog.show({})) onClose(true);
+        }
+      }}
+      negativeButton={{ text: "Close", onClick: () => onClose(false) }}
+      width={560}
+    >
+      <Text variant="subtitle" mb={1}>
+        On this device
+      </Text>
+      <Flex sx={{ flexDirection: "column", gap: 1 }}>
+        {journals.map((j) => {
+          const current = j.id === journalId;
+          const name = (current ? currentName : j.name) || DEFAULT_JOURNAL_NAME;
+          return (
+            <Row
+              key={j.id}
+              id={`journal-${j.id}`}
+              icon={
+                j.online ? <CloudLock size={18} /> : <LocalDisk size={18} />
+              }
+              title={name + JOURNAL_EXTENSION}
+              subtitle={
+                j.online
+                  ? `Online · ${j.online.username}`
+                  : "Local · only on this device"
+              }
+              current={current}
+            >
+              {current ? (
+                <Button
+                  variant="secondary"
+                  title="Rename"
+                  onClick={() => JournalSetupDialog.show({ renameOnly: true })}
+                >
+                  <Edit size={14} />
+                </Button>
+              ) : (
+                <>
+                  <Button
+                    variant="accent"
+                    disabled={!!busy}
+                    onClick={() => open(j.id)}
+                  >
+                    {busy === j.id ? <Loading size={14} /> : "Open"}
+                  </Button>
+                  {j.id !== "main" && (
+                    <Button
+                      variant="secondary"
+                      title="Remove from this device"
+                      disabled={!!busy}
+                      onClick={() => remove(j)}
+                    >
+                      <Trash size={14} />
+                    </Button>
+                  )}
+                </>
+              )}
+            </Row>
+          );
+        })}
+      </Flex>
+
+      {username && (
+        <>
+          <Text variant="subtitle" mt={3} mb={1}>
+            Online only, in account {username}
+          </Text>
+          {onlineError ? (
+            <Text variant="error">{onlineError}</Text>
+          ) : !online ? (
+            <Loading size={16} />
+          ) : onlineOnly.length === 0 ? (
+            <Text variant="subBody">
+              All your online journals are on this device.
+            </Text>
+          ) : (
+            <Flex sx={{ flexDirection: "column", gap: 1 }}>
+              {onlineOnly.map((j) => (
+                <Row
+                  key={j.id}
+                  id={`online-${j.id}`}
+                  icon={<CloudLock size={18} />}
+                  title={j.name + JOURNAL_EXTENSION}
+                  subtitle="Online · not on this device yet"
+                >
+                  <Button
+                    variant="accent"
+                    disabled={!!busy}
+                    onClick={() => download(j)}
+                    sx={{ display: "flex", alignItems: "center", gap: 1 }}
+                  >
+                    {busy === j.id ? (
+                      <Loading size={14} />
+                    ) : (
+                      <>
+                        <Download size={14} color="white" /> Open here
+                      </>
+                    )}
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    title="Delete from the server"
+                    disabled={!!busy}
+                    onClick={() => deleteOnline(j)}
+                  >
+                    <Trash size={14} />
+                  </Button>
+                </Row>
+              ))}
+            </Flex>
+          )}
+        </>
+      )}
+    </Dialog>
+  );
+});
+
+function Row(props: {
+  id: string;
+  icon: JSX.Element;
+  title: string;
+  subtitle: string;
+  current?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <Flex
+      id={props.id}
+      sx={{
+        alignItems: "center",
+        gap: 2,
+        p: 2,
+        border: "1px solid",
+        borderColor: props.current ? "accent" : "border",
+        borderRadius: "default",
+        bg: props.current ? "shade" : "background"
+      }}
+    >
+      <Box sx={{ flexShrink: 0 }}>{props.icon}</Box>
+      <Box sx={{ flex: 1, minWidth: 0 }}>
+        <Text
+          sx={{
+            fontWeight: "bold",
+            display: "block",
+            color: "heading",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap"
+          }}
+        >
+          {props.title}
+          {props.current && (
+            <Text as="span" variant="subBody" sx={{ ml: 1, color: "accent" }}>
+              open now
+            </Text>
+          )}
+        </Text>
+        <Text variant="subBody" sx={{ display: "block" }}>
+          {props.subtitle}
+        </Text>
+      </Box>
+      <Flex sx={{ gap: 1, flexShrink: 0 }}>{props.children}</Flex>
+    </Flex>
+  );
+}
+
+/** Creates a new journal on this device (local, or online in the account). */
+export const NewJournalDialog = DialogManager.register(
+  function NewJournalDialog(props: BaseDialogProps<boolean>) {
+    const { onClose } = props;
+    const username = useOnlineSyncStore((s) => s.username);
+    const [name, setName] = useState("");
+    const [mode, setMode] = useState<"local" | "online">("local");
+    const [error, setError] = useState<string>();
+    const [loading, setLoading] = useState(false);
+
+    const create = async () => {
+      setError(undefined);
+      setLoading(true);
+      try {
+        const clean = cleanJournalName(name);
+        let id: string;
+        if (mode === "online" && username) {
+          const space = await db.appoSync.createJournal(clean);
+          const session = await db.appoSync.exportSession();
+          id = await createJournal(clean, { ...session, space });
+        } else id = await createJournal(clean);
+        await switchJournal(id);
+        onClose(true);
+      } catch (e) {
+        setError(e instanceof Error ? e.message : String(e));
+        setLoading(false);
+      }
+    };
+
+    return (
+      <Dialog
+        testId="new-journal-dialog"
+        isOpen={true}
+        title="New journal"
+        description="A new, empty .appo journal with its own encryption key. The app reopens on it: enter your passphrase to continue."
+        onClose={() => onClose(false)}
+        positiveButton={{
+          text: "Create and open",
+          loading,
+          disabled: loading,
+          onClick: create
+        }}
+        negativeButton={{ text: "Cancel", onClick: () => onClose(false) }}
+      >
+        <Flex sx={{ alignItems: "flex-end", gap: 1 }}>
+          <Field
+            id="new-journal-name"
+            label="Journal name"
+            autoFocus
+            placeholder="e.g. Travel, Work, Dreams"
+            value={name}
+            onChange={(e) => setName(e.currentTarget.value)}
+            sx={{ flex: 1 }}
+          />
+          <Text sx={{ fontWeight: "bold", pb: "10px" }}>
+            {JOURNAL_EXTENSION}
+          </Text>
+        </Flex>
+        <Flex sx={{ flexDirection: "column", gap: 1, mt: 3 }}>
+          <ChoiceButton
+            id="new-journal-local"
+            selected={mode === "local"}
+            onClick={() => setMode("local")}
+            icon={<LocalDisk size={20} />}
+            title="Local only"
+            text="Only on this device. Nothing is sent anywhere."
+          />
+          <ChoiceButton
+            id="new-journal-online"
+            selected={mode === "online"}
+            disabled={!username}
+            onClick={() => setMode("online")}
+            icon={<CloudLock size={20} />}
+            title={
+              username
+                ? `Online, in account ${username}`
+                : "Online, end-to-end encrypted"
+            }
+            text={
+              username
+                ? "Also stored encrypted in your account, so you can open it on your other devices."
+                : "Open an online journal first, or turn on online sync in Settings, to add online journals."
+            }
+          />
+        </Flex>
+        {error && (
+          <Text variant="error" mt={1}>
+            {error}
+          </Text>
+        )}
+      </Dialog>
+    );
+  }
+);

@@ -196,7 +196,7 @@ export async function rewrapKeyBundle(
  * Item ids are hashed with a key derived from the data key, so the server
  * cannot link items to each other (e.g. a note to its content).
  */
-export async function createItemIdHasher(dataKey: string) {
+export async function createItemIdHasher(dataKey: string, space?: string) {
   const raw = await hkdf(fromBase64(dataKey), "appojournal item id");
   const key = await subtle().importKey(
     "raw",
@@ -211,7 +211,10 @@ export async function createItemIdHasher(dataKey: string) {
         await subtle().sign(
           "HMAC",
           key,
-          new TextEncoder().encode(`${type}:${id}`)
+          // The first journal ("main") keeps the original id scheme.
+          new TextEncoder().encode(
+            space ? `${space}:${type}:${id}` : `${type}:${id}`
+          )
         )
       )
     );

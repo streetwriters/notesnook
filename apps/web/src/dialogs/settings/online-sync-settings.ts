@@ -37,8 +37,8 @@ const onSyncState = (listener: (state: unknown, prev: unknown) => void) =>
 const isSignedIn = () => !!useOnlineSyncStore.getState().username;
 
 async function signIn(mode: "signup" | "login") {
-  if (await showOnlineSyncDialog(mode))
-    await useOnlineSyncStore.getState().onSignedIn();
+  const result = await showOnlineSyncDialog(mode);
+  if (result) await useOnlineSyncStore.getState().onSignedIn(result);
 }
 
 export const OnlineSyncSettings: SettingsGroup[] = [

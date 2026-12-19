@@ -28,6 +28,7 @@ Conflicts are resolved on the device, which can decrypt and compare.
 import { authenticate, quota } from "./auth";
 import { D1Database, Env } from "./types";
 import { HttpError, ITEM_ID_RE, json, readJson } from "./util";
+import { spaceId } from "./spaces";
 
 const MAX_ITEMS_PER_PUSH = 100;
 const MAX_ITEM_BYTES = 512 * 1024;
@@ -40,9 +41,15 @@ interface PushItem {
   data: string | null;
 }
 
-// POST /api/sync/push  { items: [{ id, data }] }  ->  { seq }
-export async function push(db: D1Database, env: Env, request: Request) {
+// POST /api/sync/push?space=  { items: [{ id, data }] }  ->  { seq }
+export async function push(
+  db: D1Database,
+  env: Env,
+  request: Request,
+  url: URL
+) {
   const user = await authenticate(db, request);
+  const space = spaceId(url.searchParams.get("space"));
   const body = await readJson<{ items?: unknown }>(request, MAX_PUSH_BYTES);
   if (!Array.isArray(body.items) || body.items.length === 0)
     throw new HttpError(400, "invalid_items");
@@ -92,30 +99,45 @@ export async function push(db: D1Database, env: Env, request: Request) {
     list.map((item, i) =>
       db
         .prepare(
-          `INSERT INTO items (user_id, id, seq, data, size) VALUES (?, ?, ?, ?, ?)
+          `INSERT INTO items (user_id, id, seq, data, size, space) VALUES (?, ?, ?, ?, ?, ?)
            ON CONFLICT (user_id, id) DO UPDATE SET
-             seq = excluded.seq, data = excluded.data, size = excluded.size`
+             seq = excluded.seq, data = excluded.data, size = excluded.size,
+             space = excluded.space`
         )
-        .bind(user.id, item.id, first + i, item.data, item.data?.length || 0)
+        .bind(
+          user.id,
+          item.id,
+          first + i,
+          item.data,
+          item.data?.length || 0,
+          space
+        )
     )
   );
   return json({ seq: reserved.seq });
 }
 
-// GET /api/sync/pull?since=N&limit=M  ->  { items: [{ id, seq, data }], seq, more }
+// GET /api/sync/pull?space=&since=N&limit=M  ->  { items: [{ id, seq, data }], seq, more }
 export async function pull(db: D1Database, request: Request, url: URL) {
   const user = await authenticate(db, request);
-  const since = Math.max(0, Math.floor(Number(url.searchParams.get("since")) || 0));
+  const space = spaceId(url.searchParams.get("space"));
+  const since = Math.max(
+    0,
+    Math.floor(Number(url.searchParams.get("since")) || 0)
+  );
   const limit = Math.min(
     MAX_PULL_ITEMS,
-    Math.max(1, Math.floor(Number(url.searchParams.get("limit")) || MAX_PULL_ITEMS))
+    Math.max(
+      1,
+      Math.floor(Number(url.searchParams.get("limit")) || MAX_PULL_ITEMS)
+    )
   );
   const rows = await db
     .prepare(
-      `SELECT id, seq, data FROM items WHERE user_id = ? AND seq > ?
+      `SELECT id, seq, data FROM items WHERE user_id = ? AND space = ? AND seq > ?
        ORDER BY seq LIMIT ?`
     )
-    .bind(user.id, since, limit)
+    .bind(user.id, space, since, limit)
     .all<{ id: string; seq: number; data: string | null }>();
 
   // Keep responses small enough for slow phones.

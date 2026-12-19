@@ -17,7 +17,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { Button, Flex, Text } from "@theme-ui/components";
-import { CloudLock, LocalDisk } from "../icons";
+import { ChevronDown, CloudLock, LocalDisk } from "../icons";
 import {
   DEFAULT_JOURNAL_NAME,
   JOURNAL_EXTENSION,
@@ -25,7 +25,7 @@ import {
   useStore as useOnlineSyncStore
 } from "../../stores/online-sync-store";
 import { useStore as useAppStore } from "../../stores/app-store";
-import { JournalSetupDialog } from "../../dialogs/journal-setup-dialog";
+import { JournalsDialog } from "../../dialogs/journals-dialog";
 import { SettingsDialog } from "../../dialogs/settings";
 
 export const JOURNAL_BAR_HEIGHT = 30;
@@ -71,14 +71,17 @@ export function JournalBar() {
     >
       <Button
         variant="secondary"
-        title="Rename journal"
-        onClick={() => JournalSetupDialog.show({ renameOnly: true })}
+        title="Your journals: switch, create, rename"
+        onClick={() => JournalsDialog.show({})}
         sx={{
           bg: "transparent",
           p: 0,
           px: 1,
           minWidth: 0,
-          maxWidth: "50%"
+          maxWidth: "50%",
+          display: "flex",
+          alignItems: "center",
+          gap: "2px"
         }}
       >
         <Text
@@ -95,6 +98,7 @@ export function JournalBar() {
         >
           {(name || DEFAULT_JOURNAL_NAME) + JOURNAL_EXTENSION}
         </Text>
+        <ChevronDown size={14} color="icon" />
       </Button>
       <Button
         id="journal-storage-mode"

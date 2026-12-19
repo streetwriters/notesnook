@@ -71,7 +71,11 @@ async function checkLimit(
     .bind(key, now() - limit.window)
     .first<{ n: number }>();
   if (row && row.n >= limit.max)
-    throw new HttpError(429, "too_many_attempts", "Too many attempts, try later");
+    throw new HttpError(
+      429,
+      "too_many_attempts",
+      "Too many attempts, try later"
+    );
 }
 
 async function recordAttempt(db: D1Database, ...keys: string[]) {
@@ -124,7 +128,7 @@ export async function authenticate(db: D1Database, request: Request) {
  * Checks the password (auth key) or the recovery key (recovery auth key) of
  * an already signed-in user, for risky actions.
  */
-async function confirmAuthKey(
+export async function confirmAuthKey(
   user: User,
   body: { authKey?: unknown; recoveryAuthKey?: unknown }
 ) {
@@ -361,6 +365,7 @@ export async function deleteAccount(
   await db.batch([
     db.prepare(`DELETE FROM items WHERE user_id = ?`).bind(user.id),
     db.prepare(`DELETE FROM files WHERE user_id = ?`).bind(user.id),
+    db.prepare(`DELETE FROM spaces WHERE user_id = ?`).bind(user.id),
     db.prepare(`DELETE FROM sessions WHERE user_id = ?`).bind(user.id),
     db.prepare(`DELETE FROM users WHERE id = ?`).bind(user.id)
   ]);

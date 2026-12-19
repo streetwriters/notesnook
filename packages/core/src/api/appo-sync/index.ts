@@ -58,7 +58,15 @@ export type AppoSyncState = {
   seq: number;
   /** Push every item on the next sync (after signing in). */
   pushAll?: boolean;
+  /**
+   * Which online journal of the account this local journal is. Undefined
+   * means the account's first journal ("main").
+   */
+  space?: string;
 };
+
+/** One journal (.appo) stored online in the account. */
+export type OnlineJournal = { id: string; name: string; createdAt: number };
 
 export type AppoSyncOptions = {
   type: "full" | "fetch" | "send";
@@ -406,6 +414,107 @@ export class AppoSync {
     });
   }
 
+  private spaceQuery(state: AppoSyncState) {
+    return state.space ? `&space=${encodeURIComponent(state.space)}` : "";
+  }
+
+  /** Lists the journals stored online in this account. */
+  async listJournals(): Promise<OnlineJournal[]> {
+    const state = await this.requireState();
+    const { spaces } = await this.request<{
+      spaces: { id: string; meta: string; createdAt: number }[];
+    }>("GET", "/spaces", undefined, state.token);
+    const key = dataKeyToSerialized(state.dataKey);
+    const journals: OnlineJournal[] = [];
+    for (const space of spaces) {
+      try {
+        const meta = JSON.parse(
+          await this.db
+            .storage()
+            .decrypt(key, JSON.parse(space.meta) as Cipher<"base64">)
+        ) as { name?: string };
+        journals.push({
+          id: space.id,
+          name: meta.name || "Journal",
+          createdAt: space.createdAt
+        });
+      } catch (e) {
+        this.logger.error(e, "Could not read journal details", {
+          id: space.id
+        });
+      }
+    }
+    // Accounts made before journals had names: the first journal exists
+    // even without details.
+    if (!journals.some((j) => j.id === "main"))
+      journals.unshift({ id: "main", name: "Journal", createdAt: 0 });
+    return journals;
+  }
+
+  /** Saves the (encrypted) name of an online journal. */
+  async saveJournalName(name: string, space?: string) {
+    const state = await this.requireState();
+    const id = space ?? state.space ?? "main";
+    const meta = await this.db
+      .storage()
+      .encrypt(dataKeyToSerialized(state.dataKey), JSON.stringify({ name }));
+    await this.request(
+      "PUT",
+      `/spaces/${encodeURIComponent(id)}`,
+      { meta: JSON.stringify(meta) },
+      state.token
+    );
+  }
+
+  /** Creates a new, empty online journal in the account. Returns its id. */
+  async createJournal(name: string) {
+    const id = toBase64(randomBytes(12))
+      .replace(/\+/g, "-")
+      .replace(/\//g, "_")
+      .replace(/=+$/, "");
+    await this.saveJournalName(name, id);
+    return id;
+  }
+
+  /**
+   * Makes this local journal the online journal `id` of the account. Its
+   * notes are merged with the online ones on the next sync.
+   */
+  async useJournal(id: string) {
+    const state = await this.requireState();
+    await this.setState({
+      ...state,
+      space: id === "main" ? undefined : id,
+      seq: 0,
+      pushAll: true
+    });
+  }
+
+  /** Deletes an online journal and everything in it from the server. */
+  async deleteJournal(id: string, password: string) {
+    const state = await this.requireState();
+    const keys = await this.accountKeys(state.username, password);
+    await this.request(
+      "DELETE",
+      `/spaces/${encodeURIComponent(id)}`,
+      { authKey: keys.authKey },
+      state.token
+    );
+  }
+
+  /**
+   * The signed-in session, to hand over to another local journal of the
+   * same account (it stays encrypted in the device's key store).
+   */
+  async exportSession() {
+    return this.requireState();
+  }
+
+  async importSession(state: AppoSyncState) {
+    await this.setState({ ...state, seq: 0, pushAll: true });
+    this.startTimers();
+  }
+
   private async pull() {
     const state = await this.requireState();
     const key = dataKeyToSerialized(state.dataKey);
@@ -420,7 +529,7 @@ export class AppoSync {
         more: boolean;
       }>(
         "GET",
-        `/sync/pull?since=${seq}&limit=${PULL_LIMIT}`,
+        `/sync/pull?since=${seq}&limit=${PULL_LIMIT}${this.spaceQuery(state)}`,
         undefined,
         state.token
       );
@@ -489,7 +598,7 @@ export class AppoSync {
     const state = await this.requireState();
     const storage = this.db.storage();
     const key = dataKeyToSerialized(state.dataKey);
-    const hashId = await createItemIdHasher(state.dataKey);
+    const hashId = await createItemIdHasher(state.dataKey, state.space);
     let sent = 0;
 
     for await (const batch of this.db.syncer.sync.collector.collectPlain(
@@ -509,7 +618,7 @@ export class AppoSync {
       const current = await this.requireState();
       const { seq } = await this.request<{ seq: number }>(
         "POST",
-        "/sync/push",
+        `/sync/push?${this.spaceQuery(state).slice(1)}`,
         { items },
         current.token
       );
