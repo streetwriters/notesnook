@@ -28,9 +28,10 @@ import {
   LocalDisk,
   Loading,
   Plus,
+  Share,
   Trash
 } from "../components/icons";
-import type { OnlineJournal } from "@notesnook/core";
+import type { OnlineJournal, SharedJournal } from "@notesnook/core";
 import { db } from "../common/db";
 import {
   JournalEntry,
@@ -48,6 +49,7 @@ import { ConfirmDialog } from "./confirm";
 import { JournalSetupDialog, ChoiceButton } from "./journal-setup-dialog";
 import { showPasswordDialog } from "./password-dialog";
 import { showToast } from "../utils/toast";
+import { ShareJournalDialog } from "./share-journal-dialog";
 
 /**
  * All journals (.appo): the ones on this device, local or online, and the
@@ -65,6 +67,14 @@ export const JournalsDialog = DialogManager.register(function JournalsDialog(
   const [online, setOnline] = useState<OnlineJournal[] | undefined>();
   const [onlineError, setOnlineError] = useState<string>();
   const [busy, setBusy] = useState<string>();
+  const [shares, setShares] = useState<SharedJournal[]>();
+  const currentOwner = useOnlineSyncStore((s) => s.owner);
+
+  const loadShares = () =>
+    db.appoSync
+      .listShares()
+      .then(setShares)
+      .catch(() => setShares([]));
 
   useEffect(() => {
     if (!username) return;
@@ -72,14 +82,68 @@ export const JournalsDialog = DialogManager.register(function JournalsDialog(
       .listJournals()
       .then(setOnline)
       .catch((e) => setOnlineError(e instanceof Error ? e.message : String(e)));
+    loadShares();
   }, [username]);
 
   // Online journals of this account that are not on this device.
   const onDevice = new Set(
     journals
-      .filter((j) => j.online?.username === username)
+      .filter((j) => j.online?.username === username && !j.online?.owner)
       .map((j) => j.online?.space || "main")
   );
+  const shareKey = (owner: string, space?: string) =>
+    `${owner}/${space || "main"}`;
+  const sharedOnDevice = new Map(
+    journals
+      .filter((j) => j.online?.owner && j.online.username === username)
+      .map((j) => [shareKey(j.online!.owner!, j.online!.space), j])
+  );
+
+  const acceptShare = async (share: SharedJournal) => {
+    const ok = await ConfirmDialog.show({
+      title: `Join ${share.name}${JOURNAL_EXTENSION}?`,
+      message: `${share.owner} shares this journal with you (${
+        share.role === "read" ? "read only" : "you can read and write"
+      }). Their security code is ${
+        share.ownerCode
+      }. Compare it with them (by phone or in person): if it is the same, the invite really comes from them.`,
+      positiveButtonText: "Accept and open",
+      negativeButtonText: "Not now"
+    });
+    if (!ok) return;
+    setBusy(shareKey(share.owner, share.space));
+    try {
+      await db.appoSync.acceptShare(share.owner, share.space);
+      await openShare({ ...share, status: "accepted" });
+    } catch (e) {
+      setBusy(undefined);
+      showToast("error", e instanceof Error ? e.message : String(e));
+    }
+  };
+
+  const openShare = async (share: SharedJournal) => {
+    setBusy(shareKey(share.owner, share.space));
+    const session = await db.appoSync.sharedSession(share);
+    const id = await createJournal(share.name, session);
+    await switchJournal(id);
+  };
+
+  const leaveShare = async (share: SharedJournal) => {
+    const pending = share.status === "pending";
+    const ok = await ConfirmDialog.show({
+      title: pending
+        ? `Decline the invite to ${share.name}${JOURNAL_EXTENSION}?`
+        : `Leave ${share.name}${JOURNAL_EXTENSION}?`,
+      message: pending
+        ? `${share.owner} can invite you again later.`
+        : `You can no longer open it online. A copy on this device stays until you remove it. ${share.owner} can invite you again.`,
+      positiveButtonText: pending ? "Decline" : "Leave",
+      negativeButtonText: "Cancel"
+    });
+    if (!ok) return;
+    await db.appoSync.leaveShare(share.owner, share.space);
+    await loadShares();
+  };
   const onlineSorted = [...(online || [])].sort(
     (a, b) => Number(onDevice.has(a.id)) - Number(onDevice.has(b.id))
   );
@@ -183,20 +247,41 @@ export const JournalsDialog = DialogManager.register(function JournalsDialog(
               }
               title={name + JOURNAL_EXTENSION}
               subtitle={
-                j.online
+                j.online?.owner
+                  ? `Shared by ${j.online.owner} · ${
+                      j.online.role === "read" ? "read only" : "you can write"
+                    }`
+                  : j.online
                   ? `Online · ${j.online.username}`
                   : "Local · only on this device"
               }
               current={current}
             >
               {current ? (
-                <Button
-                  variant="secondary"
-                  title="Rename"
-                  onClick={() => JournalSetupDialog.show({ renameOnly: true })}
-                >
-                  <Edit size={14} />
-                </Button>
+                <>
+                  {username && !currentOwner && (
+                    <Button
+                      id="share-journal"
+                      variant="accent"
+                      title="Share with other accounts"
+                      onClick={() => ShareJournalDialog.show({ name })}
+                      sx={{ display: "flex", alignItems: "center", gap: 1 }}
+                    >
+                      <Share size={14} color="white" /> Share
+                    </Button>
+                  )}
+                  {!currentOwner && (
+                    <Button
+                      variant="secondary"
+                      title="Rename"
+                      onClick={() =>
+                        JournalSetupDialog.show({ renameOnly: true })
+                      }
+                    >
+                      <Edit size={14} />
+                    </Button>
+                  )}
+                </>
               ) : (
                 <>
                   <Button
@@ -222,6 +307,69 @@ export const JournalsDialog = DialogManager.register(function JournalsDialog(
           );
         })}
       </Flex>
+
+      {username && shares && shares.length > 0 && (
+        <>
+          <Text variant="subtitle" mt={3} mb={1}>
+            Shared with you
+          </Text>
+          <Flex sx={{ flexDirection: "column", gap: 1 }}>
+            {shares.map((share) => {
+              const key = shareKey(share.owner, share.space);
+              const here = sharedOnDevice.get(key);
+              const pending = share.status === "pending";
+              return (
+                <Row
+                  key={key}
+                  id={`shared-${share.owner}-${share.space}`}
+                  icon={<Share size={18} />}
+                  title={share.name + JOURNAL_EXTENSION}
+                  subtitle={`${pending ? "Invite from" : "Shared by"} ${
+                    share.owner
+                  } · ${share.role === "read" ? "read only" : "you can write"}${
+                    here ? " · on this device" : ""
+                  }`}
+                >
+                  {pending ? (
+                    <Button
+                      variant="accent"
+                      disabled={!!busy}
+                      onClick={() => acceptShare(share)}
+                    >
+                      {busy === key ? <Loading size={14} /> : "Accept"}
+                    </Button>
+                  ) : (
+                    !here && (
+                      <Button
+                        variant="accent"
+                        disabled={!!busy}
+                        onClick={() => openShare(share)}
+                        sx={{ display: "flex", alignItems: "center", gap: 1 }}
+                      >
+                        {busy === key ? (
+                          <Loading size={14} />
+                        ) : (
+                          <>
+                            <Download size={14} color="white" /> Open here
+                          </>
+                        )}
+                      </Button>
+                    )
+                  )}
+                  <Button
+                    variant="secondary"
+                    title={pending ? "Decline" : "Leave this journal"}
+                    disabled={!!busy}
+                    onClick={() => leaveShare(share)}
+                  >
+                    {pending ? "Decline" : <Trash size={14} />}
+                  </Button>
+                </Row>
+              );
+            })}
+          </Flex>
+        </>
+      )}
 
       {username && (
         <>

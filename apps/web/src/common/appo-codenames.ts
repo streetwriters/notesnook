@@ -19,11 +19,11 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
  * One motivational word per Appojournal version, used as its code name.
- * Version 1.07 is the first word, 1.08 the second, and so on, so every
+ * Version 1.09 is the first word, 1.10 the second, and so on, so every
  * new version gets its name automatically. Do not reorder or remove words
  * (that would rename past versions); add new words at the end.
  */
-export const APPO_CODENAME_FIRST_VERSION = "1.07";
+export const APPO_CODENAME_FIRST_VERSION = "1.09";
 
 // prettier-ignore
 export const APPO_CODENAMES: readonly string[] = [

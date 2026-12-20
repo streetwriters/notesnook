@@ -49,6 +49,9 @@ export function cleanJournalName(value: string) {
 class OnlineSyncStore extends BaseStore<OnlineSyncStore> {
   /** Signed-in username, or undefined in local-only mode. */
   username: string | undefined = undefined;
+  /** For a journal shared with you: the owner's email and your permission. */
+  owner: string | undefined = undefined;
+  role: "read" | "write" | undefined = undefined;
   /** Online mode was on, but the session ended: the user must sign in. */
   sessionExpired = false;
   /** Whether this server offers online sync at all. */
@@ -80,6 +83,9 @@ class OnlineSyncStore extends BaseStore<OnlineSyncStore> {
       } else if (pending.session)
         await db.appoSync.importSession(pending.session);
     }
+    // The account's name may have changed (to an email) in another journal.
+    if ((await db.appoSync.getState())?.token)
+      await db.appoSync.refreshAccountName().catch(() => undefined);
     await this.get().refresh();
     if (pending?.session && !pending.copyOnly)
       await appStore.get().sync({ type: "full" });
@@ -93,11 +99,18 @@ class OnlineSyncStore extends BaseStore<OnlineSyncStore> {
     await updateJournal(journalId, {
       ...(journalName ? { name: journalName } : {}),
       online: state
-        ? { username: state.username, space: state.space }
+        ? {
+            username: state.username,
+            space: state.space,
+            owner: state.owner,
+            role: state.owner ? state.role : undefined
+          }
         : undefined
     });
     this.set({
       username: state?.token ? state.username : undefined,
+      owner: state?.owner,
+      role: state?.owner ? state.role : undefined,
       sessionExpired: !!state && !state.token,
       journalName,
       journalId,

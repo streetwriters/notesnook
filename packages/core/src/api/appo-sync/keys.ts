@@ -219,3 +219,145 @@ export async function createItemIdHasher(dataKey: string, space?: string) {
       )
     );
 }
+
+/*
+Sharing. Every account has an ECDH P-256 key pair made on the device. The
+public key is on the server; the private key is stored there only
+encrypted with the account's data key. To give someone a journal's key,
+the owner's device "seals" it to their public key: a one-time key pair,
+ECDH, HKDF and AES-GCM. Only the holder of the private key can open it.
+*/
+
+const ECDH = { name: "ECDH", namedCurve: "P-256" } as const;
+
+export type UserKeyPair = { publicKey: string; privateKey: string };
+
+export async function generateUserKeyPair(): Promise<UserKeyPair> {
+  const pair = (await subtle().generateKey(ECDH, true, [
+    "deriveBits"
+  ])) as CryptoKeyPair;
+  return {
+    publicKey: toBase64(
+      new Uint8Array(await subtle().exportKey("raw", pair.publicKey))
+    ),
+    privateKey: toBase64(
+      new Uint8Array(await subtle().exportKey("pkcs8", pair.privateKey))
+    )
+  };
+}
+
+async function sealKey(shared: ArrayBuffer, info: string) {
+  const bits = await hkdf(new Uint8Array(shared), info);
+  return subtle().importKey(
+    "raw",
+    bits as Uint8Array<ArrayBuffer>,
+    "AES-GCM",
+    false,
+    ["encrypt", "decrypt"]
+  );
+}
+
+const SEAL_INFO = "appojournal sealed box";
+
+/** Encrypts `text` so only the owner of `publicKey` can read it. */
+export async function sealTo(publicKey: string, text: string) {
+  const recipient = await subtle().importKey(
+    "raw",
+    fromBase64(publicKey) as Uint8Array<ArrayBuffer>,
+    ECDH,
+    false,
+    []
+  );
+  const eph = (await subtle().generateKey(ECDH, true, [
+    "deriveBits"
+  ])) as CryptoKeyPair;
+  const shared = await subtle().deriveBits(
+    { name: "ECDH", public: recipient },
+    eph.privateKey,
+    256
+  );
+  const ephPublic = new Uint8Array(
+    await subtle().exportKey("raw", eph.publicKey)
+  );
+  const key = await sealKey(shared, `${SEAL_INFO} ${publicKey}`);
+  const iv = randomBytes(12);
+  const cipher = await subtle().encrypt(
+    {
+      name: "AES-GCM",
+      iv: iv as Uint8Array<ArrayBuffer>,
+      additionalData: ephPublic
+    },
+    key,
+    new TextEncoder().encode(text)
+  );
+  return JSON.stringify({
+    v: 1,
+    e: toBase64(ephPublic),
+    iv: toBase64(iv),
+    c: toBase64(new Uint8Array(cipher))
+  });
+}
+
+/** Opens a box made by `sealTo` for this key pair. */
+export async function openSealed(pair: UserKeyPair, box: string) {
+  const parsed = JSON.parse(box) as {
+    v: number;
+    e: string;
+    iv: string;
+    c: string;
+  };
+  if (parsed.v !== 1) throw new Error("Unsupported sealed box.");
+  const priv = await subtle().importKey(
+    "pkcs8",
+    fromBase64(pair.privateKey) as Uint8Array<ArrayBuffer>,
+    ECDH,
+    false,
+    ["deriveBits"]
+  );
+  const ephPublic = fromBase64(parsed.e);
+  const eph = await subtle().importKey(
+    "raw",
+    ephPublic as Uint8Array<ArrayBuffer>,
+    ECDH,
+    false,
+    []
+  );
+  const shared = await subtle().deriveBits(
+    { name: "ECDH", public: eph },
+    priv,
+    256
+  );
+  const key = await sealKey(shared, `${SEAL_INFO} ${pair.publicKey}`);
+  const plain = await subtle().decrypt(
+    {
+      name: "AES-GCM",
+      iv: fromBase64(parsed.iv) as Uint8Array<ArrayBuffer>,
+      additionalData: ephPublic as Uint8Array<ArrayBuffer>
+    },
+    key,
+    fromBase64(parsed.c) as Uint8Array<ArrayBuffer>
+  );
+  return new TextDecoder().decode(plain);
+}
+
+/**
+ * A short code for a public key, for two people to compare (in person or
+ * by phone) so they know the server did not swap keys: 5 groups of 4
+ * digits.
+ */
+export async function securityCode(publicKey: string) {
+  const digest = new Uint8Array(
+    await subtle().digest(
+      "SHA-256",
+      fromBase64(publicKey) as Uint8Array<ArrayBuffer>
+    )
+  );
+  const groups: string[] = [];
+  for (let i = 0; i < 5; i++) {
+    const n =
+      ((digest[i * 3] << 16) | (digest[i * 3 + 1] << 8) | digest[i * 3 + 2]) %
+      10000;
+    groups.push(String(n).padStart(4, "0"));
+  }
+  return groups.join(" ");
+}

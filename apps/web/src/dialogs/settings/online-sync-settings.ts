@@ -122,6 +122,72 @@ export const OnlineSyncSettings: SettingsGroup[] = [
         ]
       },
       {
+        key: "online-sync-email",
+        title: "Use your email",
+        keywords: ["email", "account name", "username"],
+        description:
+          "Accounts are now email addresses: it is how other people find you to share a journal. Your password stays the same and your notes stay encrypted.",
+        isHidden: () =>
+          !isSignedIn() ||
+          (useOnlineSyncStore.getState().username || "").includes("@"),
+        components: [
+          {
+            type: "button",
+            title: "Set email",
+            variant: "primary",
+            action: async () => {
+              const ok = await showPasswordDialog({
+                title: "Use your email as account name",
+                message:
+                  "After this you sign in with your email address on every device.",
+                inputs: {
+                  email: {
+                    label: "Email",
+                    type: "email",
+                    autoComplete: "email"
+                  },
+                  password: {
+                    label: "Online password",
+                    autoComplete: "current-password"
+                  }
+                },
+                validate: async ({ email, password }) => {
+                  await db.appoSync.changeEmail(password, email);
+                  return true;
+                }
+              });
+              if (ok) {
+                await useOnlineSyncStore.getState().refresh();
+                showToast("success", "Your account now uses your email");
+              }
+            }
+          }
+        ]
+      },
+      {
+        key: "online-sync-security-code",
+        title: "Your security code",
+        keywords: ["share", "sharing", "code", "verify"],
+        description:
+          "When someone shares a journal with you, or you with them, compare this code with what they see for you. If it is the same, nobody is in between.",
+        isHidden: () => !isSignedIn(),
+        components: [
+          {
+            type: "button",
+            title: "Show code",
+            variant: "secondary",
+            action: async () => {
+              const code = await db.appoSync.mySecurityCode();
+              await ConfirmDialog.show({
+                title: "Your security code",
+                message: code,
+                positiveButtonText: "Done"
+              });
+            }
+          }
+        ]
+      },
+      {
         key: "online-sync-password",
         title: "Change password",
         description:

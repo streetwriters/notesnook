@@ -36,7 +36,13 @@ export type JournalEntry = {
   name: string;
   createdAt: number;
   /** Set when the journal syncs with an online account. */
-  online?: { username: string; space?: string };
+  online?: {
+    username: string;
+    space?: string;
+    /** Set for a journal another account shares with you. */
+    owner?: string;
+    role?: "read" | "write";
+  };
 };
 
 export type PendingJournalSetup = {
@@ -126,7 +132,12 @@ export async function createJournal(
     createdAt: Date.now(),
     online:
       session && !copyOnly
-        ? { username: session.username, space: session.space }
+        ? {
+            username: session.username,
+            space: session.space,
+            owner: session.owner,
+            role: session.role
+          }
         : undefined
   });
   await saveJournals(list);

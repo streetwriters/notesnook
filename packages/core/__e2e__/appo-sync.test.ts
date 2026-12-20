@@ -48,7 +48,8 @@ const content = (text: string) => ({
 run(
   "two devices sync notes end-to-end encrypted, recovery works",
   async () => {
-    const username = "e2e" + Math.random().toString(36).slice(2, 10);
+    const username =
+      "e2e" + Math.random().toString(36).slice(2, 10) + "@example.com";
     const password = "correct horse battery staple";
 
     // Device A: signs up with existing local notes
@@ -128,7 +129,8 @@ run(
 run(
   "one account holds several journals, kept apart",
   async () => {
-    const username = "e2ej" + Math.random().toString(36).slice(2, 10);
+    const username =
+      "e2ej" + Math.random().toString(36).slice(2, 10) + "@example.com";
     const password = "correct horse battery staple";
 
     const a = await device();
@@ -182,7 +184,8 @@ run(
 run(
   "the note tree (sub-notes, folder text) syncs; edits from two devices merge",
   async () => {
-    const username = "e2et" + Math.random().toString(36).slice(2, 10);
+    const username =
+      "e2et" + Math.random().toString(36).slice(2, 10) + "@example.com";
     const password = "correct horse battery staple";
 
     const a = await device();
@@ -250,4 +253,88 @@ run(
     expect(await textOf(a)).toBe(await textOf(b));
   },
   120 * 1000
+);
+
+run(
+  "a journal shared with another account: read, write, removal",
+  async () => {
+    const hex = Math.random().toString(36).slice(2, 10);
+    const ownerEmail = `owner${hex}@example.com`;
+    const memberEmail = `member${hex}@example.com`;
+    const password = "correct horse battery staple";
+
+    // Accounts are e-mail addresses
+    const x = await device();
+    await expect(
+      x.appoSync.signup("plainname" + hex, password)
+    ).rejects.toThrow();
+
+    const a = await device();
+    await a.appoSync.signup(ownerEmail, password);
+    await a.notes.add({ title: "Shared entry", content: content("for both") });
+    await a.sync({ type: "full" });
+
+    const b = await device();
+    await b.appoSync.signup(memberEmail, password);
+    await b.sync({ type: "full" });
+
+    // The owner finds the member and sees the same code as the member
+    const found = await a.appoSync.findAccount(memberEmail);
+    expect(found.code).toBe(await b.appoSync.mySecurityCode());
+    await a.appoSync.shareJournal(found, "read", "Diario");
+    expect(
+      (await a.appoSync.listMembers()).map((m) => [m.email, m.role, m.status])
+    ).toEqual([[memberEmail, "read", "pending"]]);
+
+    // The member gets an invite with the owner's code, and accepts it
+    const [invite] = await b.appoSync.listShares();
+    expect([invite.owner, invite.name, invite.status, invite.role]).toEqual([
+      ownerEmail,
+      "Diario",
+      "pending",
+      "read"
+    ]);
+    expect(invite.ownerCode).toBe(await a.appoSync.mySecurityCode());
+    await b.appoSync.acceptShare(invite.owner, invite.space);
+
+    // A new local journal on the member's device opens the shared one
+    const [accepted] = await b.appoSync.listShares();
+    const m = await device();
+    await m.appoSync.importSession(await b.appoSync.sharedSession(accepted));
+    await m.sync({ type: "full" });
+    const titles = async (db: Database) =>
+      (await db.notes.all.items()).map((n) => n.title).sort();
+    expect(await titles(m)).toEqual(["Shared entry"]);
+
+    // Read only: the member's note does not reach the owner
+    await m.notes.add({ title: "Member try" });
+    await m.sync({ type: "full" });
+    await a.sync({ type: "full" });
+    expect(await titles(a)).toEqual(["Shared entry"]);
+
+    // With write access it does
+    await a.appoSync.shareJournal(found, "write", "Diario");
+    await m.sync({ type: "full" });
+    await a.sync({ type: "full" });
+    expect(await titles(a)).toEqual(["Member try", "Shared entry"]);
+
+    // Another device of the owner still works after the journal got its key
+    const a2 = await device();
+    await a2.appoSync.login(ownerEmail, password);
+    await a2.sync({ type: "full" });
+    expect(await titles(a2)).toEqual(["Member try", "Shared entry"]);
+
+    // Removed: no more access, and the owner's devices keep working
+    await a.appoSync.removeMember(memberEmail, "Diario");
+    await expect(m.sync({ type: "full" })).rejects.toThrow();
+    await a.notes.add({ title: "After removal" });
+    await a.sync({ type: "full" });
+    await a2.sync({ type: "full" });
+    expect(await titles(a2)).toEqual([
+      "After removal",
+      "Member try",
+      "Shared entry"
+    ]);
+  },
+  180 * 1000
 );

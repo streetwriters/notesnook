@@ -64,6 +64,17 @@ const SCHEMA = [
     created_at INTEGER NOT NULL,
     PRIMARY KEY (user_id, id)
   )`,
+  `CREATE TABLE IF NOT EXISTS shares (
+    owner_id INTEGER NOT NULL,
+    space TEXT NOT NULL,
+    member_id INTEGER NOT NULL,
+    role TEXT NOT NULL,
+    key_box TEXT NOT NULL,
+    status TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (owner_id, space, member_id)
+  )`,
+  `CREATE INDEX IF NOT EXISTS shares_member ON shares (member_id)`,
   `CREATE TABLE IF NOT EXISTS attempts (key TEXT NOT NULL, at INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS attempts_key ON attempts (key, at)`
 ];
@@ -118,6 +129,17 @@ async function migrate(db: D1Database) {
       `CREATE INDEX IF NOT EXISTS items_space_seq ON items (user_id, space, seq)`
     )
     .run();
+  // v4: sharing. Users get a key pair; a journal's key changes ("epoch")
+  // when it moves to its own key or a member is removed.
+  for (const sql of [
+    `ALTER TABLE users ADD COLUMN public_key TEXT`,
+    `ALTER TABLE users ADD COLUMN private_key_box TEXT`,
+    `ALTER TABLE spaces ADD COLUMN epoch INTEGER NOT NULL DEFAULT 0`
+  ])
+    await db
+      .prepare(sql)
+      .run()
+      .catch(() => undefined);
   // v3: when each item was last written, to show when a journal was saved.
   await db
     .prepare(`ALTER TABLE items ADD COLUMN updated_at INTEGER`)

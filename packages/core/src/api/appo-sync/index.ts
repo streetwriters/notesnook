@@ -48,7 +48,12 @@ import {
   openKeyBundle,
   rewrapKeyBundle,
   toBase64,
-  randomBytes
+  randomBytes,
+  UserKeyPair,
+  generateUserKeyPair,
+  sealTo,
+  openSealed,
+  securityCode
 } from "./keys.js";
 
 export type AppoSyncState = {
@@ -64,6 +69,40 @@ export type AppoSyncState = {
    * means the account's first journal ("main").
    */
   space?: string;
+  /** For a journal someone else shares with you: the owner's e-mail. */
+  owner?: string;
+  /**
+   * The journal's own key: shared journals and new journals have one.
+   * Without it, the account's data key is used (older journals).
+   */
+  journalKey?: string;
+  /** Which key of the journal this device has (it changes on re-keying). */
+  epoch?: number;
+  /** "read" for a journal shared with you read-only. */
+  role?: "read" | "write";
+  /** The account's key pair for sharing. */
+  keyPair?: UserKeyPair;
+};
+
+/** A journal someone shares with this account (or an invite to one). */
+export type SharedJournal = {
+  owner: string;
+  space: string;
+  name: string;
+  role: "read" | "write";
+  status: "pending" | "accepted";
+  journalKey: string;
+  epoch: number;
+  /** The owner's security code, to compare with them. */
+  ownerCode: string;
+};
+
+/** Someone a journal is shared with. */
+export type JournalMember = {
+  email: string;
+  role: "read" | "write";
+  status: "pending" | "accepted";
+  code: string;
 };
 
 /** One journal (.appo) stored online in the account. */
@@ -77,6 +116,19 @@ export type OnlineJournal = {
   /** When something was last saved to it on the server. */
   updatedAt?: number;
 };
+
+type SpaceMeta = { name?: string; key?: string };
+type SpaceRow = {
+  id: string;
+  meta: string | null;
+  createdAt: number;
+  items?: number;
+  bytes?: number;
+  updatedAt?: number;
+  epoch?: number;
+};
+
+const contentKey = (state: AppoSyncState) => state.journalKey ?? state.dataKey;
 
 export type AppoSyncOptions = {
   type: "full" | "fetch" | "send";
@@ -245,7 +297,7 @@ export class AppoSync {
    * password is lost.
    */
   async signup(username: string, password: string) {
-    username = normalizeUsername(username);
+    username = normalizeEmail(username);
     const storage = this.db.storage();
     const salt = toBase64(randomBytes(16));
     const keys = await deriveAccountKeys(storage, username, password, salt);
@@ -270,6 +322,7 @@ export class AppoSync {
       }
     );
     await this.setState({ username, token, dataKey, seq: 0, pushAll: true });
+    await this.ensureKeyPair();
     this.startTimers();
     return { recoveryKey };
   }
@@ -289,6 +342,7 @@ export class AppoSync {
       "password"
     );
     await this.setState({ username, token, dataKey, seq: 0, pushAll: true });
+    await this.ensureKeyPair();
     this.startTimers();
   }
 
@@ -337,6 +391,7 @@ export class AppoSync {
       token
     );
     await this.setState({ username, token, dataKey, seq: 0, pushAll: true });
+    await this.ensureKeyPair();
     this.startTimers();
   }
 
@@ -380,6 +435,58 @@ export class AppoSync {
       },
       state.token
     );
+  }
+
+  /**
+   * Changes the account name to an e-mail address. The keys depend on the
+   * name, so the device makes new ones from the same password.
+   */
+  async changeEmail(password: string, email: string) {
+    const state = await this.requireState();
+    const newName = normalizeEmail(email);
+    const storage = this.db.storage();
+    const oldKeys = await this.accountKeys(state.username, password);
+    const { keyBundle } = await this.request<{ keyBundle: string }>(
+      "GET",
+      "/account",
+      undefined,
+      state.token
+    );
+    await openKeyBundle(storage, keyBundle, oldKeys.encKey, "password").catch(
+      () => {
+        throw new AppoSyncError("Wrong password", "wrong_password", 403);
+      }
+    );
+    const newSalt = toBase64(randomBytes(16));
+    const keys = await deriveAccountKeys(storage, newName, password, newSalt);
+    await this.request(
+      "PUT",
+      "/account/password",
+      {
+        authKey: oldKeys.authKey,
+        newUsername: newName,
+        newSalt,
+        newAuthKey: keys.authKey,
+        newKeyBundle: await rewrapKeyBundle(
+          storage,
+          keyBundle,
+          state.dataKey,
+          keys.encKey
+        )
+      },
+      state.token
+    );
+    await this.setState({ ...(await this.requireState()), username: newName });
+    return newName;
+  }
+
+  /** Picks up a new account name (changed on another device or journal). */
+  async refreshAccountName() {
+    const state = await this.requireState();
+    const { username } = await this.account();
+    if (username && username !== state.username)
+      await this.setState({ ...(await this.requireState()), username });
+    return username;
   }
 
   async account() {
@@ -463,7 +570,9 @@ export class AppoSync {
     this.polling = true;
     try {
       // Quiet: progress events would show the app as "syncing" for good.
-      const received = await this.mutex.runExclusive(() => this.pull(true));
+      const received = await this.mutex.runExclusive(() =>
+        this.withCurrentKey(() => this.pull(true))
+      );
       if (received > 0)
         this.db.eventManager.publish(EVENTS.databaseSyncRequested, true, false);
     } catch (e) {
@@ -509,10 +618,20 @@ export class AppoSync {
     if (!(await this.isLoggedIn())) return false;
     return this.mutex.runExclusive(async () => {
       this.startTimers();
-      if (options.type === "full" || options.type === "fetch")
-        await this.pull();
-      if (options.type === "full" || options.type === "send")
-        await this.push(options.force);
+      // A shared journal's permission can change at any time.
+      const current = await this.requireState();
+      if (current.owner && options.type === "full")
+        await this.refreshJournalKey();
+      await this.withCurrentKey(async () => {
+        if (options.type === "full" || options.type === "fetch")
+          await this.pull();
+        const state = await this.requireState();
+        if (
+          (options.type === "full" || options.type === "send") &&
+          state.role !== "read"
+        )
+          await this.push(options.force);
+      });
 
       await this.db.trash.cleanup();
       await this.db.setLastSynced(Date.now());
@@ -522,35 +641,114 @@ export class AppoSync {
   }
 
   private spaceQuery(state: AppoSyncState) {
-    return state.space ? `&space=${encodeURIComponent(state.space)}` : "";
+    let q = state.space ? `&space=${encodeURIComponent(state.space)}` : "";
+    if (state.owner) q += `&owner=${encodeURIComponent(state.owner)}`;
+    if (state.epoch !== undefined) q += `&epoch=${state.epoch}`;
+    return q;
+  }
+
+  /**
+   * Runs `work` with the journal's current key. A device that has not
+   * looked up the key yet, or whose key was replaced (the server answers
+   * "journal_rekeyed"), fetches it first and downloads again from the start.
+   */
+  private async withCurrentKey<T>(work: () => Promise<T>): Promise<T> {
+    if ((await this.requireState()).epoch === undefined)
+      await this.refreshJournalKey();
+    try {
+      return await work();
+    } catch (e) {
+      if (!(e instanceof AppoSyncError) || e.code !== "journal_rekeyed")
+        throw e;
+      await this.refreshJournalKey();
+      return work();
+    }
+  }
+
+  private async refreshJournalKey() {
+    const state = await this.requireState();
+    if (state.owner) {
+      const share = (await this.listShares()).find(
+        (s) =>
+          s.owner === state.owner &&
+          s.space === (state.space ?? "main") &&
+          s.status === "accepted"
+      );
+      if (!share)
+        throw new AppoSyncError(
+          "This journal is no longer shared with you.",
+          "not_shared",
+          403
+        );
+      const changed =
+        share.journalKey !== state.journalKey || share.epoch !== state.epoch;
+      await this.setState({
+        ...(await this.requireState()),
+        journalKey: share.journalKey,
+        epoch: share.epoch,
+        role: share.role,
+        ...(changed ? { seq: 0 } : {})
+      });
+      return;
+    }
+    const id = state.space ?? "main";
+    const row = (await this.spaceRows()).find((r) => r.id === id);
+    const meta: SpaceMeta = row ? await this.readMeta(row) : {};
+    const epoch = row?.epoch ?? 0;
+    const changed =
+      meta.key !== state.journalKey ||
+      (state.epoch !== undefined && state.epoch !== epoch);
+    await this.setState({
+      ...(await this.requireState()),
+      journalKey: meta.key,
+      epoch,
+      ...(changed ? { seq: 0 } : {})
+    });
+  }
+
+  private async spaceRows() {
+    const state = await this.requireState();
+    const { spaces } = await this.request<{ spaces: SpaceRow[] }>(
+      "GET",
+      "/spaces",
+      undefined,
+      state.token
+    );
+    return spaces;
+  }
+
+  private async readMeta(row: SpaceRow): Promise<SpaceMeta> {
+    if (!row.meta) return {};
+    const state = await this.requireState();
+    return JSON.parse(
+      await this.db
+        .storage()
+        .decrypt(
+          dataKeyToSerialized(state.dataKey),
+          JSON.parse(row.meta) as Cipher<"base64">
+        )
+    ) as SpaceMeta;
+  }
+
+  private async writeMeta(id: string, meta: SpaceMeta) {
+    const state = await this.requireState();
+    const cipher = await this.db
+      .storage()
+      .encrypt(dataKeyToSerialized(state.dataKey), JSON.stringify(meta));
+    await this.request(
+      "PUT",
+      `/spaces/${encodeURIComponent(id)}`,
+      { meta: JSON.stringify(cipher) },
+      state.token
+    );
   }
 
   /** Lists the journals stored online in this account. */
   async listJournals(): Promise<OnlineJournal[]> {
-    const state = await this.requireState();
-    const { spaces } = await this.request<{
-      spaces: {
-        id: string;
-        meta: string | null;
-        createdAt: number;
-        items?: number;
-        bytes?: number;
-        updatedAt?: number;
-      }[];
-    }>("GET", "/spaces", undefined, state.token);
-    const key = dataKeyToSerialized(state.dataKey);
     const journals: OnlineJournal[] = [];
-    for (const space of spaces) {
+    for (const space of await this.spaceRows()) {
       try {
-        const meta = (
-          space.meta
-            ? JSON.parse(
-                await this.db
-                  .storage()
-                  .decrypt(key, JSON.parse(space.meta) as Cipher<"base64">)
-              )
-            : {}
-        ) as { name?: string };
+        const meta = await this.readMeta(space);
         journals.push({
           id: space.id,
           name: meta.name || "Journal",
@@ -572,19 +770,16 @@ export class AppoSync {
     return journals;
   }
 
-  /** Saves the (encrypted) name of an online journal. */
+  /** Saves the (encrypted) name of an online journal of this account. */
   async saveJournalName(name: string, space?: string) {
     const state = await this.requireState();
+    if (state.owner && space === undefined) return; // someone else's journal
     const id = space ?? state.space ?? "main";
-    const meta = await this.db
-      .storage()
-      .encrypt(dataKeyToSerialized(state.dataKey), JSON.stringify({ name }));
-    await this.request(
-      "PUT",
-      `/spaces/${encodeURIComponent(id)}`,
-      { meta: JSON.stringify(meta) },
-      state.token
-    );
+    const row = (await this.spaceRows()).find((r) => r.id === id);
+    const meta = row
+      ? await this.readMeta(row).catch((): SpaceMeta => ({}))
+      : {};
+    await this.writeMeta(id, { ...meta, name });
   }
 
   /** Creates a new, empty online journal in the account. Returns its id. */
@@ -593,7 +788,8 @@ export class AppoSync {
       .replace(/\+/g, "-")
       .replace(/\//g, "_")
       .replace(/=+$/, "");
-    await this.saveJournalName(name, id);
+    // New journals get their own key, so they can be shared as they are.
+    await this.writeMeta(id, { name, key: generateDataKey() });
     return id;
   }
 
@@ -606,9 +802,14 @@ export class AppoSync {
     await this.setState({
       ...state,
       space: id === "main" ? undefined : id,
+      owner: undefined,
+      role: undefined,
+      journalKey: undefined,
+      epoch: undefined,
       seq: 0,
       pushAll: true
     });
+    await this.refreshJournalKey();
   }
 
   /** Deletes an online journal and everything in it from the server. */
@@ -627,8 +828,10 @@ export class AppoSync {
    * The signed-in session, to hand over to another local journal of the
    * same account (it stays encrypted in the device's key store).
    */
-  async exportSession() {
-    return this.requireState();
+  async exportSession(): Promise<AppoSyncState> {
+    const { username, token, dataKey, keyPair } = await this.requireState();
+    // The account only: which journal, and its key, is up to the receiver.
+    return { username, token, dataKey, keyPair, seq: 0 };
   }
 
   /**
@@ -650,9 +853,291 @@ export class AppoSync {
     await this.setState(null);
   }
 
+  /* ---------------------------- Sharing ---------------------------- */
+
+  /** Makes sure the account has its key pair (older accounts get one now). */
+  async ensureKeyPair(): Promise<UserKeyPair> {
+    const state = await this.requireState();
+    if (state.keyPair) return state.keyPair;
+    const key = dataKeyToSerialized(state.dataKey);
+    const storage = this.db.storage();
+    const read = () =>
+      this.request<{ publicKey?: string; privateKeyBox?: string }>(
+        "GET",
+        "/account",
+        undefined,
+        state.token
+      );
+    let account = await read();
+    if (!account.publicKey || !account.privateKeyBox) {
+      const pair = await generateUserKeyPair();
+      const box = await storage.encrypt(key, pair.privateKey);
+      await this.request(
+        "PUT",
+        "/account/keys",
+        { publicKey: pair.publicKey, privateKeyBox: JSON.stringify(box) },
+        state.token
+      ).catch((e) => {
+        // Another device was faster: use its keys.
+        if (!(e instanceof AppoSyncError) || e.status !== 409) throw e;
+      });
+      account = await read();
+    }
+    const keyPair = {
+      publicKey: account.publicKey!,
+      privateKey: await storage.decrypt(
+        key,
+        JSON.parse(account.privateKeyBox!) as Cipher<"base64">
+      )
+    };
+    await this.setState({ ...(await this.requireState()), keyPair });
+    return keyPair;
+  }
+
+  /** This account's security code, for others to compare. */
+  async mySecurityCode() {
+    return securityCode((await this.ensureKeyPair()).publicKey);
+  }
+
+  /** Journals other accounts share with this one, invites included. */
+  async listShares(): Promise<SharedJournal[]> {
+    const state = await this.requireState();
+    const pair = await this.ensureKeyPair();
+    const { shares } = await this.request<{
+      shares: {
+        owner: string;
+        ownerKey: string | null;
+        space: string;
+        role: "read" | "write";
+        status: "pending" | "accepted";
+        keyBox: string;
+        epoch: number;
+      }[];
+    }>("GET", "/shares", undefined, state.token);
+    const list: SharedJournal[] = [];
+    for (const share of shares) {
+      try {
+        const box = JSON.parse(await openSealed(pair, share.keyBox)) as {
+          key: string;
+          name?: string;
+        };
+        list.push({
+          owner: share.owner,
+          space: share.space,
+          name: box.name || "Journal",
+          role: share.role,
+          status: share.status,
+          journalKey: box.key,
+          epoch: share.epoch,
+          ownerCode: share.ownerKey ? await securityCode(share.ownerKey) : ""
+        });
+      } catch (e) {
+        this.logger.error(e, "Could not open a shared journal's key", {
+          owner: share.owner
+        });
+      }
+    }
+    return list;
+  }
+
+  async acceptShare(owner: string, space: string) {
+    const state = await this.requireState();
+    await this.request("POST", "/shares/accept", { owner, space }, state.token);
+  }
+
+  /** Declines an invite, or stops using a journal shared with you. */
+  async leaveShare(owner: string, space: string) {
+    const state = await this.requireState();
+    await this.request("POST", "/shares/leave", { owner, space }, state.token);
+  }
+
+  /** The session for a journal someone shares with this account. */
+  async sharedSession(share: SharedJournal): Promise<AppoSyncState> {
+    return {
+      ...(await this.exportSession()),
+      owner: share.owner,
+      space: share.space === "main" ? undefined : share.space,
+      journalKey: share.journalKey,
+      epoch: share.epoch,
+      role: share.role
+    };
+  }
+
+  /** Finds an account to invite, with its security code. */
+  async findAccount(email: string) {
+    const state = await this.requireState();
+    const found = await this.request<{ username: string; publicKey: string }>(
+      "GET",
+      `/users/key?email=${encodeURIComponent(email.trim().toLowerCase())}`,
+      undefined,
+      state.token
+    );
+    return {
+      email: found.username,
+      publicKey: found.publicKey,
+      code: await securityCode(found.publicKey)
+    };
+  }
+
+  private ownJournalId(state: AppoSyncState) {
+    if (state.owner)
+      throw new AppoSyncError(
+        "Only the owner can share this journal.",
+        "not_owner",
+        403
+      );
+    return state.space ?? "main";
+  }
+
+  /**
+   * Gives the open journal a new key of its own: the server copy is
+   * replaced by one encrypted with the new key, and the other devices and
+   * members fetch the key on their next sync. Used before sharing an older
+   * journal, and after removing someone.
+   */
+  private async rekey(name: string) {
+    const state = await this.requireState();
+    const id = this.ownJournalId(state);
+    const journalKey = generateDataKey();
+    const row = (await this.spaceRows()).find((r) => r.id === id);
+    const meta = row
+      ? await this.readMeta(row).catch((): SpaceMeta => ({}))
+      : {};
+    // The journal needs its details on the server before it can be reset.
+    if (!row || !row.meta)
+      await this.writeMeta(id, { ...meta, name: meta.name || name });
+    const { epoch } = await this.request<{ epoch: number }>(
+      "POST",
+      `/spaces/${encodeURIComponent(id)}/reset`,
+      {},
+      state.token
+    );
+    await this.writeMeta(id, {
+      ...meta,
+      name: meta.name || name,
+      key: journalKey
+    });
+    await this.setState({
+      ...(await this.requireState()),
+      journalKey,
+      epoch,
+      seq: 0,
+      pushAll: true
+    });
+    await this.withCurrentKey(() => this.push(true));
+    await this.setState({ ...(await this.requireState()), pushAll: false });
+    return journalKey;
+  }
+
+  private async seal(publicKey: string, journalKey: string, name: string) {
+    return sealTo(publicKey, JSON.stringify({ key: journalKey, name }));
+  }
+
+  /** People the open journal is shared with. */
+  async listMembers(): Promise<JournalMember[]> {
+    const state = await this.requireState();
+    const id = this.ownJournalId(state);
+    const { members } = await this.request<{
+      members: {
+        email: string;
+        publicKey: string | null;
+        role: "read" | "write";
+        status: "pending" | "accepted";
+      }[];
+    }>(
+      "GET",
+      `/spaces/${encodeURIComponent(id)}/shares`,
+      undefined,
+      state.token
+    ).catch((e) => {
+      if (e instanceof AppoSyncError && e.status === 404)
+        return { members: [] };
+      throw e;
+    });
+    return Promise.all(
+      members.map(async (m) => ({
+        email: m.email,
+        role: m.role,
+        status: m.status,
+        code: m.publicKey ? await securityCode(m.publicKey) : ""
+      }))
+    );
+  }
+
+  /**
+   * Shares the open journal with an account (found with `findAccount`), or
+   * changes their permission. The journal's key is sealed to their key.
+   */
+  async shareJournal(
+    account: { email: string; publicKey: string },
+    role: "read" | "write",
+    name: string
+  ) {
+    return this.mutex.runExclusive(async () => {
+      const state = await this.requireState();
+      const id = this.ownJournalId(state);
+      const journalKey = state.journalKey ?? (await this.rekey(name));
+      await this.request(
+        "POST",
+        `/spaces/${encodeURIComponent(id)}/shares`,
+        {
+          email: account.email,
+          role,
+          keyBox: await this.seal(account.publicKey, journalKey, name)
+        },
+        state.token
+      );
+    });
+  }
+
+  /**
+   * Stops sharing the open journal with someone. The journal then gets a
+   * new key, so what is written from now on stays out of their reach.
+   */
+  async removeMember(email: string, name: string) {
+    return this.mutex.runExclusive(async () => {
+      const state = await this.requireState();
+      const id = this.ownJournalId(state);
+      await this.request(
+        "DELETE",
+        `/spaces/${encodeURIComponent(id)}/shares?email=${encodeURIComponent(
+          email
+        )}`,
+        undefined,
+        state.token
+      );
+      const { members } = await this.request<{
+        members: {
+          email: string;
+          publicKey: string | null;
+          role: "read" | "write";
+        }[];
+      }>(
+        "GET",
+        `/spaces/${encodeURIComponent(id)}/shares`,
+        undefined,
+        state.token
+      );
+      const journalKey = await this.rekey(name);
+      for (const m of members) {
+        if (!m.publicKey) continue;
+        await this.request(
+          "POST",
+          `/spaces/${encodeURIComponent(id)}/shares`,
+          {
+            email: m.email,
+            role: m.role,
+            keyBox: await this.seal(m.publicKey, journalKey, name)
+          },
+          state.token
+        );
+      }
+    });
+  }
+
   private async pull(quiet = false) {
     const state = await this.requireState();
-    const key = dataKeyToSerialized(state.dataKey);
+    const key = dataKeyToSerialized(contentKey(state));
     let seq = state.seq;
     let received = 0;
     const conflicted: string[] = [];
@@ -748,8 +1233,8 @@ export class AppoSync {
   private async push(force?: boolean) {
     const state = await this.requireState();
     const storage = this.db.storage();
-    const key = dataKeyToSerialized(state.dataKey);
-    const hashId = await createItemIdHasher(state.dataKey, state.space);
+    const key = dataKeyToSerialized(contentKey(state));
+    const hashId = await createItemIdHasher(contentKey(state), state.space);
     let sent = 0;
 
     for await (const batch of this.db.syncer.sync.collector.collectPlain(
@@ -801,11 +1286,29 @@ export class AppoSync {
   }
 }
 
+export function normalizeEmail(value: string) {
+  const email = value.trim().toLowerCase();
+  if (
+    email.length > 254 ||
+    !/^[a-z0-9._%+-]{1,64}@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,}$/.test(
+      email
+    )
+  )
+    throw new AppoSyncError(
+      "Enter a valid e-mail address.",
+      "invalid_email",
+      400
+    );
+  return email;
+}
+
+/** An e-mail address, or the user name of an account made before e-mail. */
 export function normalizeUsername(value: string) {
   const username = value.trim().toLowerCase();
+  if (username.includes("@")) return normalizeEmail(username);
   if (!/^[a-z0-9][a-z0-9_.-]{2,31}$/.test(username))
     throw new AppoSyncError(
-      "Usernames are 3 to 32 characters: letters, numbers, dot, dash or underscore.",
+      "Enter the e-mail address of your account.",
       "invalid_username",
       400
     );

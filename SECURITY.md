@@ -33,17 +33,19 @@ Out of the box Appojournal is **local only**: no account, no sync, no payments, 
 
 You can turn on **online sync** in Settings → Online sync, and turn it off again at any time. It is end-to-end encrypted:
 
-1. You pick a **username** (no email) and an **online password**. The password never leaves your device: Argon2id (64 MiB) and HKDF turn it into an *auth key*, which is sent to sign in, and an *encryption key*, which is not.
+1. Your account name is your **e-mail address** (it is how others find you to share a journal; it is not used for password resets) and you pick an **online password**. The password never leaves your device: Argon2id (64 MiB) and HKDF turn it into an *auth key*, which is sent to sign in, and an *encryption key*, which is not.
 2. A random 256-bit **data key** encrypts every synced item (entries, notebooks, tags, settings), together with its type, before upload. The server stores it only wrapped by your encryption key and by your **recovery key**.
 3. The **recovery key** is shown once when you create the account. With it you can set a new password if you forget yours. Without the password *and* the recovery key, nobody can open the online copy, including us.
 4. Item ids are hashed with a key derived from the data key, so the server can't even tell which items belong together.
 5. The sync server runs on the same site (`/api`), so the Content-Security-Policy stays `connect-src 'self'`.
 
-What the sync server **can** see: your username, how many items you store and how big they are, when they change, and (as a keyed hash, for one hour, for rate limiting) your IP address. It cannot see any titles, text, notebooks, tags or attachments. The server code is in [`servers/sync`](./servers/sync); its README lists exactly what is stored.
+What the sync server **can** see: your e-mail address, who you share journals with and with which permission, how many items you store and how big they are, when they change, and (as a keyed hash, for one hour, for rate limiting) your IP address. It cannot see any titles, text, notebooks, tags or attachments. The server code is in [`servers/sync`](./servers/sync); its README lists exactly what is stored.
 
 **Writing from two devices.** While the app is open and visible it asks the server for news every 3 seconds, so a note open on two computers stays up to date. If both change the same note, the two texts are merged on the device, paragraph by paragraph; where both changed the same paragraph, both versions are kept. The fingerprints of earlier versions used for merging travel inside the encrypted item, so the server learns nothing new, only that the app is open.
 
 **Several journals.** You can keep more than one journal (`Name.appo`), on the device and in your account. On the device each journal is a separate encrypted database with its own random key; those keys are stored locked by your passphrase, and removing a journal erases its key and its database. In your account each journal is a separate *space* with a random id; its name is encrypted with your data key, so the server sees only how many journals you have, not what they are called.
+
+**Shared journals.** You can share an online journal with other accounts, by e-mail, as *read only* or *read and write*. A shared journal has its own random key. It is sealed (ECDH P-256 + AES-GCM) to each member's public key, so the server never has it. Each account shows a **security code** (Settings → Storage and sync); comparing codes with the other person, by phone or in person, proves that the server did not swap the keys. Removing a member gives the journal a new key, so they can't read what is written afterwards; a copy already on their device stays there. Read-only members are enforced by the server, which refuses their uploads.
 
 Attachments (images, files) are not synced yet; they stay on the device where you added them.
 

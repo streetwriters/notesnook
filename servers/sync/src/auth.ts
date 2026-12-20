@@ -32,6 +32,7 @@ import {
   HttpError,
   hmac,
   json,
+  normalizeEmail,
   normalizeUsername,
   now,
   randomBase64,
@@ -183,13 +184,17 @@ export async function register(
   if (env.REGISTRATION_OPEN === "false")
     throw new HttpError(403, "registration_closed");
   const body = await readJson(request, 16 * 1024);
-  const username = normalizeUsername(body.username);
+  // New accounts are an e-mail address.
+  const username = normalizeEmail(body.username);
   const salt = requireBase64(body.salt, "salt", 16, 32);
   const authKey = requireBase64(body.authKey, "authKey", 32, 64);
   const keyBundle = requireString(body.keyBundle, "keyBundle", MAX_KEY_BUNDLE);
 
   const ip = await ipKey(request, secret);
-  await checkLimit(db, "reg:" + ip, LIMITS.register);
+  await checkLimit(db, "reg:" + ip, {
+    ...LIMITS.register,
+    max: Number(env.REGISTER_PER_HOUR) || LIMITS.register.max
+  });
 
   const [recoveryVerifier, recoverySalt] = await recoveryColumns(
     body.recoveryAuthKey
@@ -296,8 +301,55 @@ export async function account(db: D1Database, env: Env, request: Request) {
     createdAt: user.created_at,
     keyBundle: user.key_bundle,
     hasRecoveryKey: !!user.recovery_verifier,
-    usage: { bytes: user.bytes, quota: quota(env) }
+    usage: { bytes: user.bytes, quota: quota(env) },
+    publicKey: user.public_key || undefined,
+    privateKeyBox: user.private_key_box || undefined
   });
+}
+
+const MAX_PUBLIC_KEY = 512;
+const MAX_PRIVATE_KEY_BOX = 4 * 1024;
+
+// PUT /api/account/keys { publicKey, privateKeyBox }
+// The user's key pair for sharing journals. The private key arrives
+// encrypted with the user's data key. It is set once.
+export async function setKeys(db: D1Database, request: Request) {
+  const user = await authenticate(db, request);
+  const body = await readJson(request, 16 * 1024);
+  const publicKey = requireBase64(
+    body.publicKey,
+    "publicKey",
+    32,
+    MAX_PUBLIC_KEY
+  );
+  const privateKeyBox = requireString(
+    body.privateKeyBox,
+    "privateKeyBox",
+    MAX_PRIVATE_KEY_BOX
+  );
+  const result = await db
+    .prepare(
+      `UPDATE users SET public_key = ?, private_key_box = ?
+       WHERE id = ? AND public_key IS NULL`
+    )
+    .bind(publicKey, privateKeyBox, user.id)
+    .run();
+  if (!result.meta?.changes) throw new HttpError(409, "keys_exist");
+  return json({ ok: true });
+}
+
+// GET /api/users/key?email= -> { username, publicKey }
+// To invite someone to a journal. Only signed-in users can ask.
+export async function publicKey(db: D1Database, request: Request, url: URL) {
+  await authenticate(db, request);
+  const username = normalizeUsername(url.searchParams.get("email"));
+  const row = await db
+    .prepare(`SELECT username, public_key FROM users WHERE username = ?`)
+    .bind(username)
+    .first<{ username: string; public_key: string | null }>();
+  if (!row) throw new HttpError(404, "no_such_user");
+  if (!row.public_key) throw new HttpError(409, "user_has_no_keys");
+  return json({ username: row.username, publicKey: row.public_key });
 }
 
 // PUT /api/account/password
@@ -319,15 +371,29 @@ export async function changePassword(db: D1Database, request: Request) {
     body.newRecoveryAuthKey === undefined
       ? [user.recovery_verifier, user.recovery_server_salt]
       : await recoveryColumns(body.newRecoveryAuthKey);
+  // The keys depend on the account name, so changing it (to an e-mail
+  // address) comes with new keys, like a new password.
+  const username =
+    body.newUsername === undefined
+      ? user.username
+      : normalizeEmail(body.newUsername);
+  if (username !== user.username) {
+    const taken = await db
+      .prepare(`SELECT id FROM users WHERE username = ?`)
+      .bind(username)
+      .first();
+    if (taken) throw new HttpError(409, "username_taken");
+  }
   const serverSalt = randomBase64(16);
   await db.batch([
     db
       .prepare(
-        `UPDATE users SET salt = ?, verifier = ?, server_salt = ?, key_bundle = ?,
-         recovery_verifier = ?, recovery_server_salt = ?
+        `UPDATE users SET username = ?, salt = ?, verifier = ?, server_salt = ?,
+         key_bundle = ?, recovery_verifier = ?, recovery_server_salt = ?
          WHERE id = ?`
       )
       .bind(
+        username,
         salt,
         await verifier(serverSalt, authKey),
         serverSalt,
@@ -366,6 +432,9 @@ export async function deleteAccount(
     db.prepare(`DELETE FROM items WHERE user_id = ?`).bind(user.id),
     db.prepare(`DELETE FROM files WHERE user_id = ?`).bind(user.id),
     db.prepare(`DELETE FROM spaces WHERE user_id = ?`).bind(user.id),
+    db
+      .prepare(`DELETE FROM shares WHERE owner_id = ? OR member_id = ?`)
+      .bind(user.id, user.id),
     db.prepare(`DELETE FROM sessions WHERE user_id = ?`).bind(user.id),
     db.prepare(`DELETE FROM users WHERE id = ?`).bind(user.id)
   ]);

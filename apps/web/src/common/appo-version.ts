@@ -24,7 +24,7 @@ import { APPO_CODENAME_FIRST_VERSION, APPO_CODENAMES } from "./appo-codenames";
  * so it is easy to see which build is loaded. Raise it by 0.01 in every
  * pull request; the code name follows from the version (appo-codenames.ts).
  */
-export const APPO_VERSION = "1.07";
+export const APPO_VERSION = "1.09";
 
 /** Code name of the running version (one motivational word), if any. */
 export function appoCodename(): string | undefined {
@@ -34,7 +34,7 @@ export function appoCodename(): string | undefined {
   return APPO_CODENAMES[index];
 }
 
-/** "v1.07 · f38c15b": version and the commit it was built from. */
+/** "v1.09 · f38c15b": version and the commit it was built from. */
 export function appoVersionLabel() {
   const hash = typeof GIT_HASH === "string" ? GIT_HASH : "";
   return `v${APPO_VERSION}${hash && hash !== "gitless" ? ` · ${hash}` : ""}`;

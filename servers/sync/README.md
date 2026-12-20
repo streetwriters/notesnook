@@ -12,7 +12,7 @@ notes, titles, notebooks, tags or attachments.
 
 | Data | Readable by the server? |
 | --- | --- |
-| Username | Yes |
+| Account name (an e-mail address; older accounts may have a username) | Yes |
 | Password | Never sent. The device sends an auth key derived with Argon2id; the server keeps only `SHA-256(server_salt : auth_key)` |
 | Encryption key | Never sent |
 | Key bundle (the data key, wrapped by the password key and by the recovery key) | No, ciphertext |
@@ -21,6 +21,10 @@ notes, titles, notebooks, tags or attachments.
 | Attachments | No, opaque blobs in R2 |
 | Journal names | No, encrypted; each journal (space) has a random id |
 | Sizes, write times, number of items | Yes |
+| Public key for sharing | Yes (it is public) |
+| Private key for sharing | No, encrypted with the data key |
+| Who shares which journal with whom, and the permission | Yes |
+| A journal's key, for each person it is shared with | No, sealed to that person's public key |
 | IP address | Only as a keyed hash, for up to one hour, for rate limiting |
 
 ## How it works
@@ -44,13 +48,30 @@ notes, titles, notebooks, tags or attachments.
   encrypted name, `DELETE /api/spaces/:id` (needs the auth key again)
   deletes a journal and its items. Push and pull take `?space=ID`; without
   it they use the first journal, so older apps keep working.
+* **Sharing.** Each account has an ECDH P-256 key pair: the public key is
+  stored as is, the private key encrypted with the data key
+  (`PUT /api/account/keys`, once). A shared journal has its own random key,
+  kept in its encrypted details. To invite someone, the owner looks up their
+  public key (`GET /api/users/key?email=`) and stores the journal key sealed
+  to it (`POST /api/spaces/:id/shares` with `{ email, role, keyBox }`). The
+  invited account sees it in `GET /api/shares` and accepts with
+  `POST /api/shares/accept` (or declines/leaves with `/api/shares/leave`).
+  Members push and pull with `?owner=EMAIL&space=ID`; the server checks the
+  share and refuses pushes from read-only members (`403 read_only`). Removing
+  someone (`DELETE /api/spaces/:id/shares?email=`) is followed by a new key:
+  `POST /api/spaces/:id/reset` empties the journal on the server and raises
+  its `epoch`, the owner uploads it again with the new key and reseals it to
+  the remaining members. Requests with an old `epoch` get `409
+  journal_rekeyed`, and the device fetches the new key. Both sides can show a
+  **security code** (SHA-256 of the public key, 20 digits) to compare, so a
+  server that swapped keys would be noticed.
 * **Files.** `PUT|GET|DELETE /api/files/:id`, up to 50 MB each.
 * **Account.** `GET /api/account`, `PUT /api/account/password` (re-wraps
   the key bundle and signs out other devices), `DELETE /api/account`
   (deletes everything, including files).
 * **Limits.** 250 MB per account by default (`QUOTA_BYTES`), 10 failed
   sign-ins per username and 30 per IP every 15 minutes, 5 sign-ups per IP
-  per hour. Set `REGISTRATION_OPEN=false` to stop new sign-ups.
+  per hour (`REGISTER_PER_HOUR`). Set `REGISTRATION_OPEN=false` to stop new sign-ups.
 
 The tables are created automatically on first use.
 
