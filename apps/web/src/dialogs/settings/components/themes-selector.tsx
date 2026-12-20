@@ -19,14 +19,13 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import { httpBatchLink } from "@trpc/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
-import { Box, Button, Flex, Input, Text } from "@theme-ui/components";
+import { Box, Button, Flex, Text } from "@theme-ui/components";
 import { CheckCircleOutline, Loading } from "../../../components/icons";
 import {
   THEME_COMPATIBILITY_VERSION,
   getPreviewColors,
   validateTheme
 } from "@notesnook/theme";
-import { debounce } from "@notesnook/common";
 import { useStore as useThemeStore } from "../../../stores/theme-store";
 import { useStore as useUserStore } from "../../../stores/user-store";
 import {
@@ -62,17 +61,9 @@ export function ThemesSelector() {
   );
 }
 
-const COLOR_SCHEMES = [
-  { id: "all", title: strings.all() },
-  { id: "dark", title: strings.dark() },
-  { id: "light", title: strings.light() }
-] as const;
-
 function ThemesList() {
-  const [searchQuery, setSearchQuery] = useState<string>();
-  const [colorScheme, setColorScheme] = useState<"all" | "dark" | "light">(
-    "all"
-  );
+  const [searchQuery] = useState<string>();
+  const [colorScheme] = useState<"all" | "dark" | "light">("all");
 
   const [isApplying, setIsApplying] = useState(false);
   const setCurrentTheme = useThemeStore((store) => store.setTheme);
@@ -94,6 +85,9 @@ function ThemesList() {
       filters
     },
     {
+      // Appojournal: the Notesnook theme store is not used (the app may only
+      // talk to its own server). Built-in themes and "Load from file" remain.
+      enabled: false,
       keepPreviousData: true,
       select: (themes) => ({
         pageParams: themes.pageParams,
@@ -150,35 +144,7 @@ function ThemesList() {
 
   return (
     <>
-      <Input
-        placeholder={strings.searchThemes()}
-        sx={{ mt: 2 }}
-        onChange={debounce((e) => setSearchQuery(e.target.value), 500)}
-      />
-      <Flex sx={{ justifyContent: "space-between", alignItems: "center" }}>
-        <Flex sx={{ mt: 2, gap: 1 }}>
-          {COLOR_SCHEMES.map((filter) => (
-            <Button
-              key={filter.id}
-              variant="secondary"
-              onClick={() => {
-                setColorScheme(filter.id);
-              }}
-              sx={{
-                borderRadius: 100,
-                minWidth: 50,
-                py: 1,
-                px: 2,
-                flexShrink: 0,
-                bg: colorScheme === filter.id ? "shade" : "transparent",
-                color: colorScheme === filter.id ? "accent" : "paragraph"
-              }}
-            >
-              {filter.title}
-            </Button>
-          ))}
-        </Flex>
-
+      <Flex sx={{ justifyContent: "flex-end", alignItems: "center" }}>
         <Flex sx={{ mt: 2, gap: 1 }}>
           <Button
             variant="secondary"

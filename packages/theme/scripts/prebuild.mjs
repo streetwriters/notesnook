@@ -71,6 +71,15 @@ function applyAppoLook(themeId, theme) {
     JSON.stringify(rest).split(look.accent.from).join(look.accent.to)
   );
   recolored.name = look.name;
+  // Credit Notesnook (GPL-3.0), but don't present the theme as theirs.
+  recolored.description = `The default ${recolored.colorScheme} theme for Appojournal`;
+  recolored.homepage = "https://github.com/informaticaetica/appoknox";
+  recolored.authors = [
+    {
+      name: "Appojournal (based on Notesnook by Streetwriters)",
+      url: "https://github.com/informaticaetica/appoknox"
+    }
+  ];
   for (const [scope, variants] of Object.entries(look.scopes)) {
     recolored.scopes[scope] = recolored.scopes[scope] || {};
     for (const [variant, colors] of Object.entries(variants)) {

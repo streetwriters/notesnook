@@ -48,8 +48,6 @@ import {
   Setting,
   SettingsGroup
 } from "./types";
-import { ProfileSettings } from "./profile-settings";
-import { AuthenticationSettings } from "./auth-settings";
 import { useStore as useUserStore } from "../../stores/user-store";
 import { OnlineSyncSettings } from "./online-sync-settings";
 import { BehaviourSettings } from "./behaviour-settings";
@@ -68,16 +66,12 @@ import {
 } from "./other-settings";
 import { AppearanceSettings } from "./appearance-settings";
 import { debounce, useIsFeatureAvailable, usePromise } from "@notesnook/common";
-import { SubscriptionSettings } from "./subscription-settings";
 import { ScopedThemeProvider } from "../../components/theme-provider";
 import { AppLockSettings } from "./app-lock-settings";
 import { BaseDialogProps, DialogManager } from "../../common/dialog-manager";
-import { ServersSettings } from "./servers-settings";
 import { strings } from "@notesnook/intl";
 import { mdToHtml } from "../../utils/md";
-import { InboxSettings } from "./inbox-settings";
 import { withFeatureCheck } from "../../common";
-import { NotesnookCircleSettings } from "./notesnook-circle-settings";
 import { hashNavigate } from "../../navigation";
 
 type SettingsDialogProps = BaseDialogProps<false> & {
@@ -140,9 +134,10 @@ const sectionGroups: SectionGroup[] = [
   }
 ];
 
+// Notesnook account, subscription, server, inbox and Circle settings are left
+// out on purpose: they have no section here and would otherwise still show up
+// in the settings search.
 const SettingsGroups = [
-  ...ProfileSettings,
-  ...AuthenticationSettings,
   ...OnlineSyncSettings,
   ...AppearanceSettings,
   ...BehaviourSettings,
@@ -156,11 +151,7 @@ const SettingsGroups = [
   ...EditorSettings,
   ...LegalSettings,
   ...SupportSettings,
-  ...AboutSettings,
-  ...SubscriptionSettings,
-  ...ServersSettings,
-  ...InboxSettings,
-  ...NotesnookCircleSettings
+  ...AboutSettings
 ];
 
 // Thoughts:

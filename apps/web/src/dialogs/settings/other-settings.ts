@@ -22,11 +22,17 @@ import { appVersion } from "../../utils/version";
 import { writeText } from "clipboard-polyfill";
 import { showToast } from "../../utils/toast";
 import { checkForUpdate, downloadUpdate } from "../../utils/updater";
-import { isMacStoreApp } from "../../utils/platform";
 import { clearLogs, downloadLogs } from "../../utils/logger";
 import { useAutoUpdateStore } from "../../hooks/use-auto-updater";
-import { IssueDialog } from "../issue-dialog";
 import { strings } from "@notesnook/intl";
+import {
+  DOCS_URL,
+  LICENSE_URL,
+  REPO_URL,
+  SECURITY_URL,
+  UPSTREAM_URL,
+  openNewIssue
+} from "../../common/project-links";
 import { desktop } from "../../common/desktop-bridge";
 import { TaskManager } from "../../common/task-manager";
 import { useStore as useSettingStore } from "../../stores/setting-store";
@@ -89,7 +95,9 @@ export const AboutSettings: SettingsGroup[] = [
         key: "release-track",
         title: strings.releaseTrack(),
         description: strings.releaseTrackDesc(),
+        // Appojournal ships a single release track (the master branch).
         isHidden: () =>
+          !IS_DESKTOP_APP ||
           useSettingStore.getState().isFlatpak ||
           useSettingStore.getState().isSnap ||
           useSettingStore.getState().isPortable,
@@ -158,119 +166,27 @@ export const AboutSettings: SettingsGroup[] = [
       {
         key: "source-code",
         title: strings.sourceCode(),
-        description: strings.sourceCodeDescription(),
+        description:
+          "Appojournal is free and open source (GPL-3.0). All of its code is on GitHub.",
         components: [
           {
             type: "button",
-            action: () => {
-              window.open(
-                "https://github.com/streetwriters/notesnook",
-                "_blank"
-              );
-            },
+            action: () => void window.open(REPO_URL, "_blank", "noopener"),
             title: strings.viewSourceCode(),
             variant: "secondary"
           }
         ]
       },
       {
-        key: "roadmap",
-        title: strings.roadmap(),
-        description: strings.roadmapDesc(),
+        key: "based-on-notesnook",
+        title: "Based on Notesnook",
+        description:
+          "Appojournal is a fork of Notesnook by Streetwriters, released under the same GPL-3.0 license. It is not affiliated with or supported by them.",
         components: [
           {
             type: "button",
-            action: () =>
-              void window.open("https://notesnook.com/roadmap", "_blank"),
-            title: strings.checkRoadmap(),
-            variant: "secondary"
-          }
-        ]
-      },
-      {
-        key: "available-on-mobile",
-        title: isMacStoreApp()
-          ? strings.availableOnIOS()
-          : strings.availableOnIOSAndAndroid(),
-        description: isMacStoreApp()
-          ? strings.availableOnIOSDescription()
-          : strings.availableOnIOSAndAndroidDescription(),
-        components: [
-          {
-            type: "button",
-            action: () =>
-              void window.open(
-                isMacStoreApp()
-                  ? "https://apps.apple.com/us/app/notesnook-take-private-notes/id1544027013"
-                  : "https://notesnook.com/downloads",
-                "_blank"
-              ),
-            title: strings.network.download(),
-            variant: "secondary"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    key: "community",
-    section: "about",
-    header: strings.community(),
-    settings: [
-      {
-        key: "telegram",
-        title: strings.joinTelegram(),
-        description: strings.joinTelegramDesc(),
-        components: [
-          {
-            type: "button",
-            action: () => void window.open("https://t.me/notesnook", "_blank"),
-            title: strings.joinTelegram(),
-            variant: "secondary"
-          }
-        ]
-      },
-      {
-        key: "mastodon",
-        title: strings.joinMastodon(),
-        description: strings.joinMastodonDesc(),
-        components: [
-          {
-            type: "button",
-            action: () =>
-              void window.open("https://fosstodon.org/@notesnook", "_blank"),
-            title: strings.follow(),
-            variant: "secondary"
-          }
-        ]
-      },
-      {
-        key: "twitter",
-        title: strings.followOnX(),
-        description: strings.followOnXDesc(),
-        components: [
-          {
-            type: "button",
-            action: () =>
-              void window.open("https://twitter.com/notesnook", "_blank"),
-            title: strings.follow(),
-            variant: "secondary"
-          }
-        ]
-      },
-      {
-        key: "discord",
-        title: strings.joinDiscord(),
-        description: strings.joinDiscordDesc(),
-        components: [
-          {
-            type: "button",
-            action: () =>
-              void window.open(
-                "https://discord.com/invite/zQBK97EE22",
-                "_blank"
-              ),
-            title: strings.joinCommunity(),
+            action: () => void window.open(UPSTREAM_URL, "_blank", "noopener"),
+            title: strings.open(),
             variant: "secondary"
           }
         ]
@@ -287,27 +203,13 @@ export const LegalSettings: SettingsGroup[] = [
     settings: [
       {
         key: "privacy-policy",
-        title: strings.privacyPolicy(),
-        description: strings.privacyPolicyDesc(),
+        title: "Privacy and security",
+        description:
+          "How Appojournal protects your journal, and what (if anything) leaves your device.",
         components: [
           {
             type: "button",
-            action: () =>
-              void window.open("https://notesnook.com/privacy", "_blank"),
-            title: strings.open(),
-            variant: "secondary"
-          }
-        ]
-      },
-      {
-        key: "tos",
-        title: strings.tos(),
-        description: strings.tosDesc(),
-        components: [
-          {
-            type: "button",
-            action: () =>
-              void window.open("https://notesnook.com/terms", "_blank"),
+            action: () => void window.open(SECURITY_URL, "_blank", "noopener"),
             title: strings.open(),
             variant: "secondary"
           }
@@ -320,11 +222,7 @@ export const LegalSettings: SettingsGroup[] = [
         components: [
           {
             type: "button",
-            action: () =>
-              void window.open(
-                "https://github.com/streetwriters/notesnook/blob/master/LICENSE",
-                "_blank"
-              ),
+            action: () => void window.open(LICENSE_URL, "_blank", "noopener"),
             title: strings.open(),
             variant: "secondary"
           }
@@ -343,36 +241,13 @@ export const SupportSettings: SettingsGroup[] = [
       {
         key: "report-issue",
         title: strings.reportAnIssue(),
-        description: strings.reportAnIssueDesc(),
+        description:
+          "Found a bug or have an idea? Open an issue on GitHub. Never paste journal content or your passphrase there.",
         components: [
           {
             type: "button",
-            action: () => IssueDialog.show({}),
+            action: () => openNewIssue(),
             title: strings.report(),
-            variant: "secondary"
-          }
-        ]
-      },
-      {
-        key: "email-us",
-        title: strings.emailSupport(),
-        description: strings.emailSupportDesc(),
-        components: [
-          {
-            type: "button",
-            action: async () => {
-              await navigator.clipboard.writeText("support@streetwriters.co");
-              showToast("info", strings.copied());
-            },
-            title: strings.copy(),
-            variant: "secondary"
-          },
-          {
-            type: "button",
-            action: () => {
-              window.open("mailto:support@streetwriters.co", "_blank");
-            },
-            title: strings.send(),
             variant: "secondary"
           }
         ]
@@ -380,12 +255,11 @@ export const SupportSettings: SettingsGroup[] = [
       {
         key: "docs",
         title: strings.documentation(),
-        description: strings.documentationDesc(),
+        description: "Read the guide to Appojournal on GitHub.",
         components: [
           {
             type: "button",
-            action: () =>
-              void window.open("https://notesnook.com/help/", "_blank"),
+            action: () => void window.open(DOCS_URL, "_blank", "noopener"),
             title: strings.open(),
             variant: "secondary"
           }
