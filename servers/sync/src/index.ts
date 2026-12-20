@@ -22,6 +22,8 @@ import { init } from "./db";
 import * as files from "./files";
 import * as spaces from "./spaces";
 import * as shares from "./shares";
+import * as verify from "./verify";
+import * as admin from "./admin";
 import * as sync from "./sync";
 import { Env } from "./types";
 import { HttpError, errorResponse, json } from "./util";
@@ -45,7 +47,9 @@ export async function handleApi(
         ok: true,
         sync: !!env.DB,
         files: !!env.FILES,
-        alerts: alerts.alertsEnabled(env)
+        alerts: alerts.alertsEnabled(env),
+        verifyEmail: verify.verificationEnabled(env),
+        admin: admin.adminEmails(env).length > 0
       });
 
     const secret = await init(env.DB);
@@ -56,6 +60,20 @@ export async function handleApi(
         return await auth.params(db, secret, url);
       case "POST /api/auth/register":
         return await auth.register(db, secret, env, request, waitUntil);
+      case "POST /api/auth/email-code":
+        return await verify.sendCode(
+          db,
+          secret,
+          env,
+          request,
+          await auth.ipKey(request, secret)
+        );
+      case "POST /api/auth/first-access":
+        return await admin.firstAccess(db, secret, env, request);
+      case "GET /api/admin/users":
+        return await admin.listUsers(db, env, request);
+      case "DELETE /api/admin/users":
+        return await admin.deleteUser(db, env, request, url);
       case "POST /api/auth/login":
         return await auth.login(
           db,
@@ -81,7 +99,7 @@ export async function handleApi(
       case "GET /api/account":
         return await auth.account(db, env, request);
       case "PUT /api/account/password":
-        return await auth.changePassword(db, request);
+        return await auth.changePassword(db, secret, env, request);
       case "PUT /api/account/keys":
         return await auth.setKeys(db, request);
       case "GET /api/users/key":

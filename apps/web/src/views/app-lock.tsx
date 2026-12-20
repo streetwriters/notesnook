@@ -41,6 +41,10 @@ import {
 } from "../interfaces/key-store";
 import { strings } from "@notesnook/intl";
 import { DialogManager } from "../common/dialog-manager";
+import {
+  checkFirstAccess,
+  setStartSignIn
+} from "../common/start-sign-in-state";
 
 export const MIN_PASSPHRASE_LENGTH = 10;
 
@@ -278,6 +282,220 @@ export default function AppLock(props: PropsWithChildren<unknown>) {
  * nothing on this device can be read without it.
  */
 function SetupPassphrase() {
+  const [mode, setMode] = useState<"new" | "signin">("new");
+  return (
+    <Flex
+      sx={{
+        alignItems: "center",
+        justifyContent: "center",
+        height: "100%",
+        flexDirection: "column",
+        overflowY: "auto",
+        gap: 2,
+        py: 3
+      }}
+    >
+      <Lock size={80} sx={{ opacity: 0.2 }} />
+      <Flex
+        sx={{
+          gap: 1,
+          p: 1,
+          bg: "var(--background-secondary)",
+          borderRadius: 100,
+          mt: 2
+        }}
+      >
+        <Button
+          id="start-new"
+          variant={mode === "new" ? "accent" : "secondary"}
+          sx={{ borderRadius: 100, px: 3 }}
+          onClick={() => setMode("new")}
+        >
+          New on this device
+        </Button>
+        <Button
+          id="start-signin"
+          variant={mode === "signin" ? "accent" : "secondary"}
+          sx={{ borderRadius: 100, px: 3 }}
+          onClick={() => setMode("signin")}
+        >
+          Sign in with email and password
+        </Button>
+      </Flex>
+      {mode === "new" ? <NewPassphrase /> : <StartSignIn />}
+    </Flex>
+  );
+}
+
+/** Makes this device's lock from a password. */
+async function lockDeviceWith(password: string) {
+  const { register, activate } = useKeyStore.getState();
+  await register({
+    type: "password",
+    id: "password",
+    salt: window.crypto.getRandomValues(new Uint8Array(16)),
+    iterations: undefined,
+    kdf: "argon2id"
+  });
+  await activate({ type: "password", id: "password", password });
+}
+
+/**
+ * Sign in to an online account from the start screen. The online password
+ * also locks this device. The admin's first access, with the temporary
+ * password, asks for a new password right away.
+ */
+function StartSignIn() {
+  const [error, setError] = useState<string>();
+  const [busy, setBusy] = useState(false);
+  const [first, setFirst] = useState<{ email: string; setupToken: string }>();
+  const emailRef = useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
+  const newRef = useRef<HTMLInputElement>(null);
+  const confirmRef = useRef<HTMLInputElement>(null);
+
+  const submit = async () => {
+    setError(undefined);
+    try {
+      if (first) {
+        const password = newRef.current?.value || "";
+        if (password.length < MIN_PASSPHRASE_LENGTH)
+          return setError(
+            `Use at least ${MIN_PASSPHRASE_LENGTH} characters. A few random words work well.`
+          );
+        if (password !== confirmRef.current?.value)
+          return setError("The passwords don't match.");
+        setBusy(true);
+        setStartSignIn({ kind: "first", password, ...first });
+        await lockDeviceWith(password);
+        return;
+      }
+      const email = (emailRef.current?.value || "").trim().toLowerCase();
+      const password = passwordRef.current?.value || "";
+      if (!email || !password)
+        return setError("Enter your email and password.");
+      setBusy(true);
+      const setupToken = await checkFirstAccess(email, password);
+      if (setupToken) {
+        // Temporary password: it must be replaced now.
+        setFirst({ email, setupToken });
+        setBusy(false);
+        return;
+      }
+      if (password.length < MIN_PASSPHRASE_LENGTH)
+        throw new Error("Wrong email or password.");
+      setStartSignIn({ kind: "login", email, password });
+      await lockDeviceWith(password);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+      setBusy(false);
+    }
+  };
+
+  const onEnter = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter") submit();
+  };
+
+  return (
+    <>
+      <Text variant="heading" mt={2} sx={{ fontSize: 30, textAlign: "center" }}>
+        {first ? "Choose your new password" : "Sign in"}
+      </Text>
+      <Text
+        variant="body"
+        mb={2}
+        sx={{
+          textAlign: "center",
+          fontSize: "title",
+          color: "var(--paragraph-secondary)",
+          maxWidth: 520,
+          px: 2
+        }}
+      >
+        {first
+          ? `First access for ${first.email}: the temporary password can't be kept. Choose your own; it also locks this device. You will get a recovery key to save.`
+          : "Your online journals, end-to-end encrypted. Your password also locks this device, so it is the only one to remember."}
+      </Text>
+      {busy ? (
+        <Loading />
+      ) : first ? (
+        <>
+          <Field
+            inputRef={newRef}
+            id="start-new-password"
+            autoFocus
+            required
+            autoComplete="new-password"
+            sx={{ width: ["95%", "95%", "25%"] }}
+            placeholder="New password"
+            type="password"
+          />
+          <Field
+            inputRef={confirmRef}
+            id="start-confirm-password"
+            required
+            autoComplete="new-password"
+            sx={{ width: ["95%", "95%", "25%"] }}
+            placeholder="Repeat new password"
+            type="password"
+            onKeyUp={onEnter}
+          />
+          <Button
+            variant="accent"
+            id="start-signin-submit"
+            sx={{ borderRadius: 100, px: 30 }}
+            onClick={submit}
+          >
+            Save password and continue
+          </Button>
+        </>
+      ) : (
+        <>
+          <Field
+            inputRef={emailRef}
+            id="start-email"
+            autoFocus
+            required
+            type="email"
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            sx={{ width: ["95%", "95%", "25%"] }}
+            placeholder="Email"
+          />
+          <Field
+            inputRef={passwordRef}
+            id="start-password"
+            required
+            autoComplete="current-password"
+            sx={{ width: ["95%", "95%", "25%"] }}
+            placeholder="Password"
+            type="password"
+            onKeyUp={onEnter}
+          />
+          <Button
+            variant="accent"
+            id="start-signin-submit"
+            sx={{ borderRadius: 100, px: 30 }}
+            onClick={submit}
+          >
+            Sign in
+          </Button>
+          <Text
+            variant="subBody"
+            sx={{ textAlign: "center", maxWidth: 420, px: 2 }}
+          >
+            No account yet? Choose "New on this device", then "Online" when
+            asked where to keep the journal.
+          </Text>
+        </>
+      )}
+      {error && <ErrorText error={error} />}
+    </>
+  );
+}
+
+function NewPassphrase() {
   const [error, setError] = useState<string>();
   const [isSaving, setIsSaving] = useState(false);
   const passwordRef = useRef<HTMLInputElement>(null);
@@ -295,15 +513,7 @@ function SetupPassphrase() {
 
     setIsSaving(true);
     try {
-      const { register, activate } = useKeyStore.getState();
-      await register({
-        type: "password",
-        id: "password",
-        salt: window.crypto.getRandomValues(new Uint8Array(16)),
-        iterations: undefined,
-        kdf: "argon2id"
-      });
-      await activate({ type: "password", id: "password", password });
+      await lockDeviceWith(password);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -312,22 +522,12 @@ function SetupPassphrase() {
   }, []);
 
   return (
-    <Flex
-      sx={{
-        alignItems: "center",
-        justifyContent: "center",
-        height: "100%",
-        flexDirection: "column",
-        overflowY: "auto",
-        gap: 2
-      }}
-    >
-      <Lock size={100} sx={{ opacity: 0.2 }} />
+    <>
       <Text
         data-test-id="setup-passphrase-title"
         variant="heading"
-        mt={25}
-        sx={{ fontSize: 36, textAlign: "center" }}
+        mt={2}
+        sx={{ fontSize: 30, textAlign: "center" }}
       >
         Choose a passphrase
       </Text>
@@ -387,6 +587,6 @@ function SetupPassphrase() {
         </>
       )}
       {error && <ErrorText error={error} />}
-    </Flex>
+    </>
   );
 }

@@ -65,6 +65,20 @@ export interface Env {
   RESEND_API_KEY?: string;
   /** Sender. Default "Appojournal <onboarding@resend.dev>". */
   ALERT_EMAIL_FROM?: string;
+  /**
+   * Sender of verification codes, on a domain verified in Resend, e.g.
+   * "Appojournal <noreply@digireale.com>". With RESEND_API_KEY it turns on
+   * e-mail verification for new accounts.
+   */
+  MAIL_FROM?: string;
+  /** The admin account's e-mail (comma-separated for several). */
+  ADMIN_EMAIL?: string;
+  /**
+   * Temporary password (secret) for the admin's first access. It only
+   * starts the creation of the admin account, which then needs a new
+   * password, and stops working once the account exists.
+   */
+  ADMIN_TEMP_PASSWORD?: string;
   /** Time zone used in the alert. Default Europe/Rome. */
   ALERT_TIMEZONE?: string;
   /** Override of the Resend endpoint, for tests. */

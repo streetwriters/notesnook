@@ -17,6 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { hasStartSignIn, runStartSignIn } from "./common/start-sign-in";
 import React, { useEffect } from "react";
 import { useStore } from "./stores/app-store";
 import { useStore as useUserStore } from "./stores/user-store";
@@ -72,8 +73,10 @@ export default function AppEffects() {
         await updateLastSynced();
         await initUser();
         await useOnlineSyncStore.getState().init();
+        // Signed in from the start screen: finish that first.
+        if (hasStartSignIn()) await runStartSignIn();
         // First run: name the journal and choose local or online.
-        if (!useOnlineSyncStore.getState().journalName)
+        else if (!useOnlineSyncStore.getState().journalName)
           await JournalSetupDialog.show({});
         // await resetNotices();
 

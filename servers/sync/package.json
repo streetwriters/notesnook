@@ -5,10 +5,10 @@
   "private": true,
   "license": "GPL-3.0-or-later",
   "scripts": {
-    "dev": "mkdir -p .site && echo ok > .site/index.html && cd ../.. && wrangler pages dev servers/sync/.site --d1=DB --r2=FILES --port 8788 --persist-to servers/sync/.wrangler --binding REGISTER_PER_HOUR=100",
+    "dev": "mkdir -p .site && echo ok > .site/index.html && cd ../.. && wrangler pages dev servers/sync/.site --d1=DB --r2=FILES --port 8788 --persist-to servers/sync/.wrangler --binding REGISTER_PER_HOUR=100 --binding ADMIN_EMAIL=admin@example.com --binding ADMIN_TEMP_PASSWORD=temporary-pass-1",
     "test": "node --test test/*.test.mjs",
     "typecheck": "tsc -p .",
-    "dev:alerts": "mkdir -p .site && echo ok > .site/index.html && cd ../.. && wrangler pages dev servers/sync/.site --d1=DB --r2=FILES --port 8788 --persist-to servers/sync/.wrangler --binding ALERT_EMAIL_TO=owner@example.com --binding RESEND_API_KEY=test-key --binding RESEND_API_URL=http://127.0.0.1:8799/emails"
+    "dev:alerts": "mkdir -p .site && echo ok > .site/index.html && cd ../.. && wrangler pages dev servers/sync/.site --d1=DB --r2=FILES --port 8788 --persist-to servers/sync/.wrangler --binding ALERT_EMAIL_TO=owner@example.com --binding RESEND_API_KEY=test-key --binding RESEND_API_URL=http://127.0.0.1:8799/emails --binding \"MAIL_FROM=Appojournal <noreply@example.com>\" --binding REGISTER_PER_HOUR=100"
   },
   "devDependencies": {
     "wrangler": "^4.0.0",

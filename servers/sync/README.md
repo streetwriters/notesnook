@@ -90,6 +90,30 @@ The tables are created automatically on first use.
 Without the `DB` binding the app still works in local-only mode, and
 `/api/*` answers `503 sync_not_configured`.
 
+## Optional: verify e-mail addresses
+
+With `MAIL_FROM` (a sender on a domain verified in Resend, e.g.
+`Appojournal <noreply@digireale.com>`) and `RESEND_API_KEY`, new accounts
+and changes of e-mail need a 6-digit code sent to the address
+(`POST /api/auth/email-code`, then `emailCode` in the request). Codes are
+stored only as an HMAC, last 15 minutes and allow 5 tries. Without these
+variables sign-up works without a code. `/api/health` shows `verifyEmail`.
+
+## Optional: an admin account
+
+`ADMIN_EMAIL` names the admin (comma-separated for several). The admin can
+list accounts (e-mail, creation date, journals, space used) with
+`GET /api/admin/users` and delete one with `DELETE /api/admin/users?email=`.
+The admin cannot read any journal.
+
+The admin account is created by its owner on first access: set the secret
+`ADMIN_TEMP_PASSWORD`, then on the app's start screen sign in with the admin
+e-mail and that password. `POST /api/auth/first-access` checks it and returns
+a 30-minute setup token; the app asks for a new password at once and creates
+the account with it (keys made on the device, recovery key shown). The
+temporary password is never the account's password and stops working once
+the account exists; remove the secret afterwards.
+
 ## Optional: e-mail alert on every sign-in
 
 The site owner can get an e-mail each time the app is unlocked with the

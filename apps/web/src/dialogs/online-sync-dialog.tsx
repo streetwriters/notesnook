@@ -16,7 +16,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Box, Button, Checkbox, Flex, Label, Text } from "@theme-ui/components";
 import Dialog from "../components/dialog";
 import Field from "../components/field";
@@ -29,6 +29,14 @@ export type OnlineSyncMode = "signup" | "login" | "recover";
 
 type OnlineSyncDialogProps = BaseDialogProps<OnlineSyncMode | false> & {
   mode: OnlineSyncMode;
+  /** Fills in the e-mail. */
+  email?: string;
+  /** Shown at the start (e.g. why the sign-in from the start screen failed). */
+  initialError?: string;
+  /** The admin's first access: create the account at once with this. */
+  firstAccess?: { email: string; password: string; setupToken: string };
+  /** Gets the password that worked. */
+  onPassword?: (password: string) => void;
 };
 
 const MIN_PASSWORD = 10;
@@ -61,11 +69,26 @@ export const OnlineSyncDialog = DialogManager.register(
   function OnlineSyncDialog(props: OnlineSyncDialogProps) {
     const { onClose } = props;
     const [mode, setMode] = useState<OnlineSyncMode>(props.mode);
-    const [error, setError] = useState<string>();
-    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState<string | undefined>(props.initialError);
+    const [loading, setLoading] = useState(!!props.firstAccess);
     const [recoveryKey, setRecoveryKey] = useState<string>();
     const [saved, setSaved] = useState(false);
+    /** The address a verification code was sent to (sign-up only). */
+    const [codeSentTo, setCodeSentTo] = useState<string>();
     const text = TEXT[mode];
+
+    useEffect(() => {
+      const first = props.firstAccess;
+      if (!first) return;
+      db.appoSync
+        .signup(first.email, first.password, undefined, first.setupToken)
+        .then((result) => setRecoveryKey(result.recoveryKey))
+        .catch((err) => {
+          setError(err instanceof Error ? err.message : String(err));
+          setLoading(false);
+        });
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     if (recoveryKey) {
       return (
@@ -149,7 +172,7 @@ export const OnlineSyncDialog = DialogManager.register(
         positiveButton={{
           form: "onlineSyncForm",
           type: "submit",
-          text: text.submit,
+          text: mode === "signup" && !codeSentTo ? "Continue" : text.submit,
           loading,
           disabled: loading
         }}
@@ -176,7 +199,20 @@ export const OnlineSyncDialog = DialogManager.register(
               }
               setLoading(true);
               if (mode === "signup") {
-                const result = await db.appoSync.signup(username, password);
+                const email = username.trim().toLowerCase();
+                if (codeSentTo !== email) {
+                  // First step: send a code to prove the address is theirs.
+                  if (await db.appoSync.sendEmailCode(email)) {
+                    setCodeSentTo(email);
+                    setLoading(false);
+                    return;
+                  }
+                }
+                const result = await db.appoSync.signup(
+                  username,
+                  password,
+                  codeSentTo === email ? get("emailCode") : undefined
+                );
                 setRecoveryKey(result.recoveryKey);
                 setLoading(false);
                 return;
@@ -188,6 +224,7 @@ export const OnlineSyncDialog = DialogManager.register(
                   get("recoveryKey"),
                   password
                 );
+              props.onPassword?.(password);
               onClose(mode);
             } catch (err) {
               setError(err instanceof Error ? err.message : String(err));
@@ -198,6 +235,7 @@ export const OnlineSyncDialog = DialogManager.register(
           <Field
             id="username"
             name="username"
+            defaultValue={props.email}
             label="Email"
             type={mode === "signup" ? "email" : "text"}
             autoFocus
@@ -205,6 +243,7 @@ export const OnlineSyncDialog = DialogManager.register(
             autoComplete="username"
             autoCapitalize="none"
             spellCheck={false}
+            onChange={() => setCodeSentTo(undefined)}
             helpText={
               mode === "signup"
                 ? "Your account is your email address. Others use it to share journals with you. Your notes stay encrypted: the server never sees them."
@@ -241,6 +280,20 @@ export const OnlineSyncDialog = DialogManager.register(
               label="Confirm password"
               required
               autoComplete="new-password"
+              sx={{ mt: 1 }}
+            />
+          )}
+          {mode === "signup" && codeSentTo && (
+            <Field
+              id="emailCode"
+              name="emailCode"
+              label="Code from the email"
+              required
+              autoFocus
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              placeholder="6 digits"
+              helpText={`We sent a 6-digit code to ${codeSentTo}. It expires in 15 minutes. Not there? Check spam, or change the address to get a new one.`}
               sx={{ mt: 1 }}
             />
           )}
@@ -284,6 +337,9 @@ export const OnlineSyncDialog = DialogManager.register(
   }
 );
 
-export function showOnlineSyncDialog(mode: OnlineSyncMode) {
-  return OnlineSyncDialog.show({ mode });
+export function showOnlineSyncDialog(
+  mode: OnlineSyncMode,
+  options: Omit<OnlineSyncDialogProps, "mode" | "onClose"> = {}
+) {
+  return OnlineSyncDialog.show({ mode, ...options });
 }

@@ -47,6 +47,8 @@ What the sync server **can** see: your e-mail address, who you share journals wi
 
 **Shared journals.** You can share an online journal with other accounts, by e-mail, as *read only* or *read and write*. A shared journal has its own random key. It is sealed (ECDH P-256 + AES-GCM) to each member's public key, so the server never has it. Each account shows a **security code** (Settings → Storage and sync); comparing codes with the other person, by phone or in person, proves that the server did not swap the keys. Removing a member gives the journal a new key, so they can't read what is written afterwards; a copy already on their device stays there. Read-only members are enforced by the server, which refuses their uploads.
 
+**E-mail verification and admin.** The site can require a code sent to your e-mail before an account is created. The site's admin can see the list of accounts (e-mail, date, number of journals, space used) and delete an account, but, like the server, cannot read any journal.
+
 Attachments (images, files) are not synced yet; they stay on the device where you added them.
 
 Your **local passphrase** and auto-lock work the same in both modes. Signing out of sync keeps your entries on the device.
