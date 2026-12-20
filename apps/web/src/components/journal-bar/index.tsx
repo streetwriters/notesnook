@@ -27,7 +27,7 @@ import {
 import { useStore as useAppStore } from "../../stores/app-store";
 import { JournalsDialog } from "../../dialogs/journals-dialog";
 import { SettingsDialog } from "../../dialogs/settings";
-import { appoVersionLabel } from "../../common/appo-version";
+import { appoCodename, appoVersionLabel } from "../../common/appo-version";
 
 export const JOURNAL_BAR_HEIGHT = 30;
 
@@ -152,7 +152,7 @@ export function JournalBar() {
       </Button>
       <Text
         id="appo-version"
-        title="Appojournal version"
+        title={`Appojournal ${appoVersionLabel()} «${appoCodename() ?? ""}»`}
         sx={{
           fontSize: "subBody",
           color: "#edc16b",
@@ -161,6 +161,19 @@ export function JournalBar() {
         }}
       >
         {appoVersionLabel()}
+        {appoCodename() && (
+          <Text
+            as="span"
+            sx={{
+              display: ["none", "none", "inline"],
+              fontStyle: "italic",
+              color: "inherit",
+              fontSize: "inherit"
+            }}
+          >
+            {` · ${appoCodename()}`}
+          </Text>
+        )}
       </Text>
     </Flex>
   );
