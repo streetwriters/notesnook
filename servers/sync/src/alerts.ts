@@ -82,12 +82,8 @@ export async function unlock(
     throw new HttpError(429, "too_many_alerts");
   await db.batch([
     db.prepare(`DELETE FROM attempts WHERE at < ?`).bind(t - 60 * 60 * 1000),
-    db
-      .prepare(`INSERT INTO attempts (key, at) VALUES (?, ?)`)
-      .bind("alert:" + ip, t),
-    db
-      .prepare(`INSERT INTO attempts (key, at) VALUES (?, ?)`)
-      .bind("alert:*", t)
+    db.prepare(`INSERT INTO attempts (key, at) VALUES (?, ?)`).bind("alert:" + ip, t),
+    db.prepare(`INSERT INTO attempts (key, at) VALUES (?, ?)`).bind("alert:*", t)
   ]);
   await queueAlert(env, request, waitUntil, "unlock");
   return json({ ok: true, sent: true }, 202);
@@ -183,22 +179,19 @@ async function sendAlert(
     username,
     env.ALERT_TIMEZONE || "Europe/Rome"
   );
-  const res = await fetch(
-    env.RESEND_API_URL || "https://api.resend.com/emails",
-    {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${env.RESEND_API_KEY}`,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        from: env.ALERT_EMAIL_FROM || "Appojournal <onboarding@resend.dev>",
-        to: env.ALERT_EMAIL_TO!.split(",").map((s) => s.trim()),
-        subject,
-        text,
-        html
-      })
-    }
-  );
+  const res = await fetch(env.RESEND_API_URL || "https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${env.RESEND_API_KEY}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      from: env.ALERT_EMAIL_FROM || "Appojournal <onboarding@resend.dev>",
+      to: env.ALERT_EMAIL_TO!.split(",").map((s) => s.trim()),
+      subject,
+      text,
+      html
+    })
+  });
   if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
 }

@@ -17,7 +17,11 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 export class HttpError extends Error {
-  constructor(public status: number, public code: string, message?: string) {
+  constructor(
+    public status: number,
+    public code: string,
+    message?: string
+  ) {
     super(message || code);
   }
 }
@@ -137,8 +141,7 @@ export function requireBase64(
 ): string {
   if (typeof value !== "string" || !BASE64_RE.test(value))
     throw new HttpError(400, "invalid_" + field);
-  const bytes =
-    Math.floor((value.length * 3) / 4) - (value.match(/=/g) || []).length;
+  const bytes = Math.floor((value.length * 3) / 4) - (value.match(/=/g) || []).length;
   if (bytes < minBytes || bytes > maxBytes)
     throw new HttpError(400, "invalid_" + field);
   return value;
@@ -149,11 +152,7 @@ export function requireString(
   field: string,
   maxLength: number
 ): string {
-  if (
-    typeof value !== "string" ||
-    value.length === 0 ||
-    value.length > maxLength
-  )
+  if (typeof value !== "string" || value.length === 0 || value.length > maxLength)
     throw new HttpError(400, "invalid_" + field);
   return value;
 }
@@ -164,7 +163,8 @@ export const ITEM_ID_RE = /^[A-Za-z0-9_-]{1,128}$/;
 export function normalizeUsername(value: unknown): string {
   if (typeof value !== "string") throw new HttpError(400, "invalid_username");
   const username = value.trim().toLowerCase();
-  if (!USERNAME_RE.test(username)) throw new HttpError(400, "invalid_username");
+  if (!USERNAME_RE.test(username))
+    throw new HttpError(400, "invalid_username");
   return username;
 }
 

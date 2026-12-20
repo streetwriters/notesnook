@@ -27,11 +27,7 @@ const MAX_FILE_BYTES = 50 * 1024 * 1024;
 
 function bucket(env: Env) {
   if (!env.FILES)
-    throw new HttpError(
-      503,
-      "files_not_configured",
-      "File storage is not set up"
-    );
+    throw new HttpError(503, "files_not_configured", "File storage is not set up");
   return env.FILES;
 }
 
