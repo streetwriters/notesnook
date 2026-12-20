@@ -28,6 +28,7 @@ export * from "./grouping.js";
 export * from "./has-require.js";
 export * from "./hostname.js";
 export * from "./html-diff.js";
+export * from "./html-merge.js";
 export * from "./html-parser.js";
 export * from "./html-rewriter.js";
 export * from "./http.js";

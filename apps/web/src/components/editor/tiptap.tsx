@@ -22,6 +22,7 @@ import "@notesnook/editor/styles/katex.min.css";
 import "@notesnook/editor/styles/katex-fonts.css";
 import "@notesnook/editor/styles/fonts.css";
 import {
+  TextSelection,
   Toolbar,
   useTiptap,
   Editor,
@@ -789,6 +790,7 @@ function toIEditor(editor: Editor): IEditor {
     undo: () => editor.commands.undo(),
     redo: () => editor.commands.redo(),
     updateContent: (content) => {
+      const before = editor.state.doc;
       const { from, to } = editor.state.selection;
       editor
         ?.chain()
@@ -798,9 +800,37 @@ function toIEditor(editor: Editor): IEditor {
           return true;
         })
         .setContent(content, false, { preserveWhitespace: true })
-        .setTextSelection({
-          from,
-          to
+        .command(({ tr }) => {
+          // Keep the cursor on the same text when the change (for example
+          // text from another device) is above or before it.
+          const after = tr.doc;
+          const start = before.content.findDiffStart(after.content);
+          const end = before.content.findDiffEnd(after.content);
+          let endA = end?.a ?? 0;
+          let endB = end?.b ?? 0;
+          if (start !== null && start !== undefined) {
+            // Repeated text can make the two ends overlap the start.
+            const overlap = start - Math.min(endA, endB);
+            if (overlap > 0) {
+              endA += overlap;
+              endB += overlap;
+            }
+          }
+          const map = (pos: number) => {
+            if (start === null || start === undefined || !end || pos < start)
+              return pos;
+            if (pos >= endA) return pos + (endB - endA);
+            return Math.min(pos, endB);
+          };
+          const size = after.content.size;
+          const clamp = (pos: number) => Math.max(0, Math.min(pos, size));
+          tr.setSelection(
+            TextSelection.between(
+              after.resolve(clamp(map(from))),
+              after.resolve(clamp(map(to)))
+            )
+          );
+          return true;
         })
         .run();
     },

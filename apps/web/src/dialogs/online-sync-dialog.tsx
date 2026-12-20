@@ -27,7 +27,7 @@ import { showToast } from "../utils/toast";
 
 export type OnlineSyncMode = "signup" | "login" | "recover";
 
-type OnlineSyncDialogProps = BaseDialogProps<boolean> & {
+type OnlineSyncDialogProps = BaseDialogProps<OnlineSyncMode | false> & {
   mode: OnlineSyncMode;
 };
 
@@ -77,7 +77,7 @@ export const OnlineSyncDialog = DialogManager.register(
           positiveButton={{
             text: "Done",
             disabled: !saved,
-            onClick: () => onClose(true)
+            onClick: () => onClose(mode)
           }}
         >
           <Text
@@ -188,7 +188,7 @@ export const OnlineSyncDialog = DialogManager.register(
                   get("recoveryKey"),
                   password
                 );
-              onClose(true);
+              onClose(mode);
             } catch (err) {
               setError(err instanceof Error ? err.message : String(err));
               setLoading(false);

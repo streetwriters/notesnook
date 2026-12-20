@@ -50,8 +50,9 @@ export const JournalSetupDialog = DialogManager.register(
     const finish = async (chosen: Mode | undefined) => {
       await store.setJournalName(name);
       onClose(true);
-      if (chosen === "online" && (await showOnlineSyncDialog("signup")))
-        await useOnlineSyncStore.getState().onSignedIn();
+      if (chosen !== "online") return;
+      const result = await showOnlineSyncDialog("signup");
+      if (result) await useOnlineSyncStore.getState().onSignedIn(result);
     };
 
     return (
@@ -95,7 +96,7 @@ export const JournalSetupDialog = DialogManager.register(
         {!renameOnly && (
           <Flex sx={{ flexDirection: "column", gap: 1, mt: 3 }}>
             <Text variant="subtitle">Where do you want to keep it?</Text>
-            <Choice
+            <ChoiceButton
               id="journal-mode-local"
               selected={mode === "local"}
               onClick={() => setMode("local")}
@@ -103,7 +104,7 @@ export const JournalSetupDialog = DialogManager.register(
               title="Local only"
               text="Only on this device, encrypted with your passphrase. Nothing is sent anywhere. Export backups to keep it safe."
             />
-            <Choice
+            <ChoiceButton
               id="journal-mode-online"
               selected={mode === "online"}
               disabled={!store.available}
@@ -123,7 +124,7 @@ export const JournalSetupDialog = DialogManager.register(
   }
 );
 
-function Choice(props: {
+export function ChoiceButton(props: {
   id: string;
   selected: boolean;
   disabled?: boolean;

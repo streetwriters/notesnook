@@ -104,6 +104,8 @@ type Options = {
   compressor: () => Promise<ICompressor>;
   maxNoteVersions: () => Promise<number | undefined>;
   batchSize: number;
+  /** Name of the SQLite database. Appojournal keeps one per journal. */
+  databaseName?: string;
 };
 
 // const DIFFERENCE_THRESHOLD = 20 * 1000;
@@ -363,7 +365,7 @@ class Database {
     await initializeDatabase(
       this.sql().withTables(),
       new NNMigrationProvider(),
-      "notesnook"
+      this.options.databaseName || "notesnook"
     );
     await this.onInit(this.sql() as unknown as Kysely<RawDatabaseSchema>);
     await this.initCollections();
@@ -415,11 +417,14 @@ class Database {
       this.disconnectSSE();
     });
 
-    this._sql = (await createDatabase<RawDatabaseSchema>("notesnook", {
-      ...this.options.sqliteOptions,
-      migrationProvider: new NNMigrationProvider(),
-      onInit: (db) => this.onInit(db)
-    })) as unknown as Kysely<DatabaseSchema>;
+    this._sql = (await createDatabase<RawDatabaseSchema>(
+      this.options.databaseName || "notesnook",
+      {
+        ...this.options.sqliteOptions,
+        migrationProvider: new NNMigrationProvider(),
+        onInit: (db) => this.onInit(db)
+      }
+    )) as unknown as Kysely<DatabaseSchema>;
     this.databaseReady.resolve(this._sql);
 
     await this.sanitizer.init();

@@ -58,7 +58,7 @@ import {
   downloadAttachment,
   previewImageAttachment
 } from "../../common/attachments";
-import { EVENTS } from "@notesnook/core";
+import { EVENTS, mergeHtml3, textBeforeMerge } from "@notesnook/core";
 import { db } from "../../common/db";
 import Titlebox, { resizeTextarea } from "./title-box";
 import Config from "../../utils/config";
@@ -297,14 +297,24 @@ function EditorView({
         const isContent =
           item.type === "tiptap" && item.noteId === session.note.id;
         const isNote = item.type === "note" && item.id === session.note.id;
+        if (isContent && !item.locked) {
+          // Text from another device. Merge it with what is in the editor
+          // now, including keystrokes not saved yet, so nothing is lost.
+          const current = editor.getContent();
+          const before = textBeforeMerge.get(item.id);
+          const next =
+            before !== undefined && current !== before
+              ? mergeHtml3(before, current, item.data)
+              : item.data;
+          if (!session.content)
+            session.content = { type: "tiptap", data: next };
+          else session.content.data = next;
+          if (next !== current) editor.updateContent(next);
+          if (next !== item.data)
+            deferredSave(session.id, session.id, false, next);
+          return;
+        }
         if (isContent && lastChangedTime.current < item.dateModified) {
-          if (!item.locked) {
-            if (!session.content)
-              session.content = { type: "tiptap", data: item.data };
-            else session.content.data = item.data;
-            return editor.updateContent(item.data);
-          }
-
           const result = await db.vault
             .decryptContent(item)
             .catch(() => db.eventManager.publish(EVENTS.vaultLocked));

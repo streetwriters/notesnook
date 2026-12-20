@@ -20,6 +20,7 @@ import * as alerts from "./alerts";
 import * as auth from "./auth";
 import { init } from "./db";
 import * as files from "./files";
+import * as spaces from "./spaces";
 import * as sync from "./sync";
 import { Env } from "./types";
 import { HttpError, errorResponse, json } from "./util";
@@ -55,9 +56,23 @@ export async function handleApi(
       case "POST /api/auth/register":
         return await auth.register(db, secret, env, request, waitUntil);
       case "POST /api/auth/login":
-        return await auth.login(db, secret, env, request, "password", waitUntil);
+        return await auth.login(
+          db,
+          secret,
+          env,
+          request,
+          "password",
+          waitUntil
+        );
       case "POST /api/auth/recover":
-        return await auth.login(db, secret, env, request, "recovery", waitUntil);
+        return await auth.login(
+          db,
+          secret,
+          env,
+          request,
+          "recovery",
+          waitUntil
+        );
       case "POST /api/alerts/unlock":
         return await alerts.unlock(db, env, request, waitUntil);
       case "POST /api/auth/logout":
@@ -69,16 +84,28 @@ export async function handleApi(
       case "DELETE /api/account":
         return await auth.deleteAccount(db, env, request);
       case "POST /api/sync/push":
-        return await sync.push(db, env, request);
+        return await sync.push(db, env, request, url);
       case "GET /api/sync/pull":
         return await sync.pull(db, request, url);
+      case "GET /api/spaces":
+        return await spaces.list(db, request);
+    }
+
+    const space = /^\/api\/spaces\/([^/]+)$/.exec(path);
+    if (space) {
+      if (method === "PUT") return await spaces.put(db, request, space[1]);
+      if (method === "DELETE")
+        return await spaces.remove(db, request, space[1]);
     }
 
     const file = /^\/api\/files\/([^/]+)$/.exec(path);
     if (file) {
-      if (method === "PUT") return await files.upload(db, env, request, file[1]);
-      if (method === "GET") return await files.download(db, env, request, file[1]);
-      if (method === "DELETE") return await files.remove(db, env, request, file[1]);
+      if (method === "PUT")
+        return await files.upload(db, env, request, file[1]);
+      if (method === "GET")
+        return await files.download(db, env, request, file[1]);
+      if (method === "DELETE")
+        return await files.remove(db, env, request, file[1]);
     }
     throw new HttpError(404, "not_found");
   } catch (e) {

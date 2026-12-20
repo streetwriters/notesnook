@@ -18,7 +18,9 @@ async function call(method, path, { token, body, raw } = {}) {
     body: raw ?? (body ? JSON.stringify(body) : undefined)
   });
   const type = res.headers.get("content-type") || "";
-  const data = type.includes("json") ? await res.json() : await res.arrayBuffer();
+  const data = type.includes("json")
+    ? await res.json()
+    : await res.arrayBuffer();
   return { status: res.status, data, headers: res.headers };
 }
 
@@ -67,7 +69,9 @@ test("login", async () => {
     body: { username, authKey: b64(32) }
   });
   assert.equal(wrong.status, 401);
-  const r = await call("POST", "/api/auth/login", { body: { username, authKey } });
+  const r = await call("POST", "/api/auth/login", {
+    body: { username, authKey }
+  });
   assert.equal(r.status, 200);
   assert.equal(r.data.keyBundle, "bundle-1");
   const acc = await call("GET", "/api/account", { token: r.data.token });
@@ -80,24 +84,40 @@ test("login", async () => {
 
 test("requests without a token are refused", async () => {
   assert.equal((await call("GET", "/api/sync/pull")).status, 401);
-  assert.equal((await call("GET", "/api/account", { token: b64(32) })).status, 401);
+  assert.equal(
+    (await call("GET", "/api/account", { token: b64(32) })).status,
+    401
+  );
 });
 
 test("push and pull", async () => {
   const p1 = await call("POST", "/api/sync/push", {
     token,
-    body: { items: [{ id: "a", data: "cipher-a" }, { id: "b", data: "cipher-b" }] }
+    body: {
+      items: [
+        { id: "a", data: "cipher-a" },
+        { id: "b", data: "cipher-b" }
+      ]
+    }
   });
   assert.equal(p1.status, 200);
   assert.equal(p1.data.seq, 2);
   const all = await call("GET", "/api/sync/pull?since=0", { token });
-  assert.deepEqual(all.data.items.map((i) => i.id), ["a", "b"]);
+  assert.deepEqual(
+    all.data.items.map((i) => i.id),
+    ["a", "b"]
+  );
   assert.equal(all.data.more, false);
 
   // update a, delete b
   await call("POST", "/api/sync/push", {
     token,
-    body: { items: [{ id: "a", data: "cipher-a2" }, { id: "b", data: null }] }
+    body: {
+      items: [
+        { id: "a", data: "cipher-a2" },
+        { id: "b", data: null }
+      ]
+    }
   });
   const since = await call("GET", "/api/sync/pull?since=2", { token });
   assert.deepEqual(since.data.items, [
@@ -122,7 +142,9 @@ test("push validation", async () => {
   assert.equal(bad.status, 400);
   const many = await call("POST", "/api/sync/push", {
     token,
-    body: { items: Array.from({ length: 101 }, (_, i) => ({ id: "i" + i, data: "x" })) }
+    body: {
+      items: Array.from({ length: 101 }, (_, i) => ({ id: "i" + i, data: "x" }))
+    }
   });
   assert.equal(many.status, 413);
 });
@@ -140,11 +162,18 @@ test("files", async () => {
 });
 
 test("change password keeps data and ends other sessions", async () => {
-  const other = (await call("POST", "/api/auth/login", { body: { username, authKey } })).data.token;
+  const other = (
+    await call("POST", "/api/auth/login", { body: { username, authKey } })
+  ).data.token;
   const newAuthKey = b64(32);
   const wrong = await call("PUT", "/api/account/password", {
     token,
-    body: { authKey: b64(32), newSalt: b64(16), newAuthKey, newKeyBundle: "bundle-2" }
+    body: {
+      authKey: b64(32),
+      newSalt: b64(16),
+      newAuthKey,
+      newKeyBundle: "bundle-2"
+    }
   });
   assert.equal(wrong.status, 403);
   const r = await call("PUT", "/api/account/password", {
@@ -152,13 +181,21 @@ test("change password keeps data and ends other sessions", async () => {
     body: { authKey, newSalt: b64(16), newAuthKey, newKeyBundle: "bundle-2" }
   });
   assert.equal(r.status, 200);
-  assert.equal((await call("GET", "/api/account", { token: other })).status, 401);
-  const login = await call("POST", "/api/auth/login", { body: { username, authKey: newAuthKey } });
+  assert.equal(
+    (await call("GET", "/api/account", { token: other })).status,
+    401
+  );
+  const login = await call("POST", "/api/auth/login", {
+    body: { username, authKey: newAuthKey }
+  });
   assert.equal(login.data.keyBundle, "bundle-2");
   const pulled = await call("GET", "/api/sync/pull", { token });
   assert.equal(pulled.data.items.length, 2);
 
-  const del = await call("DELETE", "/api/account", { token, body: { authKey: newAuthKey } });
+  const del = await call("DELETE", "/api/account", {
+    token,
+    body: { authKey: newAuthKey }
+  });
   assert.equal(del.status, 200);
   assert.equal((await call("GET", "/api/account", { token })).status, 401);
 });
@@ -168,7 +205,13 @@ test("recovery key signs in and resets the password", async () => {
   const pw = b64(32);
   const rk = b64(32);
   await call("POST", "/api/auth/register", {
-    body: { username: name, salt, authKey: pw, recoveryAuthKey: rk, keyBundle: "kb-1" }
+    body: {
+      username: name,
+      salt,
+      authKey: pw,
+      recoveryAuthKey: rk,
+      keyBundle: "kb-1"
+    }
   });
   const wrong = await call("POST", "/api/auth/recover", {
     body: { username: name, recoveryAuthKey: b64(32) }
@@ -184,19 +227,150 @@ test("recovery key signs in and resets the password", async () => {
   const newPw = b64(32);
   const ch = await call("PUT", "/api/account/password", {
     token: r.data.token,
-    body: { recoveryAuthKey: rk, newSalt: b64(16), newAuthKey: newPw, newKeyBundle: "kb-2" }
+    body: {
+      recoveryAuthKey: rk,
+      newSalt: b64(16),
+      newAuthKey: newPw,
+      newKeyBundle: "kb-2"
+    }
   });
   assert.equal(ch.status, 200);
-  assert.equal((await call("POST", "/api/auth/login", { body: { username: name, authKey: pw } })).status, 401);
-  assert.equal((await call("POST", "/api/auth/login", { body: { username: name, authKey: newPw } })).status, 200);
+  assert.equal(
+    (
+      await call("POST", "/api/auth/login", {
+        body: { username: name, authKey: pw }
+      })
+    ).status,
+    401
+  );
+  assert.equal(
+    (
+      await call("POST", "/api/auth/login", {
+        body: { username: name, authKey: newPw }
+      })
+    ).status,
+    200
+  );
   // the old recovery key still works when no new one was set
-  assert.equal((await call("POST", "/api/auth/recover", { body: { username: name, recoveryAuthKey: rk } })).status, 200);
+  assert.equal(
+    (
+      await call("POST", "/api/auth/recover", {
+        body: { username: name, recoveryAuthKey: rk }
+      })
+    ).status,
+    200
+  );
 });
 
 test("failed logins are rate limited", async () => {
   const name = "rl" + randomBytes(4).toString("hex");
   let last;
   for (let i = 0; i < 11; i++)
-    last = await call("POST", "/api/auth/login", { body: { username: name, authKey: b64(32) } });
+    last = await call("POST", "/api/auth/login", {
+      body: { username: name, authKey: b64(32) }
+    });
   assert.equal(last.status, 429);
+});
+
+test("several journals (spaces) per account", async () => {
+  const name = "sp" + randomBytes(4).toString("hex");
+  const pw = b64(32);
+  const t = (
+    await call("POST", "/api/auth/register", {
+      body: { username: name, salt, authKey: pw, keyBundle: "kb" }
+    })
+  ).data.token;
+  // items in the main journal and in a second one are kept apart
+  await call("POST", "/api/sync/push", {
+    token: t,
+    body: { items: [{ id: "m1", data: "main-1" }] }
+  });
+  await call("POST", "/api/sync/push?space=j2", {
+    token: t,
+    body: { items: [{ id: "x1", data: "j2-1" }] }
+  });
+  const main = await call("GET", "/api/sync/pull?since=0", { token: t });
+  assert.deepEqual(
+    main.data.items.map((i) => i.id),
+    ["m1"]
+  );
+  const j2 = await call("GET", "/api/sync/pull?since=0&space=j2", { token: t });
+  assert.deepEqual(
+    j2.data.items.map((i) => i.id),
+    ["x1"]
+  );
+  assert.equal(
+    (await call("GET", "/api/sync/pull?space=../x", { token: t })).status,
+    400
+  );
+
+  // journal details are opaque blobs
+  assert.equal(
+    (
+      await call("PUT", "/api/spaces/main", {
+        token: t,
+        body: { meta: "enc-main" }
+      })
+    ).status,
+    200
+  );
+  assert.equal(
+    (
+      await call("PUT", "/api/spaces/j2", {
+        token: t,
+        body: { meta: "enc-j2" }
+      })
+    ).status,
+    200
+  );
+  await call("PUT", "/api/spaces/j2", {
+    token: t,
+    body: { meta: "enc-j2-renamed" }
+  });
+  const list = await call("GET", "/api/spaces", { token: t });
+  assert.deepEqual(
+    list.data.spaces.map((s) => [s.id, s.meta]),
+    [
+      ["main", "enc-main"],
+      ["j2", "enc-j2-renamed"]
+    ]
+  );
+
+  // deleting a journal needs the password and removes its items only
+  assert.equal(
+    (
+      await call("DELETE", "/api/spaces/j2", {
+        token: t,
+        body: { authKey: b64(32) }
+      })
+    ).status,
+    403
+  );
+  assert.equal(
+    (
+      await call("DELETE", "/api/spaces/j2", {
+        token: t,
+        body: { authKey: pw }
+      })
+    ).status,
+    200
+  );
+  assert.equal(
+    (await call("GET", "/api/sync/pull?since=0&space=j2", { token: t })).data
+      .items.length,
+    0
+  );
+  assert.equal(
+    (await call("GET", "/api/sync/pull?since=0", { token: t })).data.items
+      .length,
+    1
+  );
+  assert.deepEqual(
+    (await call("GET", "/api/spaces", { token: t })).data.spaces.map(
+      (s) => s.id
+    ),
+    ["main"]
+  );
+  const acc = await call("GET", "/api/account", { token: t });
+  assert.equal(acc.data.usage.bytes, "main-1".length);
 });
