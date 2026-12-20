@@ -52,6 +52,8 @@ class OnlineSyncStore extends BaseStore<OnlineSyncStore> {
   /** For a journal shared with you: the owner's email and your permission. */
   owner: string | undefined = undefined;
   role: "read" | "write" | undefined = undefined;
+  /** The signed-in account is this site's admin. */
+  isAdmin = false;
   /** Online mode was on, but the session ended: the user must sign in. */
   sessionExpired = false;
   /** Whether this server offers online sync at all. */
@@ -118,6 +120,12 @@ class OnlineSyncStore extends BaseStore<OnlineSyncStore> {
       loaded: true
     });
     this.set({ available: await db.appoSync.isAvailable() });
+    if (state?.token)
+      db.appoSync
+        .account()
+        .then((a) => this.set({ isAdmin: !!a.isAdmin }))
+        .catch(() => undefined);
+    else this.set({ isAdmin: false });
   };
 
   setJournalName = async (name: string) => {

@@ -75,6 +75,12 @@ const SCHEMA = [
     PRIMARY KEY (owner_id, space, member_id)
   )`,
   `CREATE INDEX IF NOT EXISTS shares_member ON shares (member_id)`,
+  `CREATE TABLE IF NOT EXISTS email_codes (
+    email TEXT PRIMARY KEY,
+    code_hash TEXT NOT NULL,
+    expires_at INTEGER NOT NULL,
+    tries INTEGER NOT NULL
+  )`,
   `CREATE TABLE IF NOT EXISTS attempts (key TEXT NOT NULL, at INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS attempts_key ON attempts (key, at)`
 ];

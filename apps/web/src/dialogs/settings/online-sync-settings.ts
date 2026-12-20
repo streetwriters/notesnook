@@ -136,7 +136,8 @@ export const OnlineSyncSettings: SettingsGroup[] = [
             title: "Set email",
             variant: "primary",
             action: async () => {
-              const ok = await showPasswordDialog({
+              let pending: { email: string; password: string } | undefined;
+              let ok = !!(await showPasswordDialog({
                 title: "Use your email as account name",
                 message:
                   "After this you sign in with your email address on every device.",
@@ -152,14 +153,61 @@ export const OnlineSyncSettings: SettingsGroup[] = [
                   }
                 },
                 validate: async ({ email, password }) => {
+                  if (await db.appoSync.sendEmailCode(email)) {
+                    pending = { email, password };
+                    return true;
+                  }
                   await db.appoSync.changeEmail(password, email);
                   return true;
                 }
-              });
+              }));
+              // The server verifies addresses: ask for the code it sent.
+              if (ok && pending) {
+                const { email, password } = pending;
+                ok = !!(await showPasswordDialog({
+                  title: "Enter the code",
+                  message: `We sent a 6-digit code to ${email}. It expires in 15 minutes.`,
+                  inputs: {
+                    code: {
+                      label: "Code from the email",
+                      type: "text",
+                      inputMode: "numeric",
+                      autoComplete: "one-time-code"
+                    }
+                  },
+                  validate: async ({ code }) => {
+                    await db.appoSync.changeEmail(password, email, code);
+                    return true;
+                  }
+                }));
+              }
               if (ok) {
                 await useOnlineSyncStore.getState().refresh();
                 showToast("success", "Your account now uses your email");
               }
+            }
+          }
+        ]
+      },
+      {
+        key: "online-sync-admin",
+        title: "Accounts (admin)",
+        keywords: ["admin", "accounts", "users"],
+        description:
+          "You are this site's admin. See every account (email, journals, space used) and remove one. Nobody, admin included, can read the journals.",
+        onStateChange: (listener) =>
+          useOnlineSyncStore.subscribe((s) => s.isAdmin, listener),
+        isHidden: () => !useOnlineSyncStore.getState().isAdmin,
+        components: [
+          {
+            type: "button",
+            title: "Manage accounts",
+            variant: "secondary",
+            action: async () => {
+              const { AdminAccountsDialog } = await import(
+                "../admin-accounts-dialog"
+              );
+              await AdminAccountsDialog.show({});
             }
           }
         ]

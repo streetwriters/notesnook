@@ -27,6 +27,8 @@ the device, so the server cannot decrypt anything.
 */
 
 import { WaitUntil, queueAlert } from "./alerts";
+import { checkCode } from "./verify";
+import { checkSetupToken, isAdmin } from "./admin";
 import { D1Database, Env, User } from "./types";
 import {
   HttpError,
@@ -56,7 +58,7 @@ const LIMITS = {
   register: { max: 5, window: 60 * 60 * 1000 }
 };
 
-async function ipKey(request: Request, secret: string) {
+export async function ipKey(request: Request, secret: string) {
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
   // Only a keyed hash of the IP is stored, and only for the rate limit window.
   return hmac(secret, "ip:" + ip);
@@ -199,6 +201,16 @@ export async function register(
   const [recoveryVerifier, recoverySalt] = await recoveryColumns(
     body.recoveryAuthKey
   );
+  const exists = await db
+    .prepare(`SELECT id FROM users WHERE username = ?`)
+    .bind(username)
+    .first();
+  if (exists) throw new HttpError(409, "username_taken");
+  // The address must be the person's own (when the site verifies e-mails).
+  // The admin's first access uses a token from the temporary password.
+  if (body.setupToken !== undefined)
+    await checkSetupToken(secret, env, username, body.setupToken);
+  else await checkCode(db, secret, env, username, body.emailCode);
 
   const serverSalt = randomBase64(16);
   const result = await db
@@ -302,6 +314,7 @@ export async function account(db: D1Database, env: Env, request: Request) {
     keyBundle: user.key_bundle,
     hasRecoveryKey: !!user.recovery_verifier,
     usage: { bytes: user.bytes, quota: quota(env) },
+    isAdmin: isAdmin(env, user.username),
     publicKey: user.public_key || undefined,
     privateKeyBox: user.private_key_box || undefined
   });
@@ -355,7 +368,12 @@ export async function publicKey(db: D1Database, request: Request, url: URL) {
 // PUT /api/account/password
 // The client re-wraps its data key with the new password and sends the new
 // bundle; notes themselves do not need re-encrypting. Other sessions end.
-export async function changePassword(db: D1Database, request: Request) {
+export async function changePassword(
+  db: D1Database,
+  secret: string,
+  env: Env,
+  request: Request
+) {
   const user = await authenticate(db, request);
   const body = await readJson(request, 16 * 1024);
   await confirmAuthKey(user, body);
@@ -383,6 +401,7 @@ export async function changePassword(db: D1Database, request: Request) {
       .bind(username)
       .first();
     if (taken) throw new HttpError(409, "username_taken");
+    await checkCode(db, secret, env, username, body.emailCode);
   }
   const serverSalt = randomBase64(16);
   await db.batch([
@@ -418,27 +437,31 @@ export async function deleteAccount(
   const user = await authenticate(db, request);
   const body = await readJson(request, 4 * 1024);
   await confirmAuthKey(user, body);
+  await removeUser(db, env, user.id);
+  return json({ ok: true });
+}
 
+/** Deletes an account and everything it stored, files included. */
+export async function removeUser(db: D1Database, env: Env, userId: number) {
   if (env.FILES) {
     const files = await db
       .prepare(`SELECT id FROM files WHERE user_id = ?`)
-      .bind(user.id)
+      .bind(userId)
       .all<{ id: string }>();
-    const keys = files.results.map((f) => `${user.id}/${f.id}`);
+    const keys = files.results.map((f) => `${userId}/${f.id}`);
     for (let i = 0; i < keys.length; i += 1000)
       await env.FILES.delete(keys.slice(i, i + 1000));
   }
   await db.batch([
-    db.prepare(`DELETE FROM items WHERE user_id = ?`).bind(user.id),
-    db.prepare(`DELETE FROM files WHERE user_id = ?`).bind(user.id),
-    db.prepare(`DELETE FROM spaces WHERE user_id = ?`).bind(user.id),
+    db.prepare(`DELETE FROM items WHERE user_id = ?`).bind(userId),
+    db.prepare(`DELETE FROM files WHERE user_id = ?`).bind(userId),
+    db.prepare(`DELETE FROM spaces WHERE user_id = ?`).bind(userId),
     db
       .prepare(`DELETE FROM shares WHERE owner_id = ? OR member_id = ?`)
-      .bind(user.id, user.id),
-    db.prepare(`DELETE FROM sessions WHERE user_id = ?`).bind(user.id),
-    db.prepare(`DELETE FROM users WHERE id = ?`).bind(user.id)
+      .bind(userId, userId),
+    db.prepare(`DELETE FROM sessions WHERE user_id = ?`).bind(userId),
+    db.prepare(`DELETE FROM users WHERE id = ?`).bind(userId)
   ]);
-  return json({ ok: true });
 }
 
 export function quota(env: Env) {

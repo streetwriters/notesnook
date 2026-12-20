@@ -222,6 +222,19 @@ export class AppoSync {
   }
 
   /** Whether this server offers online sync at all. */
+  /**
+   * Sends a verification code to `email`. Returns false when this server
+   * does not verify e-mail addresses (then no code is needed).
+   */
+  async sendEmailCode(email: string) {
+    const { required } = await this.request<{ required: boolean }>(
+      "POST",
+      "/auth/email-code",
+      { email: normalizeEmail(email) }
+    );
+    return required;
+  }
+
   async isAvailable() {
     try {
       const res = await fetch(`${this.baseUrl}/health`);
@@ -296,7 +309,13 @@ export class AppoSync {
    * which must be shown to the user once: it is the only way back in if the
    * password is lost.
    */
-  async signup(username: string, password: string) {
+  async signup(
+    username: string,
+    password: string,
+    emailCode?: string,
+    /** From the admin's first access with the temporary password. */
+    setupToken?: string
+  ) {
     username = normalizeEmail(username);
     const storage = this.db.storage();
     const salt = toBase64(randomBytes(16));
@@ -318,7 +337,9 @@ export class AppoSync {
         salt,
         authKey: keys.authKey,
         recoveryAuthKey: recovery.authKey,
-        keyBundle
+        keyBundle,
+        emailCode,
+        setupToken
       }
     );
     await this.setState({ username, token, dataKey, seq: 0, pushAll: true });
@@ -441,7 +462,7 @@ export class AppoSync {
    * Changes the account name to an e-mail address. The keys depend on the
    * name, so the device makes new ones from the same password.
    */
-  async changeEmail(password: string, email: string) {
+  async changeEmail(password: string, email: string, emailCode?: string) {
     const state = await this.requireState();
     const newName = normalizeEmail(email);
     const storage = this.db.storage();
@@ -465,6 +486,7 @@ export class AppoSync {
       {
         authKey: oldKeys.authKey,
         newUsername: newName,
+        emailCode,
         newSalt,
         newAuthKey: keys.authKey,
         newKeyBundle: await rewrapKeyBundle(
@@ -496,7 +518,35 @@ export class AppoSync {
       createdAt: number;
       hasRecoveryKey: boolean;
       usage: { bytes: number; quota: number };
+      isAdmin?: boolean;
     }>("GET", "/account", undefined, state.token);
+  }
+
+  /** Admin only: every account, with what it stores (never its content). */
+  async adminListUsers() {
+    const state = await this.requireState();
+    const { users } = await this.request<{
+      users: {
+        email: string;
+        createdAt: number;
+        bytes: number;
+        journals: number;
+        shares: number;
+        isAdmin: boolean;
+      }[];
+    }>("GET", "/admin/users", undefined, state.token);
+    return users;
+  }
+
+  /** Admin only: deletes an account and everything it stored. */
+  async adminDeleteUser(email: string) {
+    const state = await this.requireState();
+    await this.request(
+      "DELETE",
+      `/admin/users?email=${encodeURIComponent(email)}`,
+      undefined,
+      state.token
+    );
   }
 
   /**

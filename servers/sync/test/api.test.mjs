@@ -595,3 +595,62 @@ test("changing the account name to an e-mail address", async () => {
     200
   );
 });
+
+// Needs the server started with ADMIN_EMAIL=admin@example.com and
+// ADMIN_TEMP_PASSWORD=temporary-pass-1 (as `npm run dev` does).
+test("admin: first access with the temporary password, then accounts list", async () => {
+  const health = await call("GET", "/api/health");
+  if (!health.data.admin) return; // server started without an admin
+  const admin = "admin@example.com";
+  const wrong = await call("POST", "/api/auth/first-access", {
+    body: { email: admin, password: "not-it" }
+  });
+  assert.equal(wrong.status, 404);
+  const other = await call("POST", "/api/auth/first-access", {
+    body: { email: "someone@example.com", password: "temporary-pass-1" }
+  });
+  assert.equal(other.status, 404);
+  const first = await call("POST", "/api/auth/first-access", {
+    body: { email: admin, password: "temporary-pass-1" }
+  });
+  assert.equal(first.status, 200);
+  const adminKey = b64(32);
+  // The token only works for the admin's own e-mail.
+  const stolen = await call("POST", "/api/auth/register", {
+    body: { username: "thief@example.com", salt: b64(16), authKey: b64(32), keyBundle: "kb", setupToken: first.data.setupToken }
+  });
+  assert.equal(stolen.status, 403);
+  const reg = await call("POST", "/api/auth/register", {
+    body: { username: admin, salt: b64(16), authKey: adminKey, keyBundle: "kb", setupToken: first.data.setupToken }
+  });
+  assert.equal(reg.status, 201);
+  const adminToken = reg.data.token;
+  // Once the account exists, the temporary password no longer works.
+  const again = await call("POST", "/api/auth/first-access", {
+    body: { email: admin, password: "temporary-pass-1" }
+  });
+  assert.equal(again.status, 404);
+
+  const me = await call("GET", "/api/account", { token: adminToken });
+  assert.equal(me.data.isAdmin, true);
+  const list = await call("GET", "/api/admin/users", { token: adminToken });
+  assert.equal(list.status, 200);
+  assert.ok(list.data.users.some((u) => u.email === admin && u.isAdmin));
+
+  // Other accounts can't use the admin endpoints.
+  const victim = "victim" + randomBytes(4).toString("hex") + "@example.com";
+  const v = await call("POST", "/api/auth/register", {
+    body: { username: victim, salt: b64(16), authKey: b64(32), keyBundle: "kb" }
+  });
+  assert.equal(v.status, 201);
+  const notAdmin = await call("GET", "/api/admin/users", { token: v.data.token });
+  assert.equal(notAdmin.status, 403);
+  const del = await call("DELETE", `/api/admin/users?email=${encodeURIComponent(victim)}`, { token: adminToken });
+  assert.equal(del.status, 200);
+  const gone = await call("GET", "/api/account", { token: v.data.token });
+  assert.equal(gone.status, 401);
+
+  // Clean up, so the test can run again.
+  const bye = await call("DELETE", "/api/account", { token: adminToken, body: { authKey: adminKey } });
+  assert.equal(bye.status, 200);
+});
