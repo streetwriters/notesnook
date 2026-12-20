@@ -45,10 +45,10 @@ export async function list(db: D1Database, request: Request) {
   const user = await authenticate(db, request);
   const rows = await db
     .prepare(
-      `SELECT id, meta, created_at FROM spaces WHERE user_id = ? ORDER BY created_at`
+      `SELECT id, meta, created_at, epoch FROM spaces WHERE user_id = ? ORDER BY created_at`
     )
     .bind(user.id)
-    .all<{ id: string; meta: string; created_at: number }>();
+    .all<{ id: string; meta: string; created_at: number; epoch: number }>();
   // What each journal holds on the server (deletion markers not counted).
   const stats = await db
     .prepare(
@@ -66,15 +66,20 @@ export async function list(db: D1Database, request: Request) {
   const bySpace = new Map(stats.results.map((s) => [s.space, s]));
   // Accounts made before journals had details: the first journal exists
   // as soon as it holds something.
-  const list: { id: string; meta: string | null; created_at: number }[] =
-    rows.results;
+  const list: {
+    id: string;
+    meta: string | null;
+    created_at: number;
+    epoch: number;
+  }[] = rows.results;
   if (!list.some((r) => r.id === "") && bySpace.has(""))
-    list.unshift({ id: "", meta: null, created_at: 0 });
+    list.unshift({ id: "", meta: null, created_at: 0, epoch: 0 });
   return json({
     spaces: list.map((r) => ({
       id: apiId(r.id),
       meta: r.meta,
       createdAt: r.created_at,
+      epoch: r.epoch || 0,
       items: bySpace.get(r.id)?.items || 0,
       bytes: bySpace.get(r.id)?.bytes || 0,
       updatedAt: bySpace.get(r.id)?.updated_at || undefined
@@ -122,6 +127,9 @@ export async function remove(db: D1Database, request: Request, rawId: string) {
       .bind(user.id, id),
     db
       .prepare(`DELETE FROM spaces WHERE user_id = ? AND id = ?`)
+      .bind(user.id, id),
+    db
+      .prepare(`DELETE FROM shares WHERE owner_id = ? AND space = ?`)
       .bind(user.id, id),
     db
       .prepare(`UPDATE users SET bytes = MAX(0, bytes - ?) WHERE id = ?`)

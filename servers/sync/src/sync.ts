@@ -28,7 +28,7 @@ Conflicts are resolved on the device, which can decrypt and compare.
 import { authenticate, quota } from "./auth";
 import { D1Database, Env } from "./types";
 import { HttpError, ITEM_ID_RE, json, readJson } from "./util";
-import { spaceId } from "./spaces";
+import { resolveAccess } from "./shares";
 
 const MAX_ITEMS_PER_PUSH = 100;
 const MAX_ITEM_BYTES = 512 * 1024;
@@ -41,7 +41,8 @@ interface PushItem {
   data: string | null;
 }
 
-// POST /api/sync/push?space=  { items: [{ id, data }] }  ->  { seq }
+// POST /api/sync/push?space=&owner=&epoch=  { items: [{ id, data }] }  ->  { seq }
+// `owner` (an e-mail) is set for a journal someone else shares with you.
 export async function push(
   db: D1Database,
   env: Env,
@@ -49,7 +50,9 @@ export async function push(
   url: URL
 ) {
   const user = await authenticate(db, request);
-  const space = spaceId(url.searchParams.get("space"));
+  const access = await resolveAccess(db, user, url);
+  if (!access.canWrite) throw new HttpError(403, "read_only");
+  const { ownerId, space } = access;
   const body = await readJson<{ items?: unknown }>(request, MAX_PUSH_BYTES);
   if (!Array.isArray(body.items) || body.items.length === 0)
     throw new HttpError(400, "invalid_items");
@@ -75,13 +78,20 @@ export async function push(
     .prepare(
       `SELECT id, size FROM items WHERE user_id = ? AND id IN (${placeholders})`
     )
-    .bind(user.id, ...list.map((i) => i.id))
+    .bind(ownerId, ...list.map((i) => i.id))
     .all<{ id: string; size: number }>();
   const oldSizes = new Map(existing.results.map((r) => [r.id, r.size]));
   let delta = 0;
   for (const item of list)
     delta += (item.data?.length || 0) - (oldSizes.get(item.id) || 0);
-  if (delta > 0 && user.bytes + delta > quota(env))
+  // Shared journals count towards the owner's storage.
+  const owner = access.isOwner
+    ? user
+    : await db
+        .prepare(`SELECT bytes FROM users WHERE id = ?`)
+        .bind(ownerId)
+        .first<{ bytes: number }>();
+  if (delta > 0 && (owner?.bytes || 0) + delta > quota(env))
     throw new HttpError(507, "quota_exceeded", "Storage quota exceeded");
 
   // Reserve a block of sequence numbers in one atomic statement, so two
@@ -90,7 +100,7 @@ export async function push(
     .prepare(
       `UPDATE users SET seq = seq + ?, bytes = MAX(0, bytes + ?) WHERE id = ? RETURNING seq`
     )
-    .bind(list.length, delta, user.id)
+    .bind(list.length, delta, ownerId)
     .first<{ seq: number }>();
   if (!reserved) throw new HttpError(401, "unauthorized");
   const first = reserved.seq - list.length + 1;
@@ -107,7 +117,7 @@ export async function push(
              space = excluded.space, updated_at = excluded.updated_at`
         )
         .bind(
-          user.id,
+          ownerId,
           item.id,
           first + i,
           item.data,
@@ -123,7 +133,7 @@ export async function push(
 // GET /api/sync/pull?space=&since=N&limit=M  ->  { items: [{ id, seq, data }], seq, more }
 export async function pull(db: D1Database, request: Request, url: URL) {
   const user = await authenticate(db, request);
-  const space = spaceId(url.searchParams.get("space"));
+  const { ownerId, space } = await resolveAccess(db, user, url);
   const since = Math.max(
     0,
     Math.floor(Number(url.searchParams.get("since")) || 0)
@@ -140,7 +150,7 @@ export async function pull(db: D1Database, request: Request, url: URL) {
       `SELECT id, seq, data FROM items WHERE user_id = ? AND space = ? AND seq > ?
        ORDER BY seq LIMIT ?`
     )
-    .bind(user.id, space, since, limit)
+    .bind(ownerId, space, since, limit)
     .all<{ id: string; seq: number; data: string | null }>();
 
   // Keep responses small enough for slow phones.

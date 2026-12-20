@@ -57,6 +57,8 @@ export interface Env {
   QUOTA_BYTES?: string;
   /** Set to "false" to stop new sign-ups. */
   REGISTRATION_OPEN?: string;
+  /** New accounts per IP per hour (default 5). */
+  REGISTER_PER_HOUR?: string;
   /** E-mail address(es) that get an alert on every sign-in/unlock. */
   ALERT_EMAIL_TO?: string;
   /** Resend API key (secret). Alerts are off without it. */
@@ -81,4 +83,7 @@ export interface User {
   seq: number;
   bytes: number;
   created_at: number;
+  /** For sharing: the user's public key, and private key wrapped on the device. */
+  public_key: string | null;
+  private_key_box: string | null;
 }

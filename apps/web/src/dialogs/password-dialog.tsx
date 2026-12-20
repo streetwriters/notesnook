@@ -110,13 +110,13 @@ const PasswordDialog = DialogManager.register(function PasswordDialog<
         {Object.entries<FieldProps>(inputs).map(([id, input], index) => (
           <Field
             autoFocus={index === 0}
+            type="password"
             {...input}
             key={id}
             id={id}
             name={id}
             data-test-id={id}
             required
-            type="password"
           />
         ))}
 
