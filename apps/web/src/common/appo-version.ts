@@ -17,13 +17,24 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-/**
- * Appojournal's own version, shown in the top bar so it is easy to see
- * which build is loaded. Raise it by 0.01 in every pull request.
- */
-export const APPO_VERSION = "1.06";
+import { APPO_CODENAME_FIRST_VERSION, APPO_CODENAMES } from "./appo-codenames";
 
-/** "v1.01 · f38c15b": version and the commit it was built from. */
+/**
+ * Appojournal's own version, shown in the top bar and on the unlock screen
+ * so it is easy to see which build is loaded. Raise it by 0.01 in every
+ * pull request; the code name follows from the version (appo-codenames.ts).
+ */
+export const APPO_VERSION = "1.07";
+
+/** Code name of the running version (one motivational word), if any. */
+export function appoCodename(): string | undefined {
+  const index =
+    Math.round(parseFloat(APPO_VERSION) * 100) -
+    Math.round(parseFloat(APPO_CODENAME_FIRST_VERSION) * 100);
+  return APPO_CODENAMES[index];
+}
+
+/** "v1.07 · f38c15b": version and the commit it was built from. */
 export function appoVersionLabel() {
   const hash = typeof GIT_HASH === "string" ? GIT_HASH : "";
   return `v${APPO_VERSION}${hash && hash !== "gitless" ? ` · ${hash}` : ""}`;
