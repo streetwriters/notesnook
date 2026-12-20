@@ -22,6 +22,7 @@ import Dialog from "../components/dialog";
 import Field from "../components/field";
 import { BaseDialogProps, DialogManager } from "../common/dialog-manager";
 import { db } from "../common/db";
+import { checkFirstAccess } from "../common/start-sign-in-state";
 import { writeToClipboard } from "../utils/clipboard";
 import { showToast } from "../utils/toast";
 
@@ -75,6 +76,8 @@ export const OnlineSyncDialog = DialogManager.register(
     const [saved, setSaved] = useState(false);
     /** The address a verification code was sent to (sign-up only). */
     const [codeSentTo, setCodeSentTo] = useState<string>();
+    /** The admin's first access, found when signing in failed. */
+    const [firstAccess, setFirstAccess] = useState(props.firstAccess);
     const text = TEXT[mode];
 
     useEffect(() => {
@@ -200,6 +203,18 @@ export const OnlineSyncDialog = DialogManager.register(
               setLoading(true);
               if (mode === "signup") {
                 const email = username.trim().toLowerCase();
+                if (firstAccess && firstAccess.email === email) {
+                  const result = await db.appoSync.signup(
+                    email,
+                    password,
+                    undefined,
+                    firstAccess.setupToken
+                  );
+                  props.onPassword?.(password);
+                  setRecoveryKey(result.recoveryKey);
+                  setLoading(false);
+                  return;
+                }
                 if (codeSentTo !== email) {
                   // First step: send a code to prove the address is theirs.
                   if (await db.appoSync.sendEmailCode(email)) {
@@ -227,6 +242,25 @@ export const OnlineSyncDialog = DialogManager.register(
               props.onPassword?.(password);
               onClose(mode);
             } catch (err) {
+              // The admin's temporary password: the account is made now,
+              // with a new password.
+              const setupToken =
+                mode === "login"
+                  ? await checkFirstAccess(username, password)
+                  : undefined;
+              if (setupToken) {
+                setFirstAccess({
+                  email: username.trim().toLowerCase(),
+                  password: "",
+                  setupToken
+                });
+                setMode("signup");
+                setError(
+                  "First access: the temporary password can't be kept. Choose your own password."
+                );
+                setLoading(false);
+                return;
+              }
               setError(err instanceof Error ? err.message : String(err));
               setLoading(false);
             }
@@ -262,6 +296,7 @@ export const OnlineSyncDialog = DialogManager.register(
             />
           )}
           <Field
+            key={`password-${mode}`}
             id="password"
             name="password"
             type="password"
