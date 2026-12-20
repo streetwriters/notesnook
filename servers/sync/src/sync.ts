@@ -94,15 +94,17 @@ export async function push(
     .first<{ seq: number }>();
   if (!reserved) throw new HttpError(401, "unauthorized");
   const first = reserved.seq - list.length + 1;
+  const now = Date.now();
 
   await db.batch(
     list.map((item, i) =>
       db
         .prepare(
-          `INSERT INTO items (user_id, id, seq, data, size, space) VALUES (?, ?, ?, ?, ?, ?)
+          `INSERT INTO items (user_id, id, seq, data, size, space, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?)
            ON CONFLICT (user_id, id) DO UPDATE SET
              seq = excluded.seq, data = excluded.data, size = excluded.size,
-             space = excluded.space`
+             space = excluded.space, updated_at = excluded.updated_at`
         )
         .bind(
           user.id,
@@ -110,7 +112,8 @@ export async function push(
           first + i,
           item.data,
           item.data?.length || 0,
-          space
+          space,
+          now
         )
     )
   );

@@ -118,4 +118,9 @@ async function migrate(db: D1Database) {
       `CREATE INDEX IF NOT EXISTS items_space_seq ON items (user_id, space, seq)`
     )
     .run();
+  // v3: when each item was last written, to show when a journal was saved.
+  await db
+    .prepare(`ALTER TABLE items ADD COLUMN updated_at INTEGER`)
+    .run()
+    .catch(() => undefined);
 }

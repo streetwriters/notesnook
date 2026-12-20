@@ -335,6 +335,12 @@ test("several journals (spaces) per account", async () => {
       ["j2", "enc-j2-renamed"]
     ]
   );
+  // each journal says what the server holds for it
+  for (const s of list.data.spaces) {
+    assert.ok(s.items >= 1, `items in ${s.id}`);
+    assert.ok(s.bytes > 0, `bytes in ${s.id}`);
+    assert.ok(Math.abs(Date.now() - s.updatedAt) < 60_000, `time ${s.id}`);
+  }
 
   // deleting a journal needs the password and removes its items only
   assert.equal(

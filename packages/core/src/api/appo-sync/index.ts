@@ -67,7 +67,16 @@ export type AppoSyncState = {
 };
 
 /** One journal (.appo) stored online in the account. */
-export type OnlineJournal = { id: string; name: string; createdAt: number };
+export type OnlineJournal = {
+  id: string;
+  name: string;
+  createdAt: number;
+  /** What the server holds for this journal. */
+  items?: number;
+  bytes?: number;
+  /** When something was last saved to it on the server. */
+  updatedAt?: number;
+};
 
 export type AppoSyncOptions = {
   type: "full" | "fetch" | "send";
@@ -520,21 +529,35 @@ export class AppoSync {
   async listJournals(): Promise<OnlineJournal[]> {
     const state = await this.requireState();
     const { spaces } = await this.request<{
-      spaces: { id: string; meta: string; createdAt: number }[];
+      spaces: {
+        id: string;
+        meta: string | null;
+        createdAt: number;
+        items?: number;
+        bytes?: number;
+        updatedAt?: number;
+      }[];
     }>("GET", "/spaces", undefined, state.token);
     const key = dataKeyToSerialized(state.dataKey);
     const journals: OnlineJournal[] = [];
     for (const space of spaces) {
       try {
-        const meta = JSON.parse(
-          await this.db
-            .storage()
-            .decrypt(key, JSON.parse(space.meta) as Cipher<"base64">)
+        const meta = (
+          space.meta
+            ? JSON.parse(
+                await this.db
+                  .storage()
+                  .decrypt(key, JSON.parse(space.meta) as Cipher<"base64">)
+              )
+            : {}
         ) as { name?: string };
         journals.push({
           id: space.id,
           name: meta.name || "Journal",
-          createdAt: space.createdAt
+          createdAt: space.createdAt,
+          items: space.items,
+          bytes: space.bytes,
+          updatedAt: space.updatedAt
         });
       } catch (e) {
         this.logger.error(e, "Could not read journal details", {
@@ -608,9 +631,23 @@ export class AppoSync {
     return this.requireState();
   }
 
-  async importSession(state: AppoSyncState) {
-    await this.setState({ ...state, seq: 0, pushAll: true });
-    this.startTimers();
+  /**
+   * Uses a session of another journal on this device. With `copyOnly`, the
+   * journal only downloads (nothing is sent), for a copy of the server's
+   * version: call `detach` once it is downloaded.
+   */
+  async importSession(state: AppoSyncState, copyOnly = false) {
+    await this.setState({ ...state, seq: 0, pushAll: !copyOnly });
+    if (!copyOnly) this.startTimers();
+  }
+
+  /**
+   * Stops syncing this journal without signing out, so the session that
+   * other journals on this device use stays valid. The notes stay here.
+   */
+  async detach() {
+    this.stopTimers();
+    await this.setState(null);
   }
 
   private async pull(quiet = false) {
