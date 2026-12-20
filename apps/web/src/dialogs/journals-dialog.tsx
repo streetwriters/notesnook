@@ -80,7 +80,9 @@ export const JournalsDialog = DialogManager.register(function JournalsDialog(
       .filter((j) => j.online?.username === username)
       .map((j) => j.online?.space || "main")
   );
-  const onlineOnly = (online || []).filter((j) => !onDevice.has(j.id));
+  const onlineSorted = [...(online || [])].sort(
+    (a, b) => Number(onDevice.has(a.id)) - Number(onDevice.has(b.id))
+  );
 
   const open = async (id: string) => {
     setBusy(id);
@@ -94,6 +96,27 @@ export const JournalsDialog = DialogManager.register(function JournalsDialog(
       ...session,
       space: journal.id === "main" ? undefined : journal.id
     });
+    await switchJournal(id);
+  };
+
+  /** A separate local journal with what the server has now. */
+  const downloadCopy = async (journal: OnlineJournal) => {
+    const ok = await ConfirmDialog.show({
+      title: `Download a copy of ${journal.name}${JOURNAL_EXTENSION}?`,
+      message:
+        "The server's version is downloaded into a new journal on this device. The copy is local only: changing it does not change the online journal, and the journals you already have stay as they are.",
+      positiveButtonText: "Download copy",
+      negativeButtonText: "Cancel"
+    });
+    if (!ok) return;
+    setBusy(journal.id);
+    const session = await db.appoSync.exportSession();
+    const date = new Date().toISOString().slice(0, 10);
+    const id = await createJournal(
+      cleanJournalName(`${journal.name} (server copy ${date})`),
+      { ...session, space: journal.id === "main" ? undefined : journal.id },
+      true
+    );
     await switchJournal(id);
   };
 
@@ -203,50 +226,68 @@ export const JournalsDialog = DialogManager.register(function JournalsDialog(
       {username && (
         <>
           <Text variant="subtitle" mt={3} mb={1}>
-            Online only, in account {username}
+            On the server, in account {username}
+          </Text>
+          <Text variant="subBody" mb={1} sx={{ display: "block" }}>
+            What your online account holds now. "Copy" downloads the server's
+            version as a separate local journal, to compare or restore, without
+            touching the others.
           </Text>
           {onlineError ? (
             <Text variant="error">{onlineError}</Text>
           ) : !online ? (
             <Loading size={16} />
-          ) : onlineOnly.length === 0 ? (
-            <Text variant="subBody">
-              All your online journals are on this device.
-            </Text>
           ) : (
             <Flex sx={{ flexDirection: "column", gap: 1 }}>
-              {onlineOnly.map((j) => (
-                <Row
-                  key={j.id}
-                  id={`online-${j.id}`}
-                  icon={<CloudLock size={18} />}
-                  title={j.name + JOURNAL_EXTENSION}
-                  subtitle="Online · not on this device yet"
-                >
-                  <Button
-                    variant="accent"
-                    disabled={!!busy}
-                    onClick={() => download(j)}
-                    sx={{ display: "flex", alignItems: "center", gap: 1 }}
+              {onlineSorted.map((j) => {
+                const here = onDevice.has(j.id);
+                return (
+                  <Row
+                    key={j.id}
+                    id={`online-${j.id}`}
+                    icon={<CloudLock size={18} />}
+                    title={j.name + JOURNAL_EXTENSION}
+                    subtitle={`${
+                      here ? "Also on this device" : "Not on this device yet"
+                    } · ${serverSummary(j)}`}
                   >
-                    {busy === j.id ? (
-                      <Loading size={14} />
-                    ) : (
-                      <>
-                        <Download size={14} color="white" /> Open here
-                      </>
+                    {!here && (
+                      <Button
+                        variant="accent"
+                        disabled={!!busy}
+                        onClick={() => download(j)}
+                        sx={{ display: "flex", alignItems: "center", gap: 1 }}
+                      >
+                        {busy === j.id ? (
+                          <Loading size={14} />
+                        ) : (
+                          <>
+                            <Download size={14} color="white" /> Open here
+                          </>
+                        )}
+                      </Button>
                     )}
-                  </Button>
-                  <Button
-                    variant="secondary"
-                    title="Delete from the server"
-                    disabled={!!busy}
-                    onClick={() => deleteOnline(j)}
-                  >
-                    <Trash size={14} />
-                  </Button>
-                </Row>
-              ))}
+                    <Button
+                      variant="secondary"
+                      title="Download the server's version as a separate local copy"
+                      disabled={!!busy}
+                      onClick={() => downloadCopy(j)}
+                    >
+                      Copy
+                    </Button>
+                    {!here && (
+                      <Button
+                        variant="secondary"
+                        title="Delete from the server"
+                        disabled={!!busy}
+                        onClick={() => deleteOnline(j)}
+                      >
+                        <Trash size={14} />
+                      </Button>
+                    )}
+                  </Row>
+                );
+              })}
             </Flex>
           )}
         </>
@@ -254,6 +295,23 @@ export const JournalsDialog = DialogManager.register(function JournalsDialog(
     </Dialog>
   );
 });
+
+function serverSummary(journal: OnlineJournal) {
+  if (journal.items === undefined) return "online";
+  if (!journal.items) return "empty on the server";
+  const kb = (journal.bytes || 0) / 1024;
+  const size =
+    kb < 1024
+      ? `${Math.max(1, Math.round(kb))} KB`
+      : `${(kb / 1024).toFixed(1)} MB`;
+  const saved = journal.updatedAt
+    ? `, last saved ${new Date(journal.updatedAt).toLocaleString(undefined, {
+        dateStyle: "medium",
+        timeStyle: "short"
+      })}`
+    : "";
+  return `${journal.items} encrypted items (${size})${saved}`;
+}
 
 function Row(props: {
   id: string;

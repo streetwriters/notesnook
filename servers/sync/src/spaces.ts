@@ -40,7 +40,7 @@ export function spaceId(value: string | null | undefined): string {
 
 const apiId = (stored: string) => stored || "main";
 
-// GET /api/spaces -> { spaces: [{ id, meta, createdAt }] }
+// GET /api/spaces -> { spaces: [{ id, meta, createdAt, items, bytes, updatedAt }] }
 export async function list(db: D1Database, request: Request) {
   const user = await authenticate(db, request);
   const rows = await db
@@ -49,11 +49,35 @@ export async function list(db: D1Database, request: Request) {
     )
     .bind(user.id)
     .all<{ id: string; meta: string; created_at: number }>();
+  // What each journal holds on the server (deletion markers not counted).
+  const stats = await db
+    .prepare(
+      `SELECT space, COUNT(*) AS items, COALESCE(SUM(size), 0) AS bytes,
+              MAX(updated_at) AS updated_at
+       FROM items WHERE user_id = ? AND data IS NOT NULL GROUP BY space`
+    )
+    .bind(user.id)
+    .all<{
+      space: string;
+      items: number;
+      bytes: number;
+      updated_at: number | null;
+    }>();
+  const bySpace = new Map(stats.results.map((s) => [s.space, s]));
+  // Accounts made before journals had details: the first journal exists
+  // as soon as it holds something.
+  const list: { id: string; meta: string | null; created_at: number }[] =
+    rows.results;
+  if (!list.some((r) => r.id === "") && bySpace.has(""))
+    list.unshift({ id: "", meta: null, created_at: 0 });
   return json({
-    spaces: rows.results.map((r) => ({
+    spaces: list.map((r) => ({
       id: apiId(r.id),
       meta: r.meta,
-      createdAt: r.created_at
+      createdAt: r.created_at,
+      items: bySpace.get(r.id)?.items || 0,
+      bytes: bySpace.get(r.id)?.bytes || 0,
+      updatedAt: bySpace.get(r.id)?.updated_at || undefined
     }))
   });
 }

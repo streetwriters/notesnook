@@ -43,6 +43,8 @@ export type PendingJournalSetup = {
   journalId: string;
   name: string;
   session?: AppoSyncState;
+  /** Download the online journal once, as a separate local copy. */
+  copyOnly?: boolean;
 };
 
 const keys = () => useKeyStore.getState();
@@ -113,7 +115,8 @@ export async function updateJournal(
  */
 export async function createJournal(
   name: string,
-  session?: AppoSyncState
+  session?: AppoSyncState,
+  copyOnly = false
 ): Promise<string> {
   const id = randomId();
   const list = await listJournals();
@@ -121,15 +124,17 @@ export async function createJournal(
     id,
     name,
     createdAt: Date.now(),
-    online: session
-      ? { username: session.username, space: session.space }
-      : undefined
+    online:
+      session && !copyOnly
+        ? { username: session.username, space: session.space }
+        : undefined
   });
   await saveJournals(list);
   await keys().setValue("pendingJournalSetup", {
     journalId: id,
     name,
-    session
+    session,
+    copyOnly
   });
   return id;
 }

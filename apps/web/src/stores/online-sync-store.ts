@@ -67,10 +67,22 @@ class OnlineSyncStore extends BaseStore<OnlineSyncStore> {
     const pending = await takePendingSetup(journalId);
     if (pending) {
       await db.kv().write("journalName", cleanJournalName(pending.name));
-      if (pending.session) await db.appoSync.importSession(pending.session);
+      if (pending.session && pending.copyOnly) {
+        // A copy of the server's version: download it once, then keep it
+        // as a local journal that is not linked to the account.
+        await db.appoSync.importSession(pending.session, true);
+        try {
+          await db.sync({ type: "fetch" });
+        } finally {
+          await db.appoSync.detach();
+        }
+        await appStore.get().refresh();
+      } else if (pending.session)
+        await db.appoSync.importSession(pending.session);
     }
     await this.get().refresh();
-    if (pending?.session) await appStore.get().sync({ type: "full" });
+    if (pending?.session && !pending.copyOnly)
+      await appStore.get().sync({ type: "full" });
   };
 
   refresh = async () => {
