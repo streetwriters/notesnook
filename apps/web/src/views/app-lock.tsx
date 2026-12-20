@@ -27,6 +27,7 @@ import {
 import { isFeatureAvailable, usePromise } from "@notesnook/common";
 // import { KeyChain } from "../interfaces/key-store";
 import { Button, Flex, Text } from "@theme-ui/components";
+import { appoCodename, appoVersionLabel } from "../common/appo-version";
 import { Loading, Lock } from "../components/icons";
 import { ErrorText } from "../components/error-text";
 import Field from "../components/field";
@@ -266,6 +267,7 @@ export default function AppLock(props: PropsWithChildren<unknown>) {
           </Flex>
         )}
         {error && <ErrorText error={error} />}
+        <VersionInfo />
       </Flex>
     );
 
@@ -387,6 +389,38 @@ function SetupPassphrase() {
         </>
       )}
       {error && <ErrorText error={error} />}
+      <VersionInfo />
+    </Flex>
+  );
+}
+
+/**
+ * Version and APPO code name, so the right build can be checked before
+ * unlocking.
+ */
+function VersionInfo() {
+  const codename = appoCodename();
+  return (
+    <Flex
+      data-test-id="lock-version"
+      sx={{
+        flexDirection: "column",
+        alignItems: "center",
+        mt: 4,
+        mb: 2,
+        px: 2,
+        textAlign: "center",
+        color: "var(--paragraph-secondary)"
+      }}
+    >
+      <Text variant="body" sx={{ fontSize: "body", fontWeight: "bold" }}>
+        Appojournal {appoVersionLabel()}
+      </Text>
+      {codename && (
+        <Text variant="body" sx={{ fontSize: "body", fontStyle: "italic" }}>
+          «{codename}»
+        </Text>
+      )}
     </Flex>
   );
 }
