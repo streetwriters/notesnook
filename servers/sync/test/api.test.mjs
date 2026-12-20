@@ -24,7 +24,7 @@ async function call(method, path, { token, body, raw } = {}) {
   return { status: res.status, data, headers: res.headers };
 }
 
-const username = "test" + randomBytes(4).toString("hex");
+const username = "test" + randomBytes(4).toString("hex") + "@example.com";
 const salt = b64(16);
 const authKey = b64(32);
 const recoveryAuthKey = b64(32);
@@ -201,7 +201,7 @@ test("change password keeps data and ends other sessions", async () => {
 });
 
 test("recovery key signs in and resets the password", async () => {
-  const name = "rec" + randomBytes(4).toString("hex");
+  const name = "rec" + randomBytes(4).toString("hex") + "@example.com";
   const pw = b64(32);
   const rk = b64(32);
   await call("POST", "/api/auth/register", {
@@ -263,7 +263,7 @@ test("recovery key signs in and resets the password", async () => {
 });
 
 test("failed logins are rate limited", async () => {
-  const name = "rl" + randomBytes(4).toString("hex");
+  const name = "rl" + randomBytes(4).toString("hex") + "@example.com";
   let last;
   for (let i = 0; i < 11; i++)
     last = await call("POST", "/api/auth/login", {
@@ -273,7 +273,7 @@ test("failed logins are rate limited", async () => {
 });
 
 test("several journals (spaces) per account", async () => {
-  const name = "sp" + randomBytes(4).toString("hex");
+  const name = "sp" + randomBytes(4).toString("hex") + "@example.com";
   const pw = b64(32);
   const t = (
     await call("POST", "/api/auth/register", {
@@ -379,4 +379,219 @@ test("several journals (spaces) per account", async () => {
   );
   const acc = await call("GET", "/api/account", { token: t });
   assert.equal(acc.data.usage.bytes, "main-1".length);
+});
+
+test("sharing a journal with another account", async () => {
+  const hex = randomBytes(4).toString("hex");
+  const register = async (name) =>
+    (
+      await call("POST", "/api/auth/register", {
+        body: { username: name, salt, authKey: b64(32), keyBundle: "kb" }
+      })
+    ).data.token;
+  const ownerName = `owner${hex}@example.com`;
+  const memberName = `member${hex}@example.com`;
+  const owner = await register(ownerName);
+  const member = await register(memberName);
+  // usernames without @ are no longer accepted for new accounts
+  assert.equal(
+    (
+      await call("POST", "/api/auth/register", {
+        body: {
+          username: "plain" + hex,
+          salt,
+          authKey: b64(32),
+          keyBundle: "kb"
+        }
+      })
+    ).status,
+    400
+  );
+
+  // key pairs: set once, then readable by others
+  for (const t of [owner, member])
+    assert.equal(
+      (
+        await call("PUT", "/api/account/keys", {
+          token: t,
+          body: { publicKey: b64(65), privateKeyBox: "box" }
+        })
+      ).status,
+      200
+    );
+  assert.equal(
+    (
+      await call("PUT", "/api/account/keys", {
+        token: member,
+        body: { publicKey: b64(65), privateKeyBox: "box2" }
+      })
+    ).status,
+    409
+  );
+  const key = await call(
+    "GET",
+    `/api/users/key?email=${encodeURIComponent(memberName)}`,
+    { token: owner }
+  );
+  assert.equal(key.data.username, memberName);
+  assert.ok(key.data.publicKey);
+  const acc = await call("GET", "/api/account", { token: member });
+  assert.equal(acc.data.privateKeyBox, "box");
+
+  // the owner's journal, with one item
+  await call("PUT", "/api/spaces/sh", { token: owner, body: { meta: "m" } });
+  await call("POST", "/api/sync/push?space=sh", {
+    token: owner,
+    body: { items: [{ id: "o1", data: "from-owner" }] }
+  });
+  const q = `space=sh&owner=${encodeURIComponent(ownerName)}`;
+
+  // not shared yet
+  assert.equal(
+    (await call("GET", `/api/sync/pull?since=0&${q}`, { token: member }))
+      .status,
+    403
+  );
+  // invite (read only): pending until accepted
+  assert.equal(
+    (
+      await call("POST", "/api/spaces/sh/shares", {
+        token: owner,
+        body: { email: memberName, role: "read", keyBox: "sealed" }
+      })
+    ).status,
+    200
+  );
+  const invites = await call("GET", "/api/shares", { token: member });
+  assert.deepEqual(
+    invites.data.shares.map((s) => [
+      s.owner,
+      s.space,
+      s.role,
+      s.status,
+      s.keyBox
+    ]),
+    [[ownerName, "sh", "read", "pending", "sealed"]]
+  );
+  assert.equal(
+    (await call("GET", `/api/sync/pull?since=0&${q}`, { token: member }))
+      .status,
+    403
+  );
+  await call("POST", "/api/shares/accept", {
+    token: member,
+    body: { owner: ownerName, space: "sh" }
+  });
+  const pulled = await call("GET", `/api/sync/pull?since=0&${q}`, {
+    token: member
+  });
+  assert.deepEqual(
+    pulled.data.items.map((i) => i.data),
+    ["from-owner"]
+  );
+  // read only: cannot write
+  assert.equal(
+    (
+      await call("POST", `/api/sync/push?${q}`, {
+        token: member,
+        body: { items: [{ id: "m1", data: "from-member" }] }
+      })
+    ).status,
+    403
+  );
+  // write access: the item lands in the owner's journal
+  await call("POST", "/api/spaces/sh/shares", {
+    token: owner,
+    body: { email: memberName, role: "write", keyBox: "sealed2" }
+  });
+  assert.equal(
+    (
+      await call("POST", `/api/sync/push?${q}`, {
+        token: member,
+        body: { items: [{ id: "m1", data: "from-member" }] }
+      })
+    ).status,
+    200
+  );
+  const ownerView = await call("GET", "/api/sync/pull?since=0&space=sh", {
+    token: owner
+  });
+  assert.deepEqual(ownerView.data.items.map((i) => i.data).sort(), [
+    "from-member",
+    "from-owner"
+  ]);
+  const list = await call("GET", "/api/spaces/sh/shares", { token: owner });
+  assert.deepEqual(
+    list.data.members.map((m) => [m.email, m.role, m.status]),
+    [[memberName, "write", "accepted"]]
+  );
+
+  // a new key for the journal: old devices are told to fetch it
+  const reset = await call("POST", "/api/spaces/sh/reset", { token: owner });
+  assert.equal(reset.data.epoch, 1);
+  const stale = await call("GET", `/api/sync/pull?since=0&${q}&epoch=0`, {
+    token: member
+  });
+  assert.equal(stale.status, 409);
+  assert.equal(stale.data.error, "journal_rekeyed");
+  const fresh = await call("GET", `/api/sync/pull?since=0&${q}&epoch=1`, {
+    token: member
+  });
+  assert.equal(fresh.data.items.length, 0);
+
+  // removed: no more access
+  await call(
+    "DELETE",
+    `/api/spaces/sh/shares?email=${encodeURIComponent(memberName)}`,
+    { token: owner }
+  );
+  assert.equal(
+    (await call("GET", `/api/sync/pull?since=0&${q}`, { token: member }))
+      .status,
+    403
+  );
+  assert.equal(
+    (await call("GET", "/api/shares", { token: member })).data.shares.length,
+    0
+  );
+});
+
+test("changing the account name to an e-mail address", async () => {
+  const hex = randomBytes(4).toString("hex");
+  const first = `first${hex}@example.com`;
+  const pw = b64(32);
+  const t = (
+    await call("POST", "/api/auth/register", {
+      body: { username: first, salt, authKey: pw, keyBundle: "kb" }
+    })
+  ).data.token;
+  const next = `next${hex}@example.com`;
+  const newPw = b64(32);
+  assert.equal(
+    (
+      await call("PUT", "/api/account/password", {
+        token: t,
+        body: {
+          authKey: pw,
+          newUsername: next,
+          newSalt: b64(16),
+          newAuthKey: newPw,
+          newKeyBundle: "kb2"
+        }
+      })
+    ).status,
+    200
+  );
+  assert.equal(
+    (await call("GET", "/api/account", { token: t })).data.username,
+    next
+  );
+  assert.equal(
+    (
+      await call("POST", "/api/auth/login", {
+        body: { username: next, authKey: newPw }
+      })
+    ).status,
+    200
+  );
 });

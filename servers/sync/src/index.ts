@@ -21,6 +21,7 @@ import * as auth from "./auth";
 import { init } from "./db";
 import * as files from "./files";
 import * as spaces from "./spaces";
+import * as shares from "./shares";
 import * as sync from "./sync";
 import { Env } from "./types";
 import { HttpError, errorResponse, json } from "./util";
@@ -81,6 +82,16 @@ export async function handleApi(
         return await auth.account(db, env, request);
       case "PUT /api/account/password":
         return await auth.changePassword(db, request);
+      case "PUT /api/account/keys":
+        return await auth.setKeys(db, request);
+      case "GET /api/users/key":
+        return await auth.publicKey(db, request, url);
+      case "GET /api/shares":
+        return await shares.mine(db, request);
+      case "POST /api/shares/accept":
+        return await shares.accept(db, request);
+      case "POST /api/shares/leave":
+        return await shares.leave(db, request);
       case "DELETE /api/account":
         return await auth.deleteAccount(db, env, request);
       case "POST /api/sync/push":
@@ -96,6 +107,19 @@ export async function handleApi(
       if (method === "PUT") return await spaces.put(db, request, space[1]);
       if (method === "DELETE")
         return await spaces.remove(db, request, space[1]);
+    }
+
+    const spaceAction = /^\/api\/spaces\/([^/]+)\/(reset|shares)$/.exec(path);
+    if (spaceAction) {
+      const [, id, action] = spaceAction;
+      if (action === "reset" && method === "POST")
+        return await shares.reset(db, request, id);
+      if (action === "shares" && method === "GET")
+        return await shares.members(db, request, id);
+      if (action === "shares" && method === "POST")
+        return await shares.invite(db, request, id);
+      if (action === "shares" && method === "DELETE")
+        return await shares.removeMember(db, request, id, url);
     }
 
     const file = /^\/api\/files\/([^/]+)$/.exec(path);

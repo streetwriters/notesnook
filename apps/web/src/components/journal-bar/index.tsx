@@ -40,6 +40,8 @@ export function JournalBar() {
   const name = useOnlineSyncStore((s) => s.journalName);
   const username = useOnlineSyncStore((s) => s.username);
   const sessionExpired = useOnlineSyncStore((s) => s.sessionExpired);
+  const owner = useOnlineSyncStore((s) => s.owner);
+  const role = useOnlineSyncStore((s) => s.role);
   const syncState = useAppStore((s) => s.syncStatus.key);
   const mode = useJournalMode();
   if (!loaded) return null;
@@ -53,6 +55,10 @@ export function JournalBar() {
     ? "Online · syncing…"
     : syncState === "failed"
     ? "Online · not synced, retrying"
+    : owner
+    ? role === "read"
+      ? `Shared by ${owner} · read only`
+      : `Shared by ${owner} · you can write`
     : `Online · encrypted on the server (${username})`;
 
   return (

@@ -40,7 +40,7 @@ const TEXT: Record<
   signup: {
     title: "Create an online account",
     description:
-      "Your journal is encrypted on this device before it is uploaded. The server never sees your password or your notes. There is no email: if you lose both your password and your recovery key, nobody can get your online journal back.",
+      "Your journal is encrypted on this device before it is uploaded. The server never sees your password or your notes. Your email address is your account name; it is not used to reset the password. If you lose both your password and your recovery key, nobody can get your online journal back.",
     submit: "Create account"
   },
   login: {
@@ -198,7 +198,8 @@ export const OnlineSyncDialog = DialogManager.register(
           <Field
             id="username"
             name="username"
-            label="Username"
+            label="Email"
+            type={mode === "signup" ? "email" : "text"}
             autoFocus
             required
             autoComplete="username"
@@ -206,8 +207,8 @@ export const OnlineSyncDialog = DialogManager.register(
             spellCheck={false}
             helpText={
               mode === "signup"
-                ? "3 to 32 characters. Pick one that does not reveal who you are."
-                : undefined
+                ? "Your account is your email address. Others use it to share journals with you. Your notes stay encrypted: the server never sees them."
+                : "The email address of your account (older accounts: the username)."
             }
           />
           {mode === "recover" && (

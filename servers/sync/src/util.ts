@@ -157,15 +157,28 @@ export function requireString(
   return value;
 }
 
+/** Accounts made before e-mail addresses were required. */
 export const USERNAME_RE = /^[a-z0-9][a-z0-9_.-]{2,31}$/;
+/** New accounts are an e-mail address. */
+export const EMAIL_RE =
+  /^[a-z0-9._%+-]{1,64}@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,}$/;
 export const ITEM_ID_RE = /^[A-Za-z0-9_-]{1,128}$/;
 
 export function normalizeUsername(value: unknown): string {
   if (typeof value !== "string") throw new HttpError(400, "invalid_username");
   const username = value.trim().toLowerCase();
-  if (!USERNAME_RE.test(username))
+  if (
+    username.length > 254 ||
+    !(USERNAME_RE.test(username) || EMAIL_RE.test(username))
+  )
     throw new HttpError(400, "invalid_username");
   return username;
+}
+
+export function normalizeEmail(value: unknown): string {
+  const email = normalizeUsername(value);
+  if (!EMAIL_RE.test(email)) throw new HttpError(400, "invalid_email");
+  return email;
 }
 
 export const now = () => Date.now();
