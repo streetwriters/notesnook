@@ -695,7 +695,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
               fontSize="XS"
               lineHeight="100%"
               color={colors.secondary.paragraph}
-              style={{ fontStyle: "italic" }}
+              style={{ fontStyle: "italic", marginTop: -Spacing.LEVEL_0 }}
             >
               {recurringMode === "day"
                 ? strings.reminderRepeatStrings.day(
@@ -898,7 +898,8 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                     justifyContent: "space-between",
                     flexDirection: "row",
                     alignItems: "center",
-                    padding: Spacing.LEVEL_2,
+                    paddingHorizontal: Spacing.LEVEL_2,
+                    paddingVertical: Spacing.LEVEL_1_10,
                     borderRadius: Radius.XS
                   }}
                   onPress={() => {
@@ -908,9 +909,11 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                       item: item
                     });
                   }}
-                  type="secondary-simple"
+                  type="plain-outline"
                 >
-                  <Paragraph fontSize="SM">{item.title}</Paragraph>
+                  <Paragraph fontSize="SM" color={colors.primary.paragraph}>
+                    {item.title}
+                  </Paragraph>
                   <TimeSince
                     style={{
                       fontSize: AppFontSize.xs,
