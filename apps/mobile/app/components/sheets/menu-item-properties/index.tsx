@@ -92,7 +92,7 @@ export const MenuItemProperties = ({ item }: { item: SideMenuItem }) => {
             eSendEvent(eCloseSheet);
           },
           icon: "home",
-          iconFamily: "notesnook",
+          iconFamily: "notesnook" as const,
           type: "switch",
           state: SettingsService.getProperty("homepageV2")?.id === item.id,
           locked: !featuresAvailable?.customHomepage.isAllowed
@@ -117,7 +117,7 @@ export const MenuItemProperties = ({ item }: { item: SideMenuItem }) => {
             });
             eSendEvent(eCloseSheet);
           },
-          iconFamily: "notesnook",
+          iconFamily: "notesnook" as const,
           icon: "sort-ascending",
           locked: !featuresAvailable?.customizableSidebar.isAllowed
         },
