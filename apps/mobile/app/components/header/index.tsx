@@ -136,12 +136,7 @@ export const Header = ({
             onLongPress={() => {
               Navigation.popToTop();
             }}
-            style={{
-              width: canGoBack ? undefined : Spacing.LEVEL_4,
-              height: canGoBack ? undefined : Spacing.LEVEL_4,
-              padding: canGoBack ? Spacing.LEVEL_1 : 0,
-              borderRadius: Radius.XXS
-            }}
+            padding={canGoBack ? Spacing.LEVEL_1 : undefined}
             size={canGoBack ? FontSizes.MD : AppFontSize.xl}
             name={canGoBack ? "arrow-back" : "menu"}
             iconFamily="notesnook"
@@ -191,10 +186,6 @@ export const Header = ({
               size={AppFontSize.xl}
               onPress={() => {
                 onSearch?.();
-              }}
-              style={{
-                width: Spacing.LEVEL_4,
-                height: Spacing.LEVEL_4
               }}
               iconFamily="notesnook"
               name="search"
