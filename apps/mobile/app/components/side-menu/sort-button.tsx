@@ -22,6 +22,7 @@ import React from "react";
 import { useGroupOptions } from "../../hooks/use-group-options";
 import { presentSheet } from "../../services/event-manager";
 import Sort from "../sheets/sort";
+import { AppFontSize } from "../../utils/size";
 import { IconButton } from "../ui/icon-button";
 
 export const SideMenuSortButton = ({ type }: { type: "notebook" | "tag" }) => {
@@ -39,7 +40,7 @@ export const SideMenuSortButton = ({ type }: { type: "notebook" | "tag" }) => {
       }
       iconFamily="notesnook"
       color={colors.secondary.icon}
-      size={14}
+      size={AppFontSize.md}
       onPress={() => {
         presentSheet({
           component: (
