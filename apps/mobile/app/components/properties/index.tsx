@@ -239,8 +239,8 @@ export const Properties = ({
                 {item.type === "color" ? (
                   <View
                     style={{
-                      width: Spacing.LEVEL_7,
-                      height: Spacing.LEVEL_7,
+                      width: Spacing.LEVEL_4,
+                      height: Spacing.LEVEL_4,
                       borderRadius: Radius.XXL,
                       backgroundColor: item.colorCode
                     }}
