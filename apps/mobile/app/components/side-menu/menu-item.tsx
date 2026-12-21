@@ -197,17 +197,22 @@ export function MenuItem({
         </Paragraph>
       </View>
 
-      <Paragraph
-        fontSize="XS"
-        color={
-          isFocused ? colors.selected.paragraph : colors.primary.paragraph
-        }
+      <View
         style={{
-          marginLeft: Spacing.LEVEL_1
+          minHeight: Spacing.LEVEL_4,
+          marginLeft: Spacing.LEVEL_1,
+          justifyContent: "center"
         }}
       >
-        {menuItemCount}
-      </Paragraph>
+        <Paragraph
+          fontSize="XS"
+          color={
+            isFocused ? colors.selected.paragraph : colors.primary.paragraph
+          }
+        >
+          {menuItemCount}
+        </Paragraph>
+      </View>
     </Pressable>
   );
 }
