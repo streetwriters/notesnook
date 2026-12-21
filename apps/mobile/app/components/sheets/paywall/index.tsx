@@ -160,7 +160,7 @@ export default function PaywallSheet<Tid extends FeatureId>(props: {
           name="crown-simple"
           iconFamily="notesnook"
           size={20}
-          color={colors.static.orange}
+          color={colors.static.yellow}
         />
         <Paragraph
           fontSize="SM"
@@ -190,7 +190,7 @@ export default function PaywallSheet<Tid extends FeatureId>(props: {
             key={item.icon}
             style={{
               flexDirection: "row",
-              alignItems: "center",
+              alignItems: "flex-start",
               gap: Spacing.LEVEL_1
             }}
           >
