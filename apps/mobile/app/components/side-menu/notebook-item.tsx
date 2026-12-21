@@ -339,12 +339,9 @@ export const NotebookItem = ({
                 left={0}
                 bottom={0}
                 right={40}
+                padding={Spacing.LEVEL_0}
                 style={{
-                  width: undefined,
-                  height: undefined,
-                  padding: Spacing.LEVEL_0,
-                  marginLeft: Spacing.LEVEL_1,
-                  borderRadius: Radius.XXS
+                  marginLeft: Spacing.LEVEL_1
                 }}
                 onPress={() => {
                   onAddNotebook();
