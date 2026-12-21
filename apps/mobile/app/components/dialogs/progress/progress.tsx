@@ -112,7 +112,6 @@ export default function Progress() {
         style={{
           padding: Spacing.LEVEL_4
         }}
-        noBorder={data?.fillBackground ? true : false}
       >
         <Dialog context="local" />
         <View

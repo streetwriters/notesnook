@@ -155,7 +155,8 @@ export const Properties = ({
         ) : null}
         <View
           style={{
-            paddingHorizontal: Spacing.LEVEL_3
+            paddingHorizontal:
+              item.type === "reminder" ? Spacing.LEVEL_2 : Spacing.LEVEL_3
           }}
         >
           <View
@@ -322,6 +323,7 @@ export const Properties = ({
             item={item}
             compact={
               item.type === "notebook" ||
+              item.type === "reminder" ||
               item.type === "tag" ||
               item.type === "color"
             }

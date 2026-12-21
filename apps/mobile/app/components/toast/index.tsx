@@ -252,7 +252,7 @@ export const Toast = ({
       ToastType,
       { name: string; family: "notesnook" | "material" }
     > = {
-      success: { name: "check-circle-outline", family: "material" },
+      success: { name: "check-circle", family: "notesnook" },
       error: { name: "warning-circle", family: "notesnook" },
       info: { name: "information-outline", family: "material" },
       warning: { name: "warning", family: "notesnook" }
@@ -262,8 +262,8 @@ export const Toast = ({
     return {
       accent,
       icon: icons[type],
-      background: blendHex(base, accent, 0.09),
-      border: blendHex(base, accent, 0.45)
+      background: blendHex(base, accent, 0.05),
+      border: blendHex(base, accent, 0.37)
     };
   }, [type, colors.static, colors.primary.background]);
 

@@ -124,12 +124,12 @@ function ActionRowItem({
     >
       <Pressable
         onPress={item.onPress}
-        type={checked ? "selected" : "secondary"}
+        type={checked ? "selected" : "secondary-simple"}
         testID={"icon-" + item.id}
         style={{
           width: columnItemWidth - 10,
           paddingVertical: Spacing.LEVEL_1_10,
-          borderRadius: Radius.S,
+          borderRadius: Radius.XS,
           justifyContent: "center",
           alignItems: "center",
           marginBottom: Spacing.LEVEL_0_6
@@ -160,8 +160,8 @@ function ActionRowItem({
         fontSize="XXS"
         lineHeight="100%"
         textBreakStrategy="simple"
-        color={checked ? colors.primary.heading : colors.secondary.paragraph}
-        fontFamily="MEDIUM"
+        color={checked ? colors.primary.heading : colors.primary.paragraph}
+        fontFamily={checked ? "MEDIUM" : "REGULAR"}
         style={{ textAlign: "center" }}
       >
         {item.title}

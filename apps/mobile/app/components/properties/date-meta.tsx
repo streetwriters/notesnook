@@ -98,14 +98,16 @@ export const DateMeta = ({
             lineHeight={compact ? "100%" : undefined}
             color={colors.secondary.paragraph}
           >
-            {strings.dateDescFromKey(
-              key as
-                | "dateDeleted"
-                | "dateEdited"
-                | "dateModified"
-                | "dateCreated"
-                | "dateUploaded"
-            )}
+            {item.type === "reminder" && key === "dateModified"
+              ? strings.lastEdited()
+              : strings.dateDescFromKey(
+                  key as
+                    | "dateDeleted"
+                    | "dateEdited"
+                    | "dateModified"
+                    | "dateCreated"
+                    | "dateUploaded"
+                )}
           </Paragraph>
           <Paragraph
             fontSize="XS"
@@ -117,7 +119,7 @@ export const DateMeta = ({
               key === "dateCreated"
                 ? dateCreated
                 : (item[key as keyof Item] as string),
-              "date-time"
+              item.type === "reminder" ? "date" : "date-time"
             )}
           </Paragraph>
         </View>

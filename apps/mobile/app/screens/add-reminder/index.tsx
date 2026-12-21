@@ -908,7 +908,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                       item: item
                     });
                   }}
-                  type="secondary"
+                  type="secondary-simple"
                 >
                   <Paragraph fontSize="SM">{item.title}</Paragraph>
                   <TimeSince
@@ -973,7 +973,7 @@ function DateTimeField({
   const { colors } = useThemeColors();
   return (
     <Pressable
-      type="secondary"
+      type="secondary-simple"
       onPress={onPress}
       style={{
         flex: 1,

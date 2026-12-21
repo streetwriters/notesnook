@@ -349,6 +349,10 @@ export const strings = {
     t`Repeats yearly on ${date} at ${time}`,
   reminderSelectedDays: () => t`selected days`,
   reminderCreated: () => t`Reminder created!`,
+  reminderDeleted: () => t`Reminder deleted!`,
+  deleteReminderTitle: () => t`Delete reminder?`,
+  deleteReminderConfirmation: () =>
+    t`Are you sure you want to delete this reminder? This action is IRREVERSIBLE.`,
   saveReminder: () => t`Save reminder`,
   remindMeIn: () => t`Remind me in`,
   referencedIn: () => t`Referenced in`,
@@ -2116,6 +2120,7 @@ Use this if changes from other devices are not appearing on this device. This wi
     t`Clearing trash will permanently delete all the items in your trash. This action is IRREVERSIBLE.`,
   createdAt: () => t`Created at`,
   lastEditedAt: () => t`Last edited at`,
+  lastEdited: () => t`Last edited`,
   insertLink: () => t`Insert link`,
   editLink: () => t`Edit link`,
   insert: () => t`Insert`,

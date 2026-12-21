@@ -21,7 +21,12 @@ import {
   getFormattedDate,
   getFormattedReminderTime
 } from "@notesnook/common";
-import { getReminderGroup, Reminder } from "@notesnook/core";
+import {
+  getReminderGroup,
+  getUpcomingReminderTime,
+  Reminder
+} from "@notesnook/core";
+import dayjs from "dayjs";
 import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
 import React from "react";
@@ -88,7 +93,15 @@ const ReminderItem = React.memo(
       vibrate: "vibrate",
       urgent: "bell"
     }[item.priority];
-    const subtitleSegments = (
+    const dateFormat = `ddd, ${db.settings.getDateFormat()}`;
+    const upcomingTime =
+      item.mode === "repeat" ? getUpcomingReminderTime(item) : item.date;
+    const daysAway = dayjs(upcomingTime)
+      .startOf("day")
+      .diff(dayjs().startOf("day"), "day");
+    const snoozed = !!item.snoozeUntil && item.snoozeUntil > Date.now();
+    const showPriority = priorityIcon && (!!recurringMode || snoozed || item.priority !== "urgent");
+    const subtitleSegments: { text: string; strikethrough?: boolean }[] =
       item.completedAt
         ? [
             {
@@ -98,15 +111,30 @@ const ReminderItem = React.memo(
               )}`
             },
             {
-              text: formatDate(item.date, {
-                dateFormat: `ddd, ${db.settings.getDateFormat()}`,
-                type: "date"
-              }),
+              text: formatDate(item.date, { dateFormat, type: "date" }),
               strikethrough: true
             }
           ]
-        : [{ text: getFormattedReminderTime(item, false) }]
-    ).concat(item.disabled ? [{ text: strings.disabled() }] : []);
+        : item.mode === "permanent"
+          ? [{ text: getFormattedReminderTime(item, false) }]
+          : [
+              {
+                text: snoozed
+                  ? getFormattedReminderTime(item, false)
+                  : `${upcomingTime <= Date.now() ? strings.last() : strings.upcoming()}: ${getFormattedDate(
+                      upcomingTime,
+                      "time"
+                    )}`
+              },
+              {
+                text: daysAway === 0
+                  ? strings.today()
+                  : daysAway === 1
+                    ? strings.tomorrow()
+                    : formatDate(upcomingTime, { dateFormat, type: "date" }),
+                strikethrough: item.disabled
+              }
+            ];
 
     return (
       <SelectionWrapper
@@ -120,7 +148,8 @@ const ReminderItem = React.memo(
           borderRadius: Radius.XS,
           marginBottom: Spacing.LEVEL_2,
           paddingHorizontal: Spacing.LEVEL_2,
-          backgroundColor: selected ? colors.primary.shade : undefined
+          backgroundColor: selected ? colors.primary.shade : undefined,
+          opacity: item.completedAt ? 0.7 : item.disabled ? 0.4 : 1
         }}
         wrapperStyle={{
           paddingHorizontal: Spacing.LEVEL_3
@@ -147,10 +176,10 @@ const ReminderItem = React.memo(
             }}
           >
             <AppIcon
-              name={item.completedAt ? "checkbox" : "box-empty"}
+              name={item.completedAt || item.disabled ? "checkbox" : "box-empty"}
               iconFamily="notesnook"
               color={
-                item.completedAt
+                item.completedAt || item.disabled
                   ? [colors.primary.accent, colors.primary.accentForeground]
                   : colors.disabled.icon
               }
@@ -163,8 +192,7 @@ const ReminderItem = React.memo(
           style={{
             flexGrow: 1,
             flexShrink: 1,
-            gap: Spacing.LEVEL_1,
-            opacity: isInactive ? 0.5 : 1
+            gap: Spacing.LEVEL_1
           }}
         >
           <View style={{ gap: 6 }}>
@@ -240,7 +268,9 @@ const ReminderItem = React.memo(
                       : "none"
                   }}
                   color={
-                    isPast ? colors.error.paragraph : colors.secondary.paragraph
+                    isPast && i === 0
+                      ? colors.error.paragraph
+                      : colors.secondary.paragraph
                   }
                 >
                   {segment.text}
@@ -249,7 +279,7 @@ const ReminderItem = React.memo(
             ))}
           </View>
 
-          {recurringMode || priorityIcon ? (
+          {recurringMode || showPriority ? (
             <View style={{ flexDirection: "row", gap: 6 }}>
               {recurringMode ? (
                 <View style={chipStyle}>
@@ -268,7 +298,7 @@ const ReminderItem = React.memo(
                   </Paragraph>
                 </View>
               ) : null}
-              {priorityIcon ? (
+              {showPriority ? (
                 <View style={chipStyle}>
                   <AppIcon
                     name={priorityIcon}

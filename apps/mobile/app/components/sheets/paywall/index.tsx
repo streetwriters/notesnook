@@ -156,7 +156,7 @@ export default function PaywallSheet<Tid extends FeatureId>(props: {
     <View
       style={{
         width: "100%",
-        paddingHorizontal: Spacing.LEVEL_3,
+        paddingHorizontal: Spacing.LEVEL_2,
         paddingTop: Spacing.LEVEL_4,
         gap: Spacing.LEVEL_3
       }}

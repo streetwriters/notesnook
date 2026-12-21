@@ -101,8 +101,14 @@ export const SectionHeader = React.memo<
         style={{
           width: "100%",
           paddingHorizontal: Spacing.LEVEL_3,
-          marginBottom: Spacing.LEVEL_1,
-          marginTop: index === 0 ? 0 : Spacing.LEVEL_3
+          marginBottom:
+            dataType === "reminder" ? Spacing.LEVEL_2 : Spacing.LEVEL_1,
+          marginTop:
+            index === 0
+              ? 0
+              : dataType === "reminder"
+                ? Spacing.LEVEL_0
+                : Spacing.LEVEL_3
         }}
       >
         <View
@@ -194,8 +200,9 @@ export const SectionHeader = React.memo<
                     width: 30,
                     height: 30,
                     borderWidth: 1,
-                    borderRadius: Radius.XS,
-                    borderColor: colors.secondary.border
+                    borderRadius: Radius.XS_2,
+                    borderColor: colors.primary.separator,
+                    backgroundColor: colors.primary.background
                   }}
                   size={16}
                 />
