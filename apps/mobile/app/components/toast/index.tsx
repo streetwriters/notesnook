@@ -379,8 +379,8 @@ export const Toast = ({
             color={colors.secondary.icon}
             onPress={showNext}
             style={{
-              width: 16,
-              height: 16,
+              width: Spacing.LEVEL_3,
+              height: Spacing.LEVEL_3,
               alignSelf: "flex-start"
             }}
           />
