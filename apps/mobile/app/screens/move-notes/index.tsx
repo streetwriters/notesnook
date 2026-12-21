@@ -123,7 +123,11 @@ export const MoveNotes = (props: NavigationProps<"MoveNotes">) => {
         backgroundColor: colors.primary.background
       }}
     >
-      <Header title={strings.addNotes()} canGoBack />
+      <Header
+        title={strings.addNotes()}
+        style={{ backgroundColor: "transparent" }}
+        canGoBack
+      />
 
       <View
         style={{
@@ -155,12 +159,19 @@ export const MoveNotes = (props: NavigationProps<"MoveNotes">) => {
           }}
           placeholder={strings.searchANote()}
         />
+        <View
+          style={{
+            height: 1,
+            backgroundColor: colors.primary.separator
+          }}
+        />
         <Notice
           text={strings.linkingNotesTo(currentNotebook.title)}
           size="small"
           type="information"
           style={{
-            paddingVertical: Spacing.LEVEL_0_6
+            paddingVertical: Spacing.LEVEL_0_6,
+            backgroundColor: colors.secondary.background
           }}
         />
 
@@ -212,7 +223,7 @@ export const MoveNotes = (props: NavigationProps<"MoveNotes">) => {
           width="100%"
           disabled={!hasPendingChanges}
           fontSize={AppFontSize.md}
-          style={{ paddingVertical: Spacing.LEVEL_3 }}
+          height={Spacing.LEVEL_8}
           onPress={async () => {
             await db.notes?.addToNotebook(
               currentNotebook.id,
