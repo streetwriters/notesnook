@@ -34,7 +34,7 @@ working once the account exists.
 
 import { authenticate, ipKey, removeUser } from "./auth";
 import { D1Database, Env } from "./types";
-import { HttpError, hmac, json, normalizeEmail, readJson } from "./util";
+import { HttpError, hmac, json, normalizeEmail, readJson, sha256 } from "./util";
 
 const SETUP_TTL = 30 * 60 * 1000;
 
@@ -74,7 +74,7 @@ export async function firstAccess(
     .first<{ n: number }>();
   if ((fails?.n || 0) >= 10) throw new HttpError(429, "too_many_attempts");
 
-  const temp = env.ADMIN_TEMP_PASSWORD || "";
+  const temp = env.ADMIN_TEMP_PASSWORD || env.HQ_SETUP_HASH || "";
   const exists = await db
     .prepare(`SELECT id FROM users WHERE username = ?`)
     .bind(email)
@@ -83,7 +83,7 @@ export async function firstAccess(
     !temp ||
     exists ||
     !isAdmin(env, email) ||
-    !(await sameText(secret, password, temp))
+    !(await sameText(secret, env.ADMIN_TEMP_PASSWORD ? password : await sha256(password), temp))
   ) {
     await db
       .prepare(`INSERT INTO attempts (key, at) VALUES (?, ?)`)
@@ -116,7 +116,14 @@ export async function checkSetupToken(
 }
 
 async function requireAdmin(db: D1Database, env: Env, request: Request) {
+  const auth=request.headers.get("Authorization");
+  if(auth?.startsWith("Panel ")){
+    const row=await db.prepare("SELECT username FROM users JOIN hq_panel ON users.id=hq_panel.uid WHERE session_hash=? AND expiry>? AND access_state='active'").bind(await sha256(auth.slice(6)),Date.now()).first<{username:string}>();
+    if(!row||!isAdmin(env,row.username))throw new HttpError(401,"expired");
+    return row;
+  }
   const user = await authenticate(db, request);
+  if(await db.prepare("SELECT uid FROM hq_panel WHERE uid=? AND digest IS NOT NULL").bind(user.id).first())throw new HttpError(403,"panel_login_required");
   if (!isAdmin(env, user.username)) throw new HttpError(403, "not_admin");
   return user;
 }
@@ -126,10 +133,10 @@ export async function listUsers(db: D1Database, env: Env, request: Request) {
   await requireAdmin(db, env, request);
   const { results } = await db
     .prepare(
-      `SELECT u.username AS email, u.created_at AS createdAt, u.bytes AS bytes,
+      `SELECT u.id, u.access_state AS status, u.username AS email, u.created_at AS createdAt, u.bytes AS bytes,
         (SELECT COUNT(*) FROM spaces s WHERE s.user_id = u.id) AS journals,
         (SELECT COUNT(*) FROM shares h WHERE h.owner_id = u.id) AS shares
-       FROM users u ORDER BY u.created_at DESC LIMIT 1000`
+       FROM users u ORDER BY u.created_at DESC`
     )
     .all<{
       email: string;
@@ -152,6 +159,7 @@ export async function deleteUser(
 ) {
   const admin = await requireAdmin(db, env, request);
   const email = normalizeEmail(url.searchParams.get("email") || "");
+  if (isAdmin(env, email)) throw new HttpError(403, "protected_admin");
   if (email === admin.username) throw new HttpError(400, "cannot_delete_self");
   const row = await db
     .prepare(`SELECT id FROM users WHERE username = ?`)
@@ -159,5 +167,22 @@ export async function deleteUser(
     .first<{ id: number }>();
   if (!row) throw new HttpError(404, "no_such_user");
   await removeUser(db, env, row.id);
+  return json({ ok: true });
+}
+
+export async function setAccess(db: D1Database, env: Env, request: Request) {
+  await requireAdmin(db, env, request);
+  const { id, enabled } = await readJson(request, 1024);
+  if (typeof id !== "number" || !Number.isSafeInteger(id) || typeof enabled !== "boolean")
+    throw new HttpError(400, "bad_access_request");
+  const user = await db.prepare("SELECT username FROM users WHERE id = ?")
+    .bind(id).first<{ username: string }>();
+  if (!user) throw new HttpError(404, "no_such_user");
+  if (isAdmin(env, user.username)) throw new HttpError(403, "protected_admin");
+  const update = db.prepare("UPDATE users SET access_state = ? WHERE id = ?")
+    .bind(enabled ? "active" : "suspended", id);
+  await db.batch(enabled ? [update] : [
+    update, db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(id)
+  ]);
   return json({ ok: true });
 }

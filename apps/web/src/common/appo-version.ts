@@ -24,7 +24,10 @@ import { APPO_CODENAME_FIRST_VERSION, APPO_CODENAMES } from "./appo-codenames";
  * so it is easy to see which build is loaded. Raise it by 0.01 in every
  * pull request; the code name follows from the version (appo-codenames.ts).
  */
-export const APPO_VERSION = "1.11";
+export const APPO_VERSION = "1.13";
+
+/** Enable online journals and encrypted collaboration. */
+export const ONLINE_JOURNALS_ENABLED = true;
 
 /** Code name of the running version (one motivational word), if any. */
 export function appoCodename(): string | undefined {

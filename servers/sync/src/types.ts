@@ -79,6 +79,7 @@ export interface Env {
    * password, and stops working once the account exists.
    */
   ADMIN_TEMP_PASSWORD?: string;
+  HQ_SETUP_HASH?: string;
   /** Time zone used in the alert. Default Europe/Rome. */
   ALERT_TIMEZONE?: string;
   /** Override of the Resend endpoint, for tests. */
@@ -86,6 +87,7 @@ export interface Env {
 }
 
 export interface User {
+  access_state: "active" | "pending" | "suspended";
   id: number;
   username: string;
   salt: string;

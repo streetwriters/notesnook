@@ -16,6 +16,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { ONLINE_JOURNALS_ENABLED } from "../common/appo-version";
 import { useState } from "react";
 import { Box, Button, Flex, Text } from "@theme-ui/components";
 import Dialog from "../components/dialog";
@@ -45,14 +46,17 @@ export const JournalSetupDialog = DialogManager.register(
     const { onClose, renameOnly } = props;
     const store = useOnlineSyncStore();
     const [name, setName] = useState(store.journalName || DEFAULT_JOURNAL_NAME);
-    const [mode, setMode] = useState<Mode>("local");
+    const [mode, setMode] = useState<Mode>(
+      store.available ? "online" : "local"
+    );
 
     const finish = async (chosen: Mode | undefined) => {
       await store.setJournalName(name);
+      if (chosen === "online") {
+        const result = await showOnlineSyncDialog("signup");
+        if (result) await useOnlineSyncStore.getState().onSignedIn(result);
+      }
       onClose(true);
-      if (chosen !== "online") return;
-      const result = await showOnlineSyncDialog("signup");
-      if (result) await useOnlineSyncStore.getState().onSignedIn(result);
     };
 
     return (
@@ -63,7 +67,7 @@ export const JournalSetupDialog = DialogManager.register(
         description={
           renameOnly
             ? undefined
-            : "Give your journal a name and choose where to keep it. You can change both later in Settings."
+            : "Scegli il nome del primo quaderno. La modalità online consente di aprirlo su altri dispositivi."
         }
         onClose={() => (renameOnly ? onClose(false) : finish(undefined))}
         positiveButton={{
@@ -97,25 +101,25 @@ export const JournalSetupDialog = DialogManager.register(
           <Flex sx={{ flexDirection: "column", gap: 1, mt: 3 }}>
             <Text variant="subtitle">Where do you want to keep it?</Text>
             <ChoiceButton
+              id="journal-mode-online"
+              selected={mode === "online"}
+              disabled={!ONLINE_JOURNALS_ENABLED || !store.available}
+              onClick={() => setMode("online")}
+              icon={<CloudLock size={20} />}
+              title="Online · consigliato"
+              text={
+                store.available
+                  ? "Also on the server, so you can open it on other devices. It is encrypted on this device first: the server can't read it. Needs a username and password."
+                  : "Servizio online temporaneamente non disponibile."
+              }
+            />
+            <ChoiceButton
               id="journal-mode-local"
               selected={mode === "local"}
               onClick={() => setMode("local")}
               icon={<LocalDisk size={20} />}
-              title="Local only"
+              title="Solo locale"
               text="Only on this device, encrypted with your passphrase. Nothing is sent anywhere. Export backups to keep it safe."
-            />
-            <ChoiceButton
-              id="journal-mode-online"
-              selected={mode === "online"}
-              disabled={!store.available}
-              onClick={() => setMode("online")}
-              icon={<CloudLock size={20} />}
-              title="Online, end-to-end encrypted"
-              text={
-                store.available
-                  ? "Also on the server, so you can open it on other devices. It is encrypted on this device first: the server can't read it. Needs a username and password."
-                  : "Online sync is not set up on this server."
-              }
             />
           </Flex>
         )}

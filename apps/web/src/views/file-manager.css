@@ -1,0 +1,201 @@
+dialog.hqfiles {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  width: min(560px, 96vw);
+  height: min(720px, 94dvh);
+  max-width: 100vw;
+  max-height: 100dvh;
+  color: var(--paragraph);
+  background: var(--background);
+  font: 16px/1.4 system-ui, sans-serif;
+  overflow: hidden;
+  box-shadow: 0 12px 64px #0003;
+}
+.hqfiles[open] {
+  display: flex;
+  flex-direction: column;
+}
+.hqfiles::backdrop {
+  background: #10182085;
+}
+.hqfiles * {
+  box-sizing: border-box;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.hqfiles header,
+.hqfiles footer,
+.hqfiles nav,
+.hqfiles .filetools,
+.hqfiles .filerow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.hqfiles header {
+  padding: 10px 16px;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+.hqfiles strong {
+  flex: 1;
+}
+.hqfiles section {
+  padding: 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  flex: 1;
+}
+.hqfiles h2 {
+  font-size: 22px;
+  line-height: 1.25;
+  margin: 0 0 8px;
+}
+.hqfiles p,
+.hqfiles label {
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 12px 0;
+  display: block;
+}
+.hqfiles button,
+.hqfiles .filetools label,
+.hqfiles input,
+.hqfiles select {
+  appearance: auto;
+  font: inherit;
+  font-size: 15px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--background-secondary, #848b981c);
+  color: inherit;
+  min-height: 46px;
+  padding: 8px 12px;
+  cursor: pointer;
+  margin: 0;
+}
+.hqfiles input,
+.hqfiles select {
+  width: 100%;
+  font-size: 16px;
+  border: 1px solid var(--border);
+  margin: 8px 0;
+  cursor: auto;
+}
+.hqfiles button:hover,
+.hqfiles .filetools label:hover {
+  background: var(--hover);
+}
+.hqfiles .filetools {
+  margin: 8px 0;
+}
+.hqfiles .filetools label {
+  display: flex;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+}
+.hqfiles input[type="file"] {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+}
+.hqfiles label:focus-within,
+.hqfiles button:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.hqfiles article {
+  border-bottom: 1px solid var(--border);
+  padding: 4px 0;
+}
+.hqfiles .filerow {
+  flex-wrap: nowrap;
+}
+.hqfiles .filerow button:first-child {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  text-align: left;
+  background: transparent;
+  padding-left: 4px;
+}
+.hqfiles .filerow span {
+  flex: 1;
+}
+.hqfiles svg {
+  flex-shrink: 0;
+}
+.hqfiles .danger,
+.hqfiles [role="alert"] {
+  color: #ce4848;
+}
+.hqfiles footer {
+  justify-content: flex-end;
+  margin-top: 16px;
+  position: sticky;
+  bottom: 0;
+  background: var(--background);
+  padding: 6px 0;
+}
+.hqfiles .primary {
+  background: #166448;
+  color: white;
+}
+.hqfiles [role] {
+  padding: 12px;
+}
+.hqfiles:has([role="status"]) section {
+  pointer-events: none;
+  opacity: 0.65;
+}
+@media (max-width: 600px) {
+  dialog.hqfiles {
+    width: 100vw;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right)
+      env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .hqfiles .filetools > * {
+    flex: 1 1 43%;
+    justify-content: center;
+  }
+}
+.hqfiles nav {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 4px;
+}
+.hqfiles nav button {
+  flex: none;
+  white-space: nowrap;
+  max-width: 65vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hqfiles .primary:hover {
+  background: #11543e;
+}
+.hqfiles header strong {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.hqfiles .filerow button:first-child:hover {
+  background: var(--hover);
+}
+.hqfiles .filerow svg {
+  color: var(--accent);
+}
+.hqfiles .filetools button,
+.hqfiles .filetools label {
+  font-weight: 550;
+}

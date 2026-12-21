@@ -42,6 +42,10 @@ interface KV {
   appoSync: AppoSyncState;
   /** Name the user gave this journal (shown as "<name>.appo"). */
   journalName: string;
+  /** Whether the first named note was created or an existing journal was detected. */
+  journalInitialNoteId: string | null;
+  /** Whether the imported journal was restored successfully. */
+  journalImportComplete: boolean;
 }
 
 export const KEYS: (keyof KV)[] = [

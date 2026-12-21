@@ -55,7 +55,7 @@ const TEXT: Record<
   login: {
     title: "Sign in",
     description:
-      "Sign in to sync this device with your online journal. Notes already on this device are kept and uploaded, encrypted.",
+      "Accedi per aprire il tuo quaderno online cifrato. I quaderni locali restano disponibili separatamente.",
     submit: "Sign in"
   },
   recover: {
@@ -73,6 +73,7 @@ export const OnlineSyncDialog = DialogManager.register(
     const [error, setError] = useState<string | undefined>(props.initialError);
     const [loading, setLoading] = useState(!!props.firstAccess);
     const [recoveryKey, setRecoveryKey] = useState<string>();
+    const [pending, setPending] = useState(false);
     const [saved, setSaved] = useState(false);
     /** The address a verification code was sent to (sign-up only). */
     const [codeSentTo, setCodeSentTo] = useState<string>();
@@ -84,7 +85,7 @@ export const OnlineSyncDialog = DialogManager.register(
       const first = props.firstAccess;
       if (!first) return;
       db.appoSync
-        .signup(first.email, first.password, undefined, first.setupToken)
+        .signup(first.email, first.password, undefined, first.setupToken, false)
         .then((result) => setRecoveryKey(result.recoveryKey))
         .catch((err) => {
           setError(err instanceof Error ? err.message : String(err));
@@ -98,12 +99,18 @@ export const OnlineSyncDialog = DialogManager.register(
         <Dialog
           testId="recovery-key-dialog"
           isOpen={true}
-          title="Save your recovery key"
-          description="This is the only way back into your online journal if you forget your password. It is shown only now. Write it down or store it in a password manager, away from this device."
+          title={
+            pending ? "In attesa di approvazione" : "Save your recovery key"
+          }
+          description={
+            pending
+              ? "Salva ora la chiave di recupero. Potrai accedere con email e password dopo l’approvazione dell’amministratore."
+              : "This is the only way back into your online journal if you forget your password. It is shown only now. Write it down or store it in a password manager, away from this device."
+          }
           positiveButton={{
             text: "Done",
             disabled: !saved,
-            onClick: () => onClose(mode)
+            onClick: () => onClose(pending ? false : mode)
           }}
         >
           <Text
@@ -208,7 +215,8 @@ export const OnlineSyncDialog = DialogManager.register(
                     email,
                     password,
                     undefined,
-                    firstAccess.setupToken
+                    firstAccess.setupToken,
+                    false
                   );
                   props.onPassword?.(password);
                   setRecoveryKey(result.recoveryKey);
@@ -226,18 +234,23 @@ export const OnlineSyncDialog = DialogManager.register(
                 const result = await db.appoSync.signup(
                   username,
                   password,
-                  codeSentTo === email ? get("emailCode") : undefined
+                  codeSentTo === email ? get("emailCode") : undefined,
+                  undefined,
+                  false
                 );
+                setPending(result.pending);
                 setRecoveryKey(result.recoveryKey);
                 setLoading(false);
                 return;
               }
-              if (mode === "login") await db.appoSync.login(username, password);
+              if (mode === "login")
+                await db.appoSync.login(username, password, false);
               else
                 await db.appoSync.recover(
                   username,
                   get("recoveryKey"),
-                  password
+                  password,
+                  false
                 );
               props.onPassword?.(password);
               onClose(mode);
@@ -280,7 +293,7 @@ export const OnlineSyncDialog = DialogManager.register(
             onChange={() => setCodeSentTo(undefined)}
             helpText={
               mode === "signup"
-                ? "Your account is your email address. Others use it to share journals with you. Your notes stay encrypted: the server never sees them."
+                ? "Usa la tua email. L’amministratore dovrà approvare il tuo account online."
                 : "The email address of your account (older accounts: the username)."
             }
           />

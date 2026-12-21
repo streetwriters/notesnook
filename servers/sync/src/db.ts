@@ -22,6 +22,7 @@ import { HttpError, randomBase64 } from "./util";
 // The schema is created on first use, so a new D1 database needs no
 // manual migration step. Every statement is idempotent.
 const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS hq_panel(uid INTEGER PRIMARY KEY,digest TEXT,reset_hash TEXT,deadline INTEGER,session_hash TEXT,expiry INTEGER)`,
   `CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -138,6 +139,7 @@ async function migrate(db: D1Database) {
   // v4: sharing. Users get a key pair; a journal's key changes ("epoch")
   // when it moves to its own key or a member is removed.
   for (const sql of [
+    `ALTER TABLE users ADD COLUMN access_state TEXT NOT NULL DEFAULT 'active'`,
     `ALTER TABLE users ADD COLUMN public_key TEXT`,
     `ALTER TABLE users ADD COLUMN private_key_box TEXT`,
     `ALTER TABLE spaces ADD COLUMN epoch INTEGER NOT NULL DEFAULT 0`

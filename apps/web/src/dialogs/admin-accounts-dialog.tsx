@@ -49,6 +49,18 @@ export const AdminAccountsDialog = DialogManager.register(
       load();
     }, []);
 
+    const toggle = async (user: User) => {
+      setBusy(user.email);
+      try {
+        await db.appoSync.adminSetAccess(user.id, user.status !== "active");
+        await load();
+      } catch (e) {
+        showToast("error", e instanceof Error ? e.message : String(e));
+      } finally {
+        setBusy(undefined);
+      }
+    };
+
     const remove = async (user: User) => {
       const ok = await ConfirmDialog.show({
         title: `Delete the account ${user.email}?`,
@@ -74,8 +86,8 @@ export const AdminAccountsDialog = DialogManager.register(
       <Dialog
         testId="admin-accounts-dialog"
         isOpen={true}
-        title="Accounts"
-        description="Everyone with an account on this site. You see only what the server sees: journals stay encrypted and unreadable, for you too."
+        title="Gestione utenti"
+        description="La sospensione chiude le sessioni online e conserva i dati. I diari restano cifrati."
         onClose={() => onClose(false)}
         negativeButton={{ text: "Close", onClick: () => onClose(false) }}
         width={600}
@@ -114,7 +126,7 @@ export const AdminAccountsDialog = DialogManager.register(
                     {u.isAdmin ? " (admin)" : ""}
                   </Text>
                   <Text variant="subBody" sx={{ display: "block" }}>
-                    Since{" "}
+                    {{pending: "In attesa", active: "Attivo", suspended: "Sospeso"}[u.status]} · dal{" "}
                     {new Date(u.createdAt).toLocaleDateString(undefined, {
                       dateStyle: "medium"
                     })}{" "}
@@ -124,6 +136,11 @@ export const AdminAccountsDialog = DialogManager.register(
                     {u.shares ? ` · shares with ${u.shares}` : ""}
                   </Text>
                 </Box>
+                {!u.isAdmin && (
+                  <Button variant="secondary" disabled={!!busy} onClick={() => toggle(u)}>
+                    {u.status === "active" ? "Sospendi" : u.status === "pending" ? "Approva" : "Riattiva"}
+                  </Button>
+                )}
                 {!u.isAdmin && (
                   <Button
                     variant="secondary"

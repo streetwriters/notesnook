@@ -27,7 +27,11 @@ import {
 import { isFeatureAvailable, usePromise } from "@notesnook/common";
 // import { KeyChain } from "../interfaces/key-store";
 import { Button, Flex, Text } from "@theme-ui/components";
-import { appoCodename, appoVersionLabel } from "../common/appo-version";
+import {
+  ONLINE_JOURNALS_ENABLED,
+  appoCodename,
+  appoVersionLabel
+} from "../common/appo-version";
 import { Loading, Lock } from "../components/icons";
 import { ErrorText } from "../components/error-text";
 import Field from "../components/field";
@@ -313,16 +317,18 @@ function SetupPassphrase() {
           sx={{ borderRadius: 100, px: 3 }}
           onClick={() => setMode("new")}
         >
-          New on this device
+          Configura il primo quaderno
         </Button>
-        <Button
-          id="start-signin"
-          variant={mode === "signin" ? "accent" : "secondary"}
-          sx={{ borderRadius: 100, px: 3 }}
-          onClick={() => setMode("signin")}
-        >
-          Sign in with email and password
-        </Button>
+        {ONLINE_JOURNALS_ENABLED && (
+          <Button
+            id="start-signin"
+            variant={mode === "signin" ? "accent" : "secondary"}
+            sx={{ borderRadius: 100, px: 3 }}
+            onClick={() => setMode("signin")}
+          >
+            Accedi ai quaderni online
+          </Button>
+        )}
       </Flex>
       {mode === "new" ? <NewPassphrase /> : <StartSignIn />}
       <VersionInfo />
@@ -488,8 +494,8 @@ function StartSignIn() {
             variant="subBody"
             sx={{ textAlign: "center", maxWidth: 420, px: 2 }}
           >
-            No account yet? Choose "New on this device", then "Online" when
-            asked where to keep the journal.
+            No account yet? Choose "Configura il primo quaderno", then "Online"
+            when asked where to keep the journal.
           </Text>
         </>
       )}

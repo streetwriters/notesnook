@@ -38,14 +38,7 @@ import {
   trashNoteBranch
 } from "../common/note-tree";
 import { treeStrings } from "../common/tree-strings";
-import {
-  PasswordNeededError,
-  countNodes,
-  exportTreeAsOpml,
-  importNodes,
-  readAppotreeFile
-} from "../common/appotree-io";
-import { showFilePicker, readFile } from "../utils/file-picker";
+import { FileManager } from "./file-manager";
 import { useStore as useOnlineSyncStore } from "../stores/online-sync-store";
 import { openTodayEntry } from "../common/journal";
 import {
@@ -74,7 +67,10 @@ import { PromptDialog } from "../dialogs/prompt";
 import { showToast } from "../utils/toast";
 
 const DRAG_TYPE = "application/x-appo-tree";
-const ROW_HEIGHT = 30;
+const ROW_HEIGHT = window.matchMedia("(pointer:coarse), (max-width: 700px)")
+  .matches
+  ? 48
+  : 32;
 
 type DragPayload = { type: TreeItemType; id: string };
 
@@ -116,7 +112,7 @@ export function NoteTree(props: {
 
   async function addNote(parent: TreeParent) {
     const title = await PromptDialog.show({ title: s.noteTitle });
-    if (title === undefined) return;
+    if (typeof title !== "string") return;
     try {
       const id = await createNoteIn(parent, title.trim() || s.untitled);
       await useEditorStore.getState().openSession(id);
@@ -132,7 +128,7 @@ export function NoteTree(props: {
       title: s.appoTitle,
       description: s.appoDescription
     });
-    if (!name?.trim()) return;
+    if (!name || !name.trim()) return;
     try {
       const id = await createAppoProject(
         parent,
@@ -147,53 +143,10 @@ export function NoteTree(props: {
     }
   }
 
-  async function importFromAppotree() {
-    const [file] = await showFilePicker({
-      acceptedFileTypes: ".json,.opml,.xml,application/json,text/xml"
-    });
-    if (!file) return;
-    try {
-      const nodes = await readAppotreeFile(
-        file.name,
-        await readFile(file),
-        () => PromptDialog.show({ title: s.importPassword, password: true })
-      );
-      const date = new Date().toLocaleDateString();
-      const folderId = await importNodes(
-        nodes,
-        `${s.importedFolder} · ${date}`
-      );
-      refresh([folderId]);
-      showToast("success", `${countNodes(nodes)} ${s.imported}`);
-    } catch (e) {
-      if (e instanceof PasswordNeededError) return;
-      showToast("error", `${s.importFailed}: ${(e as Error).message}`);
-    }
-  }
-
-  function openMoreMenu() {
-    Menu.openMenu([
-      {
-        type: "button",
-        key: "tree-import-appotree",
-        title: s.importAppotree,
-        onClick: () => importFromAppotree()
-      },
-      {
-        type: "button",
-        key: "tree-export-opml",
-        title: s.exportOpml,
-        onClick: () =>
-          exportTreeAsOpml(
-            useOnlineSyncStore.getState().journalName || "Appojournal"
-          ).catch((e) => showToast("error", (e as Error).message))
-      }
-    ]);
-  }
-
+  const [files, setFiles] = useState(false);
   async function addFolder(parent: TreeParent) {
     const title = await PromptDialog.show({ title: s.folderTitle });
-    if (!title?.trim()) return;
+    if (!title || !title.trim()) return;
     try {
       await createFolderIn(parent, title.trim());
       refresh(parent.type === "root" ? [] : [parent.id]);
@@ -219,7 +172,36 @@ export function NoteTree(props: {
       sx={{ flex: 1, flexDirection: "column", minHeight: 0 }}
       data-test-id="note-tree"
     >
-      <Flex sx={{ gap: 1, px: 1, pb: 1, flexWrap: "wrap" }}>
+      {files && (
+        <FileManager
+          title={useOnlineSyncStore.getState().journalName || "Diario"}
+          close={() => {
+            setFiles(false);
+            refresh();
+          }}
+          open={(id) => {
+            setFiles(false);
+            openNote(id);
+            opened();
+          }}
+        />
+      )}
+      <Button
+        variant="secondary"
+        sx={{ mx: 1, mb: 1, minHeight: 44 }}
+        onClick={() => setFiles(true)}
+      >
+        Quaderni e backup
+      </Button>
+      <Flex
+        sx={{
+          gap: 1,
+          px: 1,
+          pb: 1,
+          flexWrap: "wrap",
+          "& button": { minHeight: ROW_HEIGHT - 4 }
+        }}
+      >
         <Button
           variant="accent"
           data-test-id="tree-today"
@@ -265,15 +247,6 @@ export function NoteTree(props: {
           onClick={() => addAppo({ type: "root" })}
         >
           + {s.appo}
-        </Button>
-        <Button
-          variant="secondary"
-          data-test-id="tree-more"
-          title={s.more}
-          sx={{ py: 1, px: 2 }}
-          onClick={openMoreMenu}
-        >
-          •••
         </Button>
       </Flex>
       <Input
@@ -554,7 +527,7 @@ function TreeRow(props: TreeRowProps) {
                 title: s.renameTitle,
                 defaultValue: entry.item.title
               });
-              if (!title?.trim() || title === entry.item.title) return;
+              if (!title || !title.trim() || title === entry.item.title) return;
               await db.notes.add({ id: entry.item.id, title: title.trim() });
               await refreshStores();
             }
@@ -669,7 +642,7 @@ function TreeRow(props: TreeRowProps) {
         height: ROW_HEIGHT - 2,
         mb: "2px",
         pr: 1,
-        pl: `${6 + node.depth * 16}px`,
+        pl: `${6 + Math.min(node.depth, 6) * 16}px`,
         mx: 1,
         borderRadius: "default",
         cursor: "pointer",
@@ -682,7 +655,14 @@ function TreeRow(props: TreeRowProps) {
       }}
     >
       <Box
-        sx={{ width: 16, flexShrink: 0, display: "flex" }}
+        sx={{
+          width: ROW_HEIGHT - 6,
+          height: "100%",
+          alignItems: "center",
+          justifyContent: "center",
+          flexShrink: 0,
+          display: "flex"
+        }}
         onClick={(e) => {
           if (!entry.hasChildren) return;
           e.stopPropagation();
@@ -731,7 +711,15 @@ function TreeRow(props: TreeRowProps) {
           e.dataTransfer.effectAllowed = "move";
           e.dataTransfer.setData(DRAG_TYPE, JSON.stringify(self));
         }}
-        sx={{ opacity: 0.35, display: "flex", cursor: "grab" }}
+        sx={{
+          opacity: 0.75,
+          display: "flex",
+          cursor: "grab",
+          alignItems: "center",
+          justifyContent: "center",
+          width: ROW_HEIGHT - 4,
+          height: "100%"
+        }}
         onClick={(e) => {
           e.stopPropagation();
           openMenu();

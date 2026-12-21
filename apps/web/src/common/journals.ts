@@ -26,6 +26,7 @@ The first journal keeps the original database ("notesnook") and key, so
 existing installs keep working unchanged.
 */
 
+import type { ImportedNode } from "./appotree-io";
 import type { AppoSyncState } from "@notesnook/core";
 import { useKeyStore } from "../interfaces/key-store";
 
@@ -51,9 +52,11 @@ export type PendingJournalSetup = {
   session?: AppoSyncState;
   /** Download the online journal once, as a separate local copy. */
   copyOnly?: boolean;
+  initializeNote?: boolean;
 };
 
 const keys = () => useKeyStore.getState();
+const TAB_JOURNAL = "appojournal.activeJournal";
 
 function randomId() {
   return Array.from(crypto.getRandomValues(new Uint8Array(9)), (b) =>
@@ -83,9 +86,27 @@ async function saveJournals(list: JournalEntry[]) {
 }
 
 export async function getActiveJournalId() {
-  const id = await keys().getValue("activeJournal");
   const list = await listJournals();
-  return id && list.some((j) => j.id === id) ? id : FIRST_JOURNAL_ID;
+  const tabId = sessionStorage.getItem(TAB_JOURNAL);
+  if (tabId && list.some((j) => j.id === tabId)) return tabId;
+  const active = await keys().getValue("activeJournal");
+  const lastOnline = await keys().getValue("lastOnlineJournal");
+  const chosen =
+    list.find((j) => j.id === lastOnline && j.online) ||
+    list.find((j) => j.id === active && j.online) ||
+    list.find((j) => j.online) ||
+    list.find((j) => j.id === active) ||
+    list[0];
+  sessionStorage.setItem(TAB_JOURNAL, chosen.id);
+  return chosen.id;
+}
+
+export async function lastOnlineJournalId() {
+  return keys().getValue("lastOnlineJournal");
+}
+
+export async function rememberOnlineJournal(id: string) {
+  await keys().setValue("lastOnlineJournal", id);
 }
 
 /** SQLite database name of a journal. */
@@ -113,6 +134,7 @@ export async function updateJournal(
   list[index] = { ...list[index], ...patch };
   if ("online" in patch && !patch.online) delete list[index].online;
   await saveJournals(list);
+  if (patch.online) await rememberOnlineJournal(id);
 }
 
 /**
@@ -122,7 +144,9 @@ export async function updateJournal(
 export async function createJournal(
   name: string,
   session?: AppoSyncState,
-  copyOnly = false
+  copyOnly = false,
+  importedNodes?: ImportedNode[],
+  initializeNote = false
 ): Promise<string> {
   const id = randomId();
   const list = await listJournals();
@@ -140,14 +164,33 @@ export async function createJournal(
           }
         : undefined
   });
+  if (importedNodes) {
+    const imports = (await keys().getValue("pendingJournalImports")) || {};
+    await keys().setValue("pendingJournalImports", {
+      ...imports,
+      [id]: { name, nodes: importedNodes }
+    });
+  }
   await saveJournals(list);
   await keys().setValue("pendingJournalSetup", {
     journalId: id,
     name,
     session,
-    copyOnly
+    copyOnly,
+    initializeNote
   });
   return id;
+}
+
+export async function pendingJournalImport(id: string) {
+  return (await keys().getValue("pendingJournalImports"))?.[id];
+}
+
+export async function clearJournalImport(id: string) {
+  const imports = (await keys().getValue("pendingJournalImports")) || {};
+  if (!imports[id]) return;
+  delete imports[id];
+  await keys().setValue("pendingJournalImports", imports);
 }
 
 /** Returns (and forgets) the setup waiting for this journal, if any. */
@@ -158,12 +201,27 @@ export async function takePendingSetup(journalId: string) {
   return pending;
 }
 
+export async function stageJournalSession(
+  id: string,
+  name: string,
+  session: AppoSyncState
+) {
+  await keys().setValue("pendingJournalSetup", {
+    journalId: id,
+    name,
+    session
+  });
+}
+
 /**
  * Opens another journal. The app reloads and asks for the passphrase again,
  * so nothing of the current journal stays in memory.
  */
 export async function switchJournal(id: string) {
+  sessionStorage.setItem(TAB_JOURNAL, id);
   await keys().setValue("activeJournal", id);
+  if ((await listJournals()).some((j) => j.id === id && j.online))
+    await rememberOnlineJournal(id);
   // Start the other journal on its home screen, not on an open dialog.
   history.replaceState(null, "", location.pathname);
   await keys().relock();
@@ -179,6 +237,7 @@ export async function removeJournal(id: string) {
     throw new Error("The first journal can't be removed.");
   if (id === (await getActiveJournalId()))
     throw new Error("Open another journal before removing this one.");
+  await clearJournalImport(id);
   const all = (await keys().getValue("journalKeys")) || {};
   delete all[id];
   await keys().setValue("journalKeys", all);

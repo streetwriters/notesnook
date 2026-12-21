@@ -64,7 +64,7 @@ export async function ipKey(request: Request, secret: string) {
   return hmac(secret, "ip:" + ip);
 }
 
-async function checkLimit(
+export async function checkLimit(
   db: D1Database,
   key: string,
   limit: { max: number; window: number }
@@ -81,7 +81,7 @@ async function checkLimit(
     );
 }
 
-async function recordAttempt(db: D1Database, ...keys: string[]) {
+export async function recordAttempt(db: D1Database, ...keys: string[]) {
   const t = now();
   await db.batch([
     // Old entries are pruned as we go, so the table stays small.
@@ -96,7 +96,7 @@ async function verifier(serverSalt: string, authKey: string) {
   return sha256(serverSalt, ":", authKey);
 }
 
-async function createSession(db: D1Database, userId: number) {
+async function createSession(db: D1Database, userId: number, ttl = SESSION_TTL) {
   const token = randomBase64(32);
   const t = now();
   await db.batch([
@@ -105,7 +105,7 @@ async function createSession(db: D1Database, userId: number) {
       .prepare(
         `INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)`
       )
-      .bind(await sha256(token), userId, t + SESSION_TTL)
+      .bind(await sha256(token), userId, t + ttl)
   ]);
   return token;
 }
@@ -119,7 +119,7 @@ export async function authenticate(db: D1Database, request: Request) {
     .prepare(
       `SELECT u.*, s.token_hash AS token_hash FROM sessions s
        JOIN users u ON u.id = s.user_id
-       WHERE s.token_hash = ? AND s.expires_at > ?`
+       WHERE u.access_state = 'active' AND s.token_hash = ? AND s.expires_at > ?`
     )
     .bind(await sha256(match[1]), now())
     .first<User & { token_hash: string }>();
@@ -208,6 +208,8 @@ export async function register(
   if (exists) throw new HttpError(409, "username_taken");
   // The address must be the person's own (when the site verifies e-mails).
   // The admin's first access uses a token from the temporary password.
+  if (isAdmin(env, username) && body.setupToken === undefined)
+    throw new HttpError(403, "admin_setup_required");
   if (body.setupToken !== undefined)
     await checkSetupToken(secret, env, username, body.setupToken);
   else await checkCode(db, secret, env, username, body.emailCode);
@@ -217,8 +219,8 @@ export async function register(
     .prepare(
       `INSERT OR IGNORE INTO users
        (username, salt, verifier, server_salt, key_bundle,
-        recovery_verifier, recovery_server_salt, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`
+        recovery_verifier, recovery_server_salt, created_at, access_state)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`
     )
     .bind(
       username,
@@ -228,15 +230,16 @@ export async function register(
       keyBundle,
       recoveryVerifier,
       recoverySalt,
-      now()
+      now(),
+      isAdmin(env, username) ? "active" : "pending"
     )
     .first<{ id: number }>();
   if (!result) throw new HttpError(409, "username_taken");
   await recordAttempt(db, "reg:" + ip);
-  const token = await createSession(db, result.id);
   await queueAlert(env, request, waitUntil, "register", username);
 
-  return json({ token }, 201);
+  if (!isAdmin(env, username)) return json({ pending: true }, 202);
+  return json({ token: await createSession(db, result.id) }, 201);
 }
 
 // POST /api/auth/login     { username, authKey }
@@ -284,7 +287,13 @@ export async function login(
     );
   }
 
-  const token = await createSession(db, user.id);
+  if (user.access_state !== "active")
+    throw new HttpError(403, "account_inactive", user.access_state === "pending"
+      ? "Account in attesa di approvazione."
+      : "Account sospeso. Contatta l’amministratore.");
+  const panel = request.headers.get("X-HQ-Panel") === "1";
+  if (panel && !isAdmin(env, user.username)) throw new HttpError(403, "not_admin");
+  const token = await createSession(db, user.id, panel ? 900000 : SESSION_TTL);
   await queueAlert(
     env,
     request,
@@ -395,14 +404,8 @@ export async function changePassword(
     body.newUsername === undefined
       ? user.username
       : normalizeEmail(body.newUsername);
-  if (username !== user.username) {
-    const taken = await db
-      .prepare(`SELECT id FROM users WHERE username = ?`)
-      .bind(username)
-      .first();
-    if (taken) throw new HttpError(409, "username_taken");
-    await checkCode(db, secret, env, username, body.emailCode);
-  }
+  if (username !== user.username)
+    throw new HttpError(403, "email_locked", "L’email identifica l’account approvato.");
   const serverSalt = randomBase64(16);
   await db.batch([
     db
@@ -435,6 +438,7 @@ export async function deleteAccount(
   request: Request
 ) {
   const user = await authenticate(db, request);
+  if (isAdmin(env, user.username)) throw new HttpError(403, "protected_admin");
   const body = await readJson(request, 4 * 1024);
   await confirmAuthKey(user, body);
   await removeUser(db, env, user.id);

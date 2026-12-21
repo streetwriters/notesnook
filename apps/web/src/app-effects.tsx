@@ -23,6 +23,7 @@ import { useStore } from "./stores/app-store";
 import { useStore as useUserStore } from "./stores/user-store";
 import { useStore as useOnlineSyncStore } from "./stores/online-sync-store";
 import { JournalSetupDialog } from "./dialogs/journal-setup-dialog";
+import { ensureInitialJournalNote } from "./common/journal";
 import { useEditorStore } from "./stores/editor-store";
 import { useStore as useAnnouncementStore } from "./stores/announcement-store";
 import { useStore as useSettingStore } from "./stores/setting-store";
@@ -45,6 +46,9 @@ import { AnnouncementDialog } from "./dialogs/announcement-dialog";
 import { logger } from "./utils/logger";
 import { showToast } from "./utils/toast";
 import { strings } from "@notesnook/intl";
+
+const openAdmin = /^\/hq\/?$/.test(window.location.pathname);
+if (openAdmin) window.history.replaceState(null, "", "/");
 
 export default function AppEffects() {
   const refreshNavItems = useStore((store) => store.refreshNavItems);
@@ -75,9 +79,28 @@ export default function AppEffects() {
         await useOnlineSyncStore.getState().init();
         // Signed in from the start screen: finish that first.
         if (hasStartSignIn()) await runStartSignIn();
+        if (openAdmin) {
+          if (!(await db.appoSync.getState())?.token) {
+            const { showOnlineSyncDialog } = await import("./dialogs/online-sync-dialog");
+            const result = await showOnlineSyncDialog("login");
+            if (result) await useOnlineSyncStore.getState().onSignedIn(result);
+          }
+          try {
+            if ((await db.appoSync.account()).isAdmin) {
+              const { AdminAccountsDialog } = await import("./dialogs/admin-accounts-dialog");
+              await AdminAccountsDialog.show({});
+            } else showToast("error", "Accesso riservato agli amministratori.");
+          } catch {
+            showToast("error", "Accesso amministratore non disponibile.");
+          }
+        }
         // First run: name the journal and choose local or online.
         else if (!useOnlineSyncStore.getState().journalName)
           await JournalSetupDialog.show({});
+        if (!openAdmin) {
+          const journalName = useOnlineSyncStore.getState().journalName;
+          if (journalName) await ensureInitialJournalNote(journalName);
+        }
         // await resetNotices();
 
         await FeatureDialog.show({ featureName: "highlights" });

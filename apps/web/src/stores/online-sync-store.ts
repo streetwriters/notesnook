@@ -15,18 +15,26 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+import { ONLINE_JOURNALS_ENABLED } from "../common/appo-version";
 import createStore from "../common/store";
 import { db } from "../common/db";
 import BaseStore from "./index";
 import { store as appStore } from "./app-store";
 import {
   JournalEntry,
+  pendingJournalImport,
+  clearJournalImport,
   getActiveJournalId,
   listJournals,
   takePendingSetup,
-  updateJournal
+  updateJournal,
+  createJournal,
+  stageJournalSession,
+  lastOnlineJournalId,
+  switchJournal
 } from "../common/journals";
 import { logger } from "../utils/logger";
+import { showToast } from "../utils/toast";
 
 export const DEFAULT_JOURNAL_NAME = "Journal";
 export const JOURNAL_EXTENSION = ".appo";
@@ -54,6 +62,7 @@ class OnlineSyncStore extends BaseStore<OnlineSyncStore> {
   role: "read" | "write" | undefined = undefined;
   /** The signed-in account is this site's admin. */
   isAdmin = false;
+  shared = false;
   /** Online mode was on, but the session ended: the user must sign in. */
   sessionExpired = false;
   /** Whether this server offers online sync at all. */
@@ -82,8 +91,35 @@ class OnlineSyncStore extends BaseStore<OnlineSyncStore> {
           await db.appoSync.detach();
         }
         await appStore.get().refresh();
-      } else if (pending.session)
+      } else if (pending.session) {
         await db.appoSync.importSession(pending.session);
+        if (pending.initializeNote) {
+          const { ensureInitialJournalNote } = await import(
+            "../common/journal"
+          );
+          await ensureInitialJournalNote(pending.name, true);
+        }
+      }
+    }
+    const imported = await pendingJournalImport(journalId);
+    if (imported) {
+      const { restoreJournalNodes } = await import("../common/appotree-io");
+      try {
+        await restoreJournalNodes(imported.name, imported.nodes);
+        await clearJournalImport(journalId);
+      } catch (error) {
+        await this.get().refresh();
+        showToast(
+          "error",
+          "Importazione non completata. Riapri il quaderno per riprovare."
+        );
+        throw error;
+      }
+      const [first] = await db.notes.all.limit(1).items();
+      if (first) {
+        const { useEditorStore } = await import("./editor-store");
+        await useEditorStore.getState().openSession(first.id);
+      }
     }
     // The account's name may have changed (to an email) in another journal.
     if ((await db.appoSync.getState())?.token)
@@ -114,12 +150,26 @@ class OnlineSyncStore extends BaseStore<OnlineSyncStore> {
       owner: state?.owner,
       role: state?.owner ? state.role : undefined,
       sessionExpired: !!state && !state.token,
+      shared: !!state?.owner,
       journalName,
       journalId,
       journals: await listJournals(),
       loaded: true
     });
-    this.set({ available: await db.appoSync.isAvailable() });
+    this.set({
+      available: ONLINE_JOURNALS_ENABLED && (await db.appoSync.isAvailable())
+    });
+    if (ONLINE_JOURNALS_ENABLED && state?.token && !state.owner) {
+      try {
+        const members = await db.appoSync.listMembers();
+        if (this.get().journalId === journalId)
+          this.set({
+            shared: members.some((member) => member.status === "accepted")
+          });
+      } catch {
+        // The server may be temporarily offline.
+      }
+    }
     if (state?.token)
       db.appoSync
         .account()
@@ -134,7 +184,7 @@ class OnlineSyncStore extends BaseStore<OnlineSyncStore> {
     this.set({ journalName: clean });
     await this.get().refresh();
     // Online journals keep their (encrypted) name on the server too.
-    if (this.get().username)
+    if (ONLINE_JOURNALS_ENABLED && this.get().username)
       await db.appoSync
         .saveJournalName(clean)
         .catch((e) => logger.error(e, "Could not save journal name"));
@@ -146,34 +196,85 @@ class OnlineSyncStore extends BaseStore<OnlineSyncStore> {
    * one). Then syncing starts.
    */
   onSignedIn = async (mode: "signup" | "login" | "recover") => {
-    const name = this.get().journalName || DEFAULT_JOURNAL_NAME;
+    const current = this.get();
+    const name = current.journalName || DEFAULT_JOURNAL_NAME;
+    const session = await db.appoSync.exportSession();
+    const local = await listJournals();
+    const currentEntry = local.find((j) => j.id === current.journalId);
+    let id = "main",
+      onlineName = name;
     if (mode === "signup") {
-      await db.appoSync.saveJournalName(name).catch(logger.error);
+      await db.appoSync.saveJournalName(name, "main");
     } else {
-      const { ChooseOnlineJournalDialog } = await import(
-        "../dialogs/choose-online-journal-dialog"
+      const online = await db.appoSync.listJournals();
+      const linked = local.find(
+        (j) =>
+          j.id === current.journalId &&
+          j.online?.username === session.username &&
+          !j.online.owner
       );
-      const journals = await db.appoSync.listJournals();
-      const choice = await ChooseOnlineJournalDialog.show({
-        journals,
-        localName: name,
-        isFirstJournal: this.get().journalId === "main"
-      });
-      if (choice === "new") {
-        const id = await db.appoSync.createJournal(name);
-        await db.appoSync.useJournal(id);
-      } else if (choice) {
-        await db.appoSync.useJournal(choice);
-        // Same journal on every device: take the online journal's name.
-        const chosen = journals.find((j) => j.id === choice);
-        if (chosen) await db.kv().write("journalName", chosen.name);
+      const lastOnline = await lastOnlineJournalId();
+      const preferred =
+        linked ||
+        local.find(
+          (j) =>
+            j.id === lastOnline &&
+            j.online?.username === session.username &&
+            !j.online.owner
+        ) ||
+        local.find(
+          (j) => j.online?.username === session.username && !j.online.owner
+        );
+      const chosen =
+        (preferred &&
+          online.find((j) => j.id === (preferred.online?.space || "main"))) ||
+        [...online].sort(
+          (a, b) => (b.updatedAt || b.createdAt) - (a.updatedAt || a.createdAt)
+        )[0];
+      if (chosen) {
+        id = chosen.id;
+        onlineName = chosen.name;
       } else {
-        // Cancelled: stay local.
-        await db.appoSync.logout();
+        id = await db.appoSync.createJournal(name);
       }
     }
+    const existing = local.find(
+      (j) =>
+        j.online?.username === session.username &&
+        !j.online.owner &&
+        (j.online.space || "main") === id
+    );
+    const targetSession = { ...session, space: id === "main" ? undefined : id };
+    const hasLocalNotes =
+      (await db.notes.exportable.count()) > 0 ||
+      (await db.notebooks.all.count()) > 0;
+    if (existing && existing.id !== current.journalId) {
+      await db.appoSync.detach();
+      await stageJournalSession(existing.id, onlineName, targetSession);
+      await switchJournal(existing.id);
+      return;
+    }
+    if (!existing && (hasLocalNotes || currentEntry?.online)) {
+      await db.appoSync.detach();
+      const newId = await createJournal(
+        onlineName,
+        targetSession,
+        false,
+        undefined,
+        mode === "signup"
+      );
+      await switchJournal(newId);
+      return;
+    }
+    await db.appoSync.useJournal(id);
+    await db.kv().write("journalName", onlineName);
+    if (mode === "signup") {
+      const { ensureInitialJournalNote } = await import("../common/journal");
+      await ensureInitialJournalNote(onlineName, true);
+    }
     await this.get().refresh();
-    if (this.get().username) await appStore.get().sync({ type: "full" });
+    db.appoSync.startTimers();
+    await appStore.get().sync({ type: "full" });
   };
 
   signOut = async () => {

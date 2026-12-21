@@ -27,6 +27,7 @@ import { strings } from "@notesnook/intl";
 import { NNCrypto } from "./nncrypto";
 import { flushPendingSaves } from "../utils/pending-saves";
 import { notifyUnlock } from "../utils/unlock-alert";
+import type { ImportedNode } from "../common/appotree-io";
 import type { JournalEntry, PendingJournalSetup } from "../common/journals";
 
 // Key chain credentials:
@@ -94,10 +95,16 @@ const defaultSecrets = {
   /** The journals (.appo) on this device; see common/journals.ts. */
   journals: [] as JournalEntry[],
   activeJournal: "",
+  lastOnlineJournal: "",
   /** Database keys of the journals other than the first, base64. */
   journalKeys: {} as Record<string, string>,
   /** Set up a journal on its first open (name, online session). */
-  pendingJournalSetup: null as PendingJournalSetup | null
+  pendingJournalSetup: null as PendingJournalSetup | null,
+  /** Pending backup contents are encrypted under the device key. */
+  pendingJournalImports: {} as Record<
+    string,
+    { name: string; nodes: ImportedNode[] }
+  >
 };
 type Secrets = typeof defaultSecrets;
 

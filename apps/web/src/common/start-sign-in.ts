@@ -42,7 +42,7 @@ export async function runStartSignIn() {
     });
   } else {
     try {
-      await db.appoSync.login(job.email, job.password);
+      await db.appoSync.login(job.email, job.password, false);
       result = "login";
     } catch (e) {
       result = await showOnlineSyncDialog("login", {

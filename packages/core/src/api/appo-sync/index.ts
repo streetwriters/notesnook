@@ -314,8 +314,10 @@ export class AppoSync {
     password: string,
     emailCode?: string,
     /** From the admin's first access with the temporary password. */
-    setupToken?: string
+    setupToken?: string,
+    startSync = true
   ) {
+    if (!startSync) this.stopTimers();
     username = normalizeEmail(username);
     const storage = this.db.storage();
     const salt = toBase64(randomBytes(16));
@@ -329,27 +331,29 @@ export class AppoSync {
       keys.encKey,
       recovery.encKey
     );
-    const { token } = await this.request<{ token: string }>(
-      "POST",
-      "/auth/register",
-      {
-        username,
-        salt,
-        authKey: keys.authKey,
-        recoveryAuthKey: recovery.authKey,
-        keyBundle,
-        emailCode,
-        setupToken
-      }
-    );
+    const { token, pending } = await this.request<{
+      token?: string;
+      pending?: boolean;
+    }>("POST", "/auth/register", {
+      username,
+      salt,
+      authKey: keys.authKey,
+      recoveryAuthKey: recovery.authKey,
+      keyBundle,
+      emailCode,
+      setupToken
+    });
+    if (pending) return { recoveryKey, pending: true };
+    if (!token) throw new Error("Sessione mancante");
     await this.setState({ username, token, dataKey, seq: 0, pushAll: true });
     await this.ensureKeyPair();
-    this.startTimers();
-    return { recoveryKey };
+    if (startSync) this.startTimers();
+    return { recoveryKey, pending: false };
   }
 
   /** Signs in to an existing account on this device. */
-  async login(username: string, password: string) {
+  async login(username: string, password: string, startSync = true) {
+    if (!startSync) this.stopTimers();
     username = normalizeUsername(username);
     const keys = await this.accountKeys(username, password);
     const { token, keyBundle } = await this.request<{
@@ -364,14 +368,20 @@ export class AppoSync {
     );
     await this.setState({ username, token, dataKey, seq: 0, pushAll: true });
     await this.ensureKeyPair();
-    this.startTimers();
+    if (startSync) this.startTimers();
   }
 
   /**
    * Signs in with the recovery key and sets a new password. The recovery
    * key stays valid.
    */
-  async recover(username: string, recoveryKey: string, newPassword: string) {
+  async recover(
+    username: string,
+    recoveryKey: string,
+    newPassword: string,
+    startSync = true
+  ) {
+    if (!startSync) this.stopTimers();
     username = normalizeUsername(username);
     const storage = this.db.storage();
     const recovery = await deriveRecoveryKeys(recoveryKey);
@@ -413,7 +423,7 @@ export class AppoSync {
     );
     await this.setState({ username, token, dataKey, seq: 0, pushAll: true });
     await this.ensureKeyPair();
-    this.startTimers();
+    if (startSync) this.startTimers();
   }
 
   /** Changes the password. Other devices are signed out. */
@@ -527,6 +537,8 @@ export class AppoSync {
     const state = await this.requireState();
     const { users } = await this.request<{
       users: {
+        id: number;
+        status: "pending" | "active" | "suspended";
         email: string;
         createdAt: number;
         bytes: number;
@@ -536,6 +548,11 @@ export class AppoSync {
       }[];
     }>("GET", "/admin/users", undefined, state.token);
     return users;
+  }
+
+  async adminSetAccess(id: number, enabled: boolean) {
+    const state = await this.requireState();
+    await this.request("PUT", "/admin/users", { id, enabled }, state.token);
   }
 
   /** Admin only: deletes an account and everything it stored. */

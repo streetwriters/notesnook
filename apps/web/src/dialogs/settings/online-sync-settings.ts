@@ -75,7 +75,7 @@ export const OnlineSyncSettings: SettingsGroup[] = [
         description: () =>
           useOnlineSyncStore.getState().available
             ? "Your journal is only on this device. Create an account or sign in to sync it, end-to-end encrypted, with your other devices."
-            : "Your journal is only on this device. Online sync is not set up on this server.",
+            : "Your journal is only on this device. La sincronizzazione e la collaborazione saranno disponibili in una prossima versione.",
         onStateChange: (listener) =>
           useOnlineSyncStore.subscribe((s) => s.available, listener),
         isHidden: isSignedIn,
@@ -191,17 +191,17 @@ export const OnlineSyncSettings: SettingsGroup[] = [
       },
       {
         key: "online-sync-admin",
-        title: "Accounts (admin)",
+        title: "Utenti (admin)",
         keywords: ["admin", "accounts", "users"],
         description:
-          "You are this site's admin. See every account (email, journals, space used) and remove one. Nobody, admin included, can read the journals.",
+          "Approva le richieste, sospendi o riattiva gli account online. I diari restano cifrati.",
         onStateChange: (listener) =>
           useOnlineSyncStore.subscribe((s) => s.isAdmin, listener),
         isHidden: () => !useOnlineSyncStore.getState().isAdmin,
         components: [
           {
             type: "button",
-            title: "Manage accounts",
+            title: "Gestisci utenti",
             variant: "secondary",
             action: async () => {
               const { AdminAccountsDialog } = await import(

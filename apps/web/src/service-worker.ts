@@ -27,12 +27,13 @@ import {
 import { setCacheNameDetails } from "workbox-core";
 import { registerRoute } from "workbox-routing";
 import "./service-worker.dev.js";
+import { APPO_VERSION } from "./common/appo-version";
 
 declare var self: ServiceWorkerGlobalScope & typeof globalThis;
 
 setCacheNameDetails({
   prefix: IS_BETA ? "notesnook-beta" : "notesnook",
-  suffix: `${self.registration.scope}-${APP_VERSION}-${GIT_HASH}`,
+  suffix: `${self.registration.scope}-${APP_VERSION}-${APPO_VERSION}-${GIT_HASH}`,
   precache: "precache",
   runtime: "runtime"
 });
@@ -53,7 +54,7 @@ registerRoute(
       return false;
     } // If this is a URL that starts with /_, skip.
 
-    if (url.pathname.startsWith("/_")) {
+    if (/^\/hq\/?$/.test(url.pathname) || url.pathname.startsWith("/_")) {
       return false;
     } // If this looks like a URL for a resource, because it contains // a file extension, skip.
 

@@ -70,6 +70,8 @@ export async function handleApi(
         );
       case "POST /api/auth/first-access":
         return await admin.firstAccess(db, secret, env, request);
+      case "PUT /api/admin/users":
+        return await admin.setAccess(db, env, request);
       case "GET /api/admin/users":
         return await admin.listUsers(db, env, request);
       case "DELETE /api/admin/users":

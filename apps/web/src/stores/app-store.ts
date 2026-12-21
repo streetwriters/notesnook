@@ -33,6 +33,7 @@ import { Notice } from "../common/notices";
 import { EVENTS, SYNC_CHECK_IDS, SyncOptions } from "@notesnook/core";
 import { logger } from "../utils/logger";
 import Config from "../utils/config";
+import { ONLINE_JOURNALS_ENABLED } from "../common/appo-version";
 import {
   onNetworkStatusChanged,
   onPageVisibilityChanged
@@ -308,6 +309,9 @@ class AppStore extends BaseStore<AppStore> {
   };
 
   sync = async (options: SyncOptions = { type: "full", force: false }) => {
+    if (!ONLINE_JOURNALS_ENABLED) return;
+    const { useStore: onlineStore } = await import("./online-sync-store");
+    if (!onlineStore.getState().username) return;
     if (this.isSyncing() || !this.get().isSyncEnabled) {
       logger.info("Ignoring duplicate sync", {
         options,
