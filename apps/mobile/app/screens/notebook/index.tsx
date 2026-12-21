@@ -38,6 +38,7 @@ import useNavigationStore, {
 } from "../../stores/use-navigation-store";
 import { useSettingStore } from "../../stores/use-setting-store";
 import { eUpdateNotebookRoute } from "../../utils/events";
+import { Spacing } from "../../common/design/spacing";
 import { rootNavigatorRef } from "../../utils/global-refs";
 import { findRootNotebookId } from "../../utils/notebooks";
 import { openEditor, setOnFirstSave } from "../notes/common";
@@ -214,8 +215,8 @@ const NotebookScreen = ({ route, navigation }: NavigationProps<"Notebook">) => {
       <View
         style={{
           position: "absolute",
-          bottom: 20,
-          right: 20,
+          bottom: Spacing.LEVEL_4,
+          right: Spacing.LEVEL_4,
           alignItems: "center"
         }}
       >
@@ -231,7 +232,7 @@ const NotebookScreen = ({ route, navigation }: NavigationProps<"Notebook">) => {
             position: "relative",
             right: 0,
             bottom: 0,
-            paddingBottom: 10
+            paddingBottom: Spacing.LEVEL_1_10
           }}
         />
         <FloatingButton
@@ -239,7 +240,7 @@ const NotebookScreen = ({ route, navigation }: NavigationProps<"Notebook">) => {
           alwaysVisible
           style={{
             position: "relative",
-            paddingTop: 10,
+            paddingTop: Spacing.LEVEL_1_10,
             right: 0,
             bottom: 0
           }}
