@@ -203,6 +203,7 @@ class OnlineSyncStore extends BaseStore<OnlineSyncStore> {
     const currentEntry = local.find((j) => j.id === current.journalId);
     let id = "main",
       onlineName = name;
+    let initializeNote = mode === "signup";
     if (mode === "signup") {
       await db.appoSync.saveJournalName(name, "main");
     } else {
@@ -234,8 +235,18 @@ class OnlineSyncStore extends BaseStore<OnlineSyncStore> {
       if (chosen) {
         id = chosen.id;
         onlineName = chosen.name;
+        if (
+          chosen.id === "main" &&
+          chosen.createdAt === 0 &&
+          chosen.items === undefined
+        ) {
+          onlineName = name;
+          await db.appoSync.saveJournalName(name, "main");
+          initializeNote = true;
+        }
       } else {
         id = await db.appoSync.createJournal(name);
+        initializeNote = true;
       }
     }
     const existing = local.find(
@@ -261,14 +272,14 @@ class OnlineSyncStore extends BaseStore<OnlineSyncStore> {
         targetSession,
         false,
         undefined,
-        mode === "signup"
+        initializeNote
       );
       await switchJournal(newId);
       return;
     }
     await db.appoSync.useJournal(id);
     await db.kv().write("journalName", onlineName);
-    if (mode === "signup") {
+    if (initializeNote) {
       const { ensureInitialJournalNote } = await import("../common/journal");
       await ensureInitialJournalNote(onlineName, true);
     }

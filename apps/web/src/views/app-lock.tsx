@@ -288,7 +288,9 @@ export default function AppLock(props: PropsWithChildren<unknown>) {
  * nothing on this device can be read without it.
  */
 function SetupPassphrase() {
-  const [mode, setMode] = useState<"new" | "signin">("new");
+  const [mode, setMode] = useState<"new" | "signin">(
+    ONLINE_JOURNALS_ENABLED ? "signin" : "new"
+  );
   return (
     <Flex
       sx={{
@@ -311,14 +313,6 @@ function SetupPassphrase() {
           mt: 2
         }}
       >
-        <Button
-          id="start-new"
-          variant={mode === "new" ? "accent" : "secondary"}
-          sx={{ borderRadius: 100, px: 3 }}
-          onClick={() => setMode("new")}
-        >
-          Configura il primo quaderno
-        </Button>
         {ONLINE_JOURNALS_ENABLED && (
           <Button
             id="start-signin"
@@ -326,9 +320,17 @@ function SetupPassphrase() {
             sx={{ borderRadius: 100, px: 3 }}
             onClick={() => setMode("signin")}
           >
-            Accedi ai quaderni online
+            Accedi
           </Button>
         )}
+        <Button
+          id="start-new"
+          variant={mode === "new" ? "accent" : "secondary"}
+          sx={{ borderRadius: 100, px: 3 }}
+          onClick={() => setMode("new")}
+        >
+          Nuovo account
+        </Button>
       </Flex>
       {mode === "new" ? <NewPassphrase /> : <StartSignIn />}
       <VersionInfo />
@@ -408,7 +410,7 @@ function StartSignIn() {
   return (
     <>
       <Text variant="heading" mt={2} sx={{ fontSize: 30, textAlign: "center" }}>
-        {first ? "Choose your new password" : "Sign in"}
+        {first ? "Scegli la nuova password" : "Accedi ad Appojournal"}
       </Text>
       <Text
         variant="body"
@@ -423,7 +425,7 @@ function StartSignIn() {
       >
         {first
           ? `First access for ${first.email}: the temporary password can't be kept. Choose your own; it also locks this device. You will get a recovery key to save.`
-          : "Your online journals, end-to-end encrypted. Your password also locks this device, so it is the only one to remember."}
+          : "Accedi ai tuoi quaderni online cifrati con email e password."}
       </Text>
       {busy ? (
         <Loading />
@@ -488,14 +490,14 @@ function StartSignIn() {
             sx={{ borderRadius: 100, px: 30 }}
             onClick={submit}
           >
-            Sign in
+            Accedi
           </Button>
           <Text
             variant="subBody"
             sx={{ textAlign: "center", maxWidth: 420, px: 2 }}
           >
-            No account yet? Choose "Configura il primo quaderno", then "Online"
-            when asked where to keep the journal.
+            Non hai un account? Scegli «Nuovo account» per configurare il primo
+            quaderno.
           </Text>
         </>
       )}
