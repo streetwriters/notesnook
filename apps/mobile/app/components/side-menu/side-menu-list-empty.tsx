@@ -84,7 +84,7 @@ export const SideMenuListEmpty = (props: SideMenuListEmptyProps) => {
           <View
             style={{
               alignItems: "center",
-              gap: Spacing.LEVEL_0_5
+              gap: Spacing.LEVEL_0_6
             }}
           >
             <Heading size={AppFontSize.md} color={colors.primary.heading}>
@@ -108,7 +108,7 @@ export const SideMenuListEmpty = (props: SideMenuListEmptyProps) => {
               icon="plus"
               iconFamily="notesnook"
               style={{
-                marginTop: Spacing.LEVEL_4 - Spacing.LEVEL_0_5
+                marginTop: Spacing.LEVEL_4 - Spacing.LEVEL_0_6
               }}
               type="transparent"
             />

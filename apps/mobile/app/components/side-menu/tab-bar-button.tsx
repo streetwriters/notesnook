@@ -81,14 +81,14 @@ export const TabBarButton = ({
         backgroundColor: "transparent",
         borderWidth: 0
       }}
-      type={"plain"} 
+      type={"plain"}
     >
       <Animated.View
         style={[
           {
             backgroundColor: isActive ? colors.selected.background : undefined,
             borderRadius: Radius.XS,
-            padding: Spacing.LEVEL_0_5
+            padding: Spacing.LEVEL_0_6
           },
           animatedIconStyle
         ]}

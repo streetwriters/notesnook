@@ -153,7 +153,7 @@ export const NotebookHeader = ({
           style={{
             flexDirection: "row",
             alignItems: "center",
-            gap: Spacing.LEVEL_0_5
+            gap: Spacing.LEVEL_0_6
           }}
         >
           <AppIcon

@@ -73,7 +73,7 @@ export const Empty = React.memo(function Empty({
           <View
             style={{
               alignItems: "center",
-              gap: Spacing.LEVEL_0_5
+              gap: Spacing.LEVEL_0_6
             }}
           >
             <Heading
@@ -105,7 +105,7 @@ export const Empty = React.memo(function Empty({
                     : placeholder.buttonIcon || undefined
                 }
                 iconFamily="notesnook"
-                style={{ marginTop: Spacing.LEVEL_4 - Spacing.LEVEL_0_5 }}
+                style={{ marginTop: Spacing.LEVEL_4 - Spacing.LEVEL_0_6 }}
                 onPress={placeholder?.action}
               />
             )}

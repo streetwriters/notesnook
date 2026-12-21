@@ -160,7 +160,7 @@ export const MoveNotes = (props: NavigationProps<"MoveNotes">) => {
           size="small"
           type="information"
           style={{
-            paddingVertical: Spacing.LEVEL_0_5
+            paddingVertical: Spacing.LEVEL_0_6
           }}
         />
 

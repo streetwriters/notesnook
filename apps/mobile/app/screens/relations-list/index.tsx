@@ -118,7 +118,7 @@ function RelationsList(props: NavigationProps<"RelationsList">) {
 
             <View
               style={{
-                gap: Spacing.LEVEL_0_5,
+                gap: Spacing.LEVEL_0_6,
                 alignItems: "center"
               }}
             >

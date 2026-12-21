@@ -208,7 +208,7 @@ export const UserSheet = () => {
             flex: 1
           }}
         >
-          <View style={{ gap: Spacing.LEVEL_0_5 }}>
+          <View style={{ gap: Spacing.LEVEL_0_6 }}>
             <Heading
               style={{
                 fontSize: AppFontSize.xl,
@@ -225,7 +225,7 @@ export const UserSheet = () => {
               style={{
                 flexDirection: "row",
                 alignItems: "center",
-                gap: Spacing.LEVEL_0_5
+                gap: Spacing.LEVEL_0_6
               }}
             >
               <Paragraph
@@ -323,7 +323,7 @@ export const UserSheet = () => {
                 />
               </View>
 
-              <View style={{ flex: 1, gap: Spacing.LEVEL_0_5 }}>
+              <View style={{ flex: 1, gap: Spacing.LEVEL_0_6 }}>
                 <Heading
                   style={{
                     fontSize: AppFontSize.sm,

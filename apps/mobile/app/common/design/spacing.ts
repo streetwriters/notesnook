@@ -18,7 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 export const Spacing = {
   LEVEL_0: 4,
-  LEVEL_0_5: 6,
+  LEVEL_0_6: 6,
   LEVEL_1: 8,
   LEVEL_2: 12,
   LEVEL_3: 16,
