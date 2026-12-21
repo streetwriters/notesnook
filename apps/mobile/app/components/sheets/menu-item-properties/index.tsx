@@ -177,8 +177,8 @@ export const MenuItemProperties = ({ item }: { item: SideMenuItem }) => {
           >
             <View
               style={{
-                width: 32,
-                height: 32,
+                width: Spacing.LEVEL_7,
+                height: Spacing.LEVEL_7,
                 borderRadius: Radius.XS,
                 backgroundColor: colors.secondary.background,
                 alignItems: "center",
