@@ -301,6 +301,7 @@ let Settings: any = null;
 let ManageTags: any = null;
 let AddReminder: any = null;
 let RelationsList: any = null;
+let ConflictedNotes: any = null;
 let PayWall: any = null;
 let Wrapped: any = null;
 let Attachments: any = null;
@@ -489,6 +490,14 @@ export const RootNavigation = () => {
             RelationsList =
               RelationsList || require("../screens/relations-list").default;
             return RelationsList;
+          }}
+        />
+        <RootStack.Screen
+          name="ConflictedNotes"
+          getComponent={() => {
+            ConflictedNotes =
+              ConflictedNotes || require("../screens/conflicted-notes").default;
+            return ConflictedNotes;
           }}
         />
         <RootStack.Screen
