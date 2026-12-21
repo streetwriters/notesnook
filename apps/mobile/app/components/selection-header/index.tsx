@@ -285,8 +285,12 @@ export const SelectionHeader = React.memo(
           zIndex: 999,
           position: "absolute",
           bottom: 0,
-          borderTopWidth: 1,
-          borderColor: colors.primary.border
+          backgroundColor: colors.primary.background,
+          shadowColor: "#000",
+          shadowOffset: { width: 0, height: -4 },
+          shadowOpacity: 0.06,
+          shadowRadius: 22.5,
+          elevation: 8
         }}
       >
         <View
@@ -294,7 +298,6 @@ export const SelectionHeader = React.memo(
             flexDirection: "row",
             width: "100%",
             justifyContent: "space-between",
-            paddingHorizontal: Spacing.LEVEL_2,
             paddingVertical: Spacing.LEVEL_2,
             backgroundColor: colors.primary.background
           }}
