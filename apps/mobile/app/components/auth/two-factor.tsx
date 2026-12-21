@@ -402,11 +402,9 @@ const TwoFactorVerification = ({
               }}
             >
               <IconButton
+                padding={Spacing.LEVEL_1}
                 style={{
                   borderRadius: Radius.XS,
-                  padding: Spacing.LEVEL_1,
-                  width: undefined,
-                  height: undefined,
                   backgroundColor: RGB_Linear_Shade(
                     0.04,
                     hexToRGBA(colors.secondary.background)
