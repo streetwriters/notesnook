@@ -31,7 +31,7 @@ import { Properties } from "../properties";
 import { useSideBarDraggingStore } from "./dragging-store";
 import { MenuItem } from "./menu-item";
 import { getDefaultDragAction } from "../../hooks/use-actions";
-import { Radius } from "../../common/design/spacing";
+import { Radius, Spacing } from "../../common/design/spacing";
 
 export const ColorSection = React.memo(
   function ColorSection() {
@@ -68,8 +68,8 @@ export const ColorSection = React.memo(
       return (
         <View
           style={{
-            width: 10,
-            height: 10,
+            width: Spacing.LEVEL_1_10,
+            height: Spacing.LEVEL_1_10,
             backgroundColor: (item.data as Color).colorCode,
             borderRadius: Radius.XXL
           }}

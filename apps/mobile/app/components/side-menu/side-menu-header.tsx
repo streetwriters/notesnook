@@ -44,8 +44,8 @@ const SettingsIcon = () => {
       }}
       testID="sidemenu-settings-icon"
       style={{
-        width: 32,
-        height: 32,
+        width: Spacing.LEVEL_7,
+        height: Spacing.LEVEL_7,
         borderRadius: 100,
         overflow: "hidden",
         borderWidth: userProfile?.profilePicture ? 0 : 1,
@@ -114,8 +114,8 @@ export const SideMenuHeader = (props: { rightButtons?: IconButtonProps[] }) => {
             key={index}
             {...button}
             style={{
-              width: 28,
-              height: 28
+              width: Spacing.LEVEL_6,
+              height: Spacing.LEVEL_6
             }}
             color={colors.primary.icon}
             size={AppFontSize.lg}
