@@ -53,7 +53,7 @@ export type StatusBarItemProps = StatusBarTextItemProps | StatusBarButtonProps;
 
 const TEXT_STYLE: RestrictedSxProp = {
   color: "paragraph",
-  fontSize: "3xs"
+  fontSize: "caption"
 };
 
 function _StatusBarItem(
@@ -91,7 +91,9 @@ function _StatusBarItem(
           height: "15px",
           borderRadius: "radius0",
           gap: "spacing3",
-          ...(hasText ? { fontSize: "3xs", p: "spacing1" } : { width: "15px" }),
+          ...(hasText
+            ? { fontSize: "caption", p: "spacing1" }
+            : { width: "15px" }),
           ...sx
         } as RestrictedSxProp
       }

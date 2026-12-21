@@ -371,8 +371,8 @@ export const SettingsDialog = DialogManager.register(function SettingsDialog(
                     <Text
                       variant="subtitle"
                       sx={{
-                        fontSize: "md",
-                        fontWeight: 600,
+                        fontSize: "heading",
+                        fontWeight: 500,
                         lineHeight: 1,
                         color: "heading"
                       }}
@@ -382,7 +382,7 @@ export const SettingsDialog = DialogManager.register(function SettingsDialog(
                     <Text
                       variant="body"
                       sx={{
-                        fontSize: "sm",
+                        fontSize: "body",
                         lineHeight: 1.2,
                         color: "paragraph"
                       }}
@@ -438,7 +438,7 @@ function SettingsSubPageView(props: {
         <ChevronLeftSimple size={14} />
         {strings.goBack()}
       </Button>
-      <Text variant="pageHeading" sx={{ fontSize: "sm" }}>
+      <Text variant="pageHeading" sx={{ fontSize: "heading" }}>
         {page.title}
       </Text>
       <page.component />
@@ -498,7 +498,7 @@ function SettingsSideBar(props: SettingsSideBarProps) {
                 py: "spacing6",
                 pr: "spacing4",
                 pl: "spacing10",
-                fontSize: "xs",
+                fontSize: "body",
                 color: "paragraph",
                 bg: "background-secondary",
                 borderRadius: "dialog",
@@ -650,7 +650,7 @@ function SettingButton(props: {
       title={component.title}
       variant={BUTTON_VARIANTS[component.variant]}
       sx={{
-        fontSize: "sm",
+        fontSize: "body",
         flexShrink: 0,
         ...(component.px ? { px: component.px } : {}),
         ...(component.variant === "secondary"
@@ -805,7 +805,7 @@ function SettingItem(props: { item: Setting }) {
                 <Text
                   variant={"body"}
                   sx={{
-                    fontSize: "sm",
+                    fontSize: "body",
                     fontWeight: 500,
                     lineHeight: 1,
                     color: item.destructive ? "paragraph-error" : "heading"
@@ -822,7 +822,7 @@ function SettingItem(props: { item: Setting }) {
                   as={"div"}
                   variant={"body"}
                   sx={{
-                    fontSize: "xs",
+                    fontSize: "body",
                     lineHeight: 1.2,
                     color: "paragraph",
                     whiteSpace: "pre-wrap",
@@ -996,7 +996,7 @@ function TextInput(props: {
         width: 260,
         px: "spacing4",
         py: "spacing6",
-        fontSize: "sm",
+        fontSize: "body",
         outline: "none"
       }}
       onChange={(e) => onChangeDebounced(e.target.value)}

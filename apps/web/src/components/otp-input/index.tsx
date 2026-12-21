@@ -158,7 +158,7 @@ export function OtpInput({
             width: 45,
             height: 45,
             textAlign: "center",
-            fontSize: "md",
+            fontSize: "heading",
             fontWeight: 500,
             color: "heading",
             bg: "background",

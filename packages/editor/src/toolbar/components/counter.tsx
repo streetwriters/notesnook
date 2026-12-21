@@ -69,7 +69,7 @@ function _Counter(props: CounterProps) {
       <Text
         sx={{
           color: "paragraph",
-          fontSize: "subBody",
+          fontSize: "caption",
           alignSelf: "center",
           mx: 1,
           textAlign: "center",

@@ -103,7 +103,7 @@ export function UnlockView(props: UnlockViewProps) {
             data-test-id="unlock-note-title"
             variant="heading"
             sx={{
-              fontSize: "xl",
+              fontSize: "title",
               fontWeight: 600,
               lineHeight: 1,
               color: "heading",
@@ -119,7 +119,7 @@ export function UnlockView(props: UnlockViewProps) {
               width: "253px",
               maxWidth: "100%",
               textAlign: "center",
-              fontSize: "sm",
+              fontSize: "body",
               lineHeight: 1.2,
               color: "paragraph"
             }}
@@ -141,7 +141,7 @@ export function UnlockView(props: UnlockViewProps) {
                 height: "45px",
                 px: "spacing4",
                 py: "spacing6",
-                fontSize: "sm",
+                fontSize: "body",
                 color: "paragraph"
               }
             }}

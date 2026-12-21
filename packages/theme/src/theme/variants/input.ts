@@ -27,7 +27,7 @@ const defaultVariant: ThemeUIStyleObject = {
   // outline: "1.5px solid var(--border)",
   fontFamily: "body",
   fontWeight: "body",
-  fontSize: "xs",
+  fontSize: "body",
   color: "paragraph",
   background: "background-secondary",
   ":-webkit-autofill": {

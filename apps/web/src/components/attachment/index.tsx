@@ -181,7 +181,7 @@ export function Attachment({
             sx={{
               variant: "text.truncate",
               color: "paragraph-primary",
-              fontSize: "xs",
+              fontSize: "body",
               minWidth: 0
             }}
           >
@@ -201,7 +201,7 @@ export function Attachment({
           <Text
             sx={{
               color: "paragraph-primary",
-              fontSize: "3xs",
+              fontSize: "caption",
               whiteSpace: "nowrap"
             }}
           >
@@ -221,7 +221,7 @@ export function Attachment({
         ":hover": { bg: "hover" },
         td: {
           p: 0,
-          fontSize: "xs",
+          fontSize: "body",
           lineHeight: "text",
           color: "paragraph",
           whiteSpace: "nowrap",
@@ -288,7 +288,7 @@ export function Attachment({
           <Text
             sx={{
               variant: "text.truncate",
-              fontSize: "xs",
+              fontSize: "body",
               color: "paragraph"
             }}
           >

@@ -225,7 +225,7 @@ function SearchResult(props: SearchResultProps) {
 
 const textStyle = {
   fontFamily: "body",
-  fontSize: "xs",
+  fontSize: "body",
   fontWeight: 400,
   ".match": {
     bg: "accent",

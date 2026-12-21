@@ -25,7 +25,7 @@ export function CardTitle(props: { title: string; children?: ReactNode }) {
     <Flex sx={{ flexDirection: "column", gap: "spacing3" }}>
       <Text
         sx={{
-          fontSize: "sm",
+          fontSize: "body",
           fontWeight: 500,
           lineHeight: 1,
           color: "heading"
@@ -37,7 +37,7 @@ export function CardTitle(props: { title: string; children?: ReactNode }) {
         <Text
           as="div"
           sx={{
-            fontSize: "xs",
+            fontSize: "body",
             lineHeight: 1.2,
             color: "paragraph",
             "& a": { color: "accent", textDecoration: "underline" }

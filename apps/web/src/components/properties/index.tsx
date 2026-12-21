@@ -340,7 +340,7 @@ function Properties({ sessionId }: EditorPropertiesProps) {
                     sx={{
                       variant: "text.truncate",
                       color: "heading",
-                      fontSize: "xs"
+                      fontSize: "body"
                     }}
                   >
                     {strings.copyNoteLink()}
@@ -400,7 +400,7 @@ function Properties({ sessionId }: EditorPropertiesProps) {
                     sx={{
                       variant: "text.truncate",
                       color: "heading",
-                      fontSize: "xs"
+                      fontSize: "body"
                     }}
                   >
                     {item.label}
@@ -413,7 +413,7 @@ function Properties({ sessionId }: EditorPropertiesProps) {
                     sx={{
                       variant: "text.truncate",
                       color: "paragraph",
-                      fontSize: "3xs"
+                      fontSize: "caption"
                     }}
                   >
                     {item.value(session.note[item.key])}
@@ -491,7 +491,7 @@ function CopyNoteLink({ note }: { note: Note }) {
       }}
     >
       <Copy size={12} color="accent" />
-      <Text sx={{ color: "accent", fontSize: "3xs", fontWeight: 500 }}>
+      <Text sx={{ color: "accent", fontSize: "caption", fontWeight: 500 }}>
         {copied ? strings.copied() : strings.copy()}
       </Text>
     </Button>
@@ -538,7 +538,7 @@ function InternalLinks({ noteId }: { noteId: string }) {
         <Text
           sx={{
             color: "paragraph-secondary",
-            fontSize: "xs",
+            fontSize: "body",
             lineHeight: "100%"
           }}
         >
@@ -574,11 +574,10 @@ function InternalLinks({ noteId }: { noteId: string }) {
           linkedNotes.status === "fulfilled" && linkedNotes.value.length > 0 ? (
             <Text
               sx={{
-                fontSize: "3xs",
+                fontSize: "caption",
                 color: "heading-secondary",
                 fontWeight: 500,
-                lineHeight: "100%",
-                letterSpacing: "0.33px"
+                lineHeight: "100%"
               }}
             >
               {linkedNotes.value.length}
@@ -598,11 +597,10 @@ function InternalLinks({ noteId }: { noteId: string }) {
           referencedIn.value.length > 0 ? (
             <Text
               sx={{
-                fontSize: "3xs",
+                fontSize: "caption",
                 color: "heading-secondary",
                 fontWeight: 500,
-                lineHeight: "100%",
-                letterSpacing: "0.33px"
+                lineHeight: "100%"
               }}
             >
               {referencedIn.value.length}
@@ -731,7 +729,7 @@ function LinkedNote({
           )}
           <Text
             sx={{
-              fontSize: "xs",
+              fontSize: "body",
               color: isExpanded ? "paragraph-selected" : "paragraph-primary"
             }}
           >
@@ -765,7 +763,7 @@ function LinkedNote({
                 <Text
                   sx={{
                     color: "paragraph",
-                    fontSize: "3xs",
+                    fontSize: "caption",
                     bg: "background-tertiary",
                     flexShrink: 0,
                     py: "spacing1",
@@ -779,7 +777,7 @@ function LinkedNote({
                 <Text
                   sx={{
                     color: "paragraph",
-                    fontSize: "xs",
+                    fontSize: "body",
                     lineHeight: "100%",
                     whiteSpace: "pre-wrap"
                   }}
@@ -851,7 +849,7 @@ function ReferencedIn({
           </Button>
           <Text
             sx={{
-              fontSize: "xs",
+              fontSize: "body",
               color: isExpanded ? "paragraph-selected" : "paragraph-primary"
             }}
           >
@@ -879,7 +877,7 @@ function ReferencedIn({
                     flexDirection: "row",
                     gap: "spacing3",
                     width: "100%",
-                    fontSize: "xs"
+                    fontSize: "body"
                   }}
                   onClick={() =>
                     useEditorStore
@@ -1149,7 +1147,7 @@ function Reminders({ noteId }: { noteId: string }) {
             <Text
               sx={{
                 color: "paragraph-secondary",
-                fontSize: "xs",
+                fontSize: "body",
                 lineHeight: "100%"
               }}
             >
@@ -1175,7 +1173,7 @@ function Reminders({ noteId }: { noteId: string }) {
               }}
             >
               <Plus size={15} color="accent" />
-              <Text sx={{ color: "accent", fontWeight: 600, fontSize: "xs" }}>
+              <Text sx={{ color: "accent", fontWeight: 500, fontSize: "body" }}>
                 {strings.createReminder()}
               </Text>
             </Button>
@@ -1239,7 +1237,7 @@ function Attachments({ noteId }: { noteId: string }) {
         <Text
           sx={{
             color: "paragraph-secondary",
-            fontSize: "xs",
+            fontSize: "body",
             lineHeight: "100%"
           }}
         >
@@ -1287,7 +1285,7 @@ function SessionHistory({ noteId }: { noteId: string }) {
             borderRadius: "radius1",
             bg: "background-tertiary",
             color: "heading",
-            fontSize: "3xs",
+            fontSize: "caption",
             lineHeight: 1
           }}
         >
@@ -1299,7 +1297,7 @@ function SessionHistory({ noteId }: { noteId: string }) {
         <Text
           sx={{
             color: "paragraph-secondary",
-            fontSize: "xs",
+            fontSize: "body",
             lineHeight: "100%"
           }}
         >
@@ -1360,10 +1358,9 @@ export function Section({
             {title && (
               <Text
                 sx={{
-                  fontSize: "3xs",
+                  fontSize: "caption",
                   color: "heading-secondary",
                   fontWeight: 500,
-                  letterSpacing: "0.33px",
                   lineHeight: 1
                 }}
               >

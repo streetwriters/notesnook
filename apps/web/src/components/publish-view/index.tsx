@@ -194,7 +194,7 @@ export const PublishDialog = DialogManager.register(function PublishDialog(
               input: {
                 px: "spacing5",
                 py: "spacing6",
-                fontSize: "sm"
+                fontSize: "body"
               }
             }}
           />
@@ -302,7 +302,7 @@ function PublishedLinkCard({
           minWidth: 0
         }}
       >
-        <Text sx={{ color: "heading", fontSize: "sm", fontWeight: 600 }}>
+        <Text sx={{ color: "heading", fontSize: "body", fontWeight: 500 }}>
           {strings.publishedNoteLink()}
         </Text>
         <Button
@@ -314,7 +314,7 @@ function PublishedLinkCard({
             flexShrink: 0,
             p: "spacing4",
             borderRadius: "radius2",
-            fontSize: "xs",
+            fontSize: "body",
             lineHeight: 1
           }}
         >
@@ -348,7 +348,7 @@ function PublishedLinkCard({
             minWidth: 0,
             color: "accent",
             textDecoration: "none",
-            fontSize: "xs"
+            fontSize: "body"
           }}
         >
           {url}
@@ -414,7 +414,7 @@ function MonographStats({
           monographAnalytics?.isAllowed ? (
             <Flex sx={{ alignItems: "center", gap: "spacing3" }}>
               {views !== undefined ? (
-                <Text sx={{ fontSize: "xs", color: "heading" }}>{views}</Text>
+                <Text sx={{ fontSize: "body", color: "heading" }}>{views}</Text>
               ) : null}
               <Button
                 type="button"
@@ -434,7 +434,7 @@ function MonographStats({
               }
               sx={{
                 fontWeight: 500,
-                fontSize: "xs"
+                fontSize: "body"
               }}
             >
               {strings.upgrade()}
@@ -491,11 +491,11 @@ function MonographRow({
           }}
         >
           <Flex sx={{ flexDirection: "column", gap: "spacing3", minWidth: 0 }}>
-            <Text sx={{ fontWeight: 500, color: "heading", fontSize: "sm" }}>
+            <Text sx={{ fontWeight: 500, color: "heading", fontSize: "body" }}>
               {title}
             </Text>
             {description ? (
-              <Text sx={{ color: "paragraph", fontSize: "xs" }}>
+              <Text sx={{ color: "paragraph", fontSize: "body" }}>
                 {description}
               </Text>
             ) : null}
@@ -549,7 +549,7 @@ function PasswordProtection({
             input: {
               px: "spacing4",
               py: "spacing6",
-              fontSize: "sm"
+              fontSize: "body"
             }
           }}
         />

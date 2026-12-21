@@ -114,7 +114,7 @@ export const CancelSubscriptionDialog = DialogManager.register(
                   </Flex>
                   <Text
                     variant="body"
-                    sx={{ fontSize: "xs", lineHeight: 1, color: "paragraph" }}
+                    sx={{ fontSize: "body", lineHeight: 1, color: "paragraph" }}
                   >
                     {item}
                   </Text>

@@ -79,7 +79,7 @@ export function Dropdown(props: DropdownProps) {
         {typeof selectedItem === "string" ? (
           <Text
             sx={{
-              fontSize: "subBody",
+              fontSize: "caption",
               mr: 1,
               color: isOpen ? "accent" : "paragraph",
               flexShrink: 0

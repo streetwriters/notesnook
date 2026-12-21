@@ -122,10 +122,10 @@ export function Notebooks() {
                 parent.id === "root"
                   ? notebooks
                   : await db.relations
-                    .from({ type: "notebook", id: parent.id }, "notebook")
-                    .selector.sorted(
-                      db.settings.getGroupOptions("notebooks")
-                    );
+                      .from({ type: "notebook", id: parent.id }, "notebook")
+                      .selector.sorted(
+                        db.settings.getGroupOptions("notebooks")
+                      );
               for (let i = 0; i < grouping.length; ++i) {
                 const notebook = await grouping.item(i);
                 if (!notebook.item) continue;
@@ -196,7 +196,7 @@ export function Notebooks() {
             flex: 1,
             minWidth: 0,
             p: 0,
-            fontSize: "xs",
+            fontSize: "body",
             color: "paragraph"
           }}
           onChange={debounce(async (e) => {

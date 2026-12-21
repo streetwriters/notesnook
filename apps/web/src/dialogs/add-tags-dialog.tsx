@@ -187,7 +187,7 @@ function TagItem(props: { tag: Tag }) {
             flex: 1,
             minWidth: 0,
             color: isHighlighted ? "paragraph-selected" : "paragraph",
-            fontSize: "sm"
+            fontSize: "body"
           }}
         >
           {tag.title}

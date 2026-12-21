@@ -24,7 +24,7 @@ export function BackupAttachmentsNote() {
   return (
     <Text
       variant="body"
-      sx={{ fontSize: "xs", lineHeight: 1.2, color: "paragraph" }}
+      sx={{ fontSize: "body", lineHeight: 1.2, color: "paragraph" }}
     >
       {strings.automaticBackupsWithAttachmentsDesc()[1]}
     </Text>

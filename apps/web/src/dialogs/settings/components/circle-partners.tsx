@@ -45,7 +45,7 @@ export function CircleHeader() {
           <Text
             variant="heading"
             sx={{
-              fontSize: "lg",
+              fontSize: "title",
               fontWeight: 600,
               lineHeight: 1,
               color: "heading"
@@ -55,7 +55,7 @@ export function CircleHeader() {
           </Text>
           <Text
             variant="body"
-            sx={{ fontSize: "sm", lineHeight: 1.2, color: "paragraph" }}
+            sx={{ fontSize: "body", lineHeight: 1.2, color: "paragraph" }}
           >
             {strings.notesnookCircleDesc()}
           </Text>
@@ -126,8 +126,8 @@ export function CirclePartners() {
                   <Text
                     variant="heading"
                     sx={{
-                      fontSize: "lg",
-                      fontWeight: 600,
+                      fontSize: "heading",
+                      fontWeight: 500,
                       lineHeight: 1,
                       color: "heading"
                     }}
@@ -138,7 +138,7 @@ export function CirclePartners() {
                 <Text
                   variant="body"
                   sx={{
-                    fontSize: "sm",
+                    fontSize: "body",
                     lineHeight: 1.3,
                     color: "paragraph",
                     whiteSpace: "pre-wrap"
@@ -171,7 +171,7 @@ export function CirclePartners() {
                     sx={{
                       flex: 1,
                       minWidth: 0,
-                      fontSize: "xs",
+                      fontSize: "body",
                       lineHeight: 1,
                       color: "accent"
                     }}
@@ -199,7 +199,7 @@ export function CirclePartners() {
                         sx={{
                           flex: 1,
                           minWidth: 0,
-                          fontSize: "xxs",
+                          fontSize: "body",
                           lineHeight: 1,
                           color: "paragraph"
                         }}
@@ -222,8 +222,8 @@ export function CirclePartners() {
                           px: "spacing3",
                           py: "spacing2",
                           color: "accent",
-                          fontSize: "xs",
-                          fontWeight: 600,
+                          fontSize: "body",
+                          fontWeight: 500,
                           lineHeight: 1,
                           borderRadius: "radius1",
                           ":hover:not(:disabled)": { bg: "hover-secondary" }
@@ -241,7 +241,7 @@ export function CirclePartners() {
                       <Text
                         variant="body"
                         sx={{
-                          fontSize: "xs",
+                          fontSize: "body",
                           lineHeight: 1,
                           color: "paragraph-secondary"
                         }}
@@ -268,8 +268,8 @@ export function CirclePartners() {
                       py: "spacing6",
                       bg: "background-secondary",
                       color: "heading",
-                      fontSize: "md",
-                      fontWeight: 600,
+                      fontSize: "body",
+                      fontWeight: 500,
                       lineHeight: 1,
                       borderRadius: "radius2",
                       ":hover:not(:disabled)": { bg: "hover" }

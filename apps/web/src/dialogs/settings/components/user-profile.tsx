@@ -134,10 +134,12 @@ export function UserProfile({ minimal }: Props) {
               lineHeight: 1
             }}
           >
-            <Text sx={{ fontSize: "3xs", color: "heading", fontWeight: 600 }}>
+            <Text
+              sx={{ fontSize: "caption", color: "heading", fontWeight: 500 }}
+            >
               {strings.loginMessage()}
             </Text>
-            <Text sx={{ fontSize: "3xs", color: "paragraph" }}>
+            <Text sx={{ fontSize: "caption", color: "paragraph" }}>
               {strings.loginMessageActionText()}
             </Text>
           </Flex>
@@ -169,15 +171,15 @@ export function UserProfile({ minimal }: Props) {
         <Flex sx={{ flexDirection: "column", gap: "spacing1" }}>
           <Text
             sx={{
-              fontSize: "sm",
-              fontWeight: 600,
+              fontSize: "heading",
+              fontWeight: 500,
               lineHeight: 1,
               color: "heading"
             }}
           >
             {strings.loginMessage()}
           </Text>
-          <Text sx={{ fontSize: "xs", lineHeight: 1.2, color: "paragraph" }}>
+          <Text sx={{ fontSize: "body", lineHeight: 1.2, color: "paragraph" }}>
             {strings.loginMessageActionText()}
           </Text>
         </Flex>
@@ -216,18 +218,20 @@ export function UserProfile({ minimal }: Props) {
             flexDirection: "column",
             flex: 1,
             gap: "spacing1",
-            fontSize: "3xs",
+            fontSize: "caption",
             lineHeight: 1,
             wordBreak: "break-word"
           }}
         >
-          <Text sx={{ color: "accent", fontSize: "3xs", fontWeight: 500 }}>
+          <Text sx={{ color: "accent", fontSize: "caption", fontWeight: 500 }}>
             {`${title}${trial ? " (trial)" : ""}`}
           </Text>
-          <Text sx={{ fontSize: "3xs", color: "heading", fontWeight: 600 }}>
+          <Text sx={{ fontSize: "caption", color: "heading", fontWeight: 500 }}>
             {profile?.fullName || strings.yourFullName()}
           </Text>
-          <Text sx={{ fontSize: "3xs", color: "paragraph" }}>{user.email}</Text>
+          <Text sx={{ fontSize: "caption", color: "paragraph" }}>
+            {user.email}
+          </Text>
         </Flex>
       </Flex>
     );
@@ -299,7 +303,7 @@ export function UserProfile({ minimal }: Props) {
               await EditProfilePictureDialog.show({ profile });
             }}
           >
-            <Text sx={{ fontSize: "xs", lineHeight: 1, color: "white" }}>
+            <Text sx={{ fontSize: "body", lineHeight: 1, color: "white" }}>
               {strings.edit()}
             </Text>
           </Flex>
@@ -308,8 +312,8 @@ export function UserProfile({ minimal }: Props) {
           <Flex sx={{ alignItems: "center", gap: "spacing3" }}>
             <Text
               sx={{
-                fontSize: "sm",
-                fontWeight: 600,
+                fontSize: "heading",
+                fontWeight: 500,
                 lineHeight: 1,
                 color: "heading"
               }}
@@ -342,14 +346,14 @@ export function UserProfile({ minimal }: Props) {
               }}
             />
           </Flex>
-          <Text sx={{ fontSize: "xs", lineHeight: 1.2, color: "paragraph" }}>
+          <Text sx={{ fontSize: "body", lineHeight: 1.2, color: "paragraph" }}>
             {strings.memberSince(
               getFormattedDate(getObjectIdTimestamp(user.id), "date")
             )}
           </Text>
           <Text
             sx={{
-              fontSize: "xs",
+              fontSize: "body",
               lineHeight: 1.2,
               color: "paragraph",
               wordBreak: "break-word"
@@ -369,7 +373,7 @@ export function UserProfile({ minimal }: Props) {
       >
         <Text
           sx={{
-            fontSize: "xs",
+            fontSize: "body",
             fontWeight: 500,
             lineHeight: 1,
             color: "accent"
@@ -400,7 +404,7 @@ export function UserProfile({ minimal }: Props) {
             ) : null}
             <Text
               sx={{
-                fontSize: "xs",
+                fontSize: "body",
                 lineHeight: 1.1,
                 color: "paragraph-secondary"
               }}

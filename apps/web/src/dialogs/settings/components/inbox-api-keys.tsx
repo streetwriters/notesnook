@@ -92,8 +92,8 @@ function InboxApiKeysEmptyState() {
     >
       <Text
         sx={{
-          fontSize: "sm",
-          fontWeight: 600,
+          fontSize: "body",
+          fontWeight: 500,
           lineHeight: "normal",
           color: "heading"
         }}
@@ -102,7 +102,7 @@ function InboxApiKeysEmptyState() {
       </Text>
       <Text
         sx={{
-          fontSize: "xs",
+          fontSize: "body",
           lineHeight: "normal",
           color: "paragraph"
         }}
@@ -115,7 +115,7 @@ function InboxApiKeysEmptyState() {
         sx={{
           px: "spacing6",
           paddingBlock: "8px",
-          fontSize: "xs",
+          fontSize: "body",
           lineHeight: "16px",
           borderRadius: "radius1"
         }}
@@ -138,7 +138,7 @@ function InboxApiKeysLoadingState() {
       }}
     >
       <Loading size={15} />
-      <Text sx={{ fontSize: "xs", lineHeight: 1, color: "paragraph" }}>
+      <Text sx={{ fontSize: "body", lineHeight: 1, color: "paragraph" }}>
         {strings.loadingApiKeys()}
       </Text>
     </Flex>
@@ -156,7 +156,7 @@ function InboxApiKeysErrorState() {
         pt: "spacing6"
       }}
     >
-      <Text sx={{ fontSize: "xs", lineHeight: 1, color: "paragraph-error" }}>
+      <Text sx={{ fontSize: "body", lineHeight: 1, color: "paragraph-error" }}>
         {strings.failedToLoadApiKeys()}
       </Text>
       <Button variant="new_secondary" onClick={() => store.refresh(true)}>
@@ -248,7 +248,7 @@ function ApiKeyItem({ apiKey, onRevoke }: ApiKeyItemProps) {
       <Flex sx={{ flexDirection: "column", gap: "spacing3" }}>
         <Text
           sx={{
-            fontSize: "sm",
+            fontSize: "body",
             fontWeight: 500,
             lineHeight: 1,
             color: "heading"
@@ -272,7 +272,7 @@ function ApiKeyItem({ apiKey, onRevoke }: ApiKeyItemProps) {
             <Text
               key={line}
               sx={{
-                fontSize: "xs",
+                fontSize: "body",
                 lineHeight: 1,
                 color:
                   isApiKeyExpired && index === lines.length - 1
@@ -315,7 +315,7 @@ function ApiKeyItem({ apiKey, onRevoke }: ApiKeyItemProps) {
               variant: "text.truncate",
               flex: 1,
               minWidth: 0,
-              fontSize: "sm",
+              fontSize: "body",
               color: "paragraph",
               userSelect: "text"
             }}
@@ -353,7 +353,9 @@ function ApiKeyItem({ apiKey, onRevoke }: ApiKeyItemProps) {
         <Flex sx={{ alignItems: "center", gap: "spacing3", flexShrink: 0 }}>
           {viewing && (
             <>
-              <Text sx={{ fontSize: "xs", lineHeight: 1, color: "paragraph" }}>
+              <Text
+                sx={{ fontSize: "body", lineHeight: 1, color: "paragraph" }}
+              >
                 {secondsLeft}s
               </Text>
               <Button
@@ -487,7 +489,7 @@ const AddApiKeyDialog = DialogManager.register(function AddApiKeyDialog(
           label={strings.keyName()}
           placeholder={strings.exampleKeyName()}
           sx={{
-            input: { fontSize: "xs", px: "spacing4", py: "spacing6" }
+            input: { fontSize: "body", px: "spacing4", py: "spacing6" }
           }}
           onKeyUp={async (e) => {
             if (e.key === "Enter") {
@@ -499,7 +501,7 @@ const AddApiKeyDialog = DialogManager.register(function AddApiKeyDialog(
         <Flex sx={{ flexDirection: "column", gap: "spacing4" }}>
           <Text
             sx={{
-              fontSize: "xs",
+              fontSize: "body",
               lineHeight: 1.2,
               color: "paragraph-secondary"
             }}

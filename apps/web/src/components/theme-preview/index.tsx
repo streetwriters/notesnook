@@ -190,7 +190,7 @@ export function ThemePreview(props: ThemePreviewProps) {
               justifyContent: "center",
               p: "4px",
               fontFamily: "body",
-              fontSize: "3xs",
+              fontSize: "caption",
               lineHeight: 1,
               color: colors.paragraph,
               bg: alpha(colors.paragraph, 0.08),

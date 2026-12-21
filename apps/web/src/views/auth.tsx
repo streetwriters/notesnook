@@ -299,7 +299,7 @@ function Login(props: BaseAuthComponentProps<"login">) {
             onClick={() => navigate("recover", { email: form?.email || "" })}
             sx={{
               mt: "spacing4",
-              fontSize: "xs",
+              fontSize: "body",
               color: "paragraph",
               textDecoration: "none",
               alignSelf: "end"
@@ -530,8 +530,8 @@ function RecoverySuccessCard({ email }: { email: string }) {
         >
           <Text
             sx={{
-              fontSize: "md",
-              fontWeight: "bold",
+              fontSize: "title",
+              fontWeight: 600,
               color: "heading",
               textAlign: "center"
             }}
@@ -540,7 +540,7 @@ function RecoverySuccessCard({ email }: { email: string }) {
           </Text>
           <Text
             sx={{
-              fontSize: "sm",
+              fontSize: "body",
               color: "paragraph",
               textAlign: "center",
               lineHeight: "1.4",
@@ -576,7 +576,7 @@ function RecoverySuccessCard({ email }: { email: string }) {
           </Flex>
           <Text
             sx={{
-              fontSize: "sm",
+              fontSize: "body",
               color: "paragraph",
               lineHeight: "1.4",
               flex: "1 1 auto"
@@ -606,7 +606,7 @@ function AccountRecovery(props: BaseAuthComponentProps<"recover">) {
           <>
             <Text
               sx={{
-                fontSize: "sm",
+                fontSize: "body",
                 color: "paragraph"
               }}
             >
@@ -615,7 +615,7 @@ function AccountRecovery(props: BaseAuthComponentProps<"recover">) {
             <br />
             <Text
               sx={{
-                fontSize: "sm",
+                fontSize: "body",
                 color: "paragraph-secondary"
               }}
             >
@@ -789,7 +789,7 @@ function MFACode(props: BaseAuthComponentProps<"mfa:code">) {
               <Label
                 sx={{
                   fontFamily: "body",
-                  fontSize: "sm",
+                  fontSize: "body",
                   color: "label",
                   fontWeight: 400
                 }}
@@ -845,7 +845,7 @@ function MFACode(props: BaseAuthComponentProps<"mfa:code">) {
                     <Flex sx={{ flexDirection: "column" }}>
                       <Text
                         sx={{
-                          fontSize: "sm",
+                          fontSize: "body",
                           fontWeight: 500,
                           color: "heading"
                         }}
@@ -856,7 +856,7 @@ function MFACode(props: BaseAuthComponentProps<"mfa:code">) {
                         <Text
                           sx={{
                             color: "paragraph",
-                            fontSize: "xs",
+                            fontSize: "body",
                             fontWeight: 400
                           }}
                         >
@@ -874,7 +874,7 @@ function MFACode(props: BaseAuthComponentProps<"mfa:code">) {
                     disabled={isSending || !enabled}
                     onClick={() => sendCode(selectedMethod as "sms" | "email")}
                     sx={{
-                      fontSize: "xs",
+                      fontSize: "body",
                       fontWeight: 500,
                       color:
                         enabled && !isSending
@@ -925,7 +925,7 @@ function MFACode(props: BaseAuthComponentProps<"mfa:code">) {
                   )}
                 </Flex>
                 <Text
-                  sx={{ fontWeight: 500, fontSize: "sm", color: "heading" }}
+                  sx={{ fontWeight: 500, fontSize: "body", color: "heading" }}
                 >
                   {texts.selector}
                 </Text>
@@ -1052,7 +1052,7 @@ function MFASelector(props: BaseAuthComponentProps<"mfa:select">) {
                     sx={{
                       fontWeight: 500,
                       color: "heading",
-                      fontSize: "sm"
+                      fontSize: "body"
                     }}
                   >
                     {method.title}
@@ -1061,7 +1061,7 @@ function MFASelector(props: BaseAuthComponentProps<"mfa:select">) {
                     sx={{
                       fontWeight: 400,
                       color: "paragraph",
-                      fontSize: "xs"
+                      fontSize: "body"
                     }}
                   >
                     {method.description}
@@ -1190,7 +1190,7 @@ export function AuthFormContainer<
           </svg>
           <Text
             sx={{
-              fontSize: "2xl",
+              fontSize: "display",
               fontWeight: 600,
               color: "heading"
             }}
@@ -1200,7 +1200,7 @@ export function AuthFormContainer<
         </Flex>
         <Text
           sx={{
-            fontSize: "xl",
+            fontSize: "title",
             textAlign: "left",
             fontWeight: 600,
             color: "heading"
@@ -1212,7 +1212,7 @@ export function AuthFormContainer<
           sx={{
             mt: "spacing3",
             mb: "spacing7",
-            fontSize: "sm",
+            fontSize: "body",
             textAlign: "left",
             color: "paragraph",
             fontWeight: 400
@@ -1249,7 +1249,7 @@ export function AuthFormContainer<
             mt={4}
             sx={{
               color: "paragraph",
-              fontSize: "xs",
+              fontSize: "body",
               textAlign: "center",
               fontWeight: 400,
               lineHeight: "150%",
@@ -1263,7 +1263,7 @@ export function AuthFormContainer<
               rel="noreferrer"
               href="https://notesnook.com/tos"
               sx={{
-                fontWeight: 600,
+                fontWeight: 500,
                 color: "accent",
                 textDecoration: "none"
               }}
@@ -1276,7 +1276,7 @@ export function AuthFormContainer<
               rel="noreferrer"
               href="https://notesnook.com/privacy"
               sx={{
-                fontWeight: 600,
+                fontWeight: 500,
                 color: "accent",
                 textDecoration: "none"
               }}
@@ -1306,8 +1306,8 @@ function SubtitleWithAction(props: SubtitleWithActionProps) {
         type="button"
         variant="new_anchor"
         sx={{
-          fontWeight: 600,
-          fontSize: "sm",
+          fontWeight: 500,
+          fontSize: "body",
           color: "accent",
           cursor: "pointer",
           textDecoration: "none"
@@ -1330,13 +1330,13 @@ export function AuthField(props: FieldProps) {
       sx={{ mt: 2, width: "100%", gap: "spacing3" }}
       styles={{
         label: {
-          fontSize: "xs",
+          fontSize: "body",
           fontWeight: 400,
           color: "paragraph-secondary"
         },
         input: {
           color: "paragraph",
-          fontSize: "xs",
+          fontSize: "body",
           borderRadius: "radius2",
           outline: 0,
           bg: "background-secondary",

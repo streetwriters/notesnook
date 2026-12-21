@@ -81,7 +81,7 @@ export function AuthErrorText(props: ErrorTextProps) {
         sx={{
           whiteSpace: "pre-wrap",
           fontWeight: 400,
-          fontSize: "xs",
+          fontSize: "body",
           color: "paragraph-error"
         }}
       >

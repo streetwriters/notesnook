@@ -89,7 +89,7 @@ export function SyncTroubleshooting() {
         <Text
           variant="body"
           sx={{
-            fontSize: "sm",
+            fontSize: "body",
             fontWeight: 500,
             lineHeight: 1,
             color: "heading"
@@ -99,7 +99,7 @@ export function SyncTroubleshooting() {
         </Text>
         <Text
           variant="body"
-          sx={{ fontSize: "xs", lineHeight: 1, color: "paragraph" }}
+          sx={{ fontSize: "body", lineHeight: 1, color: "paragraph" }}
         >
           Use these options only if your notes aren’t syncing correctly
         </Text>
@@ -135,7 +135,12 @@ export function SyncTroubleshooting() {
         <Warning size={15} sx={{ flexShrink: 0 }} />
         <Text
           variant="body"
-          sx={{ flex: 1, fontSize: "xs", lineHeight: 1.24, color: "paragraph" }}
+          sx={{
+            flex: 1,
+            fontSize: "body",
+            lineHeight: 1.24,
+            color: "paragraph"
+          }}
         >
           These actions are intended for troubleshooting and should only be used
           if recommended. If syncing issues continue,{" "}
@@ -174,7 +179,7 @@ function TroubleshootingAction(props: {
           <Text
             variant="body"
             sx={{
-              fontSize: "sm",
+              fontSize: "body",
               fontWeight: 500,
               lineHeight: 1,
               color: "heading"
@@ -184,7 +189,7 @@ function TroubleshootingAction(props: {
           </Text>
           <Text
             variant="body"
-            sx={{ fontSize: "xs", lineHeight: 1.2, color: "paragraph" }}
+            sx={{ fontSize: "body", lineHeight: 1.2, color: "paragraph" }}
           >
             {description}
           </Text>
@@ -204,8 +209,8 @@ function TroubleshootingAction(props: {
             py: "spacing5",
             bg: "transparent",
             color: "buttonForeground-secondary",
-            fontSize: "sm",
-            fontWeight: 600,
+            fontSize: "body",
+            fontWeight: 500,
             lineHeight: 1,
             whiteSpace: "nowrap",
             border: "1px solid",

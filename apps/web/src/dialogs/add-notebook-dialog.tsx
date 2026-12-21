@@ -120,7 +120,7 @@ export const AddNotebookDialog = DialogManager.register(
               input: {
                 px: "spacing4",
                 py: "spacing6",
-                fontSize: "sm"
+                fontSize: "body"
               }
             }}
           />
@@ -136,7 +136,7 @@ export const AddNotebookDialog = DialogManager.register(
               input: {
                 px: "spacing4",
                 py: "spacing6",
-                fontSize: "sm"
+                fontSize: "body"
               }
             }}
           />

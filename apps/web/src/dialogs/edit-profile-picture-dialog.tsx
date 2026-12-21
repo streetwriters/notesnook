@@ -146,7 +146,12 @@ export const EditProfilePictureDialog = DialogManager.register(
               >
                 {initial ? (
                   <Text
-                    sx={{ fontSize: "3xl", lineHeight: 1, color: "heading" }}
+                    sx={{
+                      fontSize: "title",
+                      fontWeight: 600,
+                      lineHeight: 1,
+                      color: "heading"
+                    }}
                   >
                     {initial}
                   </Text>
@@ -229,7 +234,7 @@ export const EditProfilePictureDialog = DialogManager.register(
               sx={{
                 flex: 1,
                 px: "spacing4",
-                fontSize: "sm",
+                fontSize: "body",
                 fontWeight: 400
               }}
               variant="new_bordered"
@@ -244,7 +249,7 @@ export const EditProfilePictureDialog = DialogManager.register(
                 sx={{
                   flex: 1,
                   px: "spacing4",
-                  fontSize: "sm",
+                  fontSize: "body",
                   fontWeight: 400
                 }}
                 variant="new_bordered"

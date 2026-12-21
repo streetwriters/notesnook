@@ -187,7 +187,7 @@ export const CommandPaletteDialog = DialogManager.register(
                 pl: "spacing10",
                 pr: "spacing4",
                 py: "spacing6",
-                fontSize: "sm"
+                fontSize: "body"
               }
             }}
             onChange={debounce((e) => {
@@ -218,7 +218,7 @@ export const CommandPaletteDialog = DialogManager.register(
                   <Text
                     sx={{
                       color: "paragraph-secondary",
-                      fontSize: "sm"
+                      fontSize: "body"
                     }}
                   >
                     {query
@@ -255,9 +255,8 @@ export const CommandPaletteDialog = DialogManager.register(
                   <Text
                     sx={{
                       color: "heading-secondary",
-                      fontSize: "3xs",
-                      fontWeight: 500,
-                      letterSpacing: "0.33px"
+                      fontSize: "caption",
+                      fontWeight: 500
                     }}
                     dangerouslySetInnerHTML={{
                       __html: truncateString(label, 200)
@@ -336,7 +335,7 @@ export const CommandPaletteDialog = DialogManager.register(
                         variant: "text.truncate",
                         whiteSpace: "normal",
                         color: "paragraph",
-                        fontSize: "xs"
+                        fontSize: "body"
                       }}
                       dangerouslySetInnerHTML={{
                         __html: query
@@ -395,10 +394,12 @@ export const CommandPaletteDialog = DialogManager.register(
                   gap: "spacing2"
                 }}
               >
-                <Text sx={{ color: "paragraph", fontSize: "3xs" }}>
+                <Text sx={{ color: "paragraph", fontSize: "caption" }}>
                   {key.description}
                 </Text>
-                <Text sx={{ color: "paragraph-secondary", fontSize: "3xs" }}>
+                <Text
+                  sx={{ color: "paragraph-secondary", fontSize: "caption" }}
+                >
                   {key.key}
                 </Text>
               </Flex>

@@ -212,7 +212,7 @@ function BlogPromoBanner() {
         
         
         
-        sx={{ boxShadow: "2px 2px 15px 0px #00000044" ,fontSize: "title", fontWeight: "bold", width: "100%"}}
+        sx={{ boxShadow: "2px 2px 15px 0px #00000044" ,fontSize: "heading", fontWeight: "bold", width: "100%"}}
         onClick={() =>
           trackEvent(`Email verification blog promo`, "blog-promo")
         }
@@ -234,7 +234,7 @@ function BlogPromoBanner() {
 //
 //         lineHeight="22px"
 //
-//        sx={{fontSize: "title", textAlign: "center"}}>
+//        sx={{fontSize: "heading", textAlign: "center"}}>
 //         We started out building Notesnook in November 2019. Our mission was to
 //         make privacy simple. It is one thing to say,{" "}
 //         <Text as="span"  sx={{color: "primary"}}>
@@ -269,7 +269,7 @@ function BlogPromoBanner() {
 //
 //
 //
-//         sx={{ boxShadow: "2px 2px 15px 0px #00000044" ,fontSize: "title", fontWeight: "bold", width: "100%"}}
+//         sx={{ boxShadow: "2px 2px 15px 0px #00000044" ,fontSize: "heading", fontWeight: "bold", width: "100%"}}
 //         onClick={async () => {
 //           trackEvent(`Email verification offer`, "offers");
 //           let user = await db.user.getUser();
@@ -284,10 +284,10 @@ function BlogPromoBanner() {
 //         zero-knowledge." We are here to call them out. Your contribution will
 //         help us prove that giving up on privacy is just an excuse to rip users
 //         off, sell their data and make money.
-//         <Text variant="body"  mt={1} sx={{fontSize: "subBody"}}>
+//         <Text variant="body"  mt={1} sx={{fontSize: "caption"}}>
 //           *Use code <b>{coupon}</b> at checkout to get your discount.
 //         </Text>
-//         <Text variant="body"  mt={1} sx={{fontSize: "subBody"}}>
+//         <Text variant="body"  mt={1} sx={{fontSize: "caption"}}>
 //           ** Only the first 10 people get to claim the discount. Be the first.
 //         </Text>
 //       </Text>

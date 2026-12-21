@@ -153,7 +153,7 @@ export function PdfPreview(props: PdfPreviewProps) {
                       outline: "none",
                       fontFamily: "body",
                       fontWeight: 500,
-                      fontSize: "3xs",
+                      fontSize: "caption",
                       lineHeight: 1,
                       color: "paragraph-selected",
                       textAlign: "left",
@@ -208,7 +208,7 @@ export function PdfPreview(props: PdfPreviewProps) {
                         <Text
                           sx={{
                             fontFamily: "body",
-                            fontSize: "3xs",
+                            fontSize: "caption",
                             fontWeight: 500,
                             lineHeight: 1,
                             color: "icon-secondary"
@@ -249,7 +249,7 @@ export function PdfPreview(props: PdfPreviewProps) {
                       <Text
                         sx={{
                           fontFamily: "body",
-                          fontSize: "xs",
+                          fontSize: "body",
                           fontWeight: 400,
                           lineHeight: 1,
                           color: "paragraph"
@@ -583,7 +583,7 @@ function SearchPopover(props: SearchPopoverProps) {
               outline: "none",
               bg: "transparent",
               fontFamily: "body",
-              fontSize: "xxs",
+              fontSize: "body",
               lineHeight: 1,
               color: "heading",
               ":focus": { outline: "none" },
@@ -599,7 +599,7 @@ function SearchPopover(props: SearchPopoverProps) {
               <Text
                 sx={{
                   fontFamily: "body",
-                  fontSize: "3xs",
+                  fontSize: "caption",
                   fontWeight: 500,
                   lineHeight: 1,
                   color: "icon-secondary"
@@ -706,7 +706,7 @@ function SearchOption(props: {
       <Text
         sx={{
           fontFamily: "body",
-          fontSize: "xxs",
+          fontSize: "body",
           lineHeight: 1,
           color: "paragraph"
         }}

@@ -76,15 +76,11 @@ export function BaseThemeProvider(
         {...restProps}
         theme={{
           fontSizes: {
-            heading: "24px",
-            subheading: "20px",
-            input: "12px",
-            title: "16px",
-            subtitle: "14px",
+            display: "30px",
+            title: "24px",
+            heading: "14px",
             body: "14px",
-            subBody: "12px",
-            menu: "12px",
-            code: "14px"
+            caption: "12px"
           }
         }}
         scope={scope}

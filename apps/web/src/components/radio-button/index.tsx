@@ -77,7 +77,7 @@ export function RadioButton(props: RadioButtonProps) {
           whiteSpace: "normal",
           color: selected ? "paragraph-selected" : "paragraph",
           fontWeight: selected ? 500 : 400,
-          fontSize: "sm"
+          fontSize: "body"
         }}
       >
         {label}

@@ -60,7 +60,7 @@ const cellSx = {
   alignItems: "center",
   px: "spacing6",
   py: "spacing4",
-  fontSize: "xs",
+  fontSize: "body",
   lineHeight: 1,
   color: "paragraph"
 } as const;
@@ -88,7 +88,7 @@ function DownloadLink(props: { onClick: () => void; children: string }) {
         bg: "transparent",
         cursor: "pointer",
         fontFamily: "inherit",
-        fontSize: "xs",
+        fontSize: "body",
         lineHeight: 1,
         color: "accent",
         ":hover": { filter: "brightness(0.82)", textDecoration: "underline" }
@@ -166,7 +166,7 @@ export function BillingHistory() {
         >
           <Text
             variant="body"
-            sx={{ fontSize: "xs", lineHeight: 1.3, color: "paragraph" }}
+            sx={{ fontSize: "body", lineHeight: 1.3, color: "paragraph" }}
           >
             {strings.youHaveNotBeenBilledYet()}
           </Text>

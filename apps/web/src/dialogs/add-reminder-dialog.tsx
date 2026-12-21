@@ -250,7 +250,7 @@ export const AddReminderDialog = DialogManager.register(
               styles={{
                 input: {
                   height: "45px",
-                  fontSize: "sm",
+                  fontSize: "body",
                   px: "spacing4",
                   py: "spacing6"
                 }
@@ -270,12 +270,12 @@ export const AddReminderDialog = DialogManager.register(
                 input: {
                   height: "100px",
                   resize: "both",
-                  fontSize: "sm",
+                  fontSize: "body",
                   px: "spacing4",
                   py: "spacing6"
                 },
                 helpText: {
-                  fontSize: "xs"
+                  fontSize: "body"
                 }
               }}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
@@ -367,7 +367,7 @@ export const AddReminderDialog = DialogManager.register(
                   styles={{
                     input: {
                       height: "45px",
-                      fontSize: "sm",
+                      fontSize: "body",
                       px: "spacing4",
                       py: "spacing6"
                     }
@@ -463,7 +463,7 @@ export const AddReminderDialog = DialogManager.register(
                   <Text
                     sx={{
                       color: "paragraph-secondary",
-                      fontSize: "xs",
+                      fontSize: "body",
                       lineHeight: 1.2
                     }}
                   >
@@ -483,7 +483,7 @@ export const AddReminderDialog = DialogManager.register(
                       py: "spacing6",
                       bg: "background-secondary",
                       color: "paragraph",
-                      fontSize: "sm"
+                      fontSize: "body"
                     }}
                   >
                     {selectedDays.length
@@ -538,7 +538,7 @@ export const AddReminderDialog = DialogManager.register(
                           borderRadius: "radius1",
                           bg: selected ? "background-selected" : "transparent",
                           color: selected ? "paragraph-selected" : "paragraph",
-                          fontSize: "sm"
+                          fontSize: "body"
                         }}
                       >
                         {day}
@@ -560,7 +560,7 @@ export const AddReminderDialog = DialogManager.register(
                 <Text
                   sx={{
                     color: "paragraph-secondary",
-                    fontSize: "xs",
+                    fontSize: "body",
                     lineHeight: 1.2
                   }}
                 >
@@ -597,7 +597,7 @@ export const AddReminderDialog = DialogManager.register(
                         color: selectedDays.includes(day)
                           ? "paragraph-selected"
                           : "paragraph",
-                        fontSize: "sm",
+                        fontSize: "body",
                         fontWeight: selectedDays.includes(day) ? 500 : "body",
                         lineHeight: 1
                       }}
@@ -626,7 +626,7 @@ export const AddReminderDialog = DialogManager.register(
               styles={{
                 input: {
                   height: "45px",
-                  fontSize: "sm",
+                  fontSize: "body",
                   pr: "spacing10",
                   pl: "spacing4",
                   py: "spacing6"
@@ -665,7 +665,7 @@ export const AddReminderDialog = DialogManager.register(
         </ReminderSection>
 
         <Box sx={{ my: "spacing7" }}>
-          <Text sx={{ color: "paragraph", fontSize: "xs" }}>
+          <Text sx={{ color: "paragraph", fontSize: "body" }}>
             {mode === Modes.REPEAT
               ? getReminderRepeatText(
                   recurringMode,
@@ -696,7 +696,7 @@ export const AddReminderDialog = DialogManager.register(
                   sx={{
                     color: "paragraph-secondary",
                     lineHeight: 1.2,
-                    fontSize: "xs"
+                    fontSize: "body"
                   }}
                 >
                   {strings.noteReference()}
@@ -756,7 +756,7 @@ function ReminderSection(props: ReminderSectionProps) {
         sx={{
           px: "spacing1",
           color: "accent",
-          fontSize: "xs",
+          fontSize: "body",
           fontWeight: 500,
           lineHeight: 1.2
         }}
@@ -878,7 +878,7 @@ function ReminderSelect(props: ReminderSelectProps) {
         htmlFor={id}
         sx={{
           color: "paragraph-secondary",
-          fontSize: "xs",
+          fontSize: "body",
           lineHeight: 1.2
         }}
       >

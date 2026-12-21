@@ -158,7 +158,7 @@ function BaseDialog(props: React.PropsWithChildren<DialogProps>) {
                       variant="heading"
                       data-test-id="dialog-title"
                       sx={{
-                        fontSize: "lg",
+                        fontSize: "title",
                         fontWeight: 600,
                         lineHeight: "100%",
                         textAlign: props.textAlignment || "left",
@@ -178,7 +178,7 @@ function BaseDialog(props: React.PropsWithChildren<DialogProps>) {
                     sx={{
                       textAlign: props.textAlignment || "left",
                       color: "paragraph",
-                      fontSize: "md",
+                      fontSize: "body",
                       lineHeight: "text",
                       overflowWrap: "anywhere",
                       wordSpacing: "wrap"
@@ -267,7 +267,7 @@ export function DialogButton({
       sx={{
         maxWidth: "100%",
         px: "spacing8",
-        py: "spacing6"
+        py: "spacing4"
       }}
     >
       {loading ? <Loading size={16} color={"currentColor"} /> : text}

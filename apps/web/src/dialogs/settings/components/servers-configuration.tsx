@@ -117,7 +117,7 @@ function Banner(props: {
         className="selectable"
         variant="body"
         sx={{
-          fontSize: "xs",
+          fontSize: "body",
           lineHeight: 1,
           whiteSpace: "pre-wrap",
           color: isError ? "paragraph-error" : "accent"
@@ -169,7 +169,7 @@ export function ServersConfiguration() {
                 <Text
                   variant="body"
                   sx={{
-                    fontSize: "xs",
+                    fontSize: "body",
                     fontWeight: 400,
                     lineHeight: 1,
                     color: "heading"
@@ -179,7 +179,7 @@ export function ServersConfiguration() {
                 </Text>
                 <Text
                   variant="body"
-                  sx={{ fontSize: "xs", lineHeight: 1, color: "paragraph" }}
+                  sx={{ fontSize: "body", lineHeight: 1, color: "paragraph" }}
                 >
                   {server.description}
                 </Text>
@@ -197,7 +197,7 @@ export function ServersConfiguration() {
                   height: 45,
                   py: "spacing6",
                   px: "spacing4",
-                  fontSize: "sm",
+                  fontSize: "body",
                   borderRadius: "radius2"
                 }
               }}
@@ -222,7 +222,7 @@ export function ServersConfiguration() {
           sx={{
             px: "spacing8",
             py: "spacing6",
-            fontSize: "sm",
+            fontSize: "body",
             fontWeight: 400
           }}
           onClick={async () => {
@@ -251,7 +251,7 @@ export function ServersConfiguration() {
           sx={{
             px: "spacing8",
             py: "spacing6",
-            fontSize: "sm",
+            fontSize: "body",
             fontWeight: 400,
             border: "none"
           }}
@@ -290,7 +290,7 @@ export function ServersConfiguration() {
           sx={{
             px: "spacing8",
             py: "spacing6",
-            fontSize: "sm",
+            fontSize: "body",
             fontWeight: 400
           }}
           disabled={!success}

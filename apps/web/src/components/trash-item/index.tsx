@@ -58,7 +58,7 @@ function TrashItem(props: TrashItemProps) {
             color: "heading",
             minWidth: 0,
             fontWeight: 600,
-            fontSize: "sm"
+            fontSize: "body"
           }}
         >
           {item.title}
@@ -126,7 +126,7 @@ function TrashItem(props: TrashItemProps) {
           sx={{
             gap: "spacing3",
             flexDirection: "row",
-            fontSize: "3xs",
+            fontSize: "caption",
             color: "paragraph-disabled",
             alignItems: "center"
           }}

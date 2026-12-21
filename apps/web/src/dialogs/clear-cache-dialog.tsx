@@ -25,7 +25,7 @@ import { BaseDialogProps, DialogManager } from "../common/dialog-manager";
 import { mdToHtml } from "../utils/md";
 
 const inlineStyle: ThemeUIStyleObject = {
-  fontSize: "xs",
+  fontSize: "body",
   lineHeight: 1.3,
   color: "paragraph",
   overflowWrap: "break-word",
@@ -72,9 +72,6 @@ function Description({ markdown }: { markdown: string }) {
             </Flex>
           );
         }
-
-        if (index === 0)
-          return <Markdown key={index} text={block} sx={{ fontSize: "md" }} />;
 
         if (afterDivider)
           return (

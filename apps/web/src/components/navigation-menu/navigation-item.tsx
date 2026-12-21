@@ -121,7 +121,7 @@ function NavigationItem(
             variant="body"
             sx={{
               variant: "text.truncate",
-              fontSize: "xs",
+              fontSize: "body",
               fontWeight: "normal",
               color: selected ? "paragraph-selected" : "paragraph",
               pr: "spacing1"

@@ -58,7 +58,7 @@ export const ExportErrorsDialog = DialogManager.register(
             mb: "spacing7",
             fontFamily: "body",
             color: "paragraph",
-            fontSize: "md",
+            fontSize: "body",
             lineHeight: 1.4
           }}
         >

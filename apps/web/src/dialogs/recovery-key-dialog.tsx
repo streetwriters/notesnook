@@ -158,7 +158,7 @@ export function SaveRecoveryKey({ recoveryKey }: { recoveryKey?: string }) {
           <RecoveryKeyShieldCheck size={15} color="accent" />
           <Text
             sx={{
-              fontSize: "xs",
+              fontSize: "body",
               fontWeight: 400,
               color: "accent"
             }}
@@ -192,7 +192,7 @@ export function SaveRecoveryKey({ recoveryKey }: { recoveryKey?: string }) {
                 lineHeight: 1,
                 color: "paragraph",
                 fontWeight: 400,
-                fontSize: "3xs"
+                fontSize: "caption"
               }}
             >
               {recoveryKey ? recoveryKey : strings.loading()}
@@ -210,7 +210,7 @@ export function SaveRecoveryKey({ recoveryKey }: { recoveryKey?: string }) {
             <Copy size={15} color="accent" />
             <Text
               sx={{
-                fontSize: "xs",
+                fontSize: "body",
                 fontWeight: 500,
                 color: "accent"
               }}
@@ -289,7 +289,7 @@ export function SaveRecoveryKey({ recoveryKey }: { recoveryKey?: string }) {
             </Flex>
             <Text
               sx={{
-                fontSize: "sm",
+                fontSize: "body",
                 fontWeight: 500,
                 color: "heading"
               }}
@@ -330,7 +330,7 @@ export function SaveRecoveryKey({ recoveryKey }: { recoveryKey?: string }) {
             </Flex>
             <Text
               sx={{
-                fontSize: "sm",
+                fontSize: "body",
                 fontWeight: 500,
                 color: "heading"
               }}
@@ -371,7 +371,7 @@ export function SaveRecoveryKey({ recoveryKey }: { recoveryKey?: string }) {
             </Flex>
             <Text
               sx={{
-                fontSize: "sm",
+                fontSize: "body",
                 fontWeight: 500,
                 color: "heading"
               }}

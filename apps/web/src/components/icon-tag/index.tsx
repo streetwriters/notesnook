@@ -93,8 +93,8 @@ function IconTag(props: IconTagProps) {
         sx={{
           variant: "text.truncate",
           color: highlight ? "accent" : "paragraph",
-          fontSize: "3xs",
-          fontWeight: "medium",
+          fontSize: "caption",
+          fontWeight: 400,
           ...styles?.text
         }}
       >

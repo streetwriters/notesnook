@@ -71,7 +71,7 @@ export const ProgressDialog = DialogManager.register(function ProgressDialog<T>(
           <Text
             sx={{
               color: "paragraph-secondary",
-              fontSize: "xs",
+              fontSize: "body",
               lineHeight: 1.5
             }}
           >
@@ -93,7 +93,7 @@ export const ProgressDialog = DialogManager.register(function ProgressDialog<T>(
             </Box>
             <Text
               sx={{
-                fontSize: "xs",
+                fontSize: "body",
                 color: "paragraph-secondary"
               }}
             >

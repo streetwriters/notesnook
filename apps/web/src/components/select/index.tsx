@@ -52,7 +52,7 @@ const variantStyles: Record<SelectProps["variant"], RestrictedSxProp> = {
     py: "spacing5",
     bg: "transparent",
     color: "heading",
-    fontSize: "xs",
+    fontSize: "body",
     fontWeight: 500,
     border: "1px solid",
     borderColor: "border",
@@ -69,7 +69,7 @@ const variantStyles: Record<SelectProps["variant"], RestrictedSxProp> = {
     py: "spacing5",
     bg: "background-secondary",
     color: "paragraph",
-    fontSize: "sm"
+    fontSize: "body"
   }
 };
 

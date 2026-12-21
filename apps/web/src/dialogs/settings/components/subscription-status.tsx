@@ -59,7 +59,7 @@ function UsageColumn(props: { features: FeatureUsage[]; isFree: boolean }) {
               flex: "0 1 150px",
               minWidth: 0,
               overflowWrap: "anywhere",
-              fontSize: "xs",
+              fontSize: "body",
               lineHeight: 1,
               color: "paragraph"
             }}
@@ -71,7 +71,7 @@ function UsageColumn(props: { features: FeatureUsage[]; isFree: boolean }) {
               flex: "1 1 0",
               minWidth: 0,
               overflowWrap: "anywhere",
-              fontSize: "xs",
+              fontSize: "body",
               lineHeight: 1,
               color: "heading"
             }}
@@ -137,7 +137,7 @@ export function SubscriptionStatus() {
           <Text
             variant="heading"
             sx={{
-              fontSize: "lg",
+              fontSize: "title",
               fontWeight: 600,
               lineHeight: 1,
               color: "heading"
@@ -150,7 +150,7 @@ export function SubscriptionStatus() {
         {description ? (
           <Text
             variant="body"
-            sx={{ fontSize: "xs", lineHeight: 1.1, color: "paragraph" }}
+            sx={{ fontSize: "body", lineHeight: 1.1, color: "paragraph" }}
           >
             {description}
           </Text>

@@ -147,7 +147,7 @@ const ChatItem = ({
           maxWidth: "70%"
         }}
       >
-        <Text sx={{ fontSize: "subBody", color: "paragraph" }}>{message}</Text>
+        <Text sx={{ fontSize: "caption", color: "paragraph" }}>{message}</Text>
         <Timer time={time} />
       </Flex>
     </Flex>

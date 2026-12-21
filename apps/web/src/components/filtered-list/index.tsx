@@ -69,7 +69,7 @@ export function FilteredList<T>(props: FilteredListProps<T>) {
             pl: "spacing10",
             py: "spacing6",
             pr: "spacing4",
-            fontSize: "sm"
+            fontSize: "body"
           }
         }}
         placeholder={
@@ -102,7 +102,7 @@ export function FilteredList<T>(props: FilteredListProps<T>) {
             alignItems: "center",
             height: "180px",
             color: "paragraph-secondary",
-            fontSize: "sm"
+            fontSize: "body"
           }}
         >
           {placeholders.emptyList}
@@ -128,7 +128,7 @@ export function FilteredList<T>(props: FilteredListProps<T>) {
             sx={{
               variant: "text.truncate",
               color: "paragraph",
-              fontSize: "sm",
+              fontSize: "body",
               minWidth: 0
             }}
           >{`${strings.add()} "${query}"`}</Text>

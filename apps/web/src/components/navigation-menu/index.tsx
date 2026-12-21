@@ -381,7 +381,7 @@ function NavigationMenu({
             <Text
               sx={{
                 color: "heading",
-                fontSize: "20px",
+                fontSize: "title",
                 fontWeight: 600
               }}
             >
@@ -479,8 +479,8 @@ function NavigationMenu({
               px: "spacing4",
               py: isCollapsed ? "spacing4" : "spacing5",
               borderRadius: isCollapsed ? "radius1" : "radius2",
-              fontSize: "sm",
-              fontWeight: 600,
+              fontSize: "body",
+              fontWeight: 500,
               width: isCollapsed ? "25px" : "100%",
               height: isCollapsed ? "25px" : undefined
             }}
@@ -734,14 +734,14 @@ function Colors({
             mt: "spacing3"
           }}
         >
-          <Text variant="body" sx={{ fontSize: "xs" }}>
+          <Text variant="body" sx={{ fontSize: "body" }}>
             {showAllColors ? "" : `+${visibleColors.length - 6} more`}
           </Text>
           <Button
             onClick={() => setShowAllColors((expanded) => !expanded)}
             sx={{
               color: "accent",
-              fontSize: "xs",
+              fontSize: "body",
               fontWeight: "medium",
               lineHeight: 1,
               p: 0
@@ -980,7 +980,7 @@ function ItemCount({
     <Text
       variant="subBody"
       sx={{
-        fontSize: "3xs",
+        fontSize: "caption",
         color: selected ? "paragraph" : "paragraph-secondary"
       }}
     >

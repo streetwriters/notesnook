@@ -104,7 +104,7 @@ export const NoteExpiryDateDialog = DialogManager.register(
             mt: "spacing6",
             mb: "spacing7",
             input: {
-              fontSize: "sm",
+              fontSize: "body",
               px: "spacing4",
               py: "spacing6"
             }
