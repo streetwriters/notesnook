@@ -20,6 +20,7 @@ export const Spacing = {
   LEVEL_0: 4,
   LEVEL_0_6: 6,
   LEVEL_1: 8,
+  LEVEL_1_10: 10,
   LEVEL_2: 12,
   LEVEL_3: 16,
   LEVEL_4: 20,
