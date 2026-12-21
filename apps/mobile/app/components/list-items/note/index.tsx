@@ -120,14 +120,17 @@ const NoteItem = ({
   const showMore = useShowMoreStore((state) => state.showMoreStatus[item.id]);
   const statusIcons = [
     {
-      condition: item.conflicted,
-      name: "alert-circle",
+      condition:
+        item.conflicted &&
+        renderedInRoute !== "ConflictedNotes" &&
+        renderedInRoute !== "Notes",
+      name: "warning-circle",
       color: colors.error.accent
     },
     {
       condition: item.localOnly,
       testID: "sync-off",
-      name: "sync-off",
+      name: "sync-disabled",
       color: primaryColors.icon
     },
     {
@@ -393,7 +396,7 @@ const NoteItem = ({
 
                 {compactMode ? (
                   <>
-                    {item.conflicted ? (
+                    {item.conflicted && renderedInRoute !== "Notes" ? (
                       <AppIcon
                         name="warning-circle"
                         size={AppFontSize.xs}
@@ -448,7 +451,7 @@ const NoteItem = ({
                         : colors.secondary.icon
                     }
                   />
-                ) : (
+                ) : renderedInRoute === "ConflictedNotes" ? null : (
                   <IconButton
                     testID={notesnook.listitem.menu}
                     color={colors.secondary.icon}

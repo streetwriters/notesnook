@@ -72,6 +72,7 @@ const routeNames = {
   ManageTags: "ManageTags",
   AddReminder: "AddReminder",
   RelationsList: "RelationsList",
+  ConflictedNotes: "ConflictedNotes",
   PayWall: "PayWall",
   Wrapped: "Wrapped",
   Attachments: "Attachments",

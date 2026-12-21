@@ -17,7 +17,6 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { Spacing } from "../../common/design/spacing";
 import { getFormattedDate } from "@notesnook/common";
 import {
   EncryptedContentItem,
@@ -27,11 +26,10 @@ import {
 import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
 import KeepAwake from "@sayem314/react-native-keep-awake";
-import { diff } from "diffblazer";
 import React, { useEffect, useRef, useState } from "react";
-import { SafeAreaView, Text, View } from "react-native";
-import Animated from "react-native-reanimated";
+import { SafeAreaView, View } from "react-native";
 import { db } from "../../common/database";
+import { Radius, Spacing } from "../../common/design/spacing";
 import useGlobalSafeAreaInsets from "../../hooks/use-global-safe-area-insets";
 import { ReadonlyEditor } from "../../screens/editor/readonly-editor";
 import { useTabStore } from "../../screens/editor/tiptap/use-tab-store";
@@ -46,97 +44,125 @@ import {
 } from "../../services/event-manager";
 import Navigation from "../../services/navigation";
 import Sync from "../../services/sync";
+import { useNoteStore } from "../../stores/use-notes-store";
 import { useSettingStore } from "../../stores/use-setting-store";
 import { eOnLoadNote, eShowMergeDialog } from "../../utils/events";
-import { AppFontSize } from "../../utils/size";
 import { Dialog } from "../dialog";
 import BaseDialog from "../dialog/base-dialog";
-import DialogButtons from "../dialog/dialog-buttons";
-import DialogContainer from "../dialog/dialog-container";
-import DialogHeader from "../dialog/dialog-header";
-import { Button } from "../ui/button";
-import { IconButton } from "../ui/icon-button";
-import Seperator from "../ui/seperator";
-import Paragraph from "../ui/typography/paragraph";
 import { presentDialog } from "../dialog/functions";
+import { Header } from "../header";
+import { Button } from "../ui/button";
+import Heading from "../ui/typography/heading";
+import Paragraph from "../ui/typography/paragraph";
 import { Cipher } from "@notesnook/crypto";
+
+const getWordCount = (html: string) =>
+  html
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .split(/\s+/)
+    .filter(Boolean).length;
 
 const MergeConflicts = () => {
   const { colors } = useThemeColors();
   const [visible, setVisible] = useState(false);
-  const [selectedContent, setSelectedContent] =
-    useState<UnencryptedContentItem>();
-  const [copyOfDiscardedContent, setCopyOfDiscardedContent] =
-    useState<UnencryptedContentItem>();
-  const [dialogVisible, setDialogVisible] = useState(false);
+  const [tab, setTab] = useState<"remote" | "local">("remote");
+  const [step, setStep] = useState<"review" | "confirm">("review");
+  const [title, setTitle] = useState("");
+  const [saving, setSaving] = useState(false);
   const insets = useGlobalSafeAreaInsets();
   const content = useRef<UnencryptedContentItem>(null);
-  const { height } = useSettingStore((state) => state.dimensions);
   const keepScreenOn = useSettingStore((state) => state.settings.keepScreenOn);
 
-  const applyChanges = async () => {
-    const contentToSave = selectedContent;
-    if (!contentToSave) return;
-    const note = await db.notes.note(
-      (content.current as UnencryptedContentItem).noteId
-    );
-    if (!note) return;
-    await db.notes.add({
-      id: note.id,
-      conflicted: false,
-      dateEdited: contentToSave.dateEdited
-    });
-
-    const noteContent = await db.content.findByNoteId(note.id);
-
-    if (noteContent?.locked) {
-      const selectedContent = contentToSave.conflicted
-        ? noteContent
-        : noteContent.conflicted;
-
-      await db.content.add({
-        id: note.contentId,
-        dateResolved: noteContent?.conflicted?.dateModified || Date.now(),
-        sessionId: `${Date.now()}`,
-        data: selectedContent?.data as Cipher<"base64">,
-        type: selectedContent?.type,
-        locked: true,
-        conflicted: undefined
-      });
-    } else {
-      await db.content.add({
-        id: note.contentId,
-        data: contentToSave.data,
-        type: contentToSave.type,
-        dateResolved: content.current?.conflicted?.dateModified || Date.now(),
-        sessionId: `${Date.now()}`,
-        conflicted: undefined
-      });
-    }
-
-    if (copyOfDiscardedContent) {
+  const applyChanges = async (keepLocal: boolean, saveCopy: boolean) => {
+    const local = content.current;
+    const remote = local?.conflicted as UnencryptedContentItem | undefined;
+    if (!local || !remote || saving) return;
+    setSaving(true);
+    try {
+      const contentToSave = keepLocal ? local : remote;
+      const discardedContent = keepLocal ? remote : local;
+      const note = await db.notes.note(local.noteId);
+      if (!note) return;
+      const noteContent = await db.content.findByNoteId(note.id);
+      // passing the content recomputes the note headline (not possible for locked notes)
       await db.notes.add({
-        title: note.title + " (Copy)",
-        content: {
-          data: copyOfDiscardedContent.data,
-          type: copyOfDiscardedContent.type
-        }
+        id: note.id,
+        conflicted: false,
+        dateEdited: contentToSave.dateEdited,
+        ...(noteContent?.locked
+          ? undefined
+          : { content: { data: contentToSave.data, type: contentToSave.type } })
       });
-    }
-    Navigation.queueRoutesForUpdate();
 
-    if (useTabStore.getState().getCurrentNoteId() === note.id) {
-      // reload the note in editor
-      eSendEvent(eOnLoadNote, {
-        item: editorController.current.note.current[note.id],
-        forced: true
-      });
+      if (noteContent?.locked) {
+        const selectedContent = keepLocal
+          ? noteContent
+          : noteContent.conflicted;
+
+        await db.content.add({
+          id: note.contentId,
+          dateResolved: noteContent?.conflicted?.dateModified || Date.now(),
+          sessionId: `${Date.now()}`,
+          data: selectedContent?.data as Cipher<"base64">,
+          type: selectedContent?.type,
+          locked: true,
+          conflicted: undefined
+        });
+      } else {
+        await db.content.add({
+          id: note.contentId,
+          data: contentToSave.data,
+          type: contentToSave.type,
+          dateResolved: local.conflicted?.dateModified || Date.now(),
+          sessionId: `${Date.now()}`,
+          conflicted: undefined
+        });
+      }
+
+      if (saveCopy) {
+        await db.notes.add({
+          title: note.title + " (Copy)",
+          content: {
+            data: discardedContent.data,
+            type: discardedContent.type
+          }
+        });
+      }
+      Navigation.queueRoutesForUpdate();
+      useNoteStore.getState().refresh();
+
+      if (useTabStore.getState().getCurrentNoteId() === note.id) {
+        // reload the note in editor
+        eSendEvent(eOnLoadNote, {
+          item: editorController.current.note.current[note.id],
+          forced: true
+        });
+      }
+      close();
+      Sync.run();
+    } finally {
+      setSaving(false);
     }
-    close();
-    Sync.run();
+  };
+
+  const present = async (item: Note, noteContent: UnencryptedContentItem) => {
+    if (!noteContent?.conflicted && !__DEV__) {
+      // stale flag: nothing to review, so clear it
+      await db.notes.add({ id: item.id, conflicted: false });
+      Navigation.queueRoutesForUpdate();
+      useNoteStore.getState().refresh();
+      return;
+    }
+    content.current = noteContent;
+    if (!noteContent?.conflicted) {
+      content.current.conflicted = noteContent;
+    }
+    setVisible(true);
   };
 
   const show = async (item: Note) => {
+    setTitle(item.title);
     const isLocked = await db.vaults.itemExists(item);
     let noteContent: UnencryptedContentItem;
     if (isLocked) {
@@ -156,19 +182,13 @@ const MergeConflicts = () => {
               ...item.content,
               conflicted: currentContent?.conflicted
                 ? await db.vault.decryptContent(
-                  currentContent?.conflicted as EncryptedContentItem,
-                  password
-                )
+                    currentContent?.conflicted as EncryptedContentItem,
+                    password
+                  )
                 : undefined
             } as UnencryptedContentItem;
 
-            content.current = noteContent;
-            if (__DEV__) {
-              if (!noteContent?.conflicted) {
-                content.current.conflicted = noteContent;
-              }
-            }
-            setVisible(true);
+            await present(item, noteContent);
           } catch (e) {
             presentDialog({
               input: true,
@@ -183,19 +203,13 @@ const MergeConflicts = () => {
                     ...item.content,
                     conflicted: currentContent?.conflicted
                       ? await db.vault.decryptContent(
-                        currentContent?.conflicted as EncryptedContentItem,
-                        password
-                      )
+                          currentContent?.conflicted as EncryptedContentItem,
+                          password
+                        )
                       : undefined
                   } as UnencryptedContentItem;
 
-                  content.current = noteContent;
-                  if (__DEV__) {
-                    if (!noteContent?.conflicted) {
-                      content.current.conflicted = noteContent;
-                    }
-                  }
-                  setVisible(true);
+                  await present(item, noteContent);
                   return true;
                 } catch (e) {
                   return false;
@@ -209,13 +223,7 @@ const MergeConflicts = () => {
       noteContent = (await db.content.get(
         item.contentId!
       )) as UnencryptedContentItem;
-      content.current = noteContent;
-      if (__DEV__) {
-        if (!noteContent?.conflicted) {
-          content.current.conflicted = noteContent;
-        }
-      }
-      setVisible(true);
+      await present(item, noteContent);
     }
   };
 
@@ -228,141 +236,66 @@ const MergeConflicts = () => {
 
   const close = () => {
     setVisible(false);
-    setCopyOfDiscardedContent(undefined);
-    setSelectedContent(undefined);
-    setDialogVisible(false);
+    setTab("remote");
+    setStep("review");
   };
 
-  const ConfigBar = ({
-    isDiscarded,
-    keeping,
-    back,
-    isCurrent,
-    contentToKeep
-  }: {
-    isDiscarded: boolean;
-    keeping: boolean;
-    back: boolean;
-    isCurrent: boolean;
-    contentToKeep: UnencryptedContentItem;
-  }) => {
+  const renderVersion = () => {
+    const version =
+      tab === "remote"
+        ? (content.current?.conflicted as UnencryptedContentItem | undefined)
+        : content.current;
+    if (!version) return null;
     return (
-      <View
-        style={{
-          width: "100%",
-          height: 50,
-          flexDirection: "row",
-          justifyContent: "space-between",
-          alignItems: "center",
-          paddingHorizontal: Spacing.LEVEL_3,
-          paddingLeft: 6
-        }}
-      >
+      <>
         <View
           style={{
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "space-between",
-            flexShrink: 1
+            paddingHorizontal: Spacing.LEVEL_3,
+            paddingTop: Spacing.LEVEL_3,
+            gap: Spacing.LEVEL_3
           }}
         >
-          {back && (
-            <IconButton
-              onPress={close}
-              color={colors.primary.paragraph}
-              name="arrow-left"
-            />
-          )}
-          <Paragraph
-            style={{ flexWrap: "wrap" }}
-            color={colors.secondary.paragraph}
-            size={AppFontSize.xs}
-          >
-            <Text
-              style={{
-                color: isCurrent ? colors.primary.accent : colors.static.red,
-                fontWeight: "bold"
-              }}
-            >
-              (
-              {isCurrent
-                ? strings.mergeConflict.thisDevice()
-                : strings.mergeConflict.otherDevice()}
-              )
-            </Text>
-            {"\n"}
-            {getFormattedDate(contentToKeep?.dateEdited)}
+          <Paragraph color={colors.secondary.paragraph} fontSize="XXS">
+            {`${strings.lastEditedAt()}: ${getFormattedDate(
+              version.dateEdited
+            )}`}
           </Paragraph>
+          <View
+            style={{
+              flexDirection: "row",
+              justifyContent: "space-between",
+              alignItems: "baseline",
+              gap: Spacing.LEVEL_1
+            }}
+          >
+            <Heading
+              fontSize="MD"
+              lineHeight="120%"
+              color={colors.primary.heading}
+              style={{ flexShrink: 1 }}
+            >
+              {title}
+            </Heading>
+            <Paragraph color={colors.secondary.paragraph} fontSize="XXS">
+              {strings.totalWords(getWordCount(version.data as string))}
+            </Paragraph>
+          </View>
         </View>
-
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "flex-end"
-          }}
-        >
-          {isDiscarded ? (
-            <Button
-              onPress={() => {
-                setCopyOfDiscardedContent(contentToKeep);
-                setDialogVisible(true);
-              }}
-              title={strings.saveACopy()}
-              type="secondary"
-              height={30}
-              style={{
-                borderRadius: 100,
-                paddingHorizontal: Spacing.LEVEL_3
-              }}
-              fontSize={AppFontSize.xs}
-            />
-          ) : null}
-          <View style={{ width: 10 }} />
-          {isDiscarded ? (
-            <Button
-              title={strings.discard()}
-              type="accent"
-              buttonType={{
-                color: colors.static.red,
-                text: colors.static.white
-              }}
-              height={30}
-              style={{
-                borderRadius: 100,
-                paddingHorizontal: Spacing.LEVEL_3
-              }}
-              fontSize={AppFontSize.xs}
-              onPress={() => {
-                setDialogVisible(true);
-              }}
-            />
-          ) : null}
-          {isDiscarded ? null : (
-            <>
-              <Button
-                height={30}
-                style={{
-                  borderRadius: 100,
-                  paddingHorizontal: Spacing.LEVEL_3,
-                  minWidth: 60,
-                  marginLeft: 10
-                }}
-                type="accent"
-                fontSize={AppFontSize.xs}
-                title={
-                  keeping && !isDiscarded ? strings.undo() : strings.keep()
-                }
-                onPress={() => {
-                  setSelectedContent(
-                    keeping && !isDiscarded ? undefined : contentToKeep
-                  );
-                }}
-              />
-            </>
-          )}
+        <View style={{ flex: 1, paddingHorizontal: Spacing.LEVEL_0 }}>
+          <ReadonlyEditor
+            key={`${tab}-${step}`}
+            editorId="conflictPrimary"
+            onLoad={async (loadContent) => {
+              const note = await db.notes.note(content.current!.noteId);
+              if (!note) return;
+              loadContent({
+                id: note.id,
+                data: version.data as string
+              });
+            }}
+          />
         </View>
-      </View>
+      </>
     );
   };
 
@@ -373,7 +306,8 @@ const MergeConflicts = () => {
       animated={false}
       bounce={false}
       onRequestClose={() => {
-        close();
+        if (step === "confirm") setStep("review");
+        else close();
       }}
       centered={false}
       background={colors?.primary.background}
@@ -382,99 +316,107 @@ const MergeConflicts = () => {
       <Dialog context="merge-conflicts" />
       <SafeAreaView
         style={{
+          flex: 1,
           backgroundColor: colors.primary.background,
           paddingTop: insets.top
         }}
       >
         {keepScreenOn && <KeepAwake />}
-        {dialogVisible && (
-          <BaseDialog visible={true}>
-            <DialogContainer>
-              <DialogHeader title={strings.applyChanges()} padding={12} />
-              <Seperator />
-              <DialogButtons
-                positiveTitle="Apply"
-                negativeTitle="Cancel"
-                onPressNegative={() => setDialogVisible(false)}
-                onPressPositive={applyChanges}
-              />
-            </DialogContainer>
-          </BaseDialog>
-        )}
-
         <View
           style={{
-            height: "100%",
-            width: "100%",
+            flex: 1,
             backgroundColor: DDS.isLargeTablet() ? "rgba(0,0,0,0.3)" : undefined
           }}
         >
-          <ConfigBar
-            back={true}
-            isCurrent={true}
-            isDiscarded={!!selectedContent && !selectedContent.conflicted}
-            keeping={!!selectedContent}
-            contentToKeep={content.current!}
+          <Header
+            // TODO(strings)
+            title="Review note conflict"
+            canGoBack
+            onLeftMenuButtonPress={() => {
+              if (step === "confirm") setStep("review");
+              else close();
+            }}
+            style={{ backgroundColor: colors.primary.background }}
           />
 
-          <Animated.View
+          {step === "review" ? (
+            <View
+              style={{
+                backgroundColor: colors.secondary.background,
+                borderRadius: Radius.S_2,
+                padding: Spacing.LEVEL_1,
+                marginHorizontal: Spacing.LEVEL_3,
+                marginTop: Spacing.LEVEL_3,
+                flexDirection: "row",
+                gap: Spacing.LEVEL_2
+              }}
+            >
+              {(["remote", "local"] as const).map((item) => (
+                <Button
+                  key={item}
+                  style={{
+                    flexGrow: 1,
+                    borderRadius: Radius.XS
+                  }}
+                  type={tab === item ? "accent" : "plain"}
+                  title={
+                    item === "remote"
+                      ? strings.mergeConflict.otherDevice()
+                      : strings.mergeConflict.thisDevice()
+                  }
+                  onPress={() => setTab(item)}
+                />
+              ))}
+            </View>
+          ) : null}
+
+          {renderVersion()}
+
+          <View
             style={{
-              height: height / 2 - (50 + insets.top / 2),
-              backgroundColor: colors.primary.background,
-              borderBottomWidth: 1,
-              borderBottomColor: colors.primary.border
+              paddingHorizontal: Spacing.LEVEL_3,
+              paddingTop: Spacing.LEVEL_3,
+              paddingBottom: Spacing.LEVEL_3 + insets.bottom,
+              gap: Spacing.LEVEL_2,
+              borderTopWidth: 1,
+              borderTopColor: colors.secondary.border
             }}
           >
-            <ReadonlyEditor
-              editorId="conflictPrimary"
-              onLoad={async (loadContent) => {
-                const note = await db.notes.note(content.current!.noteId);
-                if (!note) return;
-                if (content.current && content.current.conflicted) {
-                  loadContent({
-                    id: note.id,
-                    data: diff(
-                      (content.current.conflicted as UnencryptedContentItem)
-                        .data,
-                      content.current.data
-                    )
-                  });
-                }
-              }}
-            />
-          </Animated.View>
-
-          <ConfigBar
-            back={false}
-            isCurrent={false}
-            isDiscarded={!!selectedContent && !!selectedContent.conflicted}
-            keeping={!!selectedContent}
-            contentToKeep={
-              content.current!.conflicted! as UnencryptedContentItem
-            }
-          />
-
-          <Animated.View
-            style={{
-              height: height / 2 - (50 + insets.top / 2),
-              backgroundColor: colors.primary.background,
-              borderRadius: 10
-            }}
-          >
-            <ReadonlyEditor
-              editorId="conflictSecondary"
-              onLoad={async (loadContent) => {
-                if (!content.current?.noteId) return;
-                const note = await db.notes.note(content.current?.noteId);
-                if (!note) return;
-                loadContent({
-                  id: note.id,
-                  data: (content.current!.conflicted as UnencryptedContentItem)
-                    .data
-                });
-              }}
-            />
-          </Animated.View>
+            {step === "review" ? (
+              <>
+                <Button
+                  type="plain-outline"
+                  title={strings.saveACopy()}
+                  loading={saving}
+                  style={{ width: "100%" }}
+                  onPress={() => applyChanges(tab === "remote", true)}
+                />
+                <Button
+                  type="accent"
+                  // TODO(strings)
+                  title="Keep this version"
+                  style={{ width: "100%" }}
+                  onPress={() => setStep("confirm")}
+                />
+              </>
+            ) : (
+              <>
+                <Button
+                  type="plain-outline"
+                  title={strings.goBack()}
+                  style={{ width: "100%" }}
+                  onPress={() => setStep("review")}
+                />
+                <Button
+                  type="accent"
+                  title={strings.confirm()}
+                  loading={saving}
+                  style={{ width: "100%" }}
+                  onPress={() => applyChanges(tab === "local", false)}
+                />
+              </>
+            )}
+          </View>
         </View>
       </SafeAreaView>
     </BaseDialog>

@@ -98,6 +98,7 @@ export interface RouteParams extends ParamListBase {
   Archive: GenericRouteParam;
   Monographs: NotesScreenParams;
   Reminders: GenericRouteParam;
+  ConflictedNotes: GenericRouteParam;
   SettingsGroup: GenericRouteParam;
   FluidPanelsView: { initialPage?: "editor" | "home" };
   AppLock: GenericRouteParam;
