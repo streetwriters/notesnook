@@ -334,12 +334,11 @@ export const NotebookItem = ({
                 iconFamily="notesnook"
                 size={AppFontSize.md}
                 testID={`add-notebook-${index}`}
-                color={colors.primary.icon}
-                top={0}
-                left={0}
-                bottom={0}
-                right={40}
-                padding={Spacing.LEVEL_0}
+                color={colors.secondary.icon}
+                top={Spacing.LEVEL_1}
+                left={Spacing.LEVEL_1}
+                bottom={Spacing.LEVEL_1}
+                right={Spacing.LEVEL_1}
                 style={{
                   marginLeft: Spacing.LEVEL_1
                 }}
