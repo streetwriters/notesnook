@@ -452,7 +452,7 @@ const Sort = ({
               paddingBottom: Spacing.LEVEL_3
             }}
           >
-            <Heading fontSize="XL">{strings.jumpToGroup()}</Heading>
+            <Heading fontSize="XL">{strings.jumpToSection()}</Heading>
           </View>
 
           <View

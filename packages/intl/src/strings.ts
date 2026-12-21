@@ -1933,6 +1933,7 @@ All attachments will be downloaded & cached again on access.
   newestToOldest: () => t`Newest - oldest`,
   sort: () => t`Sort`,
   jumpToGroup: () => t`Jump to group`,
+  jumpToSection: () => t`Jump to section`,
   rotateLeft: () => t`Rotate left`,
   rotateRight: () => t`Rotate right`,
   website: () => t`Website`,
