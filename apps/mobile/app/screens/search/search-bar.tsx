@@ -51,7 +51,8 @@ export const SearchBar = ({
     <View
       style={{
         width: "100%",
-        paddingHorizontal: Spacing.LEVEL_3
+        paddingHorizontal: Spacing.LEVEL_3,
+        paddingBottom: Spacing.LEVEL_3
       }}
     >
       <View
@@ -60,7 +61,8 @@ export const SearchBar = ({
           alignItems: "center",
           width: "100%",
           gap: Spacing.LEVEL_2,
-          padding: Spacing.LEVEL_2,
+          paddingHorizontal: Spacing.LEVEL_2,
+          paddingVertical: Spacing.LEVEL_1_10,
           borderRadius: Radius.XS,
           backgroundColor: colors.secondary.background
         }}
