@@ -28,13 +28,11 @@ import React, {
   useState
 } from "react";
 import { ActivityIndicator, FlatList, ScrollView, View } from "react-native";
-import { DDS } from "../../../services/device-detection";
 import {
   eSubscribeEvent,
   eUnSubscribeEvent
 } from "../../../services/event-manager";
 import { useMessageStore } from "../../../stores/use-message-store";
-import { getElevationStyle } from "../../../utils/elevation";
 import {
   eCloseJumpToDialog,
   eOpenJumpToDialog,
@@ -42,6 +40,7 @@ import {
 } from "../../../utils/events";
 import { AppFontSize } from "../../../utils/size";
 import BaseDialog from "../../dialog/base-dialog";
+import DialogContainer from "../../dialog/dialog-container";
 import { Pressable } from "../../ui/pressable";
 import Paragraph from "../../ui/typography/paragraph";
 
@@ -143,18 +142,12 @@ const JumpToSectionDialog = () => {
       onRequestClose={close}
       visible={true}
     >
-      <View
+      <DialogContainer
+        height="65%"
         style={{
-          ...getElevationStyle(5),
-          width: DDS.isTab ? 500 : "85%",
-          backgroundColor: colors.primary.background,
           zIndex: 100,
-          bottom: 20,
-          maxHeight: "65%",
-          borderRadius: 10,
-          alignSelf: "center",
           padding: Spacing.LEVEL_1,
-          paddingTop: 30
+          paddingTop: Spacing.LEVEL_7
         }}
       >
         {loading ? (
@@ -215,7 +208,7 @@ const JumpToSectionDialog = () => {
             </View>
           </ScrollView>
         )}
-      </View>
+      </DialogContainer>
     </BaseDialog>
   );
 };
