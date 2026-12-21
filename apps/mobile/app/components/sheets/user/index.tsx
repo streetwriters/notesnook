@@ -141,7 +141,8 @@ export const UserSheet = () => {
         await sleep(300);
         logoutUser();
       },
-      hidden: !user
+      hidden: !user,
+      destructive: true
     }
   ];
 
@@ -316,7 +317,9 @@ export const UserSheet = () => {
                 }}
               >
                 <AppIcon
-                  color={colors.primary.icon}
+                  color={
+                    item.destructive ? colors.error.icon : colors.primary.icon
+                  }
                   iconFamily="notesnook"
                   name={item.icon}
                   size={AppFontSize.md}
