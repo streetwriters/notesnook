@@ -127,11 +127,11 @@ function ActionRowItem({
         testID={"icon-" + item.id}
         style={{
           width: columnItemWidth - 10,
-          paddingVertical: Spacing.LEVEL_2 - 2,
-          borderRadius: 10,
+          paddingVertical: Spacing.LEVEL_1_10,
+          borderRadius: Radius.S,
           justifyContent: "center",
           alignItems: "center",
-          marginBottom: 6
+          marginBottom: Spacing.LEVEL_0_6
         }}
       >
         <AppIcon
@@ -432,14 +432,14 @@ export const Items = ({
               autoplay={false}
               showPagination
               paginationStyleItemActive={{
-                borderRadius: 6,
+                borderRadius: Radius.XS_2,
                 backgroundColor: colors.selected.accent,
                 height: 5,
                 width: 20,
                 marginHorizontal: 3
               }}
               paginationStyleItemInactive={{
-                borderRadius: 6,
+                borderRadius: Radius.XS_2,
                 backgroundColor: colors.secondary.background,
                 height: 5,
                 width: 14,
