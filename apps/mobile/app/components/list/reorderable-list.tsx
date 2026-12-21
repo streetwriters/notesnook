@@ -105,10 +105,8 @@ function ReorderableList<T extends { id: string }>({
               size={16}
               top={0}
               bottom={0}
+              padding={Spacing.LEVEL_2}
               style={{
-                width: undefined,
-                height: undefined,
-                padding: Spacing.LEVEL_2,
                 alignSelf: "center"
               }}
               onPress={() => {
