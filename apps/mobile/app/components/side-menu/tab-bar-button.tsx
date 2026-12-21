@@ -92,14 +92,7 @@ export const TabBarButton = ({
           {
             backgroundColor: isActive ? colors.selected.background : undefined,
             borderRadius: Radius.XS,
-            ...(fitLabel
-              ? {
-                  width: 30,
-                  height: 30,
-                  alignItems: "center" as const,
-                  justifyContent: "center" as const
-                }
-              : { padding: Spacing.LEVEL_0_6 })
+            padding: fitLabel ? 7 : Spacing.LEVEL_0_6
           },
           animatedIconStyle
         ]}

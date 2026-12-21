@@ -220,7 +220,7 @@ export default function PaywallSheet<Tid extends FeatureId>(props: {
           type="accent"
           title={strings.upgrade()}
           fontSize={FontSizes.SM}
-          style={{ width: "100%", height: 40, borderRadius: Radius.XS }}
+          style={{ width: "100%", borderRadius: Radius.XS }}
           onPress={onUpgrade}
         />
         {isSubscribedOnWeb ? null : (
@@ -228,7 +228,7 @@ export default function PaywallSheet<Tid extends FeatureId>(props: {
             type="plain-outline"
             title={strings.exploreAllPlans()}
             fontSize={FontSizes.SM}
-            style={{ width: "100%", height: 40, borderRadius: Radius.XS }}
+            style={{ width: "100%", borderRadius: Radius.XS }}
             onPress={() => {
               eSendEvent(eCloseSheet);
               Navigation.navigate("PayWall", {
