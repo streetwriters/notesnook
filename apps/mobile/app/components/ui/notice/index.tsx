@@ -64,8 +64,8 @@ export const Notice = ({
         style={{
           borderRadius: 100,
           backgroundColor: colors.primary.accent,
-          width: 20,
-          height: 20,
+          width: Spacing.LEVEL_4,
+          height: Spacing.LEVEL_4,
           justifyContent: "center",
           alignItems: "center"
         }}
