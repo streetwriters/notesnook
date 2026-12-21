@@ -78,7 +78,9 @@ const FloatingButton = ({
         translateY: hideOnKeyboard ? translate.value : 0
       }
     ],
-    bottom: hideOnKeyboard ? 15 : keyboardHeight.value + 15
+    bottom: hideOnKeyboard
+      ? Spacing.LEVEL_0
+      : keyboardHeight.value + Spacing.LEVEL_0
   }));
 
   const animate = useCallback(
@@ -132,11 +134,11 @@ const FloatingButton = ({
       style={[
         {
           position: "absolute",
-          right: position === "right" ? Spacing.LEVEL_3 - 7 : undefined,
-          left: position === "left" ? Spacing.LEVEL_3 - 7 : undefined,
-          bottom: 15,
+          right: position === "right" ? Spacing.LEVEL_1 : undefined,
+          left: position === "left" ? Spacing.LEVEL_1 : undefined,
+          bottom: Spacing.LEVEL_0,
           zIndex: 10,
-          padding: 15,
+          padding: Spacing.LEVEL_3,
           ...style
         },
         animatedStyle

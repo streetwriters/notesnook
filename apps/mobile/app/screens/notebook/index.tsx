@@ -215,8 +215,8 @@ const NotebookScreen = ({ route, navigation }: NavigationProps<"Notebook">) => {
       <View
         style={{
           position: "absolute",
-          bottom: Spacing.LEVEL_4,
-          right: Spacing.LEVEL_4,
+          bottom: 0,
+          right: Spacing.LEVEL_1,
           alignItems: "center"
         }}
       >
