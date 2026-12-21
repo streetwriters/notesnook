@@ -70,6 +70,7 @@ interface InputProps extends TextInputProps {
     onPress: () => void;
     testID?: string;
     size?: number;
+    padding?: number;
     style?: ViewStyle;
   };
   buttons?: React.ReactNode;
@@ -331,6 +332,7 @@ const Input = ({
                 bottom={Spacing.LEVEL_1}
                 onPress={button.onPress}
                 color={button.color}
+                padding={button.padding}
                 style={button.style}
               />
             )}
