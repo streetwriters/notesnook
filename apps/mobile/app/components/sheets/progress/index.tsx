@@ -17,6 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { Spacing } from "../../../common/design/spacing";
 import React, { useEffect, useState } from "react";
 import { View } from "react-native";
 import useSyncProgress from "../../../hooks/use-sync-progress";
@@ -28,7 +29,6 @@ import { ProgressBarComponent } from "../../ui/svg/lazy";
 import Heading from "../../ui/typography/heading";
 import Paragraph from "../../ui/typography/paragraph";
 import { strings } from "@notesnook/intl";
-import { DefaultAppStyles } from "../../../utils/styles";
 export const Progress = () => {
   const { colors } = useThemeColors();
   const { progress } = useSyncProgress();
@@ -49,7 +49,7 @@ export const Progress = () => {
         width: "100%",
         justifyContent: "center",
         alignItems: "center",
-        paddingHorizontal: DefaultAppStyles.GAP,
+        paddingHorizontal: Spacing.LEVEL_3,
         paddingTop: 25,
         paddingBottom: 15
       }}

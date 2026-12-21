@@ -25,11 +25,13 @@ import { FieldValidator, FormRef } from "../ui/input/form-input";
 import { RefObject } from "react";
 import { IconProps } from "../ui/AppIcon";
 import { PressableProps } from "../ui/pressable";
+import { DialogPosition } from "./base-dialog";
 
 export type DialogInfo = {
   title?: string;
   paragraph?: string;
   centered?: boolean;
+  initialDialogPosition?: DialogPosition;
   positiveText: string;
   negativeText: string;
   background?: string;

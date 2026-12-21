@@ -21,7 +21,7 @@ import { Tag, VirtualizedGrouping } from "@notesnook/core";
 import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
 import React, { useEffect } from "react";
-import { TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Platform, TextInput, View } from "react-native";
 import { DatabaseLogger, db } from "../../common/database";
 import { useDBItem, useTotalNotes } from "../../hooks/use-db-item";
 import { TaggedNotes } from "../../screens/notes/tagged";
@@ -30,13 +30,13 @@ import Navigation from "../../services/navigation";
 import useNavigationStore from "../../stores/use-navigation-store";
 import { useTags, useTagStore } from "../../stores/use-tag-store";
 import { AppFontSize } from "../../utils/size";
-import { DefaultAppStyles } from "../../utils/styles";
 import { Properties } from "../properties";
 import AppIcon from "../ui/AppIcon";
 import { Pressable } from "../ui/pressable";
 import Paragraph from "../ui/typography/paragraph";
 import { SideMenuHeader } from "./side-menu-header";
 import { SideMenuListEmpty } from "./side-menu-list-empty";
+import { SideMenuSortButton } from "./sort-button";
 import { useSideMenuTagsSelectionStore } from "./stores";
 import { LegendList, LegendListRenderItemProps } from "@legendapp/list";
 import { useRelationStore } from "../../stores/use-relation-store";
@@ -71,25 +71,38 @@ const TagItem = (props: {
   return (
     <View
       style={{
-        paddingHorizontal: Spacing.LEVEL_3,
-        marginBottom: Spacing.LEVEL_0
+        paddingHorizontal: Spacing.LEVEL_2
       }}
     >
       {item ? (
         <Pressable
-          type={isFocused ? "selected" : "transparent"}
+          type={isFocused || isSelected ? "selected" : "transparent"}
           onLongPress={() => {
             Properties.present(item, false, [
               {
                 id: "select",
                 title: strings.select(),
                 icon: "check-square",
+                checkedState: {
+                  subscribe: useSideMenuTagsSelectionStore.subscribe,
+                  get: () => {
+                    const s = useSideMenuTagsSelectionStore.getState();
+                    return !!s.enabled && s.selection[item.id] === "selected";
+                  }
+                },
                 onPress: () => {
                   const store = useSideMenuTagsSelectionStore;
-                  store.setState({
-                    enabled: true,
-                    selection: {}
-                  });
+                  const s = store.getState();
+                  if (s.enabled && s.selection[item.id] === "selected") {
+                    s.markAs(item, "deselected");
+                    if (store.getState().getSelectedItemIds().length === 0) {
+                      store.setState({ enabled: false });
+                    }
+                    return;
+                  }
+                  if (!s.enabled) {
+                    store.setState({ enabled: true, selection: {} });
+                  }
                   store.getState().markAs(item, "selected");
                 }
               }
@@ -120,7 +133,9 @@ const TagItem = (props: {
             alignItems: "center",
             flexDirection: "row",
             borderRadius: Radius.XS,
-            padding: Spacing.LEVEL_1
+            paddingHorizontal: Spacing.LEVEL_1,
+            paddingVertical: Spacing.LEVEL_1,
+            marginBottom: Spacing.LEVEL_0
           }}
         >
           <View
@@ -158,7 +173,7 @@ const TagItem = (props: {
               size={16}
               color={
                 isSelected
-                  ? [colors.primary.accent, colors.primary.accentForeground]
+                  ? [colors.selected.accent, colors.selected.accentForeground]
                   : colors.primary.icon
               }
             />
@@ -166,10 +181,14 @@ const TagItem = (props: {
             <>
               {item?.id && totalNotes.totalNotes?.(item?.id) !== undefined ? (
                 <Paragraph
-                  size={AppFontSize.sm}
-                  color={colors.secondary.paragraph}
+                  fontSize="XS"
+                  color={
+                    isFocused
+                      ? colors.selected.paragraph
+                      : colors.primary.paragraph
+                  }
                   style={{
-                    marginLeft: DefaultAppStyles.GAP_SMALL
+                    marginLeft: Spacing.LEVEL_1
                   }}
                 >
                   {totalNotes.totalNotes(item?.id)}
@@ -178,7 +197,11 @@ const TagItem = (props: {
             </>
           )}
         </Pressable>
-      ) : null}
+      ) : (
+        <View style={{ padding: Spacing.LEVEL_1 }}>
+          <Paragraph size={AppFontSize.sm}> </Paragraph>
+        </View>
+      )}
     </View>
   );
 };
@@ -204,6 +227,7 @@ export const SideMenuTags = () => {
 
         if (allSelected) {
           useSideMenuTagsSelectionStore.getState().setSelection({});
+          useSideMenuTagsSelectionStore.setState({ enabled: false });
         } else {
           useSideMenuTagsSelectionStore.getState().setSelection(
             tags.reduce((acc: any, tag) => {
@@ -284,11 +308,10 @@ export const SideMenuTags = () => {
     [filteredTags]
   );
   return (
-    <View
-      style={{
-        width: "100%",
-        height: "100%"
-      }}
+    <KeyboardAvoidingView
+      style={{ height: "100%" }}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      keyboardVerticalOffset={Platform.OS === "android" ? 64 : 0}
     >
       {!tags || tags?.placeholders.length === 0 ? (
         <SideMenuListEmpty
@@ -301,36 +324,62 @@ export const SideMenuTags = () => {
       ) : (
         <>
           <LegendList
+            style={{ flex: 1 }}
             data={filteredTags?.placeholders || []}
             extraData={filteredTags}
             bounces={false}
+            keyboardShouldPersistTaps="handled"
             estimatedItemSize={35}
             bouncesZoom={false}
             overScrollMode="never"
+            contentContainerStyle={
+              !filteredTags?.placeholders.length && lastQuery.current
+                ? { flexGrow: 1 }
+                : undefined
+            }
             ListHeaderComponent={
               <View
                 style={{
                   backgroundColor: colors.primary.background,
-                  paddingTop: Spacing.LEVEL_1,
                   paddingBottom: Spacing.LEVEL_3
                 }}
               >
                 <SideMenuHeader />
               </View>
             }
+            ListEmptyComponent={
+              lastQuery.current ? (
+                <View
+                  style={{
+                    flex: 1,
+                    justifyContent: "center",
+                    alignItems: "center",
+                    paddingHorizontal: Spacing.LEVEL_3
+                  }}
+                >
+                  <Paragraph
+                    fontSize="SM"
+                    color={colors.primary.paragraph}
+                    style={{ textAlign: "center" }}
+                  >
+                    {strings.noResultsForSearch(lastQuery.current.trim())}
+                  </Paragraph>
+                </View>
+              ) : null
+            }
             renderItem={renderItem}
           />
           <View
             style={{
-              paddingHorizontal: Spacing.LEVEL_3
+              borderTopColor: colors.primary.separator,
+              borderTopWidth: 1
             }}
           >
             <View
               style={{
                 width: "100%",
                 backgroundColor: colors.primary.background,
-                borderTopColor: colors.primary.separator,
-                borderTopWidth: 1,
+                paddingHorizontal: Spacing.LEVEL_2,
                 paddingVertical: Spacing.LEVEL_2,
                 flexDirection: "row",
                 justifyContent: "space-between"
@@ -341,6 +390,7 @@ export const SideMenuTags = () => {
                 style={{
                   fontFamily: "Inter-Regular",
                   fontSize: AppFontSize.sm,
+                  color: colors.primary.paragraph,
                   paddingTop: 0,
                   paddingBottom: 0
                 }}
@@ -356,14 +406,14 @@ export const SideMenuTags = () => {
                     }
                   }, 100);
                 }}
-                placeholderTextColor={colors.secondary.placeholder}
+                placeholderTextColor={colors.primary.placeholder}
               />
 
-              <AppIcon name="funnel" size={14} iconFamily="notesnook" />
+              <SideMenuSortButton type="tag" />
             </View>
           </View>
         </>
       )}
-    </View>
+    </KeyboardAvoidingView>
   );
 };

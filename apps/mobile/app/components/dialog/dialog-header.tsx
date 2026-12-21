@@ -17,12 +17,11 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { Spacing } from "../../common/design/spacing";
 import { useThemeColors } from "@notesnook/theme";
 import React from "react";
 import { Text, View, ViewStyle } from "react-native";
-import { Radius, Spacing } from "../../common/design/spacing";
-import { DefaultAppStyles } from "../../utils/styles";
-import AppIcon, { IconProps } from "../ui/AppIcon";
+import { IconProps } from "../ui/AppIcon";
 import { Button, ButtonProps } from "../ui/button";
 import Heading from "../ui/typography/heading";
 import Paragraph from "../ui/typography/paragraph";
@@ -47,12 +46,8 @@ const DialogHeader = ({
   button,
   paragraphColor,
   padding,
-  centered,
   titlePart,
-  style,
-  icon,
-  iconFamily,
-  iconType
+  style
 }: DialogHeaderProps) => {
   const { colors } = useThemeColors();
 
@@ -69,48 +64,22 @@ const DialogHeader = ({
       >
         <View
           style={{
-            width: "100%",
-            gap: Spacing.LEVEL_4
+            width: "100%"
           }}
         >
-          {icon ? (
-            <View
-              style={{
-                alignSelf: centered ? "center" : "flex-start",
-                width: 40,
-                height: 40,
-                backgroundColor: colors.error.shade,
-                justifyContent: "center",
-                alignItems: "center",
-                borderRadius: Radius.XS
-              }}
-            >
-              <AppIcon
-                name={icon}
-                iconFamily={iconFamily}
-                color={
-                  iconType == "error" ? colors.static.red : colors.primary.icon
-                }
-              />
-            </View>
-          ) : null}
-
           <View
             style={{
-              gap: Spacing.LEVEL_1
+              gap: Spacing.LEVEL_0_6
             }}
           >
             <View
               style={{
                 flexDirection: "row",
-                justifyContent: centered ? "center" : "space-between",
+                justifyContent: "space-between",
                 alignItems: "center"
               }}
             >
-              <Heading
-                style={{ textAlign: centered ? "center" : "left" }}
-                fontSize="XL"
-              >
+              <Heading style={{ textAlign: "left" }} fontSize="LG">
                 {title}{" "}
                 {titlePart ? (
                   <Text style={{ color: colors.primary.accent }}>
@@ -123,7 +92,7 @@ const DialogHeader = ({
                 <Button
                   style={{
                     borderRadius: 100,
-                    paddingHorizontal: DefaultAppStyles.GAP
+                    paddingHorizontal: Spacing.LEVEL_3
                   }}
                   fontSize={13}
                   type={button.type || "secondary"}
@@ -135,12 +104,10 @@ const DialogHeader = ({
 
             {paragraph ? (
               <Paragraph
-                style={{
-                  textAlign: centered ? "center" : "left",
-                  maxWidth: centered ? "90%" : "100%",
-                  alignSelf: centered ? "center" : "flex-start"
-                }}
-                color={paragraphColor || colors.secondary.paragraph}
+                style={{ textAlign: "left" }}
+                fontSize="SM"
+                lineHeight="130%"
+                color={paragraphColor || colors.primary.paragraph}
               >
                 {paragraph}
               </Paragraph>

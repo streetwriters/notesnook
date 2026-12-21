@@ -27,7 +27,6 @@ import { Pressable } from "../../../../components/ui/pressable";
 import Paragraph from "../../../../components/ui/typography/paragraph";
 import { getColorLinearShade } from "../../../../utils/colors";
 import { AppFontSize, defaultBorderRadius } from "../../../../utils/size";
-import { DefaultAppStyles } from "../../../../utils/styles";
 import { verifyUser } from "../../verify-user";
 import { Button } from "../../../../components/ui/button";
 import { Radius, Spacing } from "../../../../common/design/spacing";
@@ -164,8 +163,8 @@ export function SettingsPicker<T>({
                 alignItems: "center",
                 width: "100%",
                 justifyContent: "space-between",
-                paddingVertical: DefaultAppStyles.GAP_VERTICAL,
-                paddingHorizontal: DefaultAppStyles.GAP
+                paddingVertical: Spacing.LEVEL_2,
+                paddingHorizontal: Spacing.LEVEL_3
               }}
             >
               <Paragraph>{formatValue(currentValue)}</Paragraph>

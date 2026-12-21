@@ -25,6 +25,7 @@ import {
   TextStyle,
   useWindowDimensions
 } from "react-native";
+import { Radius } from "../../../common/design/spacing";
 import { hexToRGBA, RGB_Linear_Shade } from "../../../utils/colors";
 import { AppFontSize } from "../../../utils/size";
 import NativeTooltip from "../../../utils/tooltip";
@@ -44,6 +45,7 @@ export interface IconButtonProps extends PressableProps {
   iconStyle?: TextStyle;
   iconProps?: IconProps;
   iconFamily?: IconProps["iconFamily"];
+  padding?: number;
 }
 
 export const IconButton = ({
@@ -64,6 +66,7 @@ export const IconButton = ({
   iconProps,
   tooltipPosition = NativeTooltip.POSITIONS.TOP,
   iconFamily,
+  padding,
   ...restProps
 }: IconButtonProps) => {
   const { colors } = useThemeColors();
@@ -98,8 +101,9 @@ export const IconButton = ({
       style={{
         justifyContent: "center",
         alignItems: "center",
-        width: size,
-        height: size,
+        ...(padding === undefined
+          ? { width: size, height: size }
+          : { width: "auto", padding, borderRadius: Radius.XXS }),
         ...style
       }}
     >

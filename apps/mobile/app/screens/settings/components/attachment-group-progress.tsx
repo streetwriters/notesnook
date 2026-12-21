@@ -16,6 +16,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+import { Spacing } from "../../../common/design/spacing";
 import { formatBytes } from "@notesnook/common";
 import { useThemeColors } from "@notesnook/theme";
 import React from "react";
@@ -30,7 +31,6 @@ import { useDBItem } from "../../../hooks/use-db-item";
 import { useAttachmentStore } from "../../../stores/use-attachment-store";
 import { AppFontSize } from "../../../utils/size";
 import { strings } from "@notesnook/intl";
-import { DefaultAppStyles } from "../../../utils/styles";
 
 export const AttachmentGroupProgress = (props: { groupId?: string }) => {
   const { colors } = useThemeColors();
@@ -48,7 +48,7 @@ export const AttachmentGroupProgress = (props: { groupId?: string }) => {
         borderWidth: 1,
         borderColor: colors.primary.border,
         borderRadius: 10,
-        padding: DefaultAppStyles.GAP,
+        padding: Spacing.LEVEL_3,
         flexDirection: "row",
         gap: 10
       }}
@@ -56,7 +56,7 @@ export const AttachmentGroupProgress = (props: { groupId?: string }) => {
       <Icon name="download" size={AppFontSize.xxxl} />
       <View
         style={{
-          gap: DefaultAppStyles.GAP_VERTICAL_SMALL,
+          gap: Spacing.LEVEL_0_6,
           flex: 1
         }}
       >
@@ -69,7 +69,7 @@ export const AttachmentGroupProgress = (props: { groupId?: string }) => {
           <View
             style={{
               width: "100%",
-              marginTop: DefaultAppStyles.GAP_VERTICAL
+              marginTop: Spacing.LEVEL_2
             }}
           >
             <ProgressBarComponent

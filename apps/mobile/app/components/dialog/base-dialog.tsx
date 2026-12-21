@@ -21,17 +21,23 @@ import { ScopedThemeProvider } from "@notesnook/theme";
 import React, { PropsWithChildren, useEffect, useRef, useState } from "react";
 import {
   ColorValue,
+  Keyboard,
   KeyboardAvoidingView,
   Modal,
+  Platform,
   SafeAreaView,
   StyleSheet,
   TouchableOpacity,
   View
 } from "react-native";
+import Animated, { LinearTransition } from "react-native-reanimated";
+import { Spacing } from "../../common/design/spacing";
 import useIsFloatingKeyboard from "../../hooks/use-is-floating-keyboard";
 import { useSettingStore } from "../../stores/use-setting-store";
 import { useUserStore } from "../../stores/use-user-store";
 import { BouncingView } from "../ui/transitions/bouncing-view";
+
+export type DialogPosition = "top" | "center" | "bottom";
 
 export interface BaseDialogProps extends PropsWithChildren {
   animation?: "fade" | "none" | "slide" | undefined;
@@ -43,6 +49,7 @@ export interface BaseDialogProps extends PropsWithChildren {
   transparent?: boolean;
   centered?: boolean;
   bottom?: boolean;
+  initialDialogPosition?: DialogPosition;
   background?: string | ColorValue;
   animated?: boolean;
   bounce?: boolean;
@@ -63,6 +70,7 @@ const BaseDialog = ({
   transparent,
   centered = true,
   bottom = false,
+  initialDialogPosition,
   animated = true,
   bounce = true,
   closeOnTouch = true,
@@ -75,6 +83,33 @@ const BaseDialog = ({
   const lockEvents = useRef(false);
   const [internalVisible, setIntervalVisible] = useState(true);
   const locked = useUserStore((state) => state.appLocked);
+  const avoidTop = initialDialogPosition === "top";
+  const [position, setPosition] = useState<DialogPosition | undefined>(
+    avoidTop
+      ? Keyboard.isVisible() && !floating
+        ? "top"
+        : "center"
+      : initialDialogPosition
+  );
+
+  useEffect(() => {
+    if (!avoidTop) return;
+    const showEvent =
+      Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
+    const hideEvent =
+      Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
+    const show = Keyboard.addListener(showEvent, () => {
+      if (floating) return;
+      setPosition("top");
+    });
+    const hide = Keyboard.addListener(hideEvent, () => {
+      setPosition("center");
+    });
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, [avoidTop, floating]);
 
   useEffect(() => {
     return () => {
@@ -149,14 +184,25 @@ const BaseDialog = ({
               initialScale={bounce ? 0.9 : 1}
               style={[
                 styles.backdrop,
-                {
-                  alignItems: centered ? "center" : undefined,
-                  justifyContent: centered
-                    ? "center"
-                    : bottom
-                      ? "flex-end"
-                      : "flex-start"
-                }
+                position
+                  ? {
+                      alignItems: "center",
+                      justifyContent:
+                        position === "top"
+                          ? "flex-start"
+                          : position === "bottom"
+                            ? "flex-end"
+                            : "center",
+                      paddingTop: position === "top" ? Spacing.LEVEL_8 : 0
+                    }
+                  : {
+                      alignItems: centered ? "center" : undefined,
+                      justifyContent: centered
+                        ? "center"
+                        : bottom
+                          ? "flex-end"
+                          : "flex-start"
+                    }
               ]}
             >
               <TouchableOpacity
@@ -164,7 +210,16 @@ const BaseDialog = ({
                 style={styles.overlayButton}
               />
               {premium}
-              {children}
+              {avoidTop ? (
+                <Animated.View
+                  layout={LinearTransition.duration(250)}
+                  style={styles.animatedContent}
+                >
+                  {children}
+                </Animated.View>
+              ) : (
+                children
+              )}
             </BouncingView>
           </KeyboardAvoidingView>
         </Wrapper>
@@ -178,6 +233,10 @@ const styles = StyleSheet.create({
     width: "100%",
     height: "100%",
     justifyContent: "center"
+  },
+  animatedContent: {
+    width: "100%",
+    alignItems: "center"
   },
   overlayButton: {
     width: "100%",

@@ -23,7 +23,6 @@ import React, { useRef, useState } from "react";
 import { TextInput, View } from "react-native";
 import { notesnook } from "../../../../e2e/test.ids";
 import { db } from "../../../common/database";
-import { DDS } from "../../../services/device-detection";
 import { ToastManager, eSendEvent } from "../../../services/event-manager";
 import Navigation from "../../../services/navigation";
 import { useMenuStore } from "../../../stores/use-menu-store";
@@ -32,13 +31,11 @@ import { useRelationStore } from "../../../stores/use-relation-store";
 import { eOnNotebookUpdated } from "../../../utils/events";
 import { getParentNotebookId } from "../../../utils/notebooks";
 import { useSettingStore } from "../../../stores/use-setting-store";
+import DialogContainer from "../../dialog/dialog-container";
 import DialogHeader from "../../dialog/dialog-header";
 import DialogButtons from "../../dialog/dialog-buttons";
 import { presentDialog } from "../../dialog/functions";
-import { getElevationStyle } from "../../../utils/elevation";
-import { useThemeColors } from "@notesnook/theme";
-import { getContainerBorder } from "../../../utils/colors";
-import { Radius, Spacing } from "../../../common/design/spacing";
+import { Spacing } from "../../../common/design/spacing";
 import FormInput, {
   createFormRef,
   validators
@@ -57,7 +54,6 @@ export const AddNotebookSheet = ({
   showMoveNotesOnComplete: boolean;
   defaultTitle?: string;
 }) => {
-  const { colors } = useThemeColors();
   const titleInput = useRef<TextInput>(null);
   const descriptionInput = useRef<TextInput>(null);
   const [loading, setLoading] = useState(false);
@@ -124,23 +120,16 @@ export const AddNotebookSheet = ({
   };
 
   return (
-    <View
+    <DialogContainer
       style={{
-        ...getElevationStyle(5),
-        width: DDS.isTab ? 400 : "85%",
-        maxHeight: 450,
-        borderRadius: Radius.LG,
-        backgroundColor: colors.primary.background,
         gap: Spacing.LEVEL_4,
-        paddingVertical: Spacing.LEVEL_4,
-        ...getContainerBorder(colors.primary.border, 0.5),
-        overflow: "hidden"
+        paddingVertical: Spacing.LEVEL_3
       }}
     >
       <View
         style={{
-          paddingHorizontal: Spacing.LEVEL_3,
-          gap: Spacing.LEVEL_4
+          paddingHorizontal: Spacing.LEVEL_2,
+          gap: Spacing.LEVEL_2
         }}
       >
         <DialogHeader
@@ -189,6 +178,7 @@ export const AddNotebookSheet = ({
         </View>
       </View>
       <DialogButtons
+        paddingHorizontal={Spacing.LEVEL_2}
         onPressNegative={() => {
           close?.(false);
           useSettingStore.getState().setSheetKeyboardHandler(true);
@@ -197,7 +187,7 @@ export const AddNotebookSheet = ({
         negativeTitle={strings.cancel()}
         onPressPositive={onSaveChanges}
       />
-    </View>
+    </DialogContainer>
   );
 };
 
@@ -211,6 +201,7 @@ AddNotebookSheet.present = (
 ) => {
   presentDialog({
     context: context,
+    initialDialogPosition: "top",
     component: (close) => (
       <AddNotebookSheet
         notebook={notebook}

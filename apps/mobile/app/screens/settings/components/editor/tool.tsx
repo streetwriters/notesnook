@@ -43,7 +43,6 @@ import { isFeatureAvailable, useIsFeatureAvailable } from "@notesnook/common";
 import type { ToolId } from "@notesnook/editor";
 import { strings } from "@notesnook/intl";
 import { ToastManager } from "../../../../services/event-manager";
-import { DefaultAppStyles } from "../../../../utils/styles";
 
 export const Tool = ({
   item,
@@ -254,7 +253,7 @@ export const Tool = ({
             backgroundColor: isSubgroup
               ? "transparent"
               : colors.secondary.background,
-            marginBottom: DefaultAppStyles.GAP_SMALL,
+            marginBottom: Spacing.LEVEL_1,
             width: isDragged ? dimensions.current.width : "100%",
             height: isSubgroup ? 40 : undefined,
             padding: isSubgroup ? 0 : Spacing.LEVEL_2,
@@ -310,7 +309,7 @@ export const Tool = ({
             style={{
               flexDirection: "row",
               alignItems: "center",
-              gap: DefaultAppStyles.GAP_SMALL
+              gap: Spacing.LEVEL_1
             }}
           >
             {buttons().map((btn) => (

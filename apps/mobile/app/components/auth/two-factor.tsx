@@ -26,7 +26,6 @@ import { Radius, Spacing } from "../../common/design/spacing";
 import useTimer from "../../hooks/use-timer";
 import { hexToRGBA, RGB_Linear_Shade } from "../../utils/colors";
 import { AppFontSize } from "../../utils/size";
-import { DefaultAppStyles } from "../../utils/styles";
 import { presentDialog } from "../dialog/functions";
 import AppIcon from "../ui/AppIcon";
 import { Button } from "../ui/button";
@@ -277,7 +276,7 @@ const TwoFactorVerification = ({
                 color={colors.error.accent}
                 style={{
                   textAlign: "center",
-                  marginVertical: DefaultAppStyles.GAP_VERTICAL_SMALL,
+                  marginVertical: Spacing.LEVEL_0_6,
                   maxWidth: 250,
                   alignSelf: "center",
                   marginTop: -10
@@ -403,11 +402,9 @@ const TwoFactorVerification = ({
               }}
             >
               <IconButton
+                padding={Spacing.LEVEL_1}
                 style={{
                   borderRadius: Radius.XS,
-                  padding: Spacing.LEVEL_1,
-                  width: undefined,
-                  height: undefined,
                   backgroundColor: RGB_Linear_Shade(
                     0.04,
                     hexToRGBA(colors.secondary.background)

@@ -40,9 +40,12 @@ import { RouteName } from "../../../stores/use-navigation-store";
 import { useNotebookStore } from "../../../stores/use-notebook-store";
 import { useTagStore } from "../../../stores/use-tag-store";
 import { GROUP, SORT } from "../../../utils/constants";
-import { eGroupOptionsUpdated, refreshNotesPage } from "../../../utils/events";
+import {
+  eCloseSheet,
+  eGroupOptionsUpdated,
+  refreshNotesPage
+} from "../../../utils/events";
 import { AppFontSize } from "../../../utils/size";
-import { DefaultAppStyles } from "../../../utils/styles";
 import AppIcon from "../../ui/AppIcon";
 import { Button } from "../../ui/button";
 import { Pressable } from "../../ui/pressable";
@@ -50,7 +53,6 @@ import Heading from "../../ui/typography/heading";
 import Paragraph from "../../ui/typography/paragraph";
 import Navigation from "../../../services/navigation";
 import { Radius, Spacing } from "../../../common/design/spacing";
-import { getElevationStyle } from "../../../utils/elevation";
 import { useMessageStore } from "../../../stores/use-message-store";
 
 const Sort = ({
@@ -156,7 +158,7 @@ const Sort = ({
       index: item.index,
       animated: true
     });
-    close();
+    eSendEvent(eCloseSheet);
   };
 
   useEffect(() => {
@@ -193,7 +195,7 @@ const Sort = ({
         backgroundColor: colors.primary.background,
         justifyContent: "space-between",
         gap: Spacing.LEVEL_3,
-        paddingTop: Spacing.LEVEL_3
+        paddingTop: Spacing.LEVEL_0
       }}
     >
       <View
@@ -201,10 +203,10 @@ const Sort = ({
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between",
-          paddingHorizontal: DefaultAppStyles.GAP
+          paddingHorizontal: Spacing.LEVEL_3
         }}
       >
-        <Heading fontSize="LG">{strings.sortBy()}</Heading>
+        <Heading fontSize="XL">{strings.sortBy()}</Heading>
 
         {/* <Button
           title={getSortButtonTitle()}
@@ -218,7 +220,7 @@ const Sort = ({
           fontSize={AppFontSize.sm}
           type="plain"
           style={{
-            paddingHorizontal: DefaultAppStyles.GAP_SMALL
+            paddingHorizontal: Spacing.LEVEL_1
           }}
           onPress={setOrderBy}
         /> */}
@@ -230,7 +232,7 @@ const Sort = ({
           justifyContent: "flex-start",
           borderBottomColor: colors.primary.border,
           paddingHorizontal: Spacing.LEVEL_3,
-          gap: Spacing.LEVEL_3
+          gap: Spacing.LEVEL_2
         }}
       >
         {Object.keys(SORT).map((item) => {
@@ -271,6 +273,7 @@ const Sort = ({
                 style={{
                   width: "100%",
                   justifyContent: "space-between",
+                  alignItems: "center",
                   flexDirection: "row",
                   borderRadius: Radius.XS,
                   paddingHorizontal: Spacing.LEVEL_2,
@@ -301,12 +304,22 @@ const Sort = ({
 
                 {groupOptions?.sortBy === item ? (
                   <AppIcon
-                    size={AppFontSize.lg}
+                    size={AppFontSize.md}
                     name="radio-button"
                     iconFamily="notesnook"
-                    color={[colors.selected.accent, "white"]}
+                    color={[colors.selected.accent, colors.static.white]}
                   />
-                ) : null}
+                ) : (
+                  <View
+                    style={{
+                      width: AppFontSize.md,
+                      height: AppFontSize.md,
+                      borderRadius: Radius.XXL,
+                      borderWidth: 1,
+                      borderColor: colors.disabled.icon
+                    }}
+                  />
+                )}
               </Pressable>
 
               {groupOptions.sortBy === item ? (
@@ -322,21 +335,16 @@ const Sort = ({
                   <Button
                     style={{
                       flexGrow: 1,
-                      borderRadius: Radius.XS,
-                      ...(groupOptions?.sortDirection === "desc"
-                        ? getElevationStyle(10)
-                        : {})
+                      borderRadius: Radius.XS
                     }}
                     type={
-                      groupOptions?.sortDirection === "desc"
-                        ? "accent-background"
-                        : "plain"
+                      groupOptions?.sortDirection === "asc" ? "accent" : "plain"
                     }
-                    title={getSortButtonTitle("desc")}
+                    title={getSortButtonTitle("asc")}
                     onPress={() => {
                       const _groupOptions: GroupOptions = {
                         ...groupOptions,
-                        sortDirection: "desc"
+                        sortDirection: "asc"
                       };
                       updateGroupOptions(_groupOptions);
                     }}
@@ -345,21 +353,18 @@ const Sort = ({
                   <Button
                     style={{
                       flexGrow: 1,
-                      borderRadius: Radius.XS,
-                      ...(groupOptions?.sortDirection === "asc"
-                        ? getElevationStyle(10)
-                        : {})
+                      borderRadius: Radius.XS
                     }}
                     type={
-                      groupOptions?.sortDirection === "asc"
-                        ? "accent-background"
+                      groupOptions?.sortDirection === "desc"
+                        ? "accent"
                         : "plain"
                     }
-                    title={getSortButtonTitle("asc")}
+                    title={getSortButtonTitle("desc")}
                     onPress={() => {
                       const _groupOptions: GroupOptions = {
                         ...groupOptions,
-                        sortDirection: "asc"
+                        sortDirection: "desc"
                       };
                       updateGroupOptions(_groupOptions);
                     }}
@@ -382,7 +387,7 @@ const Sort = ({
               paddingBottom: Spacing.LEVEL_3
             }}
           >
-            <Heading fontSize="LG">{strings.groupBy()}</Heading>
+            <Heading fontSize="XL">{strings.groupBy()}</Heading>
           </View>
 
           <View
@@ -449,7 +454,7 @@ const Sort = ({
               paddingBottom: Spacing.LEVEL_3
             }}
           >
-            <Heading fontSize="LG">{strings.jumpToGroup()}</Heading>
+            <Heading fontSize="XL">{strings.jumpToGroup()}</Heading>
           </View>
 
           <View

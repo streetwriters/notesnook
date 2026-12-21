@@ -61,8 +61,7 @@ export function SideMenuHome() {
       style={{
         height: "100%",
         width: "100%",
-        backgroundColor: colors.primary.background,
-        paddingTop: Spacing.LEVEL_1
+        backgroundColor: colors.primary.background
       }}
     >
       <SideMenuHeader />
@@ -139,8 +138,8 @@ export function SideMenuHome() {
               </>
             )}
             style={{
-              paddingHorizontal: Spacing.LEVEL_3,
-              marginTop: Spacing.LEVEL_4
+              paddingHorizontal: Spacing.LEVEL_2,
+              marginTop: Spacing.LEVEL_3
             }}
             nestedScrollEnabled={false}
           />
@@ -149,11 +148,11 @@ export function SideMenuHome() {
 
       <View
         style={{
-          paddingHorizontal: Spacing.LEVEL_3,
-          paddingVertical: Spacing.LEVEL_4
+          paddingHorizontal: Spacing.LEVEL_2,
+          paddingVertical: Spacing.LEVEL_3
         }}
       >
-        {dayjs().month() !== 11 ? (
+        {dayjs().month() === 11 ? (
           <>
             {(subscriptionType === SubscriptionPlan.FREE ||
               !subscriptionType ||

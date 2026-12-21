@@ -22,18 +22,14 @@ import { useThemeColors } from "@notesnook/theme";
 import React from "react";
 import { View } from "react-native";
 import { db } from "../../common/database";
-import { useGroupOptions } from "../../hooks/use-group-options";
-import { presentSheet, ToastManager } from "../../services/event-manager";
+import { ToastManager } from "../../services/event-manager";
 import Navigation from "../../services/navigation";
 import { useSettingStore } from "../../stores/use-setting-store";
 import { useTagStore } from "../../stores/use-tag-store";
 import { useThemeStore } from "../../stores/use-theme-store";
 import { deleteItems } from "../../utils/functions";
-import { AppFontSize } from "../../utils/size";
-import { DefaultAppStyles } from "../../utils/styles";
 import { presentDialog } from "../dialog/functions";
 import { AddNotebookSheet } from "../sheets/add-notebook";
-import Sort from "../sheets/sort";
 
 import { SideMenuHome } from "./side-menu-home";
 import { SideMenuNotebooks } from "./side-menu-notebooks";
@@ -162,58 +158,56 @@ const renderScene = createSceneMap({
   settings: () => null
 });
 
-export const SideMenu = React.memo(
-  function SideMenu() {
-    const { colors } = useThemeColors();
-    const insets = useGlobalSafeAreaInsets();
-    const appLanguage = useSettingStore(
-      (state) => state.settings.appLanguage
-    );
-    const [index, setIndex] = React.useState(
-      SettingsService.getProperty("defaultSidebarTab")
-    );
-    const routes = React.useMemo<SimpleRoute[]>(() => [
+export const SideMenu = React.memo(function SideMenu() {
+  const { colors } = useThemeColors();
+  const insets = useGlobalSafeAreaInsets();
+  const appLanguage = useSettingStore((state) => state.settings.appLanguage);
+  const [index, setIndex] = React.useState(
+    SettingsService.getProperty("defaultSidebarTab")
+  );
+  const routes = React.useMemo<SimpleRoute[]>(
+    () => [
       {
         key: "home",
         title: strings.home()
       },
       {
         key: "notebooks",
-        title: strings.notebooks()
+        title: strings.dataTypesPluralCamelCase.notebook()
       },
       {
         key: "tags",
         title: strings.tags()
       }
-    ], [appLanguage]);
+    ],
+    [appLanguage]
+  );
 
-    return (
-      <View
-        style={{
-          flex: 1,
-          backgroundColor: colors.primary.background,
-          paddingTop: Math.max(insets.top, Spacing.LEVEL_4),
-          paddingBottom: Math.max(insets.bottom, Spacing.LEVEL_4) + Spacing.LEVEL_1
-        }}
-      >
-        <SimpleTabView
-          navigationState={{ index, routes }}
-          renderTabBar={(props) => <TabBar {...props} />}
-          renderScene={renderScene}
-          onIndexChange={setIndex}
-        />
-      </View>
-    );
-  }
-);
+  return (
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: colors.primary.background,
+        borderRightWidth: 1,
+        borderRightColor: colors.primary.separator,
+        paddingTop: Math.max(insets.top, Spacing.LEVEL_4),
+        paddingBottom: Math.max(insets.bottom, Spacing.LEVEL_4)
+      }}
+    >
+      <SimpleTabView
+        navigationState={{ index, routes }}
+        renderTabBar={(props) => <TabBar {...props} />}
+        renderScene={renderScene}
+        onIndexChange={setIndex}
+      />
+    </View>
+  );
+});
 
 const TabBar = (props: SimpleTabBarProps) => {
   useSettingStore((state) => state.settings.appLanguage);
   const dragging = useSideBarDraggingStore((state) => state.dragging);
   const { colors, isDark } = useThemeColors();
-  const groupOptions = useGroupOptions(
-    props.navigationState.index === 1 ? "notebooks" : "tags"
-  );
   const notebookSelectionEnabled = useSideMenuNotebookSelectionStore(
     (state) => state.enabled
   );
@@ -221,6 +215,36 @@ const TabBar = (props: SimpleTabBarProps) => {
     (state) => state.enabled
   );
   const isSelectionEnabled = notebookSelectionEnabled || tagSelectionEnabled;
+  const notebookSelectedCount = useSideMenuNotebookSelectionStore(
+    (state) =>
+      Object.values(state.selection).filter((v) => v === "selected").length
+  );
+  const tagSelectedCount = useSideMenuTagsSelectionStore(
+    (state) =>
+      Object.values(state.selection).filter((v) => v === "selected").length
+  );
+  const selectedCount = notebookSelectionEnabled
+    ? notebookSelectedCount
+    : tagSelectedCount;
+  const [total, setTotal] = React.useState(0);
+
+  React.useEffect(() => {
+    if (!notebookSelectionEnabled && !tagSelectionEnabled) {
+      setTotal(0);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      const result = notebookSelectionEnabled
+        ? await db.notebooks.all.count()
+        : await db.tags.all.count();
+      if (!cancelled) setTotal(result);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [notebookSelectionEnabled, tagSelectionEnabled]);
+  const allSelected = total > 0 && selectedCount === total;
 
   const getIcon = (key: string) => {
     switch (key) {
@@ -239,7 +263,8 @@ const TabBar = (props: SimpleTabBarProps) => {
     <View
       style={{
         width: "100%",
-        paddingHorizontal: Spacing.LEVEL_3
+        borderTopWidth: dragging ? 0 : 1,
+        borderTopColor: colors.primary.separator
       }}
     >
       <View
@@ -247,10 +272,8 @@ const TabBar = (props: SimpleTabBarProps) => {
           flexDirection: "row",
           width: "100%",
           justifyContent: "space-between",
-          paddingHorizontal: isSelectionEnabled ? Spacing.LEVEL_5 : 0,
+          paddingHorizontal: Spacing.LEVEL_2,
           backgroundColor: colors.primary.background,
-          borderTopWidth: 1,
-          borderTopColor: colors.primary.separator,
           paddingTop: Spacing.LEVEL_2
         }}
       >
@@ -260,7 +283,8 @@ const TabBar = (props: SimpleTabBarProps) => {
               {
                 id: "selectAll",
                 title: strings.selectAll(),
-                icon: "checks"
+                icon: "checks",
+                isActive: allSelected
               },
               {
                 id: "delete",
@@ -285,6 +309,7 @@ const TabBar = (props: SimpleTabBarProps) => {
                   key={item.id}
                   icon={item.icon}
                   label={item.title}
+                  isActive={item.isActive}
                   onPress={async () => {
                     switch (item.id) {
                       case "selectAll": {
@@ -364,8 +389,6 @@ const TabBar = (props: SimpleTabBarProps) => {
                 type="accent"
                 testID="check"
                 title={strings.done()}
-                icon={"check"}
-                iconSize={AppFontSize.lg - 2}
               />
             ) : (
               <>
@@ -413,7 +436,7 @@ const TabBar = (props: SimpleTabBarProps) => {
                   style={{
                     flexDirection: "row",
                     alignItems: "center",
-                    gap: DefaultAppStyles.GAP_SMALL
+                    gap: Spacing.LEVEL_1
                   }}
                 >
                   {props.navigationState.index > 0 ? (
@@ -421,11 +444,7 @@ const TabBar = (props: SimpleTabBarProps) => {
                       <TabBarButton
                         icon="plus"
                         testID="sidebar-add-button"
-                        label={
-                          props.navigationState.index === 1
-                            ? strings.dataTypesCamelCase.notebook()
-                            : strings.dataTypesCamelCase.tag()
-                        }
+                        label={strings.add()}
                         onPress={async () => {
                           if (props.navigationState.index === 1) {
                             const notebooksFeature =
@@ -474,7 +493,7 @@ const TabBar = (props: SimpleTabBarProps) => {
                                     useTagStore.getState().refresh();
                                     ToastManager.show({
                                       message: strings.actions.created.tag(1),
-                                      type: "success",
+                                      type: "success"
                                     });
                                     return true;
                                   } catch (e) {
@@ -491,40 +510,6 @@ const TabBar = (props: SimpleTabBarProps) => {
                           }
                         }}
                       />
-
-                      <TabBarButton
-                        icon={
-                          groupOptions?.sortDirection === "asc"
-                            ? "sort-ascending"
-                            : "sort-descending"
-                        }
-                        testID="sidebar-sort-button"
-                        label={strings.sort()}
-                        onPress={() => {
-                          presentSheet({
-                            component: (
-                              <Sort
-                                dataType={
-                                  props.navigationState.index === 1
-                                    ? "notebook"
-                                    : "tag"
-                                }
-                                type={
-                                  props.navigationState.index === 1
-                                    ? "notebook"
-                                    : "tag"
-                                }
-                                group={
-                                  props.navigationState.index === 1
-                                    ? "notebooks"
-                                    : "tags"
-                                }
-                                hideGroupOptions
-                              />
-                            )
-                          });
-                        }}
-                      />
                     </>
                   ) : null}
 
@@ -533,11 +518,7 @@ const TabBar = (props: SimpleTabBarProps) => {
                       <TabBarButton
                         icon={isDark ? "dark-mode-outline" : "sun"}
                         testID="sidebar-theme-button"
-                        label={
-                          isDark
-                            ? strings.darkModeTitle()
-                            : strings.lightModeTitle()
-                        }
+                        label={isDark ? strings.dark() : strings.light()}
                         onPress={() => {
                           SettingsService.set({
                             useSystemTheme: false

@@ -17,6 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { Spacing } from "../../common/design/spacing";
 import React, { useRef, useState } from "react";
 import { TextInput, View } from "react-native";
 import { db } from "../../common/database";
@@ -32,7 +33,6 @@ import Seperator from "../ui/seperator";
 import Heading from "../ui/typography/heading";
 import Paragraph from "../ui/typography/paragraph";
 import { strings } from "@notesnook/intl";
-import { DefaultAppStyles } from "../../utils/styles";
 
 export const ForgotPassword = ({ userEmail }: { userEmail: string }) => {
   const { colors } = useThemeColors("sheet");
@@ -85,7 +85,7 @@ export const ForgotPassword = ({ userEmail }: { userEmail: string }) => {
       {sent ? (
         <View
           style={{
-            padding: DefaultAppStyles.GAP,
+            padding: Spacing.LEVEL_3,
             justifyContent: "center",
             alignItems: "center",
             paddingBottom: 50
@@ -116,7 +116,7 @@ export const ForgotPassword = ({ userEmail }: { userEmail: string }) => {
             backgroundColor: colors.primary.background,
             zIndex: 10,
             width: "100%",
-            padding: DefaultAppStyles.GAP
+            padding: Spacing.LEVEL_3
           }}
         >
           <DialogHeader title={strings.accountRecovery()} />
@@ -145,7 +145,7 @@ export const ForgotPassword = ({ userEmail }: { userEmail: string }) => {
 
           <Button
             style={{
-              marginTop: DefaultAppStyles.GAP_VERTICAL,
+              marginTop: Spacing.LEVEL_2,
               width: "100%"
             }}
             loading={loading}

@@ -48,10 +48,9 @@ import Heading from "../../../components/ui/typography/heading";
 import Paragraph from "../../../components/ui/typography/paragraph";
 import { ToastManager } from "../../../services/event-manager";
 import { DDS } from "../../../services/device-detection";
+import DialogContainer from "../../../components/dialog/dialog-container";
 import Navigation from "../../../services/navigation";
 import { refreshAllStores } from "../../../stores/create-db-collection-store";
-import { getContainerBorder } from "../../../utils/colors";
-import { getElevationStyle } from "../../../utils/elevation";
 
 export type PasswordOrKey = { password?: string; encryptionKey?: string };
 
@@ -524,16 +523,11 @@ function RestoreProgressDialog() {
         : current.icon || "arrows-clockwise";
 
   return (
-    <View
+    <DialogContainer
+      width={DDS.isTab ? 400 : undefined}
       style={{
-        ...getElevationStyle(5),
-        width: DDS.isTab ? 400 : "85%",
-        borderRadius: Radius.LG,
-        backgroundColor: colors.primary.background,
         paddingVertical: Spacing.LEVEL_4,
-        gap: Spacing.LEVEL_4,
-        ...getContainerBorder(colors.primary.border, 0.5),
-        overflow: "hidden"
+        gap: Spacing.LEVEL_4
       }}
     >
       <View
@@ -660,6 +654,6 @@ function RestoreProgressDialog() {
           />
         </View>
       )}
-    </View>
+    </DialogContainer>
   );
 }

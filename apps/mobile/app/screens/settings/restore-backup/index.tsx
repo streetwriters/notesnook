@@ -32,7 +32,6 @@ import Heading from "../../../components/ui/typography/heading";
 import Paragraph from "../../../components/ui/typography/paragraph";
 import { useSettingStore } from "../../../stores/use-setting-store";
 import { AppFontSize } from "../../../utils/size";
-import { DefaultAppStyles } from "../../../utils/styles";
 import { restoreBackup } from "./restore-progress";
 
 // The restore flow (progress, password, confirmation, error handling) lives in
@@ -205,7 +204,7 @@ const BackupItem = ({
         width: "100%",
         borderRadius: 0,
         flexDirection: "row",
-        gap: DefaultAppStyles.GAP_SMALL,
+        gap: Spacing.LEVEL_1,
         paddingVertical: Spacing.LEVEL_2,
         borderBottomWidth: 1,
         borderBottomColor: colors.primary.separator

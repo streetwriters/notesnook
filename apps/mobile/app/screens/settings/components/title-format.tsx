@@ -25,7 +25,6 @@ import { Radius, Spacing } from "../../../common/design/spacing";
 import { Button } from "../../../components/ui/button";
 import Input from "../../../components/ui/input";
 import { AppFontSize } from "../../../utils/size";
-import { DefaultAppStyles } from "../../../utils/styles";
 
 const TITLE_FORMAT_TOKENS: { token: string; title: () => string }[] = [
   { token: "$date$", title: strings.titleFormatCurrentDate },
@@ -71,7 +70,7 @@ export const TitleFormat = () => {
         style={{
           flexDirection: "row",
           flexWrap: "wrap",
-          gap: DefaultAppStyles.GAP_SMALL
+          gap: Spacing.LEVEL_1
         }}
       >
         {TITLE_FORMAT_TOKENS.map((item) => (

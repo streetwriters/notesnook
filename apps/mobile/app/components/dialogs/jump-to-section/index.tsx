@@ -17,6 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { Spacing } from "../../../common/design/spacing";
 import { GroupHeader, Item, VirtualizedGrouping } from "@notesnook/core";
 import { useThemeColors } from "@notesnook/theme";
 import React, {
@@ -27,13 +28,11 @@ import React, {
   useState
 } from "react";
 import { ActivityIndicator, FlatList, ScrollView, View } from "react-native";
-import { DDS } from "../../../services/device-detection";
 import {
   eSubscribeEvent,
   eUnSubscribeEvent
 } from "../../../services/event-manager";
 import { useMessageStore } from "../../../stores/use-message-store";
-import { getElevationStyle } from "../../../utils/elevation";
 import {
   eCloseJumpToDialog,
   eOpenJumpToDialog,
@@ -41,9 +40,9 @@ import {
 } from "../../../utils/events";
 import { AppFontSize } from "../../../utils/size";
 import BaseDialog from "../../dialog/base-dialog";
+import DialogContainer from "../../dialog/dialog-container";
 import { Pressable } from "../../ui/pressable";
 import Paragraph from "../../ui/typography/paragraph";
-import { DefaultAppStyles } from "../../../utils/styles";
 
 const JumpToSectionDialog = () => {
   const scrollRef = useRef<RefObject<FlatList>>(undefined);
@@ -143,18 +142,12 @@ const JumpToSectionDialog = () => {
       onRequestClose={close}
       visible={true}
     >
-      <View
+      <DialogContainer
+        height="65%"
         style={{
-          ...getElevationStyle(5),
-          width: DDS.isTab ? 500 : "85%",
-          backgroundColor: colors.primary.background,
           zIndex: 100,
-          bottom: 20,
-          maxHeight: "65%",
-          borderRadius: 10,
-          alignSelf: "center",
-          padding: DefaultAppStyles.GAP_SMALL,
-          paddingTop: 30
+          padding: Spacing.LEVEL_1,
+          paddingTop: Spacing.LEVEL_7
         }}
       >
         {loading ? (
@@ -189,10 +182,10 @@ const JumpToSectionDialog = () => {
                     style={{
                       minWidth: "20%",
                       width: null,
-                      paddingHorizontal: DefaultAppStyles.GAP,
+                      paddingHorizontal: Spacing.LEVEL_3,
                       margin: 5,
                       borderRadius: 100,
-                      paddingVertical: DefaultAppStyles.GAP_VERTICAL_SMALL,
+                      paddingVertical: Spacing.LEVEL_0_6,
                       marginVertical: 10
                     }}
                   >
@@ -215,7 +208,7 @@ const JumpToSectionDialog = () => {
             </View>
           </ScrollView>
         )}
-      </View>
+      </DialogContainer>
     </BaseDialog>
   );
 };

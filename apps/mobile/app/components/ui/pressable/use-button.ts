@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 import { VariantsWithStaticColors, useThemeColors } from "@notesnook/theme";
-import { getColorLinearShade } from "../../../utils/colors";
+import { getColorLinearShade, hexToRGBA } from "../../../utils/colors";
 
 export type ButtonTypes =
   | "plain"
@@ -41,7 +41,8 @@ export type ButtonTypes =
   | "accent-outline"
   | "secondary-outline"
   | "secondary-simple"
-  | "error-shade-outline";
+  | "error-shade-outline"
+  | "destructive";
 
 type ButtonVariant = {
   primary: string;
@@ -132,7 +133,7 @@ const buttonTypes = (
   selected: {
     primary: colors.selected.background,
     text: colors.selected.buttonForeground,
-    selected: colors.selected.background,
+    selected: hexToRGBA(colors.selected.accent, isDark ? 0.15 : 0.15),
     borderWidth: 0,
     borderColor: colors.selected.border,
     borderSelectedColor: getColorLinearShade(
@@ -266,6 +267,12 @@ const buttonTypes = (
     primary: colors.static.orange,
     text: colors.static.white,
     selected: colors.static.orange
+  },
+  destructive: {
+    primary: colors.static.red,
+    text: colors.static.white,
+    selected: getColorLinearShade(colors.static.red, 0.1, isDark),
+    borderWidth: 0
   }
 });
 

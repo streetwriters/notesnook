@@ -17,18 +17,18 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { Spacing } from "../../common/design/spacing";
 import React from "react";
 import { View } from "react-native";
 import Icon from "react-native-vector-icons/MaterialCommunityIcons";
 import Paragraph from "../ui/typography/paragraph";
 import { BodyItemProps, getStyle } from "./functions";
-import { DefaultAppStyles } from "../../utils/styles";
 
 export const List = (props: BodyItemProps) => {
   return (
     <View
       style={{
-        paddingHorizontal: DefaultAppStyles.GAP,
+        paddingHorizontal: Spacing.LEVEL_3,
         paddingLeft: props.item.listType === "ordered" ? 25 : 25,
         ...getStyle(props.item.style)
       }}
@@ -37,7 +37,7 @@ export const List = (props: BodyItemProps) => {
         <View
           key={item.text}
           style={{
-            paddingVertical: DefaultAppStyles.GAP_VERTICAL,
+            paddingVertical: Spacing.LEVEL_2,
             flexDirection: "row"
           }}
         >

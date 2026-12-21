@@ -33,7 +33,6 @@ import { Button } from "../ui/button";
 import SheetWrapper from "../ui/sheet";
 import Heading from "../ui/typography/heading";
 import Paragraph from "../ui/typography/paragraph";
-import { DefaultAppStyles } from "../../utils/styles";
 import { Radius, Spacing } from "../../common/design/spacing";
 import AppIcon from "../ui/AppIcon";
 const SheetProvider = ({ context = "global" }) => {
@@ -124,7 +123,7 @@ const SheetProvider = ({ context = "global" }) => {
               !data.progress && !data.icon && !data.title && !data.paragraph
                 ? 0
                 : 10,
-            paddingHorizontal: DefaultAppStyles.GAP
+            paddingHorizontal: Spacing.LEVEL_3
           }}
         >
           <View
@@ -157,7 +156,7 @@ const SheetProvider = ({ context = "global" }) => {
                 ) : (
                   <ActivityIndicator
                     style={{
-                      marginTop: DefaultAppStyles.GAP
+                      marginTop: Spacing.LEVEL_3
                     }}
                     size={50}
                     color={colors.primary.accent}
@@ -174,7 +173,7 @@ const SheetProvider = ({ context = "global" }) => {
                 }}
               >
                 {data.title ? (
-                  <Heading fontSize="XL" lineHeight="100%">
+                  <Heading fontSize="LG" lineHeight="100%">
                     {data.title}
                   </Heading>
                 ) : null}
@@ -208,7 +207,7 @@ const SheetProvider = ({ context = "global" }) => {
 
       <View
         style={{
-          paddingHorizontal: DefaultAppStyles.GAP,
+          paddingHorizontal: Spacing.LEVEL_3,
           marginBottom: data.valueArray ? 12 : 0
         }}
       >
@@ -232,7 +231,7 @@ const SheetProvider = ({ context = "global" }) => {
 
       <View
         style={{
-          paddingHorizontal: DefaultAppStyles.GAP
+          paddingHorizontal: Spacing.LEVEL_3
         }}
       >
         {data?.action ? (
@@ -276,7 +275,7 @@ const SheetProvider = ({ context = "global" }) => {
           <Paragraph
             style={{
               alignSelf: "center",
-              marginTop: DefaultAppStyles.GAP_VERTICAL,
+              marginTop: Spacing.LEVEL_2,
               textDecorationLine: "underline"
             }}
             size={AppFontSize.xs}

@@ -16,6 +16,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+import { Spacing } from "../../../common/design/spacing";
 import { Color } from "@notesnook/core";
 import { useThemeColors } from "@notesnook/theme";
 import React, { useRef, useState } from "react";
@@ -34,7 +35,6 @@ import { Button } from "../../ui/button";
 import Input from "../../ui/input";
 import { Pressable } from "../../ui/pressable";
 import { strings } from "@notesnook/intl";
-import { DefaultAppStyles } from "../../../utils/styles";
 
 const HEX_COLOR_REGEX_ALPHA =
   /^#(?:(?:[\da-fA-F]{3}){1,2}|(?:[\da-fA-F]{4}){1,2})$/;
@@ -68,7 +68,6 @@ const ColorPicker = ({
       <Toast context="color-picker" />
       <DialogContainer
         style={{
-          paddingTop: 0,
           maxHeight: 600
         }}
       >
@@ -106,16 +105,16 @@ const ColorPicker = ({
 
           <View
             style={{
-              paddingHorizontal: DefaultAppStyles.GAP
+              paddingHorizontal: Spacing.LEVEL_3
             }}
           >
             <View
               style={{
                 flexDirection: "row",
                 alignItems: "center",
-                paddingTop: DefaultAppStyles.GAP_VERTICAL,
-                columnGap: DefaultAppStyles.GAP_VERTICAL,
-                marginBottom: DefaultAppStyles.GAP_VERTICAL
+                paddingTop: Spacing.LEVEL_2,
+                columnGap: Spacing.LEVEL_2,
+                marginBottom: Spacing.LEVEL_2
               }}
             >
               <Input
@@ -156,7 +155,7 @@ const ColorPicker = ({
             <Button
               title={strings.addColor()}
               style={{
-                marginBottom: DefaultAppStyles.GAP_VERTICAL
+                marginBottom: Spacing.LEVEL_2
               }}
               onPress={async () => {
                 if (!selectedColor)

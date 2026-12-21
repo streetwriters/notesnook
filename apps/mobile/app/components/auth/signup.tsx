@@ -30,7 +30,6 @@ import Navigation from "../../services/navigation";
 import { useUserStore } from "../../stores/use-user-store";
 import { openLinkInBrowser } from "../../utils/functions";
 import { AppFontSize } from "../../utils/size";
-import { DefaultAppStyles } from "../../utils/styles";
 import { Loading } from "../loading";
 import { Button } from "../ui/button";
 import FormInput, { createFormRef, validators } from "../ui/input/form-input";
@@ -312,7 +311,7 @@ export const Signup = ({
                     color={colors.error.accent}
                     style={{
                       textAlign: "center",
-                      marginTop: DefaultAppStyles.GAP_VERTICAL
+                      marginTop: Spacing.LEVEL_2
                     }}
                   >
                     <AppIcon
@@ -327,7 +326,7 @@ export const Signup = ({
 
               <View
                 style={{
-                  paddingHorizontal: DefaultAppStyles.GAP,
+                  paddingHorizontal: Spacing.LEVEL_3,
                   width: DDS.isTab ? "50%" : "100%",
                   alignSelf: "center"
                 }}

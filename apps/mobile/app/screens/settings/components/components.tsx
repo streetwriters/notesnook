@@ -17,10 +17,10 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { Spacing } from "../../../common/design/spacing";
 import React, { ReactElement } from "react";
 import { View } from "react-native";
 import { ChangePassword } from "../../../components/auth/change-password";
-import { DefaultAppStyles } from "../../../utils/styles";
 import { AttachmentGroupProgress } from "./attachment-group-progress";
 import { ChangeEmail } from "./change-email";
 import DebugLogs from "./debug";
@@ -70,7 +70,7 @@ export const components: { [name: string]: ReactElement } = {
   backuprestore: <RestoreBackup />,
   "server-config": <ServersConfiguration />,
   "offline-mode-progress": (
-    <View style={{ paddingHorizontal: DefaultAppStyles.GAP }}>
+    <View style={{ paddingHorizontal: Spacing.LEVEL_3 }}>
       <AttachmentGroupProgress groupId="offline-mode" />
     </View>
   ),

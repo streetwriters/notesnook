@@ -27,13 +27,13 @@ import {
 } from "react-native-drax";
 
 import { fluidTabsRef } from "../../utils/global-refs";
-import { AppFontSize } from "../../utils/size";
 import { useSideBarDraggingStore } from "../side-menu/dragging-store";
 import { IconButton } from "../ui/icon-button";
 import { useIsFeatureAvailable } from "@notesnook/common";
 import PaywallSheet from "../sheets/paywall";
 import { strings } from "@notesnook/intl";
 import { ToastManager } from "../../services/event-manager";
+import { Spacing } from "../../common/design/spacing";
 
 interface ReorderableListProps<T extends { id: string }>
   extends Omit<DraxListProps<T>, "renderItem" | "data" | "renderItemContent"> {
@@ -91,7 +91,7 @@ function ReorderableList<T extends { id: string }>({
         >
           <View
             style={{
-              opacity: isHidden ? 0.4 : 1,
+              opacity: isHidden ? 0.6 : 1,
               flexGrow: 1,
               flexShrink: 1
             }}
@@ -102,9 +102,13 @@ function ReorderableList<T extends { id: string }>({
             <IconButton
               name={!isHidden ? "minus" : "plus"}
               color={colors.primary.icon}
-              size={AppFontSize.lg}
+              size={16}
               top={0}
               bottom={0}
+              padding={Spacing.LEVEL_2}
+              style={{
+                alignSelf: "center"
+              }}
               onPress={() => {
                 const _hiddenItems = hiddenItemsState.slice();
                 const index = _hiddenItems.indexOf(info.item.id);

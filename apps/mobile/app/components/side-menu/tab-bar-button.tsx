@@ -27,6 +27,7 @@ import Animated, {
   withSpring
 } from "react-native-reanimated";
 import { Radius, Spacing } from "../../common/design/spacing";
+import { AppFontSize } from "../../utils/size";
 import AppIcon from "../ui/AppIcon";
 
 type TabBarButtonProps = {
@@ -51,28 +52,24 @@ export const TabBarButton = ({
     transform: [{ scale: scale.value }]
   }));
 
-  const handlePress = () => {
-    scale.value = withSpring(0.85, {
-      damping: 100,
-      mass: 1,
-      overshootClamping: false
-    });
-
-    setTimeout(() => {
-      scale.value = withSpring(1, {
-        damping: 100,
-        mass: 1,
-        overshootClamping: false
-      });
-    }, 100);
-
-    onPress();
-  };
-
   return (
     <Pressable
       testID={testID}
-      onPress={handlePress}
+      onPress={onPress}
+      onPressIn={() => {
+        scale.value = withSpring(0.85, {
+          damping: 100,
+          mass: 1,
+          overshootClamping: false
+        });
+      }}
+      onPressOut={() => {
+        scale.value = withSpring(1, {
+          damping: 100,
+          mass: 1,
+          overshootClamping: false
+        });
+      }}
       style={{
         borderRadius: 0,
         width: undefined,
@@ -80,14 +77,14 @@ export const TabBarButton = ({
         backgroundColor: "transparent",
         borderWidth: 0
       }}
-      type={"plain"} 
+      type={"plain"}
     >
       <Animated.View
         style={[
           {
-            backgroundColor: isActive ? colors.primary.shade : undefined,
+            backgroundColor: isActive ? colors.selected.background : undefined,
             borderRadius: Radius.XS,
-            padding: Spacing.LEVEL_1
+            padding: Spacing.LEVEL_0_6
           },
           animatedIconStyle
         ]}
@@ -96,14 +93,15 @@ export const TabBarButton = ({
           name={icon}
           iconFamily="notesnook"
           color={isActive ? colors.selected.icon : colors.secondary.icon}
-          size={16}
+          size={AppFontSize.md}
         />
       </Animated.View>
 
       {label && (
         <Paragraph
-          color={isActive ? colors.primary.heading : colors.secondary.heading}
-          fontFamily={isActive ? "MEDIUM" : "REGULAR"}
+          color={
+            isActive ? colors.selected.paragraph : colors.primary.paragraph
+          }
           fontSize={"XS"}
         >
           {label}

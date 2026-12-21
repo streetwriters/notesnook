@@ -16,12 +16,12 @@ GNU Affero General Public License for more details.
 You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+import { Spacing } from "../../../common/design/spacing";
 import { Note } from "@notesnook/core";
 import { useThemeColors } from "@notesnook/theme";
 import React from "react";
 import { TextStyle, ViewStyle } from "react-native";
 import { AppFontSize, defaultBorderRadius } from "../../../utils/size";
-import { DefaultAppStyles } from "../../../utils/styles";
 import { Button, ButtonProps } from "../button";
 import dayjs from "dayjs";
 
@@ -62,7 +62,7 @@ export const ExpiryDate = ({
         height: "auto",
         borderRadius: defaultBorderRadius,
         borderColor: colors.primary.border,
-        paddingHorizontal: DefaultAppStyles.GAP_SMALL,
+        paddingHorizontal: Spacing.LEVEL_1,
         ...(style as ViewStyle)
       }}
       {...props}

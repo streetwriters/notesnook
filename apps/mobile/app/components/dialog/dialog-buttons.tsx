@@ -22,7 +22,7 @@ import { useThemeColors } from "@notesnook/theme";
 import React from "react";
 import { View } from "react-native";
 import { notesnook } from "../../../e2e/test.ids";
-import { Spacing } from "../../common/design/spacing";
+import { Radius, Spacing } from "../../common/design/spacing";
 import { AppFontSize } from "../../utils/size";
 import { Button, ButtonProps } from "../ui/button";
 
@@ -33,7 +33,8 @@ const DialogButtons = ({
   negativeTitle = strings.cancel(),
   loading,
   doneText,
-  positiveType
+  positiveType,
+  paddingHorizontal = Spacing.LEVEL_3
 }: {
   onPressPositive?: () => void;
   onPressNegative: () => void;
@@ -42,6 +43,7 @@ const DialogButtons = ({
   loading?: boolean;
   doneText?: string;
   positiveType?: ButtonProps["type"];
+  paddingHorizontal?: number;
 }) => {
   const { colors, isDark } = useThemeColors();
 
@@ -51,7 +53,7 @@ const DialogButtons = ({
         {
           flexDirection: "row",
           gap: Spacing.LEVEL_2,
-          paddingHorizontal: Spacing.LEVEL_3
+          paddingHorizontal
         }
       ]}
     >
@@ -61,8 +63,9 @@ const DialogButtons = ({
         testID={notesnook.ids.default.dialog.no}
         type="plain-outline"
         style={{
-          flexGrow: 1,
-          flexShrink: 1
+          flex: 1,
+          minHeight: Spacing.LEVEL_8,
+          borderRadius: Radius.S
         }}
         title={negativeTitle}
       />
@@ -72,8 +75,9 @@ const DialogButtons = ({
           fontSize={AppFontSize.md}
           testID={notesnook.ids.default.dialog.yes}
           style={{
-            flexGrow: 1,
-            flexShrink: 1
+            flex: 1,
+            minHeight: Spacing.LEVEL_8,
+            borderRadius: Radius.S
           }}
           loading={loading}
           bold

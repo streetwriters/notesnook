@@ -30,7 +30,6 @@ import { ToastManager } from "../../services/event-manager";
 import Navigation from "../../services/navigation";
 import { useUserStore } from "../../stores/use-user-store";
 import { AppFontSize } from "../../utils/size";
-import { DefaultAppStyles } from "../../utils/styles";
 import { Dialog } from "../dialog";
 import RecoveryKeySheet from "../sheets/recovery-key";
 import AppIcon from "../ui/AppIcon";
@@ -187,7 +186,7 @@ export const ChangePassword = () => {
           color={colors.error.accent}
           style={{
             textAlign: "center",
-            marginTop: DefaultAppStyles.GAP_VERTICAL
+            marginTop: Spacing.LEVEL_2
           }}
         >
           <AppIcon

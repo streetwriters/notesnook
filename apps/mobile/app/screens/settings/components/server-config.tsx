@@ -31,7 +31,6 @@ import { ToastManager } from "../../../services/event-manager";
 import SettingsService from "../../../services/settings";
 import { HostId, HostIds } from "../../../stores/use-setting-store";
 import { useUserStore } from "../../../stores/use-user-store";
-import { DefaultAppStyles } from "../../../utils/styles";
 import { Spacing } from "../../../common/design/spacing";
 
 export const ServerIds = [
@@ -100,7 +99,7 @@ export function ServersConfiguration() {
   return (
     <View
       style={{
-        paddingHorizontal: DefaultAppStyles.GAP,
+        paddingHorizontal: Spacing.LEVEL_3,
         gap: Spacing.LEVEL_2,
         paddingTop: Spacing.LEVEL_4
       }}
@@ -135,7 +134,7 @@ export function ServersConfiguration() {
           {error ? (
             <Paragraph
               style={{
-                paddingVertical: DefaultAppStyles.GAP_VERTICAL
+                paddingVertical: Spacing.LEVEL_2
               }}
               color={colors.error.paragraph}
             >
@@ -146,7 +145,7 @@ export function ServersConfiguration() {
           {success === true ? (
             <Paragraph
               style={{
-                paddingVertical: DefaultAppStyles.GAP_VERTICAL
+                paddingVertical: Spacing.LEVEL_2
               }}
               color={colors.success.paragraph}
             >

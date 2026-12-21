@@ -25,8 +25,7 @@ import { Button, ButtonProps } from "../button";
 import { getFormattedReminderTime } from "@notesnook/common";
 import { strings } from "@notesnook/intl";
 import { Reminder } from "@notesnook/core";
-import { DefaultAppStyles } from "../../../utils/styles";
-import { Radius } from "../../../common/design/spacing";
+import { Radius, Spacing } from "../../../common/design/spacing";
 
 export const ReminderTime = ({
   checkIsActive = true,
@@ -75,7 +74,7 @@ export const ReminderTime = ({
         height: "auto",
         borderRadius: Radius.XXS,
         borderColor: colors.primary.border,
-        paddingHorizontal: DefaultAppStyles.GAP_SMALL,
+        paddingHorizontal: Spacing.LEVEL_1,
         ...(style as ViewStyle)
       }}
       {...props}

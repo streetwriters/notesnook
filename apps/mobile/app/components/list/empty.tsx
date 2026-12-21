@@ -32,6 +32,7 @@ export type PlaceholderData = {
   title: string;
   paragraph: string;
   button?: string;
+  buttonIcon?: string | null;
   action?: () => void;
   loading?: string;
   type?: string;
@@ -72,16 +73,19 @@ export const Empty = React.memo(function Empty({
           <View
             style={{
               alignItems: "center",
-              gap: Spacing.LEVEL_1
+              gap: Spacing.LEVEL_0_6
             }}
           >
-            <Heading size={AppFontSize.md} color={colors.primary.heading}>
+            <Heading
+              fontSize="XL"
+              lineHeight="120%"
+              color={colors.primary.heading}
+            >
               {placeholder?.title}
             </Heading>
             <Paragraph
               style={{
                 textAlign: "center",
-                marginBottom: Spacing.LEVEL_2,
                 maxWidth: "80%"
               }}
               fontSize="SM"
@@ -93,9 +97,15 @@ export const Empty = React.memo(function Empty({
             {placeholder?.button && (
               <Button
                 testID={notesnook.buttons.add}
-                type="accent"
+                type="transparent"
                 title={placeholder?.button}
-                iconPosition="right"
+                icon={
+                  placeholder.buttonIcon === undefined
+                    ? "plus"
+                    : placeholder.buttonIcon || undefined
+                }
+                iconFamily="notesnook"
+                style={{ marginTop: Spacing.LEVEL_4 - Spacing.LEVEL_0_6 }}
                 onPress={placeholder?.action}
               />
             )}

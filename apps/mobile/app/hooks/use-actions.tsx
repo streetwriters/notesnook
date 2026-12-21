@@ -138,9 +138,12 @@ export type Action = {
   checked?: boolean;
   pro?: boolean;
   hidden?: boolean;
-  activeColor?: string;
   type?: ButtonProps["type"];
   locked?: boolean;
+  checkedState?: {
+    subscribe: (cb: () => void) => () => void;
+    get: () => boolean;
+  };
 };
 
 export const getDefaultDragAction = (): Action => ({
@@ -384,6 +387,7 @@ export const useActions = ({
     presentDialog({
       title: strings.renameColor(),
       input: true,
+      inputLabel: strings.enterTitle(),
       inputPlaceholder: strings.name(),
       defaultValue: item.title,
       positivePress: async (value) => {
@@ -461,7 +465,7 @@ export const useActions = ({
           });
         },
         positiveText: strings.delete(),
-        positiveType: "accent"
+        positiveType: "error"
       });
       return;
     }
@@ -583,8 +587,7 @@ export const useActions = ({
         icon: "arrow-square-out",
         onPress: createMenuShortcut,
         isToggle: true,
-        checked: isPinnedToMenu,
-        activeColor: colors.error.paragraph
+        checked: isPinnedToMenu
       },
       {
         id: "default-tag",
@@ -737,7 +740,7 @@ export const useActions = ({
   ) {
     actions.push({
       id: "default-homepage",
-      title: strings.setAsHomepage(),
+      title: strings.setAsHomepageTitle(),
       icon: "house",
       isToggle: true,
       checked: isHomepage,
@@ -1037,8 +1040,7 @@ export const useActions = ({
         onPress: addToFavorites,
         isToggle: true,
         checked: item.favorite,
-        pro: true,
-        activeColor: "orange"
+        pro: true
       },
       {
         id: "spell-check",
@@ -1353,7 +1355,7 @@ export const useActions = ({
     actions.push({
       id: "copy-link",
       title: strings.copyLink(),
-      icon: "link",
+      icon: "copy",
       onPress: () => {
         const link = createInternalLink(item.type, item.id);
         Clipboard.setHTML(`<a href="${link}" >${item.title}</a>`, link);

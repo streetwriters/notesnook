@@ -37,13 +37,14 @@ import {
 import useNavigationStore from "../../../stores/use-navigation-store";
 import { eCloseSheet, eOnNotebookUpdated } from "../../../utils/events";
 import { AppFontSize } from "../../../utils/size";
-import { DefaultAppStyles } from "../../../utils/styles";
 import { sleep } from "../../../utils/time";
 import { Dialog } from "../../dialog";
 import { Properties } from "../../properties";
 import { NotebookItem } from "../../side-menu/notebook-item";
 import { IconButton } from "../../ui/icon-button";
 import Paragraph from "../../ui/typography/paragraph";
+import Heading from "../../ui/typography/heading";
+import { Spacing } from "../../../common/design/spacing";
 import { AddNotebookSheet } from "../add-notebook";
 import { isFeatureAvailable } from "@notesnook/common";
 import PaywallSheet from "../paywall";
@@ -152,23 +153,20 @@ export const Notebooks = (props: {
       <View
         style={{
           width: "100%",
-          paddingHorizontal: DefaultAppStyles.GAP,
+          paddingHorizontal: Spacing.LEVEL_3,
           backgroundColor: colors.primary.background,
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between"
         }}
       >
-        <Paragraph size={AppFontSize.xs} color={colors.secondary.paragraph}>
+        <Heading fontSize="MD" fontFamily="SEMI_BOLD">
           {strings.subNotebooks()}
-        </Paragraph>
+        </Heading>
 
         <IconButton
-          size={AppFontSize.lg}
-          style={{
-            width: 30,
-            height: 30
-          }}
+          size={AppFontSize.md}
+          padding={Spacing.LEVEL_1}
           name="plus"
           onPress={async () => {
             const notebooksFeature = await isFeatureAvailable("notebooks");
@@ -196,7 +194,7 @@ export const Notebooks = (props: {
             height: "100%",
             justifyContent: "center",
             alignItems: "center",
-            paddingHorizontal: DefaultAppStyles.GAP
+            paddingHorizontal: Spacing.LEVEL_3
           }}
         >
           <Paragraph style={{ textAlign: "center" }}>
@@ -216,7 +214,7 @@ export const Notebooks = (props: {
               <View
                 style={{
                   backgroundColor: colors.primary.background,
-                  paddingTop: DefaultAppStyles.GAP_VERTICAL
+                  paddingTop: Spacing.LEVEL_2
                 }}
               ></View>
             }
@@ -275,7 +273,7 @@ const NotebookItemWrapper = React.memo(
     return (
       <View
         style={{
-          paddingHorizontal: DefaultAppStyles.GAP_SMALL
+          paddingHorizontal: Spacing.LEVEL_1
         }}
       >
         <NotebookItem

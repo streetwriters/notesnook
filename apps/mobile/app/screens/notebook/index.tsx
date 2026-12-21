@@ -27,7 +27,6 @@ import DelayLayout from "../../components/delay-layout";
 import { Header } from "../../components/header";
 import List from "../../components/list";
 import { NotebookHeader } from "../../components/list-items/headers/notebook-header";
-import { Properties } from "../../components/properties";
 import SelectionHeader from "../../components/selection-header";
 import { Notebooks } from "../../components/sheets/notebooks";
 import { getGroupOptions } from "../../hooks/use-group-options";
@@ -39,10 +38,10 @@ import useNavigationStore, {
 } from "../../stores/use-navigation-store";
 import { useSettingStore } from "../../stores/use-setting-store";
 import { eUpdateNotebookRoute } from "../../utils/events";
+import { Spacing } from "../../common/design/spacing";
 import { rootNavigatorRef } from "../../utils/global-refs";
 import { findRootNotebookId } from "../../utils/notebooks";
 import { openEditor, setOnFirstSave } from "../notes/common";
-import { Spacing } from "../../common/design/spacing";
 
 const NotebookScreen = ({ route, navigation }: NavigationProps<"Notebook">) => {
   const [notes, setNotes] = useState<VirtualizedGrouping<Note>>();
@@ -166,13 +165,6 @@ const NotebookScreen = ({ route, navigation }: NavigationProps<"Notebook">) => {
         renderedInRoute={route.name}
         title={notebook?.title}
         canGoBack={params?.current?.canGoBack}
-        rightButton={{
-          name: "dots-vertical",
-          onPress: () => {
-            if (!notebook) return;
-            Properties.present(notebook);
-          }
-        }}
         hasSearch={true}
         onSearch={() => {
           if (!notebook) return;
@@ -184,9 +176,6 @@ const NotebookScreen = ({ route, navigation }: NavigationProps<"Notebook">) => {
             route: route.name,
             items: selector
           });
-        }}
-        style={{
-          paddingHorizontal: Spacing.LEVEL_2
         }}
         id={notebook?.id}
       />
@@ -202,6 +191,7 @@ const NotebookScreen = ({ route, navigation }: NavigationProps<"Notebook">) => {
           id={params.current?.id}
           type="notebook"
           renderedInRoute="Notebook"
+          hideHeaderTopBorder
           headerTitle={notebook?.title}
           loading={loading}
           CustomLisHeader={
@@ -225,13 +215,13 @@ const NotebookScreen = ({ route, navigation }: NavigationProps<"Notebook">) => {
       <View
         style={{
           position: "absolute",
-          bottom: 20,
-          right: 20,
+          bottom: 0,
+          right: Spacing.LEVEL_1,
           alignItems: "center"
         }}
       >
         <FloatingButton
-          icon="file-tree"
+          icon="book"
           testID="notebookTreeSheet"
           size="small"
           onPress={() => {
@@ -242,7 +232,7 @@ const NotebookScreen = ({ route, navigation }: NavigationProps<"Notebook">) => {
             position: "relative",
             right: 0,
             bottom: 0,
-            paddingBottom: 10
+            paddingBottom: Spacing.LEVEL_1_10
           }}
         />
         <FloatingButton
@@ -250,7 +240,7 @@ const NotebookScreen = ({ route, navigation }: NavigationProps<"Notebook">) => {
           alwaysVisible
           style={{
             position: "relative",
-            paddingTop: 10,
+            paddingTop: Spacing.LEVEL_1_10,
             right: 0,
             bottom: 0
           }}
