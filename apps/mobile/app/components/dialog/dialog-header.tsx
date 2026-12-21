@@ -69,7 +69,7 @@ const DialogHeader = ({
         >
           <View
             style={{
-              gap: 6
+              gap: Spacing.LEVEL_0_6
             }}
           >
             <View
