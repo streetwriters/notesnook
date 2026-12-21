@@ -387,6 +387,7 @@ export const useActions = ({
     presentDialog({
       title: strings.renameColor(),
       input: true,
+      inputLabel: strings.enterTitle(),
       inputPlaceholder: strings.name(),
       defaultValue: item.title,
       positivePress: async (value) => {
