@@ -406,7 +406,7 @@ export const SideMenuTags = () => {
                     }
                   }, 100);
                 }}
-                placeholderTextColor={colors.secondary.placeholder}
+                placeholderTextColor={colors.primary.placeholder}
               />
 
               <SideMenuSortButton type="tag" />
