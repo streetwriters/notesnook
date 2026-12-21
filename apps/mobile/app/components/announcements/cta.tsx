@@ -17,6 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { Spacing } from "../../common/design/spacing";
 import React from "react";
 import { Linking, View } from "react-native";
 import { useThemeColors } from "@notesnook/theme";
@@ -27,7 +28,6 @@ import { sleep } from "../../utils/time";
 import SheetProvider from "../sheet-provider";
 import { Button } from "../ui/button";
 import { allowedOnPlatform, BodyItemProps, getStyle } from "./functions";
-import { DefaultAppStyles } from "../../utils/styles";
 import { Action } from "../../stores/use-message-store";
 
 export const Cta = (props: BodyItemProps) => {
@@ -50,10 +50,10 @@ export const Cta = (props: BodyItemProps) => {
   return (
     <View
       style={{
-        paddingHorizontal: DefaultAppStyles.GAP,
+        paddingHorizontal: Spacing.LEVEL_3,
         ...getStyle(props.item.style),
         flexDirection: props.inline ? "row" : "column",
-        gap: DefaultAppStyles.GAP_SMALL
+        gap: Spacing.LEVEL_1
       }}
     >
       <SheetProvider context="premium_cta" />
@@ -73,7 +73,7 @@ export const Cta = (props: BodyItemProps) => {
                 onPress={() => onPress(item)}
                 bold
                 style={{
-                  paddingVertical: DefaultAppStyles.GAP_VERTICAL_SMALL,
+                  paddingVertical: Spacing.LEVEL_0_6,
                   alignSelf: "flex-start",
                   paddingHorizontal: 0
                 }}
@@ -89,7 +89,7 @@ export const Cta = (props: BodyItemProps) => {
                 type="plain"
                 onPress={() => onPress(item)}
                 style={{
-                  paddingVertical: DefaultAppStyles.GAP_VERTICAL_SMALL,
+                  paddingVertical: Spacing.LEVEL_0_6,
                   alignSelf: "flex-start",
                   paddingHorizontal: 0
                 }}

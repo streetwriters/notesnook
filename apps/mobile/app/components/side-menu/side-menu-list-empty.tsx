@@ -20,7 +20,6 @@ import { useThemeColors } from "@notesnook/theme";
 import React from "react";
 import { View } from "react-native";
 import { AppFontSize, defaultBorderRadius } from "../../utils/size";
-import { DefaultAppStyles } from "../../utils/styles";
 import Paragraph from "../ui/typography/paragraph";
 import { SideMenuHeader } from "./side-menu-header";
 import Heading from "../ui/typography/heading";
@@ -63,7 +62,7 @@ export const SideMenuListEmpty = (props: SideMenuListEmptyProps) => {
             style={{
               flex: 1,
               width: "100%",
-              paddingHorizontal: DefaultAppStyles.GAP
+              paddingHorizontal: Spacing.LEVEL_3
             }}
           >
             {[0, 1, 2, 3, 4].map((i) => (
@@ -74,7 +73,7 @@ export const SideMenuListEmpty = (props: SideMenuListEmptyProps) => {
                   width: i === 4 ? "80%" : "100%",
                   borderRadius: defaultBorderRadius,
                   backgroundColor: colors.secondary.background,
-                  marginTop: DefaultAppStyles.GAP_VERTICAL,
+                  marginTop: Spacing.LEVEL_2,
                   opacity: 0.5
                 }}
               />

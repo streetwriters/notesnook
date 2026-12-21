@@ -35,7 +35,6 @@ import type { ToolId } from "@notesnook/editor";
 import { strings } from "@notesnook/intl";
 import { Radius, Spacing } from "../../../../common/design/spacing";
 import { ToastManager } from "../../../../services/event-manager";
-import { DefaultAppStyles } from "../../../../utils/styles";
 
 export const Group = ({
   item,
@@ -324,9 +323,9 @@ export const Group = ({
               ? colors.secondary.background
               : undefined,
           marginTop:
-            recievePosition === "above" ? DefaultAppStyles.GAP_VERTICAL : 0,
+            recievePosition === "above" ? Spacing.LEVEL_2 : 0,
           marginBottom:
-            recievePosition === "below" ? DefaultAppStyles.GAP_VERTICAL : 0,
+            recievePosition === "below" ? Spacing.LEVEL_2 : 0,
           borderRadius: 10
         }}
         renderHoverContent={() => renderGroup(true)}

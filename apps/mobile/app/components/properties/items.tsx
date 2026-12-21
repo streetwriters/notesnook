@@ -28,7 +28,6 @@ import { useStoredRef } from "../../hooks/use-stored-ref";
 import { DDS } from "../../services/device-detection";
 import { useSettingStore } from "../../stores/use-setting-store";
 import { AppFontSize } from "../../utils/size";
-import { DefaultAppStyles } from "../../utils/styles";
 import AppIcon from "../ui/AppIcon";
 import { Pressable } from "../ui/pressable";
 import Paragraph from "../ui/typography/paragraph";
@@ -198,8 +197,8 @@ export const Items = ({
 
   const columnItemWidth =
     deviceMode !== "mobile"
-      ? (width - DefaultAppStyles.GAP) / columnItemsCount
-      : (width - DefaultAppStyles.GAP) / columnItemsCount;
+      ? (width - Spacing.LEVEL_3) / columnItemsCount
+      : (width - Spacing.LEVEL_3) / columnItemsCount;
 
   const topBarItems = selectedActions
     .filter((item) => TOP_BAR_ITEMS.indexOf(item.id) > -1)
@@ -328,7 +327,7 @@ export const Items = ({
           style={{
             width: columnItemWidth - 10,
             alignSelf: "flex-start",
-            gap: DefaultAppStyles.GAP_VERTICAL_SMALL
+            gap: Spacing.LEVEL_0_6
           }}
         >
           <View
@@ -462,7 +461,7 @@ export const Items = ({
                 <View
                   style={{
                     flexDirection: "row",
-                    paddingHorizontal: DefaultAppStyles.GAP,
+                    paddingHorizontal: Spacing.LEVEL_3,
                     gap: Spacing.LEVEL_2,
                     width: width
                   }}
@@ -478,7 +477,7 @@ export const Items = ({
               flexDirection: "row",
               flexWrap: "wrap",
               gap: Spacing.LEVEL_1,
-              paddingHorizontal: DefaultAppStyles.GAP
+              paddingHorizontal: Spacing.LEVEL_3
             }}
           >
             {bottomGridItems.map((item) => (
@@ -494,7 +493,7 @@ export const Items = ({
       ) : (
         <View
           style={{
-            paddingHorizontal: DefaultAppStyles.GAP
+            paddingHorizontal: Spacing.LEVEL_3
           }}
         >
           {preferenceItems.length > 0 ? (

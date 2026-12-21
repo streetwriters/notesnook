@@ -17,6 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { Spacing } from "../../common/design/spacing";
 import React from "react";
 import { View } from "react-native";
 import { useMessageStore } from "../../stores/use-message-store";
@@ -24,7 +25,6 @@ import { useThemeColors } from "@notesnook/theme";
 import { ColorValues } from "../../utils/colors";
 import { hexToRGBA } from "../../utils/colors";
 import { defaultBorderRadius } from "../../utils/size";
-import { DefaultAppStyles } from "../../utils/styles";
 
 export const DefaultPlaceholder = ({ color }: { color: string }) => {
   const { colors } = useThemeColors();
@@ -42,7 +42,7 @@ export const DefaultPlaceholder = ({ color }: { color: string }) => {
     <View
       style={{
         width: "100%",
-        paddingHorizontal: DefaultAppStyles.GAP
+        paddingHorizontal: Spacing.LEVEL_3
       }}
     >
       {hasAnnoucements ? (
@@ -53,7 +53,7 @@ export const DefaultPlaceholder = ({ color }: { color: string }) => {
             borderRadius: 10,
             marginBottom: 20,
             backgroundColor: colors.secondary.background,
-            padding: DefaultAppStyles.GAP
+            padding: Spacing.LEVEL_3
           }}
         >
           <View
@@ -80,7 +80,7 @@ export const DefaultPlaceholder = ({ color }: { color: string }) => {
               height: 15,
               backgroundColor: shadeColor,
               borderRadius: 3,
-              marginTop: DefaultAppStyles.GAP_VERTICAL
+              marginTop: Spacing.LEVEL_2
             }}
           />
         </View>
@@ -95,7 +95,7 @@ export const DefaultPlaceholder = ({ color }: { color: string }) => {
             marginBottom: 20,
             flexDirection: "row",
             alignItems: "center",
-            paddingHorizontal: DefaultAppStyles.GAP
+            paddingHorizontal: Spacing.LEVEL_3
           }}
         >
           <View
@@ -136,7 +136,7 @@ export const DefaultPlaceholder = ({ color }: { color: string }) => {
           backgroundColor: colors.secondary.background,
           borderRadius: 10,
           marginBottom: 20,
-          padding: DefaultAppStyles.GAP_SMALL,
+          padding: Spacing.LEVEL_1,
           justifyContent: "space-between",
           flexDirection: "row",
           alignItems: "center"
@@ -190,14 +190,14 @@ export const DefaultPlaceholder = ({ color }: { color: string }) => {
           height: 13,
           backgroundColor: colors.secondary.background,
           borderRadius: defaultBorderRadius,
-          marginTop: DefaultAppStyles.GAP_VERTICAL
+          marginTop: Spacing.LEVEL_2
         }}
       />
 
       <View
         style={{
           flexDirection: "row",
-          marginTop: DefaultAppStyles.GAP_VERTICAL
+          marginTop: Spacing.LEVEL_2
         }}
       >
         <View

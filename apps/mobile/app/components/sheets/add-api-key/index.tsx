@@ -24,7 +24,6 @@ import { ScrollView } from "react-native-actions-sheet";
 import { Radius, Spacing } from "../../../common/design/spacing";
 import { db } from "../../../common/database";
 import { ToastManager, presentSheet } from "../../../services/event-manager";
-import { DefaultAppStyles } from "../../../utils/styles";
 import AppIcon from "../../ui/AppIcon";
 import { Button } from "../../ui/button";
 import FormInput, {
@@ -94,17 +93,17 @@ export default function AddApiKeySheet({ close, onAdd }: AddApiKeySheetProps) {
   return (
     <ScrollView
       contentContainerStyle={{
-        paddingHorizontal: DefaultAppStyles.GAP,
-        gap: DefaultAppStyles.GAP,
-        paddingTop: DefaultAppStyles.GAP_VERTICAL,
-        paddingBottom: DefaultAppStyles.GAP_VERTICAL * 2
+        paddingHorizontal: Spacing.LEVEL_3,
+        gap: Spacing.LEVEL_3,
+        paddingTop: Spacing.LEVEL_2,
+        paddingBottom: Spacing.LEVEL_2 * 2
       }}
     >
       <View
         style={{
           flexDirection: "row",
           alignItems: "flex-start",
-          gap: DefaultAppStyles.GAP_SMALL
+          gap: Spacing.LEVEL_1
         }}
       >
         <View
@@ -124,7 +123,7 @@ export default function AddApiKeySheet({ close, onAdd }: AddApiKeySheetProps) {
             color={colors.primary.icon}
           />
         </View>
-        <View style={{ flex: 1, gap: DefaultAppStyles.GAP_VERTICAL_SMALL }}>
+        <View style={{ flex: 1, gap: Spacing.LEVEL_0_6 }}>
           <Heading fontSize="XL" lineHeight="100%">
             {strings.createApiKey()}
           </Heading>
@@ -149,11 +148,11 @@ export default function AddApiKeySheet({ close, onAdd }: AddApiKeySheetProps) {
 
       <View style={{ height: 1, backgroundColor: colors.primary.border }} />
 
-      <View style={{ gap: DefaultAppStyles.GAP_VERTICAL }}>
+      <View style={{ gap: Spacing.LEVEL_2 }}>
         <Heading fontSize="MD" lineHeight="100%">
           {strings.expiresIn()}
         </Heading>
-        <View style={{ gap: DefaultAppStyles.GAP_VERTICAL }}>
+        <View style={{ gap: Spacing.LEVEL_2 }}>
           {getExpiryOptions().map((option) => {
             const selected = selectedExpiry === option.value;
             return (

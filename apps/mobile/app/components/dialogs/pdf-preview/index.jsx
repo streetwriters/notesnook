@@ -17,6 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { Spacing } from "../../../common/design/spacing";
 import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -35,7 +36,6 @@ import {
   eUnSubscribeEvent
 } from "../../../services/event-manager";
 import { AppFontSize } from "../../../utils/size";
-import { DefaultAppStyles } from "../../../utils/styles";
 import { sleep } from "../../../utils/time";
 import { Dialog } from "../../dialog";
 import BaseDialog from "../../dialog/base-dialog";
@@ -195,7 +195,7 @@ const PDFPreview = () => {
               />
               <Paragraph
                 style={{
-                  marginTop: DefaultAppStyles.GAP_VERTICAL
+                  marginTop: Spacing.LEVEL_2
                 }}
                 color={colors.static.white}
               >
@@ -211,7 +211,7 @@ const PDFPreview = () => {
                   marginTop: insets.top,
                   flexDirection: "row",
                   justifyContent: "space-between",
-                  paddingHorizontal: DefaultAppStyles.GAP,
+                  paddingHorizontal: Spacing.LEVEL_3,
                   paddingLeft: 6
                 }}
               >
@@ -234,7 +234,7 @@ const PDFPreview = () => {
                 <View
                   style={{
                     flexDirection: "row",
-                    gap: DefaultAppStyles.GAP_SMALL
+                    gap: Spacing.LEVEL_1
                   }}
                 >
                   <View

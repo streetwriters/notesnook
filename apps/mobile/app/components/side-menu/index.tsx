@@ -28,7 +28,6 @@ import { useSettingStore } from "../../stores/use-setting-store";
 import { useTagStore } from "../../stores/use-tag-store";
 import { useThemeStore } from "../../stores/use-theme-store";
 import { deleteItems } from "../../utils/functions";
-import { DefaultAppStyles } from "../../utils/styles";
 import { presentDialog } from "../dialog/functions";
 import { AddNotebookSheet } from "../sheets/add-notebook";
 
@@ -437,7 +436,7 @@ const TabBar = (props: SimpleTabBarProps) => {
                   style={{
                     flexDirection: "row",
                     alignItems: "center",
-                    gap: DefaultAppStyles.GAP_SMALL
+                    gap: Spacing.LEVEL_1
                   }}
                 >
                   {props.navigationState.index > 0 ? (

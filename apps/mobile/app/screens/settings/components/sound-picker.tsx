@@ -33,7 +33,6 @@ import { useSettingStore } from "../../../stores/use-setting-store";
 import { useThemeColors } from "@notesnook/theme";
 import { AppFontSize } from "../../../utils/size";
 import { strings } from "@notesnook/intl";
-import { DefaultAppStyles } from "../../../utils/styles";
 import { Header } from "../../../components/header";
 import LineSeparator from "../../../components/ui/seperator/line-separator";
 import { sleep } from "../../../utils/time";
@@ -64,7 +63,7 @@ const SoundItem = ({
         borderBottomWidth: 1,
         borderRadius: 0,
         borderBottomColor: colors.primary.separator,
-        paddingHorizontal: DefaultAppStyles.GAP
+        paddingHorizontal: Spacing.LEVEL_3
       }}
       onPress={async () => {
         SettingsService.set({

@@ -16,6 +16,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+import { Spacing } from "../../../common/design/spacing";
 import { LegendList } from "@legendapp/list";
 import { useThemeColors } from "@notesnook/theme";
 import React from "react";
@@ -24,7 +25,6 @@ import { Pressable } from "../../../components/ui/pressable";
 import Heading from "../../../components/ui/typography/heading";
 import Paragraph from "../../../components/ui/typography/paragraph";
 import { AppFontSize } from "../../../utils/size";
-import { DefaultAppStyles } from "../../../utils/styles";
 import { LICENSES } from "./license-data";
 
 type LicenseEntry = {
@@ -49,7 +49,7 @@ export const Licenses = () => {
           alignItems: "flex-start",
           justifyContent: "flex-start",
           alignSelf: "flex-start",
-          padding: DefaultAppStyles.GAP,
+          padding: Spacing.LEVEL_3,
           borderBottomWidth: 1,
           borderBottomColor: colors.primary.separator,
           borderRadius: 0

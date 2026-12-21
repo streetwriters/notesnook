@@ -32,7 +32,6 @@ import {
   eUnSubscribeEvent
 } from "../../services/event-manager";
 import { eCloseSimpleDialog, eOpenSimpleDialog } from "../../utils/events";
-import { DefaultAppStyles } from "../../utils/styles";
 import { AppFontSize } from "../../utils/size";
 import { sleep } from "../../utils/time";
 import { Toast } from "../toast";
@@ -286,7 +285,7 @@ export const Dialog = ({ context = "global" }: { context?: string }) => {
             {dialogInfo?.notice ? (
               <View
                 style={{
-                  paddingHorizontal: DefaultAppStyles.GAP
+                  paddingHorizontal: Spacing.LEVEL_3
                 }}
               >
                 <Notice

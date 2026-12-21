@@ -17,6 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { Spacing } from "../../common/design/spacing";
 import { useThemeColors } from "@notesnook/theme";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { View } from "react-native";
@@ -40,7 +41,6 @@ import { defaultBorderRadius, AppFontSize } from "../../utils/size";
 import { useEditor } from "./tiptap/use-editor";
 import { editorState } from "./tiptap/utils";
 import { strings } from "@notesnook/intl";
-import { DefaultAppStyles } from "../../utils/styles";
 
 const EditorOverlay = ({
   editorId = "",
@@ -200,7 +200,7 @@ const EditorOverlay = ({
 
         <View
           style={{
-            paddingHorizontal: DefaultAppStyles.GAP,
+            paddingHorizontal: Spacing.LEVEL_3,
             width: "100%",
             alignItems: "flex-start"
           }}
@@ -211,12 +211,12 @@ const EditorOverlay = ({
                 height: 30,
                 backgroundColor: colors.secondary.background,
                 borderRadius: 100,
-                marginBottom: DefaultAppStyles.GAP_VERTICAL,
+                marginBottom: Spacing.LEVEL_2,
                 justifyContent: "flex-start",
                 alignItems: "center",
                 flexDirection: "row",
-                paddingHorizontal: DefaultAppStyles.GAP,
-                marginTop: DefaultAppStyles.GAP_VERTICAL_SMALL,
+                paddingHorizontal: Spacing.LEVEL_3,
+                marginTop: Spacing.LEVEL_0_6,
                 borderWidth: 1,
                 borderColor: colors.primary.border
               }}
@@ -249,7 +249,7 @@ const EditorOverlay = ({
             style={{
               height: 12,
               width: "100%",
-              marginTop: DefaultAppStyles.GAP_VERTICAL,
+              marginTop: Spacing.LEVEL_2,
               flexDirection: "row"
             }}
           >
@@ -288,7 +288,7 @@ const EditorOverlay = ({
               width: "100%",
               backgroundColor: colors.secondary.background,
               borderRadius: defaultBorderRadius,
-              marginTop: DefaultAppStyles.GAP_VERTICAL
+              marginTop: Spacing.LEVEL_2
             }}
           />
 
@@ -298,7 +298,7 @@ const EditorOverlay = ({
               width: "100%",
               backgroundColor: colors.secondary.background,
               borderRadius: defaultBorderRadius,
-              marginTop: DefaultAppStyles.GAP_VERTICAL
+              marginTop: Spacing.LEVEL_2
             }}
           />
 
@@ -308,7 +308,7 @@ const EditorOverlay = ({
               width: 200,
               backgroundColor: colors.secondary.background,
               borderRadius: defaultBorderRadius,
-              marginTop: DefaultAppStyles.GAP_VERTICAL
+              marginTop: Spacing.LEVEL_2
             }}
           />
 
@@ -317,7 +317,7 @@ const EditorOverlay = ({
               <Button
                 type="error"
                 style={{
-                  marginTop: DefaultAppStyles.GAP,
+                  marginTop: Spacing.LEVEL_3,
                   alignSelf: "flex-start",
                   borderRadius: 100,
                   height: 40
@@ -335,7 +335,7 @@ const EditorOverlay = ({
                 color={colors.secondary.paragraph}
                 style={{
                   maxWidth: "100%",
-                  marginTop: DefaultAppStyles.GAP_VERTICAL_SMALL
+                  marginTop: Spacing.LEVEL_0_6
                 }}
               >
                 {strings.editorFailedToLoad()}

@@ -17,6 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { Spacing } from "../../../common/design/spacing";
 import { EVENTS } from "@notesnook/core";
 import { useThemeColors } from "@notesnook/theme";
 import React, { useCallback, useEffect, useState } from "react";
@@ -42,7 +43,6 @@ import { ProgressBarComponent } from "../../ui/svg/lazy";
 import Paragraph from "../../ui/typography/paragraph";
 import { Issue } from "../github/issue";
 import { strings } from "@notesnook/intl";
-import { DefaultAppStyles } from "../../../utils/styles";
 
 export const makeError = (stack: string, component: string) => `
 
@@ -126,7 +126,7 @@ export default function Migrate() {
   return (
     <View
       style={{
-        paddingHorizontal: DefaultAppStyles.GAP,
+        paddingHorizontal: Spacing.LEVEL_3,
         paddingTop: 12,
         height: "100%",
         alignItems: "center",
@@ -153,8 +153,8 @@ export default function Migrate() {
           >
             <Paragraph
               style={{
-                marginTop: DefaultAppStyles.GAP_VERTICAL,
-                marginBottom: DefaultAppStyles.GAP_VERTICAL,
+                marginTop: Spacing.LEVEL_2,
+                marginBottom: Spacing.LEVEL_2,
                 textAlign: "center"
               }}
             >
@@ -184,7 +184,7 @@ export default function Migrate() {
         <>
           <Paragraph
             style={{
-              marginTop: DefaultAppStyles.GAP,
+              marginTop: Spacing.LEVEL_3,
               textAlign: "center"
             }}
           >
@@ -194,7 +194,7 @@ export default function Migrate() {
           {reset ? (
             <Paragraph
               style={{
-                marginTop: DefaultAppStyles.GAP_VERTICAL,
+                marginTop: Spacing.LEVEL_2,
                 textAlign: "center"
               }}
             >
@@ -213,7 +213,7 @@ export default function Migrate() {
               style={{
                 borderRadius: 100,
                 height: 45,
-                marginTop: DefaultAppStyles.GAP_VERTICAL
+                marginTop: Spacing.LEVEL_2
               }}
             />
           )}
@@ -227,7 +227,7 @@ export default function Migrate() {
           style={{
             borderRadius: 100,
             height: 45,
-            marginTop: DefaultAppStyles.GAP
+            marginTop: Spacing.LEVEL_3
           }}
         />
       )}

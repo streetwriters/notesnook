@@ -17,6 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { Spacing } from "../../../common/design/spacing";
 import { GroupHeader, Item, VirtualizedGrouping } from "@notesnook/core";
 import { useThemeColors } from "@notesnook/theme";
 import React, {
@@ -43,7 +44,6 @@ import { AppFontSize } from "../../../utils/size";
 import BaseDialog from "../../dialog/base-dialog";
 import { Pressable } from "../../ui/pressable";
 import Paragraph from "../../ui/typography/paragraph";
-import { DefaultAppStyles } from "../../../utils/styles";
 
 const JumpToSectionDialog = () => {
   const scrollRef = useRef<RefObject<FlatList>>(undefined);
@@ -153,7 +153,7 @@ const JumpToSectionDialog = () => {
           maxHeight: "65%",
           borderRadius: 10,
           alignSelf: "center",
-          padding: DefaultAppStyles.GAP_SMALL,
+          padding: Spacing.LEVEL_1,
           paddingTop: 30
         }}
       >
@@ -189,10 +189,10 @@ const JumpToSectionDialog = () => {
                     style={{
                       minWidth: "20%",
                       width: null,
-                      paddingHorizontal: DefaultAppStyles.GAP,
+                      paddingHorizontal: Spacing.LEVEL_3,
                       margin: 5,
                       borderRadius: 100,
-                      paddingVertical: DefaultAppStyles.GAP_VERTICAL_SMALL,
+                      paddingVertical: Spacing.LEVEL_0_6,
                       marginVertical: 10
                     }}
                   >

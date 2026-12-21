@@ -46,7 +46,6 @@ import {
   refreshNotesPage
 } from "../../../utils/events";
 import { AppFontSize } from "../../../utils/size";
-import { DefaultAppStyles } from "../../../utils/styles";
 import AppIcon from "../../ui/AppIcon";
 import { Button } from "../../ui/button";
 import { Pressable } from "../../ui/pressable";
@@ -204,7 +203,7 @@ const Sort = ({
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between",
-          paddingHorizontal: DefaultAppStyles.GAP
+          paddingHorizontal: Spacing.LEVEL_3
         }}
       >
         <Heading fontSize="XL">{strings.sortBy()}</Heading>
@@ -221,7 +220,7 @@ const Sort = ({
           fontSize={AppFontSize.sm}
           type="plain"
           style={{
-            paddingHorizontal: DefaultAppStyles.GAP_SMALL
+            paddingHorizontal: Spacing.LEVEL_1
           }}
           onPress={setOrderBy}
         /> */}

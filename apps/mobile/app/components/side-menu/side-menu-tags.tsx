@@ -30,7 +30,6 @@ import Navigation from "../../services/navigation";
 import useNavigationStore from "../../stores/use-navigation-store";
 import { useTags, useTagStore } from "../../stores/use-tag-store";
 import { AppFontSize } from "../../utils/size";
-import { DefaultAppStyles } from "../../utils/styles";
 import { Properties } from "../properties";
 import AppIcon from "../ui/AppIcon";
 import { Pressable } from "../ui/pressable";
@@ -189,7 +188,7 @@ const TagItem = (props: {
                       : colors.primary.paragraph
                   }
                   style={{
-                    marginLeft: DefaultAppStyles.GAP_SMALL
+                    marginLeft: Spacing.LEVEL_1
                   }}
                 >
                   {totalNotes.totalNotes(item?.id)}

@@ -16,6 +16,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+import { Spacing } from "../../../common/design/spacing";
 import { useIsFeatureAvailable } from "@notesnook/common";
 import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
@@ -30,7 +31,6 @@ import {
 import { Image as ImageType } from "react-native-image-crop-picker";
 import { presentSheet, ToastManager } from "../../../services/event-manager";
 import { AppFontSize, defaultBorderRadius } from "../../../utils/size";
-import { DefaultAppStyles } from "../../../utils/styles";
 import { Button } from "../../ui/button";
 import { IconButton } from "../../ui/icon-button";
 import { Notice } from "../../ui/notice";
@@ -54,24 +54,24 @@ export default function AttachImage({
     <View
       style={{
         alignItems: "center",
-        paddingHorizontal: DefaultAppStyles.GAP
+        paddingHorizontal: Spacing.LEVEL_3
       }}
     >
       <View
         style={{
           backgroundColor: colors.secondary.background,
-          marginBottom: DefaultAppStyles.GAP_VERTICAL,
+          marginBottom: Spacing.LEVEL_2,
           height: 140,
           width: "100%",
           borderRadius: 10,
-          padding: DefaultAppStyles.GAP_SMALL,
-          paddingHorizontal: DefaultAppStyles.GAP_SMALL
+          padding: Spacing.LEVEL_1,
+          paddingHorizontal: Spacing.LEVEL_1
         }}
       >
         <Paragraph
           style={{
             color: colors.primary.paragraph,
-            marginBottom: DefaultAppStyles.GAP_VERTICAL_SMALL
+            marginBottom: Spacing.LEVEL_0_6
           }}
         >
           {strings.attachImageHeading(response?.length || 1)}
@@ -105,7 +105,7 @@ export default function AttachImage({
         style={{
           flexDirection: "row",
           alignSelf: "center",
-          marginBottom: DefaultAppStyles.GAP_VERTICAL,
+          marginBottom: Spacing.LEVEL_2,
           alignItems: "center",
           width: "100%",
           opacity: fullQualityImagesResult?.isAllowed ? 1 : 0.5
@@ -165,7 +165,7 @@ export default function AttachImage({
           size="small"
           style={{
             width: "100%",
-            marginBottom: DefaultAppStyles.GAP_VERTICAL
+            marginBottom: Spacing.LEVEL_2
           }}
         />
       ) : (
@@ -175,7 +175,7 @@ export default function AttachImage({
           size="small"
           style={{
             width: "100%",
-            marginBottom: DefaultAppStyles.GAP_VERTICAL
+            marginBottom: Spacing.LEVEL_2
           }}
         />
       )}

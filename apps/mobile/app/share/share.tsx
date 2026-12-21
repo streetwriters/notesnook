@@ -17,6 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { Spacing } from "../common/design/spacing";
 import ShareExtension, {
   ShareItem
 } from "@ammarahmed/react-native-share-extension";
@@ -71,7 +72,6 @@ import { Search } from "./search";
 import { initDatabase, useShareStore } from "./store";
 import { isTablet } from "react-native-device-info";
 import { NotesnookModule } from "../utils/notesnook-module";
-import { DefaultAppStyles } from "../utils/styles";
 import { encodeHTML5 } from "entities";
 
 const getLinkPreview = (url: string) => {
@@ -534,7 +534,7 @@ const ShareView = () => {
               justifyContent: "center",
               alignItems: "center",
               height: 300,
-              gap: DefaultAppStyles.GAP_VERTICAL
+              gap: Spacing.LEVEL_2
             }}
           >
             <ActivityIndicator color={colors.primary.accent} />

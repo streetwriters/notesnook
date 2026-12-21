@@ -17,6 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { Spacing } from "../../common/design/spacing";
 import { Item, ItemType, VirtualizedGrouping } from "@notesnook/core";
 import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
@@ -39,7 +40,6 @@ import { PinnedNotesWidget } from "../../services/pinned-notes-widget";
 import { fluidTabsRef } from "../../utils/global-refs";
 import { updateNotebook } from "../../utils/notebooks";
 import { AppFontSize } from "../../utils/size";
-import { DefaultAppStyles } from "../../utils/styles";
 import { sleep } from "../../utils/time";
 import { presentDialog } from "../dialog/functions";
 import ExportNotesSheet from "../sheets/export-notes";
@@ -140,11 +140,11 @@ export const SelectionHeader = React.memo(
         style={{
           width: "100%",
           backgroundColor: colors.primary.background,
-          paddingVertical: DefaultAppStyles.GAP_VERTICAL,
+          paddingVertical: Spacing.LEVEL_2,
           alignItems: "center",
           flexDirection: "row",
           zIndex: 999,
-          paddingHorizontal: DefaultAppStyles.GAP,
+          paddingHorizontal: Spacing.LEVEL_3,
           position: "absolute",
           bottom: 0,
           borderTopWidth: 1,
@@ -156,7 +156,7 @@ export const SelectionHeader = React.memo(
           style={{
             flexDirection: "row",
             alignItems: "center",
-            gap: DefaultAppStyles.GAP_SMALL
+            gap: Spacing.LEVEL_1
           }}
         >
           <IconButton

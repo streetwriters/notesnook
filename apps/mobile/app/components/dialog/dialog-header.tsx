@@ -17,10 +17,10 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { Spacing } from "../../common/design/spacing";
 import { useThemeColors } from "@notesnook/theme";
 import React from "react";
 import { Text, View, ViewStyle } from "react-native";
-import { DefaultAppStyles } from "../../utils/styles";
 import { IconProps } from "../ui/AppIcon";
 import { Button, ButtonProps } from "../ui/button";
 import Heading from "../ui/typography/heading";
@@ -92,7 +92,7 @@ const DialogHeader = ({
                 <Button
                   style={{
                     borderRadius: 100,
-                    paddingHorizontal: DefaultAppStyles.GAP
+                    paddingHorizontal: Spacing.LEVEL_3
                   }}
                   fontSize={13}
                   type={button.type || "secondary"}

@@ -32,7 +32,6 @@ import { editorState } from "../../screens/editor/tiptap/utils";
 import { useSelectionStore } from "../../stores/use-selection-store";
 import { useSettingStore } from "../../stores/use-setting-store";
 import { getElevationStyle } from "../../utils/elevation";
-import { DefaultAppStyles } from "../../utils/styles";
 import { hexToRGBA, RGB_Linear_Shade } from "../../utils/colors";
 import useGlobalSafeAreaInsets from "../../hooks/use-global-safe-area-insets";
 import AppIcon from "../ui/AppIcon";
@@ -133,8 +132,8 @@ const FloatingButton = ({
       style={[
         {
           position: "absolute",
-          right: position === "right" ? DefaultAppStyles.GAP - 7 : undefined,
-          left: position === "left" ? DefaultAppStyles.GAP - 7 : undefined,
+          right: position === "right" ? Spacing.LEVEL_3 - 7 : undefined,
+          left: position === "left" ? Spacing.LEVEL_3 - 7 : undefined,
           bottom: 15,
           zIndex: 10,
           padding: 15,

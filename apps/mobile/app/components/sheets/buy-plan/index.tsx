@@ -36,7 +36,6 @@ import usePricingPlans from "../../../hooks/use-pricing-plans";
 import { ToastManager } from "../../../services/event-manager";
 import { openLinkInBrowser } from "../../../utils/functions";
 import { AppFontSize, defaultBorderRadius } from "../../../utils/size";
-import { DefaultAppStyles } from "../../../utils/styles";
 import { Button } from "../../ui/button";
 import Heading from "../../ui/typography/heading";
 import Paragraph from "../../ui/typography/paragraph";
@@ -83,7 +82,7 @@ export const BuyPlan = (props: {
         flex: 1,
         justifyContent: "center",
         alignItems: "center",
-        gap: DefaultAppStyles.GAP_VERTICAL
+        gap: Spacing.LEVEL_2
       }}
     >
       <Paragraph>{strings.finishPurchaseInBrowser()}</Paragraph>
@@ -119,7 +118,7 @@ export const BuyPlan = (props: {
       >
         <View
           style={{
-            paddingHorizontal: DefaultAppStyles.GAP,
+            paddingHorizontal: Spacing.LEVEL_3,
             gap: Spacing.LEVEL_4
           }}
         >
@@ -521,7 +520,7 @@ const ProductItem = (props: {
           <View
             style={{
               flexDirection: "row",
-              gap: DefaultAppStyles.GAP_VERTICAL_SMALL
+              gap: Spacing.LEVEL_0_6
             }}
           >
             <Heading size={AppFontSize.md}>

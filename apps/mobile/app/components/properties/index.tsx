@@ -32,7 +32,6 @@ import {
 import { eOnLoadNote, refreshNotesPage } from "../../utils/events";
 import { fluidTabsRef } from "../../utils/global-refs";
 import { AppFontSize } from "../../utils/size";
-import { DefaultAppStyles } from "../../utils/styles";
 import SheetProvider from "../sheet-provider";
 import { IconButton } from "../ui/icon-button";
 import { ReminderTime } from "../ui/reminder-time";
@@ -301,7 +300,7 @@ export const Properties = ({
                   alignSelf: "flex-start",
                   backgroundColor: "transparent",
                   paddingHorizontal: 0,
-                  paddingVertical: DefaultAppStyles.GAP_VERTICAL_SMALL
+                  paddingVertical: Spacing.LEVEL_0_6
                 }}
                 fontSize={AppFontSize.xs}
               />

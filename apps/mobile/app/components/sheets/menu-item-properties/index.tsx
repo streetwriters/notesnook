@@ -36,7 +36,6 @@ import {
 import { Radius, Spacing } from "../../../common/design/spacing";
 import { SideMenuItem } from "../../../utils/menu-items";
 import { AppFontSize } from "../../../utils/size";
-import { DefaultAppStyles } from "../../../utils/styles";
 import { useSideBarDraggingStore } from "../../side-menu/dragging-store";
 import AppIcon from "../../ui/AppIcon";
 import { Pressable } from "../../ui/pressable";
@@ -161,7 +160,7 @@ export const MenuItemProperties = ({ item }: { item: SideMenuItem }) => {
             alignItems: "center",
             flexDirection: "row",
             justifyContent: "flex-start",
-            gap: DefaultAppStyles.GAP_SMALL,
+            gap: Spacing.LEVEL_1,
             borderRadius: Radius.XS,
             opacity: item.disabled ? 0.4 : item.locked ? 0.6 : 1
           }}
@@ -173,7 +172,7 @@ export const MenuItemProperties = ({ item }: { item: SideMenuItem }) => {
             style={{
               flexDirection: "row",
               alignItems: "center",
-              gap: DefaultAppStyles.GAP_SMALL
+              gap: Spacing.LEVEL_1
             }}
           >
             <View

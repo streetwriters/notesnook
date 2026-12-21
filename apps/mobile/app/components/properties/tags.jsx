@@ -23,7 +23,6 @@ import { View } from "react-native";
 import { db } from "../../common/database";
 import { TaggedNotes } from "../../screens/notes/tagged";
 import { AppFontSize } from "../../utils/size";
-import { DefaultAppStyles } from "../../utils/styles";
 import { sleep } from "../../utils/time";
 import { Button } from "../ui/button";
 import { ColorTags } from "./color-tags";
@@ -81,7 +80,7 @@ const TagItem = ({ tag, close }) => {
 
   const style = {
     paddingHorizontal: 0,
-    paddingVertical: DefaultAppStyles.GAP_VERTICAL_SMALL
+    paddingVertical: Spacing.LEVEL_0_6
   };
   return (
     <Button

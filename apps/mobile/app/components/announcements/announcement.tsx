@@ -17,6 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { Spacing } from "../../common/design/spacing";
 import { useThemeColors } from "@notesnook/theme";
 import React from "react";
 import { View } from "react-native";
@@ -24,7 +25,6 @@ import { useMessageStore } from "../../stores/use-message-store";
 import { useSelectionStore } from "../../stores/use-selection-store";
 import { allowedOnPlatform, renderItem } from "./functions";
 import { getContainerBorder } from "../../utils/colors";
-import { DefaultAppStyles } from "../../utils/styles";
 import Heading from "../ui/typography/heading";
 import { AppFontSize } from "../../utils/size";
 import { Button } from "../ui/button";
@@ -44,8 +44,8 @@ export const Announcement = () => {
       style={{
         backgroundColor: colors.primary.background,
         width: "100%",
-        paddingHorizontal: DefaultAppStyles.GAP,
-        paddingVertical: DefaultAppStyles.GAP_VERTICAL
+        paddingHorizontal: Spacing.LEVEL_3,
+        paddingVertical: Spacing.LEVEL_2
       }}
     >
       <View
@@ -61,7 +61,7 @@ export const Announcement = () => {
         <View
           style={{
             width: "100%",
-            marginTop: DefaultAppStyles.GAP_VERTICAL
+            marginTop: Spacing.LEVEL_2
           }}
         >
           <View
@@ -69,10 +69,10 @@ export const Announcement = () => {
               flexDirection: "row",
               justifyContent: "space-between",
               alignItems: "center",
-              paddingHorizontal: DefaultAppStyles.GAP,
+              paddingHorizontal: Spacing.LEVEL_3,
               borderBottomWidth: 1,
               borderBottomColor: colors.primary.separator,
-              paddingBottom: DefaultAppStyles.GAP_VERTICAL_SMALL
+              paddingBottom: Spacing.LEVEL_0_6
             }}
           >
             <Heading color={colors.secondary.heading} size={AppFontSize.xxs}>

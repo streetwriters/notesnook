@@ -37,7 +37,6 @@ import {
 import useNavigationStore from "../../../stores/use-navigation-store";
 import { eCloseSheet, eOnNotebookUpdated } from "../../../utils/events";
 import { AppFontSize } from "../../../utils/size";
-import { DefaultAppStyles } from "../../../utils/styles";
 import { sleep } from "../../../utils/time";
 import { Dialog } from "../../dialog";
 import { Properties } from "../../properties";
@@ -154,7 +153,7 @@ export const Notebooks = (props: {
       <View
         style={{
           width: "100%",
-          paddingHorizontal: DefaultAppStyles.GAP,
+          paddingHorizontal: Spacing.LEVEL_3,
           backgroundColor: colors.primary.background,
           flexDirection: "row",
           alignItems: "center",
@@ -200,7 +199,7 @@ export const Notebooks = (props: {
             height: "100%",
             justifyContent: "center",
             alignItems: "center",
-            paddingHorizontal: DefaultAppStyles.GAP
+            paddingHorizontal: Spacing.LEVEL_3
           }}
         >
           <Paragraph style={{ textAlign: "center" }}>
@@ -220,7 +219,7 @@ export const Notebooks = (props: {
               <View
                 style={{
                   backgroundColor: colors.primary.background,
-                  paddingTop: DefaultAppStyles.GAP_VERTICAL
+                  paddingTop: Spacing.LEVEL_2
                 }}
               ></View>
             }
@@ -279,7 +278,7 @@ const NotebookItemWrapper = React.memo(
     return (
       <View
         style={{
-          paddingHorizontal: DefaultAppStyles.GAP_SMALL
+          paddingHorizontal: Spacing.LEVEL_1
         }}
       >
         <NotebookItem

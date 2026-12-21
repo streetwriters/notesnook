@@ -47,7 +47,6 @@ import Paragraph from "../ui/typography/paragraph";
 import { useLogin } from "./use-login";
 import { strings } from "@notesnook/intl";
 import { getObfuscatedEmail } from "../../utils/functions";
-import { DefaultAppStyles } from "../../utils/styles";
 import { Spacing } from "../../common/design/spacing";
 import FormInput, { validators } from "../ui/input/form-input";
 
@@ -156,7 +155,7 @@ export const SessionExpired = () => {
         <View
           style={{
             width: focused ? "100%" : "99.9%",
-            padding: DefaultAppStyles.GAP,
+            padding: Spacing.LEVEL_3,
             justifyContent: "center",
             gap: Spacing.LEVEL_7,
             flex: 1,
@@ -197,7 +196,7 @@ export const SessionExpired = () => {
               <View
                 style={{
                   alignItems: "center",
-                  gap: DefaultAppStyles.GAP_VERTICAL_SMALL
+                  gap: Spacing.LEVEL_0_6
                 }}
               >
                 <Heading

@@ -47,7 +47,6 @@ import { useNavigationFocus } from "../../hooks/use-navigation-focus";
 import usePricingPlans from "../../hooks/use-pricing-plans";
 import Navigation, { NavigationProps } from "../../services/navigation";
 import { AppFontSize } from "../../utils/size";
-import { DefaultAppStyles } from "../../utils/styles";
 import { AuthMode } from "../auth/common";
 import { BuyPlan } from "../sheets/buy-plan";
 import { Toast } from "../toast";
@@ -210,7 +209,7 @@ const PayWall = (props: NavigationProps<"PayWall">) => {
             justifyContent: "flex-end",
             alignItems: "flex-end",
             flexDirection: "row",
-            paddingHorizontal: DefaultAppStyles.GAP
+            paddingHorizontal: Spacing.LEVEL_3
           }}
         >
           <IconButton
@@ -230,7 +229,7 @@ const PayWall = (props: NavigationProps<"PayWall">) => {
             height: 50,
             justifyContent: "space-between",
             flexDirection: "row",
-            paddingHorizontal: DefaultAppStyles.GAP,
+            paddingHorizontal: Spacing.LEVEL_3,
             width: "100%",
             alignItems: "center"
           }}
@@ -288,7 +287,7 @@ const PayWall = (props: NavigationProps<"PayWall">) => {
             <View
               style={{
                 borderBottomColor: colors.primary.border,
-                gap: DefaultAppStyles.GAP_VERTICAL,
+                gap: Spacing.LEVEL_2,
                 paddingHorizontal: Spacing.LEVEL_3,
                 paddingVertical: Spacing.LEVEL_4
               }}
@@ -667,7 +666,7 @@ After trying all the privacy security oriented note taking apps, for the price a
             height: "100%",
             justifyContent: "center",
             alignItems: "center",
-            gap: DefaultAppStyles.GAP_VERTICAL,
+            gap: Spacing.LEVEL_2,
             maxWidth: "80%",
             alignSelf: "center"
           }}

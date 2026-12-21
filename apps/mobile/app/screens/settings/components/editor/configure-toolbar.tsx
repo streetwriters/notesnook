@@ -33,7 +33,6 @@ import { Pressable } from "../../../../components/ui/pressable";
 import Heading from "../../../../components/ui/typography/heading";
 import Paragraph from "../../../../components/ui/typography/paragraph";
 import { ToastManager } from "../../../../services/event-manager";
-import { DefaultAppStyles } from "../../../../utils/styles";
 import { Group } from "./group";
 import { DragState, useDragState } from "./state";
 
@@ -75,8 +74,8 @@ export const ConfigureToolbar = () => {
       >
         <View
           style={{
-            paddingVertical: DefaultAppStyles.GAP_VERTICAL,
-            gap: DefaultAppStyles.GAP
+            paddingVertical: Spacing.LEVEL_2,
+            gap: Spacing.LEVEL_3
           }}
         >
           <Notice
@@ -85,7 +84,7 @@ export const ConfigureToolbar = () => {
             size="small"
           />
 
-          <View style={{ gap: DefaultAppStyles.GAP_VERTICAL }}>
+          <View style={{ gap: Spacing.LEVEL_2 }}>
             <Heading
               fontSize="SM"
               fontFamily="MEDIUM"
@@ -219,8 +218,8 @@ export const ConfigureToolbar = () => {
                   style={{
                     flexDirection: "row",
                     alignItems: "center",
-                    gap: DefaultAppStyles.GAP_VERTICAL_SMALL,
-                    paddingVertical: DefaultAppStyles.GAP_VERTICAL_SMALL,
+                    gap: Spacing.LEVEL_0_6,
+                    paddingVertical: Spacing.LEVEL_0_6,
                     width: "auto"
                   }}
                 >
@@ -259,7 +258,7 @@ export const ConfigureToolbar = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingHorizontal: DefaultAppStyles.GAP,
+    paddingHorizontal: Spacing.LEVEL_3,
     width: "100%"
   }
 });

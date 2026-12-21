@@ -49,7 +49,6 @@ import { Radius, Spacing } from "../../../common/design/spacing";
 import useIsSelected from "../../../hooks/use-selected";
 import { useTabStore } from "../../../screens/editor/tiptap/use-tab-store";
 import { useSelectionStore } from "../../../stores/use-selection-store";
-import { DefaultAppStyles } from "../../../utils/styles";
 import { Properties } from "../../properties";
 import AppIcon from "../../ui/AppIcon";
 import { ExpiryDate } from "../../ui/expiry-date";
@@ -528,7 +527,7 @@ const NoteItem = ({
               iconSize={AppFontSize.xxs}
               style={{
                 justifyContent: "flex-start",
-                paddingVertical: DefaultAppStyles.GAP_VERTICAL_SMALL / 2,
+                paddingVertical: Spacing.LEVEL_0_6 / 2,
                 alignSelf: "flex-start"
               }}
             />
@@ -546,7 +545,7 @@ const NoteItem = ({
               iconSize={AppFontSize.xxs}
               style={{
                 justifyContent: "flex-start",
-                paddingVertical: DefaultAppStyles.GAP_VERTICAL_SMALL / 2,
+                paddingVertical: Spacing.LEVEL_0_6 / 2,
                 alignSelf: "flex-start",
                 backgroundColor: colors.primary.shade
               }}
