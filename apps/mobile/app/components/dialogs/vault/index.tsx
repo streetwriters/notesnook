@@ -34,7 +34,6 @@ import {
   eUnSubscribeEvent
 } from "../../../services/event-manager";
 import Navigation from "../../../services/navigation";
-import { getElevationStyle } from "../../../utils/elevation";
 import {
   eCloseActionSheet,
   eCloseVaultDialog,
@@ -47,6 +46,7 @@ import { fluidTabsRef } from "../../../utils/global-refs";
 import { convertNoteToText } from "../../../utils/note-to-text";
 import { sleep } from "../../../utils/time";
 import BaseDialog from "../../dialog/base-dialog";
+import DialogContainer from "../../dialog/dialog-container";
 import DialogButtons from "../../dialog/dialog-buttons";
 import DialogHeader from "../../dialog/dialog-header";
 import { Toast } from "../../toast";
@@ -66,7 +66,7 @@ import { useThemeColors } from "@notesnook/theme";
 import { useUserStore } from "../../../stores/use-user-store";
 import { Pressable } from "../../ui/pressable";
 import AppIcon from "../../ui/AppIcon";
-import { Radius, Spacing } from "../../../common/design/spacing";
+import { Spacing } from "../../../common/design/spacing";
 import { PASSWORD_PLACEHOLDER } from "../../../utils/constants";
 import { AppFontSize } from "../../../utils/size";
 import { useSettingStore } from "../../../stores/use-setting-store";
@@ -707,14 +707,10 @@ export const VaultDialog: React.FC = () => {
       onRequestClose={close}
       visible={true}
     >
-      <View
+      <DialogContainer
+        width={DDS.isTab ? 350 : undefined}
         style={{
-          ...getElevationStyle(5),
-          width: DDS.isTab ? 350 : "85%",
-          borderRadius: Radius.MD,
-          backgroundColor: colors.primary.background,
-          paddingVertical: Spacing.LEVEL_4,
-          overflow: "hidden"
+          paddingVertical: Spacing.LEVEL_4
         }}
       >
         <DialogHeader
@@ -941,7 +937,7 @@ export const VaultDialog: React.FC = () => {
           positiveType={positiveButtonTypeRef.current}
           positiveTitle={buttonTitleRef.current || strings.unlock()}
         />
-      </View>
+      </DialogContainer>
       <Toast context="local" />
     </BaseDialog>
   );
