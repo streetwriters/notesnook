@@ -214,7 +214,10 @@ export const Dialog = ({ context = "global" }: { context?: string }) => {
           <View
             style={[
               {
-                gap: Spacing.LEVEL_4
+                gap:
+                  dialogInfo?.form || dialogInfo?.input
+                    ? Spacing.LEVEL_2
+                    : Spacing.LEVEL_4
               }
             ]}
           >
