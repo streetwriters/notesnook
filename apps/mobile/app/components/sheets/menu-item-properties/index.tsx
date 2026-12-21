@@ -192,15 +192,16 @@ export const MenuItemProperties = ({ item }: { item: SideMenuItem }) => {
                 size={16}
               />
             </View>
-            <Paragraph fontSize="MD" color={colors.primary.heading}>
+            <Paragraph fontSize="SM" color={colors.primary.heading}>
               {item.title}
             </Paragraph>
           </View>
           {item.locked ? (
             <AppIcon
-              name="lock"
-              size={AppFontSize.lg}
-              color={colors.primary.icon}
+              name="crown-simple"
+              iconFamily="notesnook"
+              size={14}
+              color={colors.static.orange}
               style={{ marginLeft: "auto" }}
             />
           ) : item.type === "switch" && item.state ? (
