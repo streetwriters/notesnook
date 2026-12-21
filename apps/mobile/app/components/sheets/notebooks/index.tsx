@@ -44,7 +44,7 @@ import { NotebookItem } from "../../side-menu/notebook-item";
 import { IconButton } from "../../ui/icon-button";
 import Paragraph from "../../ui/typography/paragraph";
 import Heading from "../../ui/typography/heading";
-import { Radius, Spacing } from "../../../common/design/spacing";
+import { Spacing } from "../../../common/design/spacing";
 import { AddNotebookSheet } from "../add-notebook";
 import { isFeatureAvailable } from "@notesnook/common";
 import PaywallSheet from "../paywall";
@@ -166,12 +166,7 @@ export const Notebooks = (props: {
 
         <IconButton
           size={AppFontSize.md}
-          style={{
-            width: undefined,
-            height: undefined,
-            padding: Spacing.LEVEL_1,
-            borderRadius: Radius.XXS
-          }}
+          padding={Spacing.LEVEL_1}
           name="plus"
           onPress={async () => {
             const notebooksFeature = await isFeatureAvailable("notebooks");
