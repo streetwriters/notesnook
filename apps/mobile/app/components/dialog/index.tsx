@@ -25,7 +25,7 @@ import React, {
   useRef,
   useState
 } from "react";
-import { TextInput, View, useWindowDimensions } from "react-native";
+import { TextInput, View } from "react-native";
 import { Spacing } from "../../common/design/spacing";
 import {
   eSubscribeEvent,
@@ -56,7 +56,6 @@ const DESTRUCTIVE_POSITIVE_TYPES: ButtonProps["type"][] = [
 
 export const Dialog = ({ context = "global" }: { context?: string }) => {
   const { colors } = useThemeColors();
-  const { width: screenWidth } = useWindowDimensions();
   const [visible, setVisible] = useState<boolean>();
   const [checked, setChecked] = useState<boolean>();
   const [loading, setLoading] = useState<boolean>();
