@@ -40,7 +40,7 @@ export const CirclesBackground = ({
   children,
   style
 }: CirclesBackgroundProps) => {
-  const { colors, isDark } = useThemeColors();
+  const { colors } = useThemeColors();
   const accent = colors.primary.accent;
 
   return (
@@ -55,42 +55,11 @@ export const CirclesBackground = ({
         style
       ]}
     >
-      <Svg width={size} height={size} viewBox="0 0 233 233" fill="none">
-        <Circle
-          cx={116.5}
-          cy={116.5}
-          r={104.75}
-          stroke={isDark ? "#1F2722" : "#E8F4ED"}
-          strokeWidth={0.5}
-        />
-        <Circle
-          cx={116.5}
-          cy={116.5}
-          r={95.25}
-          fill={accent}
-          fillOpacity={0.05}
-          stroke={isDark ? "#233C2D" : "#E8F0EC"}
-          strokeWidth={0.5}
-        />
-        <Circle
-          cx={116.5}
-          cy={116.5}
-          r={82.25}
-          fill={accent}
-          fillOpacity={0.04}
-          stroke={isDark ? "#233C2D" : "#E3F1E8"}
-          strokeWidth={0.5}
-        />
-        <Circle
-          cx={116.5}
-          cy={116.5}
-          r={62.25}
-          fill={accent}
-          fillOpacity={0.06}
-          stroke={isDark ? "#233C2D" : "#D3E8DB"}
-          strokeWidth={0.5}
-        />
-        <Circle cx={116.5} cy={116.5} r={44.5} fill={accent} />
+      <Svg width={size} height={size} viewBox="0 0 100 100" fill="none">
+        <Circle cx={50} cy={50} r={50} fill={accent} fillOpacity={0.05} />
+        <Circle cx={50} cy={50} r={43.5} fill={accent} fillOpacity={0.05} />
+        <Circle cx={50} cy={50} r={35} fill={accent} fillOpacity={0.06} />
+        <Circle cx={50} cy={50} r={22.5} fill={accent} />
       </Svg>
 
       {children ? (

@@ -31,7 +31,6 @@ import { notesnook } from "../../../e2e/test.ids";
 import { editorState } from "../../screens/editor/tiptap/utils";
 import { useSelectionStore } from "../../stores/use-selection-store";
 import { useSettingStore } from "../../stores/use-setting-store";
-import { getElevationStyle } from "../../utils/elevation";
 import { hexToRGBA, RGB_Linear_Shade } from "../../utils/colors";
 import useGlobalSafeAreaInsets from "../../hooks/use-global-safe-area-insets";
 import AppIcon from "../ui/AppIcon";
@@ -49,6 +48,14 @@ interface FloatingButtonProps {
   style?: ViewStyle;
   hideOnKeyboard?: boolean;
 }
+
+const fabShadow = {
+  elevation: 5,
+  shadowColor: "#000",
+  shadowOffset: { width: 0, height: 4 },
+  shadowOpacity: 0.12,
+  shadowRadius: 25
+};
 
 const FloatingButton = ({
   onPress,
@@ -149,8 +156,8 @@ const FloatingButton = ({
         testID={testID || notesnook.buttons.add}
         activeOpacity={0.95}
         style={{
-          ...(size === "small" ? {} : getElevationStyle(5)),
-          borderRadius: size === "small" ? Radius.S : Radius.LG,
+          ...(size === "small" ? {} : fabShadow),
+          borderRadius: size === "small" ? Radius.S : Radius.MD,
           borderTopWidth: 0,
           borderBottomWidth: 0,
           borderLeftWidth: 0,
@@ -174,7 +181,7 @@ const FloatingButton = ({
               : size === "small"
                 ? undefined
                 : colors.primary.accent,
-            borderRadius: size === "small" ? Radius.S : Radius.LG
+            borderRadius: size === "small" ? Radius.S : Radius.MD
           }}
         >
           <AppIcon
@@ -194,7 +201,7 @@ const FloatingButton = ({
                 ? colors.selected.icon
                 : colors.primary.accentForeground)
             }
-            size={size === "small" ? 20 : 24}
+            size={size === "small" ? 20 : 18}
           />
         </View>
       </TouchableOpacity>

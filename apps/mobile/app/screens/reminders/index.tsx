@@ -97,7 +97,7 @@ export const Reminders = ({
           placeholder={{
             illustration: "bell",
             title: strings.noRemindersToday(),
-            paragraph: strings.noRemindersTodayDesc(),
+            paragraph: strings.noRemindersTodayDescMobile(),
             loading: strings.loadingReminders()
           }}
         />

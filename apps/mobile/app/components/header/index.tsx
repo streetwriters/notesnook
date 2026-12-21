@@ -33,7 +33,6 @@ import { RouteName } from "../../stores/use-navigation-store";
 import { useSelectionStore } from "../../stores/use-selection-store";
 import { useSettingStore } from "../../stores/use-setting-store";
 import { eScrollEvent } from "../../utils/events";
-import { AppFontSize } from "../../utils/size";
 import { fluidTabsRef } from "../../utils/global-refs";
 import { IconButton, IconButtonProps } from "../ui/icon-button";
 import Heading from "../ui/typography/heading";
@@ -117,7 +116,7 @@ export const Header = ({
           {
             flexDirection: "row",
             justifyContent: "space-between",
-            borderRadius: Radius.S,
+            borderRadius: Radius.XS,
             paddingHorizontal: style?.backgroundColor ? 0 : Spacing.LEVEL_2,
             paddingVertical: Spacing.LEVEL_3,
             backgroundColor: colors.secondary.background,
@@ -137,7 +136,7 @@ export const Header = ({
               Navigation.popToTop();
             }}
             padding={canGoBack ? Spacing.LEVEL_1 : undefined}
-            size={canGoBack ? FontSizes.MD : AppFontSize.xl}
+            size={FontSizes.MD}
             name={canGoBack ? "arrow-back" : "menu"}
             iconFamily="notesnook"
             color={colors.primary.icon}
@@ -154,7 +153,11 @@ export const Header = ({
             }}
           />
         ) : (
-          <Heading fontSize="XL" lineHeight="120%">
+          <Heading
+            fontSize="XL"
+            lineHeight="100%"
+            fontFamily={canGoBack ? "MEDIUM" : "SEMI_BOLD"}
+          >
             {selectionMode
               ? strings.itemsSelected(selectedItemsList.length)
               : title}
@@ -183,7 +186,7 @@ export const Header = ({
           {hasSearch ? (
             <IconButton
               color={colors.primary.icon}
-              size={AppFontSize.xl}
+              size={FontSizes.MD}
               onPress={() => {
                 onSearch?.();
               }}
