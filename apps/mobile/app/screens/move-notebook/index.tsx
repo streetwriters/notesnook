@@ -296,12 +296,7 @@ export const MoveNotebook = (props: NavigationProps<"MoveNotebook">) => {
                 },
                 color: colors.primary.icon,
                 size: AppFontSize.md,
-                style: {
-                  width: undefined,
-                  height: undefined,
-                  padding: Spacing.LEVEL_0,
-                  borderRadius: Radius.XXS
-                }
+                padding: Spacing.LEVEL_0
               }}
             />
 
