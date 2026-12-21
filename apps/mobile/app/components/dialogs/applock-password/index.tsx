@@ -36,7 +36,6 @@ import {
 } from "../../../services/event-manager";
 import SettingsService from "../../../services/settings";
 import { PASSWORD_PLACEHOLDER } from "../../../utils/constants";
-import { getElevationStyle } from "../../../utils/elevation";
 import {
   eCloseAppLocKPasswordDailog,
   eOpenAppLockPasswordDialog
@@ -44,6 +43,7 @@ import {
 import { AppFontSize } from "../../../utils/size";
 import { sleep } from "../../../utils/time";
 import BaseDialog from "../../dialog/base-dialog";
+import DialogContainer from "../../dialog/dialog-container";
 import { Toast } from "../../toast";
 import { Button } from "../../ui/button";
 import FormInput, {
@@ -175,12 +175,9 @@ export const AppLockPassword = () => {
       onRequestClose={close}
       visible={visible}
     >
-      <View
+      <DialogContainer
+        width={DDS.isTab ? 350 : undefined}
         style={{
-          ...getElevationStyle(10),
-          width: DDS.isTab ? 350 : "85%",
-          borderRadius: Radius.MD,
-          backgroundColor: colors.primary.background,
           paddingHorizontal: Spacing.LEVEL_3,
           paddingVertical: Spacing.LEVEL_4,
           gap: Spacing.LEVEL_4
@@ -305,7 +302,7 @@ export const AppLockPassword = () => {
             style={{ flex: 1, paddingVertical: Spacing.LEVEL_3 }}
           />
         </View>
-      </View>
+      </DialogContainer>
 
       <Toast context="local" />
     </BaseDialog>
