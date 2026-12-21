@@ -23,13 +23,14 @@ import {
   ColorValue,
   Keyboard,
   KeyboardAvoidingView,
-  LayoutAnimation,
   Modal,
+  Platform,
   SafeAreaView,
   StyleSheet,
   TouchableOpacity,
   View
 } from "react-native";
+import Animated, { LinearTransition } from "react-native-reanimated";
 import { Spacing } from "../../common/design/spacing";
 import useIsFloatingKeyboard from "../../hooks/use-is-floating-keyboard";
 import { useSettingStore } from "../../stores/use-setting-store";
@@ -82,18 +83,33 @@ const BaseDialog = ({
   const lockEvents = useRef(false);
   const [internalVisible, setIntervalVisible] = useState(true);
   const locked = useUserStore((state) => state.appLocked);
+  const avoidTop = initialDialogPosition === "top";
   const [position, setPosition] = useState<DialogPosition | undefined>(
-    initialDialogPosition
+    avoidTop
+      ? Keyboard.isVisible() && !floating
+        ? "top"
+        : "center"
+      : initialDialogPosition
   );
 
   useEffect(() => {
-    if (initialDialogPosition !== "top") return;
-    const subscription = Keyboard.addListener("keyboardDidHide", () => {
-      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    if (!avoidTop) return;
+    const showEvent =
+      Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
+    const hideEvent =
+      Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
+    const show = Keyboard.addListener(showEvent, () => {
+      if (floating) return;
+      setPosition("top");
+    });
+    const hide = Keyboard.addListener(hideEvent, () => {
       setPosition("center");
     });
-    return () => subscription.remove();
-  }, [initialDialogPosition]);
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, [avoidTop, floating]);
 
   useEffect(() => {
     return () => {
@@ -194,7 +210,16 @@ const BaseDialog = ({
                 style={styles.overlayButton}
               />
               {premium}
-              {children}
+              {avoidTop ? (
+                <Animated.View
+                  layout={LinearTransition.duration(250)}
+                  style={styles.animatedContent}
+                >
+                  {children}
+                </Animated.View>
+              ) : (
+                children
+              )}
             </BouncingView>
           </KeyboardAvoidingView>
         </Wrapper>
@@ -208,6 +233,10 @@ const styles = StyleSheet.create({
     width: "100%",
     height: "100%",
     justifyContent: "center"
+  },
+  animatedContent: {
+    width: "100%",
+    alignItems: "center"
   },
   overlayButton: {
     width: "100%",
