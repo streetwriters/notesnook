@@ -201,6 +201,7 @@ AddNotebookSheet.present = (
 ) => {
   presentDialog({
     context: context,
+    initialDialogPosition: "top",
     component: (close) => (
       <AddNotebookSheet
         notebook={notebook}

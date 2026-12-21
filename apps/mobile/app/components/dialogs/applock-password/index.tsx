@@ -171,6 +171,7 @@ export const AppLockPassword = () => {
         }
       }}
       statusBarTranslucent={false}
+      initialDialogPosition="top"
       onRequestClose={close}
       visible={visible}
     >

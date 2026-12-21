@@ -166,6 +166,10 @@ export const Dialog = ({ context = "global" }: { context?: string }) => {
           ? false
           : dialogInfo.statusBarTranslucent
       }
+      initialDialogPosition={
+        dialogInfo.initialDialogPosition ||
+        (dialogInfo.input || dialogInfo.form ? "top" : "center")
+      }
       bounce={!dialogInfo.input && !dialogInfo.form}
       closeOnTouch={!dialogInfo.disableBackdropClosing}
       background={dialogInfo.background}

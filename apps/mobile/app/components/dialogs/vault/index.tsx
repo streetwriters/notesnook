@@ -703,6 +703,7 @@ export const VaultDialog: React.FC = () => {
         passInputRef.current?.focus();
       }}
       statusBarTranslucent={false}
+      initialDialogPosition="top"
       onRequestClose={close}
       visible={true}
     >
