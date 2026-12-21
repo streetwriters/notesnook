@@ -52,28 +52,24 @@ export const TabBarButton = ({
     transform: [{ scale: scale.value }]
   }));
 
-  const handlePress = () => {
-    scale.value = withSpring(0.85, {
-      damping: 100,
-      mass: 1,
-      overshootClamping: false
-    });
-
-    setTimeout(() => {
-      scale.value = withSpring(1, {
-        damping: 100,
-        mass: 1,
-        overshootClamping: false
-      });
-    }, 100);
-
-    onPress();
-  };
-
   return (
     <Pressable
       testID={testID}
-      onPress={handlePress}
+      onPress={onPress}
+      onPressIn={() => {
+        scale.value = withSpring(0.85, {
+          damping: 100,
+          mass: 1,
+          overshootClamping: false
+        });
+      }}
+      onPressOut={() => {
+        scale.value = withSpring(1, {
+          damping: 100,
+          mass: 1,
+          overshootClamping: false
+        });
+      }}
       style={{
         borderRadius: 0,
         width: undefined,

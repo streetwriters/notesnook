@@ -133,7 +133,7 @@ const buttonTypes = (
   selected: {
     primary: colors.selected.background,
     text: colors.selected.buttonForeground,
-    selected: hexToRGBA(colors.selected.accent, isDark ? 0.3 : 0.2),
+    selected: hexToRGBA(colors.selected.accent, isDark ? 0.15 : 0.15),
     borderWidth: 0,
     borderColor: colors.selected.border,
     borderSelectedColor: getColorLinearShade(
