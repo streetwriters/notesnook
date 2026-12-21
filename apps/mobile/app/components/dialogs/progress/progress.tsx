@@ -110,8 +110,7 @@ export default function Progress() {
     >
       <DialogContainer
         style={{
-          padding: Spacing.LEVEL_4,
-          marginTop: -300
+          padding: Spacing.LEVEL_4
         }}
         noBorder={data?.fillBackground ? true : false}
       >

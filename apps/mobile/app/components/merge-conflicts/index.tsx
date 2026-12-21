@@ -389,7 +389,7 @@ const MergeConflicts = () => {
         {keepScreenOn && <KeepAwake />}
         {dialogVisible && (
           <BaseDialog visible={true}>
-            <DialogContainer style={{ marginTop: -300 }}>
+            <DialogContainer>
               <DialogHeader title={strings.applyChanges()} padding={12} />
               <Seperator />
               <DialogButtons
