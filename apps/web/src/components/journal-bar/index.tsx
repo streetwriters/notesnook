@@ -17,6 +17,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { useState } from "react";
+import useMobile from "../../hooks/use-mobile";
 import { FileManager } from "../../views/file-manager";
 import { useEditorStore } from "../../stores/editor-store";
 import { Button, Flex, Text } from "@theme-ui/components";
@@ -27,7 +28,8 @@ import {
   Download,
   Uploading,
   Share,
-  Folder
+  Folder,
+  FileTree
 } from "../icons";
 import {
   DEFAULT_JOURNAL_NAME,
@@ -38,6 +40,7 @@ import {
 import { useStore as useAppStore } from "../../stores/app-store";
 import { JournalsDialog } from "../../dialogs/journals-dialog";
 import { SettingsDialog } from "../../dialogs/settings";
+import { AppEventManager, AppEvents } from "../../common/app-events";
 import {
   ONLINE_JOURNALS_ENABLED,
   appoCodename,
@@ -51,6 +54,7 @@ export const JOURNAL_BAR_HEIGHT = 30;
  * "<name>.appo" and where it is kept (this device only, or also online).
  */
 export function JournalBar() {
+  const isMobile = useMobile();
   const [backup, setBackup] = useState<"backup" | "upload">();
   const shared = useOnlineSyncStore((s) => s.shared);
   const loaded = useOnlineSyncStore((s) => s.loaded);
@@ -78,6 +82,21 @@ export function JournalBar() {
       : `Shared by ${owner} · you can write`
     : `Online · encrypted on the server (${username})`;
 
+  const fileName = (name || DEFAULT_JOURNAL_NAME) + JOURNAL_EXTENSION;
+  const compactStatus = !online
+    ? "Locale"
+    : sessionExpired
+    ? "Accedi online"
+    : syncState === "syncing"
+    ? "Sincronizzazione…"
+    : syncState === "failed"
+    ? "Sincronizzazione sospesa"
+    : shared
+    ? role === "read"
+      ? "Condiviso · Lettura"
+      : "Condiviso"
+    : "Online";
+
   return (
     <>
       {backup && (
@@ -96,10 +115,12 @@ export function JournalBar() {
         data-test-id="journal-bar"
         sx={{
           flexShrink: 0,
-          height: JOURNAL_BAR_HEIGHT,
+          height: isMobile ? "auto" : JOURNAL_BAR_HEIGHT,
+          flexWrap: isMobile ? "wrap" : "nowrap",
+          py: isMobile ? "4px" : 0,
           alignItems: "center",
-          justifyContent: "center",
-          gap: 2,
+          justifyContent: isMobile ? "space-between" : "center",
+          gap: isMobile ? "4px" : 2,
           px: 2,
           // Appotree's blue bar with a gold mark.
           background: "linear-gradient(90deg, #173f5e, #20547b)",
@@ -109,7 +130,8 @@ export function JournalBar() {
       >
         <Button
           variant="secondary"
-          title="Your journals: switch, create, rename"
+          title={`${fileName} – Gestisci quaderni`}
+          aria-label={`Quaderno aperto: ${fileName}. Gestisci quaderni`}
           onClick={() => JournalsDialog.show({})}
           sx={{
             bg: "rgba(255,255,255,0.12)",
@@ -118,7 +140,12 @@ export function JournalBar() {
             px: 2,
             borderRadius: "default",
             minWidth: 0,
-            maxWidth: "50%",
+            maxWidth: isMobile ? "100%" : "50%",
+            flex: isMobile ? "1 0 100%" : undefined,
+            minHeight: isMobile ? 36 : 0,
+            py: isMobile ? "4px" : 0,
+            justifyContent: isMobile ? "space-between" : "center",
+            textAlign: "left",
             display: "flex",
             alignItems: "center",
             gap: "2px"
@@ -128,22 +155,26 @@ export function JournalBar() {
             id="journal-file-name"
             sx={{
               fontWeight: "bold",
-              fontSize: "body",
+              fontSize: isMobile ? "16px" : "body",
               color: "#ffffff",
-              whiteSpace: "nowrap",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
+              minWidth: 0,
+              whiteSpace: isMobile ? "normal" : "nowrap",
+              overflowWrap: isMobile ? "anywhere" : undefined,
+              overflow: isMobile ? "visible" : "hidden",
+              textOverflow: isMobile ? "clip" : "ellipsis",
+              lineHeight: isMobile ? 1.25 : undefined,
               display: "block"
             }}
           >
-            {(name || DEFAULT_JOURNAL_NAME) + JOURNAL_EXTENSION}
+            {fileName}
           </Text>
-          <ChevronDown size={14} color="icon" />
+          <ChevronDown size={14} color="white" sx={{ flexShrink: 0 }} />
         </Button>
         <Button
           id="journal-storage-mode"
           variant="secondary"
-          title="Change where the journal is kept"
+          title={label}
+          aria-label={label}
           onClick={() => SettingsDialog.show({ activeSection: "sync" })}
           sx={{
             display: "flex",
@@ -153,6 +184,7 @@ export function JournalBar() {
             px: 2,
             borderRadius: 100,
             minWidth: 0,
+            flex: isMobile ? "0 1 auto" : undefined,
             border: "1px solid",
             borderColor: online
               ? sessionExpired || syncState === "failed"
@@ -182,9 +214,34 @@ export function JournalBar() {
               textOverflow: "ellipsis"
             }}
           >
-            {label}
+            {isMobile ? compactStatus : label}
           </Text>
         </Button>
+        {isMobile && (
+          <Button
+            variant="secondary"
+            aria-label="Apri albero delle note"
+            title="Apri albero delle note"
+            onClick={() => {
+              useAppStore.getState().setNavigationTab("notebooks");
+              AppEventManager.publish(AppEvents.toggleSideMenu, true);
+            }}
+            sx={{
+              minHeight: 32,
+              px: 2,
+              py: "4px",
+              display: "flex",
+              alignItems: "center",
+              gap: "4px",
+              bg: "rgba(255,255,255,0.12)",
+              color: "white",
+              fontSize: "subBody",
+              ":hover": { bg: "rgba(255,255,255,0.2) !important" }
+            }}
+          >
+            <FileTree size={16} color="white" /> Albero
+          </Button>
+        )}
         <Text
           id="appo-version"
           title={`Appojournal ${appoVersionLabel()} «${appoCodename() ?? ""}»`}

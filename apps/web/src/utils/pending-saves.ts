@@ -32,6 +32,14 @@ type Pending = { timeout: ReturnType<typeof setTimeout>; run: () => void };
 
 const pending = new Map<string, Pending>();
 const inflight = new Set<Promise<unknown>>();
+let lastScheduledSaveAt = 0;
+
+export function pendingSaveActivity() {
+  return {
+    lastScheduledSaveAt,
+    pending: pending.size > 0 || inflight.size > 0
+  };
+}
 
 function track(result: unknown) {
   const promise = Promise.resolve(result).catch(() => {});
@@ -49,6 +57,7 @@ export function debounceSave<Args extends unknown[]>(
   waitFor: number
 ) {
   return (id: string | number, ...args: Args) => {
+    lastScheduledSaveAt = Date.now();
     const key = `${scope}:${id}`;
     const existing = pending.get(key);
     if (existing) clearTimeout(existing.timeout);

@@ -37,6 +37,7 @@ import {
   refreshStores,
   trashNoteBranch
 } from "../common/note-tree";
+import useMobile from "../hooks/use-mobile";
 import { treeStrings } from "../common/tree-strings";
 import { FileManager } from "./file-manager";
 import { useStore as useOnlineSyncStore } from "../stores/online-sync-store";
@@ -79,6 +80,7 @@ export function NoteTree(props: {
   onNoteOpened?: () => void;
 }) {
   const s = treeStrings();
+  const isMobile = useMobile();
   const onNoteOpened = useRef(props.onNoteOpened);
   onNoteOpened.current = props.onNoteOpened;
   const opened = useCallback(() => onNoteOpened.current?.(), []);
@@ -360,7 +362,9 @@ export function NoteTree(props: {
           color: "paragraph-secondary"
         }}
       >
-        {s.hint}
+        {isMobile
+          ? "Tocca la freccia per espandere. Apri una nota toccando il titolo. Usa il menu della riga per spostarla."
+          : s.hint}
       </Text>
     </Flex>
   );

@@ -224,7 +224,7 @@ export async function switchJournal(id: string) {
     await rememberOnlineJournal(id);
   // Start the other journal on its home screen, not on an open dialog.
   history.replaceState(null, "", location.pathname);
-  await keys().relock();
+  await keys().relock("switch");
 }
 
 /**

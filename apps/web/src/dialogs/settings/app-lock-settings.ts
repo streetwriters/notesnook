@@ -52,7 +52,10 @@ export const AppLockSettings: SettingsGroup[] = [
           return strings.lockAppAfter();
         },
         get description() {
-          return strings.appLockTimeoutDesc();
+          return (
+            strings.appLockTimeoutDesc() +
+            " Dopo 10 minuti senza modifiche, il blocco chiude anche la sessione online."
+          );
         },
         isHidden: () => useKeyStore.getState().activeCredentials().length <= 0,
         onStateChange: (listener) =>

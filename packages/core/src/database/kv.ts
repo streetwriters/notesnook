@@ -79,6 +79,18 @@ export class KVStorage {
     return JSON.parse(result.value) as KV[T];
   }
 
+  async lastModified(key: keyof KV): Promise<number> {
+    const row = await this.db.then((db) =>
+      db
+        .selectFrom("kv")
+        .where("key", "==", key)
+        .select("dateModified")
+        .limit(1)
+        .executeTakeFirst()
+    );
+    return row?.dateModified || 0;
+  }
+
   async write<T extends keyof KV>(key: T, value: KV[T]) {
     await this.db.then((db) =>
       db

@@ -197,6 +197,15 @@ class OnlineSyncStore extends BaseStore<OnlineSyncStore> {
    */
   onSignedIn = async (mode: "signup" | "login" | "recover") => {
     const current = this.get();
+    if (mode === "login" && current.sessionExpired) {
+      const state = await db.appoSync.getState();
+      if (state?.token) {
+        await this.get().refresh();
+        db.appoSync.startTimers();
+        await appStore.get().sync({ type: "full" });
+        return;
+      }
+    }
     const name = current.journalName || DEFAULT_JOURNAL_NAME;
     const session = await db.appoSync.exportSession();
     const local = await listJournals();

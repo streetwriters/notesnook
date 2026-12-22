@@ -187,7 +187,9 @@ export default function AppLock(props: PropsWithChildren<unknown>) {
             mt={25}
             sx={{ fontSize: 36, textAlign: "center" }}
           >
-            {strings.unlockNotes()}
+            {sessionStorage.getItem("appojournal.onlineLogout")
+              ? "Sessione online chiusa"
+              : strings.unlockNotes()}
           </Text>
         </Flex>
         <Text
@@ -200,7 +202,9 @@ export default function AppLock(props: PropsWithChildren<unknown>) {
             color: "var(--paragraph-secondary)"
           }}
         >
-          {strings.verifyItsYou()}
+          {sessionStorage.getItem("appojournal.onlineLogout")
+            ? "Sblocca il dispositivo per accedere di nuovo al tuo account."
+            : strings.verifyItsYou()}
         </Text>
 
         {isUnlocking ? (

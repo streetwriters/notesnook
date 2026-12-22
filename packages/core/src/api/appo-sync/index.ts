@@ -210,7 +210,11 @@ export class AppoSync {
     return this.state || undefined;
   }
 
+  private revokedToken?: string;
+
   private async setState(state: AppoSyncState | null) {
+    if (state?.token && state.token === this.revokedToken)
+      state = { ...state, token: "" };
     this.state = state;
     if (state) await this.db.kv().write(STATE_KEY, state);
     else await this.db.kv().delete(STATE_KEY);
@@ -250,7 +254,8 @@ export class AppoSync {
     method: string,
     path: string,
     body?: unknown,
-    token?: string
+    token?: string,
+    signal?: AbortSignal
   ): Promise<T> {
     const headers: Record<string, string> = {};
     if (body !== undefined) headers["Content-Type"] = "application/json";
@@ -262,7 +267,8 @@ export class AppoSync {
         headers,
         body: body === undefined ? undefined : JSON.stringify(body),
         cache: "no-store",
-        credentials: "omit"
+        credentials: "omit",
+        signal
       });
     } catch {
       throw new AppoSyncError(
@@ -355,6 +361,13 @@ export class AppoSync {
   async login(username: string, password: string, startSync = true) {
     if (!startSync) this.stopTimers();
     username = normalizeUsername(username);
+    const previous = await this.getState();
+    if (previous && !previous.token && previous.username !== username)
+      throw new AppoSyncError(
+        "Sign in with the account linked to this journal.",
+        "wrong_account",
+        403
+      );
     const keys = await this.accountKeys(username, password);
     const { token, keyBundle } = await this.request<{
       token: string;
@@ -366,7 +379,11 @@ export class AppoSync {
       keys.encKey,
       "password"
     );
-    await this.setState({ username, token, dataKey, seq: 0, pushAll: true });
+    await this.setState(
+      previous && !previous.token && previous.username === username
+        ? { ...previous, token, dataKey }
+        : { username, token, dataKey, seq: 0, pushAll: true }
+    );
     await this.ensureKeyPair();
     if (startSync) this.startTimers();
   }
@@ -564,6 +581,32 @@ export class AppoSync {
       undefined,
       state.token
     );
+  }
+
+  /** Revoke the online session while retaining the encrypted journal and its link. */
+  async endOnlineSession() {
+    const state = await this.getState();
+    this.stopTimers();
+    if (!state?.token) return;
+    const token = state.token;
+    this.revokedToken = token;
+    await this.setState({ ...state, token: "" });
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 3000);
+    try {
+      await this.request("POST", "/auth/logout", {}, token, controller.signal);
+    } catch (e) {
+      this.logger.error(
+        e,
+        "Online logout could not be confirmed by the server."
+      );
+    } finally {
+      clearTimeout(timeout);
+    }
+    // A completing sync must not restore an already closed session.
+    const current = await this.getState();
+    if (current?.token === token)
+      await this.setState({ ...current, token: "" });
   }
 
   /**

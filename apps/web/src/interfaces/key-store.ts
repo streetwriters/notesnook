@@ -109,7 +109,7 @@ const defaultSecrets = {
 type Secrets = typeof defaultSecrets;
 
 /** Minutes of inactivity before the journal locks itself. */
-export const DEFAULT_LOCK_AFTER = 5;
+export const DEFAULT_LOCK_AFTER = 10;
 export const DEFAULT_ITERATIONS = 100000;
 const FALLBACK_ITERATIONS = 650000;
 const encoder = new TextEncoder();
@@ -159,6 +159,7 @@ class KeyStore extends BaseStore<KeyStore> {
   #wrappingKeyId = "wrappingKey";
   #key?: CryptoKey;
   #unlockListeners: (() => void)[] = [];
+  #locking = false;
 
   credentials: SerializableCredential[] = [];
   secrets: Record<string, EncryptedData> = {};
@@ -327,10 +328,22 @@ class KeyStore extends BaseStore<KeyStore> {
     this.#key = undefined;
   };
 
-  relock = async () => {
-    // Write any edit that is still waiting to be saved first: the reload
-    // below would otherwise drop it.
+  relock = async (reason: "lock" | "switch" = "lock") => {
+    if (this.#locking) return;
+    this.#locking = true;
+    // Flush edits before deciding whether the account can be signed out.
     await flushPendingSaves().catch(() => {});
+    if (reason === "lock") {
+      try {
+        const { logoutIfJournalUnmodified } = await import(
+          "../common/journal-lock"
+        );
+        if (await logoutIfJournalUnmodified())
+          sessionStorage.setItem("appojournal.onlineLogout", "1");
+      } catch {
+        // If activity cannot be verified, keep the ordinary encrypted lock.
+      }
+    }
     this.#key = undefined;
     this.set({ isLocked: true });
     // Hiding the UI isn't enough: the open database and decrypted notes stay

@@ -130,7 +130,7 @@ function StatusBar() {
           {activeCredentials().length > 0 && (
             <Button
               variant="statusitem"
-              onClick={relock}
+              onClick={() => relock()}
               sx={{
                 alignItems: "center",
                 justifyContent: "center",

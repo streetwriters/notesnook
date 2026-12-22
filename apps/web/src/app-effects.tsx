@@ -79,6 +79,13 @@ export default function AppEffects() {
         await useOnlineSyncStore.getState().init();
         // Signed in from the start screen: finish that first.
         if (hasStartSignIn()) await runStartSignIn();
+        if (!openAdmin && useOnlineSyncStore.getState().sessionExpired) {
+          const state=await db.appoSync.getState();
+          const {showOnlineSyncDialog}=await import("./dialogs/online-sync-dialog");
+          const result=await showOnlineSyncDialog("login",{email:state?.username,initialError:"Sessione online chiusa. Accedi nuovamente per sincronizzare il quaderno."});
+          if(result) await useOnlineSyncStore.getState().onSignedIn(result);
+        }
+        sessionStorage.removeItem("appojournal.onlineLogout");
         if (openAdmin) {
           if (!(await db.appoSync.getState())?.token) {
             const { showOnlineSyncDialog } = await import("./dialogs/online-sync-dialog");
