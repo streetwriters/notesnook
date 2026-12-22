@@ -33,7 +33,8 @@ import deviceInfoModule from "react-native-device-info";
 import { Radius, Spacing } from "../../../common/design/spacing";
 import { STORE_LINK } from "../../../utils/constants";
 import { GithubVersionInfo } from "../../../utils/github-version";
-import AppIcon from "../../ui/AppIcon";
+import LineSeparator from "../../ui/seperator/line-separator";
+import { StatusHeader } from "../sheet-header/status-header";
 import { Button } from "../../ui/button";
 import Heading from "../../ui/typography/heading";
 import Paragraph from "../../ui/typography/paragraph";
@@ -51,33 +52,6 @@ type UpdateProps = {
   version?: UpdateVersion;
   fwdRef?: RefObject<ActionSheetRef>;
 };
-
-type IconTileProps = {
-  colors: ReturnType<typeof useThemeColors>["colors"];
-  name: string;
-  color?: string;
-  backgroundColor?: string;
-};
-
-const IconTile = ({ colors, name, color, backgroundColor }: IconTileProps) => (
-  <View
-    style={{
-      width: 32,
-      height: 32,
-      borderRadius: Radius.XS,
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: backgroundColor || colors.secondary.background
-    }}
-  >
-    <AppIcon
-      name={name}
-      iconFamily="notesnook"
-      size={16}
-      color={color || colors.primary.icon}
-    />
-  </View>
-);
 
 export const Update = ({ version: appVersion }: UpdateProps) => {
   const { colors } = useThemeColors();
@@ -127,178 +101,135 @@ export const Update = ({ version: appVersion }: UpdateProps) => {
     <View
       style={{
         width: "100%",
-        backgroundColor: colors.primary.background,
-        borderTopLeftRadius: 35,
-        borderTopRightRadius: 35,
-        paddingHorizontal: Spacing.LEVEL_3,
-        paddingTop: Spacing.LEVEL_2,
-        gap: Spacing.LEVEL_3
+        paddingHorizontal: Spacing.LEVEL_2,
+        gap: Spacing.LEVEL_4
       }}
     >
       {!version || !version?.needsUpdate ? (
         <View
           style={{
             alignItems: "center",
-            justifyContent: "center",
-            gap: Spacing.LEVEL_2,
-            paddingBottom: Spacing.LEVEL_6
+            paddingVertical: Spacing.LEVEL_8
           }}
         >
           {!version ? (
-            <>
-              <ActivityIndicator
-                style={{
-                  marginTop: Spacing.LEVEL_4
-                }}
-                color={colors.primary.accent}
-              />
-              <Paragraph fontSize="MD" color={colors.secondary.paragraph}>
+            <View style={{ alignItems: "center", gap: Spacing.LEVEL_4 }}>
+              <ActivityIndicator size={16} color={colors.primary.icon} />
+              <Paragraph fontSize="SM" lineHeight="120%">
                 {strings.checkNewVersion()}
               </Paragraph>
-            </>
+            </View>
           ) : (
-            <>
-              <IconTile colors={colors} name="warning-circle" />
-              <View
-                style={{
-                  alignItems: "center",
-                  gap: Spacing.LEVEL_1
-                }}
-              >
-                <Heading fontSize="XL" lineHeight="100%">
-                  {strings.noUpdates()}
-                </Heading>
-                <Paragraph
-                  fontSize="SM"
-                  color={colors.secondary.paragraph}
-                  style={{ textAlign: "center" }}
-                >
-                  {strings.noUpdatesDesc()}
-                </Paragraph>
-              </View>
-            </>
+            <StatusHeader
+              icon="warning-circle"
+              iconPadding={Spacing.LEVEL_1}
+              title={strings.noUpdates()}
+              description={strings.noUpdatesDesc()}
+            />
           )}
         </View>
       ) : (
         <>
-          <View
-            style={{
-              flexDirection: "column",
-              alignItems: "center",
-              gap: Spacing.LEVEL_2,
-              justifyContent: "center"
-            }}
-          >
-            <IconTile colors={colors} name="download-simple" />
-            <View
+          <View>
+            <StatusHeader
+              icon="download-simple"
+              iconPadding={Spacing.LEVEL_1}
+              title={strings.updateAvailable()}
+              description={strings.versionReleased(
+                version.version as string,
+                isGithubRelease ? "github" : "store"
+              )}
+            />
+            <LineSeparator paddingVertical={Spacing.LEVEL_3} />
+
+            <ScrollView
+              nestedScrollEnabled={true}
               style={{
-                justifyContent: "center",
-                gap: Spacing.LEVEL_1
+                width: "100%",
+                maxHeight: height * 0.4
               }}
             >
-              <Heading fontSize="XL" lineHeight="100%">
-                {strings.updateAvailable()}
+              <Heading fontSize="SM" fontFamily="MEDIUM">
+                {strings.releaseNotes()}
               </Heading>
-              <Paragraph fontSize="SM" color={colors.secondary.paragraph}>
-                {strings.versionReleased(
-                  version.version as string,
-                  isGithubRelease ? "github" : "store"
-                )}
-              </Paragraph>
-            </View>
+
+              {version.body ? (
+                <Paragraph
+                  color={colors.secondary.paragraph}
+                  style={{
+                    marginTop: Spacing.LEVEL_2,
+                    marginBottom: Spacing.LEVEL_0,
+                    fontFamily: "monospace",
+                    fontSize: 12,
+                    lineHeight: 20
+                  }}
+                  selectable
+                >
+                  {version.body}
+                </Paragraph>
+              ) : (
+                <View
+                  style={{
+                    marginTop: Spacing.LEVEL_0_6,
+                    gap: Spacing.LEVEL_0
+                  }}
+                >
+                  {notes.map((item) =>
+                    item && item !== "" ? (
+                      <Paragraph
+                        key={item}
+                        fontSize="XS"
+                        lineHeight="120%"
+                        selectable
+                      >
+                        {`• ${item}`}
+                      </Paragraph>
+                    ) : null
+                  )}
+                </View>
+              )}
+            </ScrollView>
           </View>
 
-          <View
-            style={{
-              height: 1,
-              backgroundColor: colors.primary.separator
-            }}
-          />
+          <View style={{ gap: Spacing.LEVEL_2 }}>
+            <Button
+              title={
+                isGithubRelease ? strings.downloadUpdate() : strings.update()
+              }
+              onPress={() => {
+                Linking.openURL(
+                  (isGithubRelease ? GITHUB_URL : STORE_LINK) as string
+                ).catch(console.log);
+              }}
+              type="accent"
+              style={{
+                width: "100%",
+                borderRadius: Radius.S
+              }}
+            />
 
-          <ScrollView
-            nestedScrollEnabled={true}
-            style={{
-              width: "100%",
-              maxHeight: height * 0.4
-            }}
-          >
-            <Heading fontSize="MD" lineHeight="100%">
-              {strings.releaseNotes()}
-            </Heading>
-
-            {version.body ? (
-              <Paragraph
-                color={colors.secondary.paragraph}
-                style={{
-                  marginTop: Spacing.LEVEL_2,
-                  marginBottom: Spacing.LEVEL_0,
-                  fontFamily: "monospace",
-                  fontSize: 12,
-                  lineHeight: 20
-                }}
-                selectable
-              >
-                {version.body}
-              </Paragraph>
-            ) : (
-              <View
-                style={{
-                  marginTop: Spacing.LEVEL_2,
-                  gap: Spacing.LEVEL_0
-                }}
-              >
-                {notes.map((item) =>
-                  item && item !== "" ? (
-                    <Paragraph
-                      key={item}
-                      color={colors.secondary.paragraph}
-                      selectable
-                    >
-                      {`• ${item}`}
-                    </Paragraph>
-                  ) : null
-                )}
-              </View>
-            )}
-          </ScrollView>
-
-          <Button
-            title={
-              isGithubRelease ? strings.downloadUpdate() : strings.update()
-            }
-            onPress={() => {
-              Linking.openURL(
-                (isGithubRelease ? GITHUB_URL : STORE_LINK) as string
-              ).catch(console.log);
-            }}
-            type="accent"
-            style={{
-              width: "100%",
-              borderRadius: Radius.S
-            }}
-          />
-
-          <Paragraph
-            fontSize="XS"
-            color={colors.secondary.paragraph}
-            style={{
-              textAlign: "center"
-            }}
-            onPress={() => {
-              Linking.openURL(GITHUB_PAGE_URL as string).catch(() => {
-                /* empty */
-              });
-            }}
-          >
-            {strings.readReleaseNotes[1]()}{" "}
             <Paragraph
-              color={colors.primary.accent}
-              fontFamily="MEDIUM"
               fontSize="XS"
+              color={colors.secondary.paragraph}
+              style={{
+                textAlign: "center"
+              }}
+              onPress={() => {
+                Linking.openURL(GITHUB_PAGE_URL as string).catch(() => {
+                  /* empty */
+                });
+              }}
             >
-              {strings.readReleaseNotes[2]()}
+              {strings.readReleaseNotes[1]()}{" "}
+              <Paragraph
+                color={colors.primary.accent}
+                fontFamily="MEDIUM"
+                fontSize="XS"
+              >
+                {strings.readReleaseNotes[2]()}
+              </Paragraph>
             </Paragraph>
-          </Paragraph>
+          </View>
         </>
       )}
     </View>

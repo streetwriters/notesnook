@@ -39,8 +39,8 @@ import { useUserStore } from "../../../stores/use-user-store";
 import { eCloseSheet } from "../../../utils/events";
 import AppIcon from "../../ui/AppIcon";
 import { Button } from "../../ui/button";
-import Heading from "../../ui/typography/heading";
 import Paragraph from "../../ui/typography/paragraph";
+import { SheetHeader } from "../sheet-header";
 
 const FEATURE_ICONS: Partial<Record<FeatureId, string>> = {
   storage: "cloud",
@@ -74,51 +74,17 @@ export function PlanLimits() {
     <ScrollView
       style={{
         width: "100%",
-        paddingHorizontal: Spacing.LEVEL_3,
-        paddingVertical: Spacing.LEVEL_4
+        paddingHorizontal: Spacing.LEVEL_2
       }}
       contentContainerStyle={{
         gap: Spacing.LEVEL_3
       }}
     >
-      <View style={{ gap: Spacing.LEVEL_3, width: "100%" }}>
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "flex-start",
-            gap: Spacing.LEVEL_1,
-            width: "100%"
-          }}
-        >
-          <View
-            style={{
-              width: 32,
-              height: 32,
-              borderRadius: Radius.XS,
-              alignItems: "center",
-              justifyContent: "center",
-              backgroundColor: colors.secondary.background
-            }}
-          >
-            <AppIcon
-              name="chart-donut"
-              iconFamily="notesnook"
-              size={16}
-              color={colors.primary.icon}
-            />
-          </View>
-          <View style={{ flex: 1, gap: Spacing.LEVEL_1 }}>
-            <Heading fontSize="XL" lineHeight="100%">
-              {strings.planLimits()}
-            </Heading>
-            <Paragraph fontSize="SM" color={colors.primary.paragraph}>
-              {strings.planLimitsDesc()}
-            </Paragraph>
-          </View>
-        </View>
-
-        <View
-          style={{ height: 1, backgroundColor: colors.primary.separator }}
+      <View style={{ width: "100%" }}>
+        <SheetHeader
+          title={strings.planLimits()}
+          description={strings.planLimitsDesc()}
+          icon="chart-donut"
         />
 
         <View style={{ gap: Spacing.LEVEL_2, width: "100%" }}>

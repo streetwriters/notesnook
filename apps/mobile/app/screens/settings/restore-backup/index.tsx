@@ -25,7 +25,7 @@ import React, { useEffect, useState } from "react";
 import { ActivityIndicator, Platform, View } from "react-native";
 import RNFetchBlob, { ReactNativeBlobUtilStat } from "react-native-blob-util";
 import * as ScopedStorage from "react-native-scoped-storage";
-import { Spacing } from "../../../common/design/spacing";
+import { Radius, Spacing } from "../../../common/design/spacing";
 import filesystem from "../../../common/filesystem";
 import { Button } from "../../../components/ui/button";
 import Heading from "../../../components/ui/typography/heading";
@@ -105,8 +105,14 @@ export const RestoreBackup = () => {
     }: {
       item: ReactNativeBlobUtilStat | ScopedStorage.FileType;
       index: number;
-    }) => <BackupItem item={item} index={index} />,
-    []
+    }) => (
+      <BackupItem
+        item={item}
+        index={index}
+        isLast={index === files.length - 1}
+      />
+    ),
+    [files.length]
   );
 
   return (
@@ -118,7 +124,7 @@ export const RestoreBackup = () => {
               marginBottom: Spacing.LEVEL_2
             }}
             color={colors.primary.accent}
-            size={AppFontSize.sm}
+            fontSize="SM"
             fontFamily="MEDIUM"
           >
             {strings.recentBackups()}
@@ -134,10 +140,7 @@ export const RestoreBackup = () => {
                 paddingHorizontal: 50
               }}
             >
-              <ActivityIndicator
-                color={colors.primary.accent}
-                size={AppFontSize.lg}
-              />
+              <ActivityIndicator color={colors.primary.accent} size={24} />
             </View>
           ) : (
             <View
@@ -183,10 +186,12 @@ export const RestoreBackup = () => {
 
 const BackupItem = ({
   item,
-  index
+  index,
+  isLast
 }: {
   item: ReactNativeBlobUtilStat | ScopedStorage.FileType;
   index: number;
+  isLast: boolean;
 }) => {
   const { colors } = useThemeColors();
   const itemName = (
@@ -205,25 +210,23 @@ const BackupItem = ({
         borderRadius: 0,
         flexDirection: "row",
         gap: Spacing.LEVEL_1,
-        paddingVertical: Spacing.LEVEL_2,
-        borderBottomWidth: 1,
+        paddingTop: index === 0 ? 0 : Spacing.LEVEL_2,
+        paddingBottom: Spacing.LEVEL_2,
+        borderBottomWidth: isLast ? 0 : 1,
         borderBottomColor: colors.primary.separator
       }}
     >
       <View
         style={{
           flexShrink: 1,
-          gap: Spacing.LEVEL_1
+          gap: Spacing.LEVEL_0_6
         }}
       >
-        <Heading size={AppFontSize.md}>{itemName}</Heading>
+        <Heading fontSize="MD">{itemName}</Heading>
 
-        <Paragraph
-          size={AppFontSize.xs}
-          color={colors.secondary.paragraph}
-          style={{ width: "100%", maxWidth: "100%" }}
-        >
-          {strings.created()}: {getFormattedDate(item?.lastModified, "date-time")}
+        <Paragraph fontSize="XS" lineHeight="120%">
+          {strings.created()}:{" "}
+          {getFormattedDate(item?.lastModified, "date-time")}
           {" • "}
           {formatBytes((item as ReactNativeBlobUtilStat).size)}
         </Paragraph>
@@ -231,9 +234,11 @@ const BackupItem = ({
       <Button
         title={strings.restore()}
         type="plain-outline"
+        fontSize={AppFontSize.sm}
         style={{
           paddingHorizontal: Spacing.LEVEL_2,
-          paddingVertical: Spacing.LEVEL_1
+          paddingVertical: Spacing.LEVEL_0_6,
+          borderRadius: Radius.XS
         }}
         onPress={() => {
           restoreBackup({

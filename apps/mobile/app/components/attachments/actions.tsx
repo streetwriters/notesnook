@@ -23,7 +23,7 @@ import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
 import Clipboard from "@react-native-clipboard/clipboard";
 import React, { RefObject, useEffect, useState } from "react";
-import { TextInput, View } from "react-native";
+import { ActivityIndicator, TextInput, View } from "react-native";
 import { ActionSheetRef } from "react-native-actions-sheet";
 import { ScrollView } from "react-native-gesture-handler";
 import { db } from "../../common/database";
@@ -48,7 +48,6 @@ import {
   eDBItemUpdate,
   eOnLoadNote
 } from "../../utils/events";
-import { AppFontSize } from "../../utils/size";
 import { Dialog } from "../dialog";
 import { presentDialog } from "../dialog/functions";
 import { openNote } from "../list-items/note/wrapper";
@@ -115,7 +114,7 @@ const Actions = ({
           type: attachment.mimeType.startsWith("image") ? "image" : "file"
         });
       },
-      icon: "upload-simple"
+      icon: "upload"
     },
     {
       name: strings.fileCheck(),
@@ -124,7 +123,10 @@ const Actions = ({
           name: strings.fileCheck()
         });
         const result = await filesystem.checkAttachment(attachment.hash);
-        if (!result) return;
+        if (!result) {
+          setLoading({});
+          return;
+        }
 
         if (result.failed) {
           db.attachments.markAsFailed(attachment.id, result.failed);
@@ -150,7 +152,7 @@ const Actions = ({
           name: undefined
         });
       },
-      icon: "file"
+      icon: "shield-check"
     },
     {
       name: strings.rename(),
@@ -167,6 +169,7 @@ const Actions = ({
                 {
                   name: "name",
                   defaultValue: attachment.filename,
+                  label: strings.enterTitle(),
                   placeholder: strings.enterTitle(),
                   ref: React.createRef<TextInput | null>(),
                   validators: [validators.required(strings.nameIsRequired())]
@@ -195,7 +198,8 @@ const Actions = ({
                 }
               }
             },
-            positiveText: strings.rename()
+            positiveText: strings.save(),
+            negativeText: strings.cancel()
           });
         }, 500);
       },
@@ -211,7 +215,7 @@ const Actions = ({
             paragraph: strings.deleteAttachmentConfirm(),
             positiveText: strings.yes(),
             negativeText: strings.no(),
-            positiveType: "errorShade",
+            positiveType: "destructive",
             positivePress: async () => {
               try {
                 const relations = await db.relations
@@ -257,7 +261,7 @@ const Actions = ({
           });
         }, 500);
       },
-      icon: "trash"
+      icon: "trash-simple"
     }
   ];
 
@@ -285,81 +289,102 @@ const Actions = ({
       <Dialog context={contextId} />
       <SheetProvider context={contextId} />
       <View
-        style={{
-          paddingHorizontal: Spacing.LEVEL_3,
-          paddingTop: Spacing.LEVEL_4,
-          gap: Spacing.LEVEL_1
-        }}
+        style={{ paddingHorizontal: Spacing.LEVEL_2, gap: Spacing.LEVEL_3 }}
       >
-        <Heading fontSize="LG">{filename}</Heading>
+        <View style={{ gap: Spacing.LEVEL_1_10 }}>
+          <Heading fontSize="XL">{filename}</Heading>
 
-        <View
-          style={{
-            flexDirection: "row",
-            gap: Spacing.LEVEL_1,
-            alignItems: "center"
-          }}
-        >
-          <Paragraph fontSize="XS" color={colors.secondary.paragraph}>
-            {attachment.mimeType}
-          </Paragraph>
-          <Paragraph fontSize="XS">•</Paragraph>
-          <Paragraph size={AppFontSize.xs} color={colors.secondary.paragraph}>
-            {formatBytes(attachment.size)}
-          </Paragraph>
-          <Paragraph fontSize="XS">•</Paragraph>
-          {notes.length ? (
-            <Paragraph fontSize="XS" color={colors.secondary.paragraph}>
-              {strings.notes(notes.length)}
-            </Paragraph>
-          ) : null}
-          <Paragraph fontSize="XS">•</Paragraph>
-          <Paragraph
-            onPress={() => {
-              Clipboard.setString(attachment.hash);
-              ToastManager.show({
-                type: "success",
-                heading: strings.hashCopied(),
-                context: "local"
-              });
-            }}
-            fontSize="XS"
-            color={colors.secondary.paragraph}
-          >
-            <AppIcon
-              name="copy"
-              size={10}
-              color={colors.secondary.paragraph}
-              iconFamily="notesnook"
-            />{" "}
-            {attachment.hash}
-          </Paragraph>
-        </View>
-
-        <LineSeparator paddingVertical={Spacing.LEVEL_2} />
-
-        <DateMeta item={attachment} />
-      </View>
-
-      {notes && notes.length > 0 ? (
-        <>
-          <LineSeparator
-            paddingHorizontal={Spacing.LEVEL_3}
-            paddingVertical={Spacing.LEVEL_3}
-          />
           <View
             style={{
-              paddingHorizontal: Spacing.LEVEL_3,
-              gap: Spacing.LEVEL_2
+              flexDirection: "row",
+              gap: Spacing.LEVEL_1,
+              alignItems: "center"
             }}
           >
-            <>
-              <Heading size={AppFontSize.sm}>
-                {strings.notes(notes.length)}
+            {[
+              attachment.mimeType,
+              formatBytes(attachment.size),
+              notes.length ? strings.notes(notes.length) : undefined
+            ].map((value) =>
+              value ? (
+                <React.Fragment key={value}>
+                  <Paragraph
+                    fontSize="XS"
+                    lineHeight="100%"
+                    numberOfLines={1}
+                    style={{ flexShrink: 1 }}
+                  >
+                    {value}
+                  </Paragraph>
+                  <View
+                    style={{
+                      width: 1,
+                      alignSelf: "stretch",
+                      backgroundColor: colors.primary.border
+                    }}
+                  />
+                </React.Fragment>
+              ) : null
+            )}
+            <Pressable
+              type="transparent"
+              onPress={() => {
+                Clipboard.setString(attachment.hash);
+                ToastManager.show({
+                  type: "success",
+                  heading: strings.hashCopied(),
+                  context: "local"
+                });
+              }}
+              style={{
+                flexDirection: "row",
+                gap: Spacing.LEVEL_0,
+                width: "auto",
+                flexShrink: 1
+              }}
+            >
+              <AppIcon
+                name="copy"
+                size={12}
+                color={colors.primary.accent}
+                iconFamily="notesnook"
+              />
+              <Paragraph
+                fontSize="XS"
+                lineHeight="100%"
+                numberOfLines={1}
+                style={{ flexShrink: 1 }}
+              >
+                {attachment.hash}
+              </Paragraph>
+            </Pressable>
+          </View>
+        </View>
+
+        <LineSeparator />
+
+        {failed ? (
+          <Notice type="alert" text={strings.fileCheckFailed(failed)} />
+        ) : null}
+
+        <DateMeta item={attachment} compact />
+
+        <LineSeparator />
+
+        {notes.length > 0 ? (
+          <>
+            <View style={{ gap: Spacing.LEVEL_1 }}>
+              <Heading
+                fontSize="XS"
+                fontFamily="MEDIUM"
+                color={colors.primary.accent}
+              >
+                {strings.dataTypesPluralCamelCase.note()}
               </Heading>
 
               {notes.map((item) => (
                 <Pressable
+                  type="transparent"
                   onPress={async () => {
                     eSendEvent(eCloseSheet, contextId);
                     close?.();
@@ -368,91 +393,86 @@ const Actions = ({
                     openNote(item, (item as any).type === "trash");
                   }}
                   style={{
-                    alignItems: "flex-start"
+                    flexDirection: "row",
+                    justifyContent: "flex-start",
+                    gap: Spacing.LEVEL_0
                   }}
                   key={item.id}
                 >
-                  <Paragraph fontSize="XS">{item.title}</Paragraph>
+                  <AppIcon
+                    name="file-text"
+                    iconFamily="notesnook"
+                    size={16}
+                    color={colors.primary.icon}
+                  />
+                  <Paragraph
+                    fontSize="XS"
+                    lineHeight="120%"
+                    numberOfLines={1}
+                    style={{ flexShrink: 1 }}
+                  >
+                    {item.title}
+                  </Paragraph>
                 </Pressable>
               ))}
-            </>
-          </View>
-        </>
-      ) : null}
-
-      <LineSeparator
-        paddingHorizontal={Spacing.LEVEL_3}
-        paddingVertical={Spacing.LEVEL_3}
-      />
-
-      <View
-        style={{
-          gap: Spacing.LEVEL_2
-        }}
-      >
-        {actions.map((item) => (
-          <Pressable
-            key={item.name}
-            onPress={item.onPress}
-            type="plain"
-            style={{
-              borderRadius: 0,
-              flexDirection: "row",
-              width: "100%",
-              gap: Spacing.LEVEL_1,
-              justifyContent: "flex-start",
-              paddingHorizontal: Spacing.LEVEL_3
-            }}
-          >
-            <View
-              style={{
-                width: 32,
-                height: 32,
-                backgroundColor: colors.secondary.background,
-                borderRadius: Radius.XS,
-                justifyContent: "center",
-                alignItems: "center"
-              }}
-            >
-              <AppIcon
-                color={
-                  item.icon === "trash"
-                    ? colors.error.accent
-                    : colors.primary.icon
-                }
-                name={item.icon}
-                iconFamily="notesnook"
-                size={16}
-              />
             </View>
 
-            <Paragraph
-              color={
-                item.icon === "trash"
-                  ? colors.error.accent
-                  : colors.primary.heading
-              }
-              fontSize="SM"
-              fontFamily="MEDIUM"
-            >
-              {item.name}
-            </Paragraph>
-          </Pressable>
-        ))}
-      </View>
-
-      <View
-        style={{
-          paddingHorizontal: Spacing.LEVEL_3
-        }}
-      >
-        {failed ? (
-          <Notice
-            type="alert"
-            text={strings.fileCheckFailed(failed)}
-            size="small"
-          />
+            <LineSeparator />
+          </>
         ) : null}
+
+        <View style={{ gap: Spacing.LEVEL_2 }}>
+          <Heading
+            fontSize="XS"
+            fontFamily="MEDIUM"
+            color={colors.primary.accent}
+          >
+            {strings.actionsHeading()}
+          </Heading>
+
+          <View style={{ flexDirection: "row", gap: Spacing.LEVEL_1 }}>
+            {actions.map((item) => (
+              <Pressable
+                key={item.name}
+                onPress={item.onPress}
+                type="transparent"
+                disabled={loading.name === item.name}
+                style={{ flex: 1, gap: Spacing.LEVEL_0_6 }}
+              >
+                <View
+                  style={{
+                    width: "100%",
+                    padding: Spacing.LEVEL_1_10,
+                    backgroundColor: colors.secondary.background,
+                    borderRadius: Radius.XS,
+                    alignItems: "center"
+                  }}
+                >
+                  {loading.name === item.name ? (
+                    <ActivityIndicator
+                      size={16}
+                      color={colors.primary.accent}
+                    />
+                  ) : (
+                    <AppIcon
+                      color={
+                        item.icon === "trash-simple"
+                          ? colors.error.icon
+                          : colors.primary.icon
+                      }
+                      name={item.icon}
+                      iconFamily="notesnook"
+                      size={16}
+                    />
+                  )}
+                </View>
+                <Paragraph fontSize="XXS" lineHeight="100%" numberOfLines={1}>
+                  {item.name}
+                </Paragraph>
+              </Pressable>
+            ))}
+          </View>
+        </View>
       </View>
     </ScrollView>
   );

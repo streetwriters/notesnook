@@ -20,6 +20,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import { Debug, IssueReportResponse } from "@notesnook/core";
 import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
+import Clipboard from "@react-native-clipboard/clipboard";
 import React, { useRef, useState } from "react";
 import { Linking, Platform, View } from "react-native";
 import Config from "react-native-config";
@@ -36,15 +37,15 @@ import PremiumService from "../../../services/premium";
 import { useUserStore } from "../../../stores/use-user-store";
 import { eCloseSheet } from "../../../utils/events";
 import { openLinkInBrowser } from "../../../utils/functions";
-import AppIcon from "../../ui/AppIcon";
 import { Button } from "../../ui/button";
 import {
   createFormRef,
   FormInput,
   validators
 } from "../../ui/input/form-input";
-import Heading from "../../ui/typography/heading";
 import Paragraph from "../../ui/typography/paragraph";
+import { SheetHeader } from "../sheet-header";
+import { StatusHeader } from "../sheet-header/status-header";
 
 export const Issue = ({
   defaultTitle,
@@ -153,93 +154,53 @@ Github Release: ${Config.GITHUB_RELEASE === "true" ? "Yes" : "No"}`,
     <View
       style={{
         width: "100%",
-        backgroundColor: colors.primary.background,
-        borderTopLeftRadius: 35,
-        borderTopRightRadius: 35,
-        paddingHorizontal: Spacing.LEVEL_3,
-        paddingTop: Spacing.LEVEL_2,
-        gap: Spacing.LEVEL_3
+        paddingHorizontal: Spacing.LEVEL_2
       }}
     >
       {done ? (
-        <View
-          style={{
-            justifyContent: "center",
-            alignItems: "center",
-            gap: Spacing.LEVEL_0
-          }}
-        >
-          <Heading>{responseInfo?.title}</Heading>
-          <Paragraph selectable={true}>{responseInfo?.message}</Paragraph>
+        <View style={{ gap: Spacing.LEVEL_4 }}>
+          <StatusHeader
+            success
+            title={responseInfo?.title}
+            description={
+              responseInfo ? (
+                <RichText text={responseInfo.message} />
+              ) : undefined
+            }
+          />
 
           <Button
             title={responseInfo?.positiveButtonText || strings.done()}
             onPress={() => {
               if (responseInfo?.url) {
-                Linking.openURL(responseInfo?.url);
+                Clipboard.setString(responseInfo.url);
+                ToastManager.show({
+                  heading: strings.linkCopied(),
+                  type: "success"
+                });
               }
               eSendEvent(eCloseSheet);
             }}
-            style={{
-              marginTop: Spacing.LEVEL_2
-            }}
+            style={{ borderRadius: Radius.S }}
             type="accent"
             width="100%"
           />
         </View>
       ) : (
         <>
-          <View
-            style={{
-              flexDirection: "row",
-              alignItems: "flex-start",
-              gap: Spacing.LEVEL_1
-            }}
-          >
-            <View
-              style={{
-                width: 32,
-                height: 32,
-                borderRadius: Radius.XS,
-                alignItems: "center",
-                justifyContent: "center",
-                backgroundColor: colors.error.background
-              }}
-            >
-              <AppIcon
-                name="warning-circle"
-                iconFamily="notesnook"
-                size={16}
-                color={colors.error.accent}
-              />
-            </View>
-
-            <View
-              style={{
-                flex: 1,
-                justifyContent: "center",
-                gap: Spacing.LEVEL_1
-              }}
-            >
-              <Heading fontSize="XL" lineHeight="100%">
-                {issueTitle || strings.issueTitle()}
-              </Heading>
-              <Paragraph fontSize="SM" color={colors.secondary.paragraph}>
-                {issueTitle ? strings.issueDesc() : strings.issueDesc2()}
-              </Paragraph>
-            </View>
-          </View>
-
-          <View
-            style={{
-              height: 1,
-              backgroundColor: colors.primary.separator
-            }}
+          <SheetHeader
+            title={issueTitle || strings.issueTitle()}
+            description={
+              issueTitle ? strings.issueDesc() : strings.issueDesc2()
+            }
+            icon="warning-circle"
+            iconColor={colors.error.accent}
+            iconBackground={colors.error.background}
           />
 
           <View
             style={{
-              gap: Spacing.LEVEL_3
+              gap: Spacing.LEVEL_4
             }}
           >
             <View
@@ -255,9 +216,6 @@ Github Release: ${Config.GITHUB_RELEASE === "true" ? "Yes" : "No"}`,
                 defaultValue={title.current}
                 validators={[validators.required(strings.allFieldsRequired())]}
                 onChangeText={(v) => (title.current = v)}
-                containerStyle={{
-                  borderRadius: Radius.XS
-                }}
               />
 
               <FormInput
@@ -271,70 +229,151 @@ Github Release: ${Config.GITHUB_RELEASE === "true" ? "Yes" : "No"}`,
                 validators={[validators.required(strings.allFieldsRequired())]}
                 onChangeText={(v) => (body.current = v)}
                 containerStyle={{
-                  borderRadius: Radius.XS,
                   alignItems: "flex-start"
                 }}
                 inputStyle={{
-                  minHeight: 100
+                  minHeight: 74
                 }}
               />
             </View>
 
-            <Button
-              onPress={onPress}
-              title={loading ? null : strings.submit()}
-              loading={loading}
-              width="100%"
-              type="error"
+            <View
               style={{
+                backgroundColor: colors.secondary.background,
                 borderRadius: Radius.S,
-                borderColor: colors.error.border
-              }}
-            />
-
-            <Paragraph
-              color={colors.secondary.paragraph}
-              fontSize="XS"
-              style={{
-                textAlign: "center"
+                padding: Spacing.LEVEL_2,
+                gap: Spacing.LEVEL_0
               }}
             >
-              {strings.issueNotice[0]()}{" "}
-              <Paragraph
-                onPress={() => {
-                  Linking.openURL(
-                    "https://github.com/streetwriters/notesnook/issues"
-                  );
-                }}
-                fontSize="XS"
-                fontFamily="MEDIUM"
+              {[
+                { label: strings.appVersion(), value: getVersion() },
+                {
+                  label: strings.platform(),
+                  value: `${Platform.OS === "ios" ? "iOS" : "Android"} ${getSystemVersion()}`
+                },
+                {
+                  label: strings.model(),
+                  value: `${getBrand()} ${getModel()}`
+                }
+              ].map((item) => (
+                <View
+                  key={item.label}
+                  style={{
+                    flexDirection: "row",
+                    justifyContent: "space-between",
+                    gap: Spacing.LEVEL_2
+                  }}
+                >
+                  <Paragraph fontSize="XS" color={colors.secondary.paragraph}>
+                    {item.label}
+                  </Paragraph>
+                  <Paragraph
+                    fontSize="XS"
+                    fontFamily="MEDIUM"
+                    color={colors.primary.heading}
+                    style={{ flexShrink: 1 }}
+                  >
+                    {item.value}
+                  </Paragraph>
+                </View>
+              ))}
+            </View>
+
+            <View style={{ gap: Spacing.LEVEL_2 }}>
+              <Button
+                onPress={onPress}
+                title={loading ? null : strings.submit()}
+                loading={loading}
+                width="100%"
+                type="accent"
                 style={{
-                  color: colors.primary.accent
+                  borderRadius: Radius.S
+                }}
+              />
+
+              <Paragraph
+                color={colors.secondary.paragraph}
+                fontSize="XS"
+                lineHeight="130%"
+                style={{
+                  textAlign: "center"
                 }}
               >
-                Github.
-              </Paragraph>{" "}
-              {strings.issueNotice[1]()}{" "}
-              <Paragraph
-                style={{
-                  color: colors.primary.accent
-                }}
-                fontSize="XS"
-                fontFamily="MEDIUM"
-                onPress={async () => {
-                  try {
-                    await openLinkInBrowser("https://discord.gg/zQBK97EE22");
-                  } catch (e) {
-                    console.error(e);
-                  }
-                }}
-              >
-                {strings.issueNotice[2]()}
+                {strings.issueNotice[0]()}{" "}
+                <Paragraph
+                  onPress={() => {
+                    Linking.openURL(
+                      "https://github.com/streetwriters/notesnook/issues"
+                    );
+                  }}
+                  fontSize="XS"
+                  fontFamily="MEDIUM"
+                  style={{
+                    color: colors.primary.accent
+                  }}
+                >
+                  Github.
+                </Paragraph>{" "}
+                {strings.issueNotice[1]()}{" "}
+                <Paragraph
+                  style={{
+                    color: colors.primary.accent
+                  }}
+                  fontSize="XS"
+                  fontFamily="MEDIUM"
+                  onPress={async () => {
+                    try {
+                      await openLinkInBrowser("https://discord.gg/zQBK97EE22");
+                    } catch (e) {
+                      console.error(e);
+                    }
+                  }}
+                >
+                  {strings.issueNotice[2]()}
+                </Paragraph>
               </Paragraph>
-            </Paragraph>
+            </View>
           </View>
         </>
       )}
     </View>
+  );
+};
+
+const RICH_TEXT_PATTERN = /(\[[^\]]+\]\([^)]+\)|\*\*[^*]+\*\*)/g;
+
+const RichText = ({ text }: { text: string }) => {
+  const { colors } = useThemeColors();
+
+  return (
+    <>
+      {text.split(RICH_TEXT_PATTERN).map((part, index) => {
+        const link = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part);
+        if (link) {
+          return (
+            <Paragraph
+              key={index}
+              fontSize="SM"
+              color={colors.primary.accent}
+              onPress={() => {
+                Linking.openURL(link[2]).catch(() => {
+                  /* empty */
+                });
+              }}
+            >
+              {link[1]}
+            </Paragraph>
+          );
+        }
+        if (part.startsWith("**")) {
+          return (
+            <Paragraph key={index} fontSize="SM" fontFamily="SEMI_BOLD">
+              {part.slice(2, -2)}
+            </Paragraph>
+          );
+        }
+        return part;
+      })}
+    </>
   );
 };

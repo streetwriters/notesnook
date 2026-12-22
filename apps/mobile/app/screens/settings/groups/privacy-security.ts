@@ -68,6 +68,7 @@ export const getPrivacySecurityGroup = (): SettingSection => ({
       type: "input",
       name: strings.corsBypass(),
       description: strings.corsBypassDesc(),
+      inputLabel: strings.corsProxyUrl(),
       validators: [validators.url()],
       inputProperties: {
         defaultValue: "https://cors.notesnook.com",
@@ -133,6 +134,9 @@ export const getPrivacySecurityGroup = (): SettingSection => ({
                   title: isRevoking
                     ? strings.revokeBiometricUnlock()
                     : strings.enableBiometricUnlock(),
+                  paragraph: isRevoking
+                    ? strings.revokeBiometricUnlockDesc()
+                    : undefined,
                   buttonTitle: isRevoking ? strings.revoke() : strings.enable(),
                   positiveButtonType: "accent"
                 });
@@ -182,7 +186,7 @@ export const getPrivacySecurityGroup = (): SettingSection => ({
                   requestType: VaultRequestType.ClearVault,
                   title: strings.clearVault() + "?",
                   buttonTitle: strings.clear(),
-                  positiveButtonType: "accent",
+                  positiveButtonType: "destructive",
                   icon: "warning-circle"
                 });
               }
@@ -191,7 +195,7 @@ export const getPrivacySecurityGroup = (): SettingSection => ({
               id: "delete-vault",
               name: strings.deleteVault(),
               description: strings.deleteVaultDesc(),
-              icon: "trash",
+              icon: "trash-simple",
               iconFamily: "notesnook",
               type: "danger",
               useHook: useVaultStatus,
@@ -202,7 +206,7 @@ export const getPrivacySecurityGroup = (): SettingSection => ({
                   requestType: VaultRequestType.DeleteVault,
                   title: strings.deleteVault() + "?",
                   buttonTitle: strings.delete(),
-                  positiveButtonType: "accent",
+                  positiveButtonType: "destructive",
                   icon: "warning-circle"
                 });
               }
@@ -243,7 +247,7 @@ export const getPrivacySecurityGroup = (): SettingSection => ({
               id: "app-lock-mode",
               name: strings.enableAppLock(),
               description: strings.appLockDesc(),
-              icon: "lock",
+              icon: "lock-simple",
               iconFamily: "notesnook",
               type: "switch",
               property: "appLockEnabled",
@@ -288,7 +292,6 @@ export const getPrivacySecurityGroup = (): SettingSection => ({
               description: strings.appLockTimeoutDesc(),
               icon: "clock",
               iconFamily: "notesnook",
-              isModal: true,
               modifer: async () => {
                 if (await verifyUserWithApplock()) {
                   AppLockTimeout.present();
@@ -310,14 +313,13 @@ export const getPrivacySecurityGroup = (): SettingSection => ({
                 return verifyUserWithApplock();
               },
               property: "appLockHasPasswordSecurity",
-              isModal: true,
               modifer: () => {
                 AppLockPassword.present("create");
               }
             },
             {
               id: "app-lock-pass-change",
-              icon: "numpad",
+              icon: "arrow-counter-clockwise",
               iconFamily: "notesnook",
               name: strings.changeAppLockPassword(),
               description: strings.changeAppLockPasswordDesc(),
@@ -327,7 +329,6 @@ export const getPrivacySecurityGroup = (): SettingSection => ({
                 );
               },
               property: "appLockHasPasswordSecurity",
-              isModal: true,
               modifer: () => {
                 AppLockPassword.present("change");
               }
@@ -344,7 +345,6 @@ export const getPrivacySecurityGroup = (): SettingSection => ({
               icon: "backspace",
               iconFamily: "notesnook",
               property: "appLockHasPasswordSecurity",
-              isModal: true,
               modifer: () => {
                 AppLockPassword.present("remove");
               }

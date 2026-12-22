@@ -34,7 +34,6 @@ import usePricingPlans, {
   PricingPlan
 } from "../../hooks/use-pricing-plans";
 import PremiumService from "../../services/premium";
-import { getElevationStyle } from "../../utils/elevation";
 import { AppFontSize, defaultBorderRadius } from "../../utils/size";
 import AppIcon from "../ui/AppIcon";
 import { Button } from "../ui/button";
@@ -91,12 +90,12 @@ export const PricingPlanCard = ({
   return (
     <View
       style={{
-        ...getElevationStyle(3),
         backgroundColor: colors.secondary.background,
         borderWidth: 1,
         borderColor: colors.primary.border,
         borderRadius: Radius.LG,
-        padding: 16,
+        paddingHorizontal: Spacing.LEVEL_3,
+        paddingVertical: Spacing.LEVEL_4,
         flexShrink: isTablet ? 1 : undefined,
         flexDirection: "column",
         justifyContent: "space-between",
@@ -183,7 +182,9 @@ export const PricingPlanCard = ({
           </View>
         </View>
 
-        <Paragraph>{plan.description}</Paragraph>
+        <Paragraph lineHeight="100%" fontSize="SM">
+          {plan.description}
+        </Paragraph>
 
         <View
           style={{
@@ -231,7 +232,7 @@ export const PricingPlanCard = ({
           }}
         >
           {Object.keys(PlanOverView[plan.id as keyof typeof PlanOverView]).map(
-            (item) => (
+            (item, index, items) => (
               <View
                 key={item + plan.id}
                 style={{
@@ -239,13 +240,16 @@ export const PricingPlanCard = ({
                   width: "100%",
                   justifyContent: "space-between",
                   borderBottomColor: colors.primary.border,
-                  borderBottomWidth: 1,
-                  paddingBottom: Spacing.LEVEL_2
+                  alignItems: "center",
+                  borderBottomWidth: index === items.length - 1 ? 0 : 1,
+                  paddingBottom:
+                    index === items.length - 1 ? 0 : Spacing.LEVEL_2
                 }}
               >
                 <View
                   style={{
                     flexDirection: "row",
+                    alignItems: "center",
                     gap: Spacing.LEVEL_1
                   }}
                 >
@@ -258,9 +262,9 @@ export const PricingPlanCard = ({
                           : "image-outline"
                     }
                     iconFamily="notesnook"
-                    size={AppFontSize.lg}
+                    size={16}
                   />
-                  <Paragraph size={AppFontSize.sm}>
+                  <Paragraph fontSize="SM" lineHeight="100%">
                     {strings[item as "storage" | "hdImages" | "fileSize"]()}
                   </Paragraph>
                 </View>
@@ -281,7 +285,8 @@ export const PricingPlanCard = ({
           title={strings.selectPlan()}
           type={plan.id === "pro" ? "accent" : "tertiary"}
           style={{
-            width: "100%"
+            width: "100%",
+            borderRadius: Radius.S
           }}
           onPress={() => {
             if (isNotReady) return;

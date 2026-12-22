@@ -77,7 +77,6 @@ export const getHelpSupportGroup = (): SettingSection => ({
       description: strings.downloadDebugLogsDesc(),
       icon: "bug-droid",
       iconFamily: "notesnook",
-      isModal: true,
       modifer: () => {
         DownloadLogs.present();
       }

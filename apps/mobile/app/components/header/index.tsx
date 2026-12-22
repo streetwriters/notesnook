@@ -118,7 +118,7 @@ export const Header = ({
             justifyContent: "space-between",
             borderRadius: Radius.XS,
             paddingHorizontal: style?.backgroundColor ? 0 : Spacing.LEVEL_2,
-            paddingVertical: Spacing.LEVEL_3,
+            paddingVertical: canGoBack ? Spacing.LEVEL_1_10 : Spacing.LEVEL_3,
             backgroundColor: colors.secondary.background,
             alignItems: "center"
           },
@@ -136,8 +136,9 @@ export const Header = ({
               Navigation.popToTop();
             }}
             padding={canGoBack ? Spacing.LEVEL_1 : undefined}
+            style={canGoBack ? { marginLeft: -Spacing.LEVEL_1 } : undefined}
             size={FontSizes.MD}
-            name={canGoBack ? "arrow-back" : "menu"}
+            name={canGoBack ? "arrow-left" : "menu"}
             iconFamily="notesnook"
             color={colors.primary.icon}
           />
@@ -153,11 +154,7 @@ export const Header = ({
             }}
           />
         ) : (
-          <Heading
-            fontSize="XL"
-            lineHeight="100%"
-            fontFamily={canGoBack ? "MEDIUM" : "SEMI_BOLD"}
-          >
+          <Heading fontSize="XL" lineHeight="100%">
             {selectionMode
               ? strings.itemsSelected(selectedItemsList.length)
               : title}
@@ -167,11 +164,12 @@ export const Header = ({
         <View
           style={{
             flexDirection: "row",
-            alignItems: "center"
+            alignItems: "center",
+            marginRight: canGoBack ? -Spacing.LEVEL_1 : 0
           }}
         >
           {rightButton ? (
-            <IconButton {...rightButton} color={colors.primary.icon} />
+            <IconButton color={colors.primary.icon} {...rightButton} />
           ) : !hasSearch ? (
             <View
               style={{

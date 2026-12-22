@@ -35,9 +35,10 @@ export type SettingSection = {
     | "input-selector"
     | "dropdown-selector"
     | "group";
-  headerBottomBorder?: boolean;
   name?: string | ((current?: unknown) => string);
   description?: string | ((current: unknown) => string);
+  /** Extra details shown in a dialog from an info icon beside the name. */
+  info?: string;
   icon?: string;
   iconFamily?: IconProps["iconFamily"];
   iconSize?: number;

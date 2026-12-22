@@ -22,15 +22,18 @@ import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
 import React from "react";
 import { ScrollView, useWindowDimensions, View } from "react-native";
-import Icon from "react-native-vector-icons/MaterialCommunityIcons";
 //@ts-ignore
 import usePricingPlans from "../../hooks/use-pricing-plans";
 import { AppFontSize } from "../../utils/size";
+import AppIcon from "../ui/AppIcon";
 import { Button } from "../ui/button";
 import Heading from "../ui/typography/heading";
 import Paragraph from "../ui/typography/paragraph";
 import { Steps } from "./common";
 import { Radius, Spacing } from "../../common/design/spacing";
+
+const FEATURE_COLUMN_WIDTH = 120;
+const PLAN_COLUMN_WIDTH = 84;
 
 export const ComparePlans = React.memo(
   (props: {
@@ -56,8 +59,7 @@ export const ComparePlans = React.memo(
           style={{
             flexDirection: "row",
             alignItems: "center",
-            width: "100%",
-            gap: 10
+            width: "100%"
           }}
         >
           {[
@@ -70,7 +72,7 @@ export const ComparePlans = React.memo(
             <View
               key={column.id}
               style={{
-                width: index === 0 ? 150 : 120,
+                width: index === 0 ? FEATURE_COLUMN_WIDTH : PLAN_COLUMN_WIDTH,
                 paddingHorizontal: Spacing.LEVEL_1,
                 paddingVertical: Spacing.LEVEL_2,
                 backgroundColor:
@@ -90,19 +92,19 @@ export const ComparePlans = React.memo(
               key={`${item[0] + item[1]}`}
               style={{
                 flexDirection: "row",
-                alignItems: "center",
-                width: "100%",
-                gap: 10
+                width: "100%"
               }}
             >
               {item.map((featureItem, index) => (
                 <View
                   style={{
-                    width: index === 0 ? 150 : 120,
+                    width:
+                      index === 0 ? FEATURE_COLUMN_WIDTH : PLAN_COLUMN_WIDTH,
                     paddingHorizontal: Spacing.LEVEL_1,
                     paddingVertical: Spacing.LEVEL_2,
                     backgroundColor:
                       index === 0 ? colors.secondary.background : undefined,
+                    justifyContent: "center",
                     borderBottomWidth: index === 0 ? 1 : undefined,
                     borderBottomColor: colors.primary.border
                   }}
@@ -116,7 +118,7 @@ export const ComparePlans = React.memo(
                     <>
                       {typeof featureItem.caption === "string" ||
                       typeof featureItem.caption === "number" ? (
-                        <Paragraph>
+                        <Paragraph fontSize="XS" color={colors.primary.heading}>
                           {featureItem.caption === "infinity"
                             ? "∞"
                             : featureItem.caption}
@@ -124,10 +126,11 @@ export const ComparePlans = React.memo(
                       ) : typeof featureItem.caption === "boolean" ? (
                         <>
                           {featureItem.caption === true ? (
-                            <Icon
+                            <AppIcon
                               color={colors.primary.accent}
-                              size={AppFontSize.sm}
+                              size={16}
                               name="check"
+                              iconFamily="notesnook"
                             />
                           ) : (
                             <Paragraph color={colors.secondary.paragraph}>
@@ -148,8 +151,7 @@ export const ComparePlans = React.memo(
           style={{
             flexDirection: "row",
             alignItems: "center",
-            width: "100%",
-            gap: 10
+            width: "100%"
           }}
         >
           {["features", "free", "essential", "pro", "believer"].map(
@@ -157,7 +159,7 @@ export const ComparePlans = React.memo(
               <View
                 key={plan + "btn"}
                 style={{
-                  width: index === 0 ? 150 : 120,
+                  width: index === 0 ? FEATURE_COLUMN_WIDTH : PLAN_COLUMN_WIDTH,
                   paddingHorizontal: Spacing.LEVEL_1
                 }}
               >

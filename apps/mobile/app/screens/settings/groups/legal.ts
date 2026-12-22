@@ -60,8 +60,7 @@ export const getLegalGroup = (): SettingSection => ({
       component: "licenses",
       description: strings.ossLibs(),
       icon: "file-dashed",
-      iconFamily: "notesnook",
-      headerBottomBorder: true
+      iconFamily: "notesnook"
     }
   ]
 });

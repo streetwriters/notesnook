@@ -26,6 +26,9 @@ import { DraxProvider, DraxScrollView } from "react-native-drax";
 import Animated, { FadeInDown, FadeOutDown } from "react-native-reanimated";
 import { Spacing } from "../../../../common/design/spacing";
 import PaywallSheet from "../../../../components/sheets/paywall";
+import CirclesBackground from "../../../../components/ui/circles-background";
+import { SegmentedControl } from "../../../../components/ui/segmented-control";
+import LineSeparator from "../../../../components/ui/seperator/line-separator";
 import AppIcon from "../../../../components/ui/AppIcon";
 import { Button } from "../../../../components/ui/button";
 import { Notice } from "../../../../components/ui/notice";
@@ -74,7 +77,8 @@ export const ConfigureToolbar = () => {
       >
         <View
           style={{
-            paddingVertical: Spacing.LEVEL_2,
+            paddingTop: Spacing.LEVEL_4,
+            paddingBottom: Spacing.LEVEL_4,
             gap: Spacing.LEVEL_3
           }}
         >
@@ -84,77 +88,30 @@ export const ConfigureToolbar = () => {
             size="small"
           />
 
-          <View style={{ gap: Spacing.LEVEL_2 }}>
-            <Heading
-              fontSize="SM"
-              fontFamily="MEDIUM"
-              color={colors.primary.accent}
-            >
-              {strings.presets()}
-            </Heading>
-
-            <View
-              style={{
-                flexDirection: "row",
-                flexWrap: "wrap",
-                width: "100%",
-                gap: Spacing.LEVEL_2
-              }}
-            >
-              {PRESETS.map((item) => {
-                const selected = preset === item.id;
-                return (
-                  <Pressable
-                    key={item.id}
-                    type="transparent"
-                    onPress={async () => {
-                      if (item.id === "custom") {
-                        const customToolbarPresetFeature =
-                          await isFeatureAvailable("customToolbarPreset");
-                        if (!customToolbarPresetFeature.isAllowed) {
-                          ToastManager.show({
-                            message: customToolbarPresetFeature.error,
-                            type: "info",
-                            actionText: strings.upgrade(),
-                            func: () =>
-                              PaywallSheet.present(customToolbarPresetFeature)
-                          });
-                          return;
-                        }
-                      }
-                      useDragState
-                        .getState()
-                        .setPreset(item.id as DragState["preset"]);
-                    }}
-                    style={{
-                      paddingHorizontal: Spacing.LEVEL_2,
-                      paddingVertical: Spacing.LEVEL_0,
-                      borderRadius: 50,
-                      backgroundColor: selected
-                        ? colors.selected.background
-                        : "transparent",
-                      borderWidth: selected ? 0 : 1,
-                      borderColor: colors.primary.border,
-                      width: "auto"
-                    }}
-                  >
-                    <Heading
-                      fontSize="SM"
-                      fontFamily={selected ? "MEDIUM" : "REGULAR"}
-                      lineHeight={null}
-                      color={
-                        selected
-                          ? colors.primary.heading
-                          : colors.secondary.paragraph
-                      }
-                    >
-                      {item.name}
-                    </Heading>
-                  </Pressable>
+          <SegmentedControl
+            value={preset}
+            onChange={async (id) => {
+              if (id === "custom") {
+                const customToolbarPresetFeature = await isFeatureAvailable(
+                  "customToolbarPreset"
                 );
-              })}
-            </View>
-          </View>
+                if (!customToolbarPresetFeature.isAllowed) {
+                  ToastManager.show({
+                    message: customToolbarPresetFeature.error,
+                    type: "info",
+                    actionText: strings.upgrade(),
+                    func: () => PaywallSheet.present(customToolbarPresetFeature)
+                  });
+                  return;
+                }
+              }
+              useDragState.getState().setPreset(id);
+            }}
+            segments={PRESETS.map((item) => ({
+              id: item.id as DragState["preset"],
+              title: item.name
+            }))}
+          />
         </View>
 
         <DraxScrollView
@@ -170,20 +127,24 @@ export const ConfigureToolbar = () => {
               style={{
                 gap: Spacing.LEVEL_4,
                 alignItems: "center",
-                paddingTop: Spacing.LEVEL_8
+                paddingTop: 102
               }}
             >
-              <View style={{ gap: Spacing.LEVEL_1 }}>
-                <Heading
-                  fontSize="XL"
-                  lineHeight="100%"
-                  style={{ textAlign: "center" }}
-                >
+              <CirclesBackground size={100}>
+                <AppIcon
+                  name="sliders"
+                  iconFamily="notesnook"
+                  size={20}
+                  color={colors.static.white}
+                />
+              </CirclesBackground>
+              <View style={{ gap: Spacing.LEVEL_0_6 }}>
+                <Heading fontSize="XL" style={{ textAlign: "center" }}>
                   {strings.noGroupsCreated()}
                 </Heading>
                 <Paragraph
                   fontSize="SM"
-                  color={colors.primary.paragraph}
+                  lineHeight="130%"
                   style={{ textAlign: "center" }}
                 >
                   {strings.noGroupsCreatedDesc()}
@@ -191,8 +152,11 @@ export const ConfigureToolbar = () => {
               </View>
               <Button
                 title={strings.createAGroup()}
-                type="accent"
-                style={{ width: "auto" }}
+                icon="plus"
+                iconFamily="notesnook"
+                type="plain"
+                textStyle={{ color: colors.primary.accent }}
+                iconColor={colors.primary.accent}
                 onPress={addGroup}
               />
             </View>
@@ -219,7 +183,6 @@ export const ConfigureToolbar = () => {
                     flexDirection: "row",
                     alignItems: "center",
                     gap: Spacing.LEVEL_0_6,
-                    paddingVertical: Spacing.LEVEL_0_6,
                     width: "auto"
                   }}
                 >
@@ -239,12 +202,7 @@ export const ConfigureToolbar = () => {
                   </Heading>
                 </Pressable>
               </View>
-              <View
-                style={{
-                  height: 1,
-                  backgroundColor: colors.primary.border
-                }}
-              />
+              <LineSeparator style={{ marginTop: Spacing.LEVEL_3 }} />
               {renderGroups()}
               <View style={{ height: 300 }} />
             </>

@@ -86,7 +86,7 @@ export const Checkbox = ({
         iconColor ||
         (checked
           ? [colors.primary.accent, colors.primary.accentForeground]
-          : colors.primary.icon)
+          : colors.disabled.icon)
       }
     />
   );

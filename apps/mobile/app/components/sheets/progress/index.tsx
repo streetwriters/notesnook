@@ -17,14 +17,13 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { Spacing } from "../../../common/design/spacing";
+import { Radius, Spacing } from "../../../common/design/spacing";
 import React, { useEffect, useState } from "react";
 import { View } from "react-native";
 import useSyncProgress from "../../../hooks/use-sync-progress";
 import { presentSheet } from "../../../services/event-manager";
 import { useThemeColors } from "@notesnook/theme";
-import { AppFontSize } from "../../../utils/size";
-import Seperator from "../../ui/seperator";
+import AppIcon from "../../ui/AppIcon";
 import { ProgressBarComponent } from "../../ui/svg/lazy";
 import Heading from "../../ui/typography/heading";
 import Paragraph from "../../ui/typography/paragraph";
@@ -47,29 +46,60 @@ export const Progress = () => {
     <View
       style={{
         width: "100%",
-        justifyContent: "center",
         alignItems: "center",
-        paddingHorizontal: Spacing.LEVEL_3,
-        paddingTop: 25,
-        paddingBottom: 15
+        paddingHorizontal: Spacing.LEVEL_2,
+        paddingBottom: Spacing.LEVEL_1,
+        gap: Spacing.LEVEL_3
       }}
     >
-      <Heading size={AppFontSize.lg}>{strings.syncingHeading()}</Heading>
-      <Paragraph style={{ textAlign: "center" }}>
-        {strings.syncingDesc()}
-      </Paragraph>
-      <Seperator />
       <View
         style={{
-          width: 200
+          alignItems: "center",
+          gap: Spacing.LEVEL_2
         }}
       >
+        <View
+          style={{
+            padding: Spacing.LEVEL_1_10,
+            borderRadius: Radius.S_2,
+            backgroundColor: colors.selected.background
+          }}
+        >
+          <AppIcon
+            name="arrow-clockwise"
+            iconFamily="notesnook"
+            size={20}
+            color={colors.primary.accent}
+          />
+        </View>
+
+        <View
+          style={{
+            alignItems: "center",
+            gap: Spacing.LEVEL_0_6
+          }}
+        >
+          <Heading fontSize="LG" style={{ textAlign: "center" }}>
+            {strings.syncingHeading()}
+          </Heading>
+          <Paragraph
+            fontSize="SM"
+            lineHeight="120%"
+            style={{ textAlign: "center" }}
+          >
+            {strings.syncingDesc()}
+          </Paragraph>
+        </View>
+      </View>
+
+      <View style={{ width: "100%" }}>
         <ProgressBarComponent
-          height={5}
+          height={6}
           width={null}
+          borderRadius={3}
           animated={true}
           useNativeDriver
-          indeterminate
+          progress={currentProgress}
           unfilledColor={colors.secondary.background}
           color={colors.primary.accent}
           borderWidth={0}
@@ -77,8 +107,12 @@ export const Progress = () => {
       </View>
 
       {progress ? (
-        <Paragraph color={colors.secondary.paragraph}>
-          {strings.networkProgress(progress.type)} {progress?.current}
+        <Paragraph
+          fontSize="SM"
+          lineHeight="100%"
+          color={colors.secondary.paragraph}
+        >
+          {strings.networkProgress(progress.type)} {progress.current}
         </Paragraph>
       ) : null}
     </View>

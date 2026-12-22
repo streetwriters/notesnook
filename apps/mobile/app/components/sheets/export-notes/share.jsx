@@ -55,7 +55,7 @@ export const ShareComponent = ({ uri, name, padding }) => {
         type="shade"
         width="100%"
         style={{
-          marginTop: Spacing.LEVEL_2
+          marginTop: Spacing.LEVEL_1
         }}
         onPress={async () => {
           useSettingStore.getState().setAppDidEnterBackgroundForAction(true);

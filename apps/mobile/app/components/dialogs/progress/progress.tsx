@@ -27,7 +27,6 @@ import { AppFontSize } from "../../../utils/size";
 import { Dialog } from "../../dialog";
 import BaseDialog from "../../dialog/base-dialog";
 import DialogContainer from "../../dialog/dialog-container";
-import AppIcon from "../../ui/AppIcon";
 import { Button } from "../../ui/button";
 import { ProgressBarComponent } from "../../ui/svg/lazy";
 import Heading from "../../ui/typography/heading";
@@ -109,102 +108,103 @@ export default function Progress() {
       visible
     >
       <DialogContainer
+        width={data?.fillBackground ? 260 : undefined}
         style={{
-          padding: Spacing.LEVEL_4
+          paddingVertical: Spacing.LEVEL_3,
+          paddingHorizontal: data?.fillBackground ? 0 : Spacing.LEVEL_2,
+          gap: data?.fillBackground ? Spacing.LEVEL_4 : Spacing.LEVEL_3
         }}
       >
         <Dialog context="local" />
-        <View
-          style={{
-            justifyContent: "center",
-            alignItems: "center",
-            gap: Spacing.LEVEL_4,
-            paddingTop: Spacing.LEVEL_1
-          }}
-        >
-          {data?.icon ? (
-            <View
-              style={{
-                width: 40,
-                height: 40,
-                borderRadius: Radius.XS,
-                alignItems: "center",
-                justifyContent: "center",
-                backgroundColor: colors.secondary.background
-              }}
-            >
-              <AppIcon
-                name={data?.icon}
-                iconFamily="notesnook"
-                size={20}
-                color={colors.primary.icon}
-              />
-            </View>
-          ) : null}
+        <ProgressContent
+          title={data?.title}
+          paragraph={progress || data?.paragraph}
+          centered={data?.fillBackground}
+        />
 
-          <View
-            style={{
-              gap: Spacing.LEVEL_1
+        {!data?.canHideProgress ? null : (
+          <Button
+            title={cancelCallback.current ? strings.cancel() : strings.hide()}
+            type={data?.fillBackground ? "secondary" : "accent"}
+            buttonType={
+              data?.fillBackground ? { text: colors.primary.accent } : undefined
+            }
+            fontSize={data?.fillBackground ? AppFontSize.sm : AppFontSize.md}
+            fontFamily={data?.fillBackground ? "MEDIUM" : "SEMI_BOLD"}
+            onPress={() => {
+              if (cancelCallback.current) {
+                cancelCallback.current?.();
+              }
+              setVisible(false);
+              setProgress(undefined);
+              setData(undefined);
             }}
-          >
-            <Heading
-              style={{
-                textAlign: "center"
-              }}
-              color={colors.primary.heading}
-              size={AppFontSize.lg}
-            >
-              {data?.title}
-            </Heading>
-            <Paragraph
-              style={{
-                textAlign: "center"
-              }}
-              color={colors.secondary.paragraph}
-            >
-              {progress ? progress : data?.paragraph}
-            </Paragraph>
-
-            <View
-              style={{
-                flexDirection: "row",
-                width: "100%"
-              }}
-            >
-              <ProgressBarComponent
-                height={8}
-                width={null}
-                style={{
-                  flex: 1
-                }}
-                animated={true}
-                useNativeDriver
-                indeterminate
-                indeterminateAnimationDuration={2000}
-                unfilledColor={colors.secondary.background}
-                color={colors.primary.accent}
-                borderWidth={0}
-              />
-            </View>
-          </View>
-
-          {!data?.canHideProgress ? null : (
-            <Button
-              title={cancelCallback.current ? strings.cancel() : strings.hide()}
-              type="accent"
-              onPress={() => {
-                if (cancelCallback.current) {
-                  cancelCallback.current?.();
-                }
-                setVisible(false);
-                setProgress(undefined);
-                setData(undefined);
-              }}
-              width={160}
-            />
-          )}
-        </View>
+            width="100%"
+            style={{
+              borderRadius: Radius.S,
+              ...(data?.fillBackground
+                ? { paddingVertical: Spacing.LEVEL_3 }
+                : {})
+            }}
+          />
+        )}
       </DialogContainer>
     </BaseDialog>
   );
 }
+
+export const ProgressContent = ({
+  title,
+  paragraph,
+  centered
+}: {
+  title?: string;
+  paragraph?: string;
+  centered?: boolean;
+}) => {
+  const { colors } = useThemeColors();
+  const textAlign = centered ? "center" : "left";
+
+  return (
+    <View
+      style={{
+        gap: centered ? Spacing.LEVEL_4 : Spacing.LEVEL_1
+      }}
+    >
+      <View
+        style={{
+          gap: Spacing.LEVEL_0_6
+        }}
+      >
+        <Heading fontSize="LG" style={{ textAlign }}>
+          {title}
+        </Heading>
+        <Paragraph fontSize="SM" lineHeight="120%" style={{ textAlign }}>
+          {paragraph}
+        </Paragraph>
+      </View>
+
+      <View
+        style={{
+          width: centered ? 120 : "100%",
+          alignSelf: "center"
+        }}
+      >
+        <ProgressBarComponent
+          height={centered ? 4 : 8}
+          width={null}
+          borderRadius={Radius.XXL}
+          animated={true}
+          useNativeDriver
+          indeterminate
+          indeterminateAnimationDuration={2000}
+          unfilledColor={
+            centered ? colors.secondary.background : colors.tertiary.background
+          }
+          color={colors.primary.accent}
+          borderWidth={0}
+        />
+      </View>
+    </View>
+  );
+};

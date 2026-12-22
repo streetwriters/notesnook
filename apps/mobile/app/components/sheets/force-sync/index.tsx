@@ -23,15 +23,13 @@ import React, { useState } from "react";
 import { Linking, View } from "react-native";
 import { Radius, Spacing } from "../../../common/design/spacing";
 import { Button } from "../../ui/button";
-import AppIcon from "../../ui/AppIcon";
-import { Pressable } from "../../ui/pressable";
-import Heading from "../../ui/typography/heading";
+import { Checkbox } from "../../ui/checkbox";
 import Paragraph from "../../ui/typography/paragraph";
-import { AppFontSize } from "../../../utils/size";
 import { presentSheet, eSendEvent } from "../../../services/event-manager";
 import { eCloseSheet } from "../../../utils/events";
 import { sleep } from "../../../utils/time";
 import { Progress } from "../progress";
+import { SheetHeader } from "../sheet-header";
 import Sync from "../../../services/sync";
 
 type ForceSyncMode = "fetch" | "send";
@@ -69,57 +67,15 @@ function ForceSync({ mode, close }: ForceSyncProps) {
     <View
       style={{
         width: "100%",
-        backgroundColor: colors.primary.background,
-        borderTopLeftRadius: 35,
-        borderTopRightRadius: 35,
-        paddingHorizontal: Spacing.LEVEL_3,
-        paddingTop: Spacing.LEVEL_2,
-        gap: Spacing.LEVEL_3
+        paddingHorizontal: Spacing.LEVEL_2
       }}
     >
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "flex-start",
-          gap: Spacing.LEVEL_1
-        }}
-      >
-        <View
-          style={{
-            width: 32,
-            height: 32,
-            borderRadius: Radius.XS,
-            alignItems: "center",
-            justifyContent: "center",
-            backgroundColor: colors.error.background
-          }}
-        >
-          <AppIcon
-            name="warning"
-            iconFamily="notesnook"
-            size={16}
-            color={colors.error.accent}
-          />
-        </View>
-
-        <View
-          style={{
-            flex: 1,
-            gap: Spacing.LEVEL_0
-          }}
-        >
-          <Heading size={AppFontSize.lg} lineHeight="100%">
-            {title}
-          </Heading>
-          <Paragraph size={AppFontSize.xs}>{description}</Paragraph>
-        </View>
-      </View>
-
-      <View
-        style={{
-          height: 1,
-          backgroundColor: colors.primary.separator
-        }}
+      <SheetHeader
+        title={title}
+        description={description}
+        icon="warning"
+        iconColor={colors.error.accent}
+        iconBackground={colors.error.background}
       />
 
       <View
@@ -127,19 +83,20 @@ function ForceSync({ mode, close }: ForceSyncProps) {
           gap: Spacing.LEVEL_2
         }}
       >
-        <Paragraph size={AppFontSize.sm}>
+        <Paragraph fontSize="SM" lineHeight="130%">
           {strings.forceSyncWarningShort()}
         </Paragraph>
         <View
           style={{
-            gap: Spacing.LEVEL_0
+            gap: Spacing.LEVEL_1
           }}
         >
-          <Paragraph size={AppFontSize.sm}>
+          <Paragraph fontSize="SM" lineHeight="100%">
             {strings.forceSyncNeedHelpContact()}
           </Paragraph>
           <Paragraph
-            size={AppFontSize.sm}
+            fontSize="SM"
+            lineHeight="100%"
             fontFamily="SEMI_BOLD"
             color={colors.primary.accent}
             onPress={() => {
@@ -151,39 +108,24 @@ function ForceSync({ mode, close }: ForceSyncProps) {
         </View>
       </View>
 
-      <Pressable
-        type="shade"
-        style={{
-          width: "100%",
-          borderRadius: Radius.XS,
-          paddingHorizontal: Spacing.LEVEL_2,
-          paddingVertical: Spacing.LEVEL_1,
-          flexDirection: "row",
-          alignItems: "center",
-          gap: Spacing.LEVEL_1,
-          justifyContent: "flex-start"
-        }}
+      <Checkbox
+        checked={acknowledged}
+        title={strings.forceSyncRiskAcknowledgement()}
+        fontFamily="REGULAR"
         onPress={() => setAcknowledged((value) => !value)}
-      >
-        <AppIcon
-          size={16}
-          name={acknowledged ? "checkbox" : "box-empty"}
-          iconFamily="notesnook"
-          color={
-            acknowledged
-              ? [colors.primary.accent, "white"]
-              : colors.primary.icon
-          }
-        />
-        <Paragraph size={AppFontSize.sm}>
-          {strings.forceSyncRiskAcknowledgement()}
-        </Paragraph>
-      </Pressable>
+        style={{
+          marginTop: Spacing.LEVEL_3,
+          borderWidth: 0,
+          paddingHorizontal: Spacing.LEVEL_1,
+          paddingVertical: Spacing.LEVEL_1
+        }}
+      />
 
       <View
         style={{
           flexDirection: "row",
-          gap: Spacing.LEVEL_2
+          gap: Spacing.LEVEL_2,
+          marginTop: Spacing.LEVEL_3
         }}
       >
         <Button
@@ -199,13 +141,12 @@ function ForceSync({ mode, close }: ForceSyncProps) {
 
         <Button
           title={actionText}
-          type="error"
+          type="destructive"
           width="100%"
           disabled={!acknowledged}
           style={{
             flex: 1,
-            borderRadius: Radius.S,
-            borderColor: colors.error.border
+            borderRadius: Radius.S
           }}
           onPress={onForceSyncPress}
         />

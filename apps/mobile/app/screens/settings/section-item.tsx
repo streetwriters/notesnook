@@ -29,12 +29,15 @@ import React, { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, TextInput, View } from "react-native";
 import { FontFamily } from "../../common/design/font";
 import { Radius, Spacing } from "../../common/design/spacing";
+import { presentDialog } from "../../components/dialog/functions";
 import PaywallSheet from "../../components/sheets/paywall";
+import { ProBadge } from "../../components/ui/pro-badge";
 import AppIcon from "../../components/ui/AppIcon";
 import { IconButton } from "../../components/ui/icon-button";
 import Input from "../../components/ui/input";
 import FormInput, {
   createFormRef,
+  InputError,
   FormRef
 } from "../../components/ui/input/form-input";
 import { Pressable } from "../../components/ui/pressable";
@@ -214,7 +217,6 @@ const _SectionItem = ({ item }: { item: SettingSection }) => {
         paddingHorizontal: Spacing.LEVEL_3,
         paddingVertical: item.component && !item.name ? 0 : Spacing.LEVEL_1,
         borderRadius: 0,
-        marginBottom: Spacing.LEVEL_0,
         overflow: "hidden"
       }}
       type="transparent"
@@ -253,8 +255,7 @@ const _SectionItem = ({ item }: { item: SettingSection }) => {
         <View
           style={{
             flexDirection: "row",
-            alignItems: "center",
-            gap: Spacing.LEVEL_2,
+            gap: Spacing.LEVEL_1,
             width: "100%"
           }}
         >
@@ -289,10 +290,9 @@ const _SectionItem = ({ item }: { item: SettingSection }) => {
 
           <View
             style={{
-              paddingRight: item.type === "switch" ? Spacing.LEVEL_1 : 0,
-              gap: Spacing.LEVEL_1,
-              flexShrink: 1,
-              flex: 1
+              gap: Spacing.LEVEL_0_6,
+              flex: 1,
+              justifyContent: item.description ? undefined : "center"
             }}
           >
             <View
@@ -304,6 +304,7 @@ const _SectionItem = ({ item }: { item: SettingSection }) => {
             >
               {item.name ? (
                 <Heading
+                  style={{ flexShrink: 1 }}
                   color={colors.primary.heading}
                   fontSize="MD"
                   lineHeight="100%"
@@ -314,43 +315,35 @@ const _SectionItem = ({ item }: { item: SettingSection }) => {
                 </Heading>
               ) : null}
 
-              {!isFeatureAvailable?.isAllowed ? (
-                <View
-                  style={{
-                    paddingVertical: Spacing.LEVEL_0,
-                    paddingHorizontal: Spacing.LEVEL_1,
-                    borderRadius: 100,
-                    backgroundColor: colors.primary.accent,
-                    justifyContent: "center",
-                    alignItems: "center",
-                    flexDirection: "row",
-                    gap: Spacing.LEVEL_0
+              {item.info ? (
+                <AppIcon
+                  name="info"
+                  iconFamily="notesnook"
+                  size={14}
+                  color={colors.secondary.icon}
+                  onPress={() => {
+                    presentDialog({
+                      title:
+                        typeof item.name === "function"
+                          ? item.name(current)
+                          : item.name,
+                      paragraph: item.info,
+                      negativeText: strings.gotIt()
+                    });
                   }}
-                >
-                  <AppIcon
-                    color={colors.static.orange}
-                    size={10}
-                    name="crown-simple"
-                    iconFamily="notesnook"
-                  />
-                  {isFeatureAvailable?.availableOn ? (
-                    <Paragraph
-                      style={{ color: colors.primary.accentForeground }}
-                      fontSize="XXS"
-                      fontFamily="MEDIUM"
-                    >
-                      {strings.pro()}
-                    </Paragraph>
-                  ) : null}
-                </View>
+                />
+              ) : null}
+
+              {!isFeatureAvailable?.isAllowed ? (
+                <ProBadge showLabel={!!isFeatureAvailable?.availableOn} />
               ) : null}
             </View>
 
             {item.description ? (
               <Paragraph
                 color={colors.primary.paragraph}
-                fontSize="SM"
-                lineHeight="110%"
+                fontSize="XS"
+                lineHeight="120%"
               >
                 {typeof item.description === "function"
                   ? item.description(current)
@@ -362,10 +355,9 @@ const _SectionItem = ({ item }: { item: SettingSection }) => {
           {loading || item.type === "switch" ? (
             <View
               style={{
-                width: 26,
-                height: 26,
-                alignItems: "center",
-                justifyContent: "center"
+                minWidth: 27,
+                alignSelf: "center",
+                alignItems: "center"
               }}
             >
               {item.type === "switch" && !loading && (
@@ -388,10 +380,11 @@ const _SectionItem = ({ item }: { item: SettingSection }) => {
 
           {item.type === "screen" || item.isModal ? (
             <AppIcon
-              name="chevron-right"
+              name="caret-right"
               iconFamily="notesnook"
               size={16}
               color={colors.primary.icon}
+              style={{ alignSelf: "center" }}
             />
           ) : null}
         </View>
@@ -399,7 +392,7 @@ const _SectionItem = ({ item }: { item: SettingSection }) => {
         <View
           style={{
             gap: Spacing.LEVEL_1,
-            paddingLeft: item.name ? Spacing.LEVEL_2 + 32 : undefined
+            paddingLeft: item.name ? Spacing.LEVEL_1 + 32 : undefined
           }}
         >
           {!!item.component && item.type !== "screen" && (
@@ -424,10 +417,8 @@ const _SectionItem = ({ item }: { item: SettingSection }) => {
               fwdRef={inputRef}
               fontSize={AppFontSize.sm}
               marginBottom={0}
-              containerStyle={{
-                marginTop: Spacing.LEVEL_2,
-                backgroundColor: colors.secondary.background,
-                borderRadius: Radius.XS
+              wrapperStyle={{
+                marginTop: Spacing.LEVEL_2
               }}
               inputStyle={{
                 color: colors.primary.heading
@@ -446,7 +437,6 @@ const _SectionItem = ({ item }: { item: SettingSection }) => {
             <View
               style={{
                 marginTop: Spacing.LEVEL_2,
-                gap: Spacing.LEVEL_1,
                 alignSelf: "flex-start"
               }}
             >
@@ -455,7 +445,7 @@ const _SectionItem = ({ item }: { item: SettingSection }) => {
                   flexDirection: "row",
                   alignItems: "center",
                   backgroundColor: colors.secondary.background,
-                  padding: Spacing.LEVEL_2,
+                  padding: Spacing.LEVEL_1 - 1,
                   gap: Spacing.LEVEL_1,
                   borderRadius: Radius.S,
                   borderWidth: 1,
@@ -499,9 +489,9 @@ const _SectionItem = ({ item }: { item: SettingSection }) => {
                       borderWidth: 0,
                       paddingLeft: 0,
                       paddingRight: 0,
-                      height: 25,
+                      minHeight: 0,
                       borderRadius: 0,
-                      minWidth: 25
+                      minWidth: 20
                     }}
                     fontSize={AppFontSize.sm}
                     inputStyle={{
@@ -555,38 +545,11 @@ const _SectionItem = ({ item }: { item: SettingSection }) => {
                 />
               </View>
 
-              {selectorError ? (
-                <Paragraph
-                  size={AppFontSize.xs}
-                  style={{ color: colors.error.icon }}
-                >
-                  <AppIcon
-                    color={colors.error.accent}
-                    name="alert-circle-outline"
-                    size={AppFontSize.sm - 1}
-                  />{" "}
-                  {selectorError}
-                </Paragraph>
-              ) : null}
+              <InputError error={selectorError} />
             </View>
           )}
         </View>
       </View>
-
-      {/* {item.type === "switch" && !loading && (
-        <ToggleSwitch
-          isOn={
-            item.getter
-              ? item.getter(item.property || current)
-              : settings[item?.property as never]
-          }
-          onColor={colors.primary.accent}
-          offColor={colors.primary.icon}
-          size="small"
-          animationSpeed={150}
-          onToggle={onChangeSettings}
-        />
-      )} */}
     </Pressable>
   );
 };

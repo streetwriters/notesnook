@@ -64,9 +64,7 @@ import {
 } from "@notesnook/core";
 import { useThemeColors } from "@notesnook/theme";
 import { useUserStore } from "../../../stores/use-user-store";
-import { Pressable } from "../../ui/pressable";
-import AppIcon from "../../ui/AppIcon";
-import { Spacing } from "../../../common/design/spacing";
+import { Radius, Spacing } from "../../../common/design/spacing";
 import { PASSWORD_PLACEHOLDER } from "../../../utils/constants";
 import { AppFontSize } from "../../../utils/size";
 import { useSettingStore } from "../../../stores/use-setting-store";
@@ -91,9 +89,9 @@ export const VaultDialog: React.FC = () => {
   const descriptionRef = useRef<string | null>(null);
   const paragraphRef = useRef<string | null>(null);
   const buttonTitleRef = useRef<string | null>(null);
-  const positiveButtonTypeRef = useRef<"errorShade" | "transparent" | "accent">(
-    "accent"
-  );
+  const positiveButtonTypeRef = useRef<
+    "errorShade" | "transparent" | "accent" | "destructive"
+  >("accent");
   const customActionTitleRef = useRef<string | null>(null);
   const customActionParagraphRef = useRef<string | null>(null);
   const noteLockedRef = useRef(false);
@@ -710,7 +708,9 @@ export const VaultDialog: React.FC = () => {
       <DialogContainer
         width={DDS.isTab ? 350 : undefined}
         style={{
-          paddingVertical: Spacing.LEVEL_4
+          paddingVertical: Spacing.LEVEL_3,
+          paddingHorizontal: Spacing.LEVEL_2,
+          gap: Spacing.LEVEL_3
         }}
       >
         <DialogHeader
@@ -722,9 +722,6 @@ export const VaultDialog: React.FC = () => {
           paragraph={
             paragraphRef.current || customActionParagraphRef.current || ""
           }
-          style={{
-            paddingHorizontal: Spacing.LEVEL_3
-          }}
           centered={!!icon}
           icon={icon}
           iconType="error"
@@ -733,10 +730,7 @@ export const VaultDialog: React.FC = () => {
 
         <View
           style={{
-            paddingHorizontal: Spacing.LEVEL_3,
-            gap: isDeleteVault ? 0 : Spacing.LEVEL_4,
-            marginTop: Spacing.LEVEL_4,
-            marginBottom: Spacing.LEVEL_4
+            gap: isDeleteVault ? Spacing.LEVEL_1 : Spacing.LEVEL_2
           }}
         >
           {(isChangePassword ||
@@ -785,43 +779,34 @@ export const VaultDialog: React.FC = () => {
                 validators={[validators.required(strings.passwordRequired())]}
               />
 
-              {!biometricUnlock ||
-              !isBiometryEnrolled ||
+              {!isBiometryEnrolled ||
               !isBiometryAvailable ||
               isCreateVault ||
               isChangePassword ||
               isCustomAction ||
               isDeleteVault ? null : (
                 <Button
-                  onPress={() =>
-                    onPressFingerprintAuth(strings.unlockNote(), "")
-                  }
-                  icon="fingerprint"
+                  onPress={() => onPressFingerprintAuth()}
+                  icon="fingerprint-simple"
+                  iconFamily="notesnook"
                   width="100%"
                   title={strings.unlockWithBiometrics()}
-                  type="transparent"
+                  type="plain-outline"
+                  style={{ borderRadius: Radius.S }}
                 />
               )}
             </>
           ) : null}
 
           {isDeleteVault && (
-            <Button
+            <Checkbox
+              checked={deleteAll}
               onPress={() => setDeleteAll(!deleteAll)}
-              icon={deleteAll ? "checkbox" : "box-empty"}
-              iconFamily="notesnook"
-              fontFamily="MEDIUM"
-              iconSize={14}
-              fontSize={AppFontSize.sm}
-              width="100%"
-              style={{
-                justifyContent: "flex-start",
-                paddingHorizontal: 0,
-                paddingVertical: 0,
-                marginTop: Spacing.LEVEL_1
-              }}
               title={strings.deleteAllNotes()}
               type="transparent"
+              fontFamily="REGULAR"
+              fontSize={AppFontSize.sm}
+              iconSize={14}
               iconColor={
                 deleteAll
                   ? [colors.error.accent, colors.error.accentForeground]
@@ -829,6 +814,11 @@ export const VaultDialog: React.FC = () => {
               }
               textStyle={{
                 color: colors.error.accent
+              }}
+              style={{
+                paddingHorizontal: 0,
+                paddingVertical: 0,
+                borderWidth: 0
               }}
             />
           )}
@@ -931,6 +921,7 @@ export const VaultDialog: React.FC = () => {
         </View>
 
         <DialogButtons
+          paddingHorizontal={0}
           onPressNegative={close}
           onPressPositive={onPress}
           loading={loading}

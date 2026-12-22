@@ -42,10 +42,9 @@ export const getAccountLocalGroup = (): SettingSection => ({
     {
       id: "delete-data",
       name: strings.deleteData(),
-      icon: "trash",
+      icon: "trash-simple",
       iconFamily: "notesnook",
       description: strings.deleteAccountDesc(),
-      isModal: true,
       modifer: () => {
         presentDialog({
           title: strings.deleteData(),

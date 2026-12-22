@@ -34,10 +34,8 @@ import { presentSheet } from "../../../services/event-manager";
 import { useSettingStore } from "../../../stores/use-setting-store";
 import { useUserStore } from "../../../stores/use-user-store";
 import { sleep } from "../../../utils/time";
-import AppIcon from "../../ui/AppIcon";
+import { StatusHeader } from "../sheet-header/status-header";
 import { Button } from "../../ui/button";
-import Heading from "../../ui/typography/heading";
-import Paragraph from "../../ui/typography/paragraph";
 import { DatabaseLogger } from "../../../common/database";
 
 type DownloadLogsProps = {
@@ -52,29 +50,6 @@ type DownloadResult = {
 };
 
 type Status = "loading" | "success" | "error";
-
-const IconTile = ({
-  name,
-  color,
-  backgroundColor
-}: {
-  name: string;
-  color: string;
-  backgroundColor: string;
-}) => (
-  <View
-    style={{
-      width: 40,
-      height: 40,
-      borderRadius: Radius.XS,
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor
-    }}
-  >
-    <AppIcon name={name} iconFamily="notesnook" size={16} color={color} />
-  </View>
-);
 
 async function downloadLogs(
   onStep: (message: string, progress: number) => void
@@ -185,39 +160,18 @@ function DownloadLogs({ close }: DownloadLogsProps) {
     <View
       style={{
         width: "100%",
-        backgroundColor: colors.primary.background,
-        borderTopLeftRadius: 35,
-        borderTopRightRadius: 35,
-        paddingHorizontal: Spacing.LEVEL_3,
-        paddingTop: Spacing.LEVEL_2,
-        paddingBottom: Spacing.LEVEL_4,
+        paddingHorizontal: Spacing.LEVEL_2,
         gap: Spacing.LEVEL_3
       }}
     >
       {status === "loading" ? (
-        <View
-          style={{
-            alignItems: "center",
-            justifyContent: "center",
-            gap: Spacing.LEVEL_2,
-            width: "100%"
-          }}
-        >
-          <IconTile
-            name="clock"
-            color={colors.primary.icon}
-            backgroundColor={colors.secondary.background}
+        <>
+          <StatusHeader
+            relaxed
+            icon="clock"
+            title={strings.preparingLogs()}
+            description={step.message}
           />
-          <Heading fontSize="XL" lineHeight="100%">
-            {strings.preparingLogs()}
-          </Heading>
-          <Paragraph
-            fontSize="SM"
-            color={colors.secondary.paragraph}
-            style={{ textAlign: "center" }}
-          >
-            {step.message}
-          </Paragraph>
           <View
             style={{
               width: "100%",
@@ -236,32 +190,17 @@ function DownloadLogs({ close }: DownloadLogsProps) {
               }}
             />
           </View>
-        </View>
+        </>
       ) : status === "error" ? (
-        <View style={{ width: "100%", gap: Spacing.LEVEL_3 }}>
-          <View style={{ alignItems: "center", gap: Spacing.LEVEL_2 }}>
-            <IconTile
-              name="warning"
-              color={colors.error.accent}
-              backgroundColor={colors.error.background}
-            />
-            <View style={{ gap: Spacing.LEVEL_1, width: "100%" }}>
-              <Heading
-                fontSize="XL"
-                lineHeight="120%"
-                style={{ textAlign: "center" }}
-              >
-                {strings.downloadLogsFailed()}
-              </Heading>
-              <Paragraph
-                fontSize="SM"
-                color={colors.secondary.paragraph}
-                style={{ textAlign: "center" }}
-              >
-                {strings.downloadLogsFailedDesc()}
-              </Paragraph>
-            </View>
-          </View>
+        <>
+          <StatusHeader
+            relaxed
+            icon="warning"
+            iconColor={colors.error.accent}
+            iconBackground={colors.error.background}
+            title={strings.downloadLogsFailed()}
+            description={strings.downloadLogsFailedDesc()}
+          />
           <Button
             title={strings.tryDownloadLogsAgain()}
             type="accent"
@@ -269,101 +208,76 @@ function DownloadLogs({ close }: DownloadLogsProps) {
             style={{ borderRadius: Radius.S }}
             onPress={start}
           />
-        </View>
+        </>
       ) : (
-        <View style={{ width: "100%", gap: Spacing.LEVEL_3 }}>
-          <View style={{ alignItems: "center", gap: Spacing.LEVEL_2 }}>
-            <IconTile
-              name="checks"
-              color={colors.primary.accent}
-              backgroundColor={colors.secondary.background}
-            />
-            <View style={{ gap: Spacing.LEVEL_1, width: "100%" }}>
-              <Heading
-                fontSize="XL"
-                lineHeight="120%"
-                style={{ textAlign: "center" }}
-              >
-                {strings.debugLogsDownloaded()}
-              </Heading>
-              <Paragraph
-                fontSize="SM"
-                color={colors.secondary.paragraph}
-                style={{ textAlign: "center" }}
-              >
-                {strings.debugLogsDownloadedDesc()}
-              </Paragraph>
-            </View>
-          </View>
+        <>
+          <StatusHeader
+            relaxed
+            icon="checks"
+            iconColor={colors.primary.accent}
+            title={strings.debugLogsDownloaded()}
+            description={strings.debugLogsDownloadedDesc()}
+          />
 
-          <View style={{ width: "100%", gap: Spacing.LEVEL_2 }}>
-            <View style={{ flexDirection: "row", gap: Spacing.LEVEL_2 }}>
-              <Button
-                title={strings.shareZip()}
-                type="plain-outline"
-                style={{ flex: 1, borderRadius: Radius.S }}
-                onPress={async () => {
-                  const path = result.current?.localPath;
-                  if (!path) return;
-                  close?.();
-                  useSettingStore
-                    .getState()
-                    .setAppDidEnterBackgroundForAction(true);
-                  if (Platform.OS === "ios") {
-                    await sleep(500);
-                    Share.open({ url: path }).catch(() => {
-                      /* empty */
-                    });
-                  } else {
-                    FileViewer.open(path, {
-                      showOpenWithDialog: true,
-                      showAppsSuggestions: true,
-                      shareFile: true
-                    } as any).catch(() => {
-                      /* empty */
-                    });
-                  }
-                }}
-              />
-              <Button
-                title={strings.openLocation()}
-                type="plain-outline"
-                style={{ flex: 1, borderRadius: Radius.S }}
-                onPress={async () => {
-                  const path = result.current?.localPath;
-                  const directory = result.current?.directory;
-                  if (!path) return;
-                  close?.();
-                  useSettingStore
-                    .getState()
-                    .setAppDidEnterBackgroundForAction(true);
-                  if (Platform.OS === "android") {
-                    if (directory) {
-                      Linking.openURL(directory).catch(() => {
-                        /* empty */
-                      });
-                    }
-                  } else {
-                    await sleep(500);
-                    FileViewer.open(path, {
-                      showOpenWithDialog: true,
-                      showAppsSuggestions: true
-                    }).catch(() => {
-                      /* empty */
-                    });
-                  }
-                }}
-              />
-            </View>
+          <View style={{ flexDirection: "row", gap: Spacing.LEVEL_2 }}>
             <Button
-              title={strings.goBack()}
-              type="accent"
-              width="100%"
-              style={{ borderRadius: Radius.S }}
-              onPress={() => close?.()}
+              title={strings.shareZip()}
+              type="plain-outline"
+              style={{ flex: 1, borderRadius: Radius.S }}
+              onPress={async () => {
+                const path = result.current?.localPath;
+                if (!path) return;
+                close?.();
+                useSettingStore
+                  .getState()
+                  .setAppDidEnterBackgroundForAction(true);
+                if (Platform.OS === "ios") {
+                  await sleep(500);
+                  Share.open({ url: path }).catch(() => {
+                    /* empty */
+                  });
+                } else {
+                  FileViewer.open(path, {
+                    showOpenWithDialog: true,
+                    showAppsSuggestions: true,
+                    shareFile: true
+                  } as any).catch(() => {
+                    /* empty */
+                  });
+                }
+              }}
+            />
+            <Button
+              title={strings.openLocation()}
+              type="plain-outline"
+              style={{ flex: 1, borderRadius: Radius.S }}
+              onPress={async () => {
+                const path = result.current?.localPath;
+                const directory = result.current?.directory;
+                if (!path) return;
+                close?.();
+                useSettingStore
+                  .getState()
+                  .setAppDidEnterBackgroundForAction(true);
+                if (Platform.OS === "android") {
+                  if (directory) {
+                    Linking.openURL(directory).catch(() => {
+                      /* empty */
+                    });
+                  }
+                } else {
+                  await sleep(500);
+                  FileViewer.open(path, {
+                    showOpenWithDialog: true,
+                    showAppsSuggestions: true
+                  }).catch(() => {
+                    /* empty */
+                  });
+                }
+              }}
             />
           </View>
-        </View>
+        </>
       )}
     </View>
   );

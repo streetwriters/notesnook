@@ -41,16 +41,19 @@ import isMobilePhone from "validator/lib/isMobilePhone";
 import { db } from "../../../common/database";
 import { Radius, Spacing } from "../../../common/design/spacing";
 import filesystem from "../../../common/filesystem";
-import DialogHeader from "../../../components/dialog/dialog-header";
 import PaywallSheet from "../../../components/sheets/paywall";
+import { SheetHeader } from "../../../components/sheets/sheet-header";
+import { StatusHeader } from "../../../components/sheets/sheet-header/status-header";
 import AppIcon from "../../../components/ui/AppIcon";
 import { Button } from "../../../components/ui/button";
 import FormInput, {
   createFormRef,
+  InputError,
   validators
 } from "../../../components/ui/input/form-input";
 import PinInput from "../../../components/ui/pin-input";
 import { Pressable } from "../../../components/ui/pressable";
+import { ProBadge } from "../../../components/ui/pro-badge";
 import LineSeparator from "../../../components/ui/seperator/line-separator";
 import Heading from "../../../components/ui/typography/heading";
 import Paragraph from "../../../components/ui/typography/paragraph";
@@ -105,7 +108,6 @@ type MFAStepProps = {
   isSetup?: boolean;
 };
 export const MFAMethodsPickerStep = ({ recovery, onSuccess }: MFAStepProps) => {
-  const { colors } = useThemeColors();
   const user = useUserStore((state) => state.user);
   const featureAvailable = useIsFeatureAvailable("sms2FA");
 
@@ -132,70 +134,105 @@ export const MFAMethodsPickerStep = ({ recovery, onSuccess }: MFAStepProps) => {
   };
 
   return (
-    <>
-      <DialogHeader
+    <View
+      style={{
+        paddingHorizontal: Spacing.LEVEL_2
+      }}
+    >
+      <SheetHeader
         title={strings.twoFactorAuth()}
-        paragraph={strings.twoFactorAuthDesc()}
-        style={{
-          paddingTop: Spacing.LEVEL_2,
-          paddingHorizontal: Spacing.LEVEL_3
-        }}
+        description={strings.twoFactorAuthDesc()}
       />
 
-      <LineSeparator
-        paddingVertical={Spacing.LEVEL_3}
-        paddingHorizontal={Spacing.LEVEL_3}
-      />
-
-      {getMethods().map((item, index, methods) => (
-        <Pressable
-          key={item.title}
-          onPress={() => onMethodPress(item)}
-          style={{
-            paddingHorizontal: Spacing.LEVEL_3,
-            paddingVertical: Spacing.LEVEL_1,
-            marginBottom: index === methods.length - 1 ? 0 : Spacing.LEVEL_0,
-            flexDirection: "row",
-            borderRadius: Radius.S,
-            alignItems: "center",
-            backgroundColor: colors.primary.background
-          }}
-        >
-          {item.icon && (
-            <View
-              style={{
-                width: Spacing.LEVEL_7,
-                height: Spacing.LEVEL_7,
-                borderRadius: Radius.XS,
-                marginRight: Spacing.LEVEL_1,
-                alignItems: "center",
-                justifyContent: "center",
-                backgroundColor: colors.secondary.background
-              }}
-            >
-              <AppIcon
-                size={16}
-                iconFamily="notesnook"
-                color={colors.primary.icon}
-                name={item.icon}
-              />
-            </View>
-          )}
-          <View
+      <View style={{ gap: Spacing.LEVEL_0 }}>
+        {getMethods().map((item) => (
+          <Pressable
+            key={item.title}
+            onPress={() => onMethodPress(item)}
             style={{
-              flex: 1,
-              flexShrink: 1,
-              gap: Spacing.LEVEL_1
+              paddingVertical: Spacing.LEVEL_1,
+              flexDirection: "row",
+              gap: Spacing.LEVEL_1,
+              borderRadius: Radius.S
             }}
           >
-            <Heading size={AppFontSize.md} lineHeight="100%">
-              {item.title}
-            </Heading>
-            <Paragraph size={AppFontSize.sm}>{item.body}</Paragraph>
-          </View>
-        </Pressable>
-      ))}
-    </>
+            <MethodIcon name={item.icon as string} />
+            <View
+              style={{
+                flex: 1,
+                gap: Spacing.LEVEL_0_6
+              }}
+            >
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: Spacing.LEVEL_1
+                }}
+              >
+                <Heading
+                  fontSize="SM"
+                  fontFamily="MEDIUM"
+                  style={{ flexShrink: 1 }}
+                >
+                  {item.title}
+                </Heading>
+                {item.id === "sms" &&
+                featureAvailable &&
+                !featureAvailable.isAllowed ? (
+                  <ProBadge />
+                ) : null}
+              </View>
+              <Paragraph fontSize="XS" lineHeight="120%">
+                {item.body}
+              </Paragraph>
+            </View>
+          </Pressable>
+        ))}
+      </View>
+    </View>
+  );
+};
+
+const MethodIcon = ({ name }: { name: string }) => {
+  const { colors } = useThemeColors();
+  return (
+    <View
+      style={{
+        width: 32,
+        height: 32,
+        borderRadius: Radius.XS,
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: colors.secondary.background
+      }}
+    >
+      <AppIcon
+        size={16}
+        iconFamily="notesnook"
+        color={colors.primary.icon}
+        name={name}
+      />
+    </View>
+  );
+};
+
+const LoadingInfo = ({ text }: { text: string }) => {
+  const { colors } = useThemeColors();
+  return (
+    <View
+      style={{
+        alignItems: "center",
+        gap: Spacing.LEVEL_2,
+        paddingTop: Spacing.LEVEL_2,
+        paddingBottom: Spacing.LEVEL_8
+      }}
+    >
+      <ActivityIndicator size={24} color={colors.primary.accent} />
+      <Paragraph fontSize="SM">
+        {text}... {strings.pleaseWait()}
+      </Paragraph>
+    </View>
   );
 };
 
@@ -398,47 +435,31 @@ export const MFASetup = ({
   return !method ? null : (
     <View
       style={{
-        gap: Spacing.LEVEL_3
+        paddingHorizontal: Spacing.LEVEL_2,
+        gap: Spacing.LEVEL_5
       }}
     >
-      <DialogHeader
+      <SheetHeader
         title={method?.title}
-        paragraph={method?.body}
-        style={{
-          paddingTop: Spacing.LEVEL_2,
-          paddingHorizontal: Spacing.LEVEL_3
-        }}
+        description={method?.body}
+        separator={false}
       />
 
-      <View
-        style={{
-          paddingHorizontal: Spacing.LEVEL_3
-        }}
-      >
+      <View>
         {loading ? (
-          <View
-            style={{
-              justifyContent: "center",
-              alignItems: "center",
-              width: "100%",
-              marginBottom: 50
-            }}
-          >
-            <ActivityIndicator
-              color={colors.primary.accent}
-              style={{
-                height: 50
-              }}
-            />
-            <Paragraph>
-              {strings.gettingInformation()}... {strings.pleaseWait()}
-            </Paragraph>
-          </View>
+          <LoadingInfo text={strings.gettingInformation()} />
         ) : (
           <>
             <FormInput
               key={`${method.id}-${authenticatorDetails.sharedKey || user?.email || ""}`}
               name="target"
+              label={
+                method.id === "email"
+                  ? strings.email()
+                  : method.id === "sms"
+                    ? strings.phoneNumber()
+                    : strings.secretKey()
+              }
               formRef={formRef}
               fwdRef={targetInputRef}
               loading={method?.id !== "sms"}
@@ -461,10 +482,6 @@ export const MFASetup = ({
               }
               onSubmitEditing={onSendCode}
               validators={targetValidators}
-              containerStyle={{
-                borderWidth: 0,
-                borderRadius: Radius.XS
-              }}
               keyboardType={
                 method.id === "email" ? "email-address" : "phone-pad"
               }
@@ -484,10 +501,8 @@ export const MFASetup = ({
                   }}
                   type="transparent"
                   fontFamily="MEDIUM"
-                  fontSize={AppFontSize.sm}
-                  buttonType={{
-                    text: colors.primary.accent
-                  }}
+                  fontSize={AppFontSize.xs}
+                  iconSize={12}
                   loading={sending}
                   style={{
                     paddingVertical: 0,
@@ -511,13 +526,7 @@ export const MFASetup = ({
               }
             />
 
-            <View
-              style={{
-                height: 1,
-                marginVertical: Spacing.LEVEL_3,
-                backgroundColor: colors.primary.separator
-              }}
-            />
+            <LineSeparator paddingVertical={Spacing.LEVEL_3} />
 
             <View
               style={{
@@ -525,37 +534,21 @@ export const MFASetup = ({
                 alignItems: "flex-start",
                 gap: Spacing.LEVEL_1,
                 paddingVertical: Spacing.LEVEL_1,
-                marginBottom: Spacing.LEVEL_3
+                marginBottom: Spacing.LEVEL_2
               }}
             >
-              <View
-                style={{
-                  width: Spacing.LEVEL_7,
-                  height: Spacing.LEVEL_7,
-                  borderRadius: Radius.XS,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  backgroundColor: colors.secondary.background
-                }}
-              >
-                <AppIcon
-                  size={16}
-                  iconFamily="notesnook"
-                  color={colors.primary.icon}
-                  name="device-mobile-camera"
-                />
-              </View>
+              <MethodIcon name="device-mobile-camera" />
 
               <View
                 style={{
                   flex: 1,
-                  gap: Spacing.LEVEL_1
+                  gap: Spacing.LEVEL_0_6
                 }}
               >
-                <Heading size={AppFontSize.md} lineHeight="100%">
+                <Heading fontSize="SM" fontFamily="MEDIUM">
                   {strings.enterSixDigitCode()}
                 </Heading>
-                <Paragraph size={AppFontSize.sm}>
+                <Paragraph fontSize="XS" lineHeight="120%">
                   {codeHelpText[method?.id]}
                 </Paragraph>
               </View>
@@ -564,6 +557,7 @@ export const MFASetup = ({
             <PinInput
               value={codeValue}
               length={6}
+              hasError={!!generalError}
               inputRef={codeInputRef}
               onSubmitEditing={onNext}
               onChangeText={(value) => {
@@ -574,19 +568,7 @@ export const MFASetup = ({
               sanitize={(value) => value.replace(/\D/g, "")}
             />
 
-            {generalError ? (
-              <Paragraph
-                size={AppFontSize.sm}
-                style={{
-                  color: colors.error.icon,
-                  marginBottom: Spacing.LEVEL_2,
-                  textAlign: "center",
-                  width: "100%"
-                }}
-              >
-                {generalError}
-              </Paragraph>
-            ) : null}
+            <InputError error={generalError} />
 
             <View
               style={{
@@ -610,6 +592,9 @@ export const MFASetup = ({
                 type="plain-outline"
                 width="100%"
                 onPress={onChangeMethodPress}
+                style={{
+                  borderRadius: Radius.S
+                }}
               />
             </View>
           </>
@@ -692,53 +677,22 @@ export const MFARecoveryCodes = ({
     }
   };
 
-  const onCompletePress = () => {
-    if (isSetup) {
-      onSuccess && onSuccess(method);
-    } else {
-      eSendEvent(eCloseSheet);
-    }
-  };
-
   return (
     <View
       style={{
+        paddingHorizontal: Spacing.LEVEL_2,
         gap: Spacing.LEVEL_3
       }}
     >
-      <DialogHeader
+      <SheetHeader
         title={strings.saveRecoveryCodes()}
-        paragraph={strings.saveRecoveryCodesDesc()}
-        style={{
-          paddingTop: Spacing.LEVEL_2,
-          paddingHorizontal: Spacing.LEVEL_3
-        }}
+        description={strings.saveRecoveryCodesDesc()}
+        separator={false}
       />
 
-      <View
-        style={{
-          paddingHorizontal: Spacing.LEVEL_3
-        }}
-      >
+      <View>
         {loading ? (
-          <View
-            style={{
-              justifyContent: "center",
-              alignItems: "center",
-              width: "100%",
-              marginBottom: 50
-            }}
-          >
-            <ActivityIndicator
-              color={colors.primary.accent}
-              style={{
-                height: 50
-              }}
-            />
-            <Paragraph>
-              {strings.gettingRecoveryCodes()}... {strings.pleaseWait()}
-            </Paragraph>
-          </View>
+          <LoadingInfo text={strings.gettingRecoveryCodes()} />
         ) : (
           <>
             <View
@@ -747,7 +701,7 @@ export const MFARecoveryCodes = ({
                 borderRadius: Radius.S,
                 paddingHorizontal: Spacing.LEVEL_2,
                 paddingVertical: Spacing.LEVEL_3,
-                gap: Spacing.LEVEL_1
+                gap: Spacing.LEVEL_1_10
               }}
             >
               {codeRows.map((row, rowIndex) => (
@@ -761,11 +715,10 @@ export const MFARecoveryCodes = ({
                   {row.map((code, colIndex) => (
                     <Paragraph
                       key={`${rowIndex}-${colIndex}`}
-                      size={AppFontSize.xs}
-                      style={{
-                        flex: 1,
-                        color: colors.primary.heading
-                      }}
+                      fontSize="XS"
+                      lineHeight="100%"
+                      color={colors.primary.heading}
+                      style={{ flex: 1 }}
                     >
                       {code}
                     </Paragraph>
@@ -780,72 +733,48 @@ export const MFARecoveryCodes = ({
                     : null}
                 </View>
               ))}
-
-              <View
-                style={{
-                  height: 1,
-                  marginTop: Spacing.LEVEL_1,
-                  backgroundColor: colors.primary.separator
-                }}
-              />
-
-              <View
-                style={{
-                  flexDirection: "row",
-                  gap: Spacing.LEVEL_2,
-                  marginTop: Spacing.LEVEL_1
-                }}
-              >
-                <Button
-                  title={strings.copyCodes()}
-                  type="transparent"
-                  fontFamily="SEMI_BOLD"
-                  fontSize={AppFontSize.xs}
-                  icon="content-copy"
-                  iconSize={14}
-                  iconColor={colors.primary.accent}
-                  buttonType={{ text: colors.primary.accent }}
-                  onPress={onCopyCodesPress}
-                  style={{
-                    flex: 1,
-                    borderRadius: Radius.S,
-                    paddingVertical: Spacing.LEVEL_1,
-                    paddingHorizontal: Spacing.LEVEL_1
-                  }}
-                />
-
-                <Button
-                  title={strings.saveToFile()}
-                  type="transparent"
-                  fontFamily="SEMI_BOLD"
-                  fontSize={AppFontSize.xs}
-                  icon="download-simple"
-                  iconFamily="notesnook"
-                  iconSize={14}
-                  iconColor={colors.primary.accent}
-                  buttonType={{ text: colors.primary.accent }}
-                  onPress={onSaveToFilePress}
-                  style={{
-                    flex: 1,
-                    paddingVertical: Spacing.LEVEL_1,
-                    paddingHorizontal: Spacing.LEVEL_1,
-                    borderRadius: Radius.S
-                  }}
-                />
-              </View>
             </View>
 
-            <Button
-              title={isSetup ? strings.next() : strings.done()}
-              type="accent"
-              width="100%"
-              onPress={onCompletePress}
+            <View
               style={{
-                borderRadius: Radius.S,
-                marginTop: Spacing.LEVEL_2,
-                marginBottom: Spacing.LEVEL_2
+                marginTop: Spacing.LEVEL_3,
+                gap: Spacing.LEVEL_1
               }}
-            />
+            >
+              <Button
+                title={strings.copyCodes()}
+                type="secondary-simple"
+                width="100%"
+                icon="copy-simple"
+                iconFamily="notesnook"
+                iconSize={16}
+                buttonType={{ text: colors.primary.accent }}
+                onPress={onCopyCodesPress}
+                style={{ borderRadius: Radius.S }}
+              />
+              <Button
+                title={strings.saveToFile()}
+                type={isSetup ? "secondary-simple" : "accent"}
+                width="100%"
+                icon="download-simple"
+                iconFamily="notesnook"
+                iconSize={16}
+                buttonType={
+                  isSetup ? { text: colors.primary.accent } : undefined
+                }
+                onPress={onSaveToFilePress}
+                style={{ borderRadius: Radius.S }}
+              />
+              {isSetup ? (
+                <Button
+                  title={strings.next()}
+                  type="accent"
+                  width="100%"
+                  onPress={() => onSuccess?.(method)}
+                  style={{ borderRadius: Radius.S }}
+                />
+              ) : null}
+            </View>
           </>
         )}
       </View>
@@ -860,8 +789,6 @@ MFARecoveryCodes.present = (methodId: MFAMethod["id"]) => {
 };
 
 const MFASuccess = ({ recovery }: MFAStepProps) => {
-  const { colors, isDark } = useThemeColors();
-
   const onDonePress = () => {
     eSendEvent(eCloseSheet);
   };
@@ -873,82 +800,24 @@ const MFASuccess = ({ recovery }: MFAStepProps) => {
   return (
     <View
       style={{
+        paddingHorizontal: Spacing.LEVEL_2,
         gap: Spacing.LEVEL_4
       }}
     >
-      <View
-        style={{
-          alignItems: "center",
-          justifyContent: "center",
-          marginTop: Spacing.LEVEL_4
-        }}
-      >
-        <View
-          style={{
-            width: 93,
-            height: 93,
-            borderRadius: 46.5,
-            alignItems: "center",
-            justifyContent: "center",
-            backgroundColor: isDark ? "#0A572920" : "#00883614"
-          }}
-        >
-          <View
-            style={{
-              width: 80,
-              height: 80,
-              borderRadius: 40,
-              alignItems: "center",
-              justifyContent: "center",
-              backgroundColor: isDark ? "#0A572930" : "#0088361F"
-            }}
-          >
-            <View
-              style={{
-                width: 47,
-                height: 47,
-                borderRadius: 23.5,
-                alignItems: "center",
-                justifyContent: "center",
-                backgroundColor: colors.primary.accent
-              }}
-            >
-              <AppIcon
-                name="check"
-                size={20}
-                color={colors.primary.accentForeground}
-              />
-            </View>
-          </View>
-        </View>
-      </View>
-
-      <View
-        style={{
-          alignItems: "center",
-          gap: Spacing.LEVEL_1,
-          paddingHorizontal: Spacing.LEVEL_3
-        }}
-      >
-        <Heading
-          size={AppFontSize.xl}
-          lineHeight="100%"
-          style={{ textAlign: "center" }}
-        >
-          {recovery
+      <StatusHeader
+        success
+        title={
+          recovery
             ? strings.fallbackMethodEnabled()
-            : strings.twoFactorAuthEnabled()}
-        </Heading>
-        <Paragraph size={AppFontSize.xs} style={{ textAlign: "center" }}>
-          {strings.accountIsSecure()}
-        </Paragraph>
-      </View>
+            : strings.twoFactorAuthEnabled()
+        }
+        description={strings.accountIsSecure()}
+      />
 
       <View
         style={{
           width: "100%",
-          gap: Spacing.LEVEL_2,
-          paddingHorizontal: Spacing.LEVEL_3
+          gap: Spacing.LEVEL_2
         }}
       >
         <Button

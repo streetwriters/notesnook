@@ -195,7 +195,6 @@ export const getBackRestoreGroup = (): SettingSection => ({
               },
               icon: "folder",
               iconFamily: "notesnook",
-              isModal: true,
               hidden: () =>
                 !!SettingsService.get().backupDirectoryAndroid ||
                 Platform.OS !== "android",
@@ -219,10 +218,10 @@ export const getBackRestoreGroup = (): SettingSection => ({
             {
               id: "change-backup-dir",
               name: strings.changeBackupDir(),
-              isModal: true,
               description: () =>
                 SettingsService.get().backupDirectoryAndroid?.name || "",
               icon: "folder",
+              iconFamily: "notesnook",
               hidden: () =>
                 !SettingsService.get().backupDirectoryAndroid ||
                 Platform.OS !== "android",
@@ -301,8 +300,8 @@ export const getBackRestoreGroup = (): SettingSection => ({
             {
               id: "restore-from-files",
               name: strings.restoreFromFiles(),
-              icon: "folder",
-              isModal: true,
+              icon: "cloud",
+              iconFamily: "notesnook",
               modifer: async () => {
                 useUserStore.setState({
                   disableAppLockRequests: true
@@ -340,7 +339,7 @@ export const getBackRestoreGroup = (): SettingSection => ({
               id: "select-backup-folder",
               name: strings.selectBackupFolder(),
               icon: "folder",
-              isModal: true,
+              iconFamily: "notesnook",
               hidden: () => Platform.OS !== "android",
               modifer: async () => {
                 const folder = await ScopedStorage.openDocumentTree(true);

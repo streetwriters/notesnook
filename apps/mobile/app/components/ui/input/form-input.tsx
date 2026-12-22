@@ -220,7 +220,7 @@ export const validators = {
     validator(value)
 };
 
-interface FormInputProps extends TextInputProps {
+export interface FormInputProps extends TextInputProps {
   name: string;
   formRef: RefObject<FormRef>;
   validators?: FieldValidator[];
@@ -246,6 +246,43 @@ interface FormInputProps extends TextInputProps {
   wrapperStyle?: ViewStyle;
   errorStyle?: TextStyle;
   label?: string;
+  outlined?: boolean;
+}
+
+export function InputError({
+  error,
+  style
+}: {
+  error?: string;
+  style?: TextStyle;
+}) {
+  const { colors } = useThemeColors();
+
+  return error ? (
+    <View
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        gap: Spacing.LEVEL_1,
+        marginTop: Spacing.LEVEL_1
+      }}
+    >
+      <AppIcon
+        color={colors.error.paragraph}
+        name="warning-circle"
+        iconFamily="notesnook"
+        size={12}
+      />
+      <Paragraph
+        fontSize="XS"
+        lineHeight="120%"
+        color={colors.error.paragraph}
+        style={[{ flexShrink: 1 }, style]}
+      >
+        {error}
+      </Paragraph>
+    </View>
+  ) : null;
 }
 
 export function FormInput({
@@ -273,6 +310,7 @@ export function FormInput({
   onChangeText,
   errorStyle,
   label,
+  outlined,
   ...restProps
 }: FormInputProps) {
   const { colors, isDark } = useThemeColors();
@@ -300,13 +338,13 @@ export function FormInput({
   const borderColor = useMemo(() => {
     if (fieldError) return colors.error.border;
     if (focused) return customColor || colors.primary.accent;
-    return "transparent";
-  }, [colors, customColor, fieldError, focused]);
+    return outlined ? colors.primary.border : "transparent";
+  }, [colors, customColor, fieldError, focused, outlined]);
 
   const style: ViewStyle = {
     borderWidth: 1,
     borderRadius: Radius.XS,
-    backgroundColor: colors.secondary.background,
+    backgroundColor: outlined ? "transparent" : colors.secondary.background,
     borderColor: borderColor,
     flexDirection: "row",
     justifyContent: "space-between",
@@ -399,7 +437,7 @@ export function FormInput({
             <IconButton
               name={!secureEntry ? "eye-closed" : "eye-open"}
               iconFamily="notesnook"
-              size={18}
+              size={16}
               top={10}
               bottom={10}
               onPress={() => {
@@ -432,31 +470,7 @@ export function FormInput({
         </View>
       </TouchableOpacity>
 
-      {fieldError ? (
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            gap: Spacing.LEVEL_1,
-            marginTop: Spacing.LEVEL_1
-          }}
-        >
-          <AppIcon
-            color={colors.error.paragraph}
-            name="warning-circle"
-            iconFamily="notesnook"
-            size={12}
-          />
-          <Paragraph
-            fontSize="XS"
-            lineHeight="120%"
-            color={colors.error.paragraph}
-            style={[{ flexShrink: 1 }, errorStyle]}
-          >
-            {fieldError}
-          </Paragraph>
-        </View>
-      ) : null}
+      <InputError error={fieldError} style={errorStyle} />
     </View>
   );
 }

@@ -99,7 +99,7 @@ const SyncStatusButton = () => {
     const offlineSuffix = isOffline ? ` (${strings.offline()})` : "";
 
     if (syncing) return strings.syncing();
-    if (!hasSyncedBefore) return `${strings.never()}${offlineSuffix}`;
+    if (!hasSyncedBefore) return `${strings.notSyncedYet()}${offlineSuffix}`;
     if (isFailed) return `${strings.syncFailed()}${offlineSuffix}`;
     return `${strings.synced()} • ${lastSyncedTimeAgo}${offlineSuffix ? ` • ${offlineSuffix}` : ""}`;
   }, [isOffline, syncing, hasSyncedBefore, isFailed, lastSyncedTimeAgo]);
