@@ -55,7 +55,7 @@ export default defineConfig({
     minify: "esbuild",
     cssMinify: true,
     emptyOutDir: true,
-    sourcemap: !isDesktop,
+    sourcemap: !isDesktop && process.env.HQ_RELEASE !== "1",
     rollupOptions: {
       output: {
         plugins: [emitEditorStyles()],

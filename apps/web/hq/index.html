@@ -189,14 +189,17 @@
         margin-top: 12px;
       }
     </style>
-    <script type="module" src="/hq-admin-v6.js"></script>
+    <script type="module" src="/hq-admin.js"></script>
   </head>
   <body>
     <header>
       <nav>
-        <strong><span>HQ</span> Digireale</strong>
+        <div>
+          <strong><span>HQ</span> Digireale</strong>
+          <div id="release-label" style="font-size:13px;color:#8fddc8"></div>
+        </div>
         <div class="line">
-          <a href="/">Apri il diario ↗</a
+          <a href="/hq?app=1">Apri il diario ↗</a
           ><button id="logout" hidden style="color: #102a43">Esci</button>
         </div>
       </nav>

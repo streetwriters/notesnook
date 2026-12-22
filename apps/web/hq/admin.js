@@ -3,7 +3,9 @@ import { Sodium } from "../../../packages/sodium/src/browser";
 import Password from "../../../packages/crypto/src/password";
 import { deriveAccountKeys } from "../../../packages/core/src/api/appo-sync/keys";
 import { encryptBackup } from "./backup-crypto.mjs";
+import { APPO_VERSION, appoCodename } from "../src/common/appo-version";
 const el = (id) => document.getElementById(id);
+el("release-label").textContent = "Appojournal v" + APPO_VERSION + " · " + appoCodename();
 const labels = { pending: "In attesa", active: "Attivo", suspended: "Sospeso" };
 let users = [],
   expiry,

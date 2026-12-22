@@ -1,5 +1,19 @@
 # HQ su Cloudflare Pages
 
+## Versione e pubblicazione
+
+Il numero e il nome visualizzati nel diario e nel pannello provengono da
+`apps/web/src/common/appo-version.ts` e dall’elenco in `appo-codenames.ts`.
+Per preparare una nuova release eseguire `npm run release:hq:next`.
+Il comando incrementa il numero, sceglie il nome corrispondente e genera
+la cartella `build/hq-<versione>`. Registrare il cambio di versione su Git
+prima della build definitiva. Per ricostruire la versione corrente usare
+`npm run build:hq -- <cartella-vuota>`.
+
+Caricare il contenuto della cartella generata nel progetto Pages
+`digireale-hq`. Il collegamento dal pannello apre `/hq?app=1`, che
+serve la pagina corrente anche quando il browser conserva una copia offline.
+
 Progetto di produzione digireale-hq, pubblicazione diretta. Il progetto appojournal e il database appojournal-sync appartengono a io e non devono essere usati per HQ.
 
 - https://hq.digireale.com/hq è la pagina autonoma Gestione utenti. Inizialmente usa le credenziali del diario. Dopo il recupero via email, la gestione utenti richiede la nuova password separata su /hq. Il link è monouso e scade in 15 minuti. Ogni accesso sostituisce la sessione del pannello precedente. La sessione amministrativa è distinta da quella del diario e dura 15 minuti. Il pulsante Esci la revoca. Il diario rimane disponibile alla radice.

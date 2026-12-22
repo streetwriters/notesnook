@@ -43,9 +43,13 @@ export async function checkForUpdate(checkOnDesktop = true) {
         const workerVersion = await getServiceWorkerVersion(
           registration.waiting
         );
+        const isNewer = workerVersion?.appoVersion && appVersion.appoVersion
+          ? Number(workerVersion.appoVersion.replace(/\./g, "")) >
+            Number(appVersion.appoVersion.replace(/\./g, ""))
+          : !!workerVersion && workerVersion.numerical > appVersion.numerical;
         if (
           !workerVersion ||
-          workerVersion.numerical <= appVersion.numerical ||
+          !isNewer ||
           workerVersion.hash === appVersion.hash
         ) {
           registration.waiting.postMessage({ type: "SKIP_WAITING" });
