@@ -48,7 +48,9 @@ import { logger } from "./utils/logger";
 import { showToast } from "./utils/toast";
 import { strings } from "@notesnook/intl";
 
-const openAdmin = /^\/hq\/?$/.test(window.location.pathname);
+const openAdmin =
+  /^\/hq\/?$/.test(window.location.pathname) &&
+  new URLSearchParams(window.location.search).get("app") !== "1";
 if (openAdmin) window.history.replaceState(null, "", "/");
 
 export default function AppEffects() {

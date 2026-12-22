@@ -50,9 +50,9 @@ async function page(source, destination, oldScript, entry, name) {
 await page("index.html", "admin-panel.html", "/hq-admin.js", "admin.js", "hq-admin");
 await page("user-recovery.html", "user-recovery.html", "/hq-user-recovery-v1.js", "user-recovery.ts", "hq-user-recovery");
 await page("registration.html", "hq-registration.html", "/hq-registration-v1.js", "registration.ts", "hq-registration");
-const launch = await bundle(join(hq, "launch.js"), "hq-launch");
 const index = await readFile(join(out, "index.html"), "utf8");
-await writeFile(join(out, "hq-launch.html"), index.replace("<head>", '<head>\n    <script src="' + launch + '"></script>'));
+await writeFile(join(out, "hq-launch.html"), index);
+await writeFile(join(out, "app-release.json"), JSON.stringify({ version }) + "\n");
 await build({ entryPoints: [join(root, "servers/sync/pages-hq.ts")],
   bundle: true, minify: true, platform: "browser", format: "esm", outfile: join(out, "_worker.js") });
 for (const file of ["_headers", "_routes.json"])

@@ -81,7 +81,7 @@ function registerValidSW(
   config: ServiceWorkerRegistrationConfig
 ) {
   navigator.serviceWorker
-    .register(swUrl)
+    .register(swUrl, { updateViaCache: "none" })
     .then((registration) => {
       if (config.onSuccess) config.onSuccess(registration);
       registration.onupdatefound = () => {

@@ -11,3 +11,11 @@
   Cache-Control: no-store
 /service-worker.js
   Cache-Control: no-cache
+/
+  Cache-Control: no-store
+/index.html
+  Cache-Control: no-store
+/hq-launch*
+  Cache-Control: no-store
+/app-release.json
+  Cache-Control: no-store

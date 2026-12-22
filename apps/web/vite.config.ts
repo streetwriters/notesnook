@@ -80,6 +80,7 @@ export default defineConfig({
     APP_VERSION: `"${version}"`,
     PUBLIC_URL: `"${process.env.PUBLIC_URL || ""}"`,
     IS_DESKTOP_APP: isDesktop,
+    IS_HQ_RELEASE: process.env.HQ_RELEASE === "1",
     PLATFORM: `"${process.env.PLATFORM}"`,
     IS_TESTING: process.env.TEST === "true",
     IS_BETA: isBeta,

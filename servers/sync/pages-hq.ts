@@ -22,7 +22,10 @@ export default {
             ? "/hq-launch"
             : "/admin-panel";
         url.search = "";
-        return env.ASSETS.fetch(new Request(url, request));
+        const asset = await env.ASSETS.fetch(new Request(url, request));
+        const response = new Response(asset.body, asset);
+        response.headers.set("Cache-Control", "no-store");
+        return response;
       }
       return env.ASSETS.fetch(request);
     }

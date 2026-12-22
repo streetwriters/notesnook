@@ -26,6 +26,9 @@ import { register as registerStreamSaver } from "./utils/stream-saver/mitm";
 import { ThemeDark, ThemeLight, themeToCSS } from "@notesnook/theme";
 import Config from "./utils/config";
 import { initLocale } from "./common/locale";
+import { startReleaseMonitor } from "./utils/release-monitor";
+
+if (IS_HQ_RELEASE && import.meta.env.PROD) startReleaseMonitor();
 
 const colorScheme = JSON.parse(
   window.localStorage.getItem("colorScheme") || '"light"'
