@@ -387,7 +387,8 @@ const References = (props: NavigationProps<"References">) => {
                 >
                   {tab === 1
                     ? strings.emptyReferences()
-                    : strings.linkedNotes()}
+                    : // TODO(strings): move to intl after redesign
+                      "Add links from the editor using the References option."}
                 </Paragraph>
               )}
             </View>
