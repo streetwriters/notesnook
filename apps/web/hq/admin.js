@@ -113,6 +113,25 @@ function render() {
         }
       };
       row.append(btn, del);
+      if (u.status === "active") {
+        const recovery = text("button", "Invia recupero password");
+        recovery.disabled = !u.canRecover;
+        if (!u.canRecover)
+          recovery.title = "L’account non dispone di una chiave di recupero.";
+        recovery.onclick = async () => {
+          if (!confirm("Inviare a " + u.email + " il collegamento per recuperare la password?")) return;
+          recovery.disabled = true;
+          try {
+            await request("admin/user-recovery", "POST", { id: u.id });
+            el("message").textContent = "Email di recupero inviata a " + u.email + ".";
+          } catch (e) {
+            error(e);
+          } finally {
+            recovery.disabled = false;
+          }
+        };
+        row.append(recovery);
+      }
     }
     list.append(row);
   }
@@ -153,12 +172,7 @@ el("login").onsubmit = async (e) => {
       el("password").value,
       salt
     );
-    const panelKey = await panelPassword(
-      sodium,
-      username,
-      el("password").value
-    );
-    await request("admin/login", "POST", { username, authKey, panelKey });
+    await request("admin/login", "POST", { username, authKey });
     await load();
   } catch (e) {
     error(e);
@@ -187,72 +201,8 @@ document.addEventListener("visibilitychange", () => {
   if (!document.hidden && !el("panel").hidden) load().catch(error);
 });
 
-async function panelPassword(sodium, email, password) {
-  return (
-    await deriveAccountKeys(
-      { hash: (pw, s) => Password.hash(sodium, pw, accountSalt(s)) },
-      email,
-      password,
-      "hq-admin-v1"
-    )
-  ).authKey;
-}
-let token = new URLSearchParams(location.hash.slice(1)).get("reset");
-function recover() {
-  el("login").hidden = true;
-  el("recover").hidden = false;
-  el("message").textContent = "";
-  el("mail").value = el("email").value;
-  el("password").value = "";
-  if (token) {
-    el("newFields").hidden = el("newFields").disabled = false;
-    el("heading").textContent = "Nuova password per HQ";
-    el("hint").textContent =
-      "Questa password serve solo per la gestione utenti. La password del diario resta invariata.";
-    el("send").textContent = "Salva password";
-  }
-}
-el("forgot").onclick = recover;
-el("back").onclick = () => location.replace("/hq");
-el("recover").onsubmit = async (e) => {
-  e.preventDefault();
-  el("send").disabled = true;
-  const username = el("mail").value.trim().toLowerCase();
-  try {
-    if (!token) {
-      await request("admin/forgot", "POST", { username });
-      el("message").textContent =
-        "Se l’indirizzo è abilitato, riceverai un link valido per 15 minuti. Controlla anche lo spam.";
-      return;
-    }
-    if (el("newPass").value !== el("repeat").value)
-      throw Error("Le password non coincidono.");
-    const sodium = new Sodium();
-    await sodium.initialize();
-    const panelKey = await panelPassword(sodium, username, el("newPass").value);
-    await request("admin/reset", "POST", { username, panelKey, token }).catch(
-      () => {
-        throw Error(
-          "Controlla l’email o richiedi un nuovo link. Il link potrebbe essere scaduto."
-        );
-      }
-    );
-    token = null;
-    el("recover").reset();
-    el("recover").hidden = true;
-    el("newFields").hidden = el("newFields").disabled = true;
-    el("email").value = username;
-    signIn("Password aggiornata. Accedi al pannello con la nuova password.");
-    el("heading").textContent = "Recupera l’accesso";
-    el("send").textContent = "Invia link";
-    el("hint").textContent = "Inserisci l’email amministratore.";
-  } catch (e) {
-    error(e);
-  } finally {
-    el("send").disabled = false;
-  }
+el("forgot").onclick = () => {
+  const email = el("email").value.trim().toLowerCase();
+  location.assign("/hq?recupera=1" + (email ? "#email=" + encodeURIComponent(email) : ""));
 };
-if (token) {
-  history.replaceState(null, "", "/hq");
-  recover();
-} else load().catch((e) => signIn(e.message));
+load().catch((e) => signIn(e.message));

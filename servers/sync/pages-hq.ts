@@ -1,5 +1,6 @@
 import { panel } from "./src/panel";
 import { init } from "./src/db";
+import { initBetterAuth } from "./src/better-auth";
 import { errorResponse, sha256 } from "./src/util";
 import { handleApi } from "./src/index";
 import type { Env } from "./src/types";
@@ -13,7 +14,10 @@ export default {
     const url = new URL(request.url);
     if (!url.pathname.startsWith("/api/")) {
       if (/^\/hq\/?$/.test(url.pathname)) {
-        url.pathname = "/admin-panel";
+        url.pathname = url.searchParams.get("recupera") === "1"
+          ? "/user-recovery"
+          : "/admin-panel";
+        url.search = "";
         return env.ASSETS.fetch(new Request(url, request));
       }
       return env.ASSETS.fetch(request);
@@ -26,14 +30,14 @@ export default {
       HQ_SETUP_HASH: env.HQ_SETUP_HASH,
       MAIL_FROM: env.MAIL_FROM,
       RESEND_API_KEY: env.RESEND_API_KEY,
+      RESEND_API_URL: env.RESEND_API_URL,
       REGISTRATION_OPEN: env.REGISTRATION_OPEN
     };
     const path = url.pathname;
     if (
-      path === "/api/admin/forgot" ||
-      path === "/api/admin/reset" ||
       path === "/api/admin/login" ||
       path === "/api/admin/logout" ||
+      path === "/api/admin/user-recovery" ||
       (path === "/api/admin/users" && !request.headers.has("Authorization"))
     ) {
       const headers = new Headers(request.headers);
@@ -48,17 +52,16 @@ export default {
         ?.match(/(?:^|; *)__Host-hqadmin=([A-Za-z0-9+/=]+)/)?.[1];
       if (
         request.method === "POST" &&
-        path !== "/api/admin/logout" &&
-        path !== "/api/admin/users"
+        path === "/api/admin/login"
       ) {
         try {
+          const secret = await init(env.DB);
+          await initBetterAuth(env.DB!, secret);
           return await panel(
             env.DB!,
             settings,
-            await init(env.DB),
-            request,
-            path.split("/").pop()!,
-            (p) => ctx.waitUntil(p)
+            secret,
+            request
           );
         } catch (e) {
           return errorResponse(e);

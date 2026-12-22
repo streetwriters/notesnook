@@ -29,6 +29,7 @@ the device, so the server cannot decrypt anything.
 import { WaitUntil, queueAlert } from "./alerts";
 import { checkCode } from "./verify";
 import { checkSetupToken, isAdmin } from "./admin";
+import { betterSession, betterSignIn, endBetterSession } from "./better-auth";
 import { D1Database, Env, User } from "./types";
 import {
   HttpError,
@@ -113,6 +114,11 @@ async function createSession(db: D1Database, userId: number, ttl = SESSION_TTL) 
 /** Returns the signed-in user for a request, or throws 401. */
 export async function authenticate(db: D1Database, request: Request) {
   const header = request.headers.get("Authorization") || "";
+  if (/^Bearer [^\s]*\.[^\s]+$/.test(header)) {
+    const user = await betterSession(db, request);
+    if (!user) throw new HttpError(401, "unauthorized");
+    return user;
+  }
   const match = /^Bearer ([A-Za-z0-9+/=]{20,100})$/.exec(header);
   if (!match) throw new HttpError(401, "unauthorized");
   const row = await db
@@ -293,7 +299,9 @@ export async function login(
       : "Account sospeso. Contatta l’amministratore.");
   const panel = request.headers.get("X-HQ-Panel") === "1";
   if (panel && !isAdmin(env, user.username)) throw new HttpError(403, "not_admin");
-  const token = await createSession(db, user.id, panel ? 900000 : SESSION_TTL);
+  const token = mode === "password"
+    ? await betterSignIn(db, request, username, key)
+    : await createSession(db, user.id, panel ? 900000 : SESSION_TTL);
   await queueAlert(
     env,
     request,
@@ -307,7 +315,9 @@ export async function login(
 // POST /api/auth/logout
 export async function logout(db: D1Database, request: Request) {
   const user = await authenticate(db, request);
-  await db
+  if (user.token_hash.startsWith("ba:"))
+    await endBetterSession(db, user.token_hash.slice(3));
+  else await db
     .prepare(`DELETE FROM sessions WHERE token_hash = ?`)
     .bind(user.token_hash)
     .run();

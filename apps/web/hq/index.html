@@ -189,7 +189,7 @@
         margin-top: 12px;
       }
     </style>
-    <script type="module" src="/hq-admin-v3.js"></script>
+    <script type="module" src="/hq-admin-v4.js"></script>
   </head>
   <body>
     <header>
@@ -217,37 +217,6 @@
         <button class="primary" id="submit">Accedi al pannello</button>
         <button type="button" id="forgot">Password dimenticata?</button>
       </form>
-      <form class="card" id="recover" hidden>
-        <h1 id="heading">Recupera l’accesso</h1>
-        <p id="hint">
-          Inserisci l’email amministratore per ricevere un link valido 15
-          minuti.
-        </p>
-        <label for="mail">Email amministratore</label
-        ><input id="mail" type="email" autocomplete="username" required />
-        <fieldset id="newFields" hidden disabled>
-          <label for="newPass"
-            >Nuova password del pannello · almeno 12 caratteri</label
-          >
-          <input
-            id="newPass"
-            type="password"
-            minlength="12"
-            autocomplete="new-password"
-            required
-          />
-          <label for="repeat">Ripeti la password</label>
-          <input
-            id="repeat"
-            type="password"
-            minlength="12"
-            autocomplete="new-password"
-            required
-          />
-        </fieldset>
-        <button class="primary" id="send">Invia link</button>
-        <button type="button" id="back">Torna all’accesso</button>
-      </form>
       <div id="message" role="alert"></div>
       <section id="panel" hidden>
         <div class="line">
@@ -255,8 +224,8 @@
           <button id="refresh">Aggiorna elenco</button>
         </div>
         <p>
-          Approva i nuovi account o sospendi l’accesso online senza cancellare i
-          dati.
+          Approva gli account, gestisci l’accesso e invia agli utenti il collegamento
+          per recuperare la password.
         </p>
         <div id="summary" aria-live="polite"></div>
         <div class="line" id="tools">

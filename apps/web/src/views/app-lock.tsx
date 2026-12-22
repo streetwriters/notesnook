@@ -690,6 +690,19 @@ function StartSignIn({
           >
             {adminSetup ? "Verifica primo accesso" : "Accedi"}
           </Button>
+          {!adminSetup && (
+            <Button
+              variant="secondary"
+              onClick={() => {
+                const email = emailRef.current?.value.trim().toLowerCase();
+                window.location.assign(
+                  "/hq?recupera=1" + (email ? "#email=" + encodeURIComponent(email) : "")
+                );
+              }}
+            >
+              Password dimenticata?
+            </Button>
+          )}
           {!credentials && (
             <Button
               variant="secondary"

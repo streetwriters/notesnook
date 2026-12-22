@@ -115,7 +115,7 @@ export async function checkSetupToken(
     throw new HttpError(403, "bad_setup_token");
 }
 
-async function requireAdmin(db: D1Database, env: Env, request: Request) {
+export async function requireAdmin(db: D1Database, env: Env, request: Request) {
   const auth=request.headers.get("Authorization");
   if(auth?.startsWith("Panel ")){
     const row=await db.prepare("SELECT username FROM users JOIN hq_panel ON users.id=hq_panel.uid WHERE session_hash=? AND expiry>? AND access_state='active'").bind(await sha256(auth.slice(6)),Date.now()).first<{username:string}>();
@@ -134,12 +134,14 @@ export async function listUsers(db: D1Database, env: Env, request: Request) {
   const { results } = await db
     .prepare(
       `SELECT u.id, u.access_state AS status, u.username AS email, u.created_at AS createdAt, u.bytes AS bytes,
+        (u.recovery_verifier IS NOT NULL) AS canRecover,
         (SELECT COUNT(*) FROM spaces s WHERE s.user_id = u.id) AS journals,
         (SELECT COUNT(*) FROM shares h WHERE h.owner_id = u.id) AS shares
        FROM users u ORDER BY u.created_at DESC`
     )
     .all<{
       email: string;
+      canRecover: number;
       createdAt: number;
       bytes: number;
       journals: number;

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Recupero password · Appojournal</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; background: #eef3f8; color: #17324d; font: 16px/1.5 system-ui, sans-serif; }
+      main { max-width: 480px; margin: 32px auto; padding: 20px; }
+      form { background: white; border-radius: 16px; padding: 24px; box-shadow: 0 2px 12px #17324d18; }
+      h1 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 12px; }
+      label { display: block; font-weight: 600; margin-top: 16px; }
+      input, button { width: 100%; min-height: 46px; border-radius: 8px; font: inherit; }
+      input { padding: 8px 12px; border: 1px solid #71869b; }
+      button { margin-top: 22px; background: #24557d; color: white; border: 0; cursor: pointer; }
+      button:disabled { opacity: .65; }
+      a { color: #24557d; }
+      #message { overflow-wrap: anywhere; }
+      @media (max-width: 480px) { main { margin: 0 auto; padding: 12px; } form { padding: 18px; } }
+    </style>
+    <script type="module" src="/hq-user-recovery-v1.js"></script>
+  </head>
+  <body>
+    <main>
+      <form id="user-recovery">
+        <h1>Recupera la password</h1>
+        <p>Usa la chiave di recupero salvata alla creazione dell’account per mantenere l’accesso ai quaderni cifrati.</p>
+        <label for="email">Email dell’account</label>
+        <input id="email" type="email" autocomplete="username" required />
+        <button id="email-link" type="button">Invia collegamento via email</button>
+        <label for="recovery-key">Chiave di recupero</label>
+        <input id="recovery-key" type="password" autocomplete="off" spellcheck="false" required />
+        <label for="password">Nuova password</label>
+        <input id="password" type="password" autocomplete="new-password" minlength="10" required />
+        <label for="repeat">Ripeti la nuova password</label>
+        <input id="repeat" type="password" autocomplete="new-password" minlength="10" required />
+        <button id="submit" type="submit">Salva nuova password</button>
+        <p id="message" role="status" aria-live="polite"></p>
+      </form>
+      <p><a href="/">Torna al diario</a></p>
+    </main>
+  </body>
+</html>
