@@ -41,7 +41,7 @@ import {
   LinkAttributes,
   type Selection
 } from "@notesnook/editor";
-import { Box, Flex } from "@theme-ui/components";
+import { Box, Button, Flex } from "@theme-ui/components";
 import {
   PropsWithChildren,
   useEffect,
@@ -73,6 +73,7 @@ import { strings } from "@notesnook/intl";
 import { handleInternalLink } from "../../common";
 import { db } from "../../common/db";
 import { showToast } from "../../utils/toast";
+import { insertAppoTemplate } from "./appo-template";
 
 export type OnChangeHandler = (
   content: () => string,
@@ -197,6 +198,7 @@ function TipTap(props: TipTapProps) {
   } = props;
 
   const autoSave = useRef(true);
+  const initialJournalTimestamps = useRef(journalTimestamps);
   const { toolbarConfig } = useToolbarConfig();
   const features = useAreFeaturesAvailable([
     "callout",
@@ -271,7 +273,7 @@ function TipTap(props: TipTapProps) {
       },
       enableInputRules: markdownShortcuts,
       enableFontLigatures: fontLigatures,
-      journalTimestamps,
+      journalTimestamps: initialJournalTimestamps.current,
       downloadOptions,
       doubleSpacedLines,
       dateFormat,
@@ -500,8 +502,7 @@ function TipTap(props: TipTapProps) {
     timeFormat,
     dayFormat,
     markdownShortcuts,
-    fontLigatures,
-    journalTimestamps
+    fontLigatures
   ]);
 
   const editor = useTiptap(
@@ -509,6 +510,13 @@ function TipTap(props: TipTapProps) {
     // IMPORTANT: only put stuff here that the editor depends on.
     [tiptapOptions]
   );
+
+  useEffect(() => {
+    const timestamp = editor.extensionManager.extensions.find(
+      (extension) => extension.name === "journalTimestamp"
+    );
+    if (timestamp) timestamp.storage.enabled = journalTimestamps;
+  }, [editor, journalTimestamps]);
 
   useEffect(() => {
     function onClick(e: MouseEvent) {
@@ -559,6 +567,28 @@ function TipTap(props: TipTapProps) {
           zIndex: 2
         }}
       >
+        <Flex sx={{ alignItems: "center", gap: "6px", px: 2, py: "4px" }}>
+          <Button
+            variant="secondary"
+            aria-pressed={journalTimestamps}
+            title="Aggiungi data e ora all’inizio di ogni nuova riga"
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => useSettingsStore.getState().toggleJournalTimestamps()}
+            sx={{ px: 2, py: "4px", fontSize: "12px", border: "1px solid var(--border)" }}
+          >
+            Data e ora {journalTimestamps ? "· ON" : "· OFF"}
+          </Button>
+          <Button
+            variant="secondary"
+            disabled={readonly}
+            title="Inserisci Aspirazione, Problema, Progetto, Opportunità"
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => insertAppoTemplate(editor)}
+            sx={{ px: 2, py: "4px", fontSize: "12px", border: "1px solid var(--border)" }}
+          >
+            APPO
+          </Button>
+        </Flex>
         <ScrollContainer
           className="toolbarScroll"
           suppressScrollY
@@ -718,7 +748,7 @@ function TiptapWrapper(
       }}
     >
       <TipTap
-        key={`tiptap-${props.id}-${doubleSpacedLines}-${dateFormat}-${timeFormat}-${dayFormat}-${markdownShortcuts}-${fontLigatures}-${journalTimestamps}`}
+        key={`tiptap-${props.id}-${doubleSpacedLines}-${dateFormat}-${timeFormat}-${dayFormat}-${markdownShortcuts}-${fontLigatures}`}
         {...props}
         isMobile={isMobile}
         isTablet={isTablet}

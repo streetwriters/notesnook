@@ -13,6 +13,15 @@ const out = resolve(process.argv[2] || join(root, "build", "hq-" + version));
 await mkdir(out, { recursive: true });
 if ((await readdir(out)).length) throw Error("La cartella di destinazione deve essere vuota: " + out);
 
+// The web app imports the editor package from dist/esm.
+const editorDir = join(root, "packages/editor");
+const editor = spawnSync(process.execPath, [
+  join(root, "node_modules/typescript/bin/tsc"), "--noCheck", "--declaration", "false",
+  "--module", "esnext", "--moduleResolution", "Bundler", "--outDir", "dist/esm"
+], { cwd: editorDir, stdio: "inherit" });
+if (editor.error || editor.status !== 0) throw editor.error || Error("Build dell’editor non riuscita.");
+await writeFile(join(editorDir, "dist/esm/package.json"), '{"type":"module"}\n');
+
 const vite = spawnSync(process.execPath, [
   join(root, "apps/web/node_modules/vite/bin/vite.js"), "build", "--outDir", out
 ], {

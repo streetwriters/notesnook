@@ -179,14 +179,9 @@ export function JournalBar() {
           </Button>
           <Button
             variant="secondary"
-            aria-label="Apri albero delle note"
-            title="Apri albero delle note"
-            onClick={() => {
-              const app = useAppStore.getState();
-              if (app.isFocusMode) app.toggleFocusMode();
-              app.setNavigationTab("notebooks");
-              setTimeout(() => AppEventManager.publish(AppEvents.toggleSideMenu, true), 0);
-            }}
+            aria-label="Gestisci quaderni"
+            title="Gestisci quaderni"
+            onClick={() => JournalsDialog.show({})}
             sx={{
               minHeight: 32, px: 2, py: "4px", display: "flex",
               alignItems: "center", gap: "4px", flexShrink: 0,
@@ -194,7 +189,7 @@ export function JournalBar() {
               ":hover": { bg: "rgba(255,255,255,0.2) !important" }
             }}
           >
-            <FileTree size={16} color="white" /> Albero
+            <Folder size={16} color="white" /> Quaderni
           </Button>
           <Button
             id="journal-storage-mode"
@@ -273,10 +268,16 @@ export function JournalBar() {
       >
         <Button
           variant="secondary"
-          title="File system: apri e gestisci i tuoi quaderni .appo"
-          onClick={() => JournalsDialog.show({})}
+          title="Apri albero delle note"
+          aria-label="Apri albero delle note"
+          onClick={() => {
+            const app = useAppStore.getState();
+            if (app.isFocusMode) app.toggleFocusMode();
+            app.setNavigationTab("notebooks");
+            setTimeout(() => AppEventManager.publish(AppEvents.toggleSideMenu, true), 0);
+          }}
         >
-          <Folder size={15} /> Quaderni
+          <FileTree size={15} /> Albero
         </Button>
         <Button variant="secondary" onClick={() => setBackup("backup")}>
           <Download size={15} /> Scarica backup
