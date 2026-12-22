@@ -122,6 +122,9 @@ export async function remove(db: D1Database, request: Request, rawId: string) {
     .bind(user.id, id)
     .first<{ n: number }>();
   await db.batch([
+    db.prepare(`DELETE FROM backup_items WHERE user_id = ? AND space = ?`).bind(user.id, id),
+    db.prepare(`DELETE FROM backup_spaces WHERE user_id = ? AND id = ?`).bind(user.id, id),
+    db.prepare(`DELETE FROM backup_shares WHERE owner_id = ? AND space = ?`).bind(user.id, id),
     db
       .prepare(`DELETE FROM items WHERE user_id = ? AND space = ?`)
       .bind(user.id, id),

@@ -40,6 +40,8 @@ export default {
       path === "/api/admin/login" ||
       path === "/api/admin/logout" ||
       path === "/api/admin/user-recovery" ||
+      path === "/api/admin/backups" ||
+      /^\/api\/admin\/backups\/[^/]+\/download$/.test(path) ||
       (path === "/api/admin/users" && !request.headers.has("Authorization"))
     ) {
       const headers = new Headers(request.headers);

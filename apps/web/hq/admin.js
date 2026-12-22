@@ -2,6 +2,7 @@ import { accountSalt } from "../src/interfaces/account-salt";
 import { Sodium } from "../../../packages/sodium/src/browser";
 import Password from "../../../packages/crypto/src/password";
 import { deriveAccountKeys } from "../../../packages/core/src/api/appo-sync/keys";
+import { encryptBackup } from "./backup-crypto.mjs";
 const el = (id) => document.getElementById(id);
 const labels = { pending: "In attesa", active: "Attivo", suspended: "Sospeso" };
 let users = [],
@@ -16,6 +17,7 @@ function signIn(message = "") {
   el("login").hidden = false;
   el("message").textContent = message;
   el("password").value = "";
+  el("backup-password").value = el("backup-confirm").value = "";
 }
 async function request(path, method = "GET", body) {
   const res = await fetch("/api/" + path, {
@@ -152,9 +154,79 @@ async function load() {
   el("message").textContent = "";
   el("panel").hidden = el("logout").hidden = false;
   render();
+  loadBackups().catch(backupError);
   clearTimeout(expiry);
   expiry = setTimeout(() => signIn("Sessione scaduta."), 900000);
 }
+function backupError(e) {
+  el("backup-message").textContent = e instanceof Error ? e.message : "Operazione non riuscita.";
+}
+async function loadBackups() {
+  const { settings: s, runs } = await request("admin/backups");
+  el("backup-enabled").checked = !!s.enabled;
+  el("backup-interval").value = String(s.interval_hours);
+  el("backup-count").value = String(s.keep_count);
+  const date = (n) => n ? new Date(n).toLocaleString("it-IT") : "mai";
+  el("backup-status").textContent = "Ultimo backup " + date(s.last_success) +
+    " · " + (!s.heartbeat ? "Pianificatore Cloudflare non ancora collegato" :
+      Date.now() - s.heartbeat > 7200000 ? "Pianificatore senza risposta dal " + date(s.heartbeat) :
+      "Ultimo controllo automatico " + date(s.heartbeat)) +
+    (s.last_error ? " · " + s.last_error : "");
+  const select = el("backup-run");
+  select.replaceChildren();
+  for (const run of runs) {
+    const option = document.createElement("option");
+    option.value = run.id; option.textContent = date(run.created_at);
+    select.append(option);
+  }
+  el("backup-submit").disabled = !runs.length;
+}
+el("backup-settings").onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    await request("admin/backups", "PUT", {
+      enabled: el("backup-enabled").checked,
+      intervalHours: Number(el("backup-interval").value),
+      keepCount: Number(el("backup-count").value)
+    });
+    await loadBackups();
+    el("backup-message").textContent = "Impostazioni salvate.";
+  } catch (error) { backupError(error); }
+};
+el("backup-create").onclick = async () => {
+  el("backup-create").disabled = true;
+  try {
+    await request("admin/backups", "POST", {});
+    await loadBackups();
+    el("backup-message").textContent = "Backup creato.";
+  } catch (error) { backupError(error); }
+  finally { el("backup-create").disabled = false; }
+};
+el("backup-download").onsubmit = async (e) => {
+  e.preventDefault();
+  const password = el("backup-password").value;
+  if (password !== el("backup-confirm").value) return backupError(new Error("Le password non coincidono."));
+  const id = el("backup-run").value;
+  if (!id) return backupError(new Error("Seleziona un backup."));
+  el("backup-submit").disabled = true;
+  try {
+    const response = await fetch("/api/admin/backups/" + encodeURIComponent(id) + "/download", {
+      headers: { "X-HQ-Panel": "1" }, credentials: "same-origin", cache: "no-store"
+    });
+    if (!response.ok || !response.body) throw new Error("Download non disponibile. Accedi di nuovo o riprova.");
+    const blob = await encryptBackup(response.body, password);
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url; link.download = "appojournal-backup-" + id + ".appobackup";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    el("backup-message").textContent = "Download cifrato pronto.";
+  } catch (error) { backupError(error); }
+  finally {
+    el("backup-password").value = el("backup-confirm").value = "";
+    el("backup-submit").disabled = false;
+  }
+};
 el("login").onsubmit = async (e) => {
   e.preventDefault();
   el("submit").disabled = true;

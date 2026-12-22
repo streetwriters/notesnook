@@ -189,7 +189,7 @@
         margin-top: 12px;
       }
     </style>
-    <script type="module" src="/hq-admin-v4.js"></script>
+    <script type="module" src="/hq-admin-v5.js"></script>
   </head>
   <body>
     <header>
@@ -242,6 +242,35 @@
           </select>
         </div>
         <div class="card" id="rows"></div>
+        <div class="card" style="margin-top:24px;padding:20px">
+          <h2>Backup dei quaderni</h2>
+          <p>Le copie contengono i dati cifrati degli account. Il download viene ulteriormente cifrato sul dispositivo.</p>
+          <form id="backup-settings" style="max-width:none;padding:0">
+            <label><input id="backup-enabled" type="checkbox" style="width:auto" /> Backup automatici</label>
+            <label for="backup-interval">Frequenza</label>
+            <select id="backup-interval">
+              <option value="1">Ogni ora</option><option value="6">Ogni 6 ore</option>
+              <option value="12">Ogni 12 ore</option><option value="24">Ogni giorno</option>
+              <option value="168">Ogni settimana</option>
+            </select>
+            <label for="backup-count">Copie da conservare</label>
+            <input id="backup-count" type="number" min="1" max="30" required />
+            <button class="primary" type="submit">Salva impostazioni</button>
+          </form>
+          <p id="backup-status" role="status"></p>
+          <button id="backup-create" type="button">Crea backup adesso</button>
+          <form id="backup-download" style="max-width:none;padding:0">
+            <label for="backup-run">Copia da scaricare</label>
+            <select id="backup-run" required></select>
+            <label for="backup-password">Password per cifrare il download</label>
+            <input id="backup-password" type="password" minlength="12" autocomplete="new-password" required />
+            <label for="backup-confirm">Conferma password</label>
+            <input id="backup-confirm" type="password" minlength="12" autocomplete="new-password" required />
+            <p>Conserva questa password. Serve per aprire il file scaricato.</p>
+            <button class="primary" id="backup-submit" type="submit">Scarica backup cifrato</button>
+          </form>
+          <p id="backup-message" role="status"></p>
+        </div>
       </section>
     </main>
   </body>

@@ -1,0 +1,13 @@
+name = "digireale-hq-backups"
+main = "backup-worker.ts"
+compatibility_date = "2026-12-01"
+workers_dev = false
+preview_urls = false
+
+[triggers]
+crons = ["0 * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "REPLACE_WITH_HQ_DATABASE_NAME"
+database_id = "REPLACE_WITH_HQ_DATABASE_ID"

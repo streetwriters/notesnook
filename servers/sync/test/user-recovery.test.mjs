@@ -99,6 +99,27 @@ test("HQ can email recovery instructions only to eligible accounts", async () =>
     const freshToken = (await fresh.json()).token;
     assert.equal((await call("auth/logout", {}, { bearer: freshToken })).status, 200);
     assert.equal((await call("account", undefined, { method: "GET", bearer: freshToken })).status, 401);
+    // Synthetic ciphertext only.
+    await DB.prepare("INSERT INTO spaces(user_id,id,meta,created_at,epoch) VALUES(?,?,?,?,?)")
+      .bind(id, "space-test", "encrypted-meta", 1, 0).run();
+    await DB.prepare("INSERT INTO items(user_id,id,seq,data,size,space) VALUES(?,?,?,?,?,?)")
+      .bind(id, "item-test", 1, "encrypted-note", 14, "space-test").run();
+    assert.equal((await call("admin/backups", undefined, { method: "GET" })).status, 403);
+    assert.equal((await call("admin/backups", undefined, { method: "GET", panel: true })).status, 401);
+    assert.equal((await call("admin/backups", { enabled: true, intervalHours: 6, keepCount: 2 },
+      { method: "PUT", panel: true, cookie })).status, 200);
+    const snapshot = await call("admin/backups", {}, { panel: true, cookie });
+    assert.equal(snapshot.status, 200);
+    const run = (await snapshot.json()).id;
+    assert.equal((await call("admin/backups", {}, { panel: true, cookie })).status, 429);
+    const download = await call("admin/backups/" + run + "/download", undefined,
+      { method: "GET", panel: true, cookie });
+    assert.equal(download.status, 200);
+    const lines = (await download.text()).trim().split("\n").map(JSON.parse);
+    assert.equal(lines[0].format, "appojournal-backup");
+    assert.ok(lines.some((r) => r.type === "items" && r.data === "encrypted-note"));
+    assert.ok(!lines.some((r) => "verifier" in r));
+    assert.deepEqual(lines.at(-1), { end: true });
   } finally {
     globalThis.fetch = originalFetch;
     sql.close();

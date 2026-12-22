@@ -25,6 +25,7 @@ import * as spaces from "./spaces";
 import * as shares from "./shares";
 import * as verify from "./verify";
 import * as admin from "./admin";
+import * as backups from "./backups";
 import * as sync from "./sync";
 import { requestUserRecovery, sendUserRecovery } from "./user-recovery";
 import { Env } from "./types";
@@ -83,6 +84,12 @@ export async function handleApi(
         return await syncAfter(await admin.setAccess(db, env, request));
       case "POST /api/admin/user-recovery":
         return await sendUserRecovery(db, secret, env, request);
+      case "GET /api/admin/backups":
+        return await backups.backupSettings(db, env, request);
+      case "PUT /api/admin/backups":
+        return await backups.updateBackupSettings(db, env, request);
+      case "POST /api/admin/backups":
+        return await backups.manualBackup(db, env, request);
       case "GET /api/admin/users":
         return await admin.listUsers(db, env, request);
       case "DELETE /api/admin/users":
@@ -135,6 +142,10 @@ export async function handleApi(
 
     if (path.startsWith("/api/auth/"))
       return await handleBetterAuth(db, request, path);
+
+    const backupDownload = /^\/api\/admin\/backups\/([^/]+)\/download$/.exec(path);
+    if (backupDownload && method === "GET")
+      return await backups.downloadBackup(db, env, request, backupDownload[1]);
 
     const space = /^\/api\/spaces\/([^/]+)$/.exec(path);
     if (space) {

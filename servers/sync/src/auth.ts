@@ -467,6 +467,8 @@ export async function removeUser(db: D1Database, env: Env, userId: number) {
       await env.FILES.delete(keys.slice(i, i + 1000));
   }
   await db.batch([
+    db.prepare(`DELETE FROM backup_shares WHERE owner_id = ? OR member_id = ?`).bind(userId, userId),
+    db.prepare(`DELETE FROM backup_accounts WHERE user_id = ?`).bind(userId),
     db.prepare(`DELETE FROM items WHERE user_id = ?`).bind(userId),
     db.prepare(`DELETE FROM files WHERE user_id = ?`).bind(userId),
     db.prepare(`DELETE FROM spaces WHERE user_id = ?`).bind(userId),
