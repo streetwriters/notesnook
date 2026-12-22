@@ -80,6 +80,7 @@ const COLUMN_BAR_ITEMS: ActionId[] = [
   "move-notebook",
   "edit-reminder",
   "pin",
+  "mark-complete-reminder",
   "disable-reminder",
   "default-notebook",
   "default-tag",
@@ -123,12 +124,12 @@ function ActionRowItem({
     >
       <Pressable
         onPress={item.onPress}
-        type={checked ? "selected" : "secondary"}
+        type={checked ? "selected" : "secondary-simple"}
         testID={"icon-" + item.id}
         style={{
           width: columnItemWidth - 10,
           paddingVertical: Spacing.LEVEL_1_10,
-          borderRadius: Radius.S,
+          borderRadius: Radius.XS,
           justifyContent: "center",
           alignItems: "center",
           marginBottom: Spacing.LEVEL_0_6
@@ -159,8 +160,8 @@ function ActionRowItem({
         fontSize="XXS"
         lineHeight="100%"
         textBreakStrategy="simple"
-        color={checked ? colors.primary.heading : colors.secondary.paragraph}
-        fontFamily="MEDIUM"
+        color={checked ? colors.primary.heading : colors.primary.paragraph}
+        fontFamily={checked ? "MEDIUM" : "REGULAR"}
         style={{ textAlign: "center" }}
       >
         {item.title}
@@ -517,14 +518,16 @@ export const Items = ({
             </View>
           ) : null}
 
-          <View
-            style={{
-              marginVertical: Spacing.LEVEL_3,
-              width: "100%",
-              borderBottomWidth: 1,
-              borderColor: colors.primary.separator
-            }}
-          />
+          {preferenceItems.length > 0 && actionItems.length > 0 ? (
+            <View
+              style={{
+                marginVertical: Spacing.LEVEL_3,
+                width: "100%",
+                borderBottomWidth: 1,
+                borderColor: colors.primary.separator
+              }}
+            />
+          ) : null}
 
           {actionItems.length > 0 ? (
             <View style={{ gap: Spacing.LEVEL_2 }}>

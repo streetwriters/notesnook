@@ -19,6 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { useThemeColors } from "@notesnook/theme";
 import React from "react";
+import { ViewStyle } from "react-native";
 import { Pressable } from "../ui/pressable";
 import Paragraph from "../ui/typography/paragraph";
 import Animated, {
@@ -28,21 +29,27 @@ import Animated, {
 } from "react-native-reanimated";
 import { Radius, Spacing } from "../../common/design/spacing";
 import { AppFontSize } from "../../utils/size";
-import AppIcon from "../ui/AppIcon";
+import AppIcon, { IconProps } from "../ui/AppIcon";
 
 type TabBarButtonProps = {
   icon: string;
+  iconFamily?: IconProps["iconFamily"];
   label?: string;
   onPress: () => void;
   isActive?: boolean;
+  style?: ViewStyle;
+  fitLabel?: boolean;
   testID?: string;
 };
 
 export const TabBarButton = ({
   icon,
+  iconFamily = "notesnook",
   label,
   onPress,
   isActive = false,
+  style,
+  fitLabel = false,
   testID
 }: TabBarButtonProps) => {
   const { colors } = useThemeColors();
@@ -75,7 +82,8 @@ export const TabBarButton = ({
         width: undefined,
         gap: label ? Spacing.LEVEL_1 : 0,
         backgroundColor: "transparent",
-        borderWidth: 0
+        borderWidth: 0,
+        ...style
       }}
       type={"plain"}
     >
@@ -84,14 +92,14 @@ export const TabBarButton = ({
           {
             backgroundColor: isActive ? colors.selected.background : undefined,
             borderRadius: Radius.XS,
-            padding: Spacing.LEVEL_0_6
+            padding: fitLabel ? 7 : Spacing.LEVEL_0_6
           },
           animatedIconStyle
         ]}
       >
         <AppIcon
           name={icon}
-          iconFamily="notesnook"
+          iconFamily={iconFamily}
           color={isActive ? colors.selected.icon : colors.secondary.icon}
           size={AppFontSize.md}
         />
@@ -103,6 +111,10 @@ export const TabBarButton = ({
             isActive ? colors.selected.paragraph : colors.primary.paragraph
           }
           fontSize={"XS"}
+          fontFamily={isActive ? "MEDIUM" : undefined}
+          numberOfLines={1}
+          adjustsFontSizeToFit={fitLabel}
+          minimumFontScale={fitLabel ? 0.8 : undefined}
         >
           {label}
         </Paragraph>

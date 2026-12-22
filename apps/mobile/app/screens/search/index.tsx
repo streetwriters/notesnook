@@ -155,6 +155,7 @@ export const Search = ({ route, navigation }: NavigationProps<"Search">) => {
         dataType={route.params?.type}
         renderedInRoute={route.name}
         groupType="search"
+        hideHeaderTopBorder
         loading={loading}
         placeholder={{
           title: route.name,

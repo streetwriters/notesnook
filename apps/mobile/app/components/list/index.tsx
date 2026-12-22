@@ -216,7 +216,10 @@ export default function List(props: ListProps) {
           ListHeaderComponent={
             <>
               {!props.hideHeaderTopBorder ? (
-                <LineSeparator paddingVertical={Spacing.LEVEL_3} />
+                <LineSeparator
+                  paddingVertical={Spacing.LEVEL_3}
+                  paddingHorizontal={Spacing.LEVEL_3}
+                />
               ) : null}
 
               {props.CustomLisHeader ? (

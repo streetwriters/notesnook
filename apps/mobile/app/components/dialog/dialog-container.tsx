@@ -21,8 +21,6 @@ import React from "react";
 import { View, ViewProps, useWindowDimensions } from "react-native";
 import { DDS } from "../../services/device-detection";
 import { useThemeColors } from "@notesnook/theme";
-import { getElevationStyle } from "../../utils/elevation";
-import { getContainerBorder } from "../../utils/colors";
 import { Radius, Spacing } from "../../common/design/spacing";
 
 const DialogContainer = ({
@@ -33,7 +31,6 @@ const DialogContainer = ({
 }: ViewProps & {
   width?: any;
   height?: any;
-  noBorder?: boolean;
 }) => {
   const { colors } = useThemeColors();
   const { width: screenWidth } = useWindowDimensions();
@@ -49,12 +46,6 @@ const DialogContainer = ({
           backgroundColor: colors.primary.background,
           overflow: "hidden"
         },
-        restProps?.noBorder
-          ? {}
-          : {
-              ...getElevationStyle(5),
-              ...getContainerBorder(colors.primary.border, 0.5)
-            },
         style
       ]}
     />

@@ -28,7 +28,7 @@ import {
 } from "@notesnook/core";
 import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
-import React, { RefObject } from "react";
+import React, { RefObject, useEffect, useState } from "react";
 import { FlatList, View } from "react-native";
 import { Radius, Spacing } from "../../../common/design/spacing";
 import { useIsCompactModeEnabled } from "../../../hooks/use-is-compact-mode-enabled";
@@ -76,14 +76,39 @@ export const SectionHeader = React.memo<
     const isCompactModeEnabled = useIsCompactModeEnabled(
       dataType as "note" | "notebook" | "searchResult"
     );
+    const [groupCount, setGroupCount] = useState<number>();
+
+    useEffect(() => {
+      if (dataType !== "reminder") return;
+      let cancelled = false;
+      data?.groups?.().then((groups) => {
+        if (cancelled) return;
+        const position = groups.findIndex(
+          (group) => group.group.title === item.title
+        );
+        if (position === -1) return;
+        setGroupCount(
+          (groups[position + 1]?.index ?? data.length) - groups[position].index
+        );
+      });
+      return () => {
+        cancelled = true;
+      };
+    }, [data, data?.length, dataType, item.title]);
 
     return (
       <View
         style={{
           width: "100%",
           paddingHorizontal: Spacing.LEVEL_3,
-          marginBottom: Spacing.LEVEL_1,
-          marginTop: index === 0 ? 0 : Spacing.LEVEL_3
+          marginBottom:
+            dataType === "reminder" ? Spacing.LEVEL_2 : Spacing.LEVEL_1,
+          marginTop:
+            index === 0
+              ? 0
+              : dataType === "reminder"
+                ? Spacing.LEVEL_0
+                : Spacing.LEVEL_3
         }}
       >
         <View
@@ -95,21 +120,48 @@ export const SectionHeader = React.memo<
             justifyContent: "space-between"
           }}
         >
-          <Paragraph
-            fontSize="SM"
-            fontFamily="MEDIUM"
+          <View
             style={{
-              alignSelf: "center",
-              textAlignVertical: "center"
+              flexDirection: "row",
+              alignItems: "center",
+              gap: Spacing.LEVEL_0_6
             }}
-            color={colors.primary.accent}
           >
-            {!item.title || item.title === ""
-              ? screen === "Search"
-                ? strings.results(itemCount || 0)
-                : strings.pinned()
-              : item.title}
-          </Paragraph>
+            <Paragraph
+              fontSize="SM"
+              fontFamily="MEDIUM"
+              style={{
+                alignSelf: "center",
+                textAlignVertical: "center"
+              }}
+              color={colors.primary.accent}
+            >
+              {!item.title || item.title === ""
+                ? screen === "Search"
+                  ? strings.results(itemCount || 0)
+                  : strings.pinned()
+                : item.title}
+            </Paragraph>
+            {dataType === "reminder" && groupCount !== undefined ? (
+              <>
+                <View
+                  style={{
+                    width: Spacing.LEVEL_0,
+                    height: Spacing.LEVEL_0,
+                    borderRadius: 100,
+                    backgroundColor: colors.primary.accent
+                  }}
+                />
+                <Paragraph
+                  fontSize="SM"
+                  fontFamily="MEDIUM"
+                  color={colors.primary.accent}
+                >
+                  {groupCount}
+                </Paragraph>
+              </>
+            ) : null}
+          </View>
 
           <View
             style={{
@@ -148,17 +200,19 @@ export const SectionHeader = React.memo<
                     width: 30,
                     height: 30,
                     borderWidth: 1,
-                    borderRadius: Radius.XS,
-                    borderColor: colors.secondary.border
+                    borderRadius: Radius.XS_2,
+                    borderColor: colors.primary.separator,
+                    backgroundColor: colors.primary.background
                   }}
                   size={16}
                 />
                 <IconButton
                   hidden={
-                    dataType !== "note" &&
-                    dataType !== "notebook" &&
-                    screen !== "Notes" &&
-                    screen !== "Search"
+                    dataType === "reminder" ||
+                    (dataType !== "note" &&
+                      dataType !== "notebook" &&
+                      screen !== "Notes" &&
+                      screen !== "Search")
                   }
                   style={{
                     width: 30,
@@ -194,6 +248,7 @@ export const SectionHeader = React.memo<
   },
   (prev, next) => {
     if (prev.item.title !== next.item.title) return false;
+    if (next.dataType === "reminder" && prev.data !== next.data) return false;
     if (prev.itemCount !== next.itemCount) return false;
     if (prev.groupOptions?.groupBy !== next.groupOptions.groupBy) return false;
     if (prev.groupOptions?.sortDirection !== next.groupOptions.sortDirection)

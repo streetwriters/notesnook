@@ -155,7 +155,8 @@ export const Properties = ({
         ) : null}
         <View
           style={{
-            paddingHorizontal: Spacing.LEVEL_3
+            paddingHorizontal:
+              item.type === "reminder" ? Spacing.LEVEL_2 : Spacing.LEVEL_3
           }}
         >
           <View
@@ -295,12 +296,19 @@ export const Properties = ({
               <ReminderTime
                 reminder={item}
                 style={{
+                  width: "100%",
                   justifyContent: "flex-start",
                   borderWidth: 0,
-                  alignSelf: "flex-start",
-                  backgroundColor: "transparent",
-                  paddingHorizontal: 0,
+                  borderRadius: Radius.XS,
+                  backgroundColor: colors.selected.background,
+                  paddingHorizontal: Spacing.LEVEL_1_10,
                   paddingVertical: Spacing.LEVEL_0_6
+                }}
+                buttonType={{ text: colors.primary.accent }}
+                fontFamily="MEDIUM"
+                textStyle={{
+                  marginLeft: Spacing.LEVEL_0_6,
+                  marginRight: 0
                 }}
                 fontSize={AppFontSize.xs}
               />
@@ -315,6 +323,7 @@ export const Properties = ({
             item={item}
             compact={
               item.type === "notebook" ||
+              item.type === "reminder" ||
               item.type === "tag" ||
               item.type === "color"
             }

@@ -16,28 +16,38 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
-import { getFormattedReminderTime } from "@notesnook/common";
-import { Reminder } from "@notesnook/core";
+import {
+  formatDate,
+  getFormattedDate,
+  getFormattedReminderTime
+} from "@notesnook/common";
+import {
+  getReminderGroup,
+  getUpcomingReminderTime,
+  Reminder
+} from "@notesnook/core";
+import dayjs from "dayjs";
 import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
-import React, { useState } from "react";
-import { View } from "react-native";
+import React from "react";
+import { View, ViewStyle } from "react-native";
 import { notesnook } from "../../../../e2e/test.ids";
+import { db } from "../../../common/database";
 import { Radius, Spacing } from "../../../common/design/spacing";
+import { AppFontSize } from "../../../utils/size";
 import useIsSelected from "../../../hooks/use-selected";
 import AddReminder from "../../../screens/add-reminder";
 import { eSendEvent } from "../../../services/event-manager";
-import {
-  selectItem,
-  useSelectionStore
-} from "../../../stores/use-selection-store";
+import { selectItem } from "../../../stores/use-selection-store";
 import { eCloseSheet } from "../../../utils/events";
+import { toggleReminderCompleted } from "../../../utils/reminders";
 import { Properties } from "../../properties";
 import AppIcon from "../../ui/AppIcon";
 import { IconButton } from "../../ui/icon-button";
+import { Pressable } from "../../ui/pressable";
 import Heading from "../../ui/typography/heading";
 import Paragraph from "../../ui/typography/paragraph";
-import SelectionWrapper from "../selection-wrapper";
+import SelectionWrapper, { startSelection } from "../selection-wrapper";
 
 const ReminderItem = React.memo(
   ({
@@ -50,138 +60,256 @@ const ReminderItem = React.memo(
     isSheet: boolean;
   }) => {
     const { colors } = useThemeColors();
-    const [checked, setChecked] = useState(false);
     const openReminder = () => {
       if (selectItem(item)) return;
+      if (item.completedAt) {
+        Properties.present(item, isSheet);
+        return;
+      }
       AddReminder.present(item, undefined);
       if (isSheet) {
         eSendEvent(eCloseSheet);
       }
     };
-    const selectionMode = useSelectionStore((state) => state.selectionMode);
     const [selected] = useIsSelected(item);
 
-    // Subtitle segments (reminder time · recurring mode · disabled), rendered as
-    // plain text separated by a dot to match the redesign.
-    const subtitleSegments = [
-      getFormattedReminderTime(item, false),
+    const isInactive = item.disabled || !!item.completedAt;
+    const isPast = getReminderGroup(item) === "Past";
+    const recurringMode =
       item.mode === "repeat" && item.recurringMode
         ? strings.reminderRecurringMode[item.recurringMode]()
-        : undefined,
-      item.disabled ? strings.disabled() : undefined
-    ].filter(Boolean) as string[];
+        : undefined;
+    const chipStyle: ViewStyle = {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: Spacing.LEVEL_0,
+      paddingHorizontal: Spacing.LEVEL_0_6,
+      paddingVertical: Spacing.LEVEL_0,
+      borderRadius: Radius.XS,
+      backgroundColor: colors.secondary.background
+    };
+    const priorityIcon = {
+      silent: "bell-simple-slash",
+      vibrate: "vibrate",
+      urgent: "bell"
+    }[item.priority];
+    const dateFormat = `ddd, ${db.settings.getDateFormat()}`;
+    const upcomingTime =
+      item.mode === "repeat" ? getUpcomingReminderTime(item) : item.date;
+    const daysAway = dayjs(upcomingTime)
+      .startOf("day")
+      .diff(dayjs().startOf("day"), "day");
+    const snoozed = !!item.snoozeUntil && item.snoozeUntil > Date.now();
+    const showPriority = priorityIcon && (!!recurringMode || snoozed || item.priority !== "urgent");
+    const subtitleSegments: { text: string; strikethrough?: boolean }[] =
+      item.completedAt
+        ? [
+            {
+              text: `${strings.completed()}: ${getFormattedDate(
+                item.completedAt,
+                "time"
+              )}`
+            },
+            {
+              text: formatDate(item.date, { dateFormat, type: "date" }),
+              strikethrough: true
+            }
+          ]
+        : item.mode === "permanent"
+          ? [{ text: getFormattedReminderTime(item, false) }]
+          : [
+              {
+                text: snoozed
+                  ? getFormattedReminderTime(item, false)
+                  : `${upcomingTime <= Date.now() ? strings.last() : strings.upcoming()}: ${getFormattedDate(
+                      upcomingTime,
+                      "time"
+                    )}`
+              },
+              {
+                text: daysAway === 0
+                  ? strings.today()
+                  : daysAway === 1
+                    ? strings.tomorrow()
+                    : formatDate(upcomingTime, { dateFormat, type: "date" }),
+                strikethrough: item.disabled
+              }
+            ];
 
     return (
       <SelectionWrapper
-        onPress={() => {
-          if (selectItem(item)) return;
-
-          setChecked(!checked);
-        }}
+        onPress={openReminder}
         item={item}
         isSheet={isSheet}
         hideSeparator
         style={{
           borderWidth: 1,
-          borderColor: colors.primary.border,
-          borderRadius: Radius.S,
+          borderColor: selected ? colors.primary.accent : colors.primary.border,
+          borderRadius: Radius.XS,
           marginBottom: Spacing.LEVEL_2,
-          backgroundColor: selected ? colors.primary.shade : undefined
+          paddingHorizontal: Spacing.LEVEL_2,
+          backgroundColor: selected ? colors.primary.shade : undefined,
+          opacity: item.completedAt ? 0.7 : item.disabled ? 0.4 : 1
         }}
         wrapperStyle={{
           paddingHorizontal: Spacing.LEVEL_3
         }}
       >
-        {/* Leading "done" checkbox — visual only for now, not yet wired. */}
-        <AppIcon
-          name={checked ? "checkbox" : "box-empty"}
-          iconFamily="notesnook"
-          color={
-            checked
-              ? [colors.primary.accent, colors.primary.accentForeground]
-              : colors.primary.icon
-          }
-          size={16}
-          style={{
-            marginRight: Spacing.LEVEL_1
-          }}
-        />
+        {item.mode !== "permanent" ? (
+          <Pressable
+            type="transparent"
+            hitSlop={{
+              top: Spacing.LEVEL_1_10,
+              bottom: Spacing.LEVEL_1_10,
+              left: Spacing.LEVEL_1_10,
+              right: Spacing.LEVEL_1_10
+            }}
+            onPress={() => {
+              if (selectItem(item)) return;
+              toggleReminderCompleted(item);
+            }}
+            onLongPress={() => startSelection(item, isSheet)}
+            style={{
+              width: "auto",
+              alignSelf: "flex-start",
+              marginRight: Spacing.LEVEL_1_10
+            }}
+          >
+            <AppIcon
+              name={item.completedAt || item.disabled ? "checkbox" : "box-empty"}
+              iconFamily="notesnook"
+              color={
+                item.completedAt || item.disabled
+                  ? [colors.primary.accent, colors.primary.accentForeground]
+                  : colors.disabled.icon
+              }
+              size={AppFontSize.md}
+            />
+          </Pressable>
+        ) : null}
 
         <View
           style={{
             flexGrow: 1,
             flexShrink: 1,
-            gap: Spacing.LEVEL_1,
-            opacity: item.disabled ? 0.5 : 1
+            gap: Spacing.LEVEL_1
           }}
         >
-          <View
-            style={{
-              flexDirection: "row",
-              justifyContent: "space-between"
-            }}
-          >
-            <Heading
-              fontSize="MD"
+          <View style={{ gap: 6 }}>
+            <View
               style={{
-                flexShrink: 1
+                flexDirection: "row",
+                justifyContent: "space-between"
               }}
-              color={colors.primary.heading}
             >
-              {item.title}
-            </Heading>
+              <Heading
+                fontSize="SM"
+                lineHeight="100%"
+                style={{
+                  flexShrink: 1,
+                  textDecorationLine: isInactive ? "line-through" : "none"
+                }}
+                color={colors.primary.heading}
+              >
+                {item.title}
+              </Heading>
 
-            <IconButton
-              testID={notesnook.listitem.menu}
-              color={colors.secondary.icon}
-              name="dots-three"
-              iconFamily="notesnook"
-              size={20}
-              onPress={() => Properties.present(item, isSheet)}
-              style={{
-                justifyContent: "center",
-                height: undefined,
-                width: undefined,
-                borderRadius: 100,
-                alignItems: "center"
-              }}
-            />
+              <IconButton
+                testID={notesnook.listitem.menu}
+                color={colors.secondary.icon}
+                name="dots-three"
+                iconFamily="notesnook"
+                size={AppFontSize.md}
+                onPress={() => Properties.present(item, isSheet)}
+                style={{
+                  justifyContent: "center",
+                  height: undefined,
+                  width: undefined,
+                  borderRadius: 100,
+                  alignItems: "center",
+                  transform: [{ rotate: "90deg" }]
+                }}
+              />
+            </View>
+
+            {item.description ? (
+              <Paragraph fontSize="SM" lineHeight="100%">
+                {item.description}
+              </Paragraph>
+            ) : null}
           </View>
-
-          {item.description ? (
-            <Paragraph fontSize="SM">{item.description}</Paragraph>
-          ) : null}
 
           <View
             style={{
               flexDirection: "row",
               alignItems: "center",
               flexWrap: "wrap",
-              gap: Spacing.LEVEL_1
+              gap: Spacing.LEVEL_0_6
             }}
           >
             {subtitleSegments.map((segment, i) => (
-              <React.Fragment key={segment}>
+              <React.Fragment key={segment.text}>
                 {i > 0 ? (
                   <View
                     style={{
-                      width: 4,
-                      height: 4,
+                      width: Spacing.LEVEL_0,
+                      height: Spacing.LEVEL_0,
                       borderRadius: 100,
                       backgroundColor: colors.secondary.icon
                     }}
                   />
                 ) : null}
                 <Paragraph
-                  fontSize="SM"
+                  fontSize="XS"
                   lineHeight="100%"
-                  color={colors.secondary.paragraph}
+                  style={{
+                    textDecorationLine: segment.strikethrough
+                      ? "line-through"
+                      : "none"
+                  }}
+                  color={
+                    isPast && i === 0
+                      ? colors.error.paragraph
+                      : colors.secondary.paragraph
+                  }
                 >
-                  {segment}
+                  {segment.text}
                 </Paragraph>
               </React.Fragment>
             ))}
           </View>
+
+          {recurringMode || showPriority ? (
+            <View style={{ flexDirection: "row", gap: 6 }}>
+              {recurringMode ? (
+                <View style={chipStyle}>
+                  <AppIcon
+                    name="arrows-clockwise"
+                    iconFamily="notesnook"
+                    size={AppFontSize.xs}
+                    color={colors.primary.paragraph}
+                  />
+                  <Paragraph
+                    fontSize="XS"
+                    lineHeight="100%"
+                    color={colors.primary.paragraph}
+                  >
+                    {recurringMode}
+                  </Paragraph>
+                </View>
+              ) : null}
+              {showPriority ? (
+                <View style={chipStyle}>
+                  <AppIcon
+                    name={priorityIcon}
+                    iconFamily="notesnook"
+                    size={AppFontSize.xs}
+                    color={colors.primary.paragraph}
+                  />
+                </View>
+              ) : null}
+            </View>
+          ) : null}
         </View>
       </SelectionWrapper>
     );

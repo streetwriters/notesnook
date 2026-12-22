@@ -22,6 +22,7 @@ import {
   usePromise
 } from "@notesnook/common";
 import { Note, Reminder } from "@notesnook/core";
+import dayjs from "dayjs";
 import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -62,6 +63,7 @@ import { useSettingStore } from "../../stores/use-setting-store";
 import { eOnLoadNote } from "../../utils/events";
 import { fluidTabsRef } from "../../utils/global-refs";
 import { AppFontSize } from "../../utils/size";
+import { FontSizes } from "../../common/design/font";
 
 // Frequency chips shown in the "Reminder frequency" section. "once" maps to
 // reminderMode = "once", the rest map to reminderMode = "repeat" + recurringMode.
@@ -259,6 +261,28 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
     });
   };
 
+  function nth(n: number) {
+    return (
+      ["st", "nd", "rd"][(((((n < 0 ? -n : n) + 90) % 100) - 10) % 10) - 1] ||
+      "th"
+    );
+  }
+
+  function getSelectedDaysText(selectedDays: number[]) {
+    return [...selectedDays]
+      .sort((a, b) => a - b)
+      .map((day, index) => {
+        const isLast = index === selectedDays.length - 1;
+        const isSecondLast = index === selectedDays.length - 2;
+        const joinWith = isSecondLast ? " & " : isLast ? "" : ", ";
+        return recurringMode === "week"
+          ? strings.weekDayNames[day as keyof typeof strings.weekDayNames]() +
+              joinWith
+          : `${day}${nth(day)} ${joinWith}`;
+      })
+      .join("");
+  }
+
   async function saveReminder() {
     try {
       if (!formRef.current.validate()) return;
@@ -308,7 +332,8 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
         });
       }
 
-      const hasPermission = await Notifications.checkAndRequestPermissions(true);
+      const hasPermission =
+        await Notifications.checkAndRequestPermissions(true);
       if (hasPermission) {
         Notifications.scheduleNotification(_reminder as Reminder);
       }
@@ -316,10 +341,40 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
       Navigation.queueRoutesForUpdate();
       useRelationStore.getState().update();
       handleBackNavigation();
+      if (!reminder) {
+        ToastManager.show({
+          type: "success",
+          message: strings.reminderCreated(),
+          context: "global"
+        });
+      }
     } catch (e) {
       ToastManager.error(e as Error, undefined);
     }
   }
+
+  const [formVersion, setFormVersion] = useState(0);
+  const resetForm = () => {
+    const initialTitle = reminder?.title || referencedItem?.title || "";
+    const initialDescription =
+      reminder?.description || referencedItem?.headline || "";
+    formRef.current.setValue("title", initialTitle);
+    formRef.current.setValue("description", initialDescription);
+    title.current = initialTitle;
+    details.current = initialDescription;
+    setReminderMode(
+      reminder?.mode === "permanent" ? "once" : reminder?.mode || "once"
+    );
+    setAllDay(reminder?.mode === "permanent");
+    setRecurringMode(reminder?.recurringMode || "week");
+    setSelectedDays(reminder?.selectedDays || []);
+    setDate(new Date(reminder?.date || Date.now()));
+    setDateSelected(!!reminder);
+    setTimeSelected(!!reminder);
+    setDateError(undefined);
+    setSelectDayError(undefined);
+    setFormVersion((v) => v + 1);
+  };
 
   const KeyboardViewIOS = Platform.OS === "ios" ? KeyboardAvoidingView : View;
 
@@ -340,6 +395,12 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
           title={reminder ? strings.editReminder() : strings.newReminder()}
           canGoBack
           onLeftMenuButtonPress={handleBackNavigation}
+          rightButton={{
+            name: "arrow-counter-clockwise",
+            iconFamily: "notesnook",
+            size: FontSizes.MD,
+            onPress: resetForm
+          }}
           style={{
             backgroundColor: "transparent"
           }}
@@ -353,8 +414,8 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
           }}
           contentContainerStyle={{
             paddingHorizontal: Spacing.LEVEL_3,
-            paddingVertical: Spacing.LEVEL_4,
-            gap: Spacing.LEVEL_4
+            paddingVertical: Spacing.LEVEL_3,
+            gap: Spacing.LEVEL_3
           }}
           keyboardDismissMode="interactive"
           keyboardShouldPersistTaps="handled"
@@ -362,6 +423,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
           {/* Title + short detail */}
           <View style={{ gap: Spacing.LEVEL_2 }}>
             <FormInput
+              key={`title-${formVersion}`}
               name="title"
               validators={[validators.required(strings.titleIsRequired())]}
               formRef={formRef}
@@ -369,6 +431,10 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
               label={strings.title()}
               defaultValue={reminder?.title || referencedItem?.title}
               placeholder={strings.reminderTitlePlaceholder()}
+              fontSize={AppFontSize.sm}
+              inputStyle={{
+                paddingVertical: Spacing.LEVEL_2
+              }}
               onChangeText={(text) => (title.current = text)}
               onSubmitEditing={() => {
                 descriptionRef.current?.focus();
@@ -376,6 +442,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
             />
 
             <FormInput
+              key={`description-${formVersion}`}
               name="description"
               validators={[]}
               formRef={formRef}
@@ -388,125 +455,133 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
               containerStyle={{
                 maxHeight: 100
               }}
+              fontSize={AppFontSize.sm}
               multiline
               textAlignVertical="top"
               inputStyle={{
-                minHeight: 80,
+                minHeight: 64,
                 paddingVertical: Spacing.LEVEL_2
               }}
-              height={80}
+              onChangeText={(text) => (details.current = text)}
             />
           </View>
 
-          {/* Reminder frequency */}
-          <View style={{ gap: Spacing.LEVEL_3 }}>
-            <Heading fontSize="LG" lineHeight="100%">
-              {strings.reminderFrequency()}
-            </Heading>
+          <View
+            style={{
+              gap: Spacing.LEVEL_3,
+              flexDirection: frequencyExpanded ? "column" : "column-reverse"
+            }}
+          >
+            {/* Reminder frequency */}
+            <View style={{ gap: Spacing.LEVEL_2 }}>
+              <Heading fontSize="LG" lineHeight="100%">
+                {strings.reminderFrequency()}
+              </Heading>
 
-            <Pressable
-              type={frequencyExpanded ? "selected" : "plain-outline"}
-              onPress={() => setFrequencyExpanded((v) => !v)}
-              style={{
-                width: "100%",
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: Spacing.LEVEL_1,
-                padding: Spacing.LEVEL_2,
-                borderRadius: Radius.S
-              }}
-            >
-              <View style={{ flex: 1, gap: Spacing.LEVEL_1 }}>
-                <Heading fontFamily="MEDIUM" fontSize="MD" lineHeight="100%">
-                  {`${strings.reminderModes("repeat")}: ${
-                    currentFrequency === "once"
-                      ? strings.reminderModes("once")
-                      : strings.recurringModes(currentFrequency)
-                  }`}
-                </Heading>
-                <Paragraph
-                  fontSize="SM"
-                  color={colors.secondary.paragraph}
-                  lineHeight="120%"
-                >
-                  {strings.reminderFrequencyDescription(currentFrequency)}
-                </Paragraph>
-              </View>
-              <AppIcon
-                name={frequencyExpanded ? "chevron-up" : "chevron-down"}
-                iconFamily="notesnook"
-                size={12}
-                color={colors.primary.icon}
-              />
-            </Pressable>
-
-            {frequencyExpanded ? (
-              <>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    flexWrap: "wrap",
-                    gap: Spacing.LEVEL_2
-                  }}
-                >
-                  {FrequencyModes.map((mode) => {
-                    const selected = currentFrequency === mode;
-                    return (
-                      <Pressable
-                        key={mode}
-                        type={selected ? "selected" : "transparent"}
-                        onPress={() => selectFrequency(mode)}
-                        style={{
-                          width: "auto",
-                          alignSelf: "flex-start",
-                          paddingHorizontal: Spacing.LEVEL_3,
-                          paddingVertical: Spacing.LEVEL_1,
-                          borderRadius: Radius.XS,
-                          borderWidth: selected ? 0 : 1,
-                          borderColor: colors.primary.border
-                        }}
-                      >
-                        <Heading
-                          fontFamily="MEDIUM"
-                          fontSize="SM"
-                          lineHeight="100%"
-                          color={
-                            selected
-                              ? colors.primary.heading
-                              : colors.secondary.paragraph
-                          }
-                        >
-                          {mode === "once"
-                            ? strings.reminderModes("once")
-                            : strings.recurringModes(mode)}
-                        </Heading>
-                      </Pressable>
-                    );
-                  })}
+              <Pressable
+                type={frequencyExpanded ? "selected" : "plain-outline"}
+                onPress={() => setFrequencyExpanded((v) => !v)}
+                style={{
+                  width: "100%",
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: Spacing.LEVEL_1,
+                  padding: Spacing.LEVEL_2,
+                  borderRadius: frequencyExpanded ? Radius.XS : Radius.S
+                }}
+              >
+                <View style={{ flex: 1, gap: Spacing.LEVEL_0_6 }}>
+                  <Heading fontFamily="MEDIUM" fontSize="MD" lineHeight="100%">
+                    {`${strings.reminderModes("repeat")}: ${
+                      currentFrequency === "once"
+                        ? strings.reminderModes("once")
+                        : strings.recurringModes(currentFrequency)
+                    }`}
+                  </Heading>
+                  <Paragraph
+                    fontSize="SM"
+                    color={colors.primary.paragraph}
+                    lineHeight="120%"
+                  >
+                    {strings.reminderFrequencyDescription(currentFrequency)}
+                  </Paragraph>
                 </View>
+                <AppIcon
+                  name={frequencyExpanded ? "caret-up" : "caret-down"}
+                  iconFamily="notesnook"
+                  size={AppFontSize.md}
+                  color={colors.primary.icon}
+                />
+              </Pressable>
 
-                {showDaySelector ? (
-                  <View style={{ gap: Spacing.LEVEL_2 }}>
-                    <Paragraph
-                      fontSize="SM"
-                      color={colors.primary.paragraph}
-                      lineHeight="100%"
-                    >
-                      {recurringMode === "month"
-                        ? strings.selectDate()
-                        : strings.reminderSelectDays()}
-                    </Paragraph>
-                    <View>
-                      <ScrollView
-                        horizontal
-                        contentContainerStyle={{
-                          gap: Spacing.LEVEL_1
-                        }}
-                      >
-                        {recurringMode === "week"
-                          ? (weekFormat === "Mon" ? WeekDaysMon : WeekDays).map(
-                              (day) => {
+              {frequencyExpanded ? (
+                <>
+                  <View
+                    style={{
+                      flexDirection: "row",
+                      flexWrap: "wrap",
+                      rowGap: Spacing.LEVEL_1,
+                      columnGap: Spacing.LEVEL_2
+                    }}
+                  >
+                    {FrequencyModes.map((mode) => {
+                      const selected = currentFrequency === mode;
+                      return (
+                        <Pressable
+                          key={mode}
+                          type={selected ? "selected" : "transparent"}
+                          onPress={() => selectFrequency(mode)}
+                          style={{
+                            width: "auto",
+                            alignSelf: "flex-start",
+                            paddingHorizontal: Spacing.LEVEL_3,
+                            paddingVertical: Spacing.LEVEL_1,
+                            borderRadius: Radius.XS,
+                            borderWidth: selected ? 0 : 1,
+                            borderColor: colors.primary.border
+                          }}
+                        >
+                          <Paragraph
+                            fontSize="SM"
+                            lineHeight="100%"
+                            color={
+                              selected
+                                ? colors.primary.heading
+                                : colors.secondary.paragraph
+                            }
+                          >
+                            {mode === "once"
+                              ? strings.reminderModes("once")
+                              : strings.recurringModes(mode)}
+                          </Paragraph>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+
+                  {showDaySelector ? (
+                    <View style={{ gap: Spacing.LEVEL_2 }}>
+                      <Heading fontSize="LG" lineHeight="100%">
+                        {recurringMode === "month"
+                          ? strings.selectDate()
+                          : strings.reminderSelectDays()}
+                      </Heading>
+                      <View>
+                        <ScrollView
+                          horizontal
+                          contentContainerStyle={{
+                            gap:
+                              recurringMode === "week"
+                                ? Spacing.LEVEL_1
+                                : Spacing.LEVEL_1_10
+                          }}
+                        >
+                          {recurringMode === "week"
+                            ? (weekFormat === "Mon"
+                                ? WeekDaysMon
+                                : WeekDays
+                              ).map((day) => {
                                 const selected = selectedDays.indexOf(day) > -1;
                                 return (
                                   <Pressable
@@ -514,140 +589,161 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                                     type={selected ? "selected" : "transparent"}
                                     onPress={() => toggleDay(day)}
                                     style={{
-                                      width: 35,
-                                      height: 32,
+                                      width: "auto",
+                                      paddingHorizontal: Spacing.LEVEL_2,
+                                      paddingVertical: Spacing.LEVEL_1,
                                       justifyContent: "center",
                                       alignItems: "center",
                                       borderRadius: Radius.XS,
                                       borderWidth: selected ? 0 : 1,
-                                      borderColor: colors.primary.border
+                                      borderColor: colors.secondary.border
                                     }}
                                   >
-                                    <Heading
-                                      fontFamily={
-                                        selected ? "SEMI_BOLD" : "MEDIUM"
-                                      }
+                                    <Paragraph
                                       fontSize="SM"
                                       lineHeight="100%"
                                       color={
                                         selected
-                                          ? colors.primary.accent
+                                          ? colors.primary.heading
                                           : colors.secondary.paragraph
                                       }
                                     >
                                       {strings.weekDayNamesShort[
                                         day as keyof typeof strings.weekDayNamesShort
                                       ]().charAt(0)}
-                                    </Heading>
+                                    </Paragraph>
                                   </Pressable>
                                 );
-                              }
-                            )
-                          : MonthDays.map((_, index) => {
-                              const day = index + 1;
-                              const selected = selectedDays.indexOf(day) > -1;
-                              return (
-                                <Pressable
-                                  key={day + "monthday"}
-                                  type={selected ? "selected" : "transparent"}
-                                  onPress={() => toggleDay(day)}
-                                  style={{
-                                    width: 35,
-                                    height: 32,
-                                    borderRadius: Radius.XS,
-                                    justifyContent: "center",
-                                    alignItems: "center",
-                                    borderWidth: selected ? 0 : 1,
-                                    borderColor: colors.primary.border
-                                  }}
-                                >
-                                  <Heading
-                                    fontFamily={
-                                      selected ? "SEMI_BOLD" : "MEDIUM"
-                                    }
-                                    fontSize="SM"
-                                    lineHeight="100%"
-                                    color={
-                                      selected
-                                        ? colors.primary.accent
-                                        : colors.secondary.paragraph
-                                    }
+                              })
+                            : MonthDays.map((_, index) => {
+                                const day = index + 1;
+                                const selected = selectedDays.indexOf(day) > -1;
+                                return (
+                                  <Pressable
+                                    key={day + "monthday"}
+                                    type={selected ? "selected" : "transparent"}
+                                    onPress={() => toggleDay(day)}
+                                    style={{
+                                      width: "auto",
+                                      paddingHorizontal: Spacing.LEVEL_2,
+                                      paddingVertical: Spacing.LEVEL_1,
+                                      borderRadius: Radius.XS,
+                                      justifyContent: "center",
+                                      alignItems: "center",
+                                      borderWidth: selected ? 0 : 1,
+                                      borderColor: colors.secondary.border
+                                    }}
                                   >
-                                    {day}
-                                  </Heading>
-                                </Pressable>
-                              );
-                            })}
-                      </ScrollView>
+                                    <Paragraph
+                                      fontSize="SM"
+                                      lineHeight="100%"
+                                      color={
+                                        selected
+                                          ? colors.primary.heading
+                                          : colors.secondary.paragraph
+                                      }
+                                    >
+                                      {day}
+                                    </Paragraph>
+                                  </Pressable>
+                                );
+                              })}
+                        </ScrollView>
+                      </View>
+                      {selectDayError ? (
+                        <Paragraph fontSize="XS" color={colors.error.icon}>
+                          <AppIcon
+                            color={colors.error.accent}
+                            name="alert-circle-outline"
+                            size={AppFontSize.sm - 1}
+                          />{" "}
+                          {selectDayError}
+                        </Paragraph>
+                      ) : null}
                     </View>
-                    {selectDayError ? (
-                      <Paragraph fontSize="XS" color={colors.error.icon}>
-                        <AppIcon
-                          color={colors.error.accent}
-                          name="alert-circle-outline"
-                          size={AppFontSize.sm - 1}
-                        />{" "}
-                        {selectDayError}
-                      </Paragraph>
-                    ) : (
-                      <Paragraph
-                        fontSize="SM"
-                        color={colors.primary.paragraph}
-                        lineHeight="100%"
-                        style={{ fontStyle: "italic" }}
-                      >
-                        {recurringMode === "month"
-                          ? strings.reminderSelecetDateHelp()
-                          : strings.reminderSelectedDayHelp()}
-                      </Paragraph>
-                    )}
-                  </View>
-                ) : null}
-              </>
-            ) : null}
-          </View>
-
-          {/* Date & time */}
-          <View style={{ gap: Spacing.LEVEL_3 }}>
-            <Heading fontSize="LG" lineHeight="100%">
-              {showDatePicker
-                ? strings.selectDateAndTime()
-                : strings.selectTimeHeading()}
-            </Heading>
-            <View style={{ flexDirection: "row", gap: Spacing.LEVEL_2 }}>
-              {showDatePicker ? (
-                <DateTimeField
-                  value={
-                    dateSelected
-                      ? getFormattedDate(date, "date")
-                      : strings.selectDatesPlaceholder()
-                  }
-                  placeholder={!dateSelected}
-                  icon="calendar-dots"
-                  onPress={() => openPicker("date")}
-                />
+                  ) : null}
+                </>
               ) : null}
-              <DateTimeField
-                value={
-                  timeSelected
-                    ? getFormattedDate(date, "time")
-                    : strings.selectTimePlaceholder()
-                }
-                placeholder={!timeSelected}
-                icon="clock"
-                onPress={() => openPicker("time")}
-              />
             </View>
-            {dateError ? (
-              <Paragraph fontSize="XS" color={colors.error.icon}>
-                <AppIcon
-                  color={colors.error.accent}
-                  name="alert-circle-outline"
-                  size={AppFontSize.sm - 1}
-                />{" "}
-                {dateError}
-              </Paragraph>
-            ) : null}
+
+            {/* Date & time */}
+            <View style={{ gap: Spacing.LEVEL_3 }}>
+              <View style={{ gap: Spacing.LEVEL_2 }}>
+                <Heading fontSize="LG" lineHeight="100%">
+                  {showDatePicker
+                    ? strings.selectDateAndTime()
+                    : strings.selectTimeHeading()}
+                </Heading>
+                <View style={{ flexDirection: "row", gap: Spacing.LEVEL_2 }}>
+                  {showDatePicker ? (
+                    <DateTimeField
+                      value={
+                        dateSelected
+                          ? getFormattedDate(date, "date")
+                          : strings.selectDatesPlaceholder()
+                      }
+                      icon="calendar-blank"
+                      onPress={() => openPicker("date")}
+                    />
+                  ) : null}
+                  <DateTimeField
+                    value={
+                      timeSelected
+                        ? getFormattedDate(date, "time")
+                        : strings.selectTimePlaceholder()
+                    }
+                    icon="clock"
+                    onPress={() => openPicker("time")}
+                  />
+                </View>
+              </View>
+
+              {reminderMode === "repeat" && !allDay ? (
+                <Paragraph
+                  fontSize="XS"
+                  lineHeight="100%"
+                  color={colors.secondary.paragraph}
+                  style={{ fontStyle: "italic", marginTop: -Spacing.LEVEL_0 }}
+                >
+                  {recurringMode === "day"
+                    ? strings.reminderRepeatStrings.day(
+                        getFormattedDate(date, "time")
+                      )
+                    : recurringMode === "year"
+                      ? strings.reminderRepeatsYearly(
+                          dayjs(date).format("MMMM D"),
+                          getFormattedDate(date, "time")
+                        )
+                      : selectedDays.length === 7 && recurringMode === "week"
+                        ? strings.reminderRepeatStrings.week.daily(
+                            getFormattedDate(date, "time")
+                          )
+                        : recurringMode === "week"
+                          ? strings.reminderRepeatsWeekly(
+                              selectedDays.length
+                                ? getSelectedDaysText(selectedDays)
+                                : strings.reminderSelectedDays(),
+                              getFormattedDate(date, "time")
+                            )
+                          : strings.reminderRepeatsMonthly(
+                              selectedDays.length
+                                ? `the ${getSelectedDaysText(selectedDays).trim()}`
+                                : strings.reminderSelectedDays(),
+                              getFormattedDate(date, "time")
+                            )}
+                </Paragraph>
+              ) : null}
+              {dateError ? (
+                <Paragraph fontSize="XS" color={colors.error.icon}>
+                  <AppIcon
+                    color={colors.error.accent}
+                    name="alert-circle-outline"
+                    size={AppFontSize.sm - 1}
+                  />{" "}
+                  {dateError}
+                </Paragraph>
+              ) : null}
+            </View>
           </View>
 
           {/* More options */}
@@ -661,18 +757,18 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                 alignItems: "center",
                 justifyContent: "space-between",
                 padding: Spacing.LEVEL_2,
-                borderRadius: Radius.S,
+                borderRadius: moreOptionsExpanded ? Radius.S_2 : Radius.XS,
                 borderWidth: moreOptionsExpanded ? 0 : 1,
-                borderColor: colors.primary.border
+                borderColor: colors.secondary.border
               }}
             >
-              <Heading fontSize="MD" lineHeight="100%">
+              <Heading fontFamily="MEDIUM" fontSize="MD" lineHeight="100%">
                 {strings.moreOptions()}
               </Heading>
               <AppIcon
-                name={moreOptionsExpanded ? "chevron-up" : "chevron-down"}
+                name={moreOptionsExpanded ? "caret-up" : "caret-down"}
                 iconFamily="notesnook"
-                size={12}
+                size={AppFontSize.md}
                 color={colors.primary.icon}
               />
             </Pressable>
@@ -689,16 +785,16 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                       alignItems: "center",
                       gap: Spacing.LEVEL_1,
                       padding: Spacing.LEVEL_2,
-                      borderRadius: Radius.S
+                      borderRadius: Radius.S_2
                     }}
                   >
-                    <View style={{ flex: 1, gap: Spacing.LEVEL_1 }}>
+                    <View style={{ flex: 1, gap: Spacing.LEVEL_0_6 }}>
                       <Heading fontSize="MD" lineHeight="100%">
                         {strings.allDayReminder()}
                       </Heading>
                       <Paragraph
                         fontSize="SM"
-                        color={colors.secondary.paragraph}
+                        color={colors.primary.paragraph}
                         lineHeight="120%"
                       >
                         {strings.allDayReminderDescription()}
@@ -707,7 +803,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                     <AppIcon
                       name={allDay ? "toggle-on" : "toggle-off"}
                       iconFamily="notesnook"
-                      size={40}
+                      size={AppFontSize.md}
                       color={
                         allDay
                           ? [colors.primary.accent, colors.primary.background]
@@ -717,7 +813,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                   </Pressable>
                 ) : null}
 
-                <View style={{ gap: Spacing.LEVEL_3 }}>
+                <View style={{ gap: Spacing.LEVEL_2 }}>
                   <Heading fontSize="MD" lineHeight="100%">
                     {strings.alertMode()}
                   </Heading>
@@ -729,26 +825,22 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                         ];
                       const selected = reminderNotificationMode === value;
                       return (
-                        <Button
+                        <Pressable
                           key={key}
-                          title={strings.reminderNotificationModes(
-                            key as keyof typeof ReminderNotificationModes
-                          )}
-                          icon={
-                            key === "Silent"
-                              ? "minus-circle"
-                              : key === "Vibrate"
-                                ? "vibrate"
-                                : "volume-high"
-                          }
-                          iconSize={AppFontSize.md}
-                          fontSize={AppFontSize.sm}
-                          bold={false}
-                          type={selected ? "selected" : "plain-outline"}
+                          type={selected ? "selected" : "transparent"}
                           style={{
                             flex: 1,
                             width: "auto",
-                            paddingVertical: Spacing.LEVEL_3
+                            flexDirection: "row",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            gap: Spacing.LEVEL_1,
+                            padding: Spacing.LEVEL_2,
+                            borderRadius: Radius.XS,
+                            borderWidth: 1,
+                            borderColor: selected
+                              ? "transparent"
+                              : colors.secondary.border
                           }}
                           onPress={() => {
                             SettingsService.set({
@@ -756,7 +848,38 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                             });
                             setReminderNotificatioMode(value);
                           }}
-                        />
+                        >
+                          <AppIcon
+                            name={
+                              key === "Silent"
+                                ? "bell-simple-slash"
+                                : key === "Vibrate"
+                                  ? "vibrate"
+                                  : "speaker-high"
+                            }
+                            iconFamily="notesnook"
+                            size={AppFontSize.md}
+                            color={
+                              selected
+                                ? colors.primary.heading
+                                : colors.secondary.icon
+                            }
+                          />
+                          <Paragraph
+                            fontSize="SM"
+                            lineHeight="100%"
+                            fontFamily={selected ? "MEDIUM" : "REGULAR"}
+                            color={
+                              selected
+                                ? colors.primary.heading
+                                : colors.secondary.paragraph
+                            }
+                          >
+                            {strings.reminderNotificationModes(
+                              key as keyof typeof ReminderNotificationModes
+                            )}
+                          </Paragraph>
+                        </Pressable>
                       );
                     })}
                   </View>
@@ -775,7 +898,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                 gap: Spacing.LEVEL_2
               }}
             >
-              <Heading fontSize="MD" lineHeight="100%">
+              <Heading fontSize="LG" lineHeight="100%">
                 {strings.referencedIn()}
               </Heading>
               {referencedNotes.value.map((item) => (
@@ -785,9 +908,9 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                     justifyContent: "space-between",
                     flexDirection: "row",
                     alignItems: "center",
-                    paddingHorizontal: Spacing.LEVEL_3,
-                    paddingVertical: Spacing.LEVEL_2,
-                    borderRadius: Radius.S
+                    paddingHorizontal: Spacing.LEVEL_2,
+                    paddingVertical: Spacing.LEVEL_1_10,
+                    borderRadius: Radius.XS
                   }}
                   onPress={() => {
                     Navigation.navigate("FluidPanelsView");
@@ -796,12 +919,14 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                       item: item
                     });
                   }}
-                  type="secondary"
+                  type="plain-outline"
                 >
-                  <Paragraph>{item.title}</Paragraph>
+                  <Paragraph fontSize="SM" color={colors.primary.paragraph}>
+                    {item.title}
+                  </Paragraph>
                   <TimeSince
                     style={{
-                      fontSize: AppFontSize.xxs,
+                      fontSize: AppFontSize.xs,
                       color: colors.secondary.paragraph
                     }}
                     time={item.dateEdited}
@@ -821,17 +946,22 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
             paddingHorizontal: Spacing.LEVEL_3,
             paddingVertical: Spacing.LEVEL_3,
             borderTopWidth: 1,
-            borderTopColor: colors.primary.border,
-            backgroundColor: colors.primary.background
+            borderTopColor: colors.secondary.border,
+            backgroundColor: colors.primary.background,
+            shadowColor: "#000",
+            shadowOffset: { width: 0, height: -3 },
+            shadowOpacity: 0.05,
+            shadowRadius: 6.75,
+            elevation: 8
           }}
         >
           <Button
-            title={strings.createReminder()}
+            title={reminder ? strings.saveReminder() : strings.createReminder()}
             type="accent"
             width="100%"
             fontSize={AppFontSize.md}
             style={{
-              paddingVertical: Spacing.LEVEL_3,
+              paddingVertical: Spacing.LEVEL_2,
               borderRadius: Radius.S
             }}
             onPress={saveReminder}
@@ -844,21 +974,15 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
 
 type DateTimeFieldProps = {
   value: string;
-  placeholder: boolean;
   icon: string;
   onPress: () => void;
 };
 
-function DateTimeField({
-  value,
-  placeholder,
-  icon,
-  onPress
-}: DateTimeFieldProps) {
+function DateTimeField({ value, icon, onPress }: DateTimeFieldProps) {
   const { colors } = useThemeColors();
   return (
     <Pressable
-      type="secondary"
+      type="secondary-simple"
       onPress={onPress}
       style={{
         flex: 1,
@@ -867,17 +991,15 @@ function DateTimeField({
         alignItems: "center",
         justifyContent: "space-between",
         gap: Spacing.LEVEL_1,
+        height: Spacing.LEVEL_8,
         paddingHorizontal: Spacing.LEVEL_2,
-        paddingVertical: Spacing.LEVEL_3,
-        borderRadius: Radius.S
+        borderRadius: Radius.XS
       }}
     >
       <Paragraph
         fontSize="SM"
-        lineHeight="100%"
-        color={
-          placeholder ? colors.primary.placeholder : colors.primary.paragraph
-        }
+        lineHeight="120%"
+        color={colors.primary.paragraph}
         numberOfLines={1}
       >
         {value}
@@ -885,7 +1007,7 @@ function DateTimeField({
       <AppIcon
         name={icon}
         iconFamily="notesnook"
-        size={16}
+        size={AppFontSize.md}
         color={colors.secondary.icon}
       />
     </Pressable>

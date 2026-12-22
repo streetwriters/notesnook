@@ -87,7 +87,7 @@ export const Card = ({
               borderRadius: Radius.XS,
               alignItems: "center",
               justifyContent: "center",
-              backgroundColor: colors.secondary.background
+              backgroundColor: colors.primary.background
             }}
           >
             <Icon
@@ -100,7 +100,7 @@ export const Card = ({
 
           <View
             style={{
-              gap: Spacing.LEVEL_0,
+              gap: Spacing.LEVEL_0_6,
               flexShrink: 1
             }}
           >
@@ -110,17 +110,28 @@ export const Card = ({
                 flexShrink: 1
               }}
               fontSize="MD"
+              fontFamily="MEDIUM"
+              lineHeight="100%"
               color={colors.primary.heading}
             >
               {localizedMessage.actionText}
             </Heading>
-            <Paragraph color={colors.secondary.paragraph} fontSize="SM">
+            <Paragraph
+              color={colors.primary.paragraph}
+              fontSize="SM"
+              lineHeight="100%"
+            >
               {localizedMessage.message}
             </Paragraph>
           </View>
         </View>
 
-        <AppIcon size={24} name="chevron-right" color={colors.primary.icon} />
+        <AppIcon
+          size={16}
+          name="caret-right"
+          iconFamily="notesnook"
+          color={colors.primary.icon}
+        />
       </Pressable>
     </View>
   );

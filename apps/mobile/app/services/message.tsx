@@ -83,8 +83,8 @@ const APP_MESSAGE_BUILDERS: Record<
   }),
   "log-in": () => ({
     visible: true,
-    message: strings.loginMessage(),
-    actionText: strings.loginMessageActionText(),
+    message: strings.loginBannerDescription(),
+    actionText: strings.loginBannerTitle(),
     onPress: () => {
       Navigation.navigate("Auth", {
         mode: AuthMode.login

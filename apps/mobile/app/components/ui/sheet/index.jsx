@@ -24,7 +24,6 @@ import ActionSheet from "react-native-actions-sheet";
 import useGlobalSafeAreaInsets from "../../../hooks/use-global-safe-area-insets";
 import { useSettingStore } from "../../../stores/use-setting-store";
 import { useUserStore } from "../../../stores/use-user-store";
-import { getContainerBorder } from "../../../utils/colors";
 import { NotesnookModule } from "../../../utils/notesnook-module";
 import { Toast } from "../../toast";
 import { useReduceMotion } from "../../../hooks/use-reduce-motion";
@@ -79,8 +78,10 @@ const SheetWrapper = ({
       alignSelf: "center",
       borderBottomRightRadius: 0,
       borderBottomLeftRadius: 0,
-      ...getContainerBorder(colors.primary.border, 0.5),
-      borderBottomWidth: 0,
+      shadowColor: "#272727",
+      shadowOffset: { width: 0, height: 5 },
+      shadowOpacity: 0.1,
+      shadowRadius: 10,
       paddingBottom:
         Platform.OS === "android" && !bottomInsets
           ? isGestureNavigationEnabled
@@ -93,7 +94,6 @@ const SheetWrapper = ({
     smallTablet,
     width,
     colors.primary.background,
-    colors.primary.border,
     bottomInsets,
     isGestureNavigationEnabled
   ]);

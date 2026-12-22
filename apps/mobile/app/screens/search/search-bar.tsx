@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { Spacing } from "../../common/design/spacing";
+import { Radius, Spacing } from "../../common/design/spacing";
 import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
 import React, { useRef, useState } from "react";
@@ -51,7 +51,8 @@ export const SearchBar = ({
     <View
       style={{
         width: "100%",
-        paddingHorizontal: Spacing.LEVEL_3
+        paddingHorizontal: Spacing.LEVEL_3,
+        paddingBottom: Spacing.LEVEL_3
       }}
     >
       <View
@@ -59,16 +60,17 @@ export const SearchBar = ({
           flexDirection: "row",
           alignItems: "center",
           width: "100%",
-          paddingHorizontal: Spacing.LEVEL_1,
-          borderRadius: 10,
-          borderColor: colors.primary.border,
-          borderWidth: 1,
-          paddingVertical: 3
+          gap: Spacing.LEVEL_2,
+          paddingHorizontal: Spacing.LEVEL_2,
+          paddingVertical: Spacing.LEVEL_1_10,
+          borderRadius: Radius.XS,
+          backgroundColor: colors.secondary.background
         }}
       >
         <IconButton
           name="arrow-left"
-          size={AppFontSize.xxl}
+          size={AppFontSize.md}
+          style={{ width: Spacing.LEVEL_4, height: Spacing.LEVEL_4 }}
           top={10}
           bottom={10}
           onPress={() => {
@@ -103,7 +105,8 @@ export const SearchBar = ({
         {clearButton ? (
           <IconButton
             name="close"
-            size={AppFontSize.xxl}
+            size={AppFontSize.md}
+            style={{ width: Spacing.LEVEL_4, height: Spacing.LEVEL_4 }}
             top={10}
             testID="clear-search"
             bottom={10}

@@ -39,12 +39,12 @@ import { deleteItems } from "../../utils/functions";
 import { PinnedNotesWidget } from "../../services/pinned-notes-widget";
 import { fluidTabsRef } from "../../utils/global-refs";
 import { updateNotebook } from "../../utils/notebooks";
-import { AppFontSize } from "../../utils/size";
+import { toggleReminderCompleted } from "../../utils/reminders";
 import { sleep } from "../../utils/time";
 import { presentDialog } from "../dialog/functions";
 import ExportNotesSheet from "../sheets/export-notes";
-import { IconButton } from "../ui/icon-button";
-import NativeTooltip from "../../utils/tooltip";
+import { IconProps } from "../ui/AppIcon";
+import { TabBarButton } from "../side-menu/tab-bar-button";
 import ManageTags from "../../screens/manage-tags";
 
 export const SelectionHeader = React.memo(
@@ -69,6 +69,7 @@ export const SelectionHeader = React.memo(
     const allSelected =
       items?.placeholders?.length === selectedItemsList.length;
     const focusedRouteId = useNavigationStore((state) => state.focusedRouteId);
+    const completing = useRef(false);
     useEffect(() => {
       if (selectionMode) {
         fluidTabsRef.current?.lock();
@@ -135,194 +136,239 @@ export const SelectionHeader = React.memo(
       };
     }, [clearSelection, selectionMode]);
 
+    const tileStyle = { flex: 1, minWidth: 0 };
+
+    const actions: {
+      title: string;
+      label: string;
+      icon: string;
+      iconFamily?: IconProps["iconFamily"];
+      visible: boolean;
+      onPress: () => void;
+    }[] = !selectedItemsList.length
+      ? []
+      : (focusedRouteId === "Monographs"
+          ? [
+              {
+                title: strings.unpublish(),
+                label: strings.unpublish(),
+                onPress: () => {
+                  presentDialog({
+                    title: strings.doActions.unpublish.note(
+                      selectedItemsList.length
+                    ),
+                    positiveText: strings.unpublish(),
+                    negativeText: strings.cancel(),
+                    positivePress: async () => {
+                      for (const id of selectedItemsList) {
+                        await db.monographs.unpublish(id);
+                      }
+                      Navigation.queueRoutesForUpdate();
+                      clearSelection();
+                    },
+                    positiveType: "errorShade"
+                  });
+                },
+                visible: true,
+                icon: "trash"
+              }
+            ]
+          : [
+              {
+                title: strings.manageTags(),
+                label: strings.tags(),
+                onPress: async () => {
+                  ManageTags.present(selectedItemsList);
+                },
+                visible: type === "note",
+                icon: "pound",
+                iconFamily: "material"
+              },
+              {
+                title: strings.export(),
+                label: strings.export(),
+                onPress: async () => {
+                  ExportNotesSheet.present(selectedItemsList);
+                },
+                visible: type === "note",
+                icon: "export"
+              },
+              {
+                title: strings.addToNotebook(),
+                label: strings.add(),
+                onPress: async () => {
+                  Navigation.navigate("LinkNotebooks", {
+                    noteIds: selectedItemsList
+                  });
+                },
+                visible: type === "note",
+                icon: "plus"
+              },
+              {
+                title: strings.unlinkNotebook(),
+                label: strings.remove(),
+                onPress: async () => {
+                  if (!id) return;
+                  await db.notes.removeFromNotebook(id, ...selectedItemsList);
+                  updateNotebook(id);
+                  Navigation.queueRoutesForUpdate();
+                  clearSelection();
+                },
+                visible: renderedInRoute === "Notebook",
+                icon: "minus"
+              },
+              {
+                title: strings.unfavorite(),
+                label: strings.unfavorite(),
+                onPress: addToFavorite,
+                visible: focusedRouteId === "Favorites",
+                icon: "star-off",
+                iconFamily: "material"
+              },
+              {
+                title: strings.moveToTrash(),
+                label: strings.delete(),
+                onPress: async () => {
+                  const selection = useSelectionStore.getState();
+                  if (!selection.selectionMode) return;
+                  await deleteItems(
+                    selection.selectionMode as ItemType,
+                    selection.selectedItemsList
+                  );
+                  selection.clearSelection();
+                  selection.setSelectionMode(undefined);
+                },
+                visible: type === "note" || type === "notebook",
+                icon: "trash"
+              },
+              {
+                title: strings.doActions.delete.unknown(
+                  type!,
+                  selectedItemsList.length
+                ),
+                label: strings.delete(),
+                onPress: async () => {
+                  const selection = useSelectionStore.getState();
+                  if (!selection.selectionMode) return;
+                  await deleteItems(
+                    selection.selectionMode as ItemType,
+                    selection.selectedItemsList
+                  );
+                  selection.clearSelection();
+                  selection.setSelectionMode(undefined);
+                },
+                visible:
+                  type !== "trash" && type !== "note" && type !== "notebook",
+                icon: "trash"
+              },
+              {
+                title: strings.restore(),
+                label: strings.restore(),
+                onPress: restoreItem,
+                visible: type === "trash",
+                icon: "delete-restore"
+              },
+              {
+                title: strings.delete(),
+                label: strings.delete(),
+                onPress: deleteItem,
+                visible: type === "trash",
+                icon: "trash"
+              }
+            ]
+        ).filter((item) => item.visible);
+
     return selectionMode !== type || focusedRouteId !== id ? null : (
       <View
         style={{
           width: "100%",
-          backgroundColor: colors.primary.background,
-          paddingVertical: Spacing.LEVEL_2,
-          alignItems: "center",
-          flexDirection: "row",
           zIndex: 999,
-          paddingHorizontal: Spacing.LEVEL_3,
           position: "absolute",
           bottom: 0,
-          borderTopWidth: 1,
-          borderColor: colors.primary.border,
-          justifyContent: "space-between"
+          backgroundColor: colors.primary.background,
+          shadowColor: "#000",
+          shadowOffset: { width: 0, height: -4 },
+          shadowOpacity: 0.06,
+          shadowRadius: 22.5,
+          elevation: 8
         }}
       >
         <View
           style={{
             flexDirection: "row",
-            alignItems: "center",
-            gap: Spacing.LEVEL_1
+            width: "100%",
+            justifyContent: "space-between",
+            paddingVertical: Spacing.LEVEL_2,
+            backgroundColor: colors.primary.background
           }}
         >
-          <IconButton
+          <TabBarButton
+            style={tileStyle}
+            fitLabel
+            icon="checks"
+            label={strings.selectAll()}
+            isActive={allSelected}
             onPress={async () => {
               useSelectionStore
                 .getState()
                 .setAll(allSelected ? [] : [...((await items?.ids()) || [])]);
             }}
-            size={AppFontSize.lg}
-            color={allSelected ? colors.primary.accent : colors.primary.icon}
-            name="select-all"
           />
-          {!selectedItemsList.length
-            ? null
-            : (focusedRouteId === "Monographs"
-              ? [
-                {
-                  title: strings.unpublish(),
-                  onPress: () => {
-                    presentDialog({
-                      title: strings.doActions.unpublish.note(
-                        selectedItemsList.length
-                      ),
-                      positiveText: strings.unpublish(),
-                      negativeText: strings.cancel(),
-                      positivePress: async () => {
-                        for (const id of selectedItemsList) {
-                          await db.monographs.unpublish(id);
-                        }
-                        Navigation.queueRoutesForUpdate();
-                        clearSelection();
-                      },
-                      positiveType: "errorShade"
-                    });
-                  },
-                  visible: true,
-                  icon: "delete"
+          {type === "reminder" ? (
+            <TabBarButton
+              style={tileStyle}
+              fitLabel
+              icon="check"
+              testID="select-complete"
+              label={strings.complete()}
+              onPress={async () => {
+                if (completing.current) return;
+                completing.current = true;
+                try {
+                  const reminders = await db.reminders.all.items(
+                    useSelectionStore.getState().selectedItemsList
+                  );
+                  const completable = reminders.filter(
+                    (r) => !r.completedAt && r.mode !== "permanent"
+                  );
+                  if (!completable.length) return;
+                  for (const reminder of completable) {
+                    await toggleReminderCompleted(reminder);
+                  }
+                  clearSelection();
+                } finally {
+                  completing.current = false;
                 }
-              ]
-              : [
-                {
-                  title: strings.manageTags(),
-                  onPress: async () => {
-                    ManageTags.present(selectedItemsList);
-                  },
-                  visible: type === "note",
-                  icon: "pound"
-                },
-                {
-                  title: strings.export(),
-                  onPress: async () => {
-                    ExportNotesSheet.present(selectedItemsList);
-                  },
-                  visible: type === "note",
-                  icon: "export"
-                },
-                {
-                  title: strings.addToNotebook(),
-                  onPress: async () => {
-                    Navigation.navigate("LinkNotebooks", {
-                      noteIds: selectedItemsList
-                    });
-                  },
-                  visible: type === "note",
-                  icon: "plus"
-                },
-                {
-                  title: strings.unlinkNotebook(),
-                  onPress: async () => {
-                    if (!id) return;
-                    await db.notes.removeFromNotebook(
-                      id,
-                      ...selectedItemsList
-                    );
-                    updateNotebook(id);
-                    Navigation.queueRoutesForUpdate();
-                    clearSelection();
-                  },
-                  visible: renderedInRoute === "Notebook",
-                  icon: "minus"
-                },
-                {
-                  title: strings.unfavorite(),
-                  onPress: addToFavorite,
-                  visible: focusedRouteId === "Favorites",
-                  icon: "star-off"
-                },
-                {
-                  title: strings.moveToTrash(),
-                  onPress: async () => {
-                    const selection = useSelectionStore.getState();
-                    if (!selection.selectionMode) return;
-                    await deleteItems(
-                      selection.selectionMode as ItemType,
-                      selection.selectedItemsList
-                    );
-                    selection.clearSelection();
-                    selection.setSelectionMode(undefined);
-                  },
-                  visible: type === "note" || type === "notebook",
-                  icon: "delete"
-                },
-                {
-                  title: strings.doActions.delete.unknown(
-                    type!,
-                    selectedItemsList.length
-                  ),
-                  onPress: async () => {
-                    const selection = useSelectionStore.getState();
-                    if (!selection.selectionMode) return;
-                    await deleteItems(
-                      selection.selectionMode as ItemType,
-                      selection.selectedItemsList
-                    );
-                    selection.clearSelection();
-                    selection.setSelectionMode(undefined);
-                  },
-                  visible:
-                    type !== "trash" &&
-                    type !== "note" &&
-                    type !== "notebook",
-                  icon: "delete"
-                },
-                {
-                  title: strings.restore(),
-                  onPress: restoreItem,
-                  visible: type === "trash",
-                  icon: "delete-restore"
-                },
-                {
-                  title: strings.delete(),
-                  onPress: deleteItem,
-                  visible: type === "trash",
-                  icon: "delete"
-                }
-              ]
-            ).map((item) =>
-              !item.visible ? null : (
-                <IconButton
-                  size={AppFontSize.lg}
-                  type="plain"
-                  tooltipText={item.title}
-                  tooltipPosition={NativeTooltip.POSITIONS.TOP}
-                  testID={`select-${item.icon}`}
-                  name={item.icon}
-                  key={item.title}
-                  color={colors.primary.icon}
-                  onPress={async () => {
-                    //@ts-ignore
-                    menuRef.current?.hide();
-                    if (Platform.OS === "ios") await sleep(300);
-                    item.onPress();
-                  }}
-                />
-              )
-            )}
+              }}
+            />
+          ) : null}
+          {actions.map((item) => (
+            <TabBarButton
+              style={tileStyle}
+              fitLabel
+              key={item.title}
+              icon={item.icon}
+              iconFamily={item.iconFamily}
+              label={item.label}
+              testID={`select-${item.icon}`}
+              onPress={async () => {
+                //@ts-ignore
+                menuRef.current?.hide();
+                if (Platform.OS === "ios") await sleep(300);
+                item.onPress();
+              }}
+            />
+          ))}
+          <TabBarButton
+            style={tileStyle}
+            fitLabel
+            icon="close"
+            label={strings.close()}
+            onPress={() => {
+              clearSelection();
+            }}
+          />
         </View>
-
-        <IconButton
-          size={AppFontSize.lg}
-          onPress={() => {
-            clearSelection();
-          }}
-          color={colors.primary.icon}
-          name="close"
-        />
       </View>
     );
   }

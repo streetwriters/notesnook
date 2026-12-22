@@ -75,6 +75,7 @@ import {
 import { deleteItems } from "../utils/functions";
 import { convertNoteToText } from "../utils/note-to-text";
 import { NotesnookModule } from "../utils/notesnook-module";
+import { toggleReminderCompleted } from "../utils/reminders";
 import { sleep } from "../utils/time";
 
 import { presentDateTimePicker } from "../components/date-time-picker";
@@ -97,6 +98,7 @@ export type ActionId =
   | "move-notes"
   | "move-notebook"
   | "disable-reminder"
+  | "mark-complete-reminder"
   | "edit-reminder"
   | "delete-reminder"
   | "delete"
@@ -431,8 +433,14 @@ export const useActions = ({
       item.type === "color"
     ) {
       presentDialog({
-        title: strings.doActions.delete.unknown(item.type, 1),
-        paragraph: strings.actionConfirmations.delete.unknown(item.type, 1),
+        title:
+          item.type === "reminder"
+            ? strings.deleteReminderTitle()
+            : strings.doActions.delete.unknown(item.type, 1),
+        paragraph:
+          item.type === "reminder"
+            ? strings.deleteReminderConfirmation()
+            : strings.actionConfirmations.delete.unknown(item.type, 1),
         icon: "warning-circle",
         centered: true,
         iconFamily: "notesnook",
@@ -457,7 +465,7 @@ export const useActions = ({
           ToastManager.show({
             message:
               item.type === "reminder"
-                ? actions.reminder(1)
+                ? strings.reminderDeleted()
                 : item.type === "tag"
                   ? actions.tag(1)
                   : actions.color(1),
@@ -536,9 +544,32 @@ export const useActions = ({
   if (item.type === "reminder") {
     actions.push(
       {
+        id: "edit-reminder",
+        title: strings.editReminder(),
+        icon: "pencil-simple",
+        hidden: !!item.completedAt,
+        onPress: async () => {
+          AddReminder.present(item);
+          close();
+        }
+      },
+      {
+        id: "mark-complete-reminder",
+        title: strings.markAsCompleted(),
+        icon: "check",
+        hidden: item.mode === "permanent",
+        checked: !!item.completedAt,
+        onPress: async () => {
+          close();
+          await toggleReminderCompleted(item);
+        }
+      },
+      {
         id: "disable-reminder",
-        title: !item.disabled ? strings.disable() : strings.enable(),
-        icon: !item.disabled ? "bell-z" : "bell",
+        title: !item.disabled
+          ? strings.turnOffReminder()
+          : strings.turnOnReminder(),
+        icon: !item.disabled ? "bell-simple-slash" : "bell",
         onPress: async () => {
           close();
           await db.reminders.add({
@@ -548,15 +579,6 @@ export const useActions = ({
           Notifications.scheduleNotification(item);
           useRelationStore.getState().update();
           Navigation.queueRoutesForUpdate();
-        }
-      },
-      {
-        id: "edit-reminder",
-        title: strings.editReminder(),
-        icon: "pencil-simple",
-        onPress: async () => {
-          AddReminder.present(item);
-          close();
         }
       }
     );
@@ -763,9 +785,9 @@ export const useActions = ({
           isHomepage
             ? undefined
             : {
-              id: item.id,
-              type: item.type
-            }
+                id: item.id,
+                type: item.type
+              }
         );
       }
     });

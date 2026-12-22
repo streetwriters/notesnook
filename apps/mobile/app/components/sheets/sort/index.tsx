@@ -84,7 +84,6 @@ const Sort = ({
     }[]
   >();
   const offsets = useRef<number[]>([]);
-  const scrollRef = useRef<RefObject<FlatList>>(undefined);
   const [currentIndex, setCurrentIndex] = useState(0);
   const currentScrollPosition = useRef(0);
 
@@ -154,7 +153,7 @@ const Sort = ({
   }, [data]);
 
   const onPress = (item: { index: number; group: GroupHeader }) => {
-    scrollRef.current?.current?.scrollToIndex({
+    ref?.current?.scrollToIndex({
       index: item.index,
       animated: true
     });
@@ -194,8 +193,7 @@ const Sort = ({
         width: "100%",
         backgroundColor: colors.primary.background,
         justifyContent: "space-between",
-        gap: Spacing.LEVEL_3,
-        paddingTop: Spacing.LEVEL_0
+        gap: Spacing.LEVEL_2
       }}
     >
       <View
@@ -203,7 +201,7 @@ const Sort = ({
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between",
-          paddingHorizontal: Spacing.LEVEL_3
+          paddingHorizontal: Spacing.LEVEL_2
         }}
       >
         <Heading fontSize="XL">{strings.sortBy()}</Heading>
@@ -231,7 +229,7 @@ const Sort = ({
           flexDirection: "column",
           justifyContent: "flex-start",
           borderBottomColor: colors.primary.border,
-          paddingHorizontal: Spacing.LEVEL_3,
+          paddingHorizontal: Spacing.LEVEL_2,
           gap: Spacing.LEVEL_2
         }}
       >
@@ -312,8 +310,8 @@ const Sort = ({
                 ) : (
                   <View
                     style={{
-                      width: AppFontSize.md,
-                      height: AppFontSize.md,
+                      width: 13,
+                      height: 13,
                       borderRadius: Radius.XXL,
                       borderWidth: 1,
                       borderColor: colors.disabled.icon
@@ -326,7 +324,7 @@ const Sort = ({
                 <View
                   style={{
                     backgroundColor: colors.secondary.background,
-                    borderRadius: Radius.S,
+                    borderRadius: Radius.S_2,
                     padding: Spacing.LEVEL_1,
                     flexDirection: "row",
                     gap: Spacing.LEVEL_2
@@ -454,7 +452,7 @@ const Sort = ({
               paddingBottom: Spacing.LEVEL_3
             }}
           >
-            <Heading fontSize="XL">{strings.jumpToGroup()}</Heading>
+            <Heading fontSize="XL">{strings.jumpToSection()}</Heading>
           </View>
 
           <View
