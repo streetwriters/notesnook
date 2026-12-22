@@ -16,7 +16,9 @@ export default {
       if (/^\/hq\/?$/.test(url.pathname)) {
         url.pathname = url.searchParams.get("recupera") === "1"
           ? "/user-recovery"
-          : "/admin-panel";
+          : url.searchParams.get("app") === "1"
+            ? "/hq-launch"
+            : "/admin-panel";
         url.search = "";
         return env.ASSETS.fetch(new Request(url, request));
       }
