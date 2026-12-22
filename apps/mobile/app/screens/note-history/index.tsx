@@ -18,24 +18,38 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { LegendList } from "@legendapp/list";
-import { getFormattedDate, getTimeAgo } from "@notesnook/common";
+import { getFormattedDate } from "@notesnook/common";
 import { HistorySession, Note, VirtualizedGrouping } from "@notesnook/core";
 import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
 import React, { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { FontSizes } from "../../common/design/font";
 import { Radius, Spacing } from "../../common/design/spacing";
 import { db } from "../../common/database";
 import { Header } from "../../components/header";
 import AppIcon from "../../components/ui/AppIcon";
+import CirclesBackground from "../../components/ui/circles-background";
 import { presentDialog } from "../../components/dialog/functions";
 import { Pressable } from "../../components/ui/pressable";
+import Heading from "../../components/ui/typography/heading";
 import Paragraph from "../../components/ui/typography/paragraph";
 import { useDBItem } from "../../hooks/use-db-item";
 import { ToastManager } from "../../services/event-manager";
 import Navigation, { NavigationProps } from "../../services/navigation";
 import { openLinkInBrowser } from "../../utils/functions";
+
+export const getSessionTime = (start: number, end: number) => {
+  const endTime = end + 60000;
+  const startDate = getFormattedDate(start, "date");
+  const endDate = getFormattedDate(endTime, "date");
+  const minutes = Math.max(1, Math.round((endTime - start) / 60000));
+
+  return `${getFormattedDate(start, "time")} – ${
+    endDate === startDate ? "" : endDate + " "
+  }${getFormattedDate(endTime, "time")} · ${minutes} min session`; // TODO(strings)
+};
 
 const getDate = (start: number, end: number) => {
   const _start_date = getFormattedDate(start, "date");
@@ -60,7 +74,6 @@ const HistoryItem = ({
 }) => {
   const [item] = useDBItem(index, "noteHistory", items);
   const { colors } = useThemeColors();
-  const selected = index === 0;
 
   const preview = useCallback(
     (item: HistorySession) => {
@@ -91,31 +104,46 @@ const HistoryItem = ({
         borderRadius: Radius.XS,
         borderWidth: 1,
         borderColor: colors.secondary.border,
-        marginBottom: Spacing.LEVEL_2
+        marginBottom: Spacing.LEVEL_1
       }}
     >
       {!item ? null : (
         <>
-          <AppIcon
-            name="clock"
-            iconFamily="notesnook"
-            size={20}
-            color={colors.primary.icon}
-          />
-          <Paragraph
-            style={{ flex: 1 }}
-            fontSize="XS"
-            color={selected ? colors.primary.heading : colors.primary.paragraph}
+          <View
+            style={{
+              padding: Spacing.LEVEL_1,
+              borderRadius: Radius.XS_2,
+              backgroundColor: colors.secondary.background
+            }}
           >
-            {getDate(item.dateCreated, item.dateModified)}
-          </Paragraph>
-          <Paragraph fontSize="XXS" color={colors.secondary.paragraph}>
-            {getTimeAgo(item.dateModified)}
-          </Paragraph>
+            <AppIcon
+              name="clock"
+              iconFamily="notesnook"
+              size={FontSizes.MD}
+              color={colors.primary.icon}
+            />
+          </View>
+          <View style={{ flex: 1, gap: Spacing.LEVEL_1 }}>
+            <Paragraph
+              fontSize="MD"
+              lineHeight="120%"
+              fontFamily="SEMI_BOLD"
+              color={colors.primary.heading}
+            >
+              {getFormattedDate(item.dateCreated, "date")}
+            </Paragraph>
+            <Paragraph
+              fontSize="SM"
+              lineHeight="120%"
+              color={colors.primary.paragraph}
+            >
+              {getSessionTime(item.dateCreated, item.dateModified)}
+            </Paragraph>
+          </View>
           <AppIcon
             name="chevron-right"
             iconFamily="notesnook"
-            size={16}
+            size={FontSizes.MD}
             color={colors.secondary.icon}
           />
         </>
@@ -148,7 +176,26 @@ const NoteHistory = (props: NavigationProps<"NoteHistory">) => {
 
   useEffect(() => {
     refresh();
-  }, [refresh]);
+    return props.navigation.addListener("focus", refresh);
+  }, [refresh, props.navigation]);
+
+  const clearHistory = () => {
+    presentDialog({
+      title: strings.clearHistory(),
+      paragraph: strings.clearHistoryConfirmation(),
+      positiveText: strings.clear(),
+      negativeText: strings.cancel(),
+      positiveType: "errorShade",
+      positivePress: async () => {
+        await db.noteHistory.clearSessions(note.id);
+        refresh();
+        ToastManager.show({
+          heading: strings.historyCleared(),
+          type: "success"
+        });
+      }
+    });
+  };
 
   const renderItem = useCallback(
     ({ index }: { index: number }) => (
@@ -169,6 +216,17 @@ const NoteHistory = (props: NavigationProps<"NoteHistory">) => {
         title={strings.noteHistory()}
         style={{ backgroundColor: colors.primary.background }}
         canGoBack
+        rightButton={
+          hasHistory
+            ? {
+                name: "trash",
+                iconFamily: "notesnook",
+                size: FontSizes.MD,
+                color: colors.error.icon,
+                onPress: clearHistory
+              }
+            : undefined
+        }
       />
 
       <View
@@ -179,79 +237,44 @@ const NoteHistory = (props: NavigationProps<"NoteHistory">) => {
           gap: Spacing.LEVEL_3
         }}
       >
-        {hasHistory ? (
-          <View
-            style={{
-              flexDirection: "row",
-              justifyContent: "space-between",
-              alignItems: "center"
-            }}
-          >
-            <Paragraph
-              fontFamily="MEDIUM"
-              fontSize="SM"
-              color={colors.secondary.paragraph}
-            >
-              {strings.recentHistory()}
-            </Paragraph>
-            <Paragraph
-              fontFamily="MEDIUM"
-              fontSize="SM"
-              color={colors.primary.accent}
-              onPress={() => {
-                presentDialog({
-                  title: strings.clearHistory(),
-                  paragraph: strings.clearHistoryConfirmation(),
-                  positiveText: strings.clear(),
-                  negativeText: strings.cancel(),
-                  positiveType: "errorShade",
-                  positivePress: async () => {
-                    await db.noteHistory.clearSessions(note.id);
-                    refresh();
-                    ToastManager.show({
-                      heading: strings.historyCleared(),
-                      type: "success"
-                    });
-                  }
-                });
-              }}
-            >
-              {strings.clearHistory()}
-            </Paragraph>
-          </View>
-        ) : null}
-
         <View style={{ flex: 1 }}>
           <LegendList
             data={history?.placeholders || []}
             estimatedItemSize={50}
             extraData={history}
+            contentContainerStyle={{ flexGrow: 1 }}
             ListEmptyComponent={
               <View
                 style={{
-                  width: "100%",
+                  flex: 1,
                   justifyContent: "center",
                   alignItems: "center",
-                  paddingTop: Spacing.LEVEL_8,
-                  gap: Spacing.LEVEL_2
+                  gap: Spacing.LEVEL_4
                 }}
               >
                 {loading ? (
                   <ActivityIndicator color={colors.primary.accent} />
                 ) : (
                   <>
-                    <AppIcon
-                      name="clock"
-                      iconFamily="notesnook"
-                      size={50}
-                      color={colors.primary.icon}
-                    />
-                    <Paragraph
-                      color={colors.secondary.paragraph}
-                      style={{ textAlign: "center" }}
+                    <CirclesBackground>
+                      <AppIcon
+                        name="clock"
+                        iconFamily="notesnook"
+                        size={FontSizes.XL}
+                        color={colors.primary.accentForeground}
+                      />
+                    </CirclesBackground>
+                    <View
+                      style={{ gap: Spacing.LEVEL_0_6, alignItems: "center" }}
                     >
-                      {strings.noteHistoryPlaceholder()}
-                    </Paragraph>
+                      <Heading fontSize="XL" style={{ textAlign: "center" }}>
+                        {/* TODO(strings) */}
+                        No note history
+                      </Heading>
+                      <Paragraph fontSize="SM" style={{ textAlign: "center" }}>
+                        {strings.noteHistoryPlaceholder()}
+                      </Paragraph>
+                    </View>
                   </>
                 )}
               </View>
