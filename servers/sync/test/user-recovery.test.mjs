@@ -28,7 +28,7 @@ test("HQ can email recovery instructions only to eligible accounts", async () =>
         all: () => ({ results: sql.prepare(query).all(...args), success: true, meta: { changes: 0 } }),
         async run() {
           const stmt = sql.prepare(query);
-          if (/^\s*(SELECT|PRAGMA)/i.test(query))
+          if (/^\s*(SELECT|PRAGMA)/i.test(query) || /\bRETURNING\b/i.test(query))
             return { success: true, results: stmt.all(...args), meta: { changes: 0 } };
           const r = stmt.run(...args);
           return { success: true, results: [], meta: { changes: r.changes, last_row_id: Number(r.lastInsertRowid) } };

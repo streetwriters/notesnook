@@ -14,7 +14,9 @@ export default {
     const url = new URL(request.url);
     if (!url.pathname.startsWith("/api/")) {
       if (/^\/hq\/?$/.test(url.pathname)) {
-        url.pathname = url.searchParams.get("recupera") === "1"
+        url.pathname = url.searchParams.get("registrati") === "1"
+          ? "/hq-registration"
+          : url.searchParams.get("recupera") === "1"
           ? "/user-recovery"
           : url.searchParams.get("app") === "1"
             ? "/hq-launch"
@@ -41,6 +43,7 @@ export default {
       path === "/api/admin/logout" ||
       path === "/api/admin/user-recovery" ||
       path === "/api/admin/backups" ||
+      path.startsWith("/api/admin/invites") ||
       /^\/api\/admin\/backups\/[^/]+\/download$/.test(path) ||
       (path === "/api/admin/users" && !request.headers.has("Authorization"))
     ) {

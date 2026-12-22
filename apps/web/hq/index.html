@@ -189,7 +189,7 @@
         margin-top: 12px;
       }
     </style>
-    <script type="module" src="/hq-admin-v5.js"></script>
+    <script type="module" src="/hq-admin-v6.js"></script>
   </head>
   <body>
     <header>
@@ -227,6 +227,17 @@
           Approva gli account, gestisci l’accesso e invia agli utenti il collegamento
           per recuperare la password.
         </p>
+        <div class="card" style="padding:20px;margin:16px 0">
+          <h2 style="margin-top:0">Aggiungi utente</h2>
+          <p>Invita una persona tramite email. Dopo la verifica dell’indirizzo potrà accedere con la propria password.</p>
+          <form id="invite-form" style="max-width:none;padding:0">
+            <label for="invite-email">Email del nuovo utente</label>
+            <input id="invite-email" type="email" autocomplete="email" required />
+            <button class="primary" id="invite-submit" type="submit">Aggiungi e invia invito</button>
+          </form>
+          <p id="invite-message" role="status" aria-live="polite"></p>
+          <div id="invite-list"></div>
+        </div>
         <div id="summary" aria-live="polite"></div>
         <div class="line" id="tools">
           <input

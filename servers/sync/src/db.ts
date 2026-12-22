@@ -23,6 +23,7 @@ import { ensureBackupSchema } from "./backup-schema";
 // The schema is created on first use, so a new D1 database needs no
 // manual migration step. Every statement is idempotent.
 const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS hq_invites (email TEXT PRIMARY KEY, created_at INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS hq_panel(uid INTEGER PRIMARY KEY,digest TEXT,reset_hash TEXT,deadline INTEGER,session_hash TEXT,expiry INTEGER)`,
   `CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS users (

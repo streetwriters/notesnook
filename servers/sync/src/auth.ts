@@ -27,7 +27,7 @@ the device, so the server cannot decrypt anything.
 */
 
 import { WaitUntil, queueAlert } from "./alerts";
-import { checkCode } from "./verify";
+import { checkCode, verificationEnabled } from "./verify";
 import { checkSetupToken, isAdmin } from "./admin";
 import { betterSession, betterSignIn, endBetterSession } from "./better-auth";
 import { D1Database, Env, User } from "./types";
@@ -189,11 +189,15 @@ export async function register(
   request: Request,
   waitUntil?: WaitUntil
 ) {
-  if (env.REGISTRATION_OPEN === "false")
-    throw new HttpError(403, "registration_closed");
   const body = await readJson(request, 16 * 1024);
   // New accounts are an e-mail address.
   const username = normalizeEmail(body.username);
+  const invited = !!(await db.prepare("SELECT email FROM hq_invites WHERE email = ?")
+    .bind(username).first());
+  if (env.REGISTRATION_OPEN === "false" && !invited)
+    throw new HttpError(403, "registration_closed");
+  if (body.inviteOnly === true && (!invited || !verificationEnabled(env)))
+    throw new HttpError(403, "invite_required");
   const salt = requireBase64(body.salt, "salt", 16, 32);
   const authKey = requireBase64(body.authKey, "authKey", 32, 64);
   const keyBundle = requireString(body.keyBundle, "keyBundle", MAX_KEY_BUNDLE);
@@ -221,12 +225,16 @@ export async function register(
   else await checkCode(db, secret, env, username, body.emailCode);
 
   const serverSalt = randomBase64(16);
-  const result = await db
-    .prepare(
+  const [inserted] = await db.batch([
+    db.prepare(
       `INSERT OR IGNORE INTO users
        (username, salt, verifier, server_salt, key_bundle,
         recovery_verifier, recovery_server_salt, created_at, access_state)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`
+       SELECT ?, ?, ?, ?, ?, ?, ?, ?, CASE
+         WHEN ? = 1 OR (? = 1 AND EXISTS (SELECT 1 FROM hq_invites WHERE email = ?))
+         THEN 'active' ELSE 'pending' END
+       WHERE ? = 0 OR EXISTS (SELECT 1 FROM hq_invites WHERE email = ?)
+       RETURNING id, access_state`
     )
     .bind(
       username,
@@ -237,14 +245,21 @@ export async function register(
       recoveryVerifier,
       recoverySalt,
       now(),
-      isAdmin(env, username) ? "active" : "pending"
-    )
-    .first<{ id: number }>();
-  if (!result) throw new HttpError(409, "username_taken");
+      isAdmin(env, username) ? 1 : 0,
+      verificationEnabled(env) ? 1 : 0,
+      username,
+      body.inviteOnly === true ? 1 : 0,
+      username
+    ),
+    db.prepare(`DELETE FROM hq_invites WHERE email = ? AND EXISTS
+      (SELECT 1 FROM users WHERE username = ?)`).bind(username, username)
+  ]);
+  const result = inserted.results[0] as { id: number; access_state: string } | undefined;
+  if (!result) throw new HttpError(409, "registration_unavailable");
   await recordAttempt(db, "reg:" + ip);
   await queueAlert(env, request, waitUntil, "register", username);
 
-  if (!isAdmin(env, username)) return json({ pending: true }, 202);
+  if (result.access_state !== "active") return json({ pending: true }, 202);
   return json({ token: await createSession(db, result.id) }, 201);
 }
 

@@ -13,6 +13,9 @@ function signIn(message = "") {
   version++;
   users = [];
   el("rows").replaceChildren();
+  el("invite-list").replaceChildren();
+  el("invite-email").value = "";
+  el("invite-message").textContent = "";
   el("panel").hidden = el("logout").hidden = true;
   el("login").hidden = false;
   el("message").textContent = message;
@@ -140,6 +143,58 @@ function render() {
   if (!list.children.length)
     list.append(text("div", "Nessun account corrispondente.", "row"));
 }
+async function loadInvites() {
+  const { invites } = await request("admin/invites");
+  const list = el("invite-list");
+  list.replaceChildren();
+  if (!invites.length) return;
+  list.append(text("h3", "Inviti in attesa di registrazione"));
+  for (const invite of invites) {
+    const row = text("div", "", "row");
+    const info = text("div", "");
+    info.append(text("b", invite.email), text("small", "In attesa di registrazione"));
+    const resend = text("button", "Invia di nuovo");
+    const cancel = text("button", "Revoca invito", "danger");
+    resend.onclick = async () => {
+      resend.disabled = true;
+      try {
+        const result = await request("admin/invites/resend", "POST", { email: invite.email });
+        el("invite-message").textContent = result.sent
+          ? "Invito inviato a " + invite.email + "."
+          : "Invio non riuscito o limite raggiunto. Riprova più tardi.";
+      } catch (e) { el("invite-message").textContent = e.message; }
+      finally { resend.disabled = false; }
+    };
+    cancel.onclick = async () => {
+      if (!confirm("Revocare l’invito per " + invite.email + "?")) return;
+      cancel.disabled = true;
+      try {
+        await request("admin/invites?email=" + encodeURIComponent(invite.email), "DELETE");
+        await loadInvites();
+        el("invite-message").textContent = "Invito revocato.";
+      } catch (e) { el("invite-message").textContent = e.message; }
+      finally { cancel.disabled = false; }
+    };
+    row.append(info, resend, cancel);
+    list.append(row);
+  }
+}
+el("invite-form").onsubmit = async (e) => {
+  e.preventDefault();
+  const email = el("invite-email").value.trim().toLowerCase();
+  const button = el("invite-submit");
+  button.disabled = true;
+  try {
+    const result = await request("admin/invites", "POST", { email });
+    el("invite-email").value = "";
+    await loadInvites();
+    el("invite-message").textContent = result.sent
+      ? "Invito inviato a " + email + "."
+      : "Invito creato. Email non inviata, puoi riprovare dall’elenco.";
+  } catch (e) {
+    el("invite-message").textContent = "Impossibile aggiungere l’invito. Verifica che l’account non esista già e riprova.";
+  } finally { button.disabled = false; }
+};
 function error(e) {
   el("message").textContent = e.message;
 }
@@ -154,6 +209,7 @@ async function load() {
   el("message").textContent = "";
   el("panel").hidden = el("logout").hidden = false;
   render();
+  loadInvites().catch(() => { el("invite-message").textContent = "Impossibile caricare gli inviti."; });
   loadBackups().catch(backupError);
   clearTimeout(expiry);
   expiry = setTimeout(() => signIn("Sessione scaduta."), 900000);

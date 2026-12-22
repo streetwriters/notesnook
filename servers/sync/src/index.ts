@@ -26,6 +26,7 @@ import * as shares from "./shares";
 import * as verify from "./verify";
 import * as admin from "./admin";
 import * as backups from "./backups";
+import * as invites from "./invites";
 import * as sync from "./sync";
 import { requestUserRecovery, sendUserRecovery } from "./user-recovery";
 import { Env } from "./types";
@@ -92,6 +93,14 @@ export async function handleApi(
         return await backups.manualBackup(db, env, request);
       case "GET /api/admin/users":
         return await admin.listUsers(db, env, request);
+      case "GET /api/admin/invites":
+        return await invites.listInvites(db, env, request);
+      case "POST /api/admin/invites":
+        return await invites.addInvite(db, secret, env, request);
+      case "POST /api/admin/invites/resend":
+        return await invites.addInvite(db, secret, env, request, true);
+      case "DELETE /api/admin/invites":
+        return await invites.removeInvite(db, env, request, url);
       case "DELETE /api/admin/users":
         return await syncAfter(await admin.deleteUser(db, env, request, url));
       case "POST /api/auth/login":
