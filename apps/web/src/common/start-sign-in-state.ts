@@ -23,12 +23,28 @@ device, so there is one password to remember. It is kept in memory only
 until the app has opened and signed in (see start-sign-in.ts).
 */
 
+import type { AppoSyncState } from "@notesnook/core";
+
 export type StartSignIn =
+  | { kind: "authenticated"; session: AppoSyncState }
   | { kind: "login"; email: string; password: string }
   /** The admin's first access: the account is made with a new password. */
   | { kind: "first"; email: string; password: string; setupToken: string };
 
 let pending: StartSignIn | undefined;
+let localAccessRequested = false;
+
+export function requestLocalAccess() {
+  localAccessRequested = true;
+}
+export function isLocalAccessRequested() {
+  return localAccessRequested;
+}
+export function authenticatedUsername() {
+  return pending?.kind === "authenticated"
+    ? pending.session.username
+    : undefined;
+}
 
 /** Hands the job over (once). */
 export function takeStartSignIn() {
@@ -38,6 +54,7 @@ export function takeStartSignIn() {
 }
 
 export function setStartSignIn(value: StartSignIn) {
+  localAccessRequested = false;
   pending = value;
 }
 

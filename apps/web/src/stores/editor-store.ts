@@ -532,6 +532,11 @@ class EditorStore extends BaseStore<EditorStore> {
       }
     );
 
+    const remembered = await db.kv().read("lastOpenedNodeId");
+    if (remembered && (await db.notes.note(remembered))) {
+      await this.openSession(remembered, { force: true });
+      return;
+    }
     const { rehydrateSession, activeTabId, newSession } = this.get();
     if (activeTabId) {
       const tab = this.get().tabs.find((t) => t.id === activeTabId);
@@ -600,6 +605,11 @@ class EditorStore extends BaseStore<EditorStore> {
     } else setDocumentTitle();
 
     AppEventManager.publish(AppEvents.toggleEditor, true);
+    if (session && "note" in session)
+      void db
+        .kv()
+        .write("lastOpenedNodeId", session.note.id)
+        .catch(() => undefined);
 
     if (activeBlockId && session)
       this.updateSession(session.id, [session.type], {
@@ -1270,6 +1280,11 @@ class EditorStore extends BaseStore<EditorStore> {
   getActiveNote = () => {
     const session = this.getActiveSession();
     return session && "note" in session ? session.note : undefined;
+  };
+
+  rememberActiveNode = async () => {
+    const note = this.get().getActiveNote();
+    if (note) await db.kv().write("lastOpenedNodeId", note.id);
   };
 
   isNoteOpen = (noteId: string) => {

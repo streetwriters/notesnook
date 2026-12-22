@@ -56,6 +56,7 @@ export function FileManager({
 }) {
   const username = useOnlineSyncStore((s) => s.username);
   const [importOnline, setImportOnline] = useState(!!username);
+  const [importOptions, setImportOptions] = useState(false);
   const ref = useRef<HTMLDialogElement>(null);
   const viewport = useRef<HTMLElement>(null);
   const [path, setPath] = useState<TreeEntry[]>([]),
@@ -432,18 +433,31 @@ export function FileManager({
                 Le note esistenti restano invariate.
               </p>
             )}
-            {mode === "import" && initialMode === "upload" && username && (
-              <label>
-                Salvataggio
-                <select
-                  value={importOnline ? "online" : "local"}
-                  onChange={(e) => setImportOnline(e.target.value === "online")}
-                >
-                  <option value="online">Online · cifrato</option>
-                  <option value="local">Solo locale</option>
-                </select>
-              </label>
-            )}
+            {mode === "import" &&
+              initialMode === "upload" &&
+              username &&
+              !importOptions && (
+                <button type="button" onClick={() => setImportOptions(true)}>
+                  Altre opzioni
+                </button>
+              )}
+            {mode === "import" &&
+              initialMode === "upload" &&
+              username &&
+              importOptions && (
+                <label>
+                  Salvataggio
+                  <select
+                    value={importOnline ? "online" : "local"}
+                    onChange={(e) =>
+                      setImportOnline(e.target.value === "online")
+                    }
+                  >
+                    <option value="online">Online · cifrato</option>
+                    <option value="local">Solo locale</option>
+                  </select>
+                </label>
+              )}
             {["folder", "note", "rename", "import"].includes(mode) && (
               <label>
                 {initialMode === "upload" && mode === "import"

@@ -25,6 +25,8 @@ import {
   useStore as useOnlineSyncStore
 } from "../stores/online-sync-store";
 import { showOnlineSyncDialog } from "../dialogs/online-sync-dialog";
+import { discardOnlineAccess } from "./online-access";
+import { showToast } from "../utils/toast";
 import { takeStartSignIn } from "./start-sign-in-state";
 export { hasStartSignIn } from "./start-sign-in-state";
 
@@ -33,6 +35,20 @@ export async function runStartSignIn() {
   const job = takeStartSignIn();
   if (!job) return;
   const store = useOnlineSyncStore.getState();
+  if (job.kind === "authenticated") {
+    try {
+      await db.appoSync.acceptAuthenticatedSession(job.session);
+      await store.onSignedIn("login");
+    } catch (error) {
+      await discardOnlineAccess(job.session.token);
+      showToast(
+        "error",
+        error instanceof Error ? error.message : String(error)
+      );
+      await useKeyStore.getState().relock("switch");
+    }
+    return;
+  }
   let password = job.password;
   let result: "signup" | "login" | "recover" | false = false;
 

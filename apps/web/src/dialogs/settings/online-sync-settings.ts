@@ -70,12 +70,12 @@ export const OnlineSyncSettings: SettingsGroup[] = [
       },
       {
         key: "online-sync-mode",
-        title: "Local only",
+        title: "Accesso account",
         keywords: ["sync", "online", "account", "local", "sign in", "login"],
         description: () =>
           useOnlineSyncStore.getState().available
-            ? "Your journal is only on this device. Create an account or sign in to sync it, end-to-end encrypted, with your other devices."
-            : "Your journal is only on this device. La sincronizzazione e la collaborazione saranno disponibili in una prossima versione.",
+            ? "Accedi al tuo account per aprire i quaderni online."
+            : "Connessione online temporaneamente non disponibile.",
         onStateChange: (listener) =>
           useOnlineSyncStore.subscribe((s) => s.available, listener),
         isHidden: isSignedIn,
@@ -283,21 +283,20 @@ export const OnlineSyncSettings: SettingsGroup[] = [
       },
       {
         key: "online-sync-local",
-        title: "Switch back to local only",
-        description:
-          "Stops syncing on this device and signs out. Your notes stay on this device, and the online copy stays on the server until you delete the account.",
+        title: "Esci dall’account online",
+        description: "Chiude la sessione online. I quaderni restano cifrati.",
         isHidden: () => !isSignedIn(),
         components: [
           {
             type: "button",
-            title: "Switch to local only",
+            title: "Esci",
             variant: "secondary",
             action: async () => {
               const ok = await ConfirmDialog.show({
-                title: "Switch to local only?",
+                title: "Vuoi uscire dall’account?",
                 message:
-                  "This device stops syncing. You can sign in again later.",
-                positiveButtonText: "Switch to local only",
+                  "Per accedere nuovamente sarà richiesta l’autenticazione.",
+                positiveButtonText: "Esci",
                 negativeButtonText: "Cancel"
               });
               if (ok) await useOnlineSyncStore.getState().signOut();

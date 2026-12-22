@@ -32,6 +32,7 @@ import {
   createNoteIn,
   getParent,
   getTreeChildren,
+  getTreePath,
   openFolderCover,
   moveInTree,
   refreshStores,
@@ -55,6 +56,7 @@ import {
   DragHandle,
   Folder,
   FolderPlus,
+  MoreVertical,
   Note,
   NotePlus
 } from "../components/icons";
@@ -90,6 +92,8 @@ export function NoteTree(props: {
   const [isEmpty, setIsEmpty] = useState(false);
   const notes = useNoteStore((store) => store.notes);
   const notebooks = useNotebookStore((store) => store.notebooks);
+  const journalId = useOnlineSyncStore((s) => s.journalId);
+  const activeNodeId = useEditorStore((s) => s.getActiveNote()?.id);
 
   const refresh = useCallback(
     (expandIds?: string[]) => treeRef.current?.refresh(expandIds),
@@ -104,6 +108,18 @@ export function NoteTree(props: {
   useEffect(() => {
     useNotebookStore.getState().refresh();
   }, []);
+  useEffect(() => {
+    if (!journalId || !activeNodeId || results) return;
+    let cancelled = false;
+    getTreePath("note", activeNodeId)
+      .then((path) => {
+        if (!cancelled) refresh(path.map((node) => node.id));
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [journalId, activeNodeId, results, refresh]);
 
   const runSearch = useRef(
     debounce(async (text: string) => {
@@ -112,8 +128,16 @@ export function NoteTree(props: {
     }, 250)
   ).current;
 
-  async function addNote(parent: TreeParent) {
-    const title = await PromptDialog.show({ title: s.noteTitle });
+  const locationDescription = (parentName?: string) =>
+    parentName ? `${s.inside} «${parentName}»` : s.rootLocation;
+
+  async function addNote(parent: TreeParent, parentName?: string) {
+    const title = await PromptDialog.show({
+      title: s.noteTitle,
+      description: locationDescription(parentName),
+      compact: true,
+      submitText: s.create
+    });
     if (typeof title !== "string") return;
     try {
       const id = await createNoteIn(parent, title.trim() || s.untitled);
@@ -128,7 +152,9 @@ export function NoteTree(props: {
   async function addAppo(parent: TreeParent) {
     const name = await PromptDialog.show({
       title: s.appoTitle,
-      description: s.appoDescription
+      description: s.appoDescription,
+      compact: true,
+      submitText: s.create
     });
     if (!name || !name.trim()) return;
     try {
@@ -146,8 +172,13 @@ export function NoteTree(props: {
   }
 
   const [files, setFiles] = useState(false);
-  async function addFolder(parent: TreeParent) {
-    const title = await PromptDialog.show({ title: s.folderTitle });
+  async function addFolder(parent: TreeParent, parentName?: string) {
+    const title = await PromptDialog.show({
+      title: s.folderTitle,
+      description: locationDescription(parentName),
+      compact: true,
+      submitText: s.create
+    });
     if (!title || !title.trim()) return;
     try {
       await createFolderIn(parent, title.trim());
@@ -197,11 +228,16 @@ export function NoteTree(props: {
       </Button>
       <Flex
         sx={{
+          display: isMobile ? "grid" : "flex",
+          gridTemplateColumns: isMobile ? "repeat(2, minmax(0, 1fr))" : undefined,
           gap: 1,
           px: 1,
           pb: 1,
           flexWrap: "wrap",
-          "& button": { minHeight: ROW_HEIGHT - 4 }
+          "& button": {
+            minHeight: isMobile ? "44px" : ROW_HEIGHT - 4,
+            minWidth: 0
+          }
         }}
       >
         <Button
@@ -313,11 +349,12 @@ export function NoteTree(props: {
             }}
           >
             <VirtualizedTree<TreeEntry>
+              key={journalId || "loading"}
               testId="note-tree-list"
               rootId="appo-tree-root"
               itemHeight={ROW_HEIGHT}
               treeRef={treeRef}
-              saveKey="appo-tree"
+              saveKey={journalId ? "appo-tree-" + journalId : undefined}
               getChildNodes={async (parent) => {
                 const entries = await getTreeChildren(
                   parent.depth === -1
@@ -436,8 +473,8 @@ type TreeRowProps = {
   expand: () => void;
   collapse: () => void;
   onMove: (item: DragPayload, target: TreeParent) => Promise<void>;
-  onAddNote: (parent: TreeParent) => Promise<void>;
-  onAddFolder: (parent: TreeParent) => Promise<void>;
+  onAddNote: (parent: TreeParent, parentName?: string) => Promise<void>;
+  onAddFolder: (parent: TreeParent, parentName?: string) => Promise<void>;
   onAddAppo: (parent: TreeParent) => Promise<void>;
   onOpened: () => void;
   refresh: () => void;
@@ -445,6 +482,7 @@ type TreeRowProps = {
 
 function TreeRow(props: TreeRowProps) {
   const { node, expanded, expand, collapse, onMove, refresh } = props;
+  const isMobile = useMobile();
   const s = treeStrings();
   const entry = node.data;
   const isNote = entry.type === "note";
@@ -520,7 +558,7 @@ function TreeRow(props: TreeRowProps) {
             key: "tree-add-subnote",
             title: s.newSubNote,
             icon: NotePlus.path,
-            onClick: () => props.onAddNote(asParent)
+            onClick: () => props.onAddNote(asParent, entry.item.title)
           },
           {
             type: "button",
@@ -529,7 +567,9 @@ function TreeRow(props: TreeRowProps) {
             onClick: async () => {
               const title = await PromptDialog.show({
                 title: s.renameTitle,
-                defaultValue: entry.item.title
+                defaultValue: entry.item.title,
+                compact: true,
+                submitText: s.save
               });
               if (!title || !title.trim() || title === entry.item.title) return;
               await db.notes.add({ id: entry.item.id, title: title.trim() });
@@ -564,7 +604,7 @@ function TreeRow(props: TreeRowProps) {
             key: "tree-add-note-in",
             title: s.newSubNote,
             icon: NotePlus.path,
-            onClick: () => props.onAddNote(asParent)
+            onClick: () => props.onAddNote(asParent, entry.item.title)
           },
           {
             type: "button",
@@ -577,7 +617,7 @@ function TreeRow(props: TreeRowProps) {
             key: "tree-add-folder-in",
             title: s.newSubFolder,
             icon: FolderPlus.path,
-            onClick: () => props.onAddFolder(asParent)
+            onClick: () => props.onAddFolder(asParent, entry.item.title)
           },
           {
             type: "button",
@@ -594,7 +634,9 @@ function TreeRow(props: TreeRowProps) {
             refresh,
             isRoot: node.depth === 0
           });
-    Menu.openMenu([...own.slice(0, -1), ...levels, ...own.slice(-1), ...rest]);
+    Menu.openMenu([...own.slice(0, -1), ...levels, ...own.slice(-1), ...rest], {
+      title: isMobile ? entry.item.title : undefined
+    });
   }
 
   return (
@@ -706,10 +748,13 @@ function TreeRow(props: TreeRowProps) {
       ) : null}
       <Box
         className="tree-handle"
-        title="⠿"
+        title={isMobile ? s.more : "⠿"}
+        role="button"
+        tabIndex={0}
+        aria-label={`${s.more} · ${entry.item.title}`}
         // Only the handle drags, as in Appotree: a click on the row always
         // opens the note, even if the pointer moves a little.
-        draggable
+        draggable={!isMobile}
         onDragStart={(e) => {
           e.stopPropagation();
           e.dataTransfer.effectAllowed = "move";
@@ -718,18 +763,26 @@ function TreeRow(props: TreeRowProps) {
         sx={{
           opacity: 0.75,
           display: "flex",
-          cursor: "grab",
+          cursor: isMobile ? "pointer" : "grab",
           alignItems: "center",
           justifyContent: "center",
-          width: ROW_HEIGHT - 4,
+          width: isMobile ? "44px" : ROW_HEIGHT - 4,
+          flexShrink: 0,
           height: "100%"
         }}
         onClick={(e) => {
           e.stopPropagation();
           openMenu();
         }}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            e.stopPropagation();
+            openMenu();
+          }
+        }}
       >
-        <DragHandle size={14} />
+        {isMobile ? <MoreVertical size={20} /> : <DragHandle size={14} />}
       </Box>
     </Flex>
   );

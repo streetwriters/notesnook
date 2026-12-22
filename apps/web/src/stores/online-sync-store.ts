@@ -35,6 +35,7 @@ import {
 } from "../common/journals";
 import { logger } from "../utils/logger";
 import { showToast } from "../utils/toast";
+import { useKeyStore } from "../interfaces/key-store";
 
 export const DEFAULT_JOURNAL_NAME = "Journal";
 export const JOURNAL_EXTENSION = ".appo";
@@ -197,9 +198,17 @@ class OnlineSyncStore extends BaseStore<OnlineSyncStore> {
    */
   onSignedIn = async (mode: "signup" | "login" | "recover") => {
     const current = this.get();
-    if (mode === "login" && current.sessionExpired) {
+    if (mode === "login") {
       const state = await db.appoSync.getState();
-      if (state?.token) {
+      const linked = current.journals.find(
+        (j) => j.id === current.journalId
+      )?.online;
+      if (
+        state?.token &&
+        linked?.username === state.username &&
+        linked.owner === state.owner &&
+        (linked.space || "main") === (state.space || "main")
+      ) {
         await this.get().refresh();
         db.appoSync.startTimers();
         await appStore.get().sync({ type: "full" });
@@ -298,8 +307,8 @@ class OnlineSyncStore extends BaseStore<OnlineSyncStore> {
   };
 
   signOut = async () => {
-    await db.appoSync.logout();
-    await this.get().refresh();
+    await db.appoSync.endOnlineSession();
+    await useKeyStore.getState().relock("switch");
   };
 }
 

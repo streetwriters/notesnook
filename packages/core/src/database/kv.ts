@@ -46,6 +46,8 @@ interface KV {
   journalInitialNoteId: string | null;
   /** Whether the imported journal was restored successfully. */
   journalImportComplete: boolean;
+  /** Most recently opened note or folder cover in this journal. */
+  lastOpenedNodeId: string;
 }
 
 export const KEYS: (keyof KV)[] = [

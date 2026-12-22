@@ -357,6 +357,24 @@ export class AppoSync {
     return { recoveryKey, pending: false };
   }
 
+  /** Install credentials already verified on the device's access screen. */
+  async acceptAuthenticatedSession(session: AppoSyncState) {
+    this.stopTimers();
+    const previous = await this.getState();
+    if (previous && previous.username !== session.username)
+      throw new AppoSyncError(
+        "Accedi con l'account associato al quaderno.",
+        "wrong_account",
+        403
+      );
+    await this.setState(
+      previous
+        ? { ...previous, token: session.token, dataKey: session.dataKey }
+        : session
+    );
+    await this.ensureKeyPair();
+  }
+
   /** Signs in to an existing account on this device. */
   async login(username: string, password: string, startSync = true) {
     if (!startSync) this.stopTimers();

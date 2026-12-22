@@ -26,6 +26,10 @@ The first journal keeps the original database ("notesnook") and key, so
 existing installs keep working unchanged.
 */
 
+import {
+  authenticatedUsername,
+  isLocalAccessRequested
+} from "./start-sign-in-state";
 import type { ImportedNode } from "./appotree-io";
 import type { AppoSyncState } from "@notesnook/core";
 import { useKeyStore } from "../interfaces/key-store";
@@ -36,6 +40,8 @@ export type JournalEntry = {
   id: string;
   name: string;
   createdAt: number;
+  /** Local journals deliberately created or opened by the user. */
+  localExplicit?: boolean;
   /** Set when the journal syncs with an online account. */
   online?: {
     username: string;
@@ -77,7 +83,12 @@ function fromBase64(value: string) {
 export async function listJournals(): Promise<JournalEntry[]> {
   const list = (await keys().getValue("journals")) || [];
   if (!list.some((j) => j.id === FIRST_JOURNAL_ID))
-    list.unshift({ id: FIRST_JOURNAL_ID, name: "Journal", createdAt: 0 });
+    list.unshift({
+      id: FIRST_JOURNAL_ID,
+      name: "Journal",
+      createdAt: 0,
+      localExplicit: false
+    });
   return list;
 }
 
@@ -85,18 +96,61 @@ async function saveJournals(list: JournalEntry[]) {
   await keys().setValue("journals", list);
 }
 
+export function isVisibleLocalJournal(j: JournalEntry) {
+  return !j.online && j.localExplicit !== false;
+}
+
 export async function getActiveJournalId() {
   const list = await listJournals();
   const tabId = sessionStorage.getItem(TAB_JOURNAL);
-  if (tabId && list.some((j) => j.id === tabId)) return tabId;
   const active = await keys().getValue("activeJournal");
   const lastOnline = await keys().getValue("lastOnlineJournal");
-  const chosen =
-    list.find((j) => j.id === lastOnline && j.online) ||
-    list.find((j) => j.id === active && j.online) ||
-    list.find((j) => j.online) ||
-    list.find((j) => j.id === active) ||
-    list[0];
+  const username = authenticatedUsername();
+  let chosen: JournalEntry | undefined;
+  if (isLocalAccessRequested()) {
+    chosen =
+      list.find((j) => j.id === tabId && isVisibleLocalJournal(j)) ||
+      list.find((j) => isVisibleLocalJournal(j));
+    if (!chosen) {
+      const base = list.find((j) => j.id === FIRST_JOURNAL_ID && !j.online);
+      if (base) {
+        await updateJournal(base.id, { localExplicit: true });
+        chosen = base;
+      } else {
+        const id = await createJournal("Locale");
+        sessionStorage.setItem(TAB_JOURNAL, id);
+        return id;
+      }
+    }
+  } else if (username) {
+    const same = (j: JournalEntry) => j.online?.username === username;
+    chosen =
+      list.find((j) => j.id === tabId && same(j)) ||
+      list.find((j) => j.id === lastOnline && same(j)) ||
+      list.find(same) ||
+      list.find((j) => j.id === tabId && !j.online) ||
+      list.find((j) => !j.online);
+    if (!chosen) {
+      const id = await createJournal(
+        "Journal",
+        undefined,
+        false,
+        undefined,
+        false,
+        false
+      );
+      sessionStorage.setItem(TAB_JOURNAL, id);
+      return id;
+    }
+  } else {
+    chosen =
+      list.find((j) => j.id === tabId) ||
+      list.find((j) => j.id === lastOnline && j.online) ||
+      list.find((j) => j.id === active && j.online) ||
+      list.find((j) => j.online) ||
+      list.find((j) => j.id === active) ||
+      list[0];
+  }
   sessionStorage.setItem(TAB_JOURNAL, chosen.id);
   return chosen.id;
 }
@@ -133,6 +187,7 @@ export async function updateJournal(
   if (index < 0) return;
   list[index] = { ...list[index], ...patch };
   if ("online" in patch && !patch.online) delete list[index].online;
+  if (patch.online) list[index].localExplicit = false;
   await saveJournals(list);
   if (patch.online) await rememberOnlineJournal(id);
 }
@@ -146,7 +201,8 @@ export async function createJournal(
   session?: AppoSyncState,
   copyOnly = false,
   importedNodes?: ImportedNode[],
-  initializeNote = false
+  initializeNote = false,
+  localExplicit = !session || copyOnly
 ): Promise<string> {
   const id = randomId();
   const list = await listJournals();
@@ -154,6 +210,7 @@ export async function createJournal(
     id,
     name,
     createdAt: Date.now(),
+    localExplicit,
     online:
       session && !copyOnly
         ? {
@@ -218,6 +275,13 @@ export async function stageJournalSession(
  * so nothing of the current journal stays in memory.
  */
 export async function switchJournal(id: string) {
+  // Persist the current node before changing which database opens on reload.
+  const { useEditorStore } = await import("../stores/editor-store");
+  await useEditorStore.getState().rememberActiveNode();
+  const target = (await listJournals()).find((j) => j.id === id);
+  if (target && isVisibleLocalJournal(target))
+    sessionStorage.setItem("appojournal.localSwitch", "1");
+  else sessionStorage.removeItem("appojournal.localSwitch");
   sessionStorage.setItem(TAB_JOURNAL, id);
   await keys().setValue("activeJournal", id);
   if ((await listJournals()).some((j) => j.id === id && j.online))

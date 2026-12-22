@@ -24,6 +24,7 @@ import { useStore as useUserStore } from "./stores/user-store";
 import { useStore as useOnlineSyncStore } from "./stores/online-sync-store";
 import { JournalSetupDialog } from "./dialogs/journal-setup-dialog";
 import { ensureInitialJournalNote } from "./common/journal";
+import { isVisibleLocalJournal } from "./common/journals";
 import { useEditorStore } from "./stores/editor-store";
 import { useStore as useAnnouncementStore } from "./stores/announcement-store";
 import { useStore as useSettingStore } from "./stores/setting-store";
@@ -80,21 +81,31 @@ export default function AppEffects() {
         // Signed in from the start screen: finish that first.
         if (hasStartSignIn()) await runStartSignIn();
         if (!openAdmin && useOnlineSyncStore.getState().sessionExpired) {
-          const state=await db.appoSync.getState();
-          const {showOnlineSyncDialog}=await import("./dialogs/online-sync-dialog");
-          const result=await showOnlineSyncDialog("login",{email:state?.username,initialError:"Sessione online chiusa. Accedi nuovamente per sincronizzare il quaderno."});
-          if(result) await useOnlineSyncStore.getState().onSignedIn(result);
+          const state = await db.appoSync.getState();
+          const { showOnlineSyncDialog } = await import(
+            "./dialogs/online-sync-dialog"
+          );
+          const result = await showOnlineSyncDialog("login", {
+            email: state?.username,
+            initialError:
+              "Sessione online chiusa. Accedi nuovamente per sincronizzare il quaderno."
+          });
+          if (result) await useOnlineSyncStore.getState().onSignedIn(result);
         }
         sessionStorage.removeItem("appojournal.onlineLogout");
         if (openAdmin) {
           if (!(await db.appoSync.getState())?.token) {
-            const { showOnlineSyncDialog } = await import("./dialogs/online-sync-dialog");
+            const { showOnlineSyncDialog } = await import(
+              "./dialogs/online-sync-dialog"
+            );
             const result = await showOnlineSyncDialog("login");
             if (result) await useOnlineSyncStore.getState().onSignedIn(result);
           }
           try {
             if ((await db.appoSync.account()).isAdmin) {
-              const { AdminAccountsDialog } = await import("./dialogs/admin-accounts-dialog");
+              const { AdminAccountsDialog } = await import(
+                "./dialogs/admin-accounts-dialog"
+              );
               await AdminAccountsDialog.show({});
             } else showToast("error", "Accesso riservato agli amministratori.");
           } catch {
@@ -105,8 +116,12 @@ export default function AppEffects() {
         else if (!useOnlineSyncStore.getState().journalName)
           await JournalSetupDialog.show({});
         if (!openAdmin) {
-          const journalName = useOnlineSyncStore.getState().journalName;
-          if (journalName) await ensureInitialJournalNote(journalName);
+          const current = useOnlineSyncStore.getState();
+          const journal = current.journals.find(
+            (j) => j.id === current.journalId
+          );
+          if (current.journalName && journal && isVisibleLocalJournal(journal))
+            await ensureInitialJournalNote(current.journalName);
         }
         // await resetNotices();
 

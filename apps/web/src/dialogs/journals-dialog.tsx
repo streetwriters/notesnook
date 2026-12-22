@@ -35,6 +35,7 @@ import type { OnlineJournal, SharedJournal } from "@notesnook/core";
 import { db } from "../common/db";
 import {
   JournalEntry,
+  isVisibleLocalJournal,
   createJournal,
   removeJournal,
   switchJournal
@@ -46,7 +47,7 @@ import {
   useStore as useOnlineSyncStore
 } from "../stores/online-sync-store";
 import { ConfirmDialog } from "./confirm";
-import { JournalSetupDialog, ChoiceButton } from "./journal-setup-dialog";
+import { JournalSetupDialog } from "./journal-setup-dialog";
 import { showPasswordDialog } from "./password-dialog";
 import { showToast } from "../utils/toast";
 import { ONLINE_JOURNALS_ENABLED } from "../common/appo-version";
@@ -69,6 +70,8 @@ export const JournalsDialog = DialogManager.register(function JournalsDialog(
   const [view, setView] = useState<"online" | "local">(
     ONLINE_JOURNALS_ENABLED ? "online" : "local"
   );
+  const [moreOptions, setMoreOptions] = useState(false);
+  const hasLocalJournals = journals.some(isVisibleLocalJournal);
   const [online, setOnline] = useState<OnlineJournal[] | undefined>();
   const [onlineError, setOnlineError] = useState<string>();
   const [busy, setBusy] = useState<string>();
@@ -226,7 +229,7 @@ export const JournalsDialog = DialogManager.register(function JournalsDialog(
       testId="journals-dialog"
       isOpen={true}
       title="I miei quaderni"
-      description="Ogni quaderno è un file .appo cifrato con la propria chiave. Quando apri un altro quaderno, inserisci la password per continuare."
+      description="Ogni quaderno è un file .appo cifrato con la propria chiave. Per aprire un altro quaderno può essere richiesto l’accesso."
       onClose={() => onClose(false)}
       positiveButton={{
         text:
@@ -244,22 +247,43 @@ export const JournalsDialog = DialogManager.register(function JournalsDialog(
       negativeButton={{ text: "Chiudi", onClick: () => onClose(false) }}
       width={560}
     >
-      <Flex sx={{ gap: 1, mb: 2 }}>
+      {hasLocalJournals && (
+        <Flex sx={{ gap: 1, mb: 2 }}>
+          <Button
+            variant={view === "online" ? "accent" : "secondary"}
+            sx={{ flex: 1, minHeight: 38 }}
+            onClick={() => setView("online")}
+          >
+            <CloudLock size={16} /> Online
+          </Button>
+          <Button
+            variant={view === "local" ? "accent" : "secondary"}
+            sx={{ flex: 1, minHeight: 38 }}
+            onClick={() => setView("local")}
+          >
+            <LocalDisk size={16} /> Locali
+          </Button>
+        </Flex>
+      )}
+      <Button
+        variant="secondary"
+        sx={{ mb: 2 }}
+        onClick={() => setMoreOptions(!moreOptions)}
+      >
+        Altre opzioni
+      </Button>
+      {moreOptions && (
         <Button
-          variant={view === "online" ? "accent" : "secondary"}
-          sx={{ flex: 1, minHeight: 38 }}
-          onClick={() => setView("online")}
+          variant="secondary"
+          sx={{ mb: 2 }}
+          onClick={async () => {
+            if (await NewJournalDialog.show({ initialMode: "local" }))
+              onClose(true);
+          }}
         >
-          <CloudLock size={16} /> Online
+          Crea quaderno locale
         </Button>
-        <Button
-          variant={view === "local" ? "accent" : "secondary"}
-          sx={{ flex: 1, minHeight: 38 }}
-          onClick={() => setView("local")}
-        >
-          <LocalDisk size={16} /> Locali
-        </Button>
-      </Flex>
+      )}
       <Text variant="subtitle" mb={1}>
         {view === "online"
           ? "Quaderni online"
@@ -285,7 +309,9 @@ export const JournalsDialog = DialogManager.register(function JournalsDialog(
       )}
       <Flex sx={{ flexDirection: "column", gap: 1 }}>
         {journals
-          .filter((j) => (view === "online" ? !!j.online : !j.online))
+          .filter((j) =>
+            view === "online" ? !!j.online : isVisibleLocalJournal(j)
+          )
           .map((j) => {
             const current = j.id === journalId;
             const name =
@@ -442,9 +468,7 @@ export const JournalsDialog = DialogManager.register(function JournalsDialog(
             On the server, in account {username}
           </Text>
           <Text variant="subBody" mb={1} sx={{ display: "block" }}>
-            What your online account holds now. "Copy" downloads the server's
-            version as a separate local journal, to compare or restore, without
-            touching the others.
+            Qui trovi i quaderni associati al tuo account.
           </Text>
           {onlineError ? (
             <Text variant="error">{onlineError}</Text>
@@ -480,14 +504,15 @@ export const JournalsDialog = DialogManager.register(function JournalsDialog(
                         )}
                       </Button>
                     )}
-                    <Button
-                      variant="secondary"
-                      title="Download the server's version as a separate local copy"
-                      disabled={!!busy}
-                      onClick={() => downloadCopy(j)}
-                    >
-                      Copy
-                    </Button>
+                    {moreOptions && (
+                      <Button
+                        variant="secondary"
+                        disabled={!!busy}
+                        onClick={() => downloadCopy(j)}
+                      >
+                        Crea copia locale
+                      </Button>
+                    )}
                     {!here && (
                       <Button
                         variant="secondary"
@@ -583,9 +608,7 @@ export const NewJournalDialog = DialogManager.register(
     const { onClose } = props;
     const username = useOnlineSyncStore((s) => s.username);
     const [name, setName] = useState("");
-    const [mode, setMode] = useState<"local" | "online">(
-      props.initialMode || (username ? "online" : "local")
-    );
+    const mode = props.initialMode || "online";
     const [error, setError] = useState<string>();
     const [loading, setLoading] = useState(false);
 
@@ -595,7 +618,9 @@ export const NewJournalDialog = DialogManager.register(
       try {
         const clean = cleanJournalName(name);
         let id: string;
-        if (mode === "online" && username) {
+        if (mode === "online") {
+          if (!username)
+            throw Error("Accedi al tuo account per creare un quaderno.");
           const space = await db.appoSync.createJournal(clean);
           const session = await db.appoSync.exportSession();
           id = await createJournal(
@@ -618,8 +643,8 @@ export const NewJournalDialog = DialogManager.register(
       <Dialog
         testId="new-journal-dialog"
         isOpen={true}
-        title="New journal"
-        description="A new, empty .appo journal with its own encryption key. The app reopens on it: enter your passphrase to continue."
+        title={mode === "local" ? "Nuovo quaderno locale" : "Nuovo quaderno"}
+        description="Crea un quaderno .appo cifrato con la propria chiave."
         onClose={() => onClose(false)}
         positiveButton={{
           text: "Create and open",
@@ -642,33 +667,6 @@ export const NewJournalDialog = DialogManager.register(
           <Text sx={{ fontWeight: "bold", pb: "10px" }}>
             {JOURNAL_EXTENSION}
           </Text>
-        </Flex>
-        <Flex sx={{ flexDirection: "column", gap: 1, mt: 3 }}>
-          <ChoiceButton
-            id="new-journal-local"
-            selected={mode === "local"}
-            onClick={() => setMode("local")}
-            icon={<LocalDisk size={20} />}
-            title="Local only"
-            text="Only on this device. Nothing is sent anywhere."
-          />
-          <ChoiceButton
-            id="new-journal-online"
-            selected={mode === "online"}
-            disabled={!ONLINE_JOURNALS_ENABLED || !username}
-            onClick={() => setMode("online")}
-            icon={<CloudLock size={20} />}
-            title={
-              username
-                ? `Online, in account ${username}`
-                : "Online, end-to-end encrypted"
-            }
-            text={
-              ONLINE_JOURNALS_ENABLED && username
-                ? "Also stored encrypted in your account, so you can open it on your other devices."
-                : "Accedi a un quaderno online per crearne un altro."
-            }
-          />
         </Flex>
         {error && (
           <Text variant="error" mt={1}>

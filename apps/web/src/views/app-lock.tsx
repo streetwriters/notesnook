@@ -45,10 +45,17 @@ import {
   useKeyStore
 } from "../interfaces/key-store";
 import { strings } from "@notesnook/intl";
+import type { AppoSyncState } from "@notesnook/core";
+import {
+  authenticateOnlineAccess,
+  discardOnlineAccess
+} from "../common/online-access";
 import { DialogManager } from "../common/dialog-manager";
 import {
   checkFirstAccess,
-  setStartSignIn
+  setStartSignIn,
+  takeStartSignIn,
+  requestLocalAccess
 } from "../common/start-sign-in-state";
 
 export const MIN_PASSPHRASE_LENGTH = 10;
@@ -65,6 +72,9 @@ export default function AppLock(props: PropsWithChildren<unknown>) {
     );
   }, [isLocked, _lockAfter]);
 
+  const [localAccess, setLocalAccess] = useState(
+    () => sessionStorage.getItem("appojournal.localSwitch") === "1"
+  );
   const [error, setError] = useState<string>();
   const [isUnlocking, setIsUnlocking] = useState(false);
 
@@ -85,6 +95,8 @@ export default function AppLock(props: PropsWithChildren<unknown>) {
         return;
       }
 
+      requestLocalAccess();
+      sessionStorage.removeItem("appojournal.localSwitch");
       await useKeyStore
         .getState()
         .unlock({ ...credential, password })
@@ -161,6 +173,28 @@ export default function AppLock(props: PropsWithChildren<unknown>) {
 
   if (needsSetup) return <SetupPassphrase />;
 
+  if (isLocked && !localAccess)
+    return (
+      <Flex
+        sx={{
+          alignItems: "center",
+          justifyContent: "center",
+          height: "100%",
+          flexDirection: "column",
+          overflowY: "auto",
+          gap: 2,
+          py: 3
+        }}
+      >
+        <Lock size={80} sx={{ opacity: 0.2 }} />
+        <StartSignIn credentials={credentials} />
+        <Button variant="secondary" onClick={() => setLocalAccess(true)}>
+          Altre opzioni
+        </Button>
+        <VersionInfo />
+      </Flex>
+    );
+
   if (isLocked)
     return (
       <Flex
@@ -187,9 +221,7 @@ export default function AppLock(props: PropsWithChildren<unknown>) {
             mt={25}
             sx={{ fontSize: 36, textAlign: "center" }}
           >
-            {sessionStorage.getItem("appojournal.onlineLogout")
-              ? "Sessione online chiusa"
-              : strings.unlockNotes()}
+            Dati del dispositivo
           </Text>
         </Flex>
         <Text
@@ -202,9 +234,8 @@ export default function AppLock(props: PropsWithChildren<unknown>) {
             color: "var(--paragraph-secondary)"
           }}
         >
-          {sessionStorage.getItem("appojournal.onlineLogout")
-            ? "Sblocca il dispositivo per accedere di nuovo al tuo account."
-            : strings.verifyItsYou()}
+          Apri o crea un quaderno locale usando la protezione di questo
+          dispositivo.
         </Text>
 
         {isUnlocking ? (
@@ -260,7 +291,12 @@ export default function AppLock(props: PropsWithChildren<unknown>) {
                         setIsUnlocking(true);
                         try {
                           const { encryptionKey } =
-                            await WebAuthn.getEncryptionKey(credential.config);
+                            await WebAuthn.getEncryptionKey({
+                              ...credential.config,
+                              firstSalt: new Uint8Array(credential.config.firstSalt)
+                            });
+                          requestLocalAccess();
+                          sessionStorage.removeItem("appojournal.localSwitch");
                           await useKeyStore
                             .getState()
                             .unlock({ ...credential, key: encryptionKey });
@@ -279,6 +315,15 @@ export default function AppLock(props: PropsWithChildren<unknown>) {
           </Flex>
         )}
         {error && <ErrorText error={error} />}
+        <Button
+          variant="secondary"
+          onClick={() => {
+            setLocalAccess(false);
+            setError(undefined);
+          }}
+        >
+          Torna all’accesso online
+        </Button>
         <VersionInfo />
       </Flex>
     );
@@ -292,9 +337,10 @@ export default function AppLock(props: PropsWithChildren<unknown>) {
  * nothing on this device can be read without it.
  */
 function SetupPassphrase() {
-  const [mode, setMode] = useState<"new" | "signin">(
+  const [mode, setMode] = useState<"new" | "signin" | "local">(
     ONLINE_JOURNALS_ENABLED ? "signin" : "new"
   );
+  const [options, setOptions] = useState(false);
   return (
     <Flex
       sx={{
@@ -336,7 +382,21 @@ function SetupPassphrase() {
           Nuovo account
         </Button>
       </Flex>
-      {mode === "new" ? <NewPassphrase /> : <StartSignIn />}
+      {mode === "signin" ? (
+        <StartSignIn />
+      ) : (
+        <NewPassphrase local={mode === "local"} />
+      )}
+      {mode === "signin" && (
+        <Button variant="secondary" onClick={() => setOptions(!options)}>
+          Altre opzioni
+        </Button>
+      )}
+      {options && mode === "signin" && (
+        <Button variant="secondary" onClick={() => setMode("local")}>
+          Crea quaderno locale
+        </Button>
+      )}
       <VersionInfo />
     </Flex>
   );
@@ -360,7 +420,9 @@ async function lockDeviceWith(password: string) {
  * also locks this device. The admin's first access, with the temporary
  * password, asks for a new password right away.
  */
-function StartSignIn() {
+function StartSignIn({
+  credentials
+}: { credentials?: CredentialWithoutSecret[] } = {}) {
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [first, setFirst] = useState<{ email: string; setupToken: string }>();
@@ -368,6 +430,41 @@ function StartSignIn() {
   const passwordRef = useRef<HTMLInputElement>(null);
   const newRef = useRef<HTMLInputElement>(null);
   const confirmRef = useRef<HTMLInputElement>(null);
+  const deviceRef = useRef<HTMLInputElement>(null);
+  const authenticated = useRef<AppoSyncState>();
+  const [deviceStep, setDeviceStep] = useState(false);
+  const [adminSetup, setAdminSetup] = useState(false);
+  useEffect(
+    () => () => {
+      if (authenticated.current)
+        void discardOnlineAccess(authenticated.current.token);
+    },
+    []
+  );
+  const passwordCredential = credentials?.find((c) => c.type === "password");
+
+  async function completeUnlock(
+    secret: string | CryptoKey,
+    credential: CredentialWithoutSecret
+  ) {
+    const session = authenticated.current;
+    if (!session) return;
+    authenticated.current = undefined;
+    setStartSignIn({ kind: "authenticated", session });
+    try {
+      if (credential.type === "password" && typeof secret === "string")
+        await useKeyStore
+          .getState()
+          .unlock({ ...credential, password: secret });
+      else if (credential.type === "securityKey" && typeof secret !== "string")
+        await useKeyStore.getState().unlock({ ...credential, key: secret });
+      else throw Error("Credenziale del dispositivo non valida.");
+    } catch (error) {
+      takeStartSignIn();
+      authenticated.current = session;
+      throw error;
+    }
+  }
 
   const submit = async () => {
     setError(undefined);
@@ -385,22 +482,52 @@ function StartSignIn() {
         await lockDeviceWith(password);
         return;
       }
+      if (deviceStep) {
+        if (!passwordCredential)
+          throw Error("Usa la chiave di sicurezza del dispositivo.");
+        const devicePassword = deviceRef.current?.value || "";
+        if (!devicePassword)
+          throw Error("Inserisci la passphrase del dispositivo.");
+        setBusy(true);
+        await completeUnlock(devicePassword, passwordCredential);
+        return;
+      }
       const email = (emailRef.current?.value || "").trim().toLowerCase();
       const password = passwordRef.current?.value || "";
-      if (!email || !password)
-        return setError("Enter your email and password.");
+      if (!email || !password) throw Error("Inserisci email e password.");
       setBusy(true);
-      const setupToken = await checkFirstAccess(email, password);
-      if (setupToken) {
-        // Temporary password: it must be replaced now.
+      if (adminSetup && !credentials) {
+        const setupToken = await checkFirstAccess(email, password);
+        if (!setupToken) throw Error("Primo accesso amministratore non disponibile.");
         setFirst({ email, setupToken });
         setBusy(false);
         return;
       }
-      if (password.length < MIN_PASSPHRASE_LENGTH)
-        throw new Error("Wrong email or password.");
-      setStartSignIn({ kind: "login", email, password });
-      await lockDeviceWith(password);
+      const session = await authenticateOnlineAccess(email, password);
+      authenticated.current = session;
+      if (credentials) {
+        if (
+          passwordCredential &&
+          (await useKeyStore
+            .getState()
+            .verifyCredential({ ...passwordCredential, password }))
+        ) {
+          await completeUnlock(password, passwordCredential);
+          return;
+        }
+        setDeviceStep(true);
+        setBusy(false);
+        return;
+      }
+      authenticated.current = undefined;
+      setStartSignIn({ kind: "authenticated", session });
+      try {
+        await lockDeviceWith(password);
+      } catch (error) {
+        takeStartSignIn();
+        void discardOnlineAccess(session.token);
+        throw error;
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
       setBusy(false);
@@ -414,7 +541,13 @@ function StartSignIn() {
   return (
     <>
       <Text variant="heading" mt={2} sx={{ fontSize: 30, textAlign: "center" }}>
-        {first ? "Scegli la nuova password" : "Accedi ad Appojournal"}
+        {first
+          ? "Scegli la nuova password"
+          : deviceStep
+          ? "Verifica il dispositivo"
+          : adminSetup
+          ? "Primo accesso amministratore"
+          : "Accedi ad Appojournal"}
       </Text>
       <Text
         variant="body"
@@ -428,11 +561,72 @@ function StartSignIn() {
         }}
       >
         {first
-          ? `First access for ${first.email}: the temporary password can't be kept. Choose your own; it also locks this device. You will get a recovery key to save.`
+          ? `Primo accesso per ${first.email}. Scegli una nuova password e conserva la chiave di recupero.`
+          : deviceStep
+          ? "Accesso online verificato. Inserisci la passphrase del dispositivo per aprire i dati già protetti."
+          : adminSetup
+          ? "Inserisci l’email amministratore e la password temporanea."
           : "Accedi ai tuoi quaderni online cifrati con email e password."}
       </Text>
       {busy ? (
         <Loading />
+      ) : deviceStep ? (
+        <>
+          {passwordCredential && (
+            <>
+              <Field
+                inputRef={deviceRef}
+                id="device-passphrase"
+                autoFocus
+                required
+                autoComplete="current-password"
+                sx={{ width: ["95%", "95%", "25%"] }}
+                placeholder="Passphrase del dispositivo"
+                type="password"
+                onKeyUp={onEnter}
+              />
+              <Button variant="accent" onClick={submit}>
+                Continua
+              </Button>
+            </>
+          )}
+          {credentials
+            ?.filter((c) => c.type === "securityKey")
+            .map((c) => (
+              <Button
+                key={c.id}
+                variant="secondary"
+                onClick={async () => {
+                  if (c.type !== "securityKey") return;
+                  try {
+                    setBusy(true);
+                    const { encryptionKey } = await WebAuthn.getEncryptionKey({
+                      ...c.config,
+                      firstSalt: new Uint8Array(c.config.firstSalt)
+                    });
+                    await completeUnlock(encryptionKey, c);
+                  } catch (e) {
+                    setError((e as Error).message);
+                    setBusy(false);
+                  }
+                }}
+              >
+                Usa chiave di sicurezza
+              </Button>
+            ))}
+          <Button
+            variant="secondary"
+            onClick={() => {
+              if (authenticated.current)
+                void discardOnlineAccess(authenticated.current.token);
+              authenticated.current = undefined;
+              setDeviceStep(false);
+              setError(undefined);
+            }}
+          >
+            Torna all’accesso
+          </Button>
+        </>
       ) : first ? (
         <>
           <Field
@@ -494,15 +688,19 @@ function StartSignIn() {
             sx={{ borderRadius: 100, px: 30 }}
             onClick={submit}
           >
-            Accedi
+            {adminSetup ? "Verifica primo accesso" : "Accedi"}
           </Button>
-          <Text
-            variant="subBody"
-            sx={{ textAlign: "center", maxWidth: 420, px: 2 }}
-          >
-            Non hai un account? Scegli «Nuovo account» per configurare il primo
-            quaderno.
-          </Text>
+          {!credentials && (
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setAdminSetup(!adminSetup);
+                setError(undefined);
+              }}
+            >
+              {adminSetup ? "Torna all’accesso" : "Primo accesso amministratore"}
+            </Button>
+          )}
         </>
       )}
       {error && <ErrorText error={error} />}
@@ -510,7 +708,7 @@ function StartSignIn() {
   );
 }
 
-function NewPassphrase() {
+function NewPassphrase({ local = false }: { local?: boolean } = {}) {
   const [error, setError] = useState<string>();
   const [isSaving, setIsSaving] = useState(false);
   const passwordRef = useRef<HTMLInputElement>(null);
@@ -528,13 +726,14 @@ function NewPassphrase() {
 
     setIsSaving(true);
     try {
+      if (local) requestLocalAccess();
       await lockDeviceWith(password);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
       setIsSaving(false);
     }
-  }, []);
+  }, [local]);
 
   return (
     <>
