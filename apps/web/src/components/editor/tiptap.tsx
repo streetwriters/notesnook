@@ -571,7 +571,7 @@ function TipTap(props: TipTapProps) {
           <Button
             variant="secondary"
             aria-pressed={journalTimestamps}
-            title="Aggiungi data e ora all’inizio di ogni nuova riga"
+            title="Aggiungi data e ora alla fine della riga quando vai a capo"
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => useSettingsStore.getState().toggleJournalTimestamps()}
             sx={{ px: 2, py: "4px", fontSize: "12px", border: "1px solid var(--border)" }}

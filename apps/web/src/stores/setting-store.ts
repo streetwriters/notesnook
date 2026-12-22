@@ -58,7 +58,7 @@ class SettingStore extends BaseStore<SettingStore> {
   doubleSpacedParagraphs = Config.get("doubleSpacedLines", true);
   markdownShortcuts = Config.get("markdownShortcuts", false);
   fontLigatures = Config.get("fontLigatures", false);
-  /** Journal mode: timestamp every new paragraph. On by default. */
+  /** Journal mode: timestamp each line when leaving it. On by default. */
   journalTimestamps = Config.get("journalTimestamps", true);
   notificationsSettings = Config.get("notifications", { reminder: true });
   isFullOfflineMode = Config.get("fullOfflineMode", false);

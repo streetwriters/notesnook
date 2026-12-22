@@ -143,7 +143,7 @@ export type TiptapOptions = EditorOptions &
     isMobile?: boolean;
     doubleSpacedLines?: boolean;
     enableFontLigatures?: boolean;
-    /** Add a timestamp at the start of each new paragraph. */
+    /** Add a timestamp to the line when a new paragraph is created. */
     journalTimestamps?: boolean;
   } & {
     placeholder: string;

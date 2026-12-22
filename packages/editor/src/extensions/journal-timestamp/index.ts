@@ -43,7 +43,7 @@ export function formatJournalTimestamp(date: Date, locale?: string) {
   return "[" + formatted + "]";
 }
 
-const LEADING_TIMESTAMP = /^\[[^\]\n]{1,40}\](?:\s|$)/;
+const TRAILING_TIMESTAMP = /\[[^\]\n]{1,40}\][ \t]*$/;
 const journalTimestampKey = new PluginKey("journalTimestamp");
 
 function isUserEdit(tr: Transaction) {
@@ -67,7 +67,20 @@ function findSplit(oldState: EditorState, newState: EditorState) {
   const sizeChange = newState.doc.content.size - oldState.doc.content.size;
   if (sizeChange !== 2 && sizeChange !== 4) return;
   if (oldState.doc.textContent !== newState.doc.textContent) return;
-  return { text: $new.parent.textContent, start: $new.start() };
+  // Find the text block immediately before the new paragraph, including
+  // when Enter splits a list item.
+  for (let depth = $new.depth; depth > 0; depth--) {
+    const index = $new.index(depth - 1);
+    if (!index) continue;
+    let previous = $new.node(depth - 1).child(index - 1);
+    let end = $new.before(depth) - 1;
+    while (!previous.isTextblock) {
+      if (!previous.lastChild) return;
+      previous = previous.lastChild;
+      end--;
+    }
+    return { text: previous.textContent, end };
+  }
 }
 
 export const JournalTimestamp = Extension.create<JournalTimestampOptions>({
@@ -95,11 +108,15 @@ export const JournalTimestamp = Extension.create<JournalTimestampOptions>({
           if (steps > 3) return null;
 
           const split = findSplit(oldState, newState);
-          if (!split || LEADING_TIMESTAMP.test(split.text)) return null;
-          const stamp = formatJournalTimestamp(new Date(), options.locale ?? "it-IT") + " ";
+          if (!split || !split.text.trim() || TRAILING_TIMESTAMP.test(split.text))
+            return null;
+          const separator = /\s$/.test(split.text) ? "" : " ";
+          const stamp = separator + formatJournalTimestamp(new Date(), options.locale ?? "it-IT");
           const tr = newState.tr;
-          tr.insert(split.start, newState.schema.text(stamp));
-          tr.setSelection(TextSelection.create(tr.doc, split.start + stamp.length));
+          tr.insert(split.end, newState.schema.text(stamp));
+          tr.setSelection(
+            TextSelection.create(tr.doc, tr.mapping.map(newState.selection.from))
+          );
           tr.setMeta(journalTimestampKey, true);
           return tr;
         }

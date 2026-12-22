@@ -161,7 +161,7 @@ export const EditorSettings: SettingsGroup[] = [
         key: "journal-timestamps",
         title: "Data e ora",
         description:
-          "Aggiunge data e ora all’inizio di ogni nuova riga, per esempio [19 dic 2026, 08:46].",
+          "Aggiunge data e ora alla fine della riga quando vai a capo, per esempio [19 dic 2026, 08:46].",
         onStateChange: (listener) =>
           useSettingStore.subscribe((c) => c.journalTimestamps, listener),
         components: [
