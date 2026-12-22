@@ -75,6 +75,8 @@ export const strings = {
       other: "Failed to download # attachments"
     }),
   noAttachments: () => t`No attachments.`,
+  downloadAttachmentsDesc: () =>
+    t`All attachments will be saved to this device.`,
   noAttachmentsDesc: () =>
     t`Files and images you attach to your notes will appear here.`,
   recoveryEmailSent: () => t`Recovery email sent!`,
