@@ -349,7 +349,16 @@ class KeyStore extends BaseStore<KeyStore> {
     // Hiding the UI isn't enough: the open database and decrypted notes stay
     // in memory. Reloading throws all of that away, and the app starts
     // again behind the lock screen.
-    window.location.reload();
+    // Older installed service workers can serve an old app shell on reload.
+    // The HQ launch route is excluded from their offline navigation cache.
+    const hqHost = ["hq.digireale.com", "digireale-hq.pages.dev"].includes(
+      window.location.hostname
+    );
+    if (!IS_DESKTOP_APP && hqHost && navigator.onLine) {
+      window.location.replace("/hq?app=1");
+    } else {
+      window.location.reload();
+    }
   };
 
   /**
