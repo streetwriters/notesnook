@@ -178,10 +178,10 @@ export const AppLockPassword = () => {
         style={{
           paddingHorizontal: Spacing.LEVEL_2,
           paddingVertical: Spacing.LEVEL_3,
-          gap: Spacing.LEVEL_4
+          gap: Spacing.LEVEL_3
         }}
       >
-        <Heading fontSize="XL" lineHeight="100%">
+        <Heading fontSize="LG" lineHeight="100%">
           {strings.changeAppLockCredentials(mode, "password")}
         </Heading>
 
@@ -266,7 +266,7 @@ export const AppLockPassword = () => {
               fontFamily="REGULAR"
               iconSize={14}
               style={{
-                marginTop: -Spacing.LEVEL_0,
+                marginTop: Spacing.LEVEL_0,
                 paddingHorizontal: 0,
                 paddingVertical: 0,
                 borderWidth: 0
@@ -279,6 +279,7 @@ export const AppLockPassword = () => {
           paddingHorizontal={0}
           onPressNegative={close}
           onPressPositive={onSubmit}
+          positiveType={mode === "remove" ? "destructive" : "accent"}
           positiveTitle={mode === "remove" ? strings.remove() : strings.save()}
         />
       </DialogContainer>

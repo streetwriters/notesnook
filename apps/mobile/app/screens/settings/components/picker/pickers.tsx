@@ -191,7 +191,6 @@ export const BackupReminderPicker = createSettingsPicker<
   Settings["reminder"],
   Settings["reminder"]
 >({
-  compact: true,
   getValue: () => useSettingStore.getState().settings.reminder,
   updateValue: async (item) => {
     SettingsService.set({ reminder: item });
@@ -214,7 +213,6 @@ export const BackupReminderPicker = createSettingsPicker<
 });
 
 export const BackupWithAttachmentsReminderPicker = createSettingsPicker({
-  compact: true,
   getValue: () => useSettingStore.getState().settings.fullBackupReminder,
   updateValue: async (item) => {
     SettingsService.set({ fullBackupReminder: item });

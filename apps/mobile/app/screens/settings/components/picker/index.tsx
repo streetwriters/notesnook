@@ -45,7 +45,6 @@ interface PickerOptions<T, B = any> {
   requiresVerification?: () => boolean;
   onVerify?: () => Promise<boolean>;
   pickerType?: PickerType;
-  compact?: boolean;
 }
 
 export function SettingsPicker<T>({
@@ -59,8 +58,7 @@ export function SettingsPicker<T>({
   isOptionAvailable,
   requiresVerification = () => false,
   onVerify,
-  pickerType = "buttons",
-  compact
+  pickerType = "buttons"
 }: PickerOptions<T>) {
   const { colors, isDark } = useThemeColors("contextMenu");
   const menuRef = useRef<any>(null);
@@ -95,7 +93,7 @@ export function SettingsPicker<T>({
             flexDirection: "row",
             alignItems: "center",
             flexWrap: "wrap",
-            gap: compact ? Spacing.LEVEL_2 : Spacing.LEVEL_1
+            gap: Spacing.LEVEL_2
           }}
         >
           {options.map((item) => {
@@ -111,7 +109,8 @@ export function SettingsPicker<T>({
                   width: "auto",
                   flexDirection: "row",
                   gap: Spacing.LEVEL_0_6,
-                  padding: compact ? Spacing.LEVEL_1 : Spacing.LEVEL_2,
+                  paddingHorizontal: Spacing.LEVEL_2,
+                  paddingVertical: Spacing.LEVEL_1,
                   borderRadius: Radius.XS,
                   borderWidth: 1,
                   borderColor: selected
@@ -128,11 +127,9 @@ export function SettingsPicker<T>({
                   />
                 ) : null}
                 <Paragraph
-                  fontSize={compact ? "XS" : "SM"}
-                  lineHeight={compact ? "120%" : "100%"}
-                  fontFamily={
-                    selected ? "SEMI_BOLD" : compact ? "REGULAR" : "MEDIUM"
-                  }
+                  fontSize="XS"
+                  lineHeight="120%"
+                  fontFamily={selected ? "SEMI_BOLD" : "MEDIUM"}
                   color={
                     selected ? colors.selected.accent : colors.primary.paragraph
                   }

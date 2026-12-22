@@ -61,11 +61,16 @@ type KeyFieldProps = {
   formRef: FormInputProps["formRef"];
   validators: FormInputProps["validators"];
   placeholder?: string;
-  outlined?: boolean;
+  labelSize?: "XS" | "SM";
   onPaste: () => void;
 };
 
-function KeyField({ label, onPaste, outlined, ...props }: KeyFieldProps) {
+function KeyField({
+  label,
+  onPaste,
+  labelSize = "XS",
+  ...props
+}: KeyFieldProps) {
   const { colors } = useThemeColors();
   return (
     <View style={{ gap: Spacing.LEVEL_1 }}>
@@ -77,9 +82,11 @@ function KeyField({ label, onPaste, outlined, ...props }: KeyFieldProps) {
         }}
       >
         <Paragraph
-          fontSize={outlined ? "SM" : "XS"}
+          fontSize={labelSize}
           color={
-            outlined ? colors.primary.paragraph : colors.secondary.paragraph
+            labelSize === "SM"
+              ? colors.primary.paragraph
+              : colors.secondary.paragraph
           }
         >
           {label}
@@ -95,11 +102,9 @@ function KeyField({ label, onPaste, outlined, ...props }: KeyFieldProps) {
       </View>
       <FormInput
         {...props}
-        outlined={outlined}
         multiline
         containerStyle={{ alignItems: "flex-start" }}
         inputStyle={{
-          minHeight: 160,
           maxHeight: 180,
           lineHeight: 18,
           textAlignVertical: "top"
@@ -470,7 +475,7 @@ const ManageInboxKeys = () => {
           formRef={formRef}
           validators={[validators.required(strings.publicKeyRequired())]}
           onPaste={() => pasteInto("publicKey")}
-          outlined
+          labelSize="SM"
         />
         <KeyField
           key={`private-key-${formVersion}`}
@@ -479,7 +484,7 @@ const ManageInboxKeys = () => {
           formRef={formRef}
           validators={[validators.required(strings.privateKeyRequired())]}
           onPaste={() => pasteInto("privateKey")}
-          outlined
+          labelSize="SM"
         />
       </View>
 
@@ -596,7 +601,7 @@ const InboxKeysList = () => {
       {apiKeys.length === 0 ? (
         <View style={{ alignItems: "center", gap: Spacing.LEVEL_4 }}>
           <StatusIllustration
-            icon="key"
+            icon="key-plus"
             title={strings.createKey()}
             description={strings.createFirstApiKey()}
           />
@@ -632,7 +637,7 @@ const InboxKeysList = () => {
                   presentDialog({
                     title: strings.apiKeysLimitReached(),
                     paragraph: strings.apiKeysLimitReachedMessage(),
-                    positiveText: strings.ok()
+                    negativeText: strings.ok()
                   });
                 } else {
                   AddApiKeySheet.present(() => apiKeysPromise.refresh());

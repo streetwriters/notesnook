@@ -45,7 +45,7 @@ export const Header = ({
   canGoBack,
   hasSearch,
   onSearch,
-  rightButton,
+  rightButtons,
   style
 }: {
   onLeftMenuButtonPress?: () => void;
@@ -56,7 +56,7 @@ export const Header = ({
   onPressDefaultRightButton?: () => void;
   hasSearch?: boolean;
   onSearch?: () => void;
-  rightButton?: IconButtonProps;
+  rightButtons?: IconButtonProps[];
   style?: ViewStyle;
 }) => {
   const { colors } = useThemeColors();
@@ -126,23 +126,30 @@ export const Header = ({
         ]}
         testID="search-header"
       >
-        {isTablet && !canGoBack ? null : (
-          <IconButton
-            testID={notesnook.ids.default.header.buttons.left}
-            left={40}
-            top={40}
-            onPress={_onLeftButtonPress}
-            onLongPress={() => {
-              Navigation.popToTop();
-            }}
-            padding={canGoBack ? Spacing.LEVEL_1 : undefined}
-            style={canGoBack ? { marginLeft: -Spacing.LEVEL_1 } : undefined}
-            size={FontSizes.MD}
-            name={canGoBack ? "arrow-left" : "menu"}
-            iconFamily="notesnook"
-            color={colors.primary.icon}
-          />
-        )}
+        <View
+          style={
+            canGoBack
+              ? { flex: 1, flexDirection: "row", marginLeft: -Spacing.LEVEL_1 }
+              : undefined
+          }
+        >
+          {isTablet && !canGoBack ? null : (
+            <IconButton
+              testID={notesnook.ids.default.header.buttons.left}
+              left={40}
+              top={40}
+              onPress={_onLeftButtonPress}
+              onLongPress={() => {
+                Navigation.popToTop();
+              }}
+              padding={canGoBack ? Spacing.LEVEL_1 : undefined}
+              size={FontSizes.MD}
+              name={canGoBack ? "arrow-left" : "menu"}
+              iconFamily="notesnook"
+              color={colors.primary.icon}
+            />
+          )}
+        </View>
 
         {!title ? (
           <View
@@ -165,11 +172,20 @@ export const Header = ({
           style={{
             flexDirection: "row",
             alignItems: "center",
+            justifyContent: "flex-end",
+            flex: canGoBack ? 1 : undefined,
             marginRight: canGoBack ? -Spacing.LEVEL_1 : 0
           }}
         >
-          {rightButton ? (
-            <IconButton color={colors.primary.icon} {...rightButton} />
+          {rightButtons?.length ? (
+            rightButtons.map((button) => (
+              <IconButton
+                key={button.name}
+                color={colors.primary.icon}
+                padding={canGoBack ? Spacing.LEVEL_1 : undefined}
+                {...button}
+              />
+            ))
           ) : !hasSearch ? (
             <View
               style={{

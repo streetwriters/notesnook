@@ -92,6 +92,7 @@ export const EditProfile = () => {
       title: strings.removeProfilePicture(),
       paragraph: strings.removeProfilePictureConfirmation(),
       positiveText: strings.remove(),
+      positiveType: "destructive",
       negativeText: strings.cancel(),
       positivePress: async () => {
         await db.settings.setProfile({ profilePicture: undefined });

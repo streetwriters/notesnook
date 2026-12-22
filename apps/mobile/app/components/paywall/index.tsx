@@ -64,6 +64,7 @@ import { PricingPlanCard } from "./plan-card";
 import { ReviewItem } from "./review-item";
 
 const PLAN_CARD_WIDTH = 318;
+const BILLING_TAB_WIDTH = 121;
 const PLAN_CARD_GAP = Spacing.LEVEL_2;
 
 const PRESS_LOGOS = (dark?: boolean) => [
@@ -93,7 +94,10 @@ const PRESS_LOGOS = (dark?: boolean) => [
   },
   {
     id: "techlore",
-    src: TECHLORE_SVG.replace(/white/g, dark ? "white" : "#1F2937"),
+    src: TECHLORE_SVG.replace(
+      /"white"(\/>\s*<defs>)/,
+      dark ? '"white"$1' : '"#1F2937"$1'
+    ),
     width: 72,
     height: 14
   },
@@ -344,10 +348,11 @@ const PayWall = (props: NavigationProps<"PayWall">) => {
                       ? colors.primary.accentForeground
                       : colors.primary.heading
                   }}
+                  fontSize={AppFontSize.sm}
                   style={{
-                    minWidth: 107,
+                    minWidth: BILLING_TAB_WIDTH,
                     paddingVertical: Spacing.LEVEL_2,
-                    paddingHorizontal: Spacing.LEVEL_2,
+                    paddingHorizontal: Spacing.LEVEL_1,
                     borderRadius: Radius.XS,
                     borderWidth: 0
                   }}
@@ -359,12 +364,13 @@ const PayWall = (props: NavigationProps<"PayWall">) => {
                     setAnnualBilling(true);
                   }}
                   style={{
-                    width: "auto",
+                    width: undefined,
+                    minWidth: BILLING_TAB_WIDTH,
                     flexDirection: "row",
                     paddingVertical: Spacing.LEVEL_2,
-                    paddingHorizontal: Spacing.LEVEL_2,
+                    paddingHorizontal: Spacing.LEVEL_1,
                     borderRadius: Radius.XS,
-                    gap: Spacing.LEVEL_1,
+                    gap: Spacing.LEVEL_0_6,
                     borderWidth: 0
                   }}
                   type={annualBilling ? "accent" : "transparent"}
@@ -376,7 +382,7 @@ const PayWall = (props: NavigationProps<"PayWall">) => {
                         ? colors.primary.accentForeground
                         : colors.primary.heading
                     }}
-                    fontSize="MD"
+                    fontSize="SM"
                   >
                     {strings.yearly()}
                   </Heading>
@@ -385,18 +391,22 @@ const PayWall = (props: NavigationProps<"PayWall">) => {
                     style={{
                       borderRadius: Radius.XXL,
                       backgroundColor: annualBilling
-                        ? "transparent"
+                        ? colors.primary.accentForeground
                         : colors.primary.accent,
-                      paddingHorizontal: Spacing.LEVEL_0,
+                      paddingHorizontal: Spacing.LEVEL_0_6,
                       paddingVertical: Spacing.LEVEL_0 / 2
                     }}
                   >
                     <Paragraph
-                      fontSize="SM"
+                      fontSize="XS"
                       lineHeight="100%"
-                      color={colors.primary.accentForeground}
+                      color={
+                        annualBilling
+                          ? colors.primary.accent
+                          : colors.primary.accentForeground
+                      }
                     >
-                      -20%
+                      {strings.percentOff("20")}
                     </Paragraph>
                   </View>
                 </Pressable>

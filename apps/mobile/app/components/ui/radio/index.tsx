@@ -23,7 +23,6 @@ import { View } from "react-native";
 import AppIcon from "../AppIcon";
 
 const SIZE = 16;
-const RING_SIZE = 13;
 
 export const Radio = ({ selected }: { selected: boolean }) => {
   const { colors } = useThemeColors();
@@ -38,10 +37,9 @@ export const Radio = ({ selected }: { selected: boolean }) => {
   ) : (
     <View
       style={{
-        width: RING_SIZE,
-        height: RING_SIZE,
-        margin: (SIZE - RING_SIZE) / 2,
-        borderRadius: RING_SIZE,
+        width: SIZE,
+        height: SIZE,
+        borderRadius: SIZE,
         borderWidth: 1,
         borderColor: colors.disabled.icon
       }}

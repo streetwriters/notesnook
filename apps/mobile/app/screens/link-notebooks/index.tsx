@@ -245,16 +245,18 @@ const LinkNotebooks = (props: NavigationProps<"LinkNotebooks">) => {
         style={{
           backgroundColor: colors.primary.background
         }}
-        rightButton={
+        rightButtons={
           hasSelection
-            ? {
-                name: "arrow-counter-clockwise",
-                iconFamily: "notesnook",
-                size: 20,
-                onPress: () => {
-                  updateInitialSelectionState(noteIds);
+            ? [
+                {
+                  name: "arrow-counter-clockwise",
+                  iconFamily: "notesnook",
+                  size: 20,
+                  onPress: () => {
+                    updateInitialSelectionState(noteIds);
+                  }
                 }
-              }
+              ]
             : undefined
         }
       />

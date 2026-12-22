@@ -52,7 +52,7 @@ export const getHelpSupportGroup = (): SettingSection => ({
         ToastManager.show({
           heading: strings.emailCopied(),
           type: "success",
-          icon: "copy",
+          icon: "copy-simple",
           iconFamily: "notesnook"
         });
         setTimeout(() => {

@@ -210,7 +210,7 @@ export const UserSheet = () => {
           }}
         >
           <View style={{ gap: Spacing.LEVEL_0_6 }}>
-            <Heading fontSize="XL" numberOfLines={1}>
+            <Heading fontSize={user ? "XL" : "LG"} numberOfLines={1}>
               {user
                 ? userProfile?.fullName || strings.account()
                 : strings.loginMessageActionText()}
@@ -322,12 +322,10 @@ export const UserSheet = () => {
                 />
               </View>
 
-              <View style={{ flex: 1, gap: Spacing.LEVEL_0_6 }}>
-                <Heading fontSize="SM" fontFamily="MEDIUM">
-                  {item.title}
-                </Heading>
+              <View style={{ flex: 1, gap: Spacing.LEVEL_1 }}>
+                <Heading fontSize="MD">{item.title}</Heading>
                 {item.subtitle ? (
-                  <Paragraph fontSize="XS" lineHeight="120%">
+                  <Paragraph fontSize="SM" lineHeight="120%">
                     {item.subtitle}
                   </Paragraph>
                 ) : null}

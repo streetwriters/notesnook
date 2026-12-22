@@ -144,7 +144,7 @@ export const Tool = ({
           {
             name: "minus",
             iconFamily: "notesnook",
-            color: colors.primary.icon,
+            color: colors.secondary.icon,
             onPress: async () => {
               const feature = await isFeatureAvailable("customToolbarPreset");
               if (!feature.isAllowed) {
@@ -177,7 +177,7 @@ export const Tool = ({
       btns.unshift({
         name: "format-arrows-in-simple",
         iconFamily: "notesnook",
-        color: colors.primary.icon,
+        color: colors.secondary.icon,
         onPress: async () => {
           if (groupIndex === undefined) return;
           const _data = useDragState.getState().data.slice();
@@ -205,7 +205,7 @@ export const Tool = ({
       btns.unshift({
         name: "format-arrows-out-simple",
         iconFamily: "notesnook",
-        color: colors.primary.icon,
+        color: colors.secondary.icon,
         onPress: async () => {
           const feature = await isFeatureAvailable("customToolbarPreset");
           if (!feature.isAllowed) {
@@ -235,6 +235,7 @@ export const Tool = ({
   }, [
     colors.error.icon,
     colors.primary.icon,
+    colors.secondary.icon,
     groupIndex,
     index,
     isSubgroup,

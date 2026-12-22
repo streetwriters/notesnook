@@ -76,7 +76,7 @@ export const Progress = () => {
         <View
           style={{
             alignItems: "center",
-            gap: Spacing.LEVEL_0_6
+            gap: Spacing.LEVEL_1
           }}
         >
           <Heading fontSize="LG" style={{ textAlign: "center" }}>

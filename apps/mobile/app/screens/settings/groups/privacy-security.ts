@@ -138,7 +138,7 @@ export const getPrivacySecurityGroup = (): SettingSection => ({
                     ? strings.revokeBiometricUnlockDesc()
                     : undefined,
                   buttonTitle: isRevoking ? strings.revoke() : strings.enable(),
-                  positiveButtonType: "accent"
+                  positiveButtonType: isRevoking ? "destructive" : "accent"
                 });
               }
             },

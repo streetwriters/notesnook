@@ -70,7 +70,8 @@ export const getAccountGroup = (): SettingSection => ({
   sections: [
     {
       id: "subscription-source",
-      icon: "trophy-outline",
+      icon: "trophy",
+      iconFamily: "notesnook",
       name: () => getSubscriptionSource()?.title() || "",
       description: strings.neverHesitate(),
       isModal: true,
@@ -363,6 +364,7 @@ export const getAccountGroup = (): SettingSection => ({
                     .replace(/\*\*|\b_|_\b/g, "")
                     .replace(/^- /gm, "• "),
                   positiveText: strings.clear(),
+                  positiveType: "destructive",
                   negativeText: strings.cancel(),
                   positivePress: async () => {
                     filesystem.clearCache();
@@ -659,6 +661,7 @@ export const getAccountGroup = (): SettingSection => ({
                       title: strings.disableInboxAPI(),
                       paragraph: strings.disableInboxAPIDesc(),
                       positiveText: strings.disable(),
+                      positiveType: "destructive",
                       onClose: () => {
                         resolve();
                       },

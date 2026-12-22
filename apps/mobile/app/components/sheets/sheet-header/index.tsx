@@ -82,10 +82,10 @@ export const SheetHeader = ({
         <View
           style={{
             flex: 1,
-            gap: Spacing.LEVEL_0_6
+            gap: Spacing.LEVEL_1
           }}
         >
-          <Heading fontSize="XL">{title}</Heading>
+          <Heading fontSize="LG">{title}</Heading>
           {description ? (
             <Paragraph fontSize="SM" lineHeight="120%">
               {description}

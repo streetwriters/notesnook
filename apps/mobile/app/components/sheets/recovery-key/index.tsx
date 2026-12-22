@@ -198,7 +198,7 @@ function RecoveryKeySheet({ close }: RecoveryKeySheetProps) {
   const actionItems: ActionItem[] = [
     {
       id: "copy-clipboard",
-      icon: "recovery-key-copy",
+      icon: "copy-simple",
       title: strings.copyToClipboard(),
       subtitle: strings.copyRecoveryKeyDesc(),
       onPress: copyToClipboard
@@ -306,7 +306,7 @@ function RecoveryKeySheet({ close }: RecoveryKeySheetProps) {
                 </Paragraph>
 
                 <Button
-                  icon="recovery-key-copy"
+                  icon="copy-simple"
                   iconFamily="notesnook"
                   title={strings.copy()}
                   onPress={copyToClipboard}
@@ -352,11 +352,9 @@ function RecoveryKeySheet({ close }: RecoveryKeySheetProps) {
                 />
               </View>
 
-              <View style={{ flex: 1, gap: Spacing.LEVEL_0_6 }}>
-                <Heading fontSize="SM" fontFamily="MEDIUM">
-                  {item.title}
-                </Heading>
-                <Paragraph fontSize="XS" lineHeight="120%">
+              <View style={{ flex: 1, gap: Spacing.LEVEL_1 }}>
+                <Heading fontSize="MD">{item.title}</Heading>
+                <Paragraph fontSize="SM" lineHeight="120%">
                   {item.subtitle}
                 </Paragraph>
               </View>
@@ -366,7 +364,7 @@ function RecoveryKeySheet({ close }: RecoveryKeySheetProps) {
       </ScrollView>
 
       <Paragraph
-        fontSize="XS"
+        fontSize="SM"
         lineHeight="120%"
         color={colors.secondary.paragraph}
         style={{ marginBottom: Spacing.LEVEL_0 }}

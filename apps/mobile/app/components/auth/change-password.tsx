@@ -51,6 +51,7 @@ export const ChangePassword = () => {
   );
   const oldPasswordInputRef = useRef<TextInput>(null);
   const passwordInputRef = useRef<TextInput>(null);
+  const confirmPasswordInputRef = useRef<TextInput>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string>();
   const user = useUserStore((state) => state.user);
@@ -157,7 +158,7 @@ export const ChangePassword = () => {
         autoCorrect={false}
         placeholder={"•••••••••"}
         onSubmitEditing={() => {
-          changePassword();
+          confirmPasswordInputRef.current?.focus();
         }}
       />
 
@@ -165,13 +166,14 @@ export const ChangePassword = () => {
         name="confirmPassword"
         label={strings.confirmPassword()}
         formRef={formRef}
-        fwdRef={passwordInputRef}
+        fwdRef={confirmPasswordInputRef}
         loading={loading}
         validators={[
-          validators.matchField("password", strings.confirmPasswordRequired())
+          validators.required(strings.confirmPasswordRequired()),
+          validators.matchField("password", strings.passwordNotMatched())
         ]}
-        returnKeyLabel={strings.next()}
-        returnKeyType="next"
+        returnKeyLabel={strings.done()}
+        returnKeyType="done"
         secureTextEntry
         autoComplete="password"
         autoCapitalize="none"

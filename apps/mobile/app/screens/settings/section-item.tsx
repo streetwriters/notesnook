@@ -290,7 +290,7 @@ const _SectionItem = ({ item }: { item: SettingSection }) => {
 
           <View
             style={{
-              gap: Spacing.LEVEL_0_6,
+              gap: Spacing.LEVEL_1,
               flex: 1,
               justifyContent: item.description ? undefined : "center"
             }}
@@ -342,7 +342,7 @@ const _SectionItem = ({ item }: { item: SettingSection }) => {
             {item.description ? (
               <Paragraph
                 color={colors.primary.paragraph}
-                fontSize="XS"
+                fontSize="SM"
                 lineHeight="120%"
               >
                 {typeof item.description === "function"

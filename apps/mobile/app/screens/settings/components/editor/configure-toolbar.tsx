@@ -82,11 +82,7 @@ export const ConfigureToolbar = () => {
             gap: Spacing.LEVEL_3
           }}
         >
-          <Notice
-            text={strings.configureToolbarNotice()}
-            type="information"
-            size="small"
-          />
+          <Notice text={strings.configureToolbarNotice()} type="information" />
 
           <SegmentedControl
             value={preset}

@@ -55,7 +55,7 @@ export function OptionItem({
         justifyContent: "space-between",
         gap: Spacing.LEVEL_1,
         paddingHorizontal: Spacing.LEVEL_2,
-        paddingVertical: Spacing.LEVEL_1_10,
+        paddingVertical: Spacing.LEVEL_2,
         borderRadius: Radius.XS,
         borderWidth: 1,
         borderColor: selected ? colors.selected.accent : colors.secondary.border

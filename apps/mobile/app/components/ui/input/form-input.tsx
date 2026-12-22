@@ -246,7 +246,6 @@ export interface FormInputProps extends TextInputProps {
   wrapperStyle?: ViewStyle;
   errorStyle?: TextStyle;
   label?: string;
-  outlined?: boolean;
 }
 
 export function InputError({
@@ -310,7 +309,6 @@ export function FormInput({
   onChangeText,
   errorStyle,
   label,
-  outlined,
   ...restProps
 }: FormInputProps) {
   const { colors, isDark } = useThemeColors();
@@ -338,13 +336,13 @@ export function FormInput({
   const borderColor = useMemo(() => {
     if (fieldError) return colors.error.border;
     if (focused) return customColor || colors.primary.accent;
-    return outlined ? colors.primary.border : "transparent";
-  }, [colors, customColor, fieldError, focused, outlined]);
+    return "transparent";
+  }, [colors, customColor, fieldError, focused]);
 
   const style: ViewStyle = {
     borderWidth: 1,
     borderRadius: Radius.XS,
-    backgroundColor: outlined ? "transparent" : colors.secondary.background,
+    backgroundColor: colors.secondary.background,
     borderColor: borderColor,
     flexDirection: "row",
     justifyContent: "space-between",

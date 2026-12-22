@@ -102,7 +102,7 @@ function PayloadDataBlock({
           }}
         >
           <IconButton
-            name={copied ? "check" : "copy"}
+            name={copied ? "check" : "copy-simple"}
             iconFamily="notesnook"
             size={16}
             color={colors.primary.accent}
@@ -187,32 +187,33 @@ export const FailedInboxItems = () => {
         style={{
           backgroundColor: "transparent"
         }}
-        rightButton={
+        rightButtons={
           items?.length > 0
-            ? {
-                name: "trash",
-                iconFamily: "notesnook",
-                size: 16,
-                padding: Spacing.LEVEL_1,
-                color: colors.error.icon,
-                onPress: async () => {
-                  presentDialog({
-                    title: strings.deleteAll(),
-                    paragraph: strings.deleteAllFailedItemsDesc(),
-                    positiveText: strings.delete(),
-                    negativeText: strings.cancel(),
-                    positiveType: "destructive",
-                    positivePress: async () => {
-                      if (result.status !== "pending") {
-                        await db.inboxItemsHistory.deleteFailed();
-                        result.refresh();
-                      }
+            ? [
+                {
+                  name: "trash",
+                  iconFamily: "notesnook",
+                  size: 16,
+                  color: colors.error.icon,
+                  onPress: async () => {
+                    presentDialog({
+                      title: strings.deleteAll(),
+                      paragraph: strings.deleteAllFailedItemsDesc(),
+                      positiveText: strings.delete(),
+                      negativeText: strings.cancel(),
+                      positiveType: "destructive",
+                      positivePress: async () => {
+                        if (result.status !== "pending") {
+                          await db.inboxItemsHistory.deleteFailed();
+                          result.refresh();
+                        }
 
-                      return true;
-                    }
-                  });
+                        return true;
+                      }
+                    });
+                  }
                 }
-              }
+              ]
             : undefined
         }
       />

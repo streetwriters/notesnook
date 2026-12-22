@@ -344,7 +344,7 @@ const Actions = ({
               }}
             >
               <AppIcon
-                name="copy"
+                name="copy-simple"
                 size={12}
                 color={colors.primary.accent}
                 iconFamily="notesnook"

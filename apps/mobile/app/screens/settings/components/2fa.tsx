@@ -54,7 +54,6 @@ import FormInput, {
 import PinInput from "../../../components/ui/pin-input";
 import { Pressable } from "../../../components/ui/pressable";
 import { ProBadge } from "../../../components/ui/pro-badge";
-import LineSeparator from "../../../components/ui/seperator/line-separator";
 import Heading from "../../../components/ui/typography/heading";
 import Paragraph from "../../../components/ui/typography/paragraph";
 import useTimer from "../../../hooks/use-timer";
@@ -160,7 +159,7 @@ export const MFAMethodsPickerStep = ({ recovery, onSuccess }: MFAStepProps) => {
             <View
               style={{
                 flex: 1,
-                gap: Spacing.LEVEL_0_6
+                gap: Spacing.LEVEL_1
               }}
             >
               <View
@@ -170,11 +169,7 @@ export const MFAMethodsPickerStep = ({ recovery, onSuccess }: MFAStepProps) => {
                   gap: Spacing.LEVEL_1
                 }}
               >
-                <Heading
-                  fontSize="SM"
-                  fontFamily="MEDIUM"
-                  style={{ flexShrink: 1 }}
-                >
+                <Heading fontSize="MD" style={{ flexShrink: 1 }}>
                   {item.title}
                 </Heading>
                 {item.id === "sms" &&
@@ -183,7 +178,7 @@ export const MFAMethodsPickerStep = ({ recovery, onSuccess }: MFAStepProps) => {
                   <ProBadge />
                 ) : null}
               </View>
-              <Paragraph fontSize="XS" lineHeight="120%">
+              <Paragraph fontSize="SM" lineHeight="120%">
                 {item.body}
               </Paragraph>
             </View>
@@ -436,14 +431,10 @@ export const MFASetup = ({
     <View
       style={{
         paddingHorizontal: Spacing.LEVEL_2,
-        gap: Spacing.LEVEL_5
+        gap: Spacing.LEVEL_1
       }}
     >
-      <SheetHeader
-        title={method?.title}
-        description={method?.body}
-        separator={false}
-      />
+      <SheetHeader title={method?.title} description={method?.body} />
 
       <View>
         {loading ? (
@@ -472,6 +463,11 @@ export const MFASetup = ({
                     : undefined
               }
               multiline={method.id === "app"}
+              inputStyle={
+                method.id === "app"
+                  ? { color: colors.secondary.paragraph }
+                  : undefined
+              }
               onChangeText={() => {
                 setGeneralError(undefined);
               }}
@@ -499,17 +495,21 @@ export const MFASetup = ({
                       onSendCode();
                     }
                   }}
-                  type="transparent"
+                  type={method.id === "app" ? "tertiary" : "transparent"}
                   fontFamily="MEDIUM"
                   fontSize={AppFontSize.xs}
                   iconSize={12}
                   loading={sending}
                   style={{
-                    paddingVertical: 0,
-                    paddingHorizontal: 0,
-                    marginLeft: Spacing.LEVEL_1
+                    paddingVertical: method.id === "app" ? Spacing.LEVEL_0 : 0,
+                    paddingHorizontal:
+                      method.id === "app" ? Spacing.LEVEL_0 : 0,
+                    marginLeft: Spacing.LEVEL_1,
+                    borderRadius: Radius.XXS
                   }}
-                  icon={method.id === "app" ? "copy" : undefined}
+                  buttonType={{ text: colors.primary.accent }}
+                  textStyle={{ marginRight: 0 }}
+                  icon={method.id === "app" ? "copy-simple" : undefined}
                   iconFamily="notesnook"
                   title={
                     sending
@@ -526,15 +526,14 @@ export const MFASetup = ({
               }
             />
 
-            <LineSeparator paddingVertical={Spacing.LEVEL_3} />
-
             <View
               style={{
                 flexDirection: "row",
                 alignItems: "flex-start",
                 gap: Spacing.LEVEL_1,
                 paddingVertical: Spacing.LEVEL_1,
-                marginBottom: Spacing.LEVEL_2
+                marginTop: Spacing.LEVEL_3,
+                marginBottom: Spacing.LEVEL_0
               }}
             >
               <MethodIcon name="device-mobile-camera" />
@@ -542,13 +541,11 @@ export const MFASetup = ({
               <View
                 style={{
                   flex: 1,
-                  gap: Spacing.LEVEL_0_6
+                  gap: Spacing.LEVEL_1
                 }}
               >
-                <Heading fontSize="SM" fontFamily="MEDIUM">
-                  {strings.enterSixDigitCode()}
-                </Heading>
-                <Paragraph fontSize="XS" lineHeight="120%">
+                <Heading fontSize="MD">{strings.enterSixDigitCode()}</Heading>
+                <Paragraph fontSize="SM" lineHeight="120%">
                   {codeHelpText[method?.id]}
                 </Paragraph>
               </View>
@@ -573,7 +570,7 @@ export const MFASetup = ({
             <View
               style={{
                 gap: Spacing.LEVEL_2,
-                marginTop: Spacing.LEVEL_4
+                marginTop: Spacing.LEVEL_3
               }}
             >
               <Button
@@ -801,7 +798,7 @@ const MFASuccess = ({ recovery }: MFAStepProps) => {
     <View
       style={{
         paddingHorizontal: Spacing.LEVEL_2,
-        gap: Spacing.LEVEL_4
+        gap: Spacing.LEVEL_3
       }}
     >
       <StatusHeader

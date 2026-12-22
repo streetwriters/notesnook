@@ -154,7 +154,6 @@ export function ServersConfiguration() {
             name={server.host}
             formRef={formRef}
             label={server.title}
-            outlined
             editable={!isLoggedIn}
             placeholder={`e.g. ${server.example}`}
             autoCapitalize="none"

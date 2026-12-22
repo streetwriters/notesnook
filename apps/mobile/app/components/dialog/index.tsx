@@ -299,7 +299,6 @@ export const Dialog = ({ context = "global" }: { context?: string }) => {
                 fontFamily="REGULAR"
                 iconColor={checked ? undefined : colors.disabled.icon}
                 style={{
-                  marginTop: -Spacing.LEVEL_0,
                   paddingHorizontal: 0,
                   paddingVertical: 0,
                   borderWidth: 0

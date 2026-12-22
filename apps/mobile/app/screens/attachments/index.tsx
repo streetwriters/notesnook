@@ -124,15 +124,15 @@ const getAttachmentTypes = () => [
     iconOnly: true
   },
   {
-    title: strings.mediaTypes.orphaned(),
-    id: "orphaned",
-    icon: "link-break",
-    iconOnly: true
-  },
-  {
     title: strings.mediaTypes.errors(),
     id: "errors",
     icon: "warning-circle",
+    iconOnly: true
+  },
+  {
+    title: strings.mediaTypes.orphaned(),
+    id: "orphaned",
+    icon: "link-break",
     iconOnly: true
   }
 ];
@@ -317,6 +317,7 @@ const Attachments = (props: NavigationProps<"Attachments">) => {
       title: strings.doActions.download.attachment(
         attachments.placeholders.length
       ),
+      paragraph: strings.downloadAttachmentsDesc(),
       positiveText: strings.network.download(),
       positivePress: async () => {
         downloadAttachments(await attachments.ids());
@@ -357,16 +358,26 @@ const Attachments = (props: NavigationProps<"Attachments">) => {
         style={{
           backgroundColor: colors.primary.background
         }}
-        rightButton={{
-          name: "shield-check",
-          iconFamily: "notesnook",
-          size: 18,
-          padding: 7,
-          tooltipText: strings.verifyFiles(),
-          accessibilityLabel: strings.verifyFiles(),
-          disabled: rechecker.isWorking,
-          onPress: onCheck
-        }}
+        rightButtons={[
+          {
+            name: "download-simple",
+            iconFamily: "notesnook",
+            size: 18,
+            tooltipText: strings.downloadAllAttachments(),
+            accessibilityLabel: strings.downloadAllAttachments(),
+            disabled: !attachments?.placeholders.length,
+            onPress: downloadAll
+          },
+          {
+            name: "shield-check",
+            iconFamily: "notesnook",
+            size: 18,
+            tooltipText: strings.verifyFiles(),
+            accessibilityLabel: strings.verifyFiles(),
+            disabled: rechecker.isWorking,
+            onPress: onCheck
+          }
+        ]}
       />
 
       <View

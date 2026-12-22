@@ -46,7 +46,7 @@ export const Licenses = () => {
         key={item.name}
         style={{
           alignItems: "flex-start",
-          gap: Spacing.LEVEL_0,
+          gap: 2,
           paddingHorizontal: Spacing.LEVEL_3,
           paddingVertical: Spacing.LEVEL_2,
           borderBottomWidth: 1,
@@ -60,7 +60,9 @@ export const Licenses = () => {
           });
         }}
       >
-        <Heading fontSize="SM">{item.name}</Heading>
+        <Heading fontSize="SM" lineHeight="120%">
+          {item.name}
+        </Heading>
         <Paragraph fontSize="SM" lineHeight="120%">
           {item.licenseType} | {item.author?.split("<")[0]}
         </Paragraph>
@@ -74,7 +76,7 @@ export const Licenses = () => {
       style={{
         width: "100%"
       }}
-      contentContainerStyle={{ paddingVertical: Spacing.LEVEL_3 }}
+      contentContainerStyle={{ paddingBottom: Spacing.LEVEL_3 }}
       renderItem={renderItem}
     />
   );

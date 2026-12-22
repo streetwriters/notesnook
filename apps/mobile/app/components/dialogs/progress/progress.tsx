@@ -168,12 +168,12 @@ export const ProgressContent = ({
   return (
     <View
       style={{
-        gap: centered ? Spacing.LEVEL_4 : Spacing.LEVEL_1
+        gap: centered ? Spacing.LEVEL_4 : Spacing.LEVEL_3
       }}
     >
       <View
         style={{
-          gap: Spacing.LEVEL_0_6
+          gap: Spacing.LEVEL_1
         }}
       >
         <Heading fontSize="LG" style={{ textAlign }}>

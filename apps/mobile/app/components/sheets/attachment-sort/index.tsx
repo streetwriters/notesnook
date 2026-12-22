@@ -65,7 +65,7 @@ export default function AttachmentSortSheet({
 
   return (
     <View style={{ paddingHorizontal: Spacing.LEVEL_2, gap: Spacing.LEVEL_2 }}>
-      <Heading fontSize="XL">{strings.sortBy()}</Heading>
+      <Heading fontSize="LG">{strings.sortBy()}</Heading>
       {getOptions().map((option) => (
         <SortOption
           key={option.sortBy}

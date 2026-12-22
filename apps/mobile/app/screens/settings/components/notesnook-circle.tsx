@@ -192,7 +192,7 @@ const Partner = ({
         <Heading fontSize="MD">{item.name}</Heading>
       </View>
 
-      <Paragraph fontSize="XS" lineHeight="130%">
+      <Paragraph fontSize="SM" lineHeight="130%">
         {item.longDescription.trim()}
       </Paragraph>
 
@@ -280,10 +280,11 @@ const Partner = ({
                 <Button
                   title={copied ? strings.copied() : strings.copy()}
                   type="tertiary"
-                  icon={copied ? "check" : "copy"}
+                  icon={copied ? "check" : "copy-simple"}
                   iconFamily="notesnook"
                   fontSize={AppFontSize.sm}
                   buttonType={{ text: colors.primary.accent }}
+                  textStyle={{ marginRight: 0 }}
                   style={{
                     paddingVertical: Spacing.LEVEL_0,
                     paddingHorizontal: Spacing.LEVEL_0,

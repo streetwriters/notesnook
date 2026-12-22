@@ -51,7 +51,7 @@ export const SectionGroup = ({
         </Heading>
       ) : null}
 
-      <View style={{ gap: Spacing.LEVEL_0 }}>
+      <View style={{ gap: Spacing.LEVEL_2 }}>
         {item.sections?.map((sectionItem, index) =>
           sectionItem.type === "group" ? (
             <SectionGroup

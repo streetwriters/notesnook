@@ -22,9 +22,16 @@ import React from "react";
 import { View } from "react-native";
 import { Radius, Spacing } from "../../../common/design/spacing";
 import AppIcon from "../../ui/AppIcon";
-import { StateIllustration } from "../../ui/state-view";
+import CirclesBackground from "../../ui/circles-background";
 import Heading from "../../ui/typography/heading";
 import Paragraph from "../../ui/typography/paragraph";
+
+const SUCCESS_RINGS = [
+  { r: 43, opacity: 0.05 },
+  { r: 34.5, opacity: 0.04 },
+  { r: 25, opacity: 0.06 },
+  { r: 15, opacity: 1 }
+];
 
 type StatusHeaderProps = {
   title?: string;
@@ -35,7 +42,7 @@ type StatusHeaderProps = {
   iconPadding?: number;
   accentIcon?: boolean;
   success?: boolean;
-  /** Wider gaps with a muted description. */
+  /** Wider icon gap with a muted description. */
   relaxed?: boolean;
 };
 
@@ -56,15 +63,18 @@ export const StatusHeader = ({
     <View
       style={{
         alignItems: "center",
-        gap: success
-          ? Spacing.LEVEL_4
-          : relaxed
-            ? Spacing.LEVEL_3
-            : Spacing.LEVEL_2
+        gap: success || relaxed ? Spacing.LEVEL_3 : Spacing.LEVEL_2
       }}
     >
       {success ? (
-        <StateIllustration icon={icon} size={93} iconSize={16} />
+        <CirclesBackground rings={SUCCESS_RINGS}>
+          <AppIcon
+            name={icon}
+            iconFamily="notesnook"
+            size={16}
+            color={colors.static.white}
+          />
+        </CirclesBackground>
       ) : (
         <View
           style={{
@@ -88,10 +98,10 @@ export const StatusHeader = ({
       <View
         style={{
           alignItems: "center",
-          gap: relaxed ? Spacing.LEVEL_3 : Spacing.LEVEL_0_6
+          gap: Spacing.LEVEL_1
         }}
       >
-        <Heading fontSize="XL" style={{ textAlign: "center" }}>
+        <Heading fontSize="LG" style={{ textAlign: "center" }}>
           {title}
         </Heading>
         <Paragraph
