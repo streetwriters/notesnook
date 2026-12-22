@@ -32,6 +32,7 @@ import { Radius, Spacing } from "../../common/design/spacing";
 import { db } from "../../common/database";
 import { Header } from "../../components/header";
 import AppIcon from "../../components/ui/AppIcon";
+import { Button } from "../../components/ui/button";
 import { Pressable } from "../../components/ui/pressable";
 import { TimeSince } from "../../components/ui/time-since";
 import Heading from "../../components/ui/typography/heading";
@@ -39,7 +40,6 @@ import Paragraph from "../../components/ui/typography/paragraph";
 import { eSendEvent } from "../../services/event-manager";
 import Navigation, { NavigationProps } from "../../services/navigation";
 import { useRelationStore } from "../../stores/use-relation-store";
-import { getElevationStyle } from "../../utils/elevation";
 import { eOnLoadNote } from "../../utils/events";
 import { fluidTabsRef } from "../../utils/global-refs";
 import { AppFontSize } from "../../utils/size";
@@ -325,42 +325,24 @@ const References = (props: NavigationProps<"References">) => {
             gap: Spacing.LEVEL_2,
             backgroundColor: colors.secondary.background,
             padding: Spacing.LEVEL_1,
-            borderRadius: Radius.S
+            borderRadius: Radius.S_2
           }}
         >
-          {[strings.linkedNotes(), strings.usedIn()].map((label, index) => {
-            const active = tab === index;
-            return (
-              <Pressable
-                key={label}
-                type="transparent"
-                onPress={() => setTab(index)}
-                style={{
-                  flex: 1,
-                  paddingVertical: Spacing.LEVEL_3,
-                  paddingHorizontal: Spacing.LEVEL_1,
-                  borderRadius: Radius.XS,
-                  backgroundColor: active
-                    ? colors.primary.background
-                    : "transparent",
-                  ...(active ? getElevationStyle(2) : {})
-                }}
-              >
-                <Heading
-                  fontSize="MD"
-                  style={{ textAlign: "center" }}
-                  color={
-                    active ? colors.primary.accent : colors.secondary.paragraph
-                  }
-                >
-                  {label}
-                </Heading>
-              </Pressable>
-            );
-          })}
+          {[strings.linkedNotes(), strings.usedIn()].map((label, index) => (
+            <Button
+              key={label}
+              style={{
+                flexGrow: 1,
+                borderRadius: Radius.XS
+              }}
+              type={tab === index ? "accent" : "plain"}
+              title={label}
+              onPress={() => setTab(index)}
+            />
+          ))}
         </View>
 
-        {!hasNoRelations ? (
+        {hasNoRelations ? (
           <View
             style={{
               flex: 1,

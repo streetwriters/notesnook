@@ -155,7 +155,7 @@ export const Header = ({
         ) : (
           <Heading
             fontSize="XL"
-            lineHeight="100%"
+            lineHeight="120%"
             fontFamily={canGoBack ? "MEDIUM" : "SEMI_BOLD"}
           >
             {selectionMode
