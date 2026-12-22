@@ -116,7 +116,7 @@ async function checkBackupDirExists(reset = false, context = "global") {
 async function presentBackupCompleteSheet(backupFilePath: string) {
   presentSheet({
     title: strings.backupComplete(),
-    icon: "cloud-upload",
+    icon: "cloud-arrow-up",
     paragraph: strings.backupSaved(Platform.OS),
     actionText: strings.shareBackup(),
     actionsArray: [
@@ -238,6 +238,8 @@ async function run(
       progress: strings.preparingBackup(),
       canHideProgress: true
     });
+    // iOS freezes if a modal is removed before it has finished presenting.
+    await sleep(500);
   }
 
   const zipSourceFolder = `${cacheDir}/backup_temp`;
