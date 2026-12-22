@@ -1,14 +1,18 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?><!--
+  minHeight/minResizeHeight use Android's one-row size (70dp * n - 30dp), so the
+  widget can be placed and resized down to a single row. NotePreviewWidget hides
+  the preview line when a row is too short to fit it.
+-->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:initialKeyguardLayout="@layout/note_widget"
     android:initialLayout="@layout/note_widget"
     android:configure="com.streetwriters.notesnook.NotePreviewConfigureActivity"
     android:widgetFeatures="reconfigurable"
     android:minResizeWidth="100dp"
-    android:minResizeHeight="50dp"
+    android:minResizeHeight="40dp"
     android:minWidth="400dp"
     android:description="@string/note_description"
-    android:minHeight="50dp"
+    android:minHeight="40dp"
     android:targetCellWidth="5"
     android:targetCellHeight="1"
     android:previewImage="@drawable/note_widget_preview"
