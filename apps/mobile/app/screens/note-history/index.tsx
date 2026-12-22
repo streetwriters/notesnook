@@ -29,9 +29,11 @@ import { Radius, Spacing } from "../../common/design/spacing";
 import { db } from "../../common/database";
 import { Header } from "../../components/header";
 import AppIcon from "../../components/ui/AppIcon";
+import { presentDialog } from "../../components/dialog/functions";
 import { Pressable } from "../../components/ui/pressable";
 import Paragraph from "../../components/ui/typography/paragraph";
 import { useDBItem } from "../../hooks/use-db-item";
+import { ToastManager } from "../../services/event-manager";
 import Navigation, { NavigationProps } from "../../services/navigation";
 import { openLinkInBrowser } from "../../utils/functions";
 
@@ -128,7 +130,7 @@ const NoteHistory = (props: NavigationProps<"NoteHistory">) => {
   const [history, setHistory] = useState<VirtualizedGrouping<HistorySession>>();
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
+  const refresh = useCallback(() => {
     db.noteHistory
       .get(note.id)
       .sorted({
@@ -143,6 +145,10 @@ const NoteHistory = (props: NavigationProps<"NoteHistory">) => {
         setLoading(false);
       });
   }, [note.id]);
+
+  useEffect(() => {
+    refresh();
+  }, [refresh]);
 
   const renderItem = useCallback(
     ({ index }: { index: number }) => (
@@ -174,13 +180,45 @@ const NoteHistory = (props: NavigationProps<"NoteHistory">) => {
         }}
       >
         {hasHistory ? (
-          <Paragraph
-            fontFamily="MEDIUM"
-            fontSize="SM"
-            color={colors.secondary.paragraph}
+          <View
+            style={{
+              flexDirection: "row",
+              justifyContent: "space-between",
+              alignItems: "center"
+            }}
           >
-            {strings.recentHistory()}
-          </Paragraph>
+            <Paragraph
+              fontFamily="MEDIUM"
+              fontSize="SM"
+              color={colors.secondary.paragraph}
+            >
+              {strings.recentHistory()}
+            </Paragraph>
+            <Paragraph
+              fontFamily="MEDIUM"
+              fontSize="SM"
+              color={colors.primary.accent}
+              onPress={() => {
+                presentDialog({
+                  title: strings.clearHistory(),
+                  paragraph: strings.clearHistoryConfirmation(),
+                  positiveText: strings.clear(),
+                  negativeText: strings.cancel(),
+                  positiveType: "errorShade",
+                  positivePress: async () => {
+                    await db.noteHistory.clearSessions(note.id);
+                    refresh();
+                    ToastManager.show({
+                      heading: strings.historyCleared(),
+                      type: "success"
+                    });
+                  }
+                });
+              }}
+            >
+              {strings.clearHistory()}
+            </Paragraph>
+          </View>
         ) : null}
 
         <View style={{ flex: 1 }}>
