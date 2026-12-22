@@ -263,7 +263,7 @@
             <label><input id="backup-enabled" type="checkbox" style="width:auto" /> Backup automatici</label>
             <label for="backup-interval">Frequenza</label>
             <select id="backup-interval">
-              <option value="1">Ogni ora</option><option value="6">Ogni 6 ore</option>
+              <option value="1">Ogni ora</option><option value="5">Ogni 5 ore</option><option value="6">Ogni 6 ore</option>
               <option value="12">Ogni 12 ore</option><option value="24">Ogni giorno</option>
               <option value="168">Ogni settimana</option>
             </select>
@@ -273,9 +273,12 @@
           </form>
           <p id="backup-status" role="status"></p>
           <button id="backup-create" type="button">Crea backup adesso</button>
+          <h3>Backup disponibili</h3>
+          <p>Nome dei file in formato giorno-mese-anno-ore-minuti (ora italiana). La copia viene cifrata al download.</p>
+          <div id="backup-list" aria-live="polite"></div>
           <form id="backup-download" style="max-width:none;padding:0">
-            <label for="backup-run">Copia da scaricare</label>
-            <select id="backup-run" required></select>
+            <select id="backup-run" hidden></select>
+            <p id="backup-selected">Seleziona un backup da scaricare.</p>
             <label for="backup-password">Password per cifrare il download</label>
             <input id="backup-password" type="password" minlength="12" autocomplete="new-password" required />
             <label for="backup-confirm">Conferma password</label>

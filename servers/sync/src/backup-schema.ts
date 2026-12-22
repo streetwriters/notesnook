@@ -7,7 +7,11 @@ const schema = [
     interval_hours INTEGER NOT NULL, keep_count INTEGER NOT NULL,
     last_success INTEGER, heartbeat INTEGER, last_error TEXT)`,
   `INSERT OR IGNORE INTO backup_settings(id,enabled,interval_hours,keep_count)
-    VALUES(1,1,24,7)`,
+    VALUES(1,1,5,7)`,
+  `CREATE TABLE IF NOT EXISTS backup_schedule (
+    id INTEGER PRIMARY KEY CHECK(id=1), last_scheduled INTEGER)`,
+  `INSERT OR IGNORE INTO backup_schedule(id,last_scheduled)
+    SELECT 1,CAST(last_success / 3600000 AS INTEGER)*3600000 FROM backup_settings WHERE id=1`,
   `CREATE TABLE IF NOT EXISTS backup_runs (
     id TEXT PRIMARY KEY, created_at INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS backup_accounts (

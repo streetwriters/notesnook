@@ -93,6 +93,7 @@ import { Color, createInternalLink, Notebook, Tag } from "@notesnook/core";
 import { handleDrop } from "../../common/drop-handler";
 import { Menu, useMenuStore } from "../../hooks/use-menu";
 import { RenameColorDialog } from "../../dialogs/item-dialog";
+import { AppEventManager, AppEvents } from "../../common/app-events";
 import { ConfirmDialog } from "../../dialogs/confirm";
 import { showToast } from "../../utils/toast";
 import { strings } from "@notesnook/intl";
@@ -241,8 +242,12 @@ function NavigationMenu({
       setExpanded(false);
     }
     const event = NavigationEvents.subscribe("onNavigate", onNavigate);
+    const sideMenu = AppEventManager.subscribe(AppEvents.toggleSideMenu, (open) => {
+      if (open && useAppStore.getState().isNavPaneCollapsed) setExpanded(true);
+    });
     return () => {
       event.unsubscribe();
+      sideMenu.unsubscribe();
     };
   }, []);
 

@@ -2,7 +2,7 @@
 
 The admin page at `/hq` can set the interval, retention count, create a
 snapshot manually and download a selected snapshot. The initial setting is
-24 hours and 7 copies. The scheduler checks once an hour. Its last heartbeat
+5 hours and 7 copies for new installations. The scheduler checks once an hour. Its last heartbeat
 is shown in the panel.
 
 The snapshots contain encrypted sync items, encrypted journal metadata,
@@ -14,11 +14,14 @@ the HQ D1 database and share its storage and query quotas.
 Deploy `backup-worker.ts` as a separate Cloudflare Worker with the same D1
 binding as the HQ Pages project. Copy `backup-worker.wrangler.toml.example`
 to a Wrangler configuration and fill in the existing database name and ID.
-The example disables public URLs and schedules the Worker hourly. A Cloudflare
+The example disables public URLs and schedules the Worker hourly. It records
+the scheduled time after a successful automatic backup, so manual copies do
+not reset the automatic schedule. A Cloudflare
 dashboard deployment can use the same D1 binding and cron expression
 `0 * * * *`. No R2 bucket is required.
 
-The browser encrypts each downloaded archive with the password supplied in
+The panel lists available snapshots using the Italian date and time as
+`DD-MM-YYYY-HH-mm.appobackup`. The browser encrypts each downloaded archive with the password supplied in
 the panel. Keep that password separately. The file format is `.appobackup`
 and contains authenticated AES-256-GCM frames with a PBKDF2-SHA256 key
 derived using 600,000 iterations. The file contains NDJSON records and a

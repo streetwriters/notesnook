@@ -7,7 +7,7 @@ type Settings = {
   enabled: number; interval_hours: number; keep_count: number;
   last_success: number | null; heartbeat: number | null; last_error: string | null;
 };
-const intervals = [1, 6, 12, 24, 168];
+const intervals = [1, 5, 6, 12, 24, 168];
 const tables = [
   ["accounts", "user_id,username,salt,key_bundle,public_key,private_key_box,seq"],
   ["spaces", "user_id,id,meta,created_at,epoch"],

@@ -18,6 +18,9 @@ function signIn(message = "") {
   el("invite-list").replaceChildren();
   el("invite-email").value = "";
   el("invite-message").textContent = "";
+  el("backup-list").replaceChildren();
+  el("backup-run").replaceChildren();
+  el("backup-selected").textContent = "Seleziona un backup da scaricare.";
   el("panel").hidden = el("logout").hidden = true;
   el("login").hidden = false;
   el("message").textContent = message;
@@ -219,6 +222,14 @@ async function load() {
 function backupError(e) {
   el("backup-message").textContent = e instanceof Error ? e.message : "Operazione non riuscita.";
 }
+function backupFilename(timestamp) {
+  const parts = new Intl.DateTimeFormat("it-IT", {
+    timeZone: "Europe/Rome", day: "2-digit", month: "2-digit", year: "numeric",
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+  }).formatToParts(new Date(timestamp));
+  const value = (type) => parts.find((part) => part.type === type).value;
+  return ["day", "month", "year", "hour", "minute"].map(value).join("-") + ".appobackup";
+}
 async function loadBackups() {
   const { settings: s, runs } = await request("admin/backups");
   el("backup-enabled").checked = !!s.enabled;
@@ -231,13 +242,38 @@ async function loadBackups() {
       "Ultimo controllo automatico " + date(s.heartbeat)) +
     (s.last_error ? " · " + s.last_error : "");
   const select = el("backup-run");
+  const selected = select.value;
+  const list = el("backup-list");
   select.replaceChildren();
+  list.replaceChildren();
+  const filenames = new Map();
   for (const run of runs) {
+    let filename = backupFilename(run.created_at);
+    const occurrence = (filenames.get(filename) || 0) + 1;
+    filenames.set(filename, occurrence);
+    if (occurrence > 1) filename = filename.replace(".appobackup", "-" + occurrence + ".appobackup");
     const option = document.createElement("option");
-    option.value = run.id; option.textContent = date(run.created_at);
+    option.value = run.id; option.textContent = filename;
     select.append(option);
+    const row = text("div", "", "row");
+    const name = text("div", "");
+    name.append(text("b", filename));
+    const button = text("button", "Seleziona");
+    button.type = "button";
+    button.onclick = () => {
+      select.value = run.id;
+      el("backup-selected").textContent = "Selezionato " + filename;
+      el("backup-submit").disabled = false;
+      el("backup-password").focus();
+    };
+    row.append(name, button);
+    list.append(row);
   }
-  el("backup-submit").disabled = !runs.length;
+  if (!runs.length) list.append(text("p", "Nessun backup disponibile per ora."));
+  select.value = runs.some((run) => run.id === selected) ? selected : "";
+  el("backup-selected").textContent = select.value
+    ? "Selezionato " + select.selectedOptions[0].textContent : "Seleziona un backup da scaricare.";
+  el("backup-submit").disabled = !select.value;
 }
 el("backup-settings").onsubmit = async (e) => {
   e.preventDefault();
@@ -275,16 +311,19 @@ el("backup-download").onsubmit = async (e) => {
     const blob = await encryptBackup(response.body, password);
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
-    link.href = url; link.download = "appojournal-backup-" + id + ".appobackup";
+    link.href = url; link.download = selectBackupFilename();
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
     el("backup-message").textContent = "Download cifrato pronto.";
   } catch (error) { backupError(error); }
   finally {
     el("backup-password").value = el("backup-confirm").value = "";
-    el("backup-submit").disabled = false;
+    el("backup-submit").disabled = !el("backup-run").value;
   }
 };
+function selectBackupFilename() {
+  return el("backup-run").selectedOptions[0]?.textContent || "backup.appobackup";
+}
 el("login").onsubmit = async (e) => {
   e.preventDefault();
   el("submit").disabled = true;

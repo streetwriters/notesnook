@@ -47,8 +47,6 @@ import {
   appoVersionLabel
 } from "../../common/appo-version";
 
-export const JOURNAL_BAR_HEIGHT = 30;
-
 /**
  * Always-visible bar at the top of the app: the journal's name as
  * "<name>.appo" and where it is kept (this device only, or also online).
@@ -115,12 +113,10 @@ export function JournalBar() {
         data-test-id="journal-bar"
         sx={{
           flexShrink: 0,
-          height: isMobile ? "auto" : JOURNAL_BAR_HEIGHT,
-          flexWrap: isMobile ? "wrap" : "nowrap",
-          py: isMobile ? "4px" : 0,
-          alignItems: "center",
-          justifyContent: isMobile ? "space-between" : "center",
-          gap: isMobile ? "4px" : 2,
+          flexDirection: "column",
+          py: "4px",
+          alignItems: "stretch",
+          gap: "4px",
           px: 2,
           // Appotree's blue bar with a gold mark.
           background: "linear-gradient(90deg, #173f5e, #20547b)",
@@ -128,145 +124,127 @@ export function JournalBar() {
           overflow: "hidden"
         }}
       >
-        <Button
-          variant="secondary"
-          title={`${fileName} – Gestisci quaderni`}
-          aria-label={`Quaderno aperto: ${fileName}. Gestisci quaderni`}
-          onClick={() => JournalsDialog.show({})}
-          sx={{
-            bg: "rgba(255,255,255,0.12)",
-            ":hover": { bg: "rgba(255,255,255,0.2) !important" },
-            p: 0,
-            px: 2,
-            borderRadius: "default",
-            minWidth: 0,
-            maxWidth: isMobile ? "100%" : "50%",
-            flex: isMobile ? "1 0 100%" : undefined,
-            minHeight: isMobile ? 36 : 0,
-            py: isMobile ? "4px" : 0,
-            justifyContent: isMobile ? "space-between" : "center",
-            textAlign: "left",
-            display: "flex",
-            alignItems: "center",
-            gap: "2px"
-          }}
+        <Text
+          id="appo-version"
+          title={`Appojournal ${appoVersionLabel()} «${appoCodename() ?? ""}»`}
+          sx={{ fontSize: "subBody", color: "#edc16b", fontWeight: "bold" }}
         >
-          <Text
-            id="journal-file-name"
+          Appojournal {appoVersionLabel().split(" · ")[0]}
+          {appoCodename() && ` · ${appoCodename()}`}
+        </Text>
+        <Flex sx={{ alignItems: "center", flexWrap: "wrap", gap: "4px", minWidth: 0 }}>
+          <Button
+            variant="secondary"
+            title={`${fileName} – Gestisci quaderni`}
+            aria-label={`Quaderno aperto: ${fileName}. Gestisci quaderni`}
+            onClick={() => JournalsDialog.show({})}
             sx={{
-              fontWeight: "bold",
-              fontSize: isMobile ? "16px" : "body",
-              color: "#ffffff",
+              bg: "rgba(255,255,255,0.12)",
+              ":hover": { bg: "rgba(255,255,255,0.2) !important" },
+              p: 0,
+              px: 2,
+              borderRadius: "default",
               minWidth: 0,
-              whiteSpace: isMobile ? "normal" : "nowrap",
-              overflowWrap: isMobile ? "anywhere" : undefined,
-              overflow: isMobile ? "visible" : "hidden",
-              textOverflow: isMobile ? "clip" : "ellipsis",
-              lineHeight: isMobile ? 1.25 : undefined,
-              display: "block"
+              maxWidth: "calc(100% - 76px)",
+              minHeight: 32,
+              py: "4px",
+              justifyContent: "flex-start",
+              textAlign: "left",
+              display: "flex",
+              alignItems: "center",
+              gap: "2px"
             }}
           >
-            {fileName}
-          </Text>
-          <ChevronDown size={14} color="white" sx={{ flexShrink: 0 }} />
-        </Button>
-        <Button
-          id="journal-storage-mode"
-          variant="secondary"
-          title={label}
-          aria-label={label}
-          onClick={() => SettingsDialog.show({ activeSection: "sync" })}
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            gap: 1,
-            py: "2px",
-            px: 2,
-            borderRadius: 100,
-            minWidth: 0,
-            flex: isMobile ? "0 1 auto" : undefined,
-            border: "1px solid",
-            borderColor: online
-              ? sessionExpired || syncState === "failed"
-                ? "#f7a19b"
-                : "#8fd3a6"
-              : "rgba(255,255,255,0.45)",
-            bg: "transparent",
-            ":hover": { bg: "rgba(255,255,255,0.12) !important" }
-          }}
-        >
-          {shared ? (
-            <Share size={14} color="#c8f0d5" />
-          ) : online ? (
-            <CloudLock
-              size={14}
-              color={sessionExpired ? "#f7a19b" : "#c8f0d5"}
-            />
-          ) : (
-            <LocalDisk size={14} color="#ffffff" />
-          )}
-          <Text
-            sx={{
-              fontSize: "subBody",
-              color: "#e9f1f7",
-              whiteSpace: "nowrap",
-              overflow: "hidden",
-              textOverflow: "ellipsis"
-            }}
-          >
-            {isMobile ? compactStatus : label}
-          </Text>
-        </Button>
-        {isMobile && (
+            <svg width="20" height="20" style={{ flexShrink: 0 }} aria-hidden="true">
+              <use href="#full-logo" />
+            </svg>
+            <Text
+              id="journal-file-name"
+              sx={{
+                fontWeight: "bold",
+                fontSize: isMobile ? "16px" : "body",
+                color: "#ffffff",
+                minWidth: 0,
+                whiteSpace: isMobile ? "normal" : "nowrap",
+                overflowWrap: isMobile ? "anywhere" : undefined,
+                overflow: isMobile ? "visible" : "hidden",
+                textOverflow: isMobile ? "clip" : "ellipsis",
+                lineHeight: isMobile ? 1.25 : undefined,
+                display: "block"
+              }}
+            >
+              {fileName}
+            </Text>
+            <ChevronDown size={14} color="white" sx={{ flexShrink: 0 }} />
+          </Button>
           <Button
             variant="secondary"
             aria-label="Apri albero delle note"
             title="Apri albero delle note"
             onClick={() => {
-              useAppStore.getState().setNavigationTab("notebooks");
-              AppEventManager.publish(AppEvents.toggleSideMenu, true);
+              const app = useAppStore.getState();
+              if (app.isFocusMode) app.toggleFocusMode();
+              app.setNavigationTab("notebooks");
+              setTimeout(() => AppEventManager.publish(AppEvents.toggleSideMenu, true), 0);
             }}
             sx={{
-              minHeight: 32,
-              px: 2,
-              py: "4px",
-              display: "flex",
-              alignItems: "center",
-              gap: "4px",
-              bg: "rgba(255,255,255,0.12)",
-              color: "white",
-              fontSize: "subBody",
+              minHeight: 32, px: 2, py: "4px", display: "flex",
+              alignItems: "center", gap: "4px", flexShrink: 0,
+              bg: "rgba(255,255,255,0.12)", color: "white", fontSize: "subBody",
               ":hover": { bg: "rgba(255,255,255,0.2) !important" }
             }}
           >
             <FileTree size={16} color="white" /> Albero
           </Button>
-        )}
-        <Text
-          id="appo-version"
-          title={`Appojournal ${appoVersionLabel()} «${appoCodename() ?? ""}»`}
-          sx={{
-            fontSize: "subBody",
-            color: "#edc16b",
-            whiteSpace: "nowrap",
-            flexShrink: 0
-          }}
-        >
-          {appoVersionLabel().split(" · ")[0]}
-          {appoCodename() && (
+          <Button
+            id="journal-storage-mode"
+            variant="secondary"
+            title={label}
+            aria-label={label}
+            onClick={() => SettingsDialog.show({ activeSection: "sync" })}
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 1,
+              py: "2px",
+              px: 2,
+              borderRadius: 100,
+              minWidth: 0,
+              marginLeft: "auto",
+              flex: "0 1 auto",
+              border: "1px solid",
+              borderColor: online
+                ? sessionExpired || syncState === "failed"
+                  ? "#f7a19b"
+                  : "#8fd3a6"
+                : "rgba(255,255,255,0.45)",
+              bg: "transparent",
+              ":hover": { bg: "rgba(255,255,255,0.12) !important" }
+            }}
+          >
+            {shared ? (
+              <Share size={14} color="#c8f0d5" />
+            ) : online ? (
+              <CloudLock
+                size={14}
+                color={sessionExpired ? "#f7a19b" : "#c8f0d5"}
+              />
+            ) : (
+              <LocalDisk size={14} color="#ffffff" />
+            )}
             <Text
-              as="span"
               sx={{
-                display: "inline",
-                fontStyle: "italic",
-                color: "inherit",
-                fontSize: "inherit"
+                fontSize: "subBody",
+                color: "#e9f1f7",
+                whiteSpace: "nowrap",
+                overflow: "hidden",
+                textOverflow: "ellipsis"
               }}
             >
-              {` · ${appoCodename()}`}
+              {isMobile ? compactStatus : label}
             </Text>
-          )}
-        </Text>
+          </Button>
+        </Flex>
       </Flex>
       <Flex
         sx={{
