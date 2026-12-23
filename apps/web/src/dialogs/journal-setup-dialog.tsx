@@ -50,6 +50,14 @@ export const JournalSetupDialog = DialogManager.register(
 
     const finish = async (chosen: Mode | undefined) => {
       await store.setJournalName(name);
+      if (chosen === "local") {
+        // Completa la prima nota prima di mostrare l'albero. Un avvio tardivo
+        // potrebbe altrimenti sostituire la nota appena scelta dall'utente.
+        const { ensureInitialJournalNote } = await import("../common/journal");
+        await ensureInitialJournalNote(
+          useOnlineSyncStore.getState().journalName || name
+        );
+      }
       if (chosen === "online") {
         const result = await showOnlineSyncDialog("signup");
         if (result) await useOnlineSyncStore.getState().onSignedIn(result);

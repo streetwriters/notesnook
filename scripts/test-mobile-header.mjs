@@ -62,6 +62,10 @@ try {
   await page.setViewportSize({ width: 956, height: 440 });
   await checkHeader("Prima nota");
   console.log("WebKit iPhone: intestazione visibile all'apertura, riapertura e rotazione.");
+} catch (error) {
+  console.error("Titoli editor", await page.locator('[data-test-id="editor-title"]').evaluateAll((els) => els.map((el) => ({ value: el.value, pane: el.closest(".mobile-editor-pane")?.className }))));
+  console.error("Pagina", (await page.locator("body").innerText()).slice(0, 1800));
+  throw error;
 } finally {
   await browser.close();
 }
