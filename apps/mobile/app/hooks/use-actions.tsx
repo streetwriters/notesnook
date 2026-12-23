@@ -75,7 +75,10 @@ import {
 import { deleteItems } from "../utils/functions";
 import { convertNoteToText } from "../utils/note-to-text";
 import { NotesnookModule } from "../utils/notesnook-module";
-import { toggleReminderCompleted } from "../utils/reminders";
+import {
+  toggleReminderCompleted,
+  toggleReminderDisabled
+} from "../utils/reminders";
 import { sleep } from "../utils/time";
 
 import { presentDateTimePicker } from "../components/date-time-picker";
@@ -572,13 +575,7 @@ export const useActions = ({
         icon: !item.disabled ? "bell-simple-slash" : "bell",
         onPress: async () => {
           close();
-          await db.reminders.add({
-            ...item,
-            disabled: !item.disabled
-          });
-          Notifications.scheduleNotification(item);
-          useRelationStore.getState().update();
-          Navigation.queueRoutesForUpdate();
+          await toggleReminderDisabled(item);
         }
       }
     );

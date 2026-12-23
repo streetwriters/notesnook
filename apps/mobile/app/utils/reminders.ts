@@ -57,3 +57,20 @@ export async function toggleReminderCompleted(reminder: Reminder) {
     ToastManager.error(e as Error);
   }
 }
+
+export async function toggleReminderDisabled(reminder: Reminder) {
+  try {
+    await db.reminders.add({
+      id: reminder.id,
+      disabled: !reminder.disabled
+    });
+    Notifications.scheduleNotification(
+      await db.reminders.reminder(reminder.id)
+    );
+    useRelationStore.getState().update();
+    Navigation.queueRoutesForUpdate();
+  } catch (e) {
+    DatabaseLogger.error(e);
+    ToastManager.error(e as Error);
+  }
+}

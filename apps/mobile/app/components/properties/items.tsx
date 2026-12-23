@@ -174,12 +174,14 @@ export const Items = ({
   item,
   close,
   buttons,
-  actions
+  actions,
+  paddingHorizontal = Spacing.LEVEL_3
 }: {
   item: Item;
   close: () => void;
   buttons: Action[];
   actions: Action[];
+  paddingHorizontal?: number;
 }) => {
   const { colors } = useThemeColors();
   const topBarSorting = useStoredRef<{ [name: string]: number }>(
@@ -494,7 +496,7 @@ export const Items = ({
       ) : (
         <View
           style={{
-            paddingHorizontal: Spacing.LEVEL_3
+            paddingHorizontal
           }}
         >
           {preferenceItems.length > 0 ? (

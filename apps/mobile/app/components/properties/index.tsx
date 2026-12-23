@@ -124,6 +124,9 @@ export const Properties = ({
     );
   }
 
+  const horizontalPadding =
+    item.type === "reminder" ? Spacing.LEVEL_2 : Spacing.LEVEL_3;
+
   return (
     <ScrollView
       keyboardShouldPersistTaps="always"
@@ -155,8 +158,7 @@ export const Properties = ({
         ) : null}
         <View
           style={{
-            paddingHorizontal:
-              item.type === "reminder" ? Spacing.LEVEL_2 : Spacing.LEVEL_3
+            paddingHorizontal: horizontalPadding
           }}
         >
           <View
@@ -411,14 +413,17 @@ export const Properties = ({
         </View>
 
         <LineSeparator
-          paddingVertical={Spacing.LEVEL_3}
-          paddingHorizontal={Spacing.LEVEL_3}
+          paddingVertical={
+            item.type === "reminder" ? Spacing.LEVEL_2 : Spacing.LEVEL_3
+          }
+          paddingHorizontal={horizontalPadding}
         />
 
         <Items
           item={item}
           buttons={buttons}
           actions={actions}
+          paddingHorizontal={horizontalPadding}
           close={() => {
             close?.();
           }}

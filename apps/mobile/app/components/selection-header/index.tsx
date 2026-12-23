@@ -61,6 +61,7 @@ export const SelectionHeader = React.memo(
   }) => {
     const menuRef = useRef<Menu>(null);
     const { colors } = useThemeColors();
+    const { colors: navigationColors } = useThemeColors("navigationMenu");
     const selectionMode = useSelectionStore((state) => state.selectionMode);
     const selectedItemsList = useSelectionStore(
       (state) => state.selectedItemsList
@@ -299,6 +300,8 @@ export const SelectionHeader = React.memo(
             width: "100%",
             justifyContent: "space-between",
             paddingVertical: Spacing.LEVEL_2,
+            borderTopWidth: 1,
+            borderTopColor: navigationColors.primary.separator,
             backgroundColor: colors.primary.background
           }}
         >

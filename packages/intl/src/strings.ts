@@ -16,7 +16,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
-import { plural, select, t } from "@lingui/core/macro";
+import { plural, select, selectOrdinal, t } from "@lingui/core/macro";
 import { actionConfirmations } from "../generated/action-confirmations";
 import { actionErrors } from "../generated/action-errors";
 import { actions } from "../generated/actions";
@@ -348,6 +348,14 @@ export const strings = {
   reminderRepeatsYearly: (date: string, time: string) =>
     t`Repeats yearly on ${date} at ${time}`,
   reminderSelectedDays: () => t`selected days`,
+  reminderDaysOfMonth: (days: string) => t`the ${days}`,
+  dayOfMonthOrdinal: (day: number) =>
+    selectOrdinal(day, {
+      one: "#st",
+      two: "#nd",
+      few: "#rd",
+      other: "#th"
+    }),
   reminderCreated: () => t`Reminder created!`,
   reminderDeleted: () => t`Reminder deleted!`,
   deleteReminderTitle: () => t`Delete reminder?`,

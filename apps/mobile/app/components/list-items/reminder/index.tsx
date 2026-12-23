@@ -40,7 +40,10 @@ import AddReminder from "../../../screens/add-reminder";
 import { eSendEvent } from "../../../services/event-manager";
 import { selectItem } from "../../../stores/use-selection-store";
 import { eCloseSheet } from "../../../utils/events";
-import { toggleReminderCompleted } from "../../../utils/reminders";
+import {
+  toggleReminderCompleted,
+  toggleReminderDisabled
+} from "../../../utils/reminders";
 import { Properties } from "../../properties";
 import AppIcon from "../../ui/AppIcon";
 import { IconButton } from "../../ui/icon-button";
@@ -96,11 +99,15 @@ const ReminderItem = React.memo(
     const dateFormat = `ddd, ${db.settings.getDateFormat()}`;
     const upcomingTime =
       item.mode === "repeat" ? getUpcomingReminderTime(item) : item.date;
-    const daysAway = dayjs(upcomingTime)
+    const snoozed = !!item.snoozeUntil && item.snoozeUntil > Date.now();
+    const triggerTime =
+      snoozed && item.snoozeUntil ? item.snoozeUntil : upcomingTime;
+    const daysAway = dayjs(triggerTime)
       .startOf("day")
       .diff(dayjs().startOf("day"), "day");
-    const snoozed = !!item.snoozeUntil && item.snoozeUntil > Date.now();
-    const showPriority = priorityIcon && (!!recurringMode || snoozed || item.priority !== "urgent");
+    const showPriority =
+      priorityIcon &&
+      (!!recurringMode || snoozed || item.priority !== "urgent");
     const subtitleSegments: { text: string; strikethrough?: boolean }[] =
       item.completedAt
         ? [
@@ -121,17 +128,19 @@ const ReminderItem = React.memo(
               {
                 text: snoozed
                   ? getFormattedReminderTime(item, false)
-                  : `${upcomingTime <= Date.now() ? strings.last() : strings.upcoming()}: ${getFormattedDate(
-                      upcomingTime,
-                      "time"
-                    )}`
+                  : `${
+                      upcomingTime <= Date.now()
+                        ? strings.last()
+                        : strings.upcoming()
+                    }: ${getFormattedDate(upcomingTime, "time")}`
               },
               {
-                text: daysAway === 0
-                  ? strings.today()
-                  : daysAway === 1
-                    ? strings.tomorrow()
-                    : formatDate(upcomingTime, { dateFormat, type: "date" }),
+                text:
+                  daysAway === 0
+                    ? strings.today()
+                    : daysAway === 1
+                      ? strings.tomorrow()
+                      : formatDate(triggerTime, { dateFormat, type: "date" }),
                 strikethrough: item.disabled
               }
             ];
@@ -155,38 +164,42 @@ const ReminderItem = React.memo(
           paddingHorizontal: Spacing.LEVEL_3
         }}
       >
-        {item.mode !== "permanent" ? (
-          <Pressable
-            type="transparent"
-            hitSlop={{
-              top: Spacing.LEVEL_1_10,
-              bottom: Spacing.LEVEL_1_10,
-              left: Spacing.LEVEL_1_10,
-              right: Spacing.LEVEL_1_10
-            }}
-            onPress={() => {
-              if (selectItem(item)) return;
+        <Pressable
+          type="transparent"
+          hitSlop={{
+            top: Spacing.LEVEL_1_10,
+            bottom: Spacing.LEVEL_1_10,
+            left: Spacing.LEVEL_1_10,
+            right: Spacing.LEVEL_1_10
+          }}
+          onPress={() => {
+            if (selectItem(item)) return;
+            if (item.disabled && !item.completedAt) {
+              toggleReminderDisabled(item);
+            } else if (item.mode === "permanent") {
+              openReminder();
+            } else {
               toggleReminderCompleted(item);
-            }}
-            onLongPress={() => startSelection(item, isSheet)}
-            style={{
-              width: "auto",
-              alignSelf: "flex-start",
-              marginRight: Spacing.LEVEL_1_10
-            }}
-          >
-            <AppIcon
-              name={item.completedAt || item.disabled ? "checkbox" : "box-empty"}
-              iconFamily="notesnook"
-              color={
-                item.completedAt || item.disabled
-                  ? [colors.primary.accent, colors.primary.accentForeground]
-                  : colors.disabled.icon
-              }
-              size={AppFontSize.md}
-            />
-          </Pressable>
-        ) : null}
+            }
+          }}
+          onLongPress={() => startSelection(item, isSheet)}
+          style={{
+            width: "auto",
+            alignSelf: "flex-start",
+            marginRight: Spacing.LEVEL_1_10
+          }}
+        >
+          <AppIcon
+            name={item.completedAt || item.disabled ? "checkbox" : "box-empty"}
+            iconFamily="notesnook"
+            color={
+              item.completedAt || item.disabled
+                ? [colors.primary.accent, colors.primary.accentForeground]
+                : colors.disabled.icon
+            }
+            size={AppFontSize.md}
+          />
+        </Pressable>
 
         <View
           style={{
@@ -195,7 +208,7 @@ const ReminderItem = React.memo(
             gap: Spacing.LEVEL_1
           }}
         >
-          <View style={{ gap: 6 }}>
+          <View style={{ gap: Spacing.LEVEL_0_6 }}>
             <View
               style={{
                 flexDirection: "row",
@@ -216,7 +229,7 @@ const ReminderItem = React.memo(
 
               <IconButton
                 testID={notesnook.listitem.menu}
-                color={colors.secondary.icon}
+                color={colors.primary.icon}
                 name="dots-three"
                 iconFamily="notesnook"
                 size={AppFontSize.md}
@@ -255,7 +268,7 @@ const ReminderItem = React.memo(
                       width: Spacing.LEVEL_0,
                       height: Spacing.LEVEL_0,
                       borderRadius: 100,
-                      backgroundColor: colors.secondary.icon
+                      backgroundColor: colors.secondary.paragraph
                     }}
                   />
                 ) : null}
@@ -280,14 +293,14 @@ const ReminderItem = React.memo(
           </View>
 
           {recurringMode || showPriority ? (
-            <View style={{ flexDirection: "row", gap: 6 }}>
+            <View style={{ flexDirection: "row", gap: Spacing.LEVEL_0_6 }}>
               {recurringMode ? (
                 <View style={chipStyle}>
                   <AppIcon
                     name="arrows-clockwise"
                     iconFamily="notesnook"
                     size={AppFontSize.xs}
-                    color={colors.primary.paragraph}
+                    color={colors.primary.icon}
                   />
                   <Paragraph
                     fontSize="XS"
@@ -304,7 +317,7 @@ const ReminderItem = React.memo(
                     name={priorityIcon}
                     iconFamily="notesnook"
                     size={AppFontSize.xs}
-                    color={colors.primary.paragraph}
+                    color={colors.primary.icon}
                   />
                 </View>
               ) : null}
