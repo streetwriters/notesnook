@@ -176,17 +176,17 @@ export default function DateTimePicker({
       components={{
         IconPrev: (
           <AppIcon
-            name="chevron-left"
+            name="caret-left"
             iconFamily="notesnook"
-            size={20}
+            size={16}
             color={colors.primary.icon}
           />
         ),
         IconNext: (
           <AppIcon
-            name="chevron-right"
+            name="caret-right"
             iconFamily="notesnook"
-            size={20}
+            size={16}
             color={colors.primary.icon}
           />
         )

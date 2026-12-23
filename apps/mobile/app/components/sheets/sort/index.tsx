@@ -381,8 +381,7 @@ const Sort = ({
               flexDirection: "row",
               alignItems: "center",
               justifyContent: "space-between",
-              paddingHorizontal: Spacing.LEVEL_3,
-              paddingBottom: Spacing.LEVEL_3
+              paddingHorizontal: Spacing.LEVEL_2
             }}
           >
             <Heading fontSize="XL">{strings.groupBy()}</Heading>
@@ -392,7 +391,7 @@ const Sort = ({
             style={{
               flexDirection: "row",
               flexWrap: "wrap",
-              paddingHorizontal: Spacing.LEVEL_3,
+              paddingHorizontal: Spacing.LEVEL_2,
               gap: Spacing.LEVEL_2
             }}
           >
@@ -448,18 +447,17 @@ const Sort = ({
               flexDirection: "row",
               alignItems: "center",
               justifyContent: "space-between",
-              paddingHorizontal: Spacing.LEVEL_3,
-              paddingBottom: Spacing.LEVEL_3
+              paddingHorizontal: Spacing.LEVEL_2
             }}
           >
-            <Heading fontSize="XL">{strings.jumpToSection()}</Heading>
+            <Heading fontSize="LG">{strings.jumpToSection()}</Heading>
           </View>
 
           <View
             style={{
               flexDirection: "row",
               flexWrap: "wrap",
-              paddingHorizontal: Spacing.LEVEL_3,
+              paddingHorizontal: Spacing.LEVEL_2,
               gap: Spacing.LEVEL_2
             }}
           >

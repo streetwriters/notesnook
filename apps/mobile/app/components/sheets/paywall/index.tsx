@@ -24,7 +24,9 @@ import { useThemeColors } from "@notesnook/theme";
 import { useEffect } from "react";
 import { Platform, View } from "react-native";
 import Config from "react-native-config";
-import usePricingPlans from "../../../hooks/use-pricing-plans";
+import usePricingPlans, {
+  PlanOverView
+} from "../../../hooks/use-pricing-plans";
 import {
   eSendEvent,
   presentSheet,
@@ -132,11 +134,35 @@ export default function PaywallSheet<Tid extends FeatureId>(props: {
     pricingPlans.currentPlan.id.charAt(0).toUpperCase() +
     pricingPlans.currentPlan.id.slice(1);
 
-  const benefits = [
-    { icon: "cloud", text: strings.cloudSpace() },
+  const trialReminder = isGithubRelease
+    ? undefined
+    : Platform.OS === "ios"
+      ? strings.trialPlanConditions[1]("ios" as never)
+      : strings.googleReminderTrial();
+
+  const benefits: {
+    icon: string;
+    text: { value: string; bold?: boolean }[];
+  }[] = [
+    {
+      icon: "cloud",
+      text: [
+        {
+          value:
+            PlanOverView[
+              pricingPlans.currentPlan.id as keyof typeof PlanOverView
+            ].storage,
+          bold: true
+        },
+        { value: strings.cloudSpace() }
+      ]
+    },
     {
       icon: "table",
-      text: strings.advancedNoteTaking.map((s) => s()).join(" ")
+      text: strings.advancedNoteTaking.map((s, index) => ({
+        value: s(),
+        bold: index === 1
+      }))
     }
   ];
 
@@ -159,12 +185,13 @@ export default function PaywallSheet<Tid extends FeatureId>(props: {
         <AppIcon
           name="crown-simple"
           iconFamily="notesnook"
-          size={20}
+          size={16}
           color={colors.static.yellow}
         />
         <Paragraph
-          fontSize="SM"
-          color={colors.primary.paragraph}
+          fontSize="XS"
+          fontFamily="MEDIUM"
+          color={colors.primary.heading}
           style={{ flex: 1 }}
         >
           {strings.upgradePlanTo(planName)}
@@ -198,37 +225,54 @@ export default function PaywallSheet<Tid extends FeatureId>(props: {
               name={item.icon}
               iconFamily="notesnook"
               size={20}
-              color={colors.primary.icon}
+              color={colors.primary.paragraph}
             />
             <Paragraph
               fontSize="SM"
               color={colors.primary.paragraph}
               style={{ flex: 1 }}
             >
-              {item.text}
+              {item.text.map((part, index) => (
+                <Paragraph
+                  key={part.value}
+                  fontSize="SM"
+                  fontFamily={part.bold ? "SEMI_BOLD" : "REGULAR"}
+                  color={colors.primary.paragraph}
+                >
+                  {index > 0 ? " " : ""}
+                  {part.value}
+                </Paragraph>
+              ))}
             </Paragraph>
           </View>
         ))}
       </View>
 
-      <Paragraph fontSize="XS" color={colors.secondary.paragraph}>
-        {strings.googleReminderTrial()}
+      <Paragraph fontSize="XS" color={colors.primary.paragraph}>
+        <Paragraph
+          fontSize="XS"
+          fontFamily="SEMI_BOLD"
+          color={colors.primary.paragraph}
+        >
+          {strings.cancelAnytime()}
+        </Paragraph>
+        {trialReminder ? ` ${trialReminder}` : ""}
       </Paragraph>
 
       <View style={{ gap: Spacing.LEVEL_2, width: "100%" }}>
         <Button
           type="accent"
           title={strings.upgrade()}
-          fontSize={FontSizes.SM}
-          style={{ width: "100%", borderRadius: Radius.XS }}
+          fontSize={FontSizes.MD}
+          style={{ width: "100%", borderRadius: Radius.S }}
           onPress={onUpgrade}
         />
         {isSubscribedOnWeb ? null : (
           <Button
             type="plain-outline"
             title={strings.exploreAllPlans()}
-            fontSize={FontSizes.SM}
-            style={{ width: "100%", borderRadius: Radius.XS }}
+            fontSize={FontSizes.MD}
+            style={{ width: "100%", borderRadius: Radius.S }}
             onPress={() => {
               eSendEvent(eCloseSheet);
               Navigation.navigate("PayWall", {

@@ -63,7 +63,6 @@ import { useSettingStore } from "../../stores/use-setting-store";
 import { eOnLoadNote } from "../../utils/events";
 import { fluidTabsRef } from "../../utils/global-refs";
 import { AppFontSize } from "../../utils/size";
-import { FontSizes } from "../../common/design/font";
 
 // Frequency chips shown in the "Reminder frequency" section. "once" maps to
 // reminderMode = "once", the rest map to reminderMode = "repeat" + recurringMode.
@@ -169,7 +168,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
     }
   }, []);
   useEffect(() => {
-    if (activeReminderFeature === undefined) return;
+    if (reminder || activeReminderFeature === undefined) return;
     if (!activeReminderFeature.isAllowed) {
       presentDialog({
         title: strings.upgrade(),
@@ -261,13 +260,6 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
     });
   };
 
-  function nth(n: number) {
-    return (
-      ["st", "nd", "rd"][(((((n < 0 ? -n : n) + 90) % 100) - 10) % 10) - 1] ||
-      "th"
-    );
-  }
-
   function getSelectedDaysText(selectedDays: number[]) {
     return [...selectedDays]
       .sort((a, b) => a - b)
@@ -278,7 +270,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
         return recurringMode === "week"
           ? strings.weekDayNames[day as keyof typeof strings.weekDayNames]() +
               joinWith
-          : `${day}${nth(day)} ${joinWith}`;
+          : strings.dayOfMonthOrdinal(day) + joinWith;
       })
       .join("");
   }
@@ -353,29 +345,6 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
     }
   }
 
-  const [formVersion, setFormVersion] = useState(0);
-  const resetForm = () => {
-    const initialTitle = reminder?.title || referencedItem?.title || "";
-    const initialDescription =
-      reminder?.description || referencedItem?.headline || "";
-    formRef.current.setValue("title", initialTitle);
-    formRef.current.setValue("description", initialDescription);
-    title.current = initialTitle;
-    details.current = initialDescription;
-    setReminderMode(
-      reminder?.mode === "permanent" ? "once" : reminder?.mode || "once"
-    );
-    setAllDay(reminder?.mode === "permanent");
-    setRecurringMode(reminder?.recurringMode || "week");
-    setSelectedDays(reminder?.selectedDays || []);
-    setDate(new Date(reminder?.date || Date.now()));
-    setDateSelected(!!reminder);
-    setTimeSelected(!!reminder);
-    setDateError(undefined);
-    setSelectDayError(undefined);
-    setFormVersion((v) => v + 1);
-  };
-
   const KeyboardViewIOS = Platform.OS === "ios" ? KeyboardAvoidingView : View;
 
   return (
@@ -395,12 +364,6 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
           title={reminder ? strings.editReminder() : strings.newReminder()}
           canGoBack
           onLeftMenuButtonPress={handleBackNavigation}
-          rightButton={{
-            name: "arrow-counter-clockwise",
-            iconFamily: "notesnook",
-            size: FontSizes.MD,
-            onPress: resetForm
-          }}
           style={{
             backgroundColor: "transparent"
           }}
@@ -423,7 +386,6 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
           {/* Title + short detail */}
           <View style={{ gap: Spacing.LEVEL_2 }}>
             <FormInput
-              key={`title-${formVersion}`}
               name="title"
               validators={[validators.required(strings.titleIsRequired())]}
               formRef={formRef}
@@ -431,6 +393,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
               label={strings.title()}
               defaultValue={reminder?.title || referencedItem?.title}
               placeholder={strings.reminderTitlePlaceholder()}
+              placeholderTextColor={colors.primary.paragraph}
               fontSize={AppFontSize.sm}
               inputStyle={{
                 paddingVertical: Spacing.LEVEL_2
@@ -442,7 +405,6 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
             />
 
             <FormInput
-              key={`description-${formVersion}`}
               name="description"
               validators={[]}
               formRef={formRef}
@@ -452,6 +414,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
               }
               fwdRef={descriptionRef}
               placeholder={strings.reminderDetailsPlaceholder()}
+              placeholderTextColor={colors.primary.paragraph}
               containerStyle={{
                 maxHeight: 100
               }}
@@ -479,7 +442,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
               </Heading>
 
               <Pressable
-                type={frequencyExpanded ? "selected" : "plain-outline"}
+                type={frequencyExpanded ? "selected" : "secondary-outline"}
                 onPress={() => setFrequencyExpanded((v) => !v)}
                 style={{
                   width: "100%",
@@ -538,8 +501,10 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                             paddingHorizontal: Spacing.LEVEL_3,
                             paddingVertical: Spacing.LEVEL_1,
                             borderRadius: Radius.XS,
-                            borderWidth: selected ? 0 : 1,
-                            borderColor: colors.primary.border
+                            borderWidth: 1,
+                            borderColor: selected
+                              ? "transparent"
+                              : colors.primary.border
                           }}
                         >
                           <Paragraph
@@ -547,7 +512,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                             lineHeight="100%"
                             color={
                               selected
-                                ? colors.primary.heading
+                                ? colors.selected.paragraph
                                 : colors.secondary.paragraph
                             }
                           >
@@ -595,8 +560,10 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                                       justifyContent: "center",
                                       alignItems: "center",
                                       borderRadius: Radius.XS,
-                                      borderWidth: selected ? 0 : 1,
-                                      borderColor: colors.secondary.border
+                                      borderWidth: 1,
+                                      borderColor: selected
+                                        ? "transparent"
+                                        : colors.secondary.border
                                     }}
                                   >
                                     <Paragraph
@@ -604,7 +571,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                                       lineHeight="100%"
                                       color={
                                         selected
-                                          ? colors.primary.heading
+                                          ? colors.selected.paragraph
                                           : colors.secondary.paragraph
                                       }
                                     >
@@ -630,8 +597,10 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                                       borderRadius: Radius.XS,
                                       justifyContent: "center",
                                       alignItems: "center",
-                                      borderWidth: selected ? 0 : 1,
-                                      borderColor: colors.secondary.border
+                                      borderWidth: 1,
+                                      borderColor: selected
+                                        ? "transparent"
+                                        : colors.secondary.border
                                     }}
                                   >
                                     <Paragraph
@@ -639,7 +608,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                                       lineHeight="100%"
                                       color={
                                         selected
-                                          ? colors.primary.heading
+                                          ? colors.selected.paragraph
                                           : colors.secondary.paragraph
                                       }
                                     >
@@ -727,7 +696,9 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                             )
                           : strings.reminderRepeatsMonthly(
                               selectedDays.length
-                                ? `the ${getSelectedDaysText(selectedDays).trim()}`
+                                ? strings.reminderDaysOfMonth(
+                                    getSelectedDaysText(selectedDays)
+                                  )
                                 : strings.reminderSelectedDays(),
                               getFormattedDate(date, "time")
                             )}
@@ -762,7 +733,16 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                 borderColor: colors.secondary.border
               }}
             >
-              <Heading fontFamily="MEDIUM" fontSize="MD" lineHeight="100%">
+              <Heading
+                fontFamily="MEDIUM"
+                fontSize="MD"
+                lineHeight="100%"
+                color={
+                  moreOptionsExpanded
+                    ? colors.selected.paragraph
+                    : colors.primary.heading
+                }
+              >
                 {strings.moreOptions()}
               </Heading>
               <AppIcon
@@ -861,7 +841,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                             size={AppFontSize.md}
                             color={
                               selected
-                                ? colors.primary.heading
+                                ? colors.selected.icon
                                 : colors.secondary.icon
                             }
                           />
@@ -871,7 +851,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                             fontFamily={selected ? "MEDIUM" : "REGULAR"}
                             color={
                               selected
-                                ? colors.primary.heading
+                                ? colors.selected.paragraph
                                 : colors.secondary.paragraph
                             }
                           >
@@ -908,6 +888,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                     justifyContent: "space-between",
                     flexDirection: "row",
                     alignItems: "center",
+                    gap: Spacing.LEVEL_1,
                     paddingHorizontal: Spacing.LEVEL_2,
                     paddingVertical: Spacing.LEVEL_1_10,
                     borderRadius: Radius.XS
@@ -919,9 +900,14 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                       item: item
                     });
                   }}
-                  type="plain-outline"
+                  type="secondary-outline"
                 >
-                  <Paragraph fontSize="SM" color={colors.primary.paragraph}>
+                  <Paragraph
+                    fontSize="SM"
+                    color={colors.primary.paragraph}
+                    numberOfLines={1}
+                    style={{ flexShrink: 1 }}
+                  >
                     {item.title}
                   </Paragraph>
                   <TimeSince
@@ -951,7 +937,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
             shadowColor: "#000",
             shadowOffset: { width: 0, height: -3 },
             shadowOpacity: 0.05,
-            shadowRadius: 6.75,
+            shadowRadius: 13.5,
             elevation: 8
           }}
         >
@@ -1008,7 +994,7 @@ function DateTimeField({ value, icon, onPress }: DateTimeFieldProps) {
         name={icon}
         iconFamily="notesnook"
         size={AppFontSize.md}
-        color={colors.secondary.icon}
+        color={colors.primary.icon}
       />
     </Pressable>
   );
