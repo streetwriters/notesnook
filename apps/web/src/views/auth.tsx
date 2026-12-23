@@ -40,6 +40,7 @@ import {
   Chat,
   Email,
   RecoveryCode,
+  CaretLeft,
   CaretRight,
   Question
 } from "../components/icons";
@@ -95,6 +96,7 @@ type MFAFormData = EmailFormData & {
   secondaryMethod?: MFAMethodType;
   phoneNumber?: string;
   password?: string;
+  isCodeSent?: boolean;
 };
 
 type MFAErrorData = {
@@ -691,7 +693,7 @@ function getTexts(formData: MFAFormData) {
     sms: {
       subtitle: strings.mfaSmsSubtitle(formData.phoneNumber),
       instructions: strings.mfaSmsInstructions(),
-      selector: strings.mfaSmsSelector(),
+      selector: "I don’t have access to this phone",
       label: strings.enterSixDigitCode()
     },
     recoveryCode: {
@@ -733,6 +735,7 @@ function MFACode(props: BaseAuthComponentProps<"mfa:code">) {
     if (
       !formData ||
       !formData.selectedMethod ||
+      formData.isCodeSent ||
       formData.selectedMethod === "recoveryCode" ||
       formData.selectedMethod === "app"
     )
@@ -767,6 +770,12 @@ function MFACode(props: BaseAuthComponentProps<"mfa:code">) {
       }
       subtitle={texts.subtitle}
       openURL={openURL}
+      onGoBack={() =>
+        navigate("login", {
+          email: formData.email,
+          password: formData.password || ""
+        })
+      }
       onSubmit={async (form) => {
         const code = selectedMethod !== "recoveryCode" ? otpValue : form.code;
         if (!code || code.length < (selectedMethod !== "recoveryCode" ? 6 : 1))
@@ -989,6 +998,7 @@ function MFASelector(props: BaseAuthComponentProps<"mfa:select">) {
       title={strings.select2faMethod()}
       subtitle={strings.select2faCodeHelpText()}
       openURL={openURL}
+      onGoBack={() => navigate("mfa:code", { ...formData, isCodeSent: true })}
       onSubmit={async () => {}}
     >
       {MFAMethods.map(
@@ -1011,8 +1021,11 @@ function MFASelector(props: BaseAuthComponentProps<"mfa:select">) {
                 textAlign: "left"
               }}
               onClick={() => {
-                formData.selectedMethod = method.type;
-                navigate("mfa:code", formData);
+                navigate("mfa:code", {
+                  ...formData,
+                  selectedMethod: method.type,
+                  isCodeSent: false
+                });
               }}
             >
               <Flex
@@ -1086,6 +1099,7 @@ export type AuthFormContainerProps<
   loadForever?: boolean;
   canSkip?: boolean;
   showAgreement?: boolean;
+  onGoBack?: () => void;
   children?:
     | React.ReactNode
     | ((
@@ -1111,7 +1125,8 @@ export function AuthFormContainer<
     canSkip,
     loadForever,
     openURL,
-    showAgreement
+    showAgreement,
+    onGoBack
   } = props;
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string>();
@@ -1165,6 +1180,18 @@ export function AuthFormContainer<
           mt: 100
         }}
       >
+        {onGoBack && (
+          <Button
+            type="button"
+            variant="new_bordered"
+            data-test-id="auth-go-back"
+            onClick={onGoBack}
+            sx={{ alignSelf: "flex-start", mb: "spacing11" }}
+          >
+            <CaretLeft size={16} />
+            {strings.goBack()}
+          </Button>
+        )}
         <Flex
           sx={{
             mb: "spacing13",

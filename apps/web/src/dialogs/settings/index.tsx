@@ -920,7 +920,7 @@ function SettingItem(props: { item: Setting }) {
 }
 
 export function SelectComponent(props: Omit<DropdownSettingComponent, "type">) {
-  const { onSelectionChanged, options } = props;
+  const { onSelectionChanged, options, placeholder } = props;
   const selectedOption = usePromise(() => props.selectedOption(), [props]);
   const lastSelectedValue = useRef<string>();
   if (selectedOption.status === "fulfilled")
@@ -931,6 +931,7 @@ export function SelectComponent(props: Omit<DropdownSettingComponent, "type">) {
     <Select
       value={selectedValue}
       options={options.map((o) => ({ ...o, value: String(o.value) }))}
+      placeholder={placeholder}
       onChange={onSelectionChanged}
       menuPosition={{ align: "end", yOffset: 5 }}
       menuSx={{ minWidth: "180px" }}

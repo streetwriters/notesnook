@@ -113,6 +113,7 @@ const PasswordDialog = DialogManager.register(function PasswordDialog<
           {Object.entries<FieldProps>(inputs).map(([id, input], index) => (
             <Field
               autoFocus={index === 0}
+              placeholder={strings.enterYourPassword()}
               {...input}
               key={id}
               id={id}
@@ -120,7 +121,6 @@ const PasswordDialog = DialogManager.register(function PasswordDialog<
               data-test-id={id}
               required
               type="password"
-              placeholder={strings.enterYourPassword()}
               variant={error ? "new_input_error" : input.variant}
             />
           ))}

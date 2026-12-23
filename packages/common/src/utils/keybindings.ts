@@ -214,13 +214,13 @@ export const tiptapKeys = {
     type: "tiptap"
   },
   increaseFontSize: {
-    keys: "Mod-[",
+    keys: "Mod-]",
     description: strings.increaseFontSize,
     category: strings.editor,
     type: "tiptap"
   },
   decreaseFontSize: {
-    keys: "Mod-]",
+    keys: "Mod-[",
     description: strings.decreaseFontSize,
     category: strings.editor,
     type: "tiptap"
@@ -352,7 +352,7 @@ export const tiptapKeys = {
     type: "tiptap"
   },
   toggleSubscript: {
-    keys: "Mod-,",
+    keys: "Mod-Shift-,",
     description: strings.toggleSubscript,
     category: strings.editor,
     type: "tiptap"

@@ -19,7 +19,6 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { Text, Flex, Button, Image, Link, Box } from "@notesnook/ui";
 import {
-  CheckCircleOutline,
   Loading,
   Cloud,
   FileDoc,
@@ -1477,26 +1476,14 @@ function PlanCard({
           })}
         </Flex>
       </Flex>
-      {isCurrent ? (
-        <Flex
-          sx={{
-            alignItems: "center",
-            gap: 1,
-            ...(isDialog ? { mt: "auto" } : {})
-          }}
-        >
-          <CheckCircleOutline color="accent" size={16} />
-          <Text variant="subBody">{strings.youAreOnThisPlan()}</Text>
-        </Flex>
-      ) : (
-        <Button
-          variant={isHighlighted ? "new_accent" : "new_secondary"}
-          onClick={() => onPlanSelected(plan)}
-          sx={{ width: "100%", ...(isDialog ? { mt: "auto" } : {}) }}
-        >
-          {strings.selectPlan()}
-        </Button>
-      )}
+      <Button
+        variant={isHighlighted ? "new_accent" : "new_secondary"}
+        disabled={isCurrent}
+        onClick={() => onPlanSelected(plan)}
+        sx={{ width: "100%", ...(isDialog ? { mt: "auto" } : {}) }}
+      >
+        {isCurrent ? "Current plan" : strings.selectPlan()}
+      </Button>
     </Flex>
   );
 }

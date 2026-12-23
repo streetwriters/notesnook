@@ -51,16 +51,15 @@ export const ImporterSettings: SettingsGroup[] = [
         components: [
           {
             type: "dropdown",
-            options: [
-              { value: "", title: strings.selectNotesApp() },
-              ...ProviderFactory.getAvailableProviders().map((provider) => ({
+            placeholder: strings.selectNotesApp(),
+            options: ProviderFactory.getAvailableProviders().map(
+              (provider) => ({
                 value: provider as string,
                 title: ProviderFactory.getProvider(provider as Providers).name
-              }))
-            ],
+              })
+            ),
             selectedOption: () => useImporterStore.getState().providerId || "",
             onSelectionChanged: (value) => {
-              if (!value) return;
               importerStore.selectProvider(value as Providers);
             }
           }

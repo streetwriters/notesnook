@@ -37,6 +37,7 @@ type SelectProps = {
   menuPosition?: { align?: "start" | "end"; yOffset?: number };
   menuSx?: ThemeUIStyleObject;
   fallbackToFirst?: boolean;
+  placeholder?: string;
   id?: string;
 };
 
@@ -83,12 +84,13 @@ export function Select(props: SelectProps) {
     menuPosition,
     menuSx,
     fallbackToFirst,
+    placeholder,
     id
   } = props;
   const buttonRef = useRef<HTMLButtonElement>(null);
   const selectedTitle =
     options.find((o) => o.value === value)?.title ??
-    (fallbackToFirst ? options[0]?.title : undefined);
+    (fallbackToFirst ? options[0]?.title : placeholder);
 
   return (
     <SelectButton

@@ -32,9 +32,16 @@ class Vault {
       title: strings.createVault(),
       subtitle: strings.createVaultDesc(),
       inputs: {
-        password: { label: strings.password(), autoComplete: "new-password" }
+        password: { label: strings.password(), autoComplete: "new-password" },
+        confirmPassword: {
+          label: strings.confirmPassword(),
+          placeholder: "Confirm your password",
+          autoComplete: "new-password"
+        }
       },
-      validate: async ({ password }) => {
+      validate: async ({ password, confirmPassword }) => {
+        if (password !== confirmPassword)
+          throw new Error(strings.passwordNotMatched());
         await db.vault.create(password);
         useAppStore.getState().setIsVaultCreated(true);
         showToast("success", strings.vaultCreated());
@@ -136,15 +143,23 @@ class Vault {
       subtitle: strings.changeVaultPasswordDesc(),
       inputs: {
         oldPassword: {
-          label: strings.oldPassword(),
+          label: strings.currentPassword(),
           autoComplete: "current-password"
         },
         newPassword: {
           label: strings.newPassword(),
+          placeholder: strings.enterNewPassword(),
+          autoComplete: "new-password"
+        },
+        confirmPassword: {
+          label: strings.confirmNewPassword(),
+          placeholder: strings.confirmNewPassword(),
           autoComplete: "new-password"
         }
       },
-      validate: async ({ oldPassword, newPassword }) => {
+      validate: async ({ oldPassword, newPassword, confirmPassword }) => {
+        if (newPassword !== confirmPassword)
+          throw new Error(strings.passwordNotMatched());
         try {
           await db.vault.changePassword(oldPassword, newPassword);
         } catch (e) {

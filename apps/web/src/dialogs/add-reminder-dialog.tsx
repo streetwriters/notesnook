@@ -414,7 +414,7 @@ export const AddReminderDialog = DialogManager.register(
                   />
                   <ReminderSelect
                     id="day"
-                    label={strings.selectDate()}
+                    label={strings.selectDay()}
                     value={`${dayjs(date).date()}`}
                     options={new Array(dayjs(date).daysInMonth())
                       .fill("0")
@@ -678,7 +678,7 @@ type ReminderSectionProps = {
   children: React.ReactNode;
 };
 
-function ReminderSection(props: ReminderSectionProps) {
+export function ReminderSection(props: ReminderSectionProps) {
   const { title, children } = props;
 
   return (

@@ -19,12 +19,14 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import Dialog from "../components/dialog";
 import { Flex, Text } from "@theme-ui/components";
-import { Button } from "@notesnook/ui";
+import { useState } from "react";
 import { db } from "../common/db";
 import { Reminder } from "@notesnook/core";
 import IconTag from "../components/icon-tag";
 import { Clock, Refresh } from "../components/icons";
 import Note from "../components/note";
+import { RadioButton } from "../components/radio-button";
+import { ReminderSection } from "./add-reminder-dialog";
 import { getFormattedReminderTime, usePromise } from "@notesnook/common";
 import { BaseDialogProps, DialogManager } from "../common/dialog-manager";
 import { strings } from "@notesnook/intl";
@@ -51,6 +53,8 @@ const SNOOZE_TIMES = [
 export const ReminderPreviewDialog = DialogManager.register(
   function ReminderPreviewDialog(props: ReminderPreviewDialogProps) {
     const { reminder } = props;
+    const [snoozeTime, setSnoozeTime] =
+      useState<(typeof SNOOZE_TIMES)[number]>();
     const referencedNotes = usePromise(
       () =>
         db.relations
@@ -66,8 +70,20 @@ export const ReminderPreviewDialog = DialogManager.register(
         title={reminder.title}
         description={reminder.description}
         onClose={() => props.onClose(false)}
+        positiveButton={{
+          text: "Snooze",
+          disabled: !snoozeTime,
+          onClick: async () => {
+            if (!snoozeTime) return;
+            await db.reminders.add({
+              id: reminder.id,
+              snoozeUntil: Date.now() + snoozeTime.interval
+            });
+            props.onClose(false);
+          }
+        }}
         negativeButton={{
-          text: strings.close(),
+          text: strings.cancel(),
           onClick: () => props.onClose(false)
         }}
       >
@@ -87,38 +103,21 @@ export const ReminderPreviewDialog = DialogManager.register(
             <IconTag icon={Clock} text={getFormattedReminderTime(reminder)} />
           </Flex>
 
-          <Flex sx={{ flexDirection: "column", gap: "spacing4" }}>
-            <Text variant="body">{strings.remindMeIn()}:</Text>
-            <Flex
-              sx={{
-                alignItems: "center",
-                gap: "spacing4",
-                flexWrap: "wrap"
-              }}
-            >
+          <ReminderSection title={strings.remindMeIn()}>
+            <Flex sx={{ gap: "spacing4", flexWrap: "wrap" }}>
               {SNOOZE_TIMES.map((time) => (
-                <Button
+                <RadioButton
                   key={time.id}
-                  variant="secondary"
-                  onClick={() => {
-                    db.reminders.add({
-                      id: reminder.id,
-                      snoozeUntil: Date.now() + time.interval
-                    });
-                    props.onClose(false);
-                  }}
-                  sx={{
-                    borderRadius: 100,
-                    py: 1,
-                    px: 2,
-                    flexShrink: 0
-                  }}
-                >
-                  {time.title}
-                </Button>
+                  id={`snooze-${time.id}`}
+                  name="snooze"
+                  testId={`snooze-${time.id}`}
+                  label={time.title}
+                  selected={time.id === snoozeTime?.id}
+                  onSelect={() => setSnoozeTime(time)}
+                />
               ))}
             </Flex>
-          </Flex>
+          </ReminderSection>
           {referencedNotes &&
             referencedNotes.status === "fulfilled" &&
             referencedNotes.value.length > 0 && (

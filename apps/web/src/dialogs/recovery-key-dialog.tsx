@@ -99,26 +99,6 @@ export function SaveRecoveryKey({ recoveryKey }: { recoveryKey?: string }) {
     flash("download");
   };
 
-  const handleCopyQRCode = async () => {
-    const qrcode = document.getElementById(
-      "react-qrcode-logo"
-    ) as HTMLCanvasElement | null;
-    if (!qrcode) return;
-
-    qrcode.toBlob(async (blob) => {
-      if (!blob) return;
-
-      try {
-        await navigator.clipboard.write([
-          new ClipboardItem({ [blob.type]: blob })
-        ]);
-      } catch {
-        if (recoveryKey) await writeText(recoveryKey);
-      }
-      flash("copyQR");
-    });
-  };
-
   const handleDownloadQRCode = async () => {
     const email = (await db.user.getUser())?.email || "user";
     const qrcode = document.getElementById(
@@ -255,17 +235,6 @@ export function SaveRecoveryKey({ recoveryKey }: { recoveryKey?: string }) {
             minWidth: 0
           }}
         >
-          <Button
-            type="button"
-            variant="new_bordered"
-            onClick={handleCopyQRCode}
-            sx={{ width: "100%", justifyContent: "flex-start" }}
-          >
-            <Copy size={16} />
-            {activeButton === "copyQR"
-              ? strings.copied()
-              : strings.copyToClipboard()}
-          </Button>
           <Button
             type="button"
             variant="new_bordered"

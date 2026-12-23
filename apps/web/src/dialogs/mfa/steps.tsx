@@ -144,13 +144,14 @@ export type AuthenticatorOnNext = (authenticator: Authenticator) => void;
 export type AuthenticatorTypeOnNext = (type: AuthenticatorType) => void;
 
 export const steps = {
-  choose: (): Step<AuthenticatorOnNext> => ({
+  choose: (currentMethod?: AuthenticatorType): Step<AuthenticatorOnNext> => ({
     title: strings["2fa"](),
     description: "Select method for two-factor authentication",
     component: ({ onNext }) => (
       <ChooseAuthenticator
         onNext={onNext}
         authenticators={defaultAuthenticators}
+        currentMethod={currentMethod}
       />
     ),
     next: "setup",
@@ -222,7 +223,8 @@ export const steps = {
 
 export const fallbackSteps = {
   choose: (
-    primaryMethod: AuthenticatorType
+    primaryMethod: AuthenticatorType,
+    currentMethod?: AuthenticatorType
   ): FallbackStep<AuthenticatorOnNext> => ({
     title: strings.addFallback2faMethod(),
     description: strings.addFallback2faMethodDesc(),
@@ -232,6 +234,7 @@ export const fallbackSteps = {
         authenticators={defaultAuthenticators.filter(
           (i) => i !== primaryMethod
         )}
+        currentMethod={currentMethod}
       />
     ),
     next: "setup",
@@ -276,12 +279,13 @@ export const fallbackSteps = {
 
 type ChooseAuthenticatorProps = StepComponentProps<AuthenticatorOnNext> & {
   authenticators: AuthenticatorType[];
+  currentMethod?: AuthenticatorType;
 };
 
 function ChooseAuthenticator(props: ChooseAuthenticatorProps) {
   const [selected, setSelected] = useSessionState("selectedAuthenticator", 0);
   const sms2FAFeature = useIsFeatureAvailable("sms2FA");
-  const { authenticators, onNext } = props;
+  const { authenticators, currentMethod, onNext } = props;
   const filteredAuthenticators = authenticators
     .map((a) => Authenticators.find((auth) => auth.type === a))
     .filter((a) => !!a) as Authenticator[];
@@ -374,6 +378,23 @@ function ChooseAuthenticator(props: ChooseAuthenticatorProps) {
                     }}
                   >
                     {strings.recommended()}
+                  </Text>
+                ) : null}
+                {auth.type === currentMethod ? (
+                  <Text
+                    as="span"
+                    variant={"subBody"}
+                    sx={{
+                      border: "1px solid var(--border)",
+                      color: "paragraph",
+                      px: "spacing2",
+                      py: "spacing1",
+                      borderRadius: "50px",
+                      fontSize: "caption",
+                      fontWeight: 400
+                    }}
+                  >
+                    Current
                   </Text>
                 ) : null}
               </Flex>
