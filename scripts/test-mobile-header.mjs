@@ -14,15 +14,15 @@ const url = process.env.APPO_TEST_URL || "http://127.0.0.1:4179/";
 
 async function checkHeader(title) {
   const editor = page.locator(".mobile-editor-pane.pane-active");
-  await editor.locator('[data-test-id="editor-title"]').waitFor();
+  await editor.locator('.editorTitle').waitFor();
   await page.waitForFunction((expected) => {
     const title = document.querySelector(
-      '.mobile-editor-pane.pane-active [data-test-id="editor-title"]'
+      '.mobile-editor-pane.pane-active .editorTitle'
     );
     return title?.value === expected;
   }, title);
   await page.waitForTimeout(500);
-  const box = await page.locator('[data-test-id="journal-bar"]').boundingBox();
+  const box = await page.locator('[role="banner"]').boundingBox();
   const version = await page.locator("#appo-version").innerText();
   const viewport = await page.evaluate(() => ({
     height: window.visualViewport?.height || window.innerHeight,
@@ -50,7 +50,7 @@ try {
   await page.getByText("Crea quaderno locale", { exact: true }).click();
   await page.locator("#new-passphrase").fill("Local-test-only-2026!");
   await page.locator("#confirm-passphrase").fill("Local-test-only-2026!");
-  await page.locator('[data-test-id="setup-passphrase-submit"]').click();
+  await page.locator('button:has-text("Lock my journal")').click();
   await page.locator("#journal-name").fill("Collaudo iPhone", { timeout: 90000 });
   await page.getByRole("button", { name: "Continue" }).click();
   await addNote("Prima nota");
@@ -63,7 +63,7 @@ try {
   await checkHeader("Prima nota");
   console.log("WebKit iPhone: intestazione visibile all'apertura, riapertura e rotazione.");
 } catch (error) {
-  console.error("Titoli editor", await page.locator('[data-test-id="editor-title"]').evaluateAll((els) => els.map((el) => ({ value: el.value, pane: el.closest(".mobile-editor-pane")?.className }))));
+  console.error("Titoli editor", await page.locator('.editorTitle').evaluateAll((els) => els.map((el) => ({ value: el.value, pane: el.closest(".mobile-editor-pane")?.className }))));
   console.error("Pagina", (await page.locator("body").innerText()).slice(0, 1800));
   throw error;
 } finally {
