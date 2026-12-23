@@ -1,6 +1,6 @@
 # Appojournal HQ
 
-Appojournal è un diario ad albero per il browser, derivato da [Notesnook](https://github.com/streetwriters/notesnook). Il fork aggiunge un’esperienza di scrittura orientata ai quaderni, account approvati dall’amministratore, sincronizzazione cifrata e strumenti di backup. Questa guida descrive la linea HQ fino alla versione 1.23 Gioia.
+Appojournal è un diario ad albero per il browser, derivato da [Notesnook](https://github.com/streetwriters/notesnook). Il fork aggiunge un’esperienza di scrittura orientata ai quaderni, account approvati dall’amministratore, sincronizzazione cifrata e strumenti di backup. Questa guida descrive la linea HQ fino alla versione 1.24 Felicità.
 
 ## Accessi
 
@@ -29,11 +29,15 @@ Il numero di versione e il nome in codice sono visibili nell’app. Se un’inst
 
 L’email è il nome dell’account. La registrazione può richiedere un codice di verifica inviato via email. Un nuovo account resta in attesa dell’approvazione dell’amministratore. Il pannello permette di invitare utenti, gestire gli inviti, abilitare o sospendere account e richiedere l’invio delle istruzioni per recuperare la password. La sospensione invalida l’accesso online.
 
+Nel pannello autonomo /hq il comando **Aggiungi utente** apre il modulo di invito. L’elenco consente di cercare e filtrare gli account, approvarli, sospenderli, riattivarli e inviare le istruzioni di recupero quando disponibili. La versione è visibile nell’intestazione del pannello. Dalle impostazioni del diario, **Apri pannello gestione utenti** apre la stessa pagina.
+
 Il servizio email usa Resend. Il recupero invia un collegamento alla pagina dedicata e richiede la chiave di recupero creata sul dispositivo. L’email da sola non decifra i quaderni. Anche per l’amministratore valgono le procedure di recupero disponibili nel pannello. Better Auth gestisce l’autenticazione e le sessioni con il supporto delle chiavi derivate sul dispositivo. Il pannello ha una sessione separata.
 
 ## Cifratura e condivisione
 
 La password viene usata sul dispositivo per derivare chiavi distinte. Il server riceve materiale di autenticazione derivato e conserva verificatori e chiavi cifrate. I contenuti sincronizzati e i nomi dei quaderni sono cifrati prima dell’invio. Il server vede alcuni metadati, fra cui email, dimensioni, tempi di aggiornamento e relazioni di condivisione. La protezione dipende anche dalla sicurezza del dispositivo e del codice servito dal sito.
+
+Per condividere un quaderno online, aprire **Quaderni**, scegliere il quaderno corrente e premere **Condividi**. Cercare l’email di ciascun account registrato e abilitato, confrontare il codice di sicurezza e scegliere solo lettura oppure lettura e scrittura. Il destinatario accetta l’invito dalla lista dei quaderni condivisi. Il proprietario può cambiare il ruolo o interrompere la condivisione. Gli account in attesa o sospesi non possono ricevere nuovi inviti. La sospensione del proprietario impedisce l’accesso online al quaderno condiviso.
 
 I quaderni online possono essere condivisi con account autorizzati in lettura o in lettura e scrittura. La chiave del quaderno viene protetta per ciascun destinatario. La revoca richiede la rotazione della chiave per le modifiche successive. Le copie già ricevute dal destinatario rimangono sul suo dispositivo. La sincronizzazione e la risoluzione dei conflitti avvengono con logica client e controlli di autorizzazione sul server.
 
@@ -74,7 +78,7 @@ Servono Node.js 22, npm e le dipendenze del monorepo. Dalla radice del repositor
 npm ci --ignore-scripts
 node scripts/bootstrap.mjs --scope=web
 npm ci --prefix servers/sync --ignore-scripts
-npm run build:hq -- build/hq-1.23
+npm run build:hq -- build/hq-1.24
 ```
 
 La cartella di destinazione deve essere vuota. Per una nuova versione eseguire `npm run version:appo:next` e usare una nuova cartella. La build genera `_worker.js`, `_routes.json`, `_headers`, la pagina di avvio e `app-release.json`. Distribuire il contenuto della cartella sul progetto Pages HQ. Il progetto deve avere il binding D1 `DB` e i segreti email configurati. Il Worker di backup deve puntare allo stesso D1, con cron orario e accesso pubblico disabilitato. Il modello di configurazione è in `servers/sync/backup-worker.wrangler.toml.example`.

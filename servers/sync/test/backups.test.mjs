@@ -42,19 +42,20 @@ test("scheduled snapshots obey retention and preserve encrypted records", async 
     }
   };
   try {
-    const first = await createBackup(db, true);
+    const start = Date.now();
+    const period = 5 * 3600000;
+    const first = await createBackup(db, true, start);
     assert.ok(first);
-    assert.equal(await createBackup(db, true), null);
-    sql.exec("UPDATE backup_settings SET keep_count=2,last_success=0; UPDATE items SET data='cipher-two'");
-    const second = await createBackup(db, true);
+    assert.equal(await createBackup(db, true, start), null);
+    sql.exec("UPDATE backup_settings SET keep_count=2; UPDATE items SET data='cipher-two'");
+    const second = await createBackup(db, true, start + period);
     assert.notEqual(first, second);
     assert.equal(sql.prepare("SELECT data FROM backup_items WHERE run_id=?").get(first).data, "cipher-one");
-    sql.exec("UPDATE backup_settings SET last_success=0");
-    const third = await createBackup(db, true);
+    const third = await createBackup(db, true, start + 2 * period);
     assert.ok(third);
     assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM backup_runs").get().n, 2);
     sql.exec("UPDATE backup_settings SET enabled=0,last_success=0");
-    assert.equal(await createBackup(db, true), null);
+    assert.equal(await createBackup(db, true, start + 3 * period), null);
     sql.exec("DELETE FROM users WHERE id=1");
     assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM backup_items").get().n, 0);
   } finally { sql.close(); }

@@ -75,6 +75,11 @@ class OnlineSyncStore extends BaseStore<OnlineSyncStore> {
   journals: JournalEntry[] = [];
   loaded = false;
 
+  refreshPermission = async () => {
+    const state = await db.appoSync.getState();
+    this.set({ role: state?.owner ? state.role : undefined });
+  };
+
   /** Runs once after the database opens. */
   init = async () => {
     const journalId = await getActiveJournalId();

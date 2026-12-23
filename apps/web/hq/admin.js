@@ -18,6 +18,8 @@ function signIn(message = "") {
   el("invite-list").replaceChildren();
   el("invite-email").value = "";
   el("invite-message").textContent = "";
+  el("users-message").textContent = "";
+  el("summary").textContent = "";
   el("backup-list").replaceChildren();
   el("backup-run").replaceChildren();
   el("backup-selected").textContent = "Seleziona un backup da scaricare.";
@@ -39,14 +41,24 @@ async function request(path, method = "GET", body) {
     signIn();
     return null;
   }
-  if (!res.ok)
-    throw new Error(
-      res.status === 429
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    const messages = {
+      account_exists: "Questa email è già associata a un account. Cercalo nell’elenco per gestirlo.",
+      email_unavailable: "Il servizio email non è disponibile. Controlla la configurazione Resend.",
+      invalid_email: "Inserisci un indirizzo email valido.",
+      invite_missing: "L’invito non esiste più. Aggiorna l’elenco."
+    };
+    const failure = new Error(
+      messages[data.error] || (res.status === 429
         ? "Troppi tentativi. Riprova più tardi."
         : res.status === 401 || res.status === 403
-        ? "Verifica le credenziali e i permessi di amministratore."
-        : "Operazione non riuscita. Riprova."
+        ? "Verifica la sessione e i permessi di amministratore."
+        : "Operazione non riuscita. Riprova.")
     );
+    failure.code = data.error;
+    throw failure;
+  }
   return res.json();
 }
 function text(tag, s, cls = "") {
@@ -59,10 +71,10 @@ function render() {
   const list = el("rows");
   list.replaceChildren();
   el("summary").textContent =
-    users.length +
-    " account · " +
+    users.length + " account · " +
     users.filter((u) => u.status === "pending").length +
-    " in attesa";
+    " in attesa · " + users.filter((u) => u.status === "active").length +
+    " attivi · " + users.filter((u) => u.status === "suspended").length + " sospesi";
   for (const u of users) {
     if (
       !u.email.includes(el("search").value.trim().toLowerCase()) ||
@@ -77,7 +89,8 @@ function render() {
         "small",
         (u.isAdmin ? "Amministratore · " : "") +
           "Dal " +
-          new Date(u.createdAt).toLocaleDateString("it-IT")
+          new Date(u.createdAt).toLocaleDateString("it-IT") +
+          " · Quaderni " + u.journals
       )
     );
     row.append(info, text("span", labels[u.status], "badge " + u.status));
@@ -159,7 +172,18 @@ async function loadInvites() {
     const info = text("div", "");
     info.append(text("b", invite.email), text("small", "In attesa di registrazione"));
     const resend = text("button", "Invia di nuovo");
+    const copy = text("button", "Copia collegamento");
     const cancel = text("button", "Revoca invito", "danger");
+    copy.onclick = async () => {
+      const link = new URL("/hq?registrati=1", location.origin);
+      link.hash = new URLSearchParams({ email: invite.email }).toString();
+      try {
+        await navigator.clipboard.writeText(link.href);
+        el("invite-message").textContent = "Collegamento copiato per " + invite.email + ".";
+      } catch {
+        el("invite-message").textContent = "Copia non disponibile in questo browser. Usa Invia di nuovo.";
+      }
+    };
     resend.onclick = async () => {
       resend.disabled = true;
       try {
@@ -180,7 +204,7 @@ async function loadInvites() {
       } catch (e) { el("invite-message").textContent = e.message; }
       finally { cancel.disabled = false; }
     };
-    row.append(info, resend, cancel);
+    row.append(info, copy, resend, cancel);
     list.append(row);
   }
 }
@@ -197,22 +221,40 @@ el("invite-form").onsubmit = async (e) => {
       ? "Invito inviato a " + email + "."
       : "Invito creato. Email non inviata, puoi riprovare dall’elenco.";
   } catch (e) {
-    el("invite-message").textContent = "Impossibile aggiungere l’invito. Verifica che l’account non esista già e riprova.";
+    el("invite-message").textContent = e.message;
+    if (e.code === "account_exists") {
+      el("search").value = email;
+      el("filter").value = "";
+      render();
+    }
   } finally { button.disabled = false; }
 };
 function error(e) {
-  el("message").textContent = e.message;
+  const target = el("panel").hidden ? "message" : "users-message";
+  el(target).textContent = e.message;
+}
+function showPanel() {
+  el("login").hidden = true;
+  el("panel").hidden = el("logout").hidden = false;
+  el("message").textContent = "";
 }
 async function load() {
   const current = ++version;
-  const data = await request("admin/users");
+  let data;
+  try {
+    data = await request("admin/users");
+  } catch (e) {
+    // Un errore nell'elenco non deve nascondere il comando per gli inviti
+    // quando la sessione amministrativa è già stata verificata.
+    if (!el("panel").hidden) { error(e); return; }
+    throw e;
+  }
   if (!data || current !== version) return;
   users = data.users.sort(
     (a, b) => Number(b.status === "pending") - Number(a.status === "pending")
   );
-  el("login").hidden = true;
-  el("message").textContent = "";
-  el("panel").hidden = el("logout").hidden = false;
+  showPanel();
+  el("users-message").textContent = "";
   render();
   loadInvites().catch(() => { el("invite-message").textContent = "Impossibile caricare gli inviti."; });
   loadBackups().catch(backupError);
@@ -342,6 +384,7 @@ el("login").onsubmit = async (e) => {
       salt
     );
     await request("admin/login", "POST", { username, authKey });
+    showPanel();
     await load();
   } catch (e) {
     error(e);
@@ -361,6 +404,10 @@ el("logout").onclick = async () => {
   }
 };
 el("refresh").onclick = () => load().catch(error);
+el("add-user").onclick = () => {
+  el("invite-card").scrollIntoView({ block: "start" });
+  el("invite-email").focus({ preventScroll: true });
+};
 el("search").oninput = el("filter").onchange = render;
 window.addEventListener("pagehide", () => signIn());
 window.addEventListener("pageshow", (e) => {

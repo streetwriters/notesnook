@@ -19,6 +19,9 @@
       header {
         background: #102a43;
         color: white;
+        position: sticky;
+        top: 0;
+        z-index: 2;
       }
       nav,
       main {
@@ -47,6 +50,38 @@
       nav span {
         color: #8fddc8;
         margin-right: 8px;
+      }
+      #release-label {
+        display: inline-block;
+        margin-top: 4px;
+        padding: 2px 9px;
+        border: 1px solid #6c9eac;
+        border-radius: 20px;
+        color: #b8efdf;
+        font-size: 13px;
+        font-weight: 650;
+      }
+      #invite-card {
+        scroll-margin-top: 120px;
+      }
+      #invite-form input {
+        width: 100%;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+      #users-message, #invite-message {
+        color: #435b72;
+        overflow-wrap: anywhere;
+      }
+      @media (max-width: 560px) {
+        nav, main { padding-left: 14px; padding-right: 14px; }
+        main { padding-top: 24px; }
+        .row { padding: 14px; }
+        .actions button { min-height: 42px; }
       }
       h1 {
         font-size: clamp(28px, 5vw, 36px);
@@ -196,7 +231,7 @@
       <nav>
         <div>
           <strong><span>HQ</span> Digireale</strong>
-          <div id="release-label" style="font-size:13px;color:#8fddc8"></div>
+          <div id="release-label">Appojournal v__APPO_VERSION__</div>
         </div>
         <div class="line">
           <a href="/hq?app=1">Apri il diario ↗</a
@@ -224,24 +259,28 @@
       <section id="panel" hidden>
         <div class="line">
           <h1>Gestione utenti</h1>
-          <button id="refresh">Aggiorna elenco</button>
+          <div class="actions">
+            <button id="add-user" type="button" class="primary">Aggiungi utente</button>
+            <button id="refresh" type="button">Aggiorna elenco</button>
+          </div>
         </div>
         <p>
           Approva gli account, gestisci l’accesso e invia agli utenti il collegamento
           per recuperare la password.
         </p>
-        <div class="card" style="padding:20px;margin:16px 0">
+        <div class="card" id="invite-card" style="padding:20px;margin:16px 0">
           <h2 style="margin-top:0">Aggiungi utente</h2>
           <p>Invita una persona tramite email. Dopo la verifica dell’indirizzo potrà accedere con la propria password.</p>
           <form id="invite-form" style="max-width:none;padding:0">
             <label for="invite-email">Email del nuovo utente</label>
-            <input id="invite-email" type="email" autocomplete="email" required />
+            <input id="invite-email" type="email" autocomplete="email" placeholder="nome@esempio.it" required />
             <button class="primary" id="invite-submit" type="submit">Aggiungi e invia invito</button>
           </form>
           <p id="invite-message" role="status" aria-live="polite"></p>
           <div id="invite-list"></div>
         </div>
         <div id="summary" aria-live="polite"></div>
+        <p id="users-message" role="status" aria-live="polite"></p>
         <div class="line" id="tools">
           <input
             type="search"

@@ -32,8 +32,8 @@ type Role = "read" | "write";
 type Found = { email: string; publicKey: string; code: string };
 
 const ROLE_LABEL: Record<Role, string> = {
-  read: "Can read",
-  write: "Can read and write"
+  read: "Solo lettura",
+  write: "Lettura e scrittura"
 };
 
 /**
@@ -90,7 +90,7 @@ export const ShareJournalDialog = DialogManager.register(
       setBusy("invite");
       try {
         await db.appoSync.shareJournal(found, role, name);
-        showToast("success", `Invite sent to ${found.email}`);
+        showToast("success", `Invito inviato a ${found.email}`);
         setFound(undefined);
         setEmail("");
         await load();
@@ -116,11 +116,11 @@ export const ShareJournalDialog = DialogManager.register(
 
     const remove = async (member: JournalMember) => {
       const ok = await ConfirmDialog.show({
-        title: `Stop sharing with ${member.email}?`,
+        title: `Interrompere la condivisione con ${member.email}?`,
         message:
-          "They can no longer open this journal online. The journal gets a new key, so what you write from now on stays out of their reach. A copy already on their device stays there.",
-        positiveButtonText: "Stop sharing",
-        negativeButtonText: "Cancel"
+          "La persona perderà l’accesso online. Il quaderno riceverà una nuova chiave. Le copie già presenti sui dispositivi restano disponibili.",
+        positiveButtonText: "Interrompi condivisione",
+        negativeButtonText: "Annulla"
       });
       if (!ok) return;
       setBusy(member.email);
@@ -138,16 +138,16 @@ export const ShareJournalDialog = DialogManager.register(
       <Dialog
         testId="share-journal-dialog"
         isOpen={true}
-        title={`Share ${name}${JOURNAL_EXTENSION}`}
-        description="Invite other Appojournal accounts by their email address. The journal stays end-to-end encrypted: only the people you invite get its key."
+        title={`Condividi ${name}${JOURNAL_EXTENSION}`}
+        description="Invita più account registrati e abilitati tramite email. La chiave del quaderno viene cifrata per ogni persona invitata."
         onClose={() => onClose(false)}
-        negativeButton={{ text: "Close", onClick: () => onClose(false) }}
+        negativeButton={{ text: "Chiudi", onClick: () => onClose(false) }}
         width={560}
       >
         <Flex sx={{ alignItems: "flex-end", gap: 1 }}>
           <Field
             id="share-email"
-            label="Email of the person to invite"
+            label="Email della persona da invitare"
             type="email"
             autoFocus
             autoCapitalize="none"
@@ -170,7 +170,7 @@ export const ShareJournalDialog = DialogManager.register(
             onClick={find}
             sx={{ mb: "2px" }}
           >
-            {busy === "find" ? <Loading size={14} /> : "Find"}
+            {busy === "find" ? <Loading size={14} /> : "Cerca"}
           </Button>
         </Flex>
 
@@ -204,9 +204,8 @@ export const ShareJournalDialog = DialogManager.register(
               {found.email}
             </Text>
             <Text variant="subBody" sx={{ display: "block", mt: 1 }}>
-              Their security code. Ask them to read theirs from Settings &gt;
-              Storage and sync; if it is the same, the invite goes to the right
-              person:
+              Verifica il codice di sicurezza con la persona invitata.
+              Può trovarlo nelle impostazioni di archiviazione e sincronizzazione.
             </Text>
             <Code value={found.code} />
             <Button
@@ -219,7 +218,7 @@ export const ShareJournalDialog = DialogManager.register(
               {busy === "invite" ? (
                 <Loading size={14} />
               ) : (
-                `Invite (${ROLE_LABEL[role].toLowerCase()})`
+                `Invita · ${ROLE_LABEL[role]}`
               )}
             </Button>
           </Box>
@@ -232,12 +231,12 @@ export const ShareJournalDialog = DialogManager.register(
         )}
 
         <Text variant="subtitle" mt={3} mb={1} sx={{ display: "block" }}>
-          Shared with
+          Persone con accesso
         </Text>
         {!members ? (
           <Loading size={16} />
         ) : members.length === 0 ? (
-          <Text variant="subBody">Nobody yet. Only you can open it.</Text>
+          <Text variant="subBody">Nessuna persona invitata.</Text>
         ) : (
           <Flex sx={{ flexDirection: "column", gap: 1 }}>
             {members.map((m) => (
@@ -267,14 +266,14 @@ export const ShareJournalDialog = DialogManager.register(
                   </Text>
                   <Text variant="subBody" sx={{ display: "block" }}>
                     {m.status === "pending"
-                      ? "Invited, not accepted yet"
-                      : "Accepted"}
-                    {m.code ? ` · code ${m.code}` : ""}
+                      ? "Invito in attesa"
+                      : "Accettato"}
+                    {m.code ? ` · codice ${m.code}` : ""}
                   </Text>
                 </Box>
                 <Button
                   variant="secondary"
-                  title="Change permission"
+                  title="Cambia permesso"
                   disabled={!!busy}
                   onClick={() =>
                     changeRole(m, m.role === "read" ? "write" : "read")
@@ -288,7 +287,7 @@ export const ShareJournalDialog = DialogManager.register(
                 </Button>
                 <Button
                   variant="secondary"
-                  title="Stop sharing"
+                  title="Interrompi condivisione"
                   disabled={!!busy}
                   onClick={() => remove(m)}
                 >
@@ -301,7 +300,7 @@ export const ShareJournalDialog = DialogManager.register(
 
         {myCode && (
           <Text variant="subBody" mt={3} sx={{ display: "block" }}>
-            Your security code, for them to compare: <b>{myCode}</b>
+            Il tuo codice di sicurezza per il confronto <b>{myCode}</b>
           </Text>
         )}
       </Dialog>
@@ -334,9 +333,9 @@ function message(e: unknown) {
 function friendly(e: unknown) {
   const code = (e as { code?: string })?.code;
   if (code === "no_such_user")
-    return "There is no Appojournal account with this email. Ask them to create one first (Settings > Storage and sync).";
+    return "Account non trovato o non abilitato. Chiedi alla persona di registrarsi e attendere l’abilitazione.";
   if (code === "user_has_no_keys")
-    return "This account has not been opened since sharing was added. Ask them to open Appojournal and sign in once, then try again.";
-  if (code === "cannot_share_with_self") return "That is your own account.";
+    return "La persona deve aprire Appojournal e accedere una volta per inizializzare le chiavi di condivisione.";
+  if (code === "cannot_share_with_self") return "Questa è la tua email.";
   return message(e);
 }

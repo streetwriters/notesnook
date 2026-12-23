@@ -76,10 +76,14 @@ export async function push(
   const placeholders = list.map(() => "?").join(",");
   const existing = await db
     .prepare(
-      `SELECT id, size FROM items WHERE user_id = ? AND id IN (${placeholders})`
+      `SELECT id, size, space FROM items WHERE user_id = ? AND id IN (${placeholders})`
     )
     .bind(ownerId, ...list.map((i) => i.id))
-    .all<{ id: string; size: number }>();
+    .all<{ id: string; size: number; space: string }>();
+  // Gli ID sono univoci per account. Un collaboratore non deve poter
+  // sovrascrivere un elemento appartenente a un altro quaderno.
+  if (existing.results.some((item) => item.space !== space))
+    throw new HttpError(403, "wrong_journal");
   const oldSizes = new Map(existing.results.map((r) => [r.id, r.size]));
   let delta = 0;
   for (const item of list)

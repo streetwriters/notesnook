@@ -110,14 +110,12 @@ export const JournalsDialog = DialogManager.register(function JournalsDialog(
 
   const acceptShare = async (share: SharedJournal) => {
     const ok = await ConfirmDialog.show({
-      title: `Join ${share.name}${JOURNAL_EXTENSION}?`,
-      message: `${share.owner} shares this journal with you (${
-        share.role === "read" ? "read only" : "you can read and write"
-      }). Their security code is ${
-        share.ownerCode
-      }. Compare it with them (by phone or in person): if it is the same, the invite really comes from them.`,
-      positiveButtonText: "Accept and open",
-      negativeButtonText: "Not now"
+      title: `Aprire ${share.name}${JOURNAL_EXTENSION}?`,
+      message: `${share.owner} condivide questo quaderno con te (${
+        share.role === "read" ? "solo lettura" : "lettura e scrittura"
+      }). Il suo codice di sicurezza è ${share.ownerCode}. Confrontalo con il proprietario per verificare l’identità di chi ti invita.`,
+      positiveButtonText: "Accetta e apri",
+      negativeButtonText: "Non ora"
     });
     if (!ok) return;
     setBusy(shareKey(share.owner, share.space));
@@ -141,13 +139,13 @@ export const JournalsDialog = DialogManager.register(function JournalsDialog(
     const pending = share.status === "pending";
     const ok = await ConfirmDialog.show({
       title: pending
-        ? `Decline the invite to ${share.name}${JOURNAL_EXTENSION}?`
-        : `Leave ${share.name}${JOURNAL_EXTENSION}?`,
+        ? `Rifiutare l’invito a ${share.name}${JOURNAL_EXTENSION}?`
+        : `Lasciare ${share.name}${JOURNAL_EXTENSION}?`,
       message: pending
-        ? `${share.owner} can invite you again later.`
-        : `You can no longer open it online. A copy on this device stays until you remove it. ${share.owner} can invite you again.`,
-      positiveButtonText: pending ? "Decline" : "Leave",
-      negativeButtonText: "Cancel"
+        ? `${share.owner} potrà invitarti di nuovo.`
+        : `Non potrai più aprirlo online. La copia sul dispositivo rimane finché non la rimuovi. ${share.owner} potrà invitarti di nuovo.`,
+      positiveButtonText: pending ? "Rifiuta" : "Lascia",
+      negativeButtonText: "Annulla"
     });
     if (!ok) return;
     await db.appoSync.leaveShare(share.owner, share.space);
@@ -332,8 +330,8 @@ export const JournalsDialog = DialogManager.register(function JournalsDialog(
                 title={name + JOURNAL_EXTENSION}
                 subtitle={
                   j.online?.owner
-                    ? `Shared by ${j.online.owner} · ${
-                        j.online.role === "read" ? "read only" : "you can write"
+                    ? `Condiviso da ${j.online.owner} · ${
+                        j.online.role === "read" ? "solo lettura" : "lettura e scrittura"
                       }`
                     : j.online
                     ? `Online · ${j.online.username}`
@@ -347,14 +345,14 @@ export const JournalsDialog = DialogManager.register(function JournalsDialog(
                       <Button
                         id="share-journal"
                         variant="accent"
-                        title="Share with other accounts"
+                        title="Condividi con altri account"
                         onClick={async () => {
                           await ShareJournalDialog.show({ name });
                           await useOnlineSyncStore.getState().refresh();
                         }}
                         sx={{ display: "flex", alignItems: "center", gap: 1 }}
                       >
-                        <Share size={14} color="white" /> Share
+                        <Share size={14} color="white" /> Condividi
                       </Button>
                     )}
                     {!currentOwner && (
@@ -402,7 +400,7 @@ export const JournalsDialog = DialogManager.register(function JournalsDialog(
         shares.length > 0 && (
           <>
             <Text variant="subtitle" mt={3} mb={1}>
-              Shared with you
+              Condivisi con te
             </Text>
             <Flex sx={{ flexDirection: "column", gap: 1 }}>
               {shares.map((share) => {
@@ -415,11 +413,11 @@ export const JournalsDialog = DialogManager.register(function JournalsDialog(
                     id={`shared-${share.owner}-${share.space}`}
                     icon={<Share size={18} />}
                     title={share.name + JOURNAL_EXTENSION}
-                    subtitle={`${pending ? "Invite from" : "Shared by"} ${
+                    subtitle={`${pending ? "Invito da" : "Condiviso da"} ${
                       share.owner
                     } · ${
-                      share.role === "read" ? "read only" : "you can write"
-                    }${here ? " · on this device" : ""}`}
+                      share.role === "read" ? "solo lettura" : "lettura e scrittura"
+                    }${here ? " · su questo dispositivo" : ""}`}
                   >
                     {pending ? (
                       <Button
@@ -427,7 +425,7 @@ export const JournalsDialog = DialogManager.register(function JournalsDialog(
                         disabled={!!busy}
                         onClick={() => acceptShare(share)}
                       >
-                        {busy === key ? <Loading size={14} /> : "Accept"}
+                        {busy === key ? <Loading size={14} /> : "Accetta"}
                       </Button>
                     ) : (
                       !here && (
@@ -441,7 +439,7 @@ export const JournalsDialog = DialogManager.register(function JournalsDialog(
                             <Loading size={14} />
                           ) : (
                             <>
-                              <Download size={14} color="white" /> Open here
+                              <Download size={14} color="white" /> Apri qui
                             </>
                           )}
                         </Button>
@@ -449,11 +447,11 @@ export const JournalsDialog = DialogManager.register(function JournalsDialog(
                     )}
                     <Button
                       variant="secondary"
-                      title={pending ? "Decline" : "Leave this journal"}
+                      title={pending ? "Rifiuta" : "Lascia il quaderno"}
                       disabled={!!busy}
                       onClick={() => leaveShare(share)}
                     >
-                      {pending ? "Decline" : <Trash size={14} />}
+                      {pending ? "Rifiuta" : <Trash size={14} />}
                     </Button>
                   </Row>
                 );
@@ -499,7 +497,7 @@ export const JournalsDialog = DialogManager.register(function JournalsDialog(
                           <Loading size={14} />
                         ) : (
                           <>
-                            <Download size={14} color="white" /> Open here
+                            <Download size={14} color="white" /> Apri qui
                           </>
                         )}
                       </Button>

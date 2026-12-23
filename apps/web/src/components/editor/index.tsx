@@ -44,6 +44,7 @@ import {
   store as appstore
 } from "../../stores/app-store";
 import { useStore as useUserStore } from "../../stores/user-store";
+import { useStore as useOnlineSyncStore } from "../../stores/online-sync-store";
 import { useStore as useSearchStore } from "../../stores/search-store";
 import { AppEventManager, AppEvents } from "../../common/app-events";
 import { FlexScrollContainer } from "../scroll-container";
@@ -517,12 +518,15 @@ export function Editor(props: EditorProps) {
     onContentChange,
     onPreviewDocument
   } = props;
-  const { readonly, headless, spellcheck } = options || {
+  const sharedReadOnly = useOnlineSyncStore((s) => !!s.owner && s.role === "read");
+  const { headless, spellcheck } = options || {
     headless: false,
     readonly: false,
     focusMode: false,
     spellcheck: false
   };
+  // Il ruolo del quaderno prevale sulle preferenze della singola nota.
+  const readonly = sharedReadOnly || !!options?.readonly;
   const saveSessionContentIfNotSaved = useEditorStore(
     (store) => store.saveSessionContentIfNotSaved
   );

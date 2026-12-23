@@ -201,9 +201,15 @@ export const OnlineSyncSettings: SettingsGroup[] = [
         components: [
           {
             type: "button",
-            title: "Gestisci utenti",
+            title: "Apri pannello gestione utenti",
             variant: "secondary",
             action: async () => {
+              // HQ usa il pannello autonomo con sessione amministrativa,
+              // che comprende inviti, recupero password e backup.
+              if (IS_HQ_RELEASE) {
+                window.open("/hq?panel=1", "_blank", "noopener,noreferrer");
+                return;
+              }
               const { AdminAccountsDialog } = await import(
                 "../admin-accounts-dialog"
               );

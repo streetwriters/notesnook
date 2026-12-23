@@ -97,7 +97,13 @@ class AppStore extends BaseStore<AppStore> {
     this.get().sync({ type: "full" });
 
     db.eventManager.subscribe(EVENTS.appRefreshRequested, () => this.refresh());
-    db.eventManager.subscribe(EVENTS.syncCompleted, () => this.refresh());
+    db.eventManager.subscribe(EVENTS.syncCompleted, () => {
+      this.refresh();
+      // I permessi possono cambiare mentre un quaderno condiviso è aperto.
+      void import("./online-sync-store").then(({ useStore }) =>
+        useStore.getState().refreshPermission()
+      );
+    });
 
     db.eventManager.subscribe(EVENTS.syncProgress, ({ type, current }) => {
       this.set((state) => {

@@ -48,9 +48,13 @@ import { logger } from "./utils/logger";
 import { showToast } from "./utils/toast";
 import { strings } from "@notesnook/intl";
 
-const openAdmin =
+const requestedAdmin =
   /^\/hq\/?$/.test(window.location.pathname) &&
   new URLSearchParams(window.location.search).get("app") !== "1";
+const openAdmin = requestedAdmin && !IS_HQ_RELEASE;
+// Se un vecchio avvio carica il diario su /hq, riapri il pannello autonomo.
+if (requestedAdmin && IS_HQ_RELEASE)
+  window.location.replace("/hq?panel=1");
 if (openAdmin) window.history.replaceState(null, "", "/");
 
 export default function AppEffects() {

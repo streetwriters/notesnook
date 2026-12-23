@@ -391,7 +391,7 @@ export async function publicKey(db: D1Database, request: Request, url: URL) {
   await authenticate(db, request);
   const username = normalizeUsername(url.searchParams.get("email"));
   const row = await db
-    .prepare(`SELECT username, public_key FROM users WHERE username = ?`)
+    .prepare(`SELECT username, public_key FROM users WHERE username = ? AND access_state = 'active'`)
     .bind(username)
     .first<{ username: string; public_key: string | null }>();
   if (!row) throw new HttpError(404, "no_such_user");
