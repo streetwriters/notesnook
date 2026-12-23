@@ -84,7 +84,7 @@ export function SyncTroubleshooting() {
         borderRadius: "radius2"
       }}
     >
-      <Flex sx={{ flexDirection: "column", gap: "spacing3" }}>
+      <Flex sx={{ flexDirection: "column", gap: "spacing2" }}>
         <Text
           variant="body"
           sx={{
@@ -169,7 +169,7 @@ function TroubleshootingAction(props: {
       <Flex
         sx={{ flex: 1, minWidth: 0, flexDirection: "column", gap: "spacing6" }}
       >
-        <Flex sx={{ flexDirection: "column", gap: "spacing3" }}>
+        <Flex sx={{ flexDirection: "column", gap: "spacing2" }}>
           <Text
             variant="body"
             sx={{

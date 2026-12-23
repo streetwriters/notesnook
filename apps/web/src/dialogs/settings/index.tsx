@@ -727,7 +727,18 @@ function SettingItem(props: { item: Setting }) {
     );
 
   return (
-    <Flex sx={{ flexDirection: "column" }} data-test-id={`setting-${item.key}`}>
+    <Flex
+      sx={{
+        flexDirection: "column",
+        ...(!onNavigate && {
+          gap: "spacing4",
+          px: "spacing5",
+          pt: headless ? 0 : "spacing6",
+          pb: "spacing6"
+        })
+      }}
+      data-test-id={`setting-${item.key}`}
+    >
       {headless ? null : (
         <RowContainer
           variant={onNavigate ? "primary" : undefined}
@@ -737,10 +748,10 @@ function SettingItem(props: { item: Setting }) {
             flexDirection: "row",
             justifyContent: "space-between",
             alignItems: "center",
-            px: "spacing5",
-            py: "spacing6",
-            gap: "spacing4",
+            gap: "spacing5",
             ...(onNavigate && {
+              px: "spacing5",
+              py: "spacing6",
               width: "100%",
               textAlign: "left",
               whiteSpace: "normal",
@@ -758,7 +769,7 @@ function SettingItem(props: { item: Setting }) {
               sx={{
                 flexDirection: "column",
                 flex: 1,
-                gap: onNavigate ? "spacing3" : "spacing2"
+                gap: "spacing2"
               }}
             >
               <Flex sx={{ alignItems: "center", gap: 1 }}>
@@ -898,7 +909,7 @@ function SettingItem(props: { item: Setting }) {
       {components.map((component, index) =>
         component.type === "custom" &&
         (component.placement ?? "block") === "block" ? (
-          <Box key={index} sx={{ px: "spacing5", pb: "spacing6" }}>
+          <Box key={index} sx={{ ":empty": { display: "none" } }}>
             <component.component />
           </Box>
         ) : null
@@ -992,7 +1003,13 @@ function NumberInput({
         max={max}
         step={step}
         value={value}
-        sx={{ width: 90 }}
+        sx={{
+          width: `calc(${value.length}ch + 24px)`,
+          minWidth: "48px",
+          appearance: "textfield",
+          "::-webkit-inner-spin-button": { appearance: "none", m: 0 },
+          "::-webkit-outer-spin-button": { appearance: "none", m: 0 }
+        }}
         onChange={(e) => {
           setValue(e.target.value);
           onValueChange(e.target.valueAsNumber);

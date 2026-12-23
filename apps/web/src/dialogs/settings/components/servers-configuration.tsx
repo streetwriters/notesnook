@@ -151,25 +151,15 @@ export function ServersConfiguration() {
             sx={{ opacity: isLoggedIn ? 0.5 : 1 }}
           >
             <Flex sx={{ gap: "spacing3", alignItems: "flex-start" }}>
-              <Flex
-                sx={{
-                  width: 25,
-                  height: 25,
-                  flexShrink: 0,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  bg: "background-secondary",
-                  borderRadius: "radius1"
-                }}
-              >
-                <server.icon size={13} />
+              <Flex variant="iconBox">
+                <server.icon size={15} />
               </Flex>
               <Flex sx={{ flexDirection: "column", gap: "spacing2" }}>
                 <Text
                   variant="body"
                   sx={{
                     fontSize: "body",
-                    fontWeight: 400,
+                    fontWeight: 500,
                     color: "heading"
                   }}
                 >
