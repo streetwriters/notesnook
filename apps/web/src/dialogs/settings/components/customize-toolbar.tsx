@@ -126,7 +126,7 @@ export function CustomizeToolbar() {
                 selected={selected}
                 disabled={disabled}
                 proIcon={
-                  disabled ? <Pro color="orange" size={18} /> : undefined
+                  disabled ? <Pro color="orange" size={16} /> : undefined
                 }
                 onSelect={() => setCurrentPreset(getPreset(preset.id))}
               />

@@ -63,7 +63,7 @@ export const THEME_LIGHT: any = {
         heading: "#6F6F6F",
         icon: "#666666",
         separator: "#E8E8E8",
-        placeholder: "#999999",
+        placeholder: "#474747",
         hover: "#e1e1e1",
         backdrop: "#0000001a",
         buttonForeground: "#181818"
@@ -78,7 +78,7 @@ export const THEME_LIGHT: any = {
         icon: "#777",
         separator: "#E8E8E8",
         placeholder: "#a9a9a9",
-        hover: "#dbdbdb",
+        hover: "#eee",
         backdrop: "#0000001a"
       },
       disabled: {
@@ -255,7 +255,7 @@ export const THEME_DARK: any = {
         heading: "#C0BFBF",
         icon: "#808080",
         separator: "#383838",
-        placeholder: "#404040",
+        placeholder: "#A1A1A1",
         hover: "#ffffff10",
         backdrop: "#35353580",
         buttonForeground: "#BFBFBF"
@@ -309,7 +309,7 @@ export const THEME_DARK: any = {
         icon: "#f54b42",
         separator: "#383838",
         placeholder: "#404040",
-        hover: "#ffffff10",
+        hover: "#DA392D",
         backdrop: "#35353580"
       },
       success: {

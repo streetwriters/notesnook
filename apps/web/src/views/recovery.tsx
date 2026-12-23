@@ -17,6 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { Radio } from "../components/radio-button";
 import React, { useEffect, useMemo, useState, Suspense } from "react";
 import { Flex, Text } from "@theme-ui/components";
 import { makeURL, useQueryParams } from "../navigation";
@@ -339,31 +340,10 @@ function RecoveryMethods(props: BaseRecoveryComponentProps<"methods">) {
                 </Text>
               </Flex>
             </Flex>
-            <input
-              type="radio"
+            <Radio
               name="recoveryMethod"
               checked={index === selected}
               onChange={() => setSelected(index)}
-              style={{
-                appearance: "none",
-                WebkitAppearance: "none",
-                flexShrink: 0,
-                marginLeft: "10px",
-                width: 16,
-                height: 16,
-                borderRadius: "50%",
-                border:
-                  index === selected
-                    ? "1px solid var(--accent)"
-                    : "1px solid var(--paragraph)",
-                background: index === selected ? "var(--accent)" : "none",
-                boxShadow:
-                  index === selected
-                    ? "inset 0 0 0 3px var(--background)"
-                    : "none",
-                cursor: "pointer",
-                margin: 0
-              }}
             />
           </Flex>
         </Flex>

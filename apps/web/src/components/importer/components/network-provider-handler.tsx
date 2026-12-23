@@ -136,7 +136,7 @@ export function NetworkProviderHandler(props: NetworkProviderHandlerProps) {
       <Button
         variant="new_accent"
         onClick={onStartImport}
-        sx={{ alignSelf: "flex-start", px: "spacing4" }}
+        sx={{ alignSelf: "flex-start" }}
       >
         {strings.startImporting()}
       </Button>

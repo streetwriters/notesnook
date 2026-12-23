@@ -20,7 +20,6 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { Flex, Text } from "@theme-ui/components";
 import { Button } from "@notesnook/ui";
-import { Copy, Restore } from "../icons";
 import ContentToggle from "./content-toggle";
 import { store as notesStore } from "../../stores/note-store";
 import { db } from "../../common/db";
@@ -116,7 +115,7 @@ function DiffViewer(props: DiffViewerProps) {
         {session.type === "diff" ? (
           <>
             <Button
-              variant="secondary"
+              variant="new_accent"
               data-test-id="restore-session"
               onClick={async () => {
                 const { closeTabs, openSession, getSessionsForNote } =
@@ -133,18 +132,12 @@ function DiffViewer(props: DiffViewerProps) {
                 await openSession(session.note.id, { force: true });
               }}
               mr={2}
-              sx={{
-                alignItems: "center",
-                justifyContent: "center",
-                display: "flex"
-              }}
             >
-              <Restore size={18} />
-              <Text ml={1}>{strings.restoreThisVersion()}</Text>
+              {strings.restoreThisVersion()}
             </Button>
             {!content || !conflictedContent ? null : (
               <Button
-                variant="secondary"
+                variant="new_secondary"
                 onClick={async () => {
                   const { closeTabs, openSession } = useEditorStore.getState();
 
@@ -160,18 +153,12 @@ function DiffViewer(props: DiffViewerProps) {
                   await openSession(noteId);
                 }}
                 mr={2}
-                sx={{
-                  alignItems: "center",
-                  justifyContent: "center",
-                  display: "flex"
-                }}
               >
-                <Copy size={18} />
-                <Text ml={1}>{strings.saveACopy()}</Text>
+                {strings.saveACopy()}
               </Button>
             )}
             <Button
-              variant="errorSecondary"
+              variant="new_error_bordered"
               onClick={() => {
                 const { openSession } = useEditorStore.getState();
                 openSession(session.note.id, { force: true });

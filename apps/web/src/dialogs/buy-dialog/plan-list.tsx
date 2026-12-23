@@ -198,7 +198,6 @@ export function PlansList(props: PlansListProps) {
                   ? "accentForeground"
                   : "heading-secondary",
               fontWeight: selectedPeriod === id ? 600 : 500,
-              border: "none",
               borderRadius: "8px",
               p: "spacing6",
               fontSize: "body"
@@ -1495,19 +1494,7 @@ function PlanCard({
         <Button
           variant={isHighlighted ? "new_accent" : "new_secondary"}
           onClick={() => onPlanSelected(plan)}
-          sx={{
-            width: "100%",
-            fontSize: "body",
-            ...(isDialog
-              ? {
-                  mt: "auto",
-                  fontWeight: 500,
-                  ...(isHighlighted
-                    ? { px: "spacing4", py: "spacing5" }
-                    : { px: "spacing5", py: "spacing6" })
-                }
-              : {})
-          }}
+          sx={{ width: "100%", ...(isDialog ? { mt: "auto" } : {}) }}
         >
           {strings.selectPlan()}
         </Button>

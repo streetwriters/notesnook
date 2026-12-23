@@ -307,30 +307,10 @@ function Header(props: RouteContainerProps) {
                 id="search"
                 name="search"
                 type="text"
-                variant="clean"
                 leftIcon={!isMobile ? SearchIcon : undefined}
-                sx={{
-                  gap: 0,
-                  m: 0,
-                  width: "100%",
-                  height: "40px"
-                }}
+                sx={{ width: "100%" }}
                 styles={{
                   input: {
-                    m: 0,
-                    p: "spacing4",
-                    pl: "spacing10",
-                    fontSize: "body",
-                    color: "paragraph",
-                    bg: "background-secondary",
-                    borderRadius: "dialog",
-                    ":focus": {
-                      outline: "1px solid var(--accent)"
-                    },
-                    "::placeholder": {
-                      color: "paragraph-secondary",
-                      textAlign: "start"
-                    },
                     "& + .rightActions #search-action-button": {
                       opacity: query ? 1 : 0
                     },
@@ -402,7 +382,7 @@ function Header(props: RouteContainerProps) {
             /**
              * -1px margin top aligns this separator with the separator in the sidebar
              */
-            mt: "-1px",
+            marginTop: "-1px",
             height: "1px",
             background: "separator",
             width: "100%"

@@ -259,126 +259,36 @@ export function SaveRecoveryKey({ recoveryKey }: { recoveryKey?: string }) {
         >
           <Button
             type="button"
-            variant="new_anchor"
+            variant="new_bordered"
             onClick={handleCopyQRCode}
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              gap: "spacing3",
-              bg: "background",
-              border: "1px solid var(--border)",
-              borderRadius: "radius2",
-              p: "spacing4",
-              textDecoration: "none",
-              width: "100%"
-            }}
+            sx={{ width: "100%", justifyContent: "flex-start" }}
           >
-            <Flex
-              sx={{
-                width: 30,
-                height: 30,
-                borderRadius: "5px",
-                bg: "rgba(0,136,54,0.1)",
-                alignItems: "center",
-                justifyContent: "center",
-                flexShrink: 0
-              }}
-            >
-              <Copy size={15} color="icon" />
-            </Flex>
-            <Text
-              sx={{
-                fontSize: "body",
-                fontWeight: 500,
-                color: "heading"
-              }}
-            >
-              {activeButton === "copyQR"
-                ? strings.copied()
-                : strings.copyToClipboard()}
-            </Text>
+            <Copy size={16} />
+            {activeButton === "copyQR"
+              ? strings.copied()
+              : strings.copyToClipboard()}
           </Button>
           <Button
             type="button"
-            variant="new_anchor"
+            variant="new_bordered"
             onClick={handleDownloadQRCode}
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              gap: "spacing3",
-              bg: "background",
-              border: "1px solid var(--border)",
-              borderRadius: "radius2",
-              p: "spacing4",
-              textDecoration: "none",
-              width: "100%"
-            }}
+            sx={{ width: "100%", justifyContent: "flex-start" }}
           >
-            <Flex
-              sx={{
-                width: 30,
-                height: 30,
-                borderRadius: "5px",
-                bg: "rgba(0,136,54,0.1)",
-                alignItems: "center",
-                justifyContent: "center",
-                flexShrink: 0
-              }}
-            >
-              <FloppyDisk size={15} color="icon" />
-            </Flex>
-            <Text
-              sx={{
-                fontSize: "body",
-                fontWeight: 500,
-                color: "heading"
-              }}
-            >
-              {activeButton === "saveQR"
-                ? strings.saved()
-                : strings.saveQRImage()}
-            </Text>
+            <FloppyDisk size={16} />
+            {activeButton === "saveQR"
+              ? strings.saved()
+              : strings.saveQRImage()}
           </Button>
           <Button
             type="button"
-            variant="new_anchor"
+            variant="new_bordered"
             onClick={handleSaveToFile}
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              gap: "spacing3",
-              bg: "background",
-              border: "1px solid var(--border)",
-              borderRadius: "radius2",
-              p: "spacing4",
-              textDecoration: "none",
-              width: "100%"
-            }}
+            sx={{ width: "100%", justifyContent: "flex-start" }}
           >
-            <Flex
-              sx={{
-                width: 30,
-                height: 30,
-                borderRadius: "5px",
-                bg: "rgba(0,136,54,0.1)",
-                alignItems: "center",
-                justifyContent: "center",
-                flexShrink: 0
-              }}
-            >
-              <Download size={15} color="icon" />
-            </Flex>
-            <Text
-              sx={{
-                fontSize: "body",
-                fontWeight: 500,
-                color: "heading"
-              }}
-            >
-              {activeButton === "download"
-                ? strings.downloaded()
-                : strings.downloadTextFile()}
-            </Text>
+            <Download size={16} />
+            {activeButton === "download"
+              ? strings.downloaded()
+              : strings.downloadTextFile()}
           </Button>
         </Flex>
       </Flex>

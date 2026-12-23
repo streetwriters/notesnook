@@ -17,6 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { LoadingButton } from "../../components/loading-button";
 import {
   FeatureId,
   FeatureResult,
@@ -41,7 +42,6 @@ import {
   Cloud,
   FileDoc,
   Icon,
-  Loading,
   Notebook,
   Tag,
   Warning
@@ -306,14 +306,10 @@ export const UpgradeDialog = DialogManager.register(function UpgradeDialog(
         >
           {!subscription || subscription.plan === SubscriptionPlan.FREE ? (
             <>
-              <Button
+              <LoadingButton
                 variant="new_accent"
-                disabled={!plan}
-                sx={{
-                  alignSelf: "stretch",
-                  px: "spacing4",
-                  py: "spacing5"
-                }}
+                loading={!plan}
+                sx={{ alignSelf: "stretch" }}
                 onClick={() => {
                   if (!plan) return;
                   onClose();
@@ -329,26 +325,18 @@ export const UpgradeDialog = DialogManager.register(function UpgradeDialog(
                   } else ChangePlanDialog.show({ selectedPlan: plan.id });
                 }}
               >
-                {plan ? (
-                  strings.upgradeToPlan(
-                    metadata.title,
-                    `${getCurrencySymbol(plan.currency)}${
-                      plan.price.gross
-                    }${formatRecurringPeriodShort(plan.period)}`
-                  )
-                ) : (
-                  <Loading size={16} color="accentForeground" />
-                )}
-              </Button>
+                {plan
+                  ? strings.upgradeToPlan(
+                      metadata.title,
+                      `${getCurrencySymbol(plan.currency)}${
+                        plan.price.gross
+                      }${formatRecurringPeriodShort(plan.period)}`
+                    )
+                  : null}
+              </LoadingButton>
               <Button
                 variant="new_bordered"
-                sx={{
-                  alignSelf: "stretch",
-                  px: "spacing4",
-                  py: "spacing5",
-                  border: "none",
-                  boxShadow: "inset 0 0 0 1px var(--border)"
-                }}
+                sx={{ alignSelf: "stretch" }}
                 onClick={() => {
                   onClose();
                   hardNavigate("/plans");
@@ -358,14 +346,10 @@ export const UpgradeDialog = DialogManager.register(function UpgradeDialog(
               </Button>
             </>
           ) : (
-            <Button
+            <LoadingButton
               variant="new_accent"
-              disabled={!plan}
-              sx={{
-                alignSelf: "stretch",
-                px: "spacing4",
-                py: "spacing5"
-              }}
+              loading={!plan}
+              sx={{ alignSelf: "stretch" }}
               onClick={() => {
                 if (
                   isUserSubscribed() &&
@@ -380,12 +364,8 @@ export const UpgradeDialog = DialogManager.register(function UpgradeDialog(
                 ChangePlanDialog.show({});
               }}
             >
-              {plan ? (
-                <>{strings.changePlan()}</>
-              ) : (
-                <Loading size={16} color="accentForeground" />
-              )}
-            </Button>
+              {strings.changePlan()}
+            </LoadingButton>
           )}
         </Flex>
       </Flex>

@@ -89,9 +89,7 @@ const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
   return (
     <Flex
       sx={{
-        // m: "2px",
-        // mr: "2px",
-        opacity: disabled ? 0.7 : 1,
+        opacity: disabled ? 0.6 : 1,
         gap: "spacing4",
         ...sx,
         flexDirection: "column"
@@ -127,7 +125,11 @@ const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
       <Flex sx={{ position: "relative", flex: 1 }}>
         <Input
           {...inputProps}
-          variant={isValid && !error ? inputProps.variant || "input" : "error"}
+          variant={
+            isValid && !error
+              ? inputProps.variant || "new_input"
+              : "new_input_error"
+          }
           aria-invalid={error ? true : inputProps["aria-invalid"]}
           aria-describedby={error ? errorId : inputProps["aria-describedby"]}
           ref={ref || inputRef}
@@ -135,12 +137,17 @@ const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
           type={isPasswordVisible ? "text" : type || "text"}
           sx={{
             flex: 1,
-            pr: rightActions.length > 0 ? 20 : undefined,
+            ...(inputProps.as === "textarea"
+              ? { height: "100px", paddingBlock: "11px", resize: "vertical" }
+              : {}),
+            ...(LeftIcon || leftActions.length > 0
+              ? { paddingLeft: "35px" }
+              : {}),
+            ...(RightIcon || type === "password" || rightActions.length > 0
+              ? { paddingRight: "35px" }
+              : {}),
             ...styles?.input,
             pointerEvents: disabled ? "none" : "all",
-            ":disabled": {
-              bg: "background-disabled"
-            },
             colorScheme
           }}
           onChange={(e) => {
@@ -151,10 +158,10 @@ const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
         />
         {LeftIcon && (
           <LeftIcon
-            size={15}
+            size={16}
             color="icon"
             sx={{
-              left: "spacing4",
+              left: "spacing5",
               pointerEvents: "none",
               position: "absolute",
               top: "50%",
@@ -165,10 +172,10 @@ const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
         )}
         {RightIcon && (
           <RightIcon
-            size={15}
+            size={16}
             color="icon"
             sx={{
-              right: "spacing4",
+              right: "spacing5",
               pointerEvents: "none",
               position: "absolute",
               top: "50%",
@@ -186,17 +193,17 @@ const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
               right: 0,
               top: 0,
               bottom: 0,
-              px: 2,
+              px: "spacing5",
               cursor: "pointer",
               borderTopRightRadius: "radius2",
               borderBottomRightRadius: "radius2",
-              ":hover": { bg: "border" }
+              ":hover": { bg: "hover" }
             }}
           >
             {isPasswordVisible ? (
-              <PasswordVisible size={15} />
+              <PasswordVisible size={16} color="icon" />
             ) : (
-              <PasswordInvisible size={15} />
+              <PasswordInvisible size={16} color="icon" />
             )}
           </Flex>
         )}
@@ -223,9 +230,9 @@ const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
                 onClick={action.onClick}
                 sx={{
                   p: 0,
-                  px: 1,
+                  px: "spacing5",
                   height: "100%",
-                  // bg: "transparent",
+                  bg: "transparent",
                   borderRadius: 0,
                   margin: 0,
                   display: "flex",
@@ -238,7 +245,7 @@ const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
                 {action.component ? (
                   action.component
                 ) : action.icon ? (
-                  <action.icon size={20} />
+                  <action.icon size={16} color="icon" />
                 ) : null}
               </Button>
             ))}
@@ -267,9 +274,9 @@ const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
                 onClick={action.onClick}
                 sx={{
                   p: 0,
-                  px: 1,
+                  px: "spacing5",
                   height: "100%",
-                  // bg: "transparent",
+                  bg: "transparent",
                   borderRadius: 0,
                   margin: 0,
                   display: "flex",
@@ -282,7 +289,7 @@ const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
                 {action.component ? (
                   action.component
                 ) : action.icon ? (
-                  <action.icon size={15} />
+                  <action.icon size={16} color="icon" />
                 ) : null}
               </Button>
             ))}

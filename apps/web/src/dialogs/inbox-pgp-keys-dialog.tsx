@@ -210,13 +210,9 @@ function KeyField(props: {
       onChange={(e) => onChange(e.target.value)}
       styles={{
         input: {
-          px: "spacing4",
-          py: "spacing6",
-          fontSize: "body",
           minHeight: "100px",
           height: value ? "165px" : "100px",
-          resize: "vertical",
-          "::placeholder": { fontSize: "body", color: "paragraph-secondary" }
+          resize: "vertical"
         }
       }}
       placeholder={placeholder}

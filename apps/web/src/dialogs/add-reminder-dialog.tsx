@@ -28,13 +28,13 @@ import { db } from "../common/db";
 import { useStore } from "../stores/reminder-store";
 import { useStore as useSettingsStore } from "../stores/setting-store";
 import { showToast } from "../utils/toast";
-import { CalendarDots, CaretDown, Clock, Pro } from "../components/icons";
-import { RadioButton } from "../components/radio-button";
+import { CalendarDots, Clock, Pro } from "../components/icons";
+import { OptionPill, RadioButton } from "../components/radio-button";
 import { usePersistentState } from "../hooks/use-persistent-state";
 import { DayPicker } from "../components/day-picker";
 import { PopupPresenter, Button } from "@notesnook/ui";
 import { useStore as useThemeStore } from "../stores/theme-store";
-import { Select } from "../components/select";
+import { Select, SelectButton } from "../components/select";
 import {
   getFormattedDate,
   useIsFeatureAvailable,
@@ -247,14 +247,6 @@ export const AddReminderDialog = DialogManager.register(
               value={title}
               placeholder={strings.reminderTitlePlaceholder()}
               data-test-id="title-input"
-              styles={{
-                input: {
-                  height: "45px",
-                  fontSize: "body",
-                  px: "spacing4",
-                  py: "spacing6"
-                }
-              }}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                 setTitle(e.target.value)
               }
@@ -267,13 +259,7 @@ export const AddReminderDialog = DialogManager.register(
               placeholder={strings.reminderDetailsPlaceholder()}
               value={description}
               styles={{
-                input: {
-                  height: "100px",
-                  resize: "both",
-                  fontSize: "body",
-                  px: "spacing4",
-                  py: "spacing6"
-                },
+                input: { resize: "both" },
                 helpText: {
                   fontSize: "body"
                 }
@@ -299,7 +285,7 @@ export const AddReminderDialog = DialogManager.register(
                 }
                 proIcon={
                   m.id === "repeat" && !repeatModeAvailability?.isAllowed ? (
-                    <Pro size={13} />
+                    <Pro size={16} />
                   ) : undefined
                 }
                 onSelect={() => {
@@ -364,14 +350,6 @@ export const AddReminderDialog = DialogManager.register(
                     }
                   }}
                   sx={{ flex: 1 }}
-                  styles={{
-                    input: {
-                      height: "45px",
-                      fontSize: "body",
-                      px: "spacing4",
-                      py: "spacing6"
-                    }
-                  }}
                   validate={(t) => {
                     const isValid = dayjs(
                       t,
@@ -446,7 +424,6 @@ export const AddReminderDialog = DialogManager.register(
                   onSelectionChanged={(day) => {
                     setDate((d) => d.date(parseInt(day)));
                   }}
-                  action={CalendarDots}
                 />
               </Flex>
             ) : null}
@@ -468,28 +445,14 @@ export const AddReminderDialog = DialogManager.register(
                   >
                     {strings.selectDay()}
                   </Text>
-                  <Button
+                  <SelectButton
                     ref={monthlyDaysRef}
-                    variant="secondary"
                     onClick={() => setShowMonthlyDays(true)}
-                    sx={{
-                      display: "flex",
-                      flex: 1,
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      borderRadius: "radius2",
-                      px: "spacing4",
-                      py: "spacing6",
-                      bg: "background-secondary",
-                      color: "paragraph",
-                      fontSize: "body"
-                    }}
                   >
                     {selectedDays.length
                       ? strings.daysOfEveryMonth(selectedDays.length)
                       : strings.selectDay()}
-                    <CaretDown size={13} color="icon" />
-                  </Button>
+                  </SelectButton>
                 </Flex>
                 <PopupPresenter
                   isOpen={showMonthlyDays}
@@ -550,8 +513,7 @@ export const AddReminderDialog = DialogManager.register(
             {mode === Modes.REPEAT && recurringMode === RecurringModes.WEEK ? (
               <Flex
                 sx={{
-                  flex: 1,
-                  minWidth: 0,
+                  flexShrink: 0,
                   flexDirection: "column",
                   gap: "spacing4"
                 }}
@@ -564,9 +526,10 @@ export const AddReminderDialog = DialogManager.register(
                 >
                   {strings.reminderSelectDays()}
                 </Text>
-                <Flex sx={{ gap: "spacing3", alignItems: "stretch", flex: 1 }}>
+                <Flex sx={{ gap: "spacing4" }}>
                   {weekDays.map((day) => (
-                    <Button
+                    <OptionPill
+                      selected={selectedDays.includes(day)}
                       key={day}
                       data-test-id={`day-${day}`}
                       onClick={() => {
@@ -578,29 +541,10 @@ export const AddReminderDialog = DialogManager.register(
                           return clone;
                         });
                       }}
-                      sx={{
-                        flex: 1,
-                        minWidth: 0,
-                        height: "auto",
-                        border: "1px solid",
-                        borderColor: selectedDays.includes(day)
-                          ? "transparent"
-                          : "border",
-                        borderRadius: "radius2",
-                        px: "spacing4",
-                        py: "spacing4",
-                        bg: selectedDays.includes(day)
-                          ? "background-selected"
-                          : "transparent",
-                        color: selectedDays.includes(day)
-                          ? "paragraph-selected"
-                          : "paragraph",
-                        fontSize: "body",
-                        fontWeight: selectedDays.includes(day) ? 500 : "body"
-                      }}
+                      sx={{ width: 40, p: 0 }}
                     >
                       {strings.weekDayNamesShort[day]()[0]}
-                    </Button>
+                    </OptionPill>
                   ))}
                 </Flex>
               </Flex>
@@ -620,15 +564,6 @@ export const AddReminderDialog = DialogManager.register(
                   ? "hh:mm AM/PM"
                   : "hh:mm"
               }
-              styles={{
-                input: {
-                  height: "45px",
-                  fontSize: "body",
-                  pr: "spacing10",
-                  pl: "spacing4",
-                  py: "spacing6"
-                }
-              }}
               validate={(t) => {
                 const format =
                   db.settings.getTimeFormat() === "12-hour"
@@ -853,12 +788,11 @@ type ReminderSelectProps = {
   id: string;
   options: { value: string; title: string }[];
   value: string;
-  action?: typeof CalendarDots;
   onSelectionChanged: (value: string) => void;
 };
 
 function ReminderSelect(props: ReminderSelectProps) {
-  const { id, label, options, value, action, onSelectionChanged } = props;
+  const { id, label, options, value, onSelectionChanged } = props;
 
   return (
     <Flex
@@ -879,12 +813,10 @@ function ReminderSelect(props: ReminderSelectProps) {
         {label}
       </Label>
       <Select
-        variant="filled"
         id={id}
         value={value}
         options={options}
         onChange={onSelectionChanged}
-        icon={action}
         fallbackToFirst
       />
     </Flex>

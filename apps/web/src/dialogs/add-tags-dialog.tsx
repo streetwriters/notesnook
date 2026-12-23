@@ -192,7 +192,7 @@ function TagItem(props: { tag: Tag }) {
         >
           {tag.title}
         </Text>
-        <SelectedCheck item={tag} size={15} />
+        <SelectedCheck item={tag} />
       </Flex>
     </Flex>
   );

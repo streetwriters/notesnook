@@ -783,23 +783,18 @@ function MFACode(props: BaseAuthComponentProps<"mfa:code">) {
       {(_, options) => (
         <>
           {selectedMethod !== "recoveryCode" ? (
-            <Flex sx={{ flexDirection: "column", gap: "spacing6" }}>
+            <Flex sx={{ flexDirection: "column", gap: "spacing4" }}>
               <Label
                 sx={{
                   fontFamily: "body",
                   fontSize: "body",
-                  color: "label",
+                  color: "paragraph-secondary",
                   fontWeight: 400
                 }}
               >
                 {strings.confirmationCode()}
               </Label>
-              <OtpInput
-                length={6}
-                value={otpValue}
-                onChange={setOtpValue}
-                autoFocus
-              />
+              <AuthOtpInput value={otpValue} onChange={setOtpValue} />
             </Flex>
           ) : (
             <AuthField id="code" type="text" label={texts.label} autoFocus />
@@ -807,6 +802,7 @@ function MFACode(props: BaseAuthComponentProps<"mfa:code">) {
           <SubmitButton
             loading={options?.loading}
             text={options?.loading ? strings.verifying() : strings.submit()}
+            hideError={selectedMethod !== "recoveryCode"}
           />
           <Flex
             sx={{
@@ -1324,36 +1320,22 @@ export function AuthField(props: FieldProps) {
       {...props}
       name={props.name || props.id}
       data-test-id={props["data-test-id"] || props.id}
-      sx={{ mt: 2, width: "100%", gap: "spacing3" }}
-      styles={{
-        label: {
-          fontSize: "body",
-          fontWeight: 400,
-          color: "paragraph-secondary"
-        },
-        input: {
-          color: "paragraph",
-          fontSize: "body",
-          borderRadius: "radius2",
-          outline: 0,
-          bg: "background-secondary",
-          paddingY: "spacing6",
-          paddingX: "spacing4",
-          "::-moz-appearance": "textfield",
-          "::-webkit-inner-spin-button": {
-            "-webkit-appearance": "none"
-          },
-          "::-webkit-outer-spin-button": {
-            "-webkit-appearance": "none"
-          }
-        }
-      }}
+      sx={{ mt: 2, width: "100%" }}
     />
   );
 }
 
+function AuthOtpInput(props: {
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const { error } = useContext(AuthFormContext);
+  return <OtpInput {...props} length={6} error={error} autoFocus />;
+}
+
 type SubmitButtonProps = {
   text: string;
+  hideError?: boolean;
   disabled?: boolean;
   loading?: boolean;
   sx?: Record<string, unknown>;
@@ -1362,7 +1344,9 @@ export function SubmitButton(props: SubmitButtonProps) {
   const { error } = useContext(AuthFormContext);
   return (
     <>
-      <AuthErrorText error={error} sx={{ mt: "spacing4", p: 0 }} />
+      {props.hideError ? null : (
+        <AuthErrorText error={error} sx={{ mt: "spacing4", p: 0 }} />
+      )}
       <Button
         data-test-id="submitButton"
         type="submit"
@@ -1370,13 +1354,12 @@ export function SubmitButton(props: SubmitButtonProps) {
         sx={{
           marginTop: "spacing8",
           width: "100%",
+          ...(props.loading ? { ":disabled": { opacity: 1 } } : {}),
           ...props.sx
         }}
         disabled={props.loading || props.disabled}
       >
-        {props.loading ? (
-          <Loading color="accentForeground" size={15} sx={{ mr: "spacing6" }} />
-        ) : null}
+        {props.loading ? <Loading color="accentForeground" size={16} /> : null}
         {props.text}
       </Button>
     </>

@@ -221,9 +221,7 @@ function Checkout() {
             </Text>
           </Flex>
         </Flex>
-        <Button variant="new_bordered" sx={{ px: "spacing6" }}>
-          {strings.contact()}
-        </Button>
+        <Button variant="new_bordered">{strings.contact()}</Button>
       </Flex>
       {currentStep === CHECKOUT_STEP.COMPLETE ? (
         <Flex
@@ -618,16 +616,7 @@ function CheckoutSuccessCard(props: CheckoutSuccessCardProps) {
           </Flex>
         </Flex>
       </Flex>
-      <Button
-        variant="new_accent"
-        onClick={onClose}
-        sx={{
-          width: "100%",
-          px: "spacing4",
-          py: "spacing5",
-          fontSize: "body"
-        }}
-      >
+      <Button variant="new_accent" onClick={onClose} sx={{ width: "100%" }}>
         {strings.startTakingNotesSecurely()}
       </Button>
     </Flex>
@@ -953,38 +942,8 @@ function SummaryContent(props: SummaryContentProps) {
             applyCoupon(couponInputValue.trim());
           }
         }}
-        sx={{
-          border: "1px solid var(--border)",
-          borderRadius: "radius2",
-          height: "spacing13",
-          overflow: "hidden",
-          gap: 0
-        }}
-        styles={{
-          input: {
-            border: "none",
-            outline: "none !important",
-            bg: "transparent",
-            fontSize: "body",
-            color: "paragraph",
-            pl: "38px",
-            pr: "85px"
-          }
-        }}
-        leftActions={[
-          {
-            testId: "coupon-icon",
-            disabled: true,
-            sx: {
-              width: "38px",
-              pl: "spacing5",
-              pr: "spacing4",
-              justifyContent: "flex-start",
-              bg: "transparent"
-            },
-            component: <Coupon size={15} color="icon" />
-          }
-        ]}
+        leftIcon={Coupon}
+        styles={{ input: { pr: "85px" } }}
         rightActions={[
           {
             testId: couponCode ? "remove-coupon-button" : "apply-coupon-button",
@@ -999,31 +958,20 @@ function SummaryContent(props: SummaryContentProps) {
                 applyCoupon(couponInputValue.trim());
               }
             },
-            sx: {
-              // width: "85px",
-              // minWidth: "85px",
-              px: 0,
-              bg: "accent",
-              borderRadius: "radius2"
-            },
             component: (
-              <Button
-                variant="new_accent"
-                sx={{
-                  fontSize: "body",
-                  fontWeight: 500,
-                  p: "spacing6",
-                  borderRadius: "radius2"
-                }}
+              <Text
+                as="span"
+                variant="body"
+                sx={{ fontWeight: 500, color: "accent" }}
               >
                 {isApplyingCoupon ? (
-                  <Loading size={18} />
+                  <Loading size={16} />
                 ) : couponCode ? (
                   strings.remove()
                 ) : (
                   strings.apply()
                 )}
-              </Button>
+              </Text>
             )
           }
         ]}

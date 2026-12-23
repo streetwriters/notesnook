@@ -173,7 +173,6 @@ export const CommandPaletteDialog = DialogManager.register(
         >
           <Field
             autoFocus
-            variant="clean"
             placeholder={
               props.isCommandMode
                 ? strings.executeACommand()
@@ -182,13 +181,7 @@ export const CommandPaletteDialog = DialogManager.register(
             sx={{
               px: "spacing7",
               pb: "spacing6",
-              borderBottom: "1px solid var(--separator)",
-              input: {
-                pl: "spacing10",
-                pr: "spacing4",
-                py: "spacing6",
-                fontSize: "body"
-              }
+              borderBottom: "1px solid var(--separator)"
             }}
             onChange={debounce((e) => {
               setQuery(e.target.value);

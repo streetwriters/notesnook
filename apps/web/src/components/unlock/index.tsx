@@ -22,7 +22,6 @@ import { Flex, Text } from "@theme-ui/components";
 import { Button } from "@notesnook/ui";
 import Field from "../field";
 import { showToast } from "../../utils/toast";
-import { AuthErrorText } from "../error-text";
 import { strings } from "@notesnook/intl";
 import UnlockNoteIllustration from "../../assets/unlock-note.svg?react";
 
@@ -132,16 +131,8 @@ export function UnlockView(props: UnlockViewProps) {
             label={strings.enterPassword()}
             placeholder={strings.enterYourPassword()}
             type="password"
+            error={errorMessage}
             sx={{ width: "100%" }}
-            styles={{
-              input: {
-                height: "45px",
-                px: "spacing4",
-                py: "spacing6",
-                fontSize: "body",
-                color: "paragraph"
-              }
-            }}
             onKeyUp={async (e) => {
               if (e.key === "Enter") {
                 await submit();
@@ -150,16 +141,12 @@ export function UnlockView(props: UnlockViewProps) {
               }
             }}
           />
-          <AuthErrorText
-            error={errorMessage}
-            sx={{ alignSelf: "flex-start", mt: "spacing1", p: 0 }}
-          />
         </Flex>
         <Button
           variant="new_accent"
           data-test-id="unlock-note-submit"
           disabled={isUnlocking}
-          sx={{ width: "100%", px: "spacing4" }}
+          sx={{ width: "100%" }}
           onClick={async () => {
             await submit();
           }}

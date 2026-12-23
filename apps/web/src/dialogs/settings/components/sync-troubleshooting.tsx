@@ -17,9 +17,9 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { LoadingButton } from "../../../components/loading-button";
 import { useState } from "react";
 import { Box, Flex, Link, Text } from "@theme-ui/components";
-import { Button } from "@notesnook/ui";
 import { strings } from "@notesnook/intl";
 import { useStore as useAppStore } from "../../../stores/app-store";
 import { ConfirmDialog } from "../../confirm";
@@ -27,7 +27,6 @@ import {
   CloudArrowDown,
   CloudArrowUp,
   Icon,
-  Loading,
   Warning
 } from "../../../components/icons";
 
@@ -185,45 +184,15 @@ function TroubleshootingAction(props: {
             {description}
           </Text>
         </Flex>
-        <Button
-          variant="secondary"
+        <LoadingButton
+          variant="new_bordered"
           title={title}
-          disabled={isLoading}
+          loading={isLoading}
           onClick={onClick}
-          sx={{
-            position: "relative",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            alignSelf: "flex-start",
-            px: "spacing4",
-            py: "spacing5",
-            bg: "transparent",
-            color: "buttonForeground-secondary",
-            fontSize: "body",
-            fontWeight: 500,
-            whiteSpace: "nowrap",
-            border: "1px solid",
-            borderColor: "border",
-            borderRadius: "radius2",
-            ":hover:not(:disabled)": { bg: "hover" }
-          }}
+          sx={{ alignSelf: "flex-start" }}
         >
-          <Text
-            as="span"
-            sx={{
-              fontSize: "inherit",
-              fontWeight: "inherit",
-              color: "inherit",
-              visibility: isLoading ? "hidden" : "visible"
-            }}
-          >
-            {title}
-          </Text>
-          {isLoading ? (
-            <Loading size={13} sx={{ position: "absolute" }} />
-          ) : null}
-        </Button>
+          {title}
+        </LoadingButton>
       </Flex>
     </Flex>
   );

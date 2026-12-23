@@ -207,9 +207,8 @@ export default function AppLock(props: PropsWithChildren<unknown>) {
                         }}
                       />
                       <Button
-                        variant="accent"
+                        variant="new_accent"
                         disabled={isUnlocking}
-                        sx={{ borderRadius: 100, px: 30 }}
                         onClick={() => unlockWithPassword(credential)}
                       >
                         {strings.continue()}
@@ -219,8 +218,8 @@ export default function AppLock(props: PropsWithChildren<unknown>) {
                 case "securityKey":
                   return (
                     <Button
+                      variant="new_tertiary"
                       key={credential.id}
-                      variant="secondary"
                       type="button"
                       onClick={async () => {
                         setError(undefined);

@@ -18,12 +18,13 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { Flex, Text } from "@theme-ui/components";
-import { Button, ButtonProps } from "@notesnook/ui";
+import { ButtonProps } from "@notesnook/ui";
 import { SxProp } from "@theme-ui/core";
 import React from "react";
 import ReactModal from "react-modal";
 import { useStore as useThemeStore } from "../../stores/theme-store";
-import { Close, Loading } from "../icons";
+import { Close } from "../icons";
+import { LoadingButton } from "../loading-button";
 import { FlexScrollContainer } from "../scroll-container";
 import { ScopedThemeProvider } from "../theme-provider";
 
@@ -256,20 +257,17 @@ export function DialogButton({
   ...props
 }: DialogButtonProps) {
   return (
-    <Button
+    <LoadingButton
       {...props}
       variant={props.variant || "dialog"}
       disabled={disabled}
+      loading={loading}
       onClick={disabled ? undefined : onClick}
       data-role={role}
-      sx={{
-        maxWidth: "100%",
-        px: "spacing8",
-        py: "spacing6"
-      }}
+      sx={{ maxWidth: "100%" }}
     >
-      {loading ? <Loading size={16} color={"currentColor"} /> : text}
-    </Button>
+      {text}
+    </LoadingButton>
   );
 }
 

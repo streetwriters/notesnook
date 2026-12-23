@@ -17,7 +17,8 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { Checkbox, Flex, Label, Text, Box } from "@theme-ui/components";
+import { CheckboxInput } from "../components/checkbox";
+import { Flex, Label, Text, Box } from "@theme-ui/components";
 import { ButtonProps } from "@notesnook/ui";
 import { ReactNode, useRef } from "react";
 import { mdToHtml } from "../utils/md";
@@ -146,17 +147,7 @@ export const ConfirmDialog = DialogManager.register(function ConfirmDialog(
                     : input.title
                 }
                 sx={{ mt: "spacing6" }}
-                styles={
-                  input.multiline
-                    ? {
-                        input: {
-                          height: "100px",
-                          px: "spacing4",
-                          py: "spacing6"
-                        }
-                      }
-                    : undefined
-                }
+                styles={input.multiline ? {} : undefined}
                 defaultValue={input.defaultValue}
                 required={input.required}
                 onChange={(e) => {
@@ -180,15 +171,9 @@ export const ConfirmDialog = DialogManager.register(function ConfirmDialog(
                   gap: "spacing3"
                 }}
               >
-                <Checkbox
+                <CheckboxInput
                   name={id}
                   defaultChecked={check.default}
-                  sx={{
-                    width: 15,
-                    height: 15,
-                    color: "accent",
-                    marginRight: 0
-                  }}
                   onChange={(e) =>
                     (checkedItems.current[id] = e.currentTarget.checked)
                   }

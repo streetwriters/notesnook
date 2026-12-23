@@ -230,12 +230,7 @@ export const EditProfilePictureDialog = DialogManager.register(
           ) : null}
           <Flex sx={{ gap: "spacing6", alignItems: "center" }}>
             <Button
-              sx={{
-                flex: 1,
-                px: "spacing4",
-                fontSize: "body",
-                fontWeight: 400
-              }}
+              sx={{ flex: 1 }}
               variant="new_bordered"
               onClick={pickPicture}
             >
@@ -245,12 +240,7 @@ export const EditProfilePictureDialog = DialogManager.register(
             </Button>
             {profilePicture ? (
               <Button
-                sx={{
-                  flex: 1,
-                  px: "spacing4",
-                  fontSize: "body",
-                  fontWeight: 400
-                }}
+                sx={{ flex: 1 }}
                 variant="new_bordered"
                 onClick={async () => {
                   if (typeof profilePicture === "string") {

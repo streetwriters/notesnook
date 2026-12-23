@@ -123,13 +123,6 @@ export const EditNoteCreationDateDialog = DialogManager.register(
             }
             defaultValue={date.format(db.settings.getDateFormat())}
             onChange={(e) => setDate((d) => setDateOnly(e.target.value, d))}
-            sx={{
-              input: {
-                fontSize: "body",
-                px: "spacing4",
-                py: "spacing6"
-              }
-            }}
           />
           <PopupPresenter
             isOpen={showCalendar}
@@ -180,13 +173,6 @@ export const EditNoteCreationDateDialog = DialogManager.register(
               getTimeFormat(db.settings.getTimeFormat())
             )}
             onChange={(e) => setDate((d) => setTimeOnly(e.target.value, d))}
-            sx={{
-              input: {
-                fontSize: "body",
-                px: "spacing4",
-                py: "spacing6"
-              }
-            }}
             rightActions={[{ icon: Clock }]}
           />
         </Flex>

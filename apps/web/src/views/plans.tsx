@@ -119,12 +119,11 @@ function Plans() {
                 background: "background",
                 position: "absolute",
                 top: 80,
-                right: 80,
-                gap: "spacing4"
+                right: 80
               }}
             >
               {strings.skip()}
-              <CaretRight size={14} color="heading" />
+              <CaretRight size={16} color="heading" />
             </Button>
             <Flex
               sx={{
@@ -304,16 +303,10 @@ function PlansCTA() {
                   ?.scrollIntoView({ behavior: "smooth" })
               }
               variant="new_accent"
-              sx={{
-                alignSelf: "flex-start",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: "spacing3"
-              }}
+              sx={{ alignSelf: "flex-start" }}
             >
               {strings.chooseYourPlan()}
-              <ArrowUp size={15} color="accentForeground" />
+              <ArrowUp size={16} color="accentForeground" />
             </Button>
           </Flex>
         </Flex>

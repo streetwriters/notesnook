@@ -74,7 +74,7 @@ export function AuthErrorText(props: ErrorTextProps) {
       }}
       {...restProps}
     >
-      <Warning size={13} color="icon-error" />
+      <Warning size={16} color="icon-error" />
       <Text
         className="selectable"
         ml="spacing3"

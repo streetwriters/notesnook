@@ -30,7 +30,6 @@ import {
   Copy,
   TrashSimple,
   CheckIcon,
-  CaretDownOutline,
   PasswordInvisible,
   PasswordVisible
 } from "../../../components/icons";
@@ -107,16 +106,7 @@ function InboxApiKeysEmptyState() {
       >
         {strings.createFirstApiKey()}
       </Text>
-      <Button
-        variant="new_accent"
-        onClick={() => createInboxApiKey()}
-        sx={{
-          px: "spacing6",
-          paddingBlock: "8px",
-          fontSize: "body",
-          borderRadius: "radius1"
-        }}
-      >
+      <Button variant="new_accent" onClick={() => createInboxApiKey()}>
         {strings.createApiKey()}
       </Button>
     </Flex>
@@ -481,9 +471,6 @@ const AddApiKeyDialog = DialogManager.register(function AddApiKeyDialog(
           autoFocus
           label={strings.keyName()}
           placeholder={strings.exampleKeyName()}
-          sx={{
-            input: { fontSize: "body", px: "spacing4", py: "spacing6" }
-          }}
           onKeyUp={async (e) => {
             if (e.key === "Enter") {
               await onSubmit();
@@ -501,14 +488,12 @@ const AddApiKeyDialog = DialogManager.register(function AddApiKeyDialog(
             {strings.expiresIn()}
           </Text>
           <Select
-            variant="filled"
             value={String(selectedExpiry)}
             options={getExpiryOptions().map((o) => ({
               value: String(o.value),
               title: o.label
             }))}
             onChange={(value) => setSelectedExpiry(Number(value))}
-            icon={CaretDownOutline}
             menuPosition={{ align: "start", yOffset: 5 }}
             menuSx={{ minWidth: "fit-content" }}
           />

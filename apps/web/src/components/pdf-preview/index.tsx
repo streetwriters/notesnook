@@ -388,10 +388,9 @@ export function PdfPreview(props: PdfPreviewProps) {
               <ErrorText error={strings.passwordIncorrect()} />
             )}
             <Button
+              variant="new_accent"
               mt={3}
-              variant="accent"
               data-test-id="unlock-note-submit"
-              sx={{ borderRadius: 100, px: 30 }}
               onClick={async () => {}}
             >
               {strings.unlock()}
@@ -405,9 +404,7 @@ export function PdfPreview(props: PdfPreviewProps) {
 }
 export default PdfPreview;
 
-function ToolbarGroup(
-  props: PropsWithChildren<{ sx?: ThemeUIStyleObject }>
-) {
+function ToolbarGroup(props: PropsWithChildren<{ sx?: ThemeUIStyleObject }>) {
   const { sx, children } = props;
   return (
     <ScopedThemeProvider
@@ -586,9 +583,7 @@ function SearchPopover(props: SearchPopoverProps) {
               ":hover:not(:focus)": { outline: "none" }
             }}
           />
-          <Flex
-            sx={{ flexShrink: 0, height: "20px", alignItems: "center" }}
-          >
+          <Flex sx={{ flexShrink: 0, height: "20px", alignItems: "center" }}>
             {isQuerying ? (
               <Loading size={11} color="icon-secondary" />
             ) : (

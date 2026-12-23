@@ -17,9 +17,10 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import ToggleSwitch from "../components/toggle-switch";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Dialog from "../components/dialog";
-import { Flex, Image, Switch, Text } from "@theme-ui/components";
+import { Flex, Image, Text } from "@theme-ui/components";
 import { formatBytes } from "@notesnook/common";
 import { BaseDialogProps, DialogManager } from "../common/dialog-manager";
 import { strings } from "@notesnook/intl";
@@ -370,15 +371,7 @@ function FileRow({
               : ""}
           </Text>
         ) : showCompressionToggle && isImage ? (
-          <Switch
-            sx={{
-              m: 0,
-              bg: compress ? "accent" : "icon-secondary",
-              flexShrink: 0
-            }}
-            checked={compress}
-            onChange={onToggleCompress}
-          />
+          <ToggleSwitch checked={compress} onChange={onToggleCompress} />
         ) : showCompressionToggle && !isImage ? (
           <Text variant="subBody" sx={{ color: "paragraph-secondary" }}>
             N/A

@@ -97,6 +97,43 @@ const bordered: ThemeUIStyleObject = {
   borderRadius: "radius2"
 };
 
+/**
+ * will eventually replace the default variant when redesign is completed
+ */
+const newInput: ThemeUIStyleObject = {
+  height: "40px",
+  px: "11px",
+  py: 0,
+  border: "1px solid",
+  borderColor: "transparent",
+  borderRadius: "radius2",
+  outline: "none",
+  fontFamily: "body",
+  fontWeight: "body",
+  fontSize: "body",
+  color: "heading",
+  bg: "background-secondary",
+  ":-webkit-autofill": {
+    WebkitTextFillColor: "var(--heading)",
+    caretColor: "var(--heading)",
+    fontSize: "inherit"
+  },
+  ":focus": {
+    borderColor: "accent"
+  },
+  "::placeholder": {
+    color: "placeholder-secondary"
+  }
+};
+
+const newInputError: ThemeUIStyleObject = {
+  ...newInput,
+  borderColor: "border-error",
+  ":focus": {
+    borderColor: "border-error"
+  }
+};
+
 const radio: ThemeUIStyleObject = {
   "input:focus ~ &": {
     backgroundColor: `border-secondary`
@@ -105,21 +142,22 @@ const radio: ThemeUIStyleObject = {
 
 export const inputVariants = {
   switch: {
-    width: 34,
-    height: 18,
+    width: 28,
+    height: 16,
     display: "flex",
     alignItems: "center",
     "& > div": {
-      width: 10,
-      height: 10,
-      ml: "2px"
+      width: 12,
+      height: 12
     },
     p: "2px !important",
     "input:checked ~ & > div": {
-      transform: "translateX(160%)"
+      transform: "translateX(100%)"
     }
   },
   input: defaultVariant,
+  new_input: newInput,
+  new_input_error: newInputError,
   borderless,
   error,
   clean,

@@ -165,8 +165,8 @@ export function ErrorComponent({ error, resetErrorBoundary }: FallbackProps) {
           <Flex sx={{ gap: 1 }}>
             {help ? (
               <Button
-                variant="error"
-                sx={{ alignSelf: "start", px: 30, mt: 1 }}
+                variant="new_error"
+                sx={{ alignSelf: "start", mt: 1 }}
                 onClick={() =>
                   help.fix().catch((e) => {
                     console.error(e);
@@ -178,8 +178,8 @@ export function ErrorComponent({ error, resetErrorBoundary }: FallbackProps) {
               </Button>
             ) : (
               <Button
-                variant="error"
-                sx={{ alignSelf: "start", px: 30, mt: 1 }}
+                variant="new_error"
+                sx={{ alignSelf: "start", mt: 1 }}
                 onClick={() => window.location.reload()}
               >
                 {strings.reloadApp()}
@@ -187,8 +187,8 @@ export function ErrorComponent({ error, resetErrorBoundary }: FallbackProps) {
             )}
             <>
               <Button
-                variant="secondary"
-                sx={{ alignSelf: "start", px: 30, mt: 1 }}
+                variant="new_tertiary"
+                sx={{ alignSelf: "start", mt: 1 }}
                 onClick={async () => {
                   navigator.clipboard.writeText(errorToString(error));
                 }}
@@ -196,8 +196,8 @@ export function ErrorComponent({ error, resetErrorBoundary }: FallbackProps) {
                 {strings.copy()}
               </Button>
               <Button
-                variant="secondary"
-                sx={{ alignSelf: "start", px: 30, mt: 1 }}
+                variant="new_tertiary"
+                sx={{ alignSelf: "start", mt: 1 }}
                 onClick={async () => {
                   const mailto = new URL("mailto:support@streetwriters.co");
                   mailto.searchParams.set(

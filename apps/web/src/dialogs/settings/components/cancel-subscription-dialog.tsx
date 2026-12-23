@@ -17,8 +17,9 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { Radio } from "../../../components/radio-button";
 import { useState } from "react";
-import { Box, Flex, Text } from "@theme-ui/components";
+import { Flex, Text } from "@theme-ui/components";
 import { strings } from "@notesnook/intl";
 import Dialog from "../../../components/dialog";
 import Field from "../../../components/field";
@@ -88,30 +89,12 @@ export const CancelSubscriptionDialog = DialogManager.register(
                     cursor: "pointer"
                   }}
                 >
-                  <Flex
-                    sx={{
-                      width: 15,
-                      height: 15,
-                      flexShrink: 0,
-                      borderRadius: "50%",
-                      border: "1px solid",
-                      borderColor: selected ? "accent" : "border-tertiary",
-                      bg: "background",
-                      alignItems: "center",
-                      justifyContent: "center"
-                    }}
-                  >
-                    {selected && (
-                      <Box
-                        sx={{
-                          width: 8,
-                          height: 8,
-                          borderRadius: "50%",
-                          bg: "accent"
-                        }}
-                      />
-                    )}
-                  </Flex>
+                  <Radio
+                    checked={selected}
+                    readOnly
+                    tabIndex={-1}
+                    aria-hidden
+                  />
                   <Text
                     variant="body"
                     sx={{ fontSize: "body", color: "paragraph" }}
@@ -126,12 +109,7 @@ export const CancelSubscriptionDialog = DialogManager.register(
             as="textarea"
             label={`${strings.description()} (${strings.optional()})`}
             styles={{
-              input: {
-                height: "100px",
-                px: "spacing4",
-                py: "spacing6",
-                resize: "vertical"
-              }
+              input: { resize: "vertical" }
             }}
           />
         </Flex>

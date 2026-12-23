@@ -17,12 +17,13 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { CheckboxInput } from "../components/checkbox";
 import { useState } from "react";
 import { Box, Flex, Text } from "@theme-ui/components";
 import Dialog from "../components/dialog";
 import Field, { FieldProps } from "../components/field";
 import { Warning } from "../components/icons";
-import { Checkbox, Label } from "@theme-ui/components";
+import { Label } from "@theme-ui/components";
 import { mdToHtml } from "../utils/md";
 import { BaseDialogProps, DialogManager } from "../common/dialog-manager";
 import { strings } from "@notesnook/intl";
@@ -113,12 +114,7 @@ const PasswordDialog = DialogManager.register(function PasswordDialog<
           <Field
             autoFocus={index === 0}
             sx={{
-              mt: "spacing7",
-              input: {
-                fontSize: "body",
-                px: "spacing4",
-                py: "spacing6"
-              }
+              mt: "spacing7"
             }}
             {...input}
             key={id}
@@ -128,7 +124,7 @@ const PasswordDialog = DialogManager.register(function PasswordDialog<
             required
             type="password"
             placeholder={strings.enterYourPassword()}
-            variant={error ? "error" : input.variant}
+            variant={error ? "new_input_error" : input.variant}
           />
         ))}
 
@@ -144,16 +140,10 @@ const PasswordDialog = DialogManager.register(function PasswordDialog<
                   color: "paragraph"
                 }}
               >
-                <Checkbox
+                <CheckboxInput
                   id={id}
                   name={id}
                   defaultChecked={check.default}
-                  sx={{
-                    mr: "spacing3",
-                    width: 15,
-                    height: 15,
-                    color: "accent"
-                  }}
                 />
                 {check.text}
               </Label>

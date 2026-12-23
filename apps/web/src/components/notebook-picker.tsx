@@ -133,13 +133,7 @@ export function NotebookPicker(props: {
       <Field
         autoFocus
         sx={{
-          mb: "spacing4",
-          input: {
-            pl: "spacing10",
-            py: "spacing6",
-            pr: "spacing4",
-            fontSize: "body"
-          }
+          mb: "spacing4"
         }}
         value={query}
         placeholder={strings.searchNotebooks()}
@@ -407,7 +401,7 @@ export function NotebookItem(props: {
         }}
       >
         <Flex sx={{ alignItems: "center", gap: "spacing4", minWidth: 0 }}>
-          <SelectedCheck size={15} item={notebook} onClick={check} />
+          <SelectedCheck item={notebook} onClick={check} />
           <Text
             className="title"
             data-test-id="notebook-title"
@@ -517,14 +511,6 @@ export function NotebookItem(props: {
               }
             }}
             sx={{ flex: 1, m: 0, gap: "spacing2" }}
-            styles={{
-              input: {
-                fontSize: "body",
-                px: "spacing5",
-                py: "spacing6",
-                height: "45px"
-              }
-            }}
           />
           <Flex sx={{ gap: "spacing3" }}>
             <Button

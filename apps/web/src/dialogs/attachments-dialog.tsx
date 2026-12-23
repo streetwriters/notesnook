@@ -17,6 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { SelectButton } from "../components/select";
 import {
   useEffect,
   useState,
@@ -39,7 +40,6 @@ import {
   ArrowDownSvgIcon,
   ArrowUp,
   CalendarBlank,
-  CaretDownOutline,
   Checks,
   ChevronDown,
   ChevronUp,
@@ -402,7 +402,9 @@ export const AttachmentsDialog = DialogManager.register(
               <Flex sx={{ gap: "spacing4" }}>
                 {TOOLBAR_ACTIONS.map((tool) => (
                   <Button
-                    variant="new_bordered"
+                    variant={
+                      tool.isDestructive ? "new_error_bordered" : "new_bordered"
+                    }
                     key={tool.title}
                     title={tool.title}
                     onClick={async () => {
@@ -415,24 +417,9 @@ export const AttachmentsDialog = DialogManager.register(
                       }
                     }}
                     disabled={!selected.length}
-                    sx={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "spacing3",
-                      p: "spacing5",
-                      borderRadius: "radius2",
-                      fontFamily: "body",
-                      fontSize: "body",
-                      fontWeight: 500,
-                      whiteSpace: "nowrap",
-                      color: tool.isDestructive
-                        ? "paragraph-error"
-                        : "buttonForeground-secondary",
-                      ":disabled": { opacity: 0.4, cursor: "default" }
-                    }}
                   >
                     <tool.icon
-                      size={13}
+                      size={16}
                       color={
                         tool.isDestructive
                           ? "paragraph-error"
@@ -443,9 +430,8 @@ export const AttachmentsDialog = DialogManager.register(
                   </Button>
                 ))}
               </Flex>
-              <Button
+              <SelectButton
                 ref={sortButtonRef}
-                variant="new_bordered"
                 data-test-id="attachments-sort-button"
                 onClick={() => {
                   Menu.openMenu(getSortMenuItems(sortBy, setSortBy), {
@@ -459,28 +445,10 @@ export const AttachmentsDialog = DialogManager.register(
                     sx: { minWidth: 180 }
                   });
                 }}
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  flexShrink: 0,
-                  width: 123,
-                  height: 41,
-                  px: "spacing4",
-                  py: "spacing5",
-                  borderRadius: "radius2",
-                  fontFamily: "body",
-                  fontSize: "body",
-                  fontWeight: 500,
-                  color: "buttonForeground-secondary"
-                }}
+                sx={{ flexShrink: 0, width: 123 }}
               >
                 {strings.sortBy()}
-                <CaretDownOutline
-                  size={13}
-                  color="buttonForeground-secondary"
-                />
-              </Button>
+              </SelectButton>
             </Flex>
             {!attachments ? (
               <Loader title={strings.loading() + "..."} />
@@ -571,8 +539,6 @@ function TableHeader({
             checked={isAllSelected}
             indeterminate={isPartiallySelected}
             aria-label={strings.selectAll()}
-            size={15}
-            uncheckedIconColor="icon-disabled"
             onToggle={onToggleAll}
           />
         </Flex>
@@ -841,30 +807,10 @@ function Sidebar(props: SidebarProps) {
           id="search"
           name="search"
           type="text"
-          variant="clean"
           autoFocus
           leftIcon={SearchIcon}
-          placeholder={strings.search()}
-          sx={{ gap: 0, m: 0, width: "100%", height: "40px" }}
-          styles={{
-            input: {
-              m: 0,
-              p: "spacing4",
-              pl: "spacing10",
-              fontSize: "body",
-              color: "paragraph",
-              bg: "background-secondary",
-              borderRadius: "radius2",
-              ":focus": {
-                outline: "1px solid var(--accent)",
-                outlineOffset: "-1px"
-              },
-              "::placeholder": {
-                color: "paragraph-secondary",
-                textAlign: "start"
-              }
-            }
-          }}
+          placeholder="Search attachments"
+          sx={{ width: "100%" }}
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
         />

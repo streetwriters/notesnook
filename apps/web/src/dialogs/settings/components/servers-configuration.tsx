@@ -189,16 +189,6 @@ export function ServersConfiguration() {
               placeholder={`e.g. ${server.example}`}
               validate={(text) => URL.canParse(text)}
               defaultValue={urls[server.host]}
-              sx={{ opacity: 1 }}
-              styles={{
-                input: {
-                  height: 45,
-                  py: "spacing6",
-                  px: "spacing4",
-                  fontSize: "body",
-                  borderRadius: "radius2"
-                }
-              }}
               onChange={(e) =>
                 setUrls((s) => {
                   s[server.host] = e.target.value;
@@ -217,12 +207,6 @@ export function ServersConfiguration() {
         <Button
           disabled={isLoggedIn}
           variant="new_bordered"
-          sx={{
-            px: "spacing8",
-            py: "spacing6",
-            fontSize: "body",
-            fontWeight: 400
-          }}
           onClick={async () => {
             if (isLoggedIn) return;
             useStore.getState().setServerUrls();
@@ -246,13 +230,6 @@ export function ServersConfiguration() {
         <Button
           disabled={isLoggedIn}
           variant="new_secondary"
-          sx={{
-            px: "spacing8",
-            py: "spacing6",
-            fontSize: "body",
-            fontWeight: 400,
-            border: "none"
-          }}
           onClick={async () => {
             setError(undefined);
             try {
@@ -285,12 +262,6 @@ export function ServersConfiguration() {
         </Button>
         <Button
           variant="new_accent"
-          sx={{
-            px: "spacing8",
-            py: "spacing6",
-            fontSize: "body",
-            fontWeight: 400
-          }}
           disabled={!success}
           onClick={async () => {
             if (!success || isLoggedIn) return;

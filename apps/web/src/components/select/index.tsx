@@ -17,12 +17,12 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { useRef } from "react";
+import { forwardRef, useRef } from "react";
 import { Text } from "@theme-ui/components";
-import { Button, RestrictedSxProp } from "@notesnook/ui";
+import { Button, ButtonProps } from "@notesnook/ui";
 import { ThemeUIStyleObject } from "@theme-ui/css";
 import { Menu } from "../../hooks/use-menu";
-import { CaretDown, CaretDownOutline, Icon } from "../icons";
+import { CaretDownOutline } from "../icons";
 
 type SelectOption = {
   value: string;
@@ -31,51 +31,52 @@ type SelectOption = {
 };
 
 type SelectProps = {
-  variant: "outline" | "filled";
   value?: string;
   options: SelectOption[];
   onChange: (value: string) => void;
-  icon?: Icon;
   menuPosition?: { align?: "start" | "end"; yOffset?: number };
   menuSx?: ThemeUIStyleObject;
   fallbackToFirst?: boolean;
   id?: string;
 };
 
-const variantStyles: Record<SelectProps["variant"], RestrictedSxProp> = {
-  outline: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: "spacing4",
-    px: "spacing4",
-    py: "spacing5",
-    bg: "transparent",
-    color: "heading",
-    fontSize: "body",
-    fontWeight: 500,
-    border: "1px solid",
-    borderColor: "border",
-    borderRadius: "radius2",
-    ":hover:not(:disabled)": { bg: "hover" }
-  },
-  filled: {
-    height: "45px",
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    borderRadius: "radius2",
-    px: "spacing4",
-    py: "spacing5",
-    bg: "background-secondary",
-    color: "paragraph",
-    fontSize: "body"
+export const SelectButton = forwardRef<HTMLButtonElement, ButtonProps>(
+  function SelectButton({ children, sx, ...props }, ref) {
+    return (
+      <Button
+        ref={ref}
+        variant="new_bordered"
+        {...props}
+        sx={{
+          justifyContent: "space-between",
+          alignSelf: "auto",
+          paddingInline: "11px",
+          ":focus-visible:not(:active)": {
+            outline: "none",
+            borderColor: "accent"
+          },
+          ...sx
+        }}
+      >
+        <Text
+          as="span"
+          sx={{
+            variant: "text.truncate",
+            fontSize: "inherit",
+            fontWeight: "inherit",
+            color: "inherit"
+          }}
+        >
+          {children}
+        </Text>
+        <CaretDownOutline size={16} />
+      </Button>
+    );
   }
-};
+);
 
 export function Select(props: SelectProps) {
   const {
-    variant,
     value,
     options,
     onChange,
@@ -85,17 +86,14 @@ export function Select(props: SelectProps) {
     id
   } = props;
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const isOutline = variant === "outline";
-  const ActionIcon = props.icon || (isOutline ? CaretDownOutline : CaretDown);
   const selectedTitle =
     options.find((o) => o.value === value)?.title ??
     (fallbackToFirst ? options[0]?.title : undefined);
 
   return (
-    <Button
+    <SelectButton
       id={id}
       ref={buttonRef}
-      variant="secondary"
       onClick={() => {
         Menu.openMenu(
           options.map((o) => ({
@@ -117,28 +115,8 @@ export function Select(props: SelectProps) {
           }
         );
       }}
-      sx={variantStyles[variant]}
     >
-      {isOutline ? (
-        <Text
-          as="span"
-          sx={{
-            variant: "text.truncate",
-            fontSize: "inherit",
-            fontWeight: "inherit",
-            color: "inherit"
-          }}
-        >
-          {selectedTitle}
-        </Text>
-      ) : (
-        selectedTitle
-      )}
-      {isOutline ? (
-        <ActionIcon size={13} />
-      ) : (
-        <ActionIcon size={15} color="icon" />
-      )}
-    </Button>
+      {selectedTitle}
+    </SelectButton>
   );
 }

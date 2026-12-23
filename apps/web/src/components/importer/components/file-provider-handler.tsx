@@ -314,7 +314,7 @@ export function FileProviderHandler(props: FileProviderHandlerProps) {
           ) : null}
           <Button
             variant="new_accent"
-            sx={{ alignSelf: "flex-start", px: "spacing4" }}
+            sx={{ alignSelf: "flex-start" }}
             onClick={onStartImport}
           >
             {strings.startImporting()}

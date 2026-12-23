@@ -17,6 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { LoadingButton } from "../loading-button";
 import React, { useCallback, useEffect, useState } from "react";
 import { Flex, Text, Link } from "@theme-ui/components";
 import { Button } from "@notesnook/ui";
@@ -26,7 +27,6 @@ import {
   Clock,
   ClockCounterClockwise,
   Copy,
-  Loading,
   Lock,
   PasswordInvisible
 } from "../icons";
@@ -190,13 +190,6 @@ export const PublishDialog = DialogManager.register(function PublishDialog(
               validate: (title) => !!title.trim() || strings.titleIsRequired()
             })}
             sx={{ width: "100%" }}
-            styles={{
-              input: {
-                px: "spacing5",
-                py: "spacing6",
-                fontSize: "body"
-              }
-            }}
           />
 
           {monograph ? (
@@ -305,24 +298,16 @@ function PublishedLinkCard({
         <Text sx={{ color: "heading", fontSize: "body", fontWeight: 500 }}>
           {strings.publishedNoteLink()}
         </Text>
-        <Button
+        <LoadingButton
           type="button"
           variant="new_error_bordered"
           onClick={onUnpublish}
           disabled={disabled}
-          sx={{
-            flexShrink: 0,
-            p: "spacing4",
-            borderRadius: "radius2",
-            fontSize: "body"
-          }}
+          loading={isUnpublishing}
+          sx={{ flexShrink: 0 }}
         >
-          {isUnpublishing ? (
-            <Loading size={13} color="currentColor" />
-          ) : (
-            strings.unpublish()
-          )}
-        </Button>
+          {strings.unpublish()}
+        </LoadingButton>
       </Flex>
       <Flex
         sx={{
@@ -537,20 +522,12 @@ function PasswordProtection({
       {enabled ? (
         <Field
           type="password"
-          variant="clean"
           disabled={disabled}
           aria-label={strings.monographPassHeading()}
           placeholder={strings.enterYourPassword()}
           error={error}
           {...inputProps}
           sx={{ width: "100%", mt: "spacing4" }}
-          styles={{
-            input: {
-              px: "spacing4",
-              py: "spacing6",
-              fontSize: "body"
-            }
-          }}
         />
       ) : null}
     </MonographRow>

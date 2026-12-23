@@ -325,16 +325,6 @@ function SearchField(props: {
       placeholder={props.placeholder}
       leftIcon={MagnifyingGlass}
       sx={{ flexShrink: 0, mx: "spacing7" }}
-      styles={{
-        input: {
-          pl: "spacing10",
-          pr: "spacing4",
-          py: "spacing6",
-          height: 50,
-          fontSize: "body",
-          color: "heading"
-        }
-      }}
       onChange={(e) => props.onChange(e.target.value)}
     />
   );

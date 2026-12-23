@@ -48,7 +48,6 @@ export function ImportResult(props: ImportResultProps) {
         <Flex sx={{ gap: "spacing4", alignItems: "center" }}>
           <Button
             variant="new_bordered"
-            sx={{ px: "spacing8", py: "spacing6", fontSize: "body" }}
             onClick={() =>
               window.open(
                 "https://github.com/streetwriters/notesnook-importer/issues/new",
@@ -58,11 +57,7 @@ export function ImportResult(props: ImportResultProps) {
           >
             {strings.sendUsABugReport()}
           </Button>
-          <Button
-            variant="new_accent"
-            sx={{ px: "spacing8", py: "spacing6" }}
-            onClick={onReset}
-          >
+          <Button variant="new_accent" onClick={onReset}>
             {strings.startOver()}
           </Button>
         </Flex>
@@ -85,7 +80,7 @@ export function ImportResult(props: ImportResultProps) {
       <LogsBox logs={logs} />
       <Button
         variant="new_accent"
-        sx={{ alignSelf: "flex-start", px: "spacing4" }}
+        sx={{ alignSelf: "flex-start" }}
         onClick={onReset}
       >
         {strings.startOver()}

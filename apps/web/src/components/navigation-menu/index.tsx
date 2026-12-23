@@ -471,21 +471,14 @@ function NavigationMenu({
             onAuxClick={() => useEditorStore.getState().addTab()}
             data-test-id="create-note-button"
             sx={{
-              alignItems: "center",
-              justifyContent: "center",
-              gap: "spacing4",
-              display: "flex",
               my: "spacing4",
-              px: "spacing4",
-              py: isCollapsed ? "spacing4" : "spacing5",
-              borderRadius: isCollapsed ? "radius1" : "radius2",
-              fontSize: "body",
-              fontWeight: 500,
-              width: isCollapsed ? "25px" : "100%",
-              height: isCollapsed ? "25px" : undefined
+              width: "100%",
+              ...(isCollapsed
+                ? { p: 0, borderRadius: "radius1", width: 25, height: 25 }
+                : {})
             }}
           >
-            <Plus size={15} color="accentForeground" />
+            <Plus size={isCollapsed ? 15 : 16} color="accentForeground" />
             {isCollapsed ? null : strings.newNote()}
           </Button>
         ) : null}
@@ -548,8 +541,8 @@ function NavigationMenu({
       </Flex>
       {currentTab.id === "home" && !isCollapsed && shouldShowWrapped() ? (
         <Button
-          variant="accent"
-          sx={{ m: "spacing4" }}
+          variant="new_accent"
+          sx={{ m: "spacing4", alignSelf: "stretch" }}
           onClick={() => {
             hardNavigate("/wrapped");
           }}

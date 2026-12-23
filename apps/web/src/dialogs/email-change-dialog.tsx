@@ -33,13 +33,6 @@ type EmailChangeState = {
   password: string;
 };
 export type EmailChangeDialogProps = BaseDialogProps<boolean>;
-const inputStyle = {
-  px: "spacing4",
-  py: "spacing6",
-  fontSize: "body",
-  height: "45px"
-};
-
 export const EmailChangeDialog = DialogManager.register(
   function EmailChangeDialog(props: EmailChangeDialogProps) {
     const [error, setError] = useState<string>();
@@ -148,14 +141,17 @@ export const EmailChangeDialog = DialogManager.register(
               label={strings.sixDigitCode()}
               helpText={strings.enterSixDigitCode()}
               type="text"
-              styles={{ input: inputStyle }}
+              styles={{ input: { pr: "130px" } }}
               required
               action={{
                 disabled: isSending || !enabled,
                 component: (
-                  <Text variant={"body"}>
+                  <Text
+                    variant={"body"}
+                    sx={{ fontWeight: 500, color: "accent" }}
+                  >
                     {isSending ? (
-                      <Loading size={18} />
+                      <Loading size={16} />
                     ) : enabled ? (
                       strings.resendCode()
                     ) : (
@@ -176,7 +172,6 @@ export const EmailChangeDialog = DialogManager.register(
                 name="newEmail"
                 label={strings.newEmail()}
                 type="email"
-                styles={{ input: inputStyle }}
                 required
               />
               <Field
@@ -185,7 +180,6 @@ export const EmailChangeDialog = DialogManager.register(
                 name="password"
                 label={strings.accountPassword()}
                 type="password"
-                styles={{ input: inputStyle }}
                 required
               />
               <Text variant="subBody" sx={{ fontSize: "body" }}>

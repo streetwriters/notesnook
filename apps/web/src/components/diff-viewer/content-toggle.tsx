@@ -50,17 +50,15 @@ function ContentToggle(props: ContentToggle) {
         <Flex>
           {isOtherSelected && (
             <Button
-              variant="accent"
+              variant="new_accent"
               mr={2}
               onClick={() => resolveConflict(true)}
-              p={1}
-              px={2}
             >
               {strings.saveACopy()}
             </Button>
           )}
           <Button
-            variant={isOtherSelected ? "error" : "accent"}
+            variant={isOtherSelected ? "new_error" : "new_accent"}
             onClick={() => {
               if (isOtherSelected) {
                 resolveConflict(false);
@@ -68,8 +66,6 @@ function ContentToggle(props: ContentToggle) {
                 onToggle();
               }
             }}
-            p={1}
-            px={2}
           >
             {isSelected
               ? strings.undo()

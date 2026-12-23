@@ -102,12 +102,7 @@ export const NoteExpiryDateDialog = DialogManager.register(
           onChange={(e) => setDate((d) => setDateOnly(e.target.value, d))}
           sx={{
             mt: "spacing6",
-            mb: "spacing7",
-            input: {
-              fontSize: "body",
-              px: "spacing4",
-              py: "spacing6"
-            }
+            mb: "spacing7"
           }}
         />
         <PopupPresenter
