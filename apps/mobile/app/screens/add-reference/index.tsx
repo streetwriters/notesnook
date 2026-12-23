@@ -20,21 +20,22 @@ import { LegendList } from "@legendapp/list";
 import { Note, VirtualizedGrouping } from "@notesnook/core";
 import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { db } from "../../common/database";
 import { FontSizes } from "../../common/design/font";
 import { Radius, Spacing } from "../../common/design/spacing";
 import { Header } from "../../components/header";
-import LinkNote from "../../components/sheets/link-note";
 import Input from "../../components/ui/input";
 import { Pressable } from "../../components/ui/pressable";
 import Heading from "../../components/ui/typography/heading";
 import { useDBItem } from "../../hooks/use-db-item";
+import { useNavigationFocus } from "../../hooks/use-navigation-focus";
 import Navigation, { NavigationProps } from "../../services/navigation";
 import { AppFontSize } from "../../utils/size";
 import { editorController } from "../editor/tiptap/utils";
+import { resolvedLinkRequests } from "../link-options/resolved-requests";
 
 // paddingVertical LEVEL_2 * 2 + title line height (FontSizes.MD * 1.2) + 1px border
 const ROW_HEIGHT = Spacing.LEVEL_2 * 2 + FontSizes.MD * 1.2 + 1;
@@ -86,8 +87,8 @@ const NoteReferenceItem = ({
 const AddReference = (props: NavigationProps<"AddReference">) => {
   const { resolverId } = props.route.params;
   const { colors } = useThemeColors();
+  useNavigationFocus(props.navigation, { focusOnInit: true });
   const [notes, setNotes] = useState<VirtualizedGrouping<Note>>();
-  const didCreateLink = useRef(false);
 
   useEffect(() => {
     db.notes.all.sorted(db.settings.getGroupOptions("notes")).then((notes) => {
@@ -97,11 +98,10 @@ const AddReference = (props: NavigationProps<"AddReference">) => {
 
   useEffect(() => {
     return () => {
-      if (!didCreateLink.current) {
-        editorController.current?.commands.dismissCreateInternalLinkRequest(
-          resolverId
-        );
-      }
+      if (resolvedLinkRequests.delete(resolverId)) return;
+      editorController.current?.commands.dismissCreateInternalLinkRequest(
+        resolverId
+      );
     };
   }, [resolverId]);
 
@@ -114,10 +114,7 @@ const AddReference = (props: NavigationProps<"AddReference">) => {
   };
 
   const onSelectNote = (note: Note) => {
-    LinkNote.present(note, resolverId, () => {
-      didCreateLink.current = true;
-      Navigation.goBack();
-    });
+    Navigation.navigate("LinkOptions", { note, resolverId });
   };
 
   return (

@@ -79,7 +79,8 @@ const routeNames = {
   References: "References",
   NoteHistory: "NoteHistory",
   NotePreview: "NotePreview",
-  AddReference: "AddReference"
+  AddReference: "AddReference",
+  LinkOptions: "LinkOptions"
 };
 
 export type NavigationProps<T extends RouteName> = NativeStackScreenProps<
