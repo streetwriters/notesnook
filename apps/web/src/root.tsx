@@ -64,7 +64,14 @@ export async function startApp(children?: React.ReactNode) {
           <GlobalErrorHandler>
             <BaseThemeProvider
               onRender={() => document.getElementById("splash")?.remove()}
-              sx={{ bg: "background", flex: 1, overflow: "hidden" }}
+              sx={{
+                bg: "background",
+                display: "flex",
+                flexDirection: "column",
+                flex: "1 1 0%",
+                minHeight: 0,
+                overflow: "hidden"
+              }}
             >
               <AppLock>
                 <RouteWrapper

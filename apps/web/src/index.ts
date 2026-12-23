@@ -27,7 +27,9 @@ import { ThemeDark, ThemeLight, themeToCSS } from "@notesnook/theme";
 import Config from "./utils/config";
 import { initLocale } from "./common/locale";
 import { startReleaseMonitor } from "./utils/release-monitor";
+import { setupMobileViewport } from "./utils/mobile-viewport";
 
+if (!IS_DESKTOP_APP) setupMobileViewport();
 if (IS_HQ_RELEASE && import.meta.env.PROD) startReleaseMonitor();
 
 const colorScheme = JSON.parse(

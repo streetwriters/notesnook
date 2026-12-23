@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 
 type Slide = {
   index: number;
@@ -26,82 +26,127 @@ type Slide = {
   width: number;
 };
 
-export default function useSlider({
-  onSliding,
-  onChange
-}: {
+type SliderCallbacks = {
   onSliding?: (
     e: Event,
     options: {
       lastSlide: Slide | null;
       lastPosition: number;
       position: number;
+      firstSlideWidth: number;
     }
   ) => void;
   onChange?: (
     e: Event,
     options: { position: number; slide: Slide; lastSlide: Slide | null }
   ) => void;
-} = {}) {
+};
+
+export default function useSlider(callbacks: SliderCallbacks = {}) {
   const ref = useRef<HTMLDivElement>(null);
-  const slides: Slide[] = useMemo(() => [], []);
+  const slides = useRef<Slide[]>([]);
+  const handlers = useRef(callbacks);
+  handlers.current = callbacks;
 
   useEffect(() => {
-    if (!ref.current) return;
     const slider = ref.current;
+    if (!slider) return;
     let lastSlide: Slide | null = null;
-    let lastPosition = 0;
-    let last = 0;
-    if (!slides.length) {
-      for (const node of slider.childNodes) {
-        if (
-          !(node instanceof HTMLElement) ||
-          node.classList.contains("ms-track-box")
-        )
-          continue;
-        slides.push({
-          index: slides.length,
-          node,
-          offset: last,
-          width: node.scrollWidth
-        });
-        last += node.scrollWidth;
-      }
-    }
+    let lastPosition = slider.scrollLeft;
+    let settleTimer = 0;
 
-    function onScroll(e: Event) {
-      const position =
-        e.target && e.target instanceof HTMLElement ? e.target.scrollLeft : -1;
-      if (onSliding) onSliding(e, { lastSlide, lastPosition, position });
-      const slide = slides.find(
-        (slide) => slide.offset === Math.round(position)
+    function nearest(position: number) {
+      return slides.current.reduce<Slide | undefined>(
+        (best, slide) =>
+          !best ||
+          Math.abs(slide.offset - position) < Math.abs(best.offset - position)
+            ? slide
+            : best,
+        undefined
       );
-      if (onChange && slide && lastSlide !== slide) {
-        onChange(e, { position, slide, lastSlide });
-        lastSlide = slide;
-      }
-      lastPosition = position;
     }
 
-    slider.onscroll = onScroll;
-    return () => {
-      slider.onscroll = null;
-    };
-  }, [ref, slides, onSliding, onChange]);
+    function finish() {
+      const position = slider!.scrollLeft;
+      const slide = nearest(position);
+      if (!slide || lastSlide?.index === slide.index) return;
+      const previous = lastSlide;
+      lastSlide = slide;
+      handlers.current.onChange?.(new Event("scroll"), {
+        position,
+        slide,
+        lastSlide: previous
+      });
+    }
 
-  const slideToIndex = useCallback(
-    (index: number) => {
-      if (!slides || !ref.current || index >= slides.length) return;
-      const slider = ref.current;
-      setTimeout(() => {
-        slider.scrollTo({
-          left: slides[index].offset,
-          behavior: "smooth"
-        });
-      }, 100);
-    },
-    [ref, slides]
-  );
+    function measure() {
+      const nodes = Array.from(slider!.children).filter(
+        (node): node is HTMLElement =>
+          node instanceof HTMLElement &&
+          !node.classList.contains("ms-track-box")
+      );
+      const measured = nodes.map((node, index) => ({
+        index,
+        node,
+        offset: node.offsetLeft,
+        width: node.getBoundingClientRect().width
+      }));
+      if (!measured.length || measured.some((slide) => !slide.width)) return;
+      const previous = slides.current;
+      const changed = measured.some(
+        (slide, i) => slide.offset !== previous[i]?.offset
+      );
+      const activeIndex =
+        lastSlide?.index ?? nearest(slider!.scrollLeft)?.index;
+      slides.current = measured;
+      if (lastSlide) lastSlide = measured[lastSlide.index] ?? null;
+      if (previous.length && changed && activeIndex !== undefined) {
+        const active = measured[activeIndex];
+        if (active)
+          slider!.scrollTo({ left: active.offset, behavior: "auto" });
+      }
+    }
+
+    function onScroll(event: Event) {
+      const position = slider!.scrollLeft;
+      handlers.current.onSliding?.(event, {
+        lastSlide,
+        lastPosition,
+        position,
+        firstSlideWidth: slides.current[0]?.width || 1
+      });
+      const slide = nearest(position);
+      if (slide && Math.abs(slide.offset - position) < 2) finish();
+      lastPosition = position;
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(finish, 150);
+    }
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(slider);
+    for (const slide of slides.current) observer.observe(slide.node);
+    slider.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      observer.disconnect();
+      slider.removeEventListener("scroll", onScroll);
+      window.clearTimeout(settleTimer);
+      slides.current = [];
+    };
+  }, []);
+
+  const slideToIndex = useCallback((index: number) => {
+    const slider = ref.current;
+    const slide = slides.current[index];
+    if (!slider || !slide) return;
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    slider.scrollTo({
+      left: slide.offset,
+      behavior: reducedMotion ? "auto" : "smooth"
+    });
+  }, []);
 
   return { ref, slideToIndex };
 }

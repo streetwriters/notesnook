@@ -27,7 +27,7 @@ type KeepInViewOptions = {
 export const KeepInView = Extension.create<
   KeepInViewOptions,
   {
-    onWindowResize?: ((this: Window, ev: UIEvent) => void) | undefined;
+    onWindowResize?: (() => void) | undefined;
   }
 >({
   name: "keepinview",
@@ -44,18 +44,30 @@ export const KeepInView = Extension.create<
   },
 
   onCreate() {
-    if (!this.options.scrollIntoViewOnWindowResize) return;
     if (this.storage.onWindowResize) return;
-
     this.storage.onWindowResize = () => {
-      keepLastLineInView(this.editor);
+      if (!this.editor.isFocused) return;
+      inlineDebounce(
+        "keep_in_view_resize",
+        () => keepLastLineInView(this.editor),
+        100
+      );
     };
-    window.addEventListener("resize", this.storage.onWindowResize);
+    if (this.options.scrollIntoViewOnWindowResize)
+      window.addEventListener("resize", this.storage.onWindowResize);
+    window.visualViewport?.addEventListener(
+      "resize",
+      this.storage.onWindowResize
+    );
   },
 
   onDestroy() {
     if (!this.storage.onWindowResize) return;
     window.removeEventListener("resize", this.storage.onWindowResize);
+    window.visualViewport?.removeEventListener(
+      "resize",
+      this.storage.onWindowResize
+    );
     this.storage.onWindowResize = undefined;
   },
   onSelectionUpdate() {
@@ -71,68 +83,74 @@ export const KeepInView = Extension.create<
 
 export function keepLastLineInView(
   editor: Editor,
-  THRESHOLD = 90,
+  THRESHOLD = 24,
   SCROLL_THRESHOLD = 100
 ) {
   if (
     !editor.view ||
     editor.view.isDestroyed ||
+    !editor.isFocused ||
     !editor.state.selection.empty ||
     !editor.isEditable
   )
     return;
 
-  const isPopupVisible = document.querySelector(".editor-mobile-toolbar-popup");
+  // Scroll the editor's own container only. Scrolling the document can pan
+  // the mobile viewport and hide the journal header behind browser controls.
+  const container = findScrollContainer(editor.view.dom);
+  if (!container) return;
+  const viewport = window.visualViewport;
+  if (viewport && Math.abs(viewport.scale - 1) > 0.01) return;
 
-  const node = editor.state.selection.$from;
-  if (node.pos > editor.state.doc.nodeSize) return;
+  const pos = editor.state.selection.from;
+  const rect = posToDOMRect(
+    editor.view,
+    pos,
+    Math.min(pos + 1, editor.state.doc.content.size)
+  );
+  const bounds = container.getBoundingClientRect();
+  const viewportTop = viewport?.offsetTop ?? 0;
+  const viewportBottom = viewportTop + (viewport?.height ?? window.innerHeight);
+  const top = Math.max(bounds.top, viewportTop);
+  const bottom = Math.min(bounds.bottom, viewportBottom);
+  if (bottom <= top) return;
 
-  const { top } = posToDOMRect(editor.view, node.pos, node.pos + 1);
-  const isBelowThreshold =
-    window.innerHeight - top < (isPopupVisible ? THRESHOLD + 60 : THRESHOLD);
-  const isAboveThreshold = top < THRESHOLD;
-  const DIFF_BOTTOM = THRESHOLD - (window.innerHeight - top);
+  const margin = Math.min(THRESHOLD, (bottom - top) / 4);
+  const popup = document.querySelector(".editor-mobile-toolbar-popup");
+  const bottomMargin = popup ? Math.min(SCROLL_THRESHOLD, margin + 60) : margin;
+  let delta = 0;
+  if (rect.top < top + margin) delta = rect.top - top - margin;
+  else if (rect.bottom > bottom - bottomMargin)
+    delta = rect.bottom - bottom + bottomMargin;
 
-  let DIFF_TOP = THRESHOLD - top;
-
-  if (DIFF_TOP > 0) DIFF_TOP = DIFF_TOP * -1;
-
-  if (isBelowThreshold || isAboveThreshold) {
-    let { node: domNode } = editor.view.domAtPos(node.pos);
-    if (domNode.nodeType === Node.TEXT_NODE && domNode.parentNode)
-      domNode = domNode.parentNode;
-
-    if (domNode instanceof HTMLElement) {
-      const container = findScrollContainer(domNode);
-      if (container) {
-        container.scrollBy({
-          top: isAboveThreshold
-            ? DIFF_TOP + 10
-            : DIFF_BOTTOM + (isPopupVisible ? 60 : 0),
-          behavior: "smooth"
-        });
-      } else domNode.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
+  if (delta) {
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    const touch = window.matchMedia("(pointer: coarse)").matches;
+    container.scrollBy({
+      top: delta,
+      behavior: touch || reducedMotion ? "auto" : "smooth"
+    });
   }
 }
 
-const findScrollContainer = (element: HTMLElement) => {
-  if (!element) {
-    return undefined;
-  }
-
+function findScrollContainer(element: HTMLElement) {
   let parent = element.parentElement;
-  while (parent) {
-    const { overflow, overflowY } = parent.style;
-    if (isOverlow(overflow) || isOverlow(overflowY)) {
+  while (
+    parent &&
+    parent !== document.body &&
+    parent !== document.documentElement
+  ) {
+    const overflow = window.getComputedStyle(parent).overflowY;
+    if (
+      (overflow === "auto" ||
+        overflow === "scroll" ||
+        overflow === "overlay") &&
+      parent.scrollHeight > parent.clientHeight + 1
+    )
       return parent;
-    }
     parent = parent.parentElement;
   }
-
-  return document.documentElement;
-};
-
-function isOverlow(str: string) {
-  return str.split(" ").every((o) => o === "auto" || o === "scroll");
+  return undefined;
 }

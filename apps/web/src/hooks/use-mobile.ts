@@ -18,8 +18,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import useMediaQuery, { matchMediaQuery } from "./use-media-query";
+import { MOBILE_VIEWPORT_QUERY } from "../utils/mobile-viewport";
 
-const MOBILE_MEDIA_QUERY = "(max-width: 480px)";
-export const useMobile = () => useMediaQuery(MOBILE_MEDIA_QUERY);
-export const isMobile = () => matchMediaQuery(MOBILE_MEDIA_QUERY);
+export const useMobile = () => useMediaQuery(MOBILE_VIEWPORT_QUERY);
+export const isMobile = () => matchMediaQuery(MOBILE_VIEWPORT_QUERY);
 export default useMobile;

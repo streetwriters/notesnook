@@ -123,7 +123,9 @@ function App() {
         sx={{
           overflow: "hidden",
           flexDirection: "column",
-          height: "100%"
+          flex: "1 1 0%",
+          minHeight: 0,
+          minWidth: 0
         }}
       >
         <JournalBar />
@@ -286,18 +288,15 @@ function DesktopAppContents() {
 
 function MobileAppContents() {
   const { ref, slideToIndex } = useSlider({
-    onSliding: (_e, { position }) => {
-      const offset = 70;
-      const width = 300;
-
-      const percent = offset - (position / width) * offset;
+    onSliding: (_e, { position, firstSlideWidth }) => {
+      const percent = Math.max(0, Math.min(70, 70 * (1 - position / firstSlideWidth)));
       const overlay = document.getElementById("overlay");
       if (!overlay) return;
       if (percent > 0) {
-        overlay.style.opacity = `${percent}%`;
+        overlay.style.opacity = String(percent / 100);
         overlay.style.pointerEvents = "all";
       } else {
-        overlay.style.opacity = "0%";
+        overlay.style.opacity = "0";
         overlay.style.pointerEvents = "none";
       }
     },
@@ -332,12 +331,14 @@ function MobileAppContents() {
         flexDirection: "row",
         overflowY: "hidden",
         scrollSnapType: "x mandatory",
-        scrollBehavior: "smooth",
         WebkitOverflowScrolling: "touch",
         scrollSnapStop: "always",
         overscrollBehavior: "contain",
         overflowX: "auto",
-        flex: 1
+        position: "relative",
+        minHeight: 0,
+        minWidth: 0,
+        flex: "1 1 0%"
       }}
     >
       <Flex
@@ -349,7 +350,7 @@ function MobileAppContents() {
           flexShrink: 0
         }}
       >
-        <NavigationMenu />
+        <NavigationMenu canExpand={false} />
       </Flex>
       <Flex
         className="mobile-list-pane"
@@ -359,7 +360,9 @@ function MobileAppContents() {
           scrollSnapAlign: "start",
           scrollSnapStop: "always",
           flexShrink: 0,
-          width: "100vw"
+          width: "100%",
+          minHeight: 0,
+          minWidth: 0
         }}
       >
         <CachedRouter />
@@ -387,7 +390,9 @@ function MobileAppContents() {
           scrollSnapStop: "always",
           flexDirection: "column",
           flexShrink: 0,
-          width: "100vw"
+          width: "100%",
+          minHeight: 0,
+          minWidth: 0
         }}
       >
         <HashRouter />
