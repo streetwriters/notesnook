@@ -114,7 +114,7 @@ const AddReference = (props: NavigationProps<"AddReference">) => {
   };
 
   const onSelectNote = (note: Note) => {
-    Navigation.navigate("LinkOptions", { note, resolverId });
+    Navigation.push("LinkOptions", { note, resolverId });
   };
 
   return (
