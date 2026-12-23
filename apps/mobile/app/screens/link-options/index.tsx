@@ -21,7 +21,8 @@ import { ContentBlock, createInternalLink } from "@notesnook/core";
 import { NativeEvents } from "@notesnook/editor-mobile/src/utils/native-events";
 import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
-import React, { useEffect, useState } from "react";
+import { StackActions } from "@react-navigation/native";
+import React, { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, ScrollView, View } from "react-native";
 import {
   SafeAreaView,
@@ -30,13 +31,14 @@ import {
 import { db } from "../../common/database";
 import { Radius, Spacing } from "../../common/design/spacing";
 import { Header } from "../../components/header";
+import PaywallSheet from "../../components/sheets/paywall";
 import { Button } from "../../components/ui/button";
 import { Pressable } from "../../components/ui/pressable";
 import Heading from "../../components/ui/typography/heading";
 import Paragraph from "../../components/ui/typography/paragraph";
 import { useNavigationFocus } from "../../hooks/use-navigation-focus";
 import { ToastManager } from "../../services/event-manager";
-import Navigation, { NavigationProps } from "../../services/navigation";
+import { NavigationProps } from "../../services/navigation";
 import { getElevationStyle } from "../../utils/elevation";
 import { editorController } from "../editor/tiptap/utils";
 import { resolvedLinkRequests } from "./resolved-requests";
@@ -75,7 +77,7 @@ const SectionItem = ({
     >
       <View
         style={{
-          width: 32,
+          width: Spacing.LEVEL_7,
           paddingVertical: Spacing.LEVEL_0,
           borderRadius: Radius.XS_2,
           alignItems: "center",
@@ -114,14 +116,31 @@ const LinkOptions = (props: NavigationProps<"LinkOptions">) => {
   const [blocksLoading, setBlocksLoading] = useState(true);
   const [selectedBlockId, setSelectedBlockId] = useState<string>();
 
+  const added = useRef(false);
+
   useEffect(() => {
+    let cancelled = false;
+    setSelectedBlockId(undefined);
+    setBlocks([]);
+    setBlocksLoading(true);
     db.notes
       .contentBlocks(note.id)
-      .then((result) => setBlocks(result))
-      .finally(() => setBlocksLoading(false));
+      .then((result) => {
+        if (cancelled) return;
+        setBlocks(result);
+        setBlocksLoading(false);
+      })
+      .catch(() => {
+        if (!cancelled) setBlocksLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [note.id]);
 
   const onAddLink = () => {
+    if (added.current) return;
+    added.current = true;
     const link = createInternalLink(
       "note",
       note.id,
@@ -135,8 +154,7 @@ const LinkOptions = (props: NavigationProps<"LinkOptions">) => {
       resolverId
     });
     resolvedLinkRequests.add(resolverId);
-    Navigation.goBack();
-    Navigation.goBack();
+    props.navigation.dispatch(StackActions.pop(2));
     ToastManager.show({
       message: strings.linkAdded(),
       type: "success",
@@ -208,7 +226,7 @@ const LinkOptions = (props: NavigationProps<"LinkOptions">) => {
               backgroundColor: colors.secondary.background,
               padding: Spacing.LEVEL_3,
               borderRadius: Radius.S,
-              borderWidth: 0.5,
+              borderWidth: 1,
               borderColor: colors.secondary.border,
               alignItems: "center"
             }}
@@ -223,6 +241,7 @@ const LinkOptions = (props: NavigationProps<"LinkOptions">) => {
               title={strings.upgradePlan()}
               style={{ width: "100%" }}
               type="accent"
+              onPress={() => PaywallSheet.present(blockLinking)}
             />
           </View>
         ) : blocks.length > 0 ? (
