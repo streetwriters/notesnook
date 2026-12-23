@@ -41,6 +41,8 @@ export type NoteStatistics = {
 };
 
 export interface IEditor {
+  /** Ripristina la selezione senza aprire la tastiera del dispositivo. */
+  setSelection: (position: { from: number; to: number }) => void;
   focus: (options?: {
     position?: "start" | "end" | { from: number; to: number };
     scrollIntoView?: boolean;

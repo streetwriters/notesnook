@@ -342,7 +342,9 @@ function EditorView({
   }, [editor, session]);
 
   useLayoutEffect(() => {
-    editor?.focus();
+    // L'apertura della nota deve lasciare visibile l'intestazione su iPhone.
+    // Il tocco nell'editor assegna il focus e apre la tastiera quando serve.
+    if (!isMobile()) editor?.focus({ scrollIntoView: false });
 
     const unsub = useSearchStore.subscribe(
       (store) => store.isSearching,
@@ -998,8 +1000,15 @@ function restoreScrollPosition(session: EditorSession) {
 
 function restoreSelection(editor: IEditor, id: string) {
   setTimeout(() => {
+    const position = Config.get<{ from: number; to: number } | undefined>(
+      `${id}:selection`
+    );
+    if (isMobile()) {
+      if (position) editor.setSelection(position);
+      return;
+    }
     editor.focus({
-      position: Config.get(`${id}:selection`)
+      position
     });
   });
 }

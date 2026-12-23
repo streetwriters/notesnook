@@ -1,5 +1,5 @@
 export const MOBILE_VIEWPORT_QUERY =
-  "(max-width: 480px), (pointer: coarse) and (max-width: 900px) and (max-height: 500px)";
+  "(max-width: 480px), (pointer: coarse) and (max-width: 1100px) and (max-height: 500px)";
 
 /** Fit the app to the visible area when browser bars or the keyboard move. */
 export function setupMobileViewport() {
@@ -28,7 +28,8 @@ export function setupMobileViewport() {
       return;
     }
     const height = Math.round(viewport.height) + "px";
-    const top = Math.round(viewport.offsetTop) + "px";
+    // Durante il rimbalzo della pagina Safari può riportare un offset negativo.
+    const top = Math.max(0, Math.round(viewport.offsetTop)) + "px";
     if (height !== previousHeight) {
       document.documentElement.style.setProperty(
         "--app-viewport-height",
@@ -51,4 +52,10 @@ export function setupMobileViewport() {
   viewport.addEventListener("resize", schedule, { passive: true });
   viewport.addEventListener("scroll", schedule, { passive: true });
   window.addEventListener("resize", schedule, { passive: true });
+  window.addEventListener("orientationchange", schedule, { passive: true });
+  window.addEventListener("pageshow", schedule, { passive: true });
+  document.addEventListener("focusin", schedule, { passive: true });
+  document.addEventListener("focusout", schedule, { passive: true });
+  if (mobile.addEventListener) mobile.addEventListener("change", schedule);
+  else mobile.addListener(schedule);
 }

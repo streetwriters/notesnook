@@ -1,6 +1,6 @@
 # Appojournal HQ
 
-Appojournal è un diario ad albero per il browser, derivato da [Notesnook](https://github.com/streetwriters/notesnook). Il fork aggiunge un’esperienza di scrittura orientata ai quaderni, account approvati dall’amministratore, sincronizzazione cifrata e strumenti di backup. Questa guida descrive la linea HQ fino alla versione 1.25.
+Appojournal è un diario ad albero per il browser, derivato da [Notesnook](https://github.com/streetwriters/notesnook). Il fork aggiunge un’esperienza di scrittura orientata ai quaderni, account approvati dall’amministratore, sincronizzazione cifrata e strumenti di backup. Questa guida descrive la linea HQ fino alla versione 1.26.
 
 ## Accessi
 
@@ -101,6 +101,12 @@ Dopo la distribuzione verificare il numero nell’app, l’accesso con email e p
 | 1.21 Pazienza | Data e ora sulla riga appena scritta |
 | 1.22 Gratitudine | Intestazione mobile e viewport stabilizzati |
 | 1.23 Gioia | Ingresso di recupero e aggiornamento del percorso di avvio installato |
+| 1.25 Entusiasmo | Condivisione dei quaderni e protezione degli accessi in sola lettura |
+| 1.26 Ottimismo | Intestazione mobile stabile durante l’apertura delle note e ripristino della selezione senza focus automatico |
+
+## Collaudo mobile
+
+Avviare una copia locale dell’app su `127.0.0.1:4179`, installare WebKit per Playwright ed eseguire `node scripts/test-mobile-header.mjs`. Per un altro indirizzo locale impostare `APPO_TEST_URL`. Il test crea un quaderno temporaneo nel browser isolato e controlla intestazione e versione all’apertura, alla riapertura e in orizzontale. Il collaudo emula WebKit e richiede una verifica su iPhone reale per tastiera e barre del browser.
 
 ## Lavori ancora da completare
 

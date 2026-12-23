@@ -105,7 +105,15 @@
         flex-direction: column;
       }
 
-      @media (max-width: 480px), (pointer: coarse) and (max-width: 900px) and (max-height: 500px) {
+      @media (max-width: 480px), (pointer: coarse) and (max-width: 1100px) and (max-height: 500px) {
+        /* Safari e Firefox su iOS possono scorrere anche un elemento con
+           overflow:hidden quando un campo riceve il focus. Solo i pannelli
+           interni devono scorrere quando si apre una nota. */
+        html, body, #root, #app {
+          overflow: hidden;
+          overflow: clip;
+          overscroll-behavior: none;
+        }
         #root {
           position: fixed;
           top: 0;
@@ -118,6 +126,19 @@
           padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
             env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
           overscroll-behavior: none;
+        }
+        #app {
+          min-height: 0;
+          min-width: 0;
+        }
+        #app > [data-test-id="journal-bar"] {
+          flex: 0 0 auto;
+          min-height: min-content;
+        }
+        .mobile-list-pane, .mobile-editor-pane {
+          min-height: 0;
+          overflow: hidden;
+          overflow: clip;
         }
         #root[data-visual-viewport] {
           top: var(--app-viewport-top, 0px);

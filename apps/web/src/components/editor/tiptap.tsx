@@ -184,6 +184,7 @@ function TipTap(props: TipTapProps) {
     content,
     editorContainer,
     readonly,
+    isMobile,
     nonce,
     downloadOptions,
     fontSize,
@@ -282,10 +283,12 @@ function TipTap(props: TipTapProps) {
       element: editorContainer(),
       editable: !readonly,
       content: content?.(),
-      autofocus: "start",
+      // Su iPhone il focus automatico apre la tastiera e sposta il viewport
+      // prima che il pannello della nota sia arrivato nella sua posizione.
+      autofocus: isMobile ? false : "start",
       onFocus,
       onCreate: async ({ editor }) => {
-        if (oldNonce.current !== nonce)
+        if (!isMobile && oldNonce.current !== nonce)
           editor.commands.focus("start", { scrollIntoView: true });
         oldNonce.current = nonce;
 
@@ -497,6 +500,7 @@ function TipTap(props: TipTapProps) {
   }, [
     content,
     readonly,
+    isMobile,
     doubleSpacedLines,
     dateFormat,
     timeFormat,
@@ -809,9 +813,19 @@ export default TiptapWrapper;
 
 function toIEditor(editor: Editor): IEditor {
   return {
+    setSelection: (position) => {
+      const max = Math.max(1, editor.state.doc.content.size - 1);
+      const from = Math.max(1, Math.min(position.from, max));
+      const to = Math.max(from, Math.min(position.to, max));
+      editor.commands.setTextSelection({ from, to });
+    },
     focus: ({ position, scrollIntoView } = {}) => {
       if (typeof position === "object")
-        editor.chain().focus().setTextSelection(position).run();
+        editor
+          .chain()
+          .focus(undefined, { scrollIntoView })
+          .setTextSelection(position)
+          .run();
       else
         editor.commands.focus(position, {
           scrollIntoView

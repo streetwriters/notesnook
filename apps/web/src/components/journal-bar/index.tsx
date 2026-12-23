@@ -110,8 +110,12 @@ export function JournalBar() {
         />
       )}
       <Flex
+        role="banner"
+        aria-label="Intestazione Appojournal"
         data-test-id="journal-bar"
         sx={{
+          // La barra rimane fuori dalle aree scorrevoli dell'editor.
+          flex: "0 0 auto",
           flexShrink: 0,
           flexDirection: "column",
           py: "4px",
@@ -288,7 +292,7 @@ export function JournalBar() {
       {loaded && (
         <Flex
           sx={{
-            flexShrink: 0,
+            flex: "0 0 auto",
             alignItems: "center",
             justifyContent: "flex-start",
             gap: "4px",
