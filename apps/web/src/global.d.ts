@@ -28,6 +28,7 @@ declare global {
   var GIT_HASH: string;
   var IS_DESKTOP_APP: boolean;
   var IS_HQ_RELEASE: boolean;
+  var IS_WORDPRESS_RELEASE: boolean;
   var IS_TESTING: boolean;
   var PLATFORM: "web" | "desktop";
   var IS_BETA: boolean;

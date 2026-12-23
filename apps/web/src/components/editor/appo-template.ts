@@ -2,7 +2,7 @@ import { TextSelection, type Editor } from "@notesnook/editor";
 
 const sections = ["Aspirazione", "Problema", "Progetto", "Opportunità"];
 
-/** Insert the four sections at the cursor without replacing selected text. */
+/** Inserisce APPO dopo la selezione, mantenendo il testo già scritto. */
 export function insertAppoTemplate(editor: Editor) {
   if (!editor.isEditable) return;
   const position = editor.state.selection.to;
@@ -18,6 +18,7 @@ export function insertAppoTemplate(editor: Editor) {
     .chain()
     .focus()
     .insertContentAt(position, content)
+    // Posiziona il cursore nel primo paragrafo vuoto per iniziare a scrivere.
     .command(({ tr }) => {
       let placed = false;
       tr.doc.nodesBetween(Math.max(0, position - 1), tr.doc.content.size, (node, pos) => {

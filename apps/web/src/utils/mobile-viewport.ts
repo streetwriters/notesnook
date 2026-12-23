@@ -14,6 +14,8 @@ export function setupMobileViewport() {
 
   function update() {
     frame = 0;
+    // visualViewport segue tastiera e barre mobili. Durante lo zoom lasciamo
+    // al browser il controllo delle dimensioni per non spostare l'intestazione.
     // Keep native pinch zoom available without resizing the layout to the zoom.
     if (
       !mobile.matches ||

@@ -47,6 +47,8 @@ type AppotreeNote = {
   title: string;
   html: string;
 };
+// L'estensione .appo identifica questa busta cifrata. Il contenuto decifrato
+// è OPML 2.0, leggibile anche come .opml quando viene esportato in chiaro.
 type SealedBackup = { version: 2; salt: string; iv: string; content: string };
 
 export class PasswordNeededError extends Error {}
@@ -391,6 +393,8 @@ function encode(data: Uint8Array) {
   return btoa(raw);
 }
 export async function sealOpml(xml: string, password: string) {
+  // Salt e IV nuovi per ogni esportazione. La password resta sul dispositivo
+  // e non viene inserita nella busta o inviata al server.
   if (password.length < 12)
     throw Error("Scegli una password di almeno 12 caratteri.");
   const salt = crypto.getRandomValues(new Uint8Array(16)),

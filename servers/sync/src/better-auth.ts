@@ -3,8 +3,8 @@ import { bearer } from "better-auth/plugins";
 import type { D1Database, User } from "./types";
 import { HttpError, safeEqual, sha256 } from "./util";
 
-// Better Auth receives the device-derived authentication key, never the
-// password or the key that decrypts journal data.
+// Better Auth riceve la chiave di autenticazione derivata sul dispositivo.
+// La password originale e la chiave che decifra i quaderni restano sul client.
 const schema = [
   `CREATE TABLE IF NOT EXISTS "user" (id TEXT PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL UNIQUE, emailVerified INTEGER NOT NULL, image TEXT, createdAt DATE NOT NULL, updatedAt DATE NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS session (id TEXT PRIMARY KEY, expiresAt DATE NOT NULL, token TEXT NOT NULL UNIQUE, createdAt DATE NOT NULL, updatedAt DATE NOT NULL, ipAddress TEXT, userAgent TEXT, userId TEXT NOT NULL REFERENCES "user"(id) ON DELETE CASCADE)`,

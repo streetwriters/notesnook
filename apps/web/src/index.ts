@@ -56,7 +56,8 @@ initLocale().then(() => {
   });
 });
 
-if (!IS_DESKTOP_APP) {
+// A WordPress installation must never register a worker for the site's root.
+if (!IS_DESKTOP_APP && !IS_WORDPRESS_RELEASE) {
   //   logger.info("Initializing service worker...");
 
   // If you want your app to work offline and load faster, you can change

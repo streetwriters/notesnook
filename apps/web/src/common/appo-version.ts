@@ -26,8 +26,9 @@ import { APPO_CODENAME_FIRST_VERSION, APPO_CODENAMES } from "./appo-codenames";
  */
 export const APPO_VERSION = "1.23";
 
-/** Enable online journals and encrypted collaboration. */
-export const ONLINE_JOURNALS_ENABLED = true;
+/** The WordPress package is isolated from HQ data and opens local journals. */
+export const ONLINE_JOURNALS_ENABLED =
+  !(typeof IS_WORDPRESS_RELEASE !== "undefined" && IS_WORDPRESS_RELEASE);
 
 /** Code name of the running version (one motivational word), if any. */
 export function appoCodename(): string | undefined {

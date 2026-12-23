@@ -1,7 +1,11 @@
 import { ensureBackupSchema } from "./backup-schema";
 import type { D1Database } from "./types";
 
-/** One D1 transaction captures a consistent copy of the encrypted sync data. */
+/**
+ * Il batch D1 copia i record cifrati in una transazione. Il cron può essere
+ * richiamato ogni ora, mentre l'intervallo effettivo viene deciso nel database.
+ * La conservazione elimina le copie meno recenti dopo una copia riuscita.
+ */
 export async function createBackup(db: D1Database, scheduled = false, scheduledTime = Date.now()) {
   await ensureBackupSchema(db);
   const now = Date.now(), id = crypto.randomUUID();

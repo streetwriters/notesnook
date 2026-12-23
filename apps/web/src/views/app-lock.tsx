@@ -379,13 +379,13 @@ function SetupPassphrase() {
           sx={{ borderRadius: 100, px: 3 }}
           onClick={() => setMode("new")}
         >
-          Nuovo account
+          {ONLINE_JOURNALS_ENABLED ? "Nuovo account" : "Crea quaderno locale"}
         </Button>
       </Flex>
       {mode === "signin" ? (
         <StartSignIn />
       ) : (
-        <NewPassphrase local={mode === "local"} />
+        <NewPassphrase local={mode === "local" || !ONLINE_JOURNALS_ENABLED} />
       )}
       {mode === "signin" && (
         <Button variant="secondary" onClick={() => setOptions(!options)}>
