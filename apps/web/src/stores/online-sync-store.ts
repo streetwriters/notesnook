@@ -40,6 +40,12 @@ import { useKeyStore } from "../interfaces/key-store";
 export const DEFAULT_JOURNAL_NAME = "Journal";
 export const JOURNAL_EXTENSION = ".appo";
 
+/** Un quaderno ricevuto è modificabile soltanto con un permesso esplicito. */
+export const isSharedReadOnly = (s: {
+  owner?: string;
+  role?: "read" | "write";
+}) => !!s.owner && s.role !== "write";
+
 /** Turns what the user typed into a safe journal name (no extension). */
 export function cleanJournalName(value: string) {
   return (

@@ -60,6 +60,10 @@ import {
 import { db } from "../../common/db";
 import { isMobile } from "../../hooks/use-mobile";
 import { useStore as useAppStore } from "../../stores/app-store";
+import {
+  isSharedReadOnly,
+  useStore as useOnlineSyncStore
+} from "../../stores/online-sync-store";
 import { useStore as useUserStore } from "../../stores/user-store";
 import { useStore as useThemeStore } from "../../stores/theme-store";
 import { useStore as useSettingStore } from "../../stores/setting-store";
@@ -223,12 +227,17 @@ function NavigationMenu({
 }) {
   const isFocusMode = useAppStore((store) => store.isFocusMode);
   const navigationTab = useAppStore((store) => store.navigationTab);
+  const readOnly = useOnlineSyncStore(isSharedReadOnly);
   const setNavigationTab = useAppStore((store) => store.setNavigationTab);
   const isNavPaneCollapsed = useAppStore((store) => store.isNavPaneCollapsed);
   const [expanded, setExpanded] = useState(false);
   const isCollapsed = isNavPaneCollapsed && !expanded;
   const mouseHoverTimeout = useRef(0);
   const currentTab = tabs.find((tab) => tab.id === navigationTab) || tabs[0];
+
+  useEffect(() => {
+    if (readOnly && navigationTab !== "notebooks") setNavigationTab("notebooks");
+  }, [readOnly, navigationTab, setNavigationTab]);
 
   useEffect(() => {
     if (isNavPaneCollapsed) setExpanded(false);
@@ -377,7 +386,7 @@ function NavigationMenu({
             flex: 1
           }}
         >
-          {tabs.map((tab) => (
+          {tabs.filter((tab) => !readOnly || tab.id === "notebooks").map((tab) => (
             <TabItem
               key={tab.id}
               data-test-id={`tab-${tab.id}`}
@@ -391,7 +400,7 @@ function NavigationMenu({
             />
           ))}
         </Flex>
-        {!isCollapsed && currentTab.actions.length > 0 ? (
+        {!readOnly && !isCollapsed && currentTab.actions.length > 0 ? (
           <Flex sx={{ alignItems: "center" }}>
             {currentTab.actions.map((action) => (
               <Button
@@ -420,6 +429,7 @@ function NavigationMenu({
         }}
         onContextMenu={async (e) => {
           e.preventDefault();
+          if (readOnly) return;
           Menu.openMenu(await getSidebarItemsAsMenuItems());
         }}
       >

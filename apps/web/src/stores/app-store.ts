@@ -100,9 +100,9 @@ class AppStore extends BaseStore<AppStore> {
     db.eventManager.subscribe(EVENTS.syncCompleted, () => {
       this.refresh();
       // I permessi possono cambiare mentre un quaderno condiviso è aperto.
-      void import("./online-sync-store").then(({ useStore }) =>
-        useStore.getState().refreshPermission()
-      );
+      void import("./online-sync-store")
+        .then(({ useStore }) => useStore.getState().refreshPermission())
+        .catch((error) => logger.error(error, "Impossibile aggiornare i permessi"));
     });
 
     db.eventManager.subscribe(EVENTS.syncProgress, ({ type, current }) => {

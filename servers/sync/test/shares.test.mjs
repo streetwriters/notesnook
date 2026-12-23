@@ -92,6 +92,10 @@ test("Condivisioni: account attivi, accettazione, ruoli e isolamento", async () 
     await expect(200, "sync/push?space=private", "owner", "POST", { items: [{ id: "private1", data: "secret" }] });
     await expect(403, "sync/push?" + main, "writer", "POST", { items: [{ id: "private1", data: "overwrite" }] });
     await expect(403, "sync/pull?space=private&owner=owner%40example.org", "writer");
+    const checkpoint = (await expect(200, "sync/pull?space=main", "owner")).seq;
+    await expect(409, "spaces/main/reset", "owner", "POST", { seq: checkpoint - 1, epoch: 0 });
+    assert.equal((await expect(200, "sync/pull?space=main", "owner")).items[0].id, "shared1");
+    await expect(400, "spaces/main/reset", "owner", "POST", {});
     sql.prepare("UPDATE users SET access_state='suspended' WHERE username='writer@example.org'").run();
     await expect(401, "sync/pull?" + main, "writer");
     await expect(200, "spaces/main/shares", "owner", "POST", { email: "writer@example.org", role: "write", keyBox: "new-key" });
@@ -104,5 +108,9 @@ test("Condivisioni: account attivi, accettazione, ruoli e isolamento", async () 
     await expect(200, "spaces/main/shares?email=writer%40example.org", "owner", "DELETE");
     await expect(403, "sync/pull?" + main, "writer");
     await expect(403, "sync/push?" + main, "writer", "POST", { items: [{ id: "shared3", data: "cipher" }] });
+    const reset = await expect(200, "spaces/main/reset", "owner", "POST", { seq: checkpoint, epoch: 0 });
+    assert.equal(reset.epoch, 1);
+    assert.equal((await expect(200, "sync/pull?space=main", "owner")).items.length, 0);
+    assert.equal((await expect(200, "sync/pull?space=private", "owner")).items[0].id, "private1");
   } finally { sql.close(); await rm(dir, { recursive: true, force: true }); }
 });

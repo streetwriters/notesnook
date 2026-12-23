@@ -41,7 +41,10 @@ import {
 import useMobile from "../hooks/use-mobile";
 import { treeStrings } from "../common/tree-strings";
 import { FileManager } from "./file-manager";
-import { useStore as useOnlineSyncStore } from "../stores/online-sync-store";
+import {
+  isSharedReadOnly,
+  useStore as useOnlineSyncStore
+} from "../stores/online-sync-store";
 import { openTodayEntry } from "../common/journal";
 import {
   TreeNode,
@@ -93,6 +96,7 @@ export function NoteTree(props: {
   const notes = useNoteStore((store) => store.notes);
   const notebooks = useNotebookStore((store) => store.notebooks);
   const journalId = useOnlineSyncStore((s) => s.journalId);
+  const readOnly = useOnlineSyncStore(isSharedReadOnly);
   const activeNodeId = useEditorStore((s) => s.getActiveNote()?.id);
 
   const refresh = useCallback(
@@ -132,6 +136,7 @@ export function NoteTree(props: {
     parentName ? `${s.inside} «${parentName}»` : s.rootLocation;
 
   async function addNote(parent: TreeParent, parentName?: string) {
+    if (isSharedReadOnly(useOnlineSyncStore.getState())) return;
     const title = await PromptDialog.show({
       title: s.noteTitle,
       description: locationDescription(parentName),
@@ -150,6 +155,7 @@ export function NoteTree(props: {
   }
 
   async function addAppo(parent: TreeParent) {
+    if (isSharedReadOnly(useOnlineSyncStore.getState())) return;
     const name = await PromptDialog.show({
       title: s.appoTitle,
       description: s.appoDescription,
@@ -173,6 +179,7 @@ export function NoteTree(props: {
 
   const [files, setFiles] = useState(false);
   async function addFolder(parent: TreeParent, parentName?: string) {
+    if (isSharedReadOnly(useOnlineSyncStore.getState())) return;
     const title = await PromptDialog.show({
       title: s.folderTitle,
       description: locationDescription(parentName),
@@ -189,6 +196,7 @@ export function NoteTree(props: {
   }
 
   async function move(item: DragPayload, target: TreeParent) {
+    if (isSharedReadOnly(useOnlineSyncStore.getState())) return;
     if (item.type === "notebook" && target.type === "note") {
       showToast("error", s.cantMove);
       return;
@@ -226,7 +234,7 @@ export function NoteTree(props: {
       >
         Quaderni e backup
       </Button>
-      <Flex
+      {!readOnly && <Flex
         sx={{
           display: isMobile ? "grid" : "flex",
           gridTemplateColumns: isMobile ? "repeat(2, minmax(0, 1fr))" : undefined,
@@ -286,7 +294,8 @@ export function NoteTree(props: {
         >
           + {s.appo}
         </Button>
-      </Flex>
+      </Flex>}
+      {readOnly && <Text variant="subBody" sx={{ px: 2, pb: 1 }}>Quaderno condiviso in sola lettura</Text>}
       <Input
         variant="clean"
         data-test-id="tree-search"
@@ -325,9 +334,11 @@ export function NoteTree(props: {
             flexDirection: "column"
           }}
           onDragOver={(e) => {
+            if (readOnly) return;
             if (e.dataTransfer.types.includes(DRAG_TYPE)) e.preventDefault();
           }}
           onDrop={(e) => {
+            if (readOnly) return;
             // Dropped on empty space below the rows: top level.
             const data = readDrag(e.dataTransfer);
             if (!data) return;
@@ -483,6 +494,7 @@ type TreeRowProps = {
 function TreeRow(props: TreeRowProps) {
   const { node, expanded, expand, collapse, onMove, refresh } = props;
   const isMobile = useMobile();
+  const readOnly = useOnlineSyncStore(isSharedReadOnly);
   const s = treeStrings();
   const entry = node.data;
   const isNote = entry.type === "note";
@@ -501,7 +513,13 @@ function TreeRow(props: TreeRowProps) {
     } else {
       // A folder has its own text too, like every Appotree node.
       if (!expanded) expand();
-      openFolderCover(entry.item)
+      const cover = readOnly
+        ? db.notes.note(entry.coverId).then((note) => {
+            if (!note) throw new Error("La copertina non è ancora disponibile.");
+            return entry.coverId;
+          })
+        : openFolderCover(entry.item);
+      cover
         .then((id) => openNote(id))
         .catch((e) => showToast("error", (e as Error).message));
     }
@@ -648,6 +666,7 @@ function TreeRow(props: TreeRowProps) {
       id={`id_${entry.item.id}`}
       tabIndex={-1}
       onDragOver={(e) => {
+        if (readOnly) return;
         if (!e.dataTransfer.types.includes(DRAG_TYPE)) return;
         e.preventDefault();
         e.stopPropagation();
@@ -655,6 +674,7 @@ function TreeRow(props: TreeRowProps) {
       }}
       onDragLeave={() => setDropTarget(false)}
       onDrop={(e) => {
+        if (readOnly) return;
         setDropTarget(false);
         const data = readDrag(e.dataTransfer);
         if (!data) return;
@@ -667,10 +687,11 @@ function TreeRow(props: TreeRowProps) {
       onContextMenu={(e) => {
         e.preventDefault();
         e.stopPropagation();
+        if (readOnly) return;
         openMenu();
       }}
       onKeyDown={(e) => {
-        if (e.key === "Tab") {
+        if (!readOnly && e.key === "Tab") {
           e.preventDefault();
           e.stopPropagation();
           e.shiftKey ? outdent() : indent();
@@ -746,7 +767,7 @@ function TreeRow(props: TreeRowProps) {
           {entry.count}
         </Text>
       ) : null}
-      <Box
+      {!readOnly && <Box
         className="tree-handle"
         title={isMobile ? s.more : "⠿"}
         role="button"
@@ -783,7 +804,7 @@ function TreeRow(props: TreeRowProps) {
         }}
       >
         {isMobile ? <MoreVertical size={20} /> : <DragHandle size={14} />}
-      </Box>
+      </Box>}
     </Flex>
   );
 }

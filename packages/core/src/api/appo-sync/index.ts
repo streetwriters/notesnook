@@ -1124,6 +1124,9 @@ export class AppoSync {
    * journal, and after removing someone.
    */
   private async rekey(name: string) {
+    // Prima di ricifrare, incorpora le modifiche già presenti sul server.
+    // Un errore di rete interrompe l'operazione prima del reset.
+    await this.withCurrentKey(() => this.pull());
     const state = await this.requireState();
     const id = this.ownJournalId(state);
     const journalKey = generateDataKey();
@@ -1137,7 +1140,7 @@ export class AppoSync {
     const { epoch } = await this.request<{ epoch: number }>(
       "POST",
       `/spaces/${encodeURIComponent(id)}/reset`,
-      {},
+      { seq: state.seq, epoch: state.epoch ?? 0 },
       state.token
     );
     await this.writeMeta(id, {

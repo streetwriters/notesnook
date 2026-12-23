@@ -124,27 +124,32 @@ async function ownSpace(db: D1Database, user: User, rawId: string) {
 export async function reset(db: D1Database, request: Request, rawId: string) {
   const user = await authenticate(db, request);
   const { space } = await ownSpace(db, user, rawId);
-  const size = await db
-    .prepare(
-      `SELECT COALESCE(SUM(size), 0) AS n FROM items WHERE user_id = ? AND space = ?`
-    )
-    .bind(user.id, space)
-    .first<{ n: number }>();
+  const { seq, epoch } = await readJson(request, 1024);
+  if (!Number.isSafeInteger(seq) || Number(seq) < 0 ||
+      !Number.isSafeInteger(epoch) || Number(epoch) < 0)
+    throw new HttpError(400, "sync_checkpoint_required");
+  // La verifica e il reset avvengono nello stesso batch. Se un altro
+  // dispositivo ha scritto dopo il controllo, il quaderno resta intatto.
+  const checkpoint = `EXISTS(SELECT 1 FROM spaces WHERE user_id = ? AND id = ? AND epoch = ?)
+    AND NOT EXISTS(SELECT 1 FROM items WHERE user_id = ? AND space = ? AND seq > ?)`;
+  const values = [user.id, space, epoch, user.id, space, seq];
   const results = await db.batch([
     db
-      .prepare(`DELETE FROM items WHERE user_id = ? AND space = ?`)
-      .bind(user.id, space),
-    db
-      .prepare(`UPDATE users SET bytes = MAX(0, bytes - ?) WHERE id = ?`)
-      .bind(size?.n || 0, user.id),
+      .prepare(`UPDATE users SET bytes = MAX(0, bytes - (
+        SELECT COALESCE(SUM(size), 0) FROM items WHERE user_id = ? AND space = ?
+      )) WHERE id = ? AND ${checkpoint}`)
+      .bind(user.id, space, user.id, ...values),
+    db.prepare(`DELETE FROM items WHERE user_id = ? AND space = ? AND ${checkpoint}`)
+      .bind(user.id, space, ...values),
     db
       .prepare(
-        `UPDATE spaces SET epoch = epoch + 1 WHERE user_id = ? AND id = ? RETURNING epoch`
+        `UPDATE spaces SET epoch = epoch + 1 WHERE user_id = ? AND id = ? AND ${checkpoint} RETURNING epoch`
       )
-      .bind(user.id, space)
+      .bind(user.id, space, ...values)
   ]);
   const updated = results[2].results[0] as { epoch: number } | undefined;
-  return json({ epoch: updated?.epoch ?? 0 });
+  if (!updated) throw new HttpError(409, "journal_changed");
+  return json({ epoch: updated.epoch });
 }
 
 // GET /api/spaces/:id/shares -> { members: [{ email, publicKey, role, status }] }

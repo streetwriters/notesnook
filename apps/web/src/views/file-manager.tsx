@@ -22,6 +22,7 @@ import {
 import { createJournal, switchJournal } from "../common/journals";
 import {
   cleanJournalName,
+  isSharedReadOnly,
   useStore as useOnlineSyncStore
 } from "../stores/online-sync-store";
 import { useStore as notebooks } from "../stores/notebook-store";
@@ -55,6 +56,7 @@ export function FileManager({
   initialMode?: "list" | "backup" | "upload";
 }) {
   const username = useOnlineSyncStore((s) => s.username);
+  const readOnly = useOnlineSyncStore(isSharedReadOnly);
   const [importOnline, setImportOnline] = useState(!!username);
   const [importOptions, setImportOptions] = useState(false);
   const ref = useRef<HTMLDialogElement>(null);
@@ -113,6 +115,8 @@ export function FileManager({
     viewport.current?.scrollTo(0, 0);
   }, [mode, path]);
   function change(m: Mode, e?: TreeEntry) {
+    if (isSharedReadOnly(useOnlineSyncStore.getState()) && m !== "list" && m !== "backup")
+      return;
     setMode(m);
     select(e);
     setName(e?.item.title || "");
@@ -177,6 +181,8 @@ export function FileManager({
     );
   }
   async function submit() {
+    if (isSharedReadOnly(useOnlineSyncStore.getState()) && mode !== "backup")
+      throw Error("Questo quaderno è in sola lettura.");
     const value = name.trim();
     if (["folder", "note", "rename", "import"].includes(mode) && !value)
       throw Error("Inserisci un nome.");
@@ -291,11 +297,11 @@ export function FileManager({
             {moving && <p>{pathTitle}</p>}
             {!moving && (
               <div className="filetools">
-                {!insideNote && (
+                {!readOnly && !insideNote && (
                   <button onClick={() => change("folder")}>+ Cartella</button>
                 )}
-                <button onClick={() => change("note")}>+ Nota</button>
-                {!insideNote && (
+                {!readOnly && <button onClick={() => change("note")}>+ Nota</button>}
+                {!readOnly && !insideNote && (
                   <label>
                     Importa
                     <input
@@ -363,7 +369,12 @@ export function FileManager({
                     {e.type === "notebook" ? (
                       <button
                         onClick={() =>
-                          run(async () => open(await openFolderCover(e.item)))
+                          run(async () => {
+                            if (!readOnly) return open(await openFolderCover(e.item));
+                            const note = await db.notes.note(e.coverId);
+                            if (!note) throw Error("La copertina non è ancora disponibile.");
+                            open(e.coverId);
+                          })
                         }
                       >
                         Copertina
@@ -375,17 +386,17 @@ export function FileManager({
                         </button>
                       )
                     )}
-                    <button onClick={() => change("rename", e)}>
+                    {!readOnly && <button onClick={() => change("rename", e)}>
                       Rinomina
-                    </button>
-                    <button onClick={() => change("move", e)}>Sposta</button>
+                    </button>}
+                    {!readOnly && <button onClick={() => change("move", e)}>Sposta</button>}
                     <button onClick={() => change("backup", e)}>Esporta</button>
-                    <button
+                    {!readOnly && <button
                       className="danger"
                       onClick={() => change("delete", e)}
                     >
                       Cestino
-                    </button>
+                    </button>}
                   </div>
                 )}
               </article>

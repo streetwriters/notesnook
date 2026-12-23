@@ -527,7 +527,9 @@ test("sharing a journal with another account", async () => {
   );
 
   // a new key for the journal: old devices are told to fetch it
-  const reset = await call("POST", "/api/spaces/sh/reset", { token: owner });
+  const reset = await call("POST", "/api/spaces/sh/reset", {
+    token: owner, body: { seq: ownerView.data.seq, epoch: 0 }
+  });
   assert.equal(reset.data.epoch, 1);
   const stale = await call("GET", `/api/sync/pull?since=0&${q}&epoch=0`, {
     token: member

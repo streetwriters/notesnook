@@ -39,6 +39,7 @@ import {
 } from "../../stores/online-sync-store";
 import { useStore as useAppStore } from "../../stores/app-store";
 import { JournalsDialog } from "../../dialogs/journals-dialog";
+import { ShareJournalDialog } from "../../dialogs/share-journal-dialog";
 import { SettingsDialog } from "../../dialogs/settings";
 import { AppEventManager, AppEvents } from "../../common/app-events";
 import {
@@ -328,6 +329,19 @@ export function JournalBar() {
           >
             <FileTree size={15} /> Albero
           </Button>
+          {online && username && !owner && (
+            <Button
+              variant="secondary"
+              aria-label="Condividi il quaderno"
+              title="Condividi il quaderno"
+              onClick={async () => {
+                await ShareJournalDialog.show({ name: name || DEFAULT_JOURNAL_NAME });
+                await useOnlineSyncStore.getState().refresh();
+              }}
+            >
+              <Share size={15} /> Condividi
+            </Button>
+          )}
           <Button
             variant="secondary"
             aria-label="Scarica backup"
