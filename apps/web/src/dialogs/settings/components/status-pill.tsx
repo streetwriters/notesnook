@@ -37,7 +37,6 @@ export function StatusPill(props: { label: string }) {
         sx={{
           fontSize: "caption",
           fontWeight: 500,
-          lineHeight: 1,
           color: "accentForeground"
         }}
       >

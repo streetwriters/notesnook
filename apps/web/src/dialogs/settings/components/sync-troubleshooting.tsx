@@ -91,16 +91,12 @@ export function SyncTroubleshooting() {
           sx={{
             fontSize: "body",
             fontWeight: 500,
-            lineHeight: 1,
             color: "heading"
           }}
         >
           {strings.havingProblemsWithSync()}
         </Text>
-        <Text
-          variant="body"
-          sx={{ fontSize: "body", lineHeight: 1, color: "paragraph" }}
-        >
+        <Text variant="body" sx={{ fontSize: "body", color: "paragraph" }}>
           Use these options only if your notes aren’t syncing correctly
         </Text>
       </Flex>
@@ -138,7 +134,6 @@ export function SyncTroubleshooting() {
           sx={{
             flex: 1,
             fontSize: "body",
-            lineHeight: 1.24,
             color: "paragraph"
           }}
         >
@@ -181,16 +176,12 @@ function TroubleshootingAction(props: {
             sx={{
               fontSize: "body",
               fontWeight: 500,
-              lineHeight: 1,
               color: "heading"
             }}
           >
             {title}
           </Text>
-          <Text
-            variant="body"
-            sx={{ fontSize: "body", lineHeight: 1.2, color: "paragraph" }}
-          >
+          <Text variant="body" sx={{ fontSize: "body", color: "paragraph" }}>
             {description}
           </Text>
         </Flex>
@@ -211,7 +202,6 @@ function TroubleshootingAction(props: {
             color: "buttonForeground-secondary",
             fontSize: "body",
             fontWeight: 500,
-            lineHeight: 1,
             whiteSpace: "nowrap",
             border: "1px solid",
             borderColor: "border",

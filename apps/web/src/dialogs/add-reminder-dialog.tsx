@@ -463,8 +463,7 @@ export const AddReminderDialog = DialogManager.register(
                   <Text
                     sx={{
                       color: "paragraph-secondary",
-                      fontSize: "body",
-                      lineHeight: 1.2
+                      fontSize: "body"
                     }}
                   >
                     {strings.selectDay()}
@@ -560,8 +559,7 @@ export const AddReminderDialog = DialogManager.register(
                 <Text
                   sx={{
                     color: "paragraph-secondary",
-                    fontSize: "body",
-                    lineHeight: 1.2
+                    fontSize: "body"
                   }}
                 >
                   {strings.reminderSelectDays()}
@@ -598,8 +596,7 @@ export const AddReminderDialog = DialogManager.register(
                           ? "paragraph-selected"
                           : "paragraph",
                         fontSize: "body",
-                        fontWeight: selectedDays.includes(day) ? 500 : "body",
-                        lineHeight: 1
+                        fontWeight: selectedDays.includes(day) ? 500 : "body"
                       }}
                     >
                       {strings.weekDayNamesShort[day]()[0]}
@@ -695,7 +692,6 @@ export const AddReminderDialog = DialogManager.register(
                 <Text
                   sx={{
                     color: "paragraph-secondary",
-                    lineHeight: 1.2,
                     fontSize: "body"
                   }}
                 >
@@ -757,8 +753,7 @@ function ReminderSection(props: ReminderSectionProps) {
           px: "spacing1",
           color: "accent",
           fontSize: "body",
-          fontWeight: 500,
-          lineHeight: 1.2
+          fontWeight: 500
         }}
       >
         {title}
@@ -878,8 +873,7 @@ function ReminderSelect(props: ReminderSelectProps) {
         htmlFor={id}
         sx={{
           color: "paragraph-secondary",
-          fontSize: "body",
-          lineHeight: 1.2
+          fontSize: "body"
         }}
       >
         {label}

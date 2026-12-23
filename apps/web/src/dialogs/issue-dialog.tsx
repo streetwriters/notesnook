@@ -124,7 +124,6 @@ export const IssueDialog = DialogManager.register(function IssueDialog(
           sx={{
             borderRadius: "radius2",
             fontSize: "body",
-            lineHeight: 1.3,
             color: "paragraph",
             a: { color: "accent", fontWeight: 500, textDecoration: "none" }
           }}
@@ -149,7 +148,6 @@ export const IssueDialog = DialogManager.register(function IssueDialog(
         <Text
           sx={{
             fontSize: "body",
-            lineHeight: 1.3,
             color: "paragraph-secondary"
           }}
         >

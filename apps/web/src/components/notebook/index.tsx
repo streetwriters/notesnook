@@ -174,7 +174,7 @@ export function Notebook(props: NotebookProps) {
         <Text
           variant="subBody"
           color={isOpened ? "paragraph" : "paragraph-secondary"}
-          sx={{ fontSize: "caption", lineHeight: 1 }}
+          sx={{ fontSize: "caption" }}
         >
           {currentContext ? currentContext?.length : totalNotes}
         </Text>

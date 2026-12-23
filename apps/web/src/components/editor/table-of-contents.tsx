@@ -82,8 +82,7 @@ function TableOfContents(props: TableOfContentsProps) {
           <Text
             sx={{
               color: "paragraph-secondary",
-              fontSize: "body",
-              lineHeight: "100%"
+              fontSize: "body"
             }}
           >
             {strings.noHeadingsFound()}.

@@ -130,8 +130,7 @@ export function UserProfile({ minimal }: Props) {
           <Flex
             sx={{
               flexDirection: "column",
-              gap: "spacing1",
-              lineHeight: 1
+              gap: "spacing1"
             }}
           >
             <Text
@@ -173,13 +172,12 @@ export function UserProfile({ minimal }: Props) {
             sx={{
               fontSize: "heading",
               fontWeight: 500,
-              lineHeight: 1,
               color: "heading"
             }}
           >
             {strings.loginMessage()}
           </Text>
-          <Text sx={{ fontSize: "body", lineHeight: 1.2, color: "paragraph" }}>
+          <Text sx={{ fontSize: "body", color: "paragraph" }}>
             {strings.loginMessageActionText()}
           </Text>
         </Flex>
@@ -219,7 +217,6 @@ export function UserProfile({ minimal }: Props) {
             flex: 1,
             gap: "spacing1",
             fontSize: "caption",
-            lineHeight: 1,
             wordBreak: "break-word"
           }}
         >
@@ -303,7 +300,7 @@ export function UserProfile({ minimal }: Props) {
               await EditProfilePictureDialog.show({ profile });
             }}
           >
-            <Text sx={{ fontSize: "body", lineHeight: 1, color: "white" }}>
+            <Text sx={{ fontSize: "body", color: "white" }}>
               {strings.edit()}
             </Text>
           </Flex>
@@ -314,7 +311,6 @@ export function UserProfile({ minimal }: Props) {
               sx={{
                 fontSize: "heading",
                 fontWeight: 500,
-                lineHeight: 1,
                 color: "heading"
               }}
             >
@@ -346,7 +342,7 @@ export function UserProfile({ minimal }: Props) {
               }}
             />
           </Flex>
-          <Text sx={{ fontSize: "body", lineHeight: 1.2, color: "paragraph" }}>
+          <Text sx={{ fontSize: "body", color: "paragraph" }}>
             {strings.memberSince(
               getFormattedDate(getObjectIdTimestamp(user.id), "date")
             )}
@@ -354,7 +350,6 @@ export function UserProfile({ minimal }: Props) {
           <Text
             sx={{
               fontSize: "body",
-              lineHeight: 1.2,
               color: "paragraph",
               wordBreak: "break-word"
             }}
@@ -375,7 +370,6 @@ export function UserProfile({ minimal }: Props) {
           sx={{
             fontSize: "body",
             fontWeight: 500,
-            lineHeight: 1,
             color: "accent"
           }}
         >
@@ -405,7 +399,6 @@ export function UserProfile({ minimal }: Props) {
             <Text
               sx={{
                 fontSize: "body",
-                lineHeight: 1.1,
                 color: "paragraph-secondary"
               }}
             >

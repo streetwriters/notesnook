@@ -373,7 +373,6 @@ export const SettingsDialog = DialogManager.register(function SettingsDialog(
                       sx={{
                         fontSize: "heading",
                         fontWeight: 500,
-                        lineHeight: 1,
                         color: "heading"
                       }}
                     >
@@ -383,7 +382,6 @@ export const SettingsDialog = DialogManager.register(function SettingsDialog(
                       variant="body"
                       sx={{
                         fontSize: "body",
-                        lineHeight: 1.2,
                         color: "paragraph"
                       }}
                     >
@@ -807,7 +805,6 @@ function SettingItem(props: { item: Setting }) {
                   sx={{
                     fontSize: "body",
                     fontWeight: 500,
-                    lineHeight: 1,
                     color: item.destructive ? "paragraph-error" : "heading"
                   }}
                 >
@@ -823,7 +820,6 @@ function SettingItem(props: { item: Setting }) {
                   variant={"body"}
                   sx={{
                     fontSize: "body",
-                    lineHeight: 1.2,
                     color: "paragraph",
                     whiteSpace: "pre-wrap",
                     "& p": { m: 0 }

@@ -245,8 +245,7 @@ export function NotebookPicker(props: {
           <Text
             sx={{
               color: "paragraph-secondary",
-              fontSize: "body",
-              lineHeight: "120%"
+              fontSize: "body"
             }}
           >
             {strings.notebooksEmpty()}

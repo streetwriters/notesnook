@@ -161,7 +161,6 @@ function ThemesList() {
           sx={{
             fontSize: "body",
             fontWeight: 500,
-            lineHeight: 1,
             color: "heading"
           }}
         >
@@ -219,7 +218,6 @@ function ThemesList() {
                   flexShrink: 0,
                   fontSize: "body",
                   fontWeight: isSelected ? 500 : 400,
-                  lineHeight: 1,
                   border: "1px solid",
                   borderColor: isSelected ? "transparent" : "border",
                   bg: isSelected ? "background-selected" : "transparent",
@@ -265,7 +263,6 @@ function ThemesList() {
             flexShrink: 0,
             fontSize: "body",
             fontWeight: 500,
-            lineHeight: 1,
             borderRadius: "radius2",
             border: "none"
           }}
@@ -430,7 +427,6 @@ function ThemeItem(props: ThemeItemProps) {
               py: "spacing5",
               fontSize: "body",
               fontWeight: 500,
-              lineHeight: 1,
               borderRadius: "radius2",
               border: "none"
             }}

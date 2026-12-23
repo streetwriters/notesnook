@@ -543,7 +543,6 @@ function RecoverySuccessCard({ email }: { email: string }) {
               fontSize: "body",
               color: "paragraph",
               textAlign: "center",
-              lineHeight: "1.4",
               fontWeight: 400
             }}
           >
@@ -578,7 +577,6 @@ function RecoverySuccessCard({ email }: { email: string }) {
             sx={{
               fontSize: "body",
               color: "paragraph",
-              lineHeight: "1.4",
               flex: "1 1 auto"
             }}
           >
@@ -1252,7 +1250,6 @@ export function AuthFormContainer<
               fontSize: "body",
               textAlign: "center",
               fontWeight: 400,
-              lineHeight: "150%",
               mt: "auto",
               mb: "spacing11"
             }}

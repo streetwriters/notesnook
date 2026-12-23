@@ -91,7 +91,7 @@ function Header(props: HeaderProps) {
                 ? undefined
                 : () => setTag(noteId, tags, tag.title)
             }
-            styles={{ container: { mr: 1 } }}
+            styles={{ container: { mr: 1, lineHeight: "normal" } }}
           />
         ))}
         {!readonly && tags ? (

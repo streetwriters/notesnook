@@ -424,7 +424,6 @@ export const AttachmentsDialog = DialogManager.register(
                       fontFamily: "body",
                       fontSize: "body",
                       fontWeight: 500,
-                      lineHeight: 1,
                       whiteSpace: "nowrap",
                       color: tool.isDestructive
                         ? "paragraph-error"
@@ -473,7 +472,6 @@ export const AttachmentsDialog = DialogManager.register(
                   fontFamily: "body",
                   fontSize: "body",
                   fontWeight: 500,
-                  lineHeight: 1,
                   color: "buttonForeground-secondary"
                 }}
               >
@@ -503,7 +501,6 @@ export const AttachmentsDialog = DialogManager.register(
                     sx={{
                       width: 208,
                       fontSize: "body",
-                      lineHeight: 1.2,
                       color: "paragraph",
                       textAlign: "center"
                     }}
@@ -743,7 +740,6 @@ function SidebarAction({
         fontFamily: "body",
         fontSize: "body",
         fontWeight: 500,
-        lineHeight: 1,
         color: "buttonForeground-secondary",
         textAlign: "left",
         ":hover:not(:disabled):not(:active)": { bg: "hover" },
@@ -886,7 +882,6 @@ function Sidebar(props: SidebarProps) {
               <Text
                 sx={{
                   fontSize: "caption",
-                  lineHeight: 1,
                   color: route === item.id ? "paragraph" : "paragraph-secondary"
                 }}
               >
@@ -927,7 +922,6 @@ function Sidebar(props: SidebarProps) {
                 minWidth: 0,
                 fontSize: "body",
                 fontWeight: 500,
-                lineHeight: 1,
                 color: "buttonForeground-secondary"
               }}
             >
@@ -962,14 +956,13 @@ function Sidebar(props: SidebarProps) {
         <Box sx={{ height: "1px", bg: "separator" }} />
         <Flex sx={{ flexDirection: "column", gap: "spacing3" }}>
           <Flex sx={{ alignItems: "center", justifyContent: "space-between" }}>
-            <Text sx={{ fontSize: "body", lineHeight: 1, color: "paragraph" }}>
+            <Text sx={{ fontSize: "body", color: "paragraph" }}>
               {strings.files(counts.all)}
             </Text>
             {result.status === "fulfilled" && (
               <Text
                 sx={{
                   fontSize: "caption",
-                  lineHeight: 1,
                   color: "paragraph-secondary"
                 }}
               >

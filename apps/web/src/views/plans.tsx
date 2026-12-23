@@ -146,7 +146,6 @@ function Plans() {
                   fontSize: "body",
                   color: "paragraph",
                   textAlign: "center",
-                  lineHeight: "1.5",
                   fontWeight: 400
                 }}
               >
@@ -260,7 +259,6 @@ function PlansCTA() {
               sx={{
                 color: inverseAccentForeground,
                 fontSize: "body",
-                lineHeight: 1,
                 whiteSpace: "nowrap"
               }}
             >
@@ -284,7 +282,6 @@ function PlansCTA() {
               <Text
                 sx={{
                   fontSize: "display",
-                  lineHeight: 1.2,
                   fontWeight: 600,
                   color: inverseHeading
                 }}
@@ -294,8 +291,7 @@ function PlansCTA() {
               <Text
                 sx={{
                   color: inverseParagraph,
-                  fontSize: "body",
-                  lineHeight: 1.5
+                  fontSize: "body"
                 }}
               >
                 {strings.notesDeserveMoreThanStorageDesc()}
@@ -346,8 +342,7 @@ function PlansCTA() {
               aria-hidden="true"
               sx={{
                 color: inverseParagraphSecondary,
-                fontSize: "body",
-                lineHeight: 1
+                fontSize: "body"
               }}
             >
               ©
@@ -356,7 +351,6 @@ function PlansCTA() {
               sx={{
                 color: inverseParagraphSecondary,
                 fontSize: "body",
-                lineHeight: 1,
                 whiteSpace: "nowrap"
               }}
             >
@@ -372,7 +366,6 @@ function PlansCTA() {
               sx={{
                 color: inverseParagraph,
                 fontSize: "body",
-                lineHeight: 1,
                 textDecoration: "none",
                 whiteSpace: "nowrap"
               }}
@@ -387,7 +380,6 @@ function PlansCTA() {
               sx={{
                 color: inverseParagraph,
                 fontSize: "body",
-                lineHeight: 1,
                 textDecoration: "none",
                 whiteSpace: "nowrap"
               }}

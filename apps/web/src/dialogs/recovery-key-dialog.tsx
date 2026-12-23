@@ -189,7 +189,6 @@ export function SaveRecoveryKey({ recoveryKey }: { recoveryKey?: string }) {
               data-test-id="recovery-key"
               sx={{
                 userSelect: "text",
-                lineHeight: 1,
                 color: "paragraph",
                 fontWeight: 400,
                 fontSize: "caption"

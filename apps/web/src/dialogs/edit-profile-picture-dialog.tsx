@@ -149,7 +149,6 @@ export const EditProfilePictureDialog = DialogManager.register(
                     sx={{
                       fontSize: "title",
                       fontWeight: 600,
-                      lineHeight: 1,
                       color: "heading"
                     }}
                   >

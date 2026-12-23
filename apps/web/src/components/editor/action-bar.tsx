@@ -286,8 +286,7 @@ export function EditorActionBar({
             sx={{
               color: "paragraph",
               fontSize: "body",
-              fontWeight: 500,
-              lineHeight: 1
+              fontWeight: 500
             }}
           >
             Command

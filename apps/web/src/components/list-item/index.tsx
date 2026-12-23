@@ -243,7 +243,6 @@ function ListItem<TItem extends Item, TContext>(
                 color: "paragraph",
                 fontSize: "body",
                 width: "100%",
-                lineHeight: "text",
                 overflow: "hidden",
                 textOverflow: "ellipsis",
                 whiteSpace: "pre-wrap",

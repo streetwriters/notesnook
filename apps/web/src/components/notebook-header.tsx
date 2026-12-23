@@ -109,7 +109,6 @@ export function NotebookHeader(props: {
               sx={{
                 fontSize: "caption",
                 fontWeight: 400,
-                lineHeight: "text",
                 color: "paragraph"
               }}
             >

@@ -314,8 +314,7 @@ function PublishedLinkCard({
             flexShrink: 0,
             p: "spacing4",
             borderRadius: "radius2",
-            fontSize: "body",
-            lineHeight: 1
+            fontSize: "body"
           }}
         >
           {isUnpublishing ? (

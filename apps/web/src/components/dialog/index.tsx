@@ -160,7 +160,6 @@ function BaseDialog(props: React.PropsWithChildren<DialogProps>) {
                       sx={{
                         fontSize: "title",
                         fontWeight: 600,
-                        lineHeight: "100%",
                         textAlign: props.textAlignment || "left",
                         color: "heading",
                         overflowWrap: "anywhere",
@@ -179,7 +178,6 @@ function BaseDialog(props: React.PropsWithChildren<DialogProps>) {
                       textAlign: props.textAlignment || "left",
                       color: "paragraph",
                       fontSize: "body",
-                      lineHeight: "text",
                       overflowWrap: "anywhere",
                       wordSpacing: "wrap"
                     }}

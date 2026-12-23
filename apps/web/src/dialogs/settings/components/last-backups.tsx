@@ -67,13 +67,13 @@ export function LastBackups() {
     <Flex sx={{ flexDirection: "column", gap: "spacing2" }}>
       <Text
         variant="body"
-        sx={{ fontSize: "body", lineHeight: 1, color: "paragraph-secondary" }}
+        sx={{ fontSize: "body", color: "paragraph-secondary" }}
       >
         {strings.lastBackupOn(format(lastFullBackupTime), "full")}
       </Text>
       <Text
         variant="body"
-        sx={{ fontSize: "body", lineHeight: 1, color: "paragraph-secondary" }}
+        sx={{ fontSize: "body", color: "paragraph-secondary" }}
       >
         {strings.lastBackupOn(format(lastBackupTime), "partial")}
       </Text>
@@ -94,7 +94,7 @@ function NextBackup({ type }: { type: "full" | "partial" }) {
   return (
     <Text
       variant="body"
-      sx={{ fontSize: "body", lineHeight: 1, color: "paragraph-secondary" }}
+      sx={{ fontSize: "body", color: "paragraph-secondary" }}
     >
       {strings.nextBackupOn(
         formatDate(next, { type: "date-time", dateFormat, timeFormat }),

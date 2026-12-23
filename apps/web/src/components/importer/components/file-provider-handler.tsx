@@ -221,12 +221,12 @@ export function FileProviderHandler(props: FileProviderHandlerProps) {
           }}
         >
           <Input {...getInputProps()} />
-          <Text sx={{ fontWeight: 500, lineHeight: 1, color: "heading" }}>
+          <Text sx={{ fontWeight: 500, color: "heading" }}>
             {isDragActive
               ? strings.dropTheFilesHere()
               : strings.dragDropFilesHere()}
           </Text>
-          <Text sx={{ lineHeight: 1.3, color: "paragraph" }}>
+          <Text sx={{ color: "paragraph" }}>
             {strings.onlySupportedExtensions(
               provider?.supportedExtensions.join(", ")
             )}{" "}
@@ -250,7 +250,6 @@ export function FileProviderHandler(props: FileProviderHandlerProps) {
             sx={{
               fontSize: "body",
               fontWeight: 500,
-              lineHeight: 1,
               color: "heading"
             }}
           >
@@ -276,7 +275,6 @@ export function FileProviderHandler(props: FileProviderHandlerProps) {
                   justifyContent: "space-between",
                   gap: "spacing4",
                   fontSize: "body",
-                  lineHeight: 1.3,
                   cursor: "pointer",
                   ":hover": { bg: "hover" }
                 }}
@@ -296,14 +294,13 @@ export function FileProviderHandler(props: FileProviderHandlerProps) {
               </Flex>
             ))}
           </Flex>
-          <Text sx={{ fontSize: "body", lineHeight: 1.3, color: "paragraph" }}>
+          <Text sx={{ fontSize: "body", color: "paragraph" }}>
             {strings.freeSpaceWarning(totalSize)}
           </Text>
           {provider.requiresNetwork ? (
             <Box
               sx={{
                 fontSize: "body",
-                lineHeight: 1.3,
                 color: "paragraph-error",
                 bg: "background-error",
                 border: "1px solid",

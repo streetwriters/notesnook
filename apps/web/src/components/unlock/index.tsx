@@ -105,7 +105,6 @@ export function UnlockView(props: UnlockViewProps) {
             sx={{
               fontSize: "title",
               fontWeight: 600,
-              lineHeight: 1,
               color: "heading",
               textAlign: "center",
               wordBreak: "break-word"
@@ -120,7 +119,6 @@ export function UnlockView(props: UnlockViewProps) {
               maxWidth: "100%",
               textAlign: "center",
               fontSize: "body",
-              lineHeight: 1.2,
               color: "paragraph"
             }}
           >
@@ -136,7 +134,6 @@ export function UnlockView(props: UnlockViewProps) {
             type="password"
             sx={{ width: "100%" }}
             styles={{
-              label: { lineHeight: 1 },
               input: {
                 height: "45px",
                 px: "spacing4",

@@ -191,7 +191,6 @@ export function ThemePreview(props: ThemePreviewProps) {
               p: "4px",
               fontFamily: "body",
               fontSize: "caption",
-              lineHeight: 1,
               color: colors.paragraph,
               bg: alpha(colors.paragraph, 0.08),
               borderRadius: "10px"

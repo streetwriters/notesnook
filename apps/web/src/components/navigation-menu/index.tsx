@@ -743,7 +743,6 @@ function Colors({
               color: "accent",
               fontSize: "body",
               fontWeight: "medium",
-              lineHeight: 1,
               p: 0
             }}
           >

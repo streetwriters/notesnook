@@ -332,7 +332,6 @@ function SearchField(props: {
           py: "spacing6",
           height: 50,
           fontSize: "body",
-          lineHeight: 1,
           color: "heading"
         }
       }}
@@ -471,7 +470,7 @@ function SelectedNoteItem(
 
 function HelperText(props: React.PropsWithChildren) {
   return (
-    <Text sx={{ fontSize: "caption", lineHeight: 1, color: "paragraph" }}>
+    <Text sx={{ fontSize: "caption", color: "paragraph" }}>
       {props.children}
     </Text>
   );
@@ -527,7 +526,6 @@ function BlockItem(props: { block: ContentBlock; onClick: () => void }) {
                 key={index}
                 sx={{
                   fontSize: "body",
-                  lineHeight: 1,
                   color: "inherit",
                   whiteSpace: "pre-wrap",
                   wordBreak: "break-word"
@@ -545,7 +543,6 @@ function BlockItem(props: { block: ContentBlock; onClick: () => void }) {
             bg: "background-secondary",
             borderRadius: "radius0",
             fontSize: "body",
-            lineHeight: 1,
             color: "paragraph"
           }}
         >
@@ -579,7 +576,6 @@ function EmptyState(props: {
         sx={{
           fontSize: "body",
           fontWeight: 600,
-          lineHeight: "normal",
           color: "heading"
         }}
       >
@@ -589,7 +585,6 @@ function EmptyState(props: {
         <Text
           sx={{
             fontSize: "body",
-            lineHeight: 1.2,
             color: "paragraph"
           }}
         >

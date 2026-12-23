@@ -214,7 +214,6 @@ function Checkout() {
                 fontSize: "display",
                 color: "heading",
                 fontWeight: 600,
-                lineHeight: "120%",
                 letterSpacing: "-0.88px"
               }}
             >
@@ -523,8 +522,7 @@ function CheckoutSuccessCard(props: CheckoutSuccessCardProps) {
               sx={{
                 color: "heading",
                 fontSize: "title",
-                fontWeight: 600,
-                lineHeight: 1
+                fontWeight: 600
               }}
             >
               {strings.paymentConfirmed()}
@@ -533,8 +531,7 @@ function CheckoutSuccessCard(props: CheckoutSuccessCardProps) {
               sx={{
                 color: "paragraph",
                 fontSize: "body",
-                fontWeight: 400,
-                lineHeight: 1.5
+                fontWeight: 400
               }}
             >
               {strings.paymentConfirmedDesc()}
@@ -556,8 +553,7 @@ function CheckoutSuccessCard(props: CheckoutSuccessCardProps) {
               sx={{
                 color: "heading",
                 fontSize: "heading",
-                fontWeight: 500,
-                lineHeight: 1
+                fontWeight: 500
               }}
             >
               {strings.activeMembership()}
@@ -575,8 +571,7 @@ function CheckoutSuccessCard(props: CheckoutSuccessCardProps) {
                 sx={{
                   color: "accent",
                   fontSize: "body",
-                  fontWeight: 500,
-                  lineHeight: 1
+                  fontWeight: 500
                 }}
               >
                 {strings.planWithTitle(
@@ -603,8 +598,7 @@ function CheckoutSuccessCard(props: CheckoutSuccessCardProps) {
                     sx={{
                       color: "paragraph",
                       fontSize: "body",
-                      fontWeight: 400,
-                      lineHeight: 1
+                      fontWeight: 400
                     }}
                   >
                     {feature.title}
@@ -613,8 +607,7 @@ function CheckoutSuccessCard(props: CheckoutSuccessCardProps) {
                     sx={{
                       color: "heading",
                       fontSize: "body",
-                      fontWeight: 500,
-                      lineHeight: 1
+                      fontWeight: 500
                     }}
                   >
                     {feature.value}
@@ -663,8 +656,7 @@ function CheckoutSummaryMobile() {
         sx={{
           fontSize: "body",
           fontWeight: 400,
-          color: "heading-secondary",
-          lineHeight: "100%"
+          color: "heading-secondary"
         }}
       >
         {strings.paymentSummary()}
@@ -703,8 +695,7 @@ function CheckoutSummary() {
         sx={{
           fontSize: "body",
           fontWeight: 400,
-          color: "heading-secondary",
-          lineHeight: "100%"
+          color: "heading-secondary"
         }}
       >
         {strings.paymentSummary()}
@@ -777,8 +768,7 @@ function SummaryContent(props: SummaryContentProps) {
           sx={{
             fontSize: "title",
             fontWeight: 600,
-            color: "heading",
-            lineHeight: "100%"
+            color: "heading"
           }}
         >
           {strings.planWithTitle(
@@ -789,8 +779,7 @@ function SummaryContent(props: SummaryContentProps) {
           sx={{
             fontWeight: 400,
             fontSize: "body",
-            color: "paragraph",
-            lineHeight: "100%"
+            color: "paragraph"
           }}
         >
           {PERIOD_METADATA[selectedPlan.period].title} Billing
@@ -819,7 +808,6 @@ function SummaryContent(props: SummaryContentProps) {
                 sx={{
                   fontSize: "body",
                   color: "paragraph",
-                  lineHeight: "100%",
                   fontWeight: 400
                 }}
               >
@@ -832,7 +820,6 @@ function SummaryContent(props: SummaryContentProps) {
                   sx={{
                     fontSize: "body",
                     color: "heading",
-                    lineHeight: "100%",
                     fontWeight: 500
                   }}
                 >
@@ -857,7 +844,6 @@ function SummaryContent(props: SummaryContentProps) {
             sx={{
               fontSize: "body",
               color: "paragraph",
-              lineHeight: "100%",
               fontWeight: 400
             }}
           >
@@ -867,8 +853,7 @@ function SummaryContent(props: SummaryContentProps) {
             sx={{
               fontSize: "body",
               fontWeight: 500,
-              color: "accent",
-              lineHeight: "100%"
+              color: "accent"
             }}
           >
             {price.trial_period
@@ -883,8 +868,7 @@ function SummaryContent(props: SummaryContentProps) {
               sx={{
                 fontSize: "body",
                 fontWeight: 400,
-                color: "paragraph",
-                lineHeight: "100%"
+                color: "paragraph"
               }}
             >
               After {price.trial_period.frequency} days
@@ -893,8 +877,7 @@ function SummaryContent(props: SummaryContentProps) {
               sx={{
                 fontSize: "body",
                 fontWeight: 500,
-                color: "heading",
-                lineHeight: "100%"
+                color: "heading"
               }}
             >
               {price.subtotal}
@@ -908,7 +891,6 @@ function SummaryContent(props: SummaryContentProps) {
               sx={{
                 fontSize: "body",
                 color: "paragraph-secondary",
-                lineHeight: "100%",
                 fontWeight: 400
               }}
             >
@@ -924,8 +906,7 @@ function SummaryContent(props: SummaryContentProps) {
             <Text
               sx={{
                 fontSize: "body",
-                color: "paragraph-secondary",
-                lineHeight: "100%"
+                color: "paragraph-secondary"
               }}
             >
               {pricingInfo.recurringPrice.subtotal}
@@ -941,8 +922,7 @@ function SummaryContent(props: SummaryContentProps) {
           sx={{
             fontSize: "body",
             fontWeight: 500,
-            color: "heading",
-            lineHeight: "100%"
+            color: "heading"
           }}
         >
           {strings.totalForToday()}
@@ -951,8 +931,7 @@ function SummaryContent(props: SummaryContentProps) {
           sx={{
             fontSize: "title",
             fontWeight: 600,
-            color: "heading",
-            lineHeight: "100%"
+            color: "heading"
           }}
         >
           {price.trial_period ? formatPrice(0, price.currency) : price.total}
@@ -989,8 +968,7 @@ function SummaryContent(props: SummaryContentProps) {
             fontSize: "body",
             color: "paragraph",
             pl: "38px",
-            pr: "85px",
-            lineHeight: "100%"
+            pr: "85px"
           }
         }}
         leftActions={[
@@ -1035,7 +1013,6 @@ function SummaryContent(props: SummaryContentProps) {
                   fontSize: "body",
                   fontWeight: 500,
                   p: "spacing6",
-                  lineHeight: "100%",
                   borderRadius: "radius2"
                 }}
               >

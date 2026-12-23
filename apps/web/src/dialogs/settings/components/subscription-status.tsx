@@ -60,7 +60,6 @@ function UsageColumn(props: { features: FeatureUsage[]; isFree: boolean }) {
               minWidth: 0,
               overflowWrap: "anywhere",
               fontSize: "body",
-              lineHeight: 1,
               color: "paragraph"
             }}
           >
@@ -72,7 +71,6 @@ function UsageColumn(props: { features: FeatureUsage[]; isFree: boolean }) {
               minWidth: 0,
               overflowWrap: "anywhere",
               fontSize: "body",
-              lineHeight: 1,
               color: "heading"
             }}
           >
@@ -139,7 +137,6 @@ export function SubscriptionStatus() {
             sx={{
               fontSize: "title",
               fontWeight: 600,
-              lineHeight: 1,
               color: "heading"
             }}
           >
@@ -148,10 +145,7 @@ export function SubscriptionStatus() {
           {showActive ? <StatusPill label={strings.active()} /> : null}
         </Flex>
         {description ? (
-          <Text
-            variant="body"
-            sx={{ fontSize: "body", lineHeight: 1.1, color: "paragraph" }}
-          >
+          <Text variant="body" sx={{ fontSize: "body", color: "paragraph" }}>
             {description}
           </Text>
         ) : null}

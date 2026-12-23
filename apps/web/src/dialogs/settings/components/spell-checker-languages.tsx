@@ -71,7 +71,6 @@ export function SpellCheckerLanguages() {
           px: "spacing4",
           py: "spacing6",
           fontSize: "body",
-          lineHeight: 1,
           bg: "background-secondary",
           border: "none",
           borderRadius: "radius2",
@@ -125,7 +124,6 @@ export function SpellCheckerLanguages() {
                     variant="body"
                     sx={{
                       fontSize: "body",
-                      lineHeight: 1,
                       color: checked
                         ? "paragraph-selected"
                         : "paragraph-secondary"

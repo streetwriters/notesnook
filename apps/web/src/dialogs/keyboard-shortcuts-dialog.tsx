@@ -65,7 +65,6 @@ export const KeyboardShortcutsDialog = DialogManager.register(
                         sx={{
                           fontSize: "caption",
                           fontWeight: 500,
-                          lineHeight: 1,
                           textTransform: "capitalize",
                           color: "heading-secondary"
                         }}
@@ -87,7 +86,6 @@ export const KeyboardShortcutsDialog = DialogManager.register(
                               <Text
                                 sx={{
                                   fontSize: "body",
-                                  lineHeight: 1,
                                   color: "paragraph"
                                 }}
                               >
@@ -129,18 +127,13 @@ function Keys({ keys }: { keys: string[] }) {
             {formatKey(key, isMac())
               .split(" ")
               .map((k, i) => (
-                <Text
-                  key={k + i}
-                  sx={{ fontSize: "body", lineHeight: 1, color: "paragraph" }}
-                >
+                <Text key={k + i} sx={{ fontSize: "body", color: "paragraph" }}>
                   {k}
                 </Text>
               ))}
           </Flex>
           {keys.length - 1 !== index && (
-            <Text sx={{ fontSize: "body", lineHeight: 1, color: "paragraph" }}>
-              /
-            </Text>
+            <Text sx={{ fontSize: "body", color: "paragraph" }}>/</Text>
           )}
         </Fragment>
       ))}

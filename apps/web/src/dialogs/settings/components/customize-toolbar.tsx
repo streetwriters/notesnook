@@ -319,7 +319,6 @@ function TreeNodeComponent(props: TreeNodeComponentProps) {
             ml: isDraggable ? "spacing3" : 0,
             fontSize: "body",
             fontWeight: 500,
-            lineHeight: 1,
             color: "accent"
           }}
         >
@@ -372,7 +371,6 @@ function TreeNodeComponent(props: TreeNodeComponentProps) {
         sx={{
           ml: "spacing3",
           fontSize: "body",
-          lineHeight: 1,
           color: "paragraph-secondary"
         }}
       >

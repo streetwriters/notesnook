@@ -139,7 +139,6 @@ export const UpgradeDialog = DialogManager.register(function UpgradeDialog(
                 sx={{
                   fontSize: "body",
                   fontWeight: 400,
-                  lineHeight: 1,
                   color: "paragraph-error"
                 }}
               >
@@ -153,7 +152,6 @@ export const UpgradeDialog = DialogManager.register(function UpgradeDialog(
               sx={{
                 fontSize: "title",
                 fontWeight: 600,
-                lineHeight: 1.4,
                 color: "heading"
               }}
             >
@@ -163,7 +161,6 @@ export const UpgradeDialog = DialogManager.register(function UpgradeDialog(
               sx={{
                 fontSize: "body",
                 fontWeight: 400,
-                lineHeight: 1,
                 color: "paragraph"
               }}
             >
@@ -186,7 +183,6 @@ export const UpgradeDialog = DialogManager.register(function UpgradeDialog(
                 sx={{
                   fontSize: "body",
                   fontWeight: 600,
-                  lineHeight: 1,
                   color: "heading"
                 }}
               >
@@ -205,7 +201,6 @@ export const UpgradeDialog = DialogManager.register(function UpgradeDialog(
                   sx={{
                     fontSize: "body",
                     fontWeight: 600,
-                    lineHeight: 1,
                     color: "accent"
                   }}
                 >
@@ -253,7 +248,6 @@ export const UpgradeDialog = DialogManager.register(function UpgradeDialog(
                           sx={{
                             fontSize: "body",
                             fontWeight: 400,
-                            lineHeight: 1,
                             color: isCurrent ? "accent" : "paragraph"
                           }}
                         >
@@ -263,7 +257,6 @@ export const UpgradeDialog = DialogManager.register(function UpgradeDialog(
                           sx={{
                             fontSize: "body",
                             fontWeight: 500,
-                            lineHeight: 1,
                             color: isCurrent ? "accent" : "heading"
                           }}
                         >
@@ -291,7 +284,7 @@ export const UpgradeDialog = DialogManager.register(function UpgradeDialog(
               borderRadius: "radius2"
             }}
           >
-            <Text sx={{ fontSize: "body", fontWeight: 400, lineHeight: 1 }}>
+            <Text sx={{ fontSize: "body", fontWeight: 400 }}>
               <Text as="span" sx={{ fontWeight: 500, color: "heading" }}>
                 {strings.cancelAnytime()}
               </Text>{" "}

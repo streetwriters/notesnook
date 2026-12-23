@@ -61,7 +61,6 @@ const cellSx = {
   px: "spacing6",
   py: "spacing4",
   fontSize: "body",
-  lineHeight: 1,
   color: "paragraph"
 } as const;
 
@@ -89,7 +88,6 @@ function DownloadLink(props: { onClick: () => void; children: string }) {
         cursor: "pointer",
         fontFamily: "inherit",
         fontSize: "body",
-        lineHeight: 1,
         color: "accent",
         ":hover": { filter: "brightness(0.82)", textDecoration: "underline" }
       }}
@@ -164,10 +162,7 @@ export function BillingHistory() {
             py: "spacing11"
           }}
         >
-          <Text
-            variant="body"
-            sx={{ fontSize: "body", lineHeight: 1.3, color: "paragraph" }}
-          >
+          <Text variant="body" sx={{ fontSize: "body", color: "paragraph" }}>
             {strings.youHaveNotBeenBilledYet()}
           </Text>
         </Flex>

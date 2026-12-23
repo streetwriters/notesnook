@@ -215,8 +215,7 @@ export function PlansList(props: PlansListProps) {
                   py: "spacing1",
                   color: "accentForeground",
                   fontSize: "caption",
-                  fontWeight: "normal",
-                  lineHeight: "1"
+                  fontWeight: "normal"
                 }}
               >
                 -20%
@@ -275,8 +274,7 @@ export function PlansList(props: PlansListProps) {
                 sx={{
                   color: "heading",
                   fontSize: "title",
-                  fontWeight: 600,
-                  lineHeight: 1
+                  fontWeight: 600
                 }}
               >
                 {strings.cancelAnytimeShort()}
@@ -285,8 +283,7 @@ export function PlansList(props: PlansListProps) {
                 sx={{
                   color: "paragraph",
                   fontSize: "body",
-                  fontWeight: 400,
-                  lineHeight: 1
+                  fontWeight: 400
                 }}
               >
                 {strings.moneyBackGuarantee14Days()}
@@ -307,7 +304,6 @@ export function PlansList(props: PlansListProps) {
                 color: "heading-secondary",
                 fontSize: "body",
                 fontWeight: 500,
-                lineHeight: 1,
                 whiteSpace: "nowrap"
               }}
             >
@@ -437,8 +433,7 @@ export function Footer() {
             sx={{
               fontSize: "body",
               color: "paragraph",
-              textAlign: "center",
-              lineHeight: "1.5"
+              textAlign: "center"
             }}
           >
             {strings.faqDescription()}
@@ -462,8 +457,7 @@ export function Footer() {
               <Text
                 sx={{
                   fontSize: "body",
-                  color: "paragraph",
-                  lineHeight: "1.5"
+                  color: "paragraph"
                 }}
               >
                 {faq.answer()}
@@ -494,8 +488,7 @@ function RecurringPricing(props: PricingProps) {
           textDecorationLine: hasDiscount ? "line-through" : "none",
           fontSize: "body",
           fontWeight: 500,
-          color: isDialog ? "heading-secondary" : "paragraph-secondary",
-          ...(isDialog ? { lineHeight: 1 } : {})
+          color: isDialog ? "heading-secondary" : "paragraph-secondary"
         }}
       >
         {hasDiscount ? (
@@ -513,8 +506,7 @@ function RecurringPricing(props: PricingProps) {
         sx={{
           fontWeight: isDialog ? 600 : "bold",
           fontSize: "title",
-          color: "heading",
-          ...(isDialog ? { lineHeight: 1 } : {})
+          color: "heading"
         }}
       >
         {getCurrencySymbol(plan.currency)}
@@ -541,8 +533,7 @@ function RecurringPricing(props: PricingProps) {
         sx={{
           fontSize: "body",
           color: isDialog ? "paragraph" : "paragraph-secondary",
-          fontWeight: 400,
-          ...(isDialog ? { lineHeight: 1 } : {})
+          fontWeight: 400
         }}
       >
         {isZero
@@ -642,8 +633,7 @@ export function ComparePlans(props: ComparePlansProps = {}) {
             sx={{
               fontWeight: isDialog ? 500 : 600,
               fontSize: "body",
-              color: "heading",
-              ...(isDialog ? { lineHeight: 1.2 } : {})
+              color: "heading"
             }}
           >
             Features
@@ -664,8 +654,7 @@ export function ComparePlans(props: ComparePlansProps = {}) {
               sx={{
                 fontWeight: isDialog ? 500 : 600,
                 fontSize: "body",
-                color: "heading",
-                ...(isDialog ? { lineHeight: 1.2 } : {})
+                color: "heading"
               }}
             >
               {PLAN_METADATA[plan].title}
@@ -699,8 +688,7 @@ export function ComparePlans(props: ComparePlansProps = {}) {
               sx={{
                 fontWeight: isDialog ? 400 : 500,
                 fontSize: "body",
-                color: isDialog ? "paragraph" : "heading",
-                ...(isDialog ? { lineHeight: 1 } : {})
+                color: isDialog ? "paragraph" : "heading"
               }}
             >
               {feature[0]}
@@ -724,8 +712,7 @@ export function ComparePlans(props: ComparePlansProps = {}) {
                     variant="body"
                     sx={{
                       fontSize: "body",
-                      color: "paragraph",
-                      ...(isDialog ? { lineHeight: 1 } : {})
+                      color: "paragraph"
                     }}
                   >
                     -
@@ -736,8 +723,7 @@ export function ComparePlans(props: ComparePlansProps = {}) {
                   variant="body"
                   sx={{
                     fontSize: "body",
-                    color: "paragraph",
-                    ...(isDialog ? { lineHeight: 1 } : {})
+                    color: "paragraph"
                   }}
                 >
                   ∞
@@ -747,8 +733,7 @@ export function ComparePlans(props: ComparePlansProps = {}) {
                   variant="body"
                   sx={{
                     fontSize: "body",
-                    color: "paragraph",
-                    ...(isDialog ? { lineHeight: 1 } : {})
+                    color: "paragraph"
                   }}
                 >
                   {limit.caption}
@@ -800,7 +785,6 @@ export function ComparePlans(props: ComparePlansProps = {}) {
                 sx={{
                   fontSize: "title",
                   fontWeight: 600,
-                  lineHeight: 1,
                   color: "heading"
                 }}
               >
@@ -810,7 +794,6 @@ export function ComparePlans(props: ComparePlansProps = {}) {
                 sx={{
                   fontSize: "body",
                   fontWeight: 400,
-                  lineHeight: 1,
                   color: "paragraph"
                 }}
               >
@@ -915,7 +898,6 @@ export function ComparePlans(props: ComparePlansProps = {}) {
             fontWeight: 400,
             color: "paragraph",
             textAlign: "center",
-            lineHeight: "1.5",
             maxWidth: 712
           }}
         >
@@ -1006,8 +988,7 @@ export function TestimonialsCarousel() {
             fontSize: "title",
             textAlign: "center",
             color: "heading",
-            fontWeight: 600,
-            lineHeight: "100%"
+            fontWeight: 600
           }}
         >
           Testimonials
@@ -1018,8 +999,7 @@ export function TestimonialsCarousel() {
             fontSize: "body",
             color: "paragraph",
             textAlign: "center",
-            maxWidth: 689,
-            lineHeight: "1.5"
+            maxWidth: 689
           }}
         >
           {strings.testimonialsDescription()}
@@ -1112,7 +1092,6 @@ export function TestimonialsCarousel() {
                       sx={{
                         fontSize: "title",
                         fontWeight: 600,
-                        lineHeight: "100%",
                         color: "heading"
                       }}
                     >
@@ -1122,7 +1101,6 @@ export function TestimonialsCarousel() {
                       sx={{
                         fontSize: "caption",
                         color: "paragraph",
-                        lineHeight: "1.3",
                         fontWeight: 400
                       }}
                     >
@@ -1134,7 +1112,6 @@ export function TestimonialsCarousel() {
                   sx={{
                     fontSize: "body",
                     color: "paragraph",
-                    lineHeight: "1.7",
                     fontWeight: 400
                   }}
                 >
@@ -1330,7 +1307,6 @@ function CancelInfoCard(props: CancelInfoCardProps) {
               color: "heading",
               fontSize: "body",
               fontWeight: 500,
-              lineHeight: 1,
               whiteSpace: "nowrap"
             }}
           >
@@ -1340,8 +1316,7 @@ function CancelInfoCard(props: CancelInfoCardProps) {
             sx={{
               color: "paragraph",
               fontSize: "body",
-              fontWeight: 400,
-              lineHeight: 1.4
+              fontWeight: 400
             }}
           >
             {props.description}
@@ -1414,7 +1389,7 @@ function PlanCard({
               variant="heading"
               sx={{
                 fontSize: "title",
-                ...(isDialog ? { fontWeight: 600, lineHeight: 1 } : {})
+                ...(isDialog ? { fontWeight: 600 } : {})
               }}
               data-test-id="title"
             >
@@ -1430,8 +1405,7 @@ function PlanCard({
                   py: "spacing2",
                   color: "accentForeground",
                   fontSize: "caption",
-                  fontWeight: plan.discount?.type === "regional" ? 400 : 500,
-                  lineHeight: "100%"
+                  fontWeight: plan.discount?.type === "regional" ? 400 : 500
                 }}
               >
                 {plan.discount?.type === "regional"
@@ -1444,8 +1418,7 @@ function PlanCard({
             sx={{
               fontSize: "body",
               color: "paragraph",
-              fontWeight: "normal",
-              ...(isDialog ? { lineHeight: 1 } : {})
+              fontWeight: "normal"
             }}
           >
             {metadata.subtitle}
@@ -1487,8 +1460,7 @@ function PlanCard({
                     sx={{
                       fontSize: "body",
                       color: "paragraph",
-                      fontWeight: "normal",
-                      ...(isDialog ? { lineHeight: 1 } : {})
+                      fontWeight: "normal"
                     }}
                   >
                     {feature.title}
@@ -1498,8 +1470,7 @@ function PlanCard({
                   sx={{
                     fontSize: "body",
                     fontWeight: 600,
-                    color: "paragraph",
-                    ...(isDialog ? { lineHeight: 1 } : {})
+                    color: "paragraph"
                   }}
                 >
                   <FeatureCaption caption={caption} />
@@ -1531,7 +1502,6 @@ function PlanCard({
               ? {
                   mt: "auto",
                   fontWeight: 500,
-                  lineHeight: 1,
                   ...(isHighlighted
                     ? { px: "spacing4", py: "spacing5" }
                     : { px: "spacing5", py: "spacing6" })

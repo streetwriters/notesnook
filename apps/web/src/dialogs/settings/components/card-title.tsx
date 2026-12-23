@@ -27,7 +27,6 @@ export function CardTitle(props: { title: string; children?: ReactNode }) {
         sx={{
           fontSize: "body",
           fontWeight: 500,
-          lineHeight: 1,
           color: "heading"
         }}
       >
@@ -38,7 +37,6 @@ export function CardTitle(props: { title: string; children?: ReactNode }) {
           as="div"
           sx={{
             fontSize: "body",
-            lineHeight: 1.2,
             color: "paragraph",
             "& a": { color: "accent", textDecoration: "underline" }
           }}

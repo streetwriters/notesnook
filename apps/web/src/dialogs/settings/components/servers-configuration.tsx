@@ -118,7 +118,6 @@ function Banner(props: {
         variant="body"
         sx={{
           fontSize: "body",
-          lineHeight: 1,
           whiteSpace: "pre-wrap",
           color: isError ? "paragraph-error" : "accent"
         }}
@@ -171,7 +170,6 @@ export function ServersConfiguration() {
                   sx={{
                     fontSize: "body",
                     fontWeight: 400,
-                    lineHeight: 1,
                     color: "heading"
                   }}
                 >
@@ -179,7 +177,7 @@ export function ServersConfiguration() {
                 </Text>
                 <Text
                   variant="body"
-                  sx={{ fontSize: "body", lineHeight: 1, color: "paragraph" }}
+                  sx={{ fontSize: "body", color: "paragraph" }}
                 >
                   {server.description}
                 </Text>

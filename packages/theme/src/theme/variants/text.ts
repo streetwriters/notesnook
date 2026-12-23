@@ -18,9 +18,6 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { ThemeUIStyleObject } from "@theme-ui/core";
-import { getLineHeights } from "../font/line-height.js";
-
-const lineHeights = getLineHeights();
 
 const defaultVariant: ThemeUIStyleObject = {
   color: "paragraph",
@@ -67,7 +64,6 @@ const sectionHeading: ThemeUIStyleObject = {
   variant: "text.default",
   fontSize: "body",
   fontWeight: 500,
-  lineHeight: 1,
   color: "accent"
 };
 
@@ -75,18 +71,13 @@ const pageHeading: ThemeUIStyleObject = {
   variant: "text.default",
   fontSize: "title",
   fontWeight: 600,
-  lineHeight: 1,
   color: "heading"
 };
 
 const truncate: ThemeUIStyleObject = {
   overflow: "hidden",
   textOverflow: "ellipsis",
-  whiteSpace: "nowrap",
-  lineHeight: "text",
-  // the taller line box keeps descenders from being clipped; the negative margin
-  // cancels the extra height so the text still takes up 1em in its row
-  marginBlock: `${(lineHeights.single - lineHeights.text) / 2}em`
+  whiteSpace: "nowrap"
 };
 
 export const textVariants = {

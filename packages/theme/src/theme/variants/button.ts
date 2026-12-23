@@ -90,8 +90,7 @@ export const newCreateButtonVariant = (
   px: "spacing5",
   fontSize: "body",
   fontWeight: 500,
-  borderRadius: "radius2",
-  lineHeight: "100%"
+  borderRadius: "radius2"
 });
 
 const newAccent = newCreateButtonVariant("accent", "accentForeground", {

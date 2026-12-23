@@ -46,7 +46,6 @@ export function LogsBox(props: { logs: LogMessage[]; failed?: boolean }) {
         sx={{
           fontSize: "body",
           fontWeight: 500,
-          lineHeight: 1,
           color: "heading"
         }}
       >
@@ -60,7 +59,6 @@ export function LogsBox(props: { logs: LogMessage[]; failed?: boolean }) {
             gap: "spacing2",
             maxHeight: 250,
             fontSize: "body",
-            lineHeight: 1,
             color: failed ? "paragraph-secondary" : "paragraph",
             whiteSpace: "pre-wrap"
           }}

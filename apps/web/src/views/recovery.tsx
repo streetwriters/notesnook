@@ -332,8 +332,7 @@ function RecoveryMethods(props: BaseRecoveryComponentProps<"methods">) {
                   sx={{
                     fontWeight: 400,
                     fontSize: "body",
-                    color: "paragraph",
-                    lineHeight: "1.3"
+                    color: "paragraph"
                   }}
                 >
                   {method.description()}
@@ -452,7 +451,6 @@ function RecoveryKeyMethod(props: BaseRecoveryComponentProps<"method:key">) {
               color: "heading",
               fontSize: "body",
               fontWeight: 500,
-              lineHeight: 1,
               textAlign: "left"
             }}
           >
@@ -614,8 +612,7 @@ function Final() {
                 fontSize: "body",
                 color: "paragraph",
                 fontWeight: 400,
-                textAlign: "center",
-                lineHeight: "1.4"
+                textAlign: "center"
               }}
             >
               {strings.yourPasswordHasBeenUpdated()}
@@ -677,7 +674,7 @@ function AuthenticatedAsCard({ user }: { user: User }) {
           >
             Authenticated as {user.email}
           </Text>
-          <Text sx={{ color: "paragraph", fontSize: "body", lineHeight: 1 }}>
+          <Text sx={{ color: "paragraph", fontSize: "body" }}>
             {strings.rememberedYourPassword()}
           </Text>
         </Flex>

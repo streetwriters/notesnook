@@ -154,7 +154,6 @@ export function PdfPreview(props: PdfPreviewProps) {
                       fontFamily: "body",
                       fontWeight: 500,
                       fontSize: "caption",
-                      lineHeight: 1,
                       color: "paragraph-selected",
                       textAlign: "left",
                       WebkitAppRegion: "no-drag",
@@ -210,7 +209,6 @@ export function PdfPreview(props: PdfPreviewProps) {
                             fontFamily: "body",
                             fontSize: "caption",
                             fontWeight: 500,
-                            lineHeight: 1,
                             color: "icon-secondary"
                           }}
                         >
@@ -251,7 +249,6 @@ export function PdfPreview(props: PdfPreviewProps) {
                           fontFamily: "body",
                           fontSize: "body",
                           fontWeight: 400,
-                          lineHeight: 1,
                           color: "paragraph"
                         }}
                       >{`${Math.round(props.scale * 100)}%`}</Text>
@@ -584,7 +581,6 @@ function SearchPopover(props: SearchPopoverProps) {
               bg: "transparent",
               fontFamily: "body",
               fontSize: "body",
-              lineHeight: 1,
               color: "heading",
               ":focus": { outline: "none" },
               ":hover:not(:focus)": { outline: "none" }
@@ -601,7 +597,6 @@ function SearchPopover(props: SearchPopoverProps) {
                   fontFamily: "body",
                   fontSize: "caption",
                   fontWeight: 500,
-                  lineHeight: 1,
                   color: "icon-secondary"
                 }}
               >
@@ -707,7 +702,6 @@ function SearchOption(props: {
         sx={{
           fontFamily: "body",
           fontSize: "body",
-          lineHeight: 1,
           color: "paragraph"
         }}
       >

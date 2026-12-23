@@ -94,7 +94,6 @@ function InboxApiKeysEmptyState() {
         sx={{
           fontSize: "body",
           fontWeight: 500,
-          lineHeight: "normal",
           color: "heading"
         }}
       >
@@ -103,7 +102,6 @@ function InboxApiKeysEmptyState() {
       <Text
         sx={{
           fontSize: "body",
-          lineHeight: "normal",
           color: "paragraph"
         }}
       >
@@ -116,7 +114,6 @@ function InboxApiKeysEmptyState() {
           px: "spacing6",
           paddingBlock: "8px",
           fontSize: "body",
-          lineHeight: "16px",
           borderRadius: "radius1"
         }}
       >
@@ -138,7 +135,7 @@ function InboxApiKeysLoadingState() {
       }}
     >
       <Loading size={15} />
-      <Text sx={{ fontSize: "body", lineHeight: 1, color: "paragraph" }}>
+      <Text sx={{ fontSize: "body", color: "paragraph" }}>
         {strings.loadingApiKeys()}
       </Text>
     </Flex>
@@ -156,7 +153,7 @@ function InboxApiKeysErrorState() {
         pt: "spacing6"
       }}
     >
-      <Text sx={{ fontSize: "body", lineHeight: 1, color: "paragraph-error" }}>
+      <Text sx={{ fontSize: "body", color: "paragraph-error" }}>
         {strings.failedToLoadApiKeys()}
       </Text>
       <Button variant="new_secondary" onClick={() => store.refresh(true)}>
@@ -250,7 +247,6 @@ function ApiKeyItem({ apiKey, onRevoke }: ApiKeyItemProps) {
           sx={{
             fontSize: "body",
             fontWeight: 500,
-            lineHeight: 1,
             color: "heading"
           }}
         >
@@ -273,7 +269,6 @@ function ApiKeyItem({ apiKey, onRevoke }: ApiKeyItemProps) {
               key={line}
               sx={{
                 fontSize: "body",
-                lineHeight: 1,
                 color:
                   isApiKeyExpired && index === lines.length - 1
                     ? "paragraph-error"
@@ -353,9 +348,7 @@ function ApiKeyItem({ apiKey, onRevoke }: ApiKeyItemProps) {
         <Flex sx={{ alignItems: "center", gap: "spacing3", flexShrink: 0 }}>
           {viewing && (
             <>
-              <Text
-                sx={{ fontSize: "body", lineHeight: 1, color: "paragraph" }}
-              >
+              <Text sx={{ fontSize: "body", color: "paragraph" }}>
                 {secondsLeft}s
               </Text>
               <Button
@@ -502,7 +495,6 @@ const AddApiKeyDialog = DialogManager.register(function AddApiKeyDialog(
           <Text
             sx={{
               fontSize: "body",
-              lineHeight: 1.2,
               color: "paragraph-secondary"
             }}
           >

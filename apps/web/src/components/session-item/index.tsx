@@ -70,7 +70,6 @@ export function SessionItem(props: SessionItemProps) {
           gap: "spacing2",
           color: "paragraph",
           fontSize: "caption",
-          lineHeight: 1,
           flexShrink: 0
         }}
       >

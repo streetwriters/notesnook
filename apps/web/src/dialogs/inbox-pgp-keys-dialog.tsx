@@ -213,7 +213,6 @@ function KeyField(props: {
           px: "spacing4",
           py: "spacing6",
           fontSize: "body",
-          lineHeight: 1.2,
           minHeight: "100px",
           height: value ? "165px" : "100px",
           resize: "vertical",
@@ -274,15 +273,12 @@ function KeyOption(props: {
           sx={{
             fontSize: "body",
             fontWeight: 500,
-            lineHeight: 1,
             color: "heading"
           }}
         >
           {title}
         </Text>
-        <Text sx={{ fontSize: "body", lineHeight: 1, color: "paragraph" }}>
-          {description}
-        </Text>
+        <Text sx={{ fontSize: "body", color: "paragraph" }}>{description}</Text>
       </Flex>
     </Button>
   );

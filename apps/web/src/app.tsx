@@ -45,7 +45,6 @@ import useSlider from "./hooks/use-slider";
 import { AppEventManager, AppEvents } from "./common/app-events";
 import { TITLE_BAR_HEIGHT } from "./components/title-bar";
 import { getFontSizes } from "@notesnook/theme/theme/font/fontsize.js";
-import { getLineHeights } from "@notesnook/theme";
 import { useWindowControls } from "./hooks/use-window-controls";
 import { STATUS_BAR_HEIGHT } from "./common/constants";
 import { NavigationEvents } from "./navigation";
@@ -76,7 +75,6 @@ function App() {
 
   return (
     <>
-      <Global styles={{ body: { lineHeight: getLineHeights().single } }} />
       {isFocused ? null : (
         <Global
           styles={`

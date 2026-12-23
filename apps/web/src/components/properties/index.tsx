@@ -538,8 +538,7 @@ function InternalLinks({ noteId }: { noteId: string }) {
         <Text
           sx={{
             color: "paragraph-secondary",
-            fontSize: "body",
-            lineHeight: "100%"
+            fontSize: "body"
           }}
         >
           {emptyText}
@@ -576,8 +575,7 @@ function InternalLinks({ noteId }: { noteId: string }) {
               sx={{
                 fontSize: "caption",
                 color: "heading-secondary",
-                fontWeight: 500,
-                lineHeight: "100%"
+                fontWeight: 500
               }}
             >
               {linkedNotes.value.length}
@@ -599,8 +597,7 @@ function InternalLinks({ noteId }: { noteId: string }) {
               sx={{
                 fontSize: "caption",
                 color: "heading-secondary",
-                fontWeight: 500,
-                lineHeight: "100%"
+                fontWeight: 500
               }}
             >
               {referencedIn.value.length}
@@ -768,8 +765,7 @@ function LinkedNote({
                     flexShrink: 0,
                     py: "spacing1",
                     px: "spacing2",
-                    borderRadius: "radius1",
-                    lineHeight: "100%"
+                    borderRadius: "radius1"
                   }}
                 >
                   {block.type.toUpperCase()}
@@ -778,7 +774,6 @@ function LinkedNote({
                   sx={{
                     color: "paragraph",
                     fontSize: "body",
-                    lineHeight: "100%",
                     whiteSpace: "pre-wrap"
                   }}
                 >
@@ -1147,8 +1142,7 @@ function Reminders({ noteId }: { noteId: string }) {
             <Text
               sx={{
                 color: "paragraph-secondary",
-                fontSize: "body",
-                lineHeight: "100%"
+                fontSize: "body"
               }}
             >
               {strings.noRemindersToShow()}
@@ -1237,8 +1231,7 @@ function Attachments({ noteId }: { noteId: string }) {
         <Text
           sx={{
             color: "paragraph-secondary",
-            fontSize: "body",
-            lineHeight: "100%"
+            fontSize: "body"
           }}
         >
           {strings.noAttachedFiles()}
@@ -1285,8 +1278,7 @@ function SessionHistory({ noteId }: { noteId: string }) {
             borderRadius: "radius1",
             bg: "background-tertiary",
             color: "heading",
-            fontSize: "caption",
-            lineHeight: 1
+            fontSize: "caption"
           }}
         >
           {strings.localOnly()}
@@ -1297,8 +1289,7 @@ function SessionHistory({ noteId }: { noteId: string }) {
         <Text
           sx={{
             color: "paragraph-secondary",
-            fontSize: "body",
-            lineHeight: "100%"
+            fontSize: "body"
           }}
         >
           {strings.noHistoryItems()}
@@ -1360,8 +1351,7 @@ export function Section({
                 sx={{
                   fontSize: "caption",
                   color: "heading-secondary",
-                  fontWeight: 500,
-                  lineHeight: 1
+                  fontWeight: 500
                 }}
               >
                 {title.toUpperCase()}

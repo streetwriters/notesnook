@@ -75,7 +75,7 @@ export function ImportResult(props: ImportResultProps) {
       <CardTitle title={strings.importCompleted()}>
         {strings.notesSuccessfullyImported(result.totalNotes)}
       </CardTitle>
-      <Text sx={{ fontSize: "body", lineHeight: 1, color: "paragraph" }}>
+      <Text sx={{ fontSize: "body", color: "paragraph" }}>
         {filesCount !== undefined
           ? `${filesCount} ${filesCount === 1 ? "file" : "files"} • `
           : ""}
