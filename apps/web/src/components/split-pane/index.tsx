@@ -470,7 +470,9 @@ function normalizeSizes(
   let curSum = 0;
   const res = childrenToArray(children).map((_, index) => {
     const initialSize = panes[index].initialSize;
-    const size = panes[index].collapsed ? panes[index].min : panes[index].size;
+    const { min, snap, collapsed } = panes[index];
+    const isSnapped = panes[index].size > min && panes[index].size < snap / 2;
+    const size = collapsed || isSnapped ? min : panes[index].size;
     initialSize === Infinity ? count++ : (curSum += size);
     return size;
   });

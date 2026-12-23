@@ -219,7 +219,7 @@ function ListContainer(props: ListContainerProps) {
             <Flex
               sx={{
                 pt: "spacing6",
-                px: "spacing6",
+                px: "spacing4",
                 ...(props.isSearching
                   ? {
                       flex: 1,

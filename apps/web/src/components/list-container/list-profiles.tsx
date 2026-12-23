@@ -88,12 +88,12 @@ type PlaceholderData = {
   gap?: number;
 };
 const COMPACT_PLACEHOLDER_ITEM_DATA: PlaceholderData = {
-  padding: [6, 5, 6, 5],
+  padding: [8, 8, 8, 8],
   lines: [{ height: 16, width: `random` }]
 };
 const FULL_PLACEHOLDER_ITEM_DATA: PlaceholderData = {
-  padding: [10, 5, 10, 5],
-  gap: 5,
+  padding: [8, 8, 8, 8],
+  gap: 8,
   lines: [
     {
       height: 16,

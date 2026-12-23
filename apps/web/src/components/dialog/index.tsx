@@ -218,10 +218,11 @@ function BaseDialog(props: React.PropsWithChildren<DialogProps>) {
           <>{props.children}</>
         ) : (
           <Flex variant="columnFill" sx={{ overflowY: "hidden" }}>
-            <FlexScrollContainer style={{ paddingRight: 20, paddingLeft: 20 }}>
+            <FlexScrollContainer>
               <Box
-                sx={
-                  props.title || props.description
+                sx={{
+                  px: "spacing7",
+                  ...(props.title || props.description
                     ? {
                         mt:
                           props.description || size === "small"
@@ -230,8 +231,8 @@ function BaseDialog(props: React.PropsWithChildren<DialogProps>) {
                         mb: "spacing7",
                         ":empty": { mt: 0 }
                       }
-                    : undefined
-                }
+                    : {})
+                }}
               >
                 {props.children}
               </Box>

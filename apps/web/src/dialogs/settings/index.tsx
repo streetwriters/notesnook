@@ -477,11 +477,13 @@ function SettingsSideBar(props: SettingsSideBarProps) {
             flexDirection: "column",
             display: "flex",
             overflow: "hidden",
-            gap: "spacing7",
+            gap: "spacing6",
             pr: "spacing4"
           }}
         >
-          <Text variant="pageHeading">{strings.settings()}</Text>
+          <Text variant="pageHeading" sx={{ mb: "spacing2" }}>
+            {strings.settings()}
+          </Text>
           <Field
             id="search"
             name="search"
@@ -501,7 +503,7 @@ function SettingsSideBar(props: SettingsSideBarProps) {
               );
             }}
           />
-          <Flex sx={{ flexDirection: "column", gap: "spacing4" }}>
+          <Flex sx={{ flexDirection: "column", gap: "spacing6" }}>
             {sectionGroups.map((group) => (
               <Flex
                 key={group.key}
@@ -515,7 +517,7 @@ function SettingsSideBar(props: SettingsSideBarProps) {
                 >
                   {group.title}
                 </Text>
-                <Flex sx={{ flexDirection: "column" }}>
+                <Flex sx={{ flexDirection: "column", gap: "spacing2" }}>
                   {group.sections.map((section) => {
                     if (section.isHidden?.()) return null;
                     const isAction = "action" in section;
@@ -525,7 +527,6 @@ function SettingsSideBar(props: SettingsSideBarProps) {
                         icon={section.icon}
                         iconSize={15}
                         title={section.title}
-                        sx={{ p: "spacing4" }}
                         selected={!isAction && section.key === route}
                         onClick={
                           "action" in section

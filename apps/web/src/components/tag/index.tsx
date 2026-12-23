@@ -69,8 +69,7 @@ function Tag(props: TagProps) {
         borderRadius: "radius1",
         px: "spacing2",
         mx: "spacing4",
-        py: "spacing4",
-        height: "fit-content",
+        height: 28,
         pr: "spacing2"
       }}
       title={

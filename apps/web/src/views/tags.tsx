@@ -66,6 +66,7 @@ function Tags() {
         items={items}
         placeholder={<SidebarPlaceholder variant="tags" />}
         sx={{
+          "[data-item-index]": { pb: "spacing2" },
           ".list-container-placeholder": {
             flex: 1,
             alignItems: "center",

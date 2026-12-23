@@ -360,7 +360,7 @@ function Properties({ sessionId }: EditorPropertiesProps) {
           pt: "spacing4"
         }}
       >
-        <Flex sx={{ flexDirection: "column", gap: "spacing3" }}>
+        <Flex sx={{ flexDirection: "column", gap: "spacing6" }}>
           {metadataItems.map((item) => {
             const MetadataIcon = item.icon;
 
@@ -393,7 +393,7 @@ function Properties({ sessionId }: EditorPropertiesProps) {
                     flexDirection: "column",
                     flex: 1,
                     minWidth: 0,
-                    gap: "spacing3"
+                    gap: "spacing2"
                   }}
                 >
                   <Text

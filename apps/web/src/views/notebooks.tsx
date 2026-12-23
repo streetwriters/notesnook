@@ -105,7 +105,8 @@ export function Notebooks() {
           <VirtualizedTree
             testId="notebooks-list"
             rootId={"root"}
-            itemHeight={33}
+            itemHeight={28}
+            itemGap={4}
             treeRef={treeRef}
             deselectAll={() => toggleSelection(false)}
             bulkSelect={setSelectedItems}

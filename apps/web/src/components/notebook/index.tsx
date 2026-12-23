@@ -183,10 +183,8 @@ export function Notebook(props: NotebookProps) {
       context={{ refresh, isRoot: depth === 0 }}
       sx={{
         pr: "spacing2",
-        py: "spacing4",
         borderRadius: "radius1",
-        height: "100%",
-        mb: "spacing1",
+        height: 28,
         pl: (t) => {
           const theme = t as Theme;
           const iconSize = 11;

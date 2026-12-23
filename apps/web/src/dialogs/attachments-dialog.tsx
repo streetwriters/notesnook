@@ -823,7 +823,7 @@ function Sidebar(props: SidebarProps) {
               title={item.title}
               onClick={() => onRouteChange(item.id)}
               selected={route === item.id}
-              sx={{ px: "spacing3" }}
+              sx={{ height: "auto", px: "spacing3", py: "spacing4" }}
             >
               <Text
                 sx={{

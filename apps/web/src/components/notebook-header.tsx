@@ -79,9 +79,9 @@ export function NotebookHeader(props: {
       data-test-id="notebook-header"
       sx={{
         flexDirection: "column",
-        mt: "spacing6",
+        mt: "spacing2",
         gap: "spacing7",
-        px: "spacing6",
+        px: "spacing4",
         py: "spacing4",
         bg: "background-selected"
       }}
@@ -107,7 +107,7 @@ export function NotebookHeader(props: {
           {notebook.description && (
             <Text
               sx={{
-                fontSize: "caption",
+                fontSize: "body",
                 fontWeight: 400,
                 color: "paragraph"
               }}

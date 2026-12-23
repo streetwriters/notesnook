@@ -245,12 +245,12 @@ function Header(props: RouteContainerProps) {
       <Box
         sx={{
           display: "flex",
-          gap: hasItems ? "spacing6" : "spacing4",
+          gap: hasItems ? "spacing6" : "spacing5",
           flexDirection: "column",
           width: "100%",
-          px: "spacing6",
-          pt: "spacing4",
-          pb: "spacing6",
+          px: "spacing4",
+          pt: type === "notebook" ? "spacing2" : "spacing5",
+          pb: !hasItems ? 0 : type === "notebook" ? "spacing2" : "spacing4",
           bg: "background"
         }}
       >
@@ -261,7 +261,7 @@ function Header(props: RouteContainerProps) {
               display: "flex",
               justifyContent: "space-between",
               gap: "spacing2",
-              height: hasItems ? "20px" : "32px"
+              height: "24px"
             }}
           >
             <Text
@@ -379,10 +379,6 @@ function Header(props: RouteContainerProps) {
       {hasItems && (
         <Box
           sx={{
-            /**
-             * -1px margin top aligns this separator with the separator in the sidebar
-             */
-            marginTop: "-1px",
             height: "1px",
             background: "separator",
             width: "100%"

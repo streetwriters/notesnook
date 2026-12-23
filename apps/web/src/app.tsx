@@ -261,7 +261,7 @@ function DesktopAppContents({
               initialSize={isTablet ? 0 : 256}
               className={`nav-pane`}
               snapSize={150}
-              minSize={50}
+              minSize={44}
               maxSize={isTablet ? 0 : 500}
               style={{
                 overflow: "initial",

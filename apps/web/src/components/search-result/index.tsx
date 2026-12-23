@@ -51,7 +51,7 @@ function SearchResult(props: SearchResultProps) {
     <Flex
       sx={{
         flexDirection: "column",
-        px: "spacing6",
+        px: "spacing4",
         "[data-item-index='0'] > &": { pt: "spacing4" },
         "[data-item-index]:last-child > &": {
           ".search-result-content": { borderBottom: "none" }
