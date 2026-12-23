@@ -19,6 +19,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { ManifestOptions } from "vite-plugin-pwa";
 
+const hqStart = process.env.HQ_RELEASE === "1" ? "/hq?app=1" : "";
+
 export const WEB_MANIFEST: Partial<ManifestOptions> = {
   name: "Appojournal",
   description:
@@ -27,7 +29,7 @@ export const WEB_MANIFEST: Partial<ManifestOptions> = {
   shortcuts: [
     {
       name: "New note",
-      url: "/#/notes/create",
+      url: hqStart ? hqStart + "#/notes/create" : "/#/notes/create",
       description: "Create a new note",
       icons: [
         {
@@ -39,7 +41,7 @@ export const WEB_MANIFEST: Partial<ManifestOptions> = {
     },
     {
       name: "New notebook",
-      url: "/#/notebooks/create",
+      url: hqStart ? hqStart + "#/notebooks/create" : "/#/notebooks/create",
       description: "Create a new notebook",
       icons: [
         {
@@ -75,7 +77,7 @@ export const WEB_MANIFEST: Partial<ManifestOptions> = {
     }
   ],
   orientation: "any",
-  start_url: ".",
+  start_url: hqStart || ".",
   theme_color: "#0f2a4a",
   background_color: "#ffffff",
   display: "standalone",

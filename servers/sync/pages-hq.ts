@@ -14,7 +14,9 @@ export default {
     const url = new URL(request.url);
     if (!url.pathname.startsWith("/api/")) {
       if (/^\/hq\/?$/.test(url.pathname)) {
-        url.pathname = url.searchParams.get("registrati") === "1"
+        url.pathname = url.searchParams.get("aggiorna") === "1"
+          ? "/hq-refresh"
+          : url.searchParams.get("registrati") === "1"
           ? "/hq-registration"
           : url.searchParams.get("recupera") === "1"
           ? "/user-recovery"

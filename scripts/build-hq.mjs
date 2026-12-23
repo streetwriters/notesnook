@@ -45,11 +45,12 @@ async function page(source, destination, oldScript, entry, name) {
   const script = await bundle(join(hq, entry), name);
   const html = await readFile(join(hq, source), "utf8");
   if (!html.includes(oldScript)) throw Error("Script mancante in " + source);
-  await writeFile(join(out, destination), html.replace(oldScript, script));
+  await writeFile(join(out, destination), html.replace(oldScript, script).replaceAll("__APPO_VERSION__", version));
 }
 await page("index.html", "admin-panel.html", "/hq-admin.js", "admin.js", "hq-admin");
 await page("user-recovery.html", "user-recovery.html", "/hq-user-recovery-v1.js", "user-recovery.ts", "hq-user-recovery");
 await page("registration.html", "hq-registration.html", "/hq-registration-v1.js", "registration.ts", "hq-registration");
+await page("refresh.html", "hq-refresh.html", "/hq-refresh-v1.js", "refresh.ts", "hq-refresh");
 const index = await readFile(join(out, "index.html"), "utf8");
 await writeFile(join(out, "hq-launch.html"), index);
 await writeFile(join(out, "app-release.json"), JSON.stringify({ version }) + "\n");

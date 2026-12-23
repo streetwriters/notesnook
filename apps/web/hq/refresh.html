@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Aggiorna accesso · Appojournal</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; background: #eef3f8; color: #17324d; font: 16px/1.5 system-ui, sans-serif; }
+      main { max-width: 500px; margin: 32px auto; padding: 16px; }
+      section { background: white; border-radius: 16px; padding: 24px; box-shadow: 0 2px 12px #17324d18; }
+      h1 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 12px; }
+      button, a { display: block; width: 100%; min-height: 46px; border-radius: 8px; padding: 10px 12px; font: inherit; text-align: center; }
+      button { background: #096958; color: white; border: 0; cursor: pointer; }
+      button:disabled { opacity: .65; }
+      a { margin-top: 12px; color: #24557d; }
+      #status { overflow-wrap: anywhere; }
+      @media (max-width: 480px) { main { margin: 0 auto; padding: 12px; } section { padding: 18px; } }
+    </style>
+    <script type="module" src="/hq-refresh-v1.js"></script>
+  </head>
+  <body>
+    <main>
+      <section>
+        <h1>Aggiorna accesso ad Appojournal</h1>
+        <p>Versione disponibile <strong>__APPO_VERSION__</strong></p>
+        <p>Se vedi una schermata di accesso precedente, verifica gli aggiornamenti del browser e apri il diario aggiornato.</p>
+        <p>Salva prima eventuali modifiche nelle altre schede. Questa operazione non cancella i quaderni né i dati del browser.</p>
+        <button id="refresh" type="button">Verifica aggiornamento e apri</button>
+        <a id="open-app" href="/hq?app=1&amp;release=__APPO_VERSION__">Apri direttamente Appojournal</a>
+        <p id="status" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+  </body>
+</html>
