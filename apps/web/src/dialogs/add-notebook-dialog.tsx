@@ -116,13 +116,6 @@ export const AddNotebookDialog = DialogManager.register(
                 await onSubmit();
               }
             }}
-            sx={{
-              input: {
-                px: "spacing4",
-                py: "spacing6",
-                fontSize: "sm"
-              }
-            }}
           />
           <Field
             data-test-id="description-input"
@@ -132,13 +125,6 @@ export const AddNotebookDialog = DialogManager.register(
             id="description"
             onChange={(e) => (description.current = e.target.value)}
             defaultValue={description.current}
-            sx={{
-              input: {
-                px: "spacing4",
-                py: "spacing6",
-                fontSize: "sm"
-              }
-            }}
           />
         </Flex>
       </Dialog>

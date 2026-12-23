@@ -21,7 +21,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
 import { Box, Flex, Text } from "@theme-ui/components";
 import { Button } from "@notesnook/ui";
-import { CheckSvgIcon, Loading, SearchIcon } from "../../../components/icons";
+import { CheckSvgIcon, Loading } from "../../../components/icons";
 import {
   THEME_COMPATIBILITY_VERSION,
   getPreviewColors,
@@ -37,7 +37,7 @@ import {
 } from "../../../common/themes-router";
 import { ThemeMetadata } from "@notesnook/themes-server";
 import { ThemePreview } from "../../../components/theme-preview";
-import Field from "../../../components/field";
+import { SearchField } from "../../../components/field/search-field";
 import { Loader } from "../../../components/loader";
 import { showToast } from "../../../utils/toast";
 import { showFilePicker, readFile } from "../../../utils/file-picker";
@@ -167,29 +167,10 @@ function ThemesList() {
         >
           {strings.selectTheme()}
         </Text>
-        <Field
+        <SearchField
           id="search-themes"
           name="search-themes"
-          variant="clean"
-          leftIcon={SearchIcon}
           placeholder={strings.searchThemes()}
-          sx={{ gap: 0, m: 0, width: "100%", height: "40px" }}
-          styles={{
-            input: {
-              m: 0,
-              py: "spacing6",
-              pr: "spacing4",
-              pl: "spacing10",
-              fontSize: "xs",
-              color: "paragraph",
-              bg: "background-secondary",
-              borderRadius: "dialog",
-              "::placeholder": {
-                color: "paragraph-secondary",
-                textAlign: "start"
-              }
-            }
-          }}
           onChange={debounce((e) => setSearchQuery(e.target.value), 500)}
         />
       </Flex>

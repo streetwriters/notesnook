@@ -1327,30 +1327,7 @@ export function AuthField(props: FieldProps) {
       {...props}
       name={props.name || props.id}
       data-test-id={props["data-test-id"] || props.id}
-      sx={{ mt: 2, width: "100%", gap: "spacing3" }}
-      styles={{
-        label: {
-          fontSize: "xs",
-          fontWeight: 400,
-          color: "paragraph-secondary"
-        },
-        input: {
-          color: "paragraph",
-          fontSize: "xs",
-          borderRadius: "radius2",
-          outline: 0,
-          bg: "background-secondary",
-          paddingY: "spacing6",
-          paddingX: "spacing4",
-          "::-moz-appearance": "textfield",
-          "::-webkit-inner-spin-button": {
-            "-webkit-appearance": "none"
-          },
-          "::-webkit-outer-spin-button": {
-            "-webkit-appearance": "none"
-          }
-        }
-      }}
+      sx={{ mt: 2, width: "100%" }}
     />
   );
 }

@@ -21,7 +21,7 @@ import { useState } from "react";
 import { Box, Flex, Text } from "@theme-ui/components";
 import { strings } from "@notesnook/intl";
 import Dialog from "../../../components/dialog";
-import Field from "../../../components/field";
+import { TextAreaField } from "../../../components/field/textarea-field";
 import { BaseDialogProps, DialogManager } from "../../../common/dialog-manager";
 
 const CANCEL_REASONS = [
@@ -122,17 +122,8 @@ export const CancelSubscriptionDialog = DialogManager.register(
               );
             })}
           </Flex>
-          <Field
-            as="textarea"
+          <TextAreaField
             label={`${strings.description()} (${strings.optional()})`}
-            styles={{
-              input: {
-                height: "100px",
-                px: "spacing4",
-                py: "spacing6",
-                resize: "vertical"
-              }
-            }}
           />
         </Flex>
       </Dialog>

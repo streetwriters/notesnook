@@ -191,7 +191,7 @@ export default function AppLock(props: PropsWithChildren<unknown>) {
                   return (
                     <>
                       <Field
-                        inputRef={passwordRef}
+                        ref={passwordRef}
                         id="password"
                         name="password"
                         data-test-id="app-lock-password"

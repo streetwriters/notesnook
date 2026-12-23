@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { Box } from "@theme-ui/components";
+import { Box, Flex } from "@theme-ui/components";
 import Dialog from "../components/dialog";
 import Field from "../components/field";
 import { useRef, useState } from "react";
@@ -83,98 +83,80 @@ export const CreateColorDialog = DialogManager.register(
             name="title"
             autoFocus
             data-test-id="title-input"
-            sx={{
-              input: {
-                fontSize: "sm",
-                px: "spacing4",
-                py: "spacing6"
-              }
-            }}
             placeholder={strings.enterTitle()}
           />
-          <Field
-            inputRef={colorRef}
-            required
-            label={strings.color()}
-            id="color"
-            name="color"
-            data-test-id="color-input"
-            placeholder={strings.selectColor()}
-            onChange={(e) => {
-              const value = e.target.value;
-              if (colorPickerRef.current && validateHexColor(value)) {
-                colorPickerRef.current.value = value;
-                setColor(value);
-              }
-            }}
-            rightActions={[
-              {
-                component: (
-                  <Box
-                    sx={{
-                      position: "relative",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      width: 40,
-                      height: "100%",
-                      mx: "spacing4"
-                    }}
-                  >
-                    <Box
-                      sx={{
-                        width: 40,
-                        height: 33,
-                        border: "1px solid",
-                        borderColor: "border",
-                        borderRadius: "radius1",
-                        position: "relative"
-                      }}
-                    >
-                      <Box
-                        sx={{
-                          position: "absolute",
-                          top: "spacing1",
-                          left: "spacing1",
-                          width: 33,
-                          height: 25,
-                          borderRadius: "radius1",
-                          backgroundColor: color
-                        }}
-                      />
-                    </Box>
-                    <input
-                      ref={colorPickerRef}
-                      type="color"
-                      aria-label={strings.color()}
-                      style={{
-                        position: "absolute",
-                        inset: 0,
-                        width: "100%",
-                        height: "100%",
-                        opacity: 0,
-                        cursor: "pointer",
-                        borderRadius: "10px"
-                      }}
-                      onChange={(e) => {
-                        const value = e.target.value;
-                        setColor(value);
-                        if (colorRef.current) colorRef.current.value = value;
-                      }}
-                    />
-                  </Box>
-                ),
-                sx: { px: 0 }
-              }
-            ]}
-            sx={{
-              input: {
-                fontSize: "sm",
-                px: "spacing4",
-                py: "spacing6"
-              }
-            }}
-          />
+          <Flex sx={{ alignItems: "flex-end", gap: "spacing4" }}>
+            <Field
+              sx={{ flex: 1 }}
+              ref={colorRef}
+              required
+              label={strings.color()}
+              id="color"
+              name="color"
+              data-test-id="color-input"
+              placeholder={strings.selectColor()}
+              onChange={(e) => {
+                const value = e.target.value;
+                if (colorPickerRef.current && validateHexColor(value)) {
+                  colorPickerRef.current.value = value;
+                  setColor(value);
+                }
+              }}
+            />
+            <Box
+              sx={{
+                position: "relative",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                width: 40,
+                height: 40,
+                flexShrink: 0
+              }}
+            >
+              <Box
+                sx={{
+                  width: 40,
+                  height: 33,
+                  border: "1px solid",
+                  borderColor: "border",
+                  borderRadius: "radius1",
+                  position: "relative"
+                }}
+              >
+                <Box
+                  sx={{
+                    position: "absolute",
+                    top: "spacing1",
+                    left: "spacing1",
+                    width: 33,
+                    height: 25,
+                    borderRadius: "radius1",
+                    backgroundColor: color
+                  }}
+                />
+              </Box>
+              <input
+                ref={colorPickerRef}
+                type="color"
+                aria-label={strings.color()}
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  width: "100%",
+                  height: "100%",
+                  opacity: 0,
+                  cursor: "pointer",
+                  borderRadius: "10px"
+                }}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setColor(value);
+                  if (colorRef.current) colorRef.current.value = value;
+                }}
+              />
+            </Box>
+          </Flex>
         </Box>
       </Dialog>
     );

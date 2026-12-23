@@ -20,7 +20,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Flex, Text } from "@theme-ui/components";
 import { Button } from "@notesnook/ui";
-import { Plus, Check, Close, CaretDown, CaretRight, SearchIcon } from "./icons";
+import { Plus, Check, Close, CaretDown, CaretRight } from "./icons";
 import { db } from "../common/db";
 import { checkFeature } from "../common";
 import { store as noteStore } from "../stores/note-store";
@@ -29,6 +29,7 @@ import { store as appStore } from "../stores/app-store";
 import { showToast } from "../utils/toast";
 import { Notebook } from "@notesnook/core";
 import Field from "./field";
+import { SearchField } from "./field/search-field";
 import { AddNotebookDialog } from "../dialogs/add-notebook-dialog";
 import { strings } from "@notesnook/intl";
 import {
@@ -130,20 +131,13 @@ export function NotebookPicker(props: {
         mb: "spacing7"
       }}
     >
-      <Field
+      <SearchField
         autoFocus
         sx={{
-          mb: "spacing4",
-          input: {
-            pl: "spacing10",
-            py: "spacing6",
-            pr: "spacing4",
-            fontSize: "sm"
-          }
+          mb: "spacing4"
         }}
         value={query}
         placeholder={strings.searchNotebooks()}
-        leftIcon={SearchIcon}
         onChange={async (e) => {
           setQuery(e.target.value);
           const id = ++searchId.current;
@@ -156,18 +150,12 @@ export function NotebookPicker(props: {
             : db.notebooks.roots.ids(notebookSortOptions));
           if (id === searchId.current) setNotebooks(ids);
         }}
-        rightActions={[
-          {
-            icon: Close,
-            onClick: async () => {
-              setQuery("");
-              const id = ++searchId.current;
-              const ids = await db.notebooks.roots.ids(notebookSortOptions);
-              if (id === searchId.current) setNotebooks(ids);
-            },
-            hidden: !query.trim()
-          }
-        ]}
+        onClear={async () => {
+          setQuery("");
+          const id = ++searchId.current;
+          const ids = await db.notebooks.roots.ids(notebookSortOptions);
+          if (id === searchId.current) setNotebooks(ids);
+        }}
       />
       {visibleNotebooks.length > 0 ? (
         <VirtualizedTree
@@ -517,15 +505,7 @@ export function NotebookItem(props: {
                 setSubNotebookTitle("");
               }
             }}
-            sx={{ flex: 1, m: 0, gap: "spacing2" }}
-            styles={{
-              input: {
-                fontSize: "sm",
-                px: "spacing5",
-                py: "spacing6",
-                height: "45px"
-              }
-            }}
+            sx={{ flex: 1, m: 0 }}
           />
           <Flex sx={{ gap: "spacing3" }}>
             <Button

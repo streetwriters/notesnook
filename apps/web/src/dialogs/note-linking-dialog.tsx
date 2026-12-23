@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import Field from "../components/field";
+import { SearchField } from "../components/field/search-field";
 import Dialog from "../components/dialog";
 import { useState } from "react";
 import { db } from "../common/db";
@@ -35,12 +35,7 @@ import {
   useIsFeatureAvailable,
   usePromise
 } from "@notesnook/common";
-import {
-  CheckIcon,
-  FileText,
-  Lock,
-  MagnifyingGlass
-} from "../components/icons";
+import { CheckIcon, FileText, Lock } from "../components/icons";
 import { ellipsize } from "@notesnook/core";
 import { BaseDialogProps, DialogManager } from "../common/dialog-manager";
 import { strings } from "@notesnook/intl";
@@ -155,9 +150,11 @@ export const NoteLinkingDialog = DialogManager.register(
           {selectedNote ? (
             <SearchField
               key="block-search"
+              autoFocus
               placeholder={strings.searchSectionToLinkPlaceholder()}
-              onChange={(value) => {
-                const query = value.trim().toLowerCase();
+              sx={{ flexShrink: 0, mx: "spacing7" }}
+              onChange={(e) => {
+                const query = e.target.value.trim().toLowerCase();
                 if (!query) {
                   setFilteredBlocks(undefined);
                 } else {
@@ -178,8 +175,10 @@ export const NoteLinkingDialog = DialogManager.register(
           ) : (
             <SearchField
               key="note-search"
+              autoFocus
               placeholder={strings.searchNoteToLinkPlaceholder()}
-              onChange={(value) => setNoteQuery(value.trim())}
+              sx={{ flexShrink: 0, mx: "spacing7" }}
+              onChange={(e) => setNoteQuery(e.target.value.trim())}
             />
           )}
 
@@ -313,32 +312,6 @@ export const NoteLinkingDialog = DialogManager.register(
 
 function SelectedNoteHeader({ context }: { context?: ListContext }) {
   return <Flex sx={{ pb: "spacing4", px: "spacing7" }}>{context?.header}</Flex>;
-}
-
-function SearchField(props: {
-  placeholder: string;
-  onChange: (value: string) => void;
-}) {
-  return (
-    <Field
-      autoFocus
-      placeholder={props.placeholder}
-      leftIcon={MagnifyingGlass}
-      sx={{ flexShrink: 0, mx: "spacing7" }}
-      styles={{
-        input: {
-          pl: "spacing10",
-          pr: "spacing4",
-          py: "spacing6",
-          height: 50,
-          fontSize: "sm",
-          lineHeight: 1,
-          color: "heading"
-        }
-      }}
-      onChange={(e) => props.onChange(e.target.value)}
-    />
-  );
 }
 
 function NoteIconTile(props: { selected?: boolean }) {
