@@ -303,7 +303,7 @@ function NavigationMenu({
         borderRight: "1px solid var(--separator)",
         py: "spacing4",
         transition: "width 0.1s ease-in",
-        width: isNavPaneCollapsed ? (expanded ? 250 : 45) : "100%"
+        width: isNavPaneCollapsed ? (expanded ? 255 : 45) : "100%"
       }}
       onMouseEnter={() => {
         clearTimeout(mouseHoverTimeout.current);
@@ -366,7 +366,7 @@ function NavigationMenu({
               flex: 1,
               flexDirection: "row",
               alignItems: "center",
-              gap: "8px"
+              gap: "spacing4"
             }}
           >
             <svg
@@ -405,12 +405,14 @@ function NavigationMenu({
         </Flex>
       )}
       <Flex sx={{ flexDirection: "column", px: "spacing4" }}>
-        <Box bg="separator" sx={{ width: "100%", height: "1px" }} />
         <Flex
           sx={{
             alignItems: "center",
             justifyContent: "space-between",
-            my: "spacing3"
+            py: "spacing3",
+            borderTop: "1px solid",
+            borderBottom: "1px solid",
+            borderColor: "separator"
           }}
         >
           <Flex
@@ -431,7 +433,7 @@ function NavigationMenu({
                   p: 0,
                   width: isCollapsed ? "25px" : "34px",
                   height: isCollapsed ? "25px" : "34px",
-                  borderRadius: isCollapsed ? "5px" : "6px"
+                  borderRadius: "radius1"
                 }}
                 onClick={() => {
                   if (isNavPaneCollapsed) setExpanded(true);
@@ -457,7 +459,6 @@ function NavigationMenu({
             </Flex>
           ) : null}
         </Flex>
-        <Box bg="separator" sx={{ width: "100%", height: "1px" }} />
         {isCollapsed || currentTab.id === "home" ? (
           <Button
             variant="new_accent"
@@ -561,6 +562,16 @@ function NavigationMenu({
   );
 }
 export default React.memo(NavigationMenu);
+
+function NavigationDivider() {
+  return (
+    <Box
+      bg="separator"
+      my="spacing3"
+      sx={{ width: "100%", height: "1px", flexShrink: 0 }}
+    />
+  );
+}
 
 function Routes({
   isCollapsed,
@@ -710,11 +721,7 @@ function Colors({
   if (colors.length === 0) return null;
   return (
     <>
-      <Box
-        bg="separator"
-        my={"spacing4"}
-        sx={{ width: "100%", height: "1px" }}
-      />
+      <NavigationDivider />
       <ReorderableList
         items={visibleColors}
         visibleItemLimit={showAllColors ? undefined : 6}
@@ -852,11 +859,7 @@ function Shortcuts({
   if (shortcuts.length === 0) return null;
   return (
     <>
-      <Box
-        bg="separator"
-        my={"spacing4"}
-        sx={{ width: "100%", height: "1px" }}
-      />
+      <NavigationDivider />
       <ReorderableList
         items={shortcuts}
         orderKey={`sidebarOrder:shortcuts`}
