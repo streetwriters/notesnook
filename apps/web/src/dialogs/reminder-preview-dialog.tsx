@@ -62,6 +62,7 @@ export const ReminderPreviewDialog = DialogManager.register(
     return (
       <Dialog
         isOpen={true}
+        size="large"
         title={reminder.title}
         description={reminder.description}
         onClose={() => props.onClose(false)}
@@ -70,67 +71,70 @@ export const ReminderPreviewDialog = DialogManager.register(
           onClick: () => props.onClose(false)
         }}
       >
-        <Flex
-          sx={{
-            alignItems: "center",
-            mb: 2
-          }}
-        >
-          {reminder.mode === "repeat" && reminder.recurringMode && (
-            <IconTag
-              icon={Refresh}
-              text={strings.recurringModes(reminder.recurringMode)}
-            />
-          )}
-          <IconTag icon={Clock} text={getFormattedReminderTime(reminder)} />
-        </Flex>
+        <Flex sx={{ flexDirection: "column", gap: "spacing6" }}>
+          <Flex
+            sx={{
+              alignItems: "center",
+              gap: "spacing4"
+            }}
+          >
+            {reminder.mode === "repeat" && reminder.recurringMode && (
+              <IconTag
+                icon={Refresh}
+                text={strings.recurringModes(reminder.recurringMode)}
+              />
+            )}
+            <IconTag icon={Clock} text={getFormattedReminderTime(reminder)} />
+          </Flex>
 
-        <Text variant="body">{strings.remindMeIn()}:</Text>
-        <Flex
-          sx={{
-            alignItems: "center",
-            my: 1,
-            gap: 1,
-            flexWrap: "wrap"
-          }}
-        >
-          {SNOOZE_TIMES.map((time) => (
-            <Button
-              key={time.id}
-              variant="secondary"
-              onClick={() => {
-                db.reminders.add({
-                  id: reminder.id,
-                  snoozeUntil: Date.now() + time.interval
-                });
-                props.onClose(false);
-              }}
+          <Flex sx={{ flexDirection: "column", gap: "spacing4" }}>
+            <Text variant="body">{strings.remindMeIn()}:</Text>
+            <Flex
               sx={{
-                borderRadius: 100,
-                py: 1,
-                px: 2,
-                flexShrink: 0
+                alignItems: "center",
+                gap: "spacing4",
+                flexWrap: "wrap"
               }}
             >
-              {time.title}
-            </Button>
-          ))}
-        </Flex>
-        {referencedNotes &&
-          referencedNotes.status === "fulfilled" &&
-          referencedNotes.value.length > 0 && (
-            <>
-              <Text variant="body">{strings.references()}:</Text>
-              {referencedNotes.value.map((item, index) => (
-                <Note
-                  key={item.id}
-                  item={item}
-                  date={item.dateCreated}
-                  compact
-                />
+              {SNOOZE_TIMES.map((time) => (
+                <Button
+                  key={time.id}
+                  variant="secondary"
+                  onClick={() => {
+                    db.reminders.add({
+                      id: reminder.id,
+                      snoozeUntil: Date.now() + time.interval
+                    });
+                    props.onClose(false);
+                  }}
+                  sx={{
+                    borderRadius: 100,
+                    py: 1,
+                    px: 2,
+                    flexShrink: 0
+                  }}
+                >
+                  {time.title}
+                </Button>
               ))}
-            </>
-          )}
+            </Flex>
+          </Flex>
+          {referencedNotes &&
+            referencedNotes.status === "fulfilled" &&
+            referencedNotes.value.length > 0 && (
+              <Flex sx={{ flexDirection: "column", gap: "spacing4" }}>
+                <Text variant="body">{strings.references()}:</Text>
+                {referencedNotes.value.map((item, index) => (
+                  <Note
+                    key={item.id}
+                    item={item}
+                    date={item.dateCreated}
+                    compact
+                  />
+                ))}
+              </Flex>
+            )}
+        </Flex>
       </Dialog>
     );
   }

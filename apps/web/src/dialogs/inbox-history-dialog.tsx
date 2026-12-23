@@ -404,72 +404,74 @@ export const InboxHistoryDialog = DialogManager.register(
           text: strings.close(),
           onClick: () => props.onClose(false)
         }}
-        width={520}
+        size="medium"
       >
-        <Flex sx={{ flexDirection: "column", mt: "spacing7", mb: "spacing7" }}>
-          {result.status === "pending" ? (
-            <Text variant="body">{strings.loading()}</Text>
-          ) : result.status === "rejected" ? (
-            <Text variant="body">{strings.failed()}</Text>
-          ) : result.value.length === 0 ? null : (
-            result.value.map((item, index) => {
-              const ctx = parseErrorContext(item.errorContext);
-              const { message, description, ...rest } =
-                ctx ??
-                ({} as Partial<InboxItemsHistoryErrorContext> &
-                  Record<string, unknown>);
-              const sections = getDetailSections(rest);
-              const isExpanded = expanded.includes(item.id);
-              const previous = result.value[index - 1];
-              const isPreviousExpanded =
-                !!previous && expanded.includes(previous.id);
-              return (
-                <Fragment key={item.id}>
-                  {index > 0 ? (
-                    isExpanded || isPreviousExpanded ? (
-                      <Box sx={{ pt: "spacing7" }} />
-                    ) : (
-                      <Box
-                        sx={{
-                          height: "1px",
-                          bg: "separator",
-                          my: "spacing4"
-                        }}
-                      />
-                    )
-                  ) : null}
-                  <FailedItem
-                    id={item.id}
-                    dateSynced={item.dateSynced}
-                    title={(description as string) ?? "—"}
-                    message={message}
-                    sections={sections}
-                    copyText={JSON.stringify(rest, null, 2)}
-                    expanded={isExpanded}
-                    onToggle={() =>
-                      setExpanded((ids) =>
-                        ids.includes(item.id)
-                          ? ids.filter((id) => id !== item.id)
-                          : [...ids, item.id]
+        {isEmpty ? null : (
+          <Flex sx={{ flexDirection: "column" }}>
+            {result.status === "pending" ? (
+              <Text variant="body">{strings.loading()}</Text>
+            ) : result.status === "rejected" ? (
+              <Text variant="body">{strings.failed()}</Text>
+            ) : (
+              result.value.map((item, index) => {
+                const ctx = parseErrorContext(item.errorContext);
+                const { message, description, ...rest } =
+                  ctx ??
+                  ({} as Partial<InboxItemsHistoryErrorContext> &
+                    Record<string, unknown>);
+                const sections = getDetailSections(rest);
+                const isExpanded = expanded.includes(item.id);
+                const previous = result.value[index - 1];
+                const isPreviousExpanded =
+                  !!previous && expanded.includes(previous.id);
+                return (
+                  <Fragment key={item.id}>
+                    {index > 0 ? (
+                      isExpanded || isPreviousExpanded ? (
+                        <Box sx={{ pt: "spacing7" }} />
+                      ) : (
+                        <Box
+                          sx={{
+                            height: "1px",
+                            bg: "separator",
+                            my: "spacing4"
+                          }}
+                        />
                       )
-                    }
-                    onDelete={async () => {
-                      const ok = await ConfirmDialog.show({
-                        title: strings.deleteItem(),
-                        subtitle: strings.areYouSure(),
-                        positiveButtonText: strings.yes(),
-                        negativeButtonText: strings.no()
-                      });
-                      if (!ok) return;
+                    ) : null}
+                    <FailedItem
+                      id={item.id}
+                      dateSynced={item.dateSynced}
+                      title={(description as string) ?? "—"}
+                      message={message}
+                      sections={sections}
+                      copyText={JSON.stringify(rest, null, 2)}
+                      expanded={isExpanded}
+                      onToggle={() =>
+                        setExpanded((ids) =>
+                          ids.includes(item.id)
+                            ? ids.filter((id) => id !== item.id)
+                            : [...ids, item.id]
+                        )
+                      }
+                      onDelete={async () => {
+                        const ok = await ConfirmDialog.show({
+                          title: strings.deleteItem(),
+                          subtitle: strings.areYouSure(),
+                          positiveButtonText: strings.yes(),
+                          negativeButtonText: strings.no()
+                        });
+                        if (!ok) return;
 
-                      deleteItem(item.id);
-                    }}
-                  />
-                </Fragment>
-              );
-            })
-          )}
-        </Flex>
+                        deleteItem(item.id);
+                      }}
+                    />
+                  </Fragment>
+                );
+              })
+            )}
+          </Flex>
+        )}
       </Dialog>
     );
   }

@@ -101,54 +101,51 @@ const PasswordDialog = DialogManager.register(function PasswordDialog<
             setIsLoading(false);
           }
         }}
-        sx={{ mb: "spacing7" }}
       >
-        {message ? (
-          <Text
-            as="span"
-            variant="body"
-            dangerouslySetInnerHTML={{ __html: mdToHtml(message) }}
-          />
-        ) : null}
-        {Object.entries<FieldProps>(inputs).map(([id, input], index) => (
-          <Field
-            autoFocus={index === 0}
-            sx={{
-              mt: "spacing7"
-            }}
-            {...input}
-            key={id}
-            id={id}
-            name={id}
-            data-test-id={id}
-            required
-            type="password"
-            placeholder={strings.enterYourPassword()}
-            variant={error ? "new_input_error" : input.variant}
-          />
-        ))}
+        <Flex sx={{ flexDirection: "column", gap: "spacing6" }}>
+          {message ? (
+            <Text
+              as="span"
+              variant="body"
+              dangerouslySetInnerHTML={{ __html: mdToHtml(message) }}
+            />
+          ) : null}
+          {Object.entries<FieldProps>(inputs).map(([id, input], index) => (
+            <Field
+              autoFocus={index === 0}
+              {...input}
+              key={id}
+              id={id}
+              name={id}
+              data-test-id={id}
+              required
+              type="password"
+              placeholder={strings.enterYourPassword()}
+              variant={error ? "new_input_error" : input.variant}
+            />
+          ))}
 
-        {checks
-          ? Object.entries<Check>(checks).map(([id, check]) => (
-              <Label
-                key={id}
-                sx={{
-                  mt: "spacing6",
-                  fontSize: "body",
-                  fontFamily: "body",
-                  alignItems: "center",
-                  color: "paragraph"
-                }}
-              >
-                <CheckboxInput
-                  id={id}
-                  name={id}
-                  defaultChecked={check.default}
-                />
-                {check.text}
-              </Label>
-            ))
-          : null}
+          {checks
+            ? Object.entries<Check>(checks).map(([id, check]) => (
+                <Label
+                  key={id}
+                  sx={{
+                    fontSize: "body",
+                    fontFamily: "body",
+                    alignItems: "center",
+                    color: "paragraph"
+                  }}
+                >
+                  <CheckboxInput
+                    id={id}
+                    name={id}
+                    defaultChecked={check.default}
+                  />
+                  {check.text}
+                </Label>
+              ))
+            : null}
+        </Flex>
 
         {error && (
           <Flex

@@ -52,7 +52,7 @@ export const RecoveryKeyDialog = DialogManager.register(
         isOpen={true}
         title={strings.saveRecoveryKey()}
         description={strings.saveRecoveryKeyDesc()}
-        width={500}
+        size="medium"
         positiveButton={{
           text: strings.keyBackedUp(),
           onClick: () => {
@@ -61,10 +61,8 @@ export const RecoveryKeyDialog = DialogManager.register(
           }
         }}
       >
-        <Flex
-          sx={{ overflowY: "auto", flexDirection: "column", mb: "spacing7" }}
-        >
-          <Box sx={{ height: "1px", bg: "separator", my: "spacing6" }} />
+        <Flex sx={{ flexDirection: "column", gap: "spacing6" }}>
+          <Box sx={{ height: "1px", bg: "separator", flexShrink: 0 }} />
           {key.status !== "fulfilled" ? (
             <Loader title={strings.gettingEncryptionKey()} />
           ) : (

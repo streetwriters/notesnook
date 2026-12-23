@@ -69,11 +69,9 @@ export const CreateColorDialog = DialogManager.register(
             props.onClose(colorId || false);
           }}
           sx={{
-            mt: "spacing6",
-            mb: "spacing7",
             display: "flex",
             flexDirection: "column",
-            gap: "spacing4"
+            gap: "spacing6"
           }}
         >
           <Field

@@ -58,10 +58,6 @@ export const PromptDialog = DialogManager.register(function PromptDialog(
         onKeyUp={(e) => {
           if (e.key == "Enter") props.onClose(inputRef.current?.value || "");
         }}
-        sx={{
-          mt: "spacing6",
-          mb: "spacing7"
-        }}
       />
     </Dialog>
   );

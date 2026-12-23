@@ -97,7 +97,7 @@ export const EmailVerificationDialog = DialogManager.register(
           disabled: isSending
         }}
       >
-        <Flex sx={{ flexDirection: "column" }}>
+        <Flex sx={{ flexDirection: "column", gap: "spacing6" }}>
           <Text
             as="span"
             variant="body"
@@ -109,7 +109,6 @@ export const EmailVerificationDialog = DialogManager.register(
             isClosed
             title={strings.confirmEmailTroubleshoot()}
             sx={{
-              mt: 2,
               bg: "var(--background-secondary)",
               borderRadius: "default"
             }}

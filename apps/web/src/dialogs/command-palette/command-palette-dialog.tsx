@@ -105,7 +105,7 @@ export const CommandPaletteDialog = DialogManager.register(
     return (
       <Dialog
         isOpen={true}
-        width={650}
+        size="medium"
         onClose={() => {
           props.onClose(false);
         }}

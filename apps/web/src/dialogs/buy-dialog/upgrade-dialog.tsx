@@ -98,7 +98,7 @@ export const UpgradeDialog = DialogManager.register(function UpgradeDialog(
       testId="upgrade-dialog"
       isOpen={true}
       onClose={onClose}
-      width={550}
+      size="medium"
       noScroll
       sx={{
         borderRadius: "radius3",

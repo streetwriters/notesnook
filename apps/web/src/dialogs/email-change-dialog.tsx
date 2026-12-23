@@ -128,9 +128,7 @@ export const EmailChangeDialog = DialogManager.register(
           }}
           sx={{
             flexDirection: "column",
-            gap: "spacing7",
-            pt: "spacing7",
-            mb: "spacing7"
+            gap: "spacing6"
           }}
         >
           {emailChangeState ? (

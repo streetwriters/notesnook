@@ -57,7 +57,6 @@ export const NoteExpiryDateDialog = DialogManager.register(
         title={strings.setExpiry()}
         description={strings.noteExpiryDateDesc()}
         onClose={() => onClose(false)}
-        width={400}
         positiveButton={{
           text: strings.done(),
           onClick: async () => {
@@ -100,10 +99,6 @@ export const NoteExpiryDateDialog = DialogManager.register(
           }
           defaultValue={date.format(db.settings.getDateFormat())}
           onChange={(e) => setDate((d) => setDateOnly(e.target.value, d))}
-          sx={{
-            mt: "spacing6",
-            mb: "spacing7"
-          }}
         />
         <PopupPresenter
           isOpen={showCalendar}

@@ -1039,7 +1039,7 @@ function MFASelector(props: BaseAuthComponentProps<"mfa:select">) {
                 <Flex
                   sx={{
                     flexDirection: "column",
-                    gap: "spacing3"
+                    gap: "spacing2"
                   }}
                 >
                   <Text

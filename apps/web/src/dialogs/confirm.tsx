@@ -18,7 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { CheckboxInput } from "../components/checkbox";
-import { Flex, Label, Text, Box } from "@theme-ui/components";
+import { Flex, Label, Text } from "@theme-ui/components";
 import { ButtonProps } from "@notesnook/ui";
 import { ReactNode, useRef } from "react";
 import { mdToHtml } from "../utils/md";
@@ -48,7 +48,6 @@ export type ConfirmDialogProps = BaseDialogProps<
 > & {
   title: string;
   subtitle?: ReactNode;
-  width?: number;
   positiveButtonText?: string;
   positiveButtonVariant?: ButtonProps["variant"];
   negativeButtonText?: string;
@@ -65,7 +64,6 @@ export const ConfirmDialog = DialogManager.register(function ConfirmDialog(
     onClose,
     title,
     subtitle,
-    width,
     negativeButtonText,
     positiveButtonText,
     positiveButtonVariant,
@@ -82,9 +80,7 @@ export const ConfirmDialog = DialogManager.register(function ConfirmDialog(
       testId="confirm-dialog"
       isOpen={true}
       title={title}
-      width={width}
       description={subtitle}
-      noScroll={!message && !warnings?.length && !inputs && !checks}
       onClose={() => onClose(false)}
       onOpen={() => {
         for (const checkId in checks) {
@@ -117,73 +113,67 @@ export const ConfirmDialog = DialogManager.register(function ConfirmDialog(
           : undefined
       }
     >
-      <Flex
-        sx={{
-          flexDirection: "column",
-          // gap: 1,
-          pb: !negativeButtonText && !positiveButtonText ? "spacing7" : 0,
-          mb: "spacing7"
-        }}
-      >
-        {message ? (
-          <Text
-            as="div"
-            variant="body"
-            sx={{ overflowWrap: "break-word" }}
-            dangerouslySetInnerHTML={{ __html: mdToHtml(message) }}
-          />
-        ) : null}
-        {warnings?.map((text) => (
-          <ErrorText key={text} error={text} sx={{ mt: 0 }} />
-        ))}
-        {inputs
-          ? Object.entries(inputs).map(([id, input]) => (
-              <Field
-                as={input.multiline ? "textarea" : "input"}
-                key={id}
-                label={
-                  input.helpText
-                    ? `${input.title} (${input.helpText})`
-                    : input.title
-                }
-                sx={{ mt: "spacing6" }}
-                styles={input.multiline ? {} : undefined}
-                defaultValue={input.defaultValue}
-                required={input.required}
-                onChange={(e) => {
-                  inputItems.current[id] = e.target.value;
-                }}
-              />
-            ))
-          : null}
-        {checks ? (
-          <Box sx={{ marginTop: "spacing6" }}>
-            {Object.entries<Check>(checks).map(([id, check]) => (
-              <Label
-                key={id}
-                id={id}
-                sx={{
-                  fontFamily: "body",
-                  fontSize: "body",
-                  color: "paragraph",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "spacing3"
-                }}
-              >
-                <CheckboxInput
-                  name={id}
-                  defaultChecked={check.default}
-                  onChange={(e) =>
-                    (checkedItems.current[id] = e.currentTarget.checked)
+      {message || warnings?.length || inputs || checks ? (
+        <Flex sx={{ flexDirection: "column", gap: "spacing6" }}>
+          {message ? (
+            <Text
+              as="div"
+              variant="body"
+              sx={{ overflowWrap: "break-word" }}
+              dangerouslySetInnerHTML={{ __html: mdToHtml(message) }}
+            />
+          ) : null}
+          {warnings?.map((text) => (
+            <ErrorText key={text} error={text} />
+          ))}
+          {inputs
+            ? Object.entries(inputs).map(([id, input]) => (
+                <Field
+                  as={input.multiline ? "textarea" : "input"}
+                  key={id}
+                  label={
+                    input.helpText
+                      ? `${input.title} (${input.helpText})`
+                      : input.title
                   }
+                  styles={input.multiline ? {} : undefined}
+                  defaultValue={input.defaultValue}
+                  required={input.required}
+                  onChange={(e) => {
+                    inputItems.current[id] = e.target.value;
+                  }}
                 />
-                {check.text}
-              </Label>
-            ))}
-          </Box>
-        ) : null}
-      </Flex>
+              ))
+            : null}
+          {checks ? (
+            <Flex sx={{ flexDirection: "column", gap: "spacing4" }}>
+              {Object.entries<Check>(checks).map(([id, check]) => (
+                <Label
+                  key={id}
+                  id={id}
+                  sx={{
+                    fontFamily: "body",
+                    fontSize: "body",
+                    color: "paragraph",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "spacing3"
+                  }}
+                >
+                  <CheckboxInput
+                    name={id}
+                    defaultChecked={check.default}
+                    onChange={(e) =>
+                      (checkedItems.current[id] = e.currentTarget.checked)
+                    }
+                  />
+                  {check.text}
+                </Label>
+              ))}
+            </Flex>
+          ) : null}
+        </Flex>
+      ) : null}
     </Dialog>
   );
 });
@@ -280,7 +270,6 @@ async function showUpdateDialog({
     title,
     subtitle,
     message: changelog,
-    width: 500,
     positiveButtonText: action.text
   });
   if (result && action.onClick) action.onClick();

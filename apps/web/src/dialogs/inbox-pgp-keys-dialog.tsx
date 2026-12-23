@@ -111,14 +111,14 @@ export const InboxPGPKeysDialog = DialogManager.register(
           isOpen={true}
           title={strings.setupInboxPgpKeys()}
           description={strings.setupInboxPgpKeysDescription()}
-          width={550}
+          size="medium"
           negativeButton={{
             text: strings.cancel(),
             onClick: () => onClose(false)
           }}
         >
-          <Flex sx={{ flexDirection: "column", mb: "spacing7" }}>
-            <Box sx={{ height: "1px", bg: "separator", my: "spacing6" }} />
+          <Flex sx={{ flexDirection: "column", gap: "spacing6" }}>
+            <Box sx={{ height: "1px", bg: "separator" }} />
             <Flex sx={{ flexDirection: "column", gap: "spacing4" }}>
               <KeyOption
                 icon={MagicWand}
@@ -149,7 +149,7 @@ export const InboxPGPKeysDialog = DialogManager.register(
       <Dialog
         isOpen={true}
         title={strings.manageInboxKeys()}
-        width={700}
+        size="large"
         positiveButton={{
           text: isLoading ? strings.saving() : strings.save(),
           onClick: handleSave,
@@ -163,9 +163,7 @@ export const InboxPGPKeysDialog = DialogManager.register(
         <Flex
           sx={{
             flexDirection: "column",
-            gap: "spacing7",
-            mt: "spacing7",
-            mb: "spacing7"
+            gap: "spacing7"
           }}
         >
           <KeyField
@@ -264,7 +262,7 @@ function KeyOption(props: {
       >
         <OptionIcon size={iconSize} />
       </Flex>
-      <Flex sx={{ flexDirection: "column", gap: "spacing3", flex: 1 }}>
+      <Flex sx={{ flexDirection: "column", gap: "spacing2", flex: 1 }}>
         <Text
           sx={{
             fontSize: "body",

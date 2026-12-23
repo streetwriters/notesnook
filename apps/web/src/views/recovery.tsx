@@ -312,7 +312,7 @@ function RecoveryMethods(props: BaseRecoveryComponentProps<"methods">) {
               <Flex
                 sx={{
                   flexDirection: "column",
-                  gap: "spacing3",
+                  gap: "spacing2",
                   flex: "1 1 auto",
                   minWidth: 0
                 }}

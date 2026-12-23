@@ -18,7 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { EVENTS } from "@notesnook/core";
-import { Text } from "@theme-ui/components";
+import { Flex, Text } from "@theme-ui/components";
 import { useCallback, useEffect, useState } from "react";
 import { createBackup } from "../common";
 import { db } from "../common/db";
@@ -87,28 +87,27 @@ export const MigrationDialog = DialogManager.register(function MigrationDialog(
       <Dialog
         isOpen={true}
         title={strings.migrationFailed()}
-        description={""}
+        description={
+          <Flex sx={{ flexDirection: "column", gap: "spacing4" }}>
+            <ErrorText
+              error={error}
+              sx={{ wordWrap: "normal", overflowWrap: "break-word" }}
+            />
+            <Text as="p" variant="body">
+              {strings.migrationErrorNotice()[0]}{" "}
+              <a href="https://discord.com/invite/zQBK97EE22">Discord</a>{" "}
+              {strings.migrationErrorNotice()[1]}{" "}
+              <a href="mailto:support@streetwriters.co">
+                support@streetwriters.co
+              </a>
+            </Text>
+          </Flex>
+        }
         positiveButton={{
           text: strings.tryAgain(),
           onClick: startMigration
         }}
-      >
-        <ErrorText
-          error={error}
-          as="p"
-          sx={{
-            borderRadius: "default",
-            wordWrap: "normal",
-            overflowWrap: "break-word"
-          }}
-        />
-        <Text as="p" variant={"subBody"} sx={{ mt: 2 }}>
-          {strings.migrationErrorNotice()[0]}{" "}
-          <a href="https://discord.com/invite/zQBK97EE22">Discord</a>{" "}
-          {strings.migrationErrorNotice()[1]}{" "}
-          <a href="mailto:support@streetwriters.co">support@streetwriters.co</a>
-        </Text>
-      </Dialog>
+      />
     );
   }
 
@@ -116,18 +115,13 @@ export const MigrationDialog = DialogManager.register(function MigrationDialog(
 
   return (
     <Dialog
-      width={500}
       isOpen={true}
       title={strings.migrationSaveBackup()}
-      description={""}
+      description={strings.migrationSaveBackupDesc()}
       positiveButton={{
         text: strings.saveAndContinue(),
         onClick: startMigration
       }}
-    >
-      <Text as="p" variant={"body"}>
-        {strings.migrationSaveBackupDesc()}
-      </Text>
-    </Dialog>
+    />
   );
 });

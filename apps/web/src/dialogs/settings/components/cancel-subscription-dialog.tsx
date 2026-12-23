@@ -44,7 +44,6 @@ export const CancelSubscriptionDialog = DialogManager.register(
       <Dialog
         testId="cancel-subscription-dialog"
         isOpen={true}
-        width={440}
         title="Help us improve"
         description="Before you cancel, we'd appreciate knowing what influenced your decision."
         onClose={() => onClose(false)}
@@ -59,9 +58,7 @@ export const CancelSubscriptionDialog = DialogManager.register(
         <Flex
           sx={{
             flexDirection: "column",
-            gap: "spacing6",
-            mt: "spacing6",
-            mb: "spacing7"
+            gap: "spacing6"
           }}
         >
           <Flex

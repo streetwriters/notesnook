@@ -47,7 +47,7 @@ export function showToast(
     duration: hideAfter || Infinity,
     icon: <ToastIcon type={type} />,
     id: message,
-    position: "bottom-right",
+    position: "bottom-center",
     style: {
       maxWidth: "auto",
       backgroundColor: "var(--background)"

@@ -62,7 +62,6 @@ export const EditProfilePictureDialog = DialogManager.register(
     return (
       <Dialog
         isOpen={true}
-        width={440}
         title={strings.editProfilePicture()}
         description={strings.editProfilePictureDesc()}
         onClose={() => props.onClose(false)}
@@ -102,9 +101,7 @@ export const EditProfilePictureDialog = DialogManager.register(
         <Flex
           sx={{
             flexDirection: "column",
-            mt: "spacing6",
-            gap: "spacing6",
-            mb: "spacing7"
+            gap: "spacing6"
           }}
         >
           <Flex

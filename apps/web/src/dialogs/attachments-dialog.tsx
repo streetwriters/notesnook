@@ -345,7 +345,7 @@ export const AttachmentsDialog = DialogManager.register(
     return (
       <Dialog
         isOpen={true}
-        width={"min(1102px, 90vw)"}
+        size="xlarge"
         height={DIALOG_HEIGHT}
         onClose={() => onClose(false)}
         noScroll

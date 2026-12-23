@@ -99,10 +99,8 @@ export const EditNoteCreationDateDialog = DialogManager.register(
       >
         <Flex
           sx={{
-            gap: 2,
-            flexDirection: "column",
-            mt: "spacing6",
-            mb: "spacing7"
+            gap: "spacing6",
+            flexDirection: "column"
           }}
         >
           <Field

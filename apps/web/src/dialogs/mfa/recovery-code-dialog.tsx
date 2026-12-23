@@ -41,19 +41,19 @@ export const RecoveryCodesDialog = DialogManager.register(
         isOpen={true}
         title={step.title}
         description={step.description}
-        width={550}
+        size="medium"
         positiveButton={{
           text: strings.okay(),
           onClick: () => onClose(true)
         }}
       >
-        <Box sx={{ mb: "spacing7" }}>
-          <Box sx={{ height: "1px", bg: "separator", mt: "spacing6" }} />
+        <>
+          <Box sx={{ height: "1px", bg: "separator" }} />
           {step.component && (
             <step.component onNext={() => {}} onError={setError} />
           )}
-          <AuthErrorText error={error} />
-        </Box>
+          <AuthErrorText error={error} sx={{ mt: "spacing6" }} />
+        </>
       </Dialog>
     );
   }

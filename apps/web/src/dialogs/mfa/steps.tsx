@@ -45,6 +45,7 @@ import {
   Pro
 } from "../../components/icons";
 import Field from "../../components/field";
+import { DialogSize } from "../../components/dialog";
 import { exportToPDF } from "../../common/export";
 import { useTimer } from "../../hooks/use-timer";
 import { phone } from "phone";
@@ -90,7 +91,7 @@ export type Step<
   component?: StepComponent<T>;
   next?: StepKeys;
   cancellable?: boolean;
-  width?: number;
+  size?: DialogSize;
   positiveButton?: StepButton;
   negativeButton?: StepButton;
   hideSeparator?: boolean;
@@ -194,7 +195,7 @@ export const steps = {
     title: strings.twoFactorAuthEnabled(),
     description: strings.mfaDone(),
     hideSeparator: true,
-    width: 440,
+    size: "small",
     positiveButton: {
       text: strings.done(),
       onClick: ({ onClose }) => onClose(true)
@@ -343,7 +344,7 @@ function ChooseAuthenticator(props: ChooseAuthenticatorProps) {
             >
               <auth.icon className="2fa-icon" size={15} color="icon" />
             </Flex>
-            <Flex sx={{ flex: 1, flexDirection: "column", gap: "spacing3" }}>
+            <Flex sx={{ flex: 1, flexDirection: "column", gap: "spacing2" }}>
               <Flex sx={{ alignItems: "center", gap: "spacing4" }}>
                 <Text
                   variant={"body"}
@@ -919,7 +920,7 @@ function VerifyAuthenticatorForm(props: VerifyAuthenticatorFormProps) {
         >
           <DeviceMobileCamera size={15} />
         </Flex>
-        <Flex sx={{ flexDirection: "column", gap: "spacing3", flex: 1 }}>
+        <Flex sx={{ flexDirection: "column", gap: "spacing2", flex: 1 }}>
           <Text
             variant="body"
             sx={{

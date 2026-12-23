@@ -64,7 +64,7 @@ export const MultifactorDialog = DialogManager.register(
         isOpen={true}
         title={step.title}
         description={step.description}
-        width={step.width || 550}
+        size={step.size || "medium"}
         positiveButton={
           step.positiveButton
             ? step.positiveButton.onClick
@@ -94,9 +94,9 @@ export const MultifactorDialog = DialogManager.register(
             : null
         }
       >
-        <Box sx={{ mb: "spacing7" }}>
+        <>
           {!step.hideSeparator && (
-            <Box sx={{ height: "1px", bg: "separator", mt: "spacing6" }} />
+            <Box sx={{ height: "1px", bg: "separator" }} />
           )}
           {step.component && (
             <step.component
@@ -120,7 +120,7 @@ export const MultifactorDialog = DialogManager.register(
             />
           )}
           <AuthErrorText error={error} sx={{ mt: "spacing6" }} />
-        </Box>
+        </>
       </Dialog>
     );
   }

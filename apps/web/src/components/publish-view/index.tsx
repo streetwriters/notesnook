@@ -146,7 +146,6 @@ export const PublishDialog = DialogManager.register(function PublishDialog(
         monograph ? strings.editPublishedMonograph() : strings.publishToTheWeb()
       }
       description={strings.monographDesc()}
-      width={460}
       noScroll={loadFailed}
       onClose={() => onClose(false)}
       negativeButton={{
@@ -175,9 +174,7 @@ export const PublishDialog = DialogManager.register(function PublishDialog(
           id="publishForm"
           onSubmit={handleSubmit(handlePublish)}
           sx={{
-            flexDirection: "column",
-            mt: "spacing4",
-            mb: "spacing7"
+            flexDirection: "column"
           }}
         >
           <Field
@@ -221,7 +218,7 @@ export const PublishDialog = DialogManager.register(function PublishDialog(
             }}
           />
 
-          <Flex sx={{ flexDirection: "column", gap: "spacing4" }}>
+          <Flex sx={{ flexDirection: "column", gap: "spacing6" }}>
             <PasswordProtection
               enabled={isPasswordEnabled}
               disabled={isLoading}
@@ -280,7 +277,7 @@ function PublishedLinkCard({
         flexDirection: "column",
         gap: "spacing4",
         mt: "spacing7",
-        mb: "spacing4",
+        mb: "spacing6",
         p: "spacing4",
         bg: "background-secondary",
         borderRadius: "radius2",
@@ -382,7 +379,7 @@ function MonographStats({
   const monographAnalytics = useIsFeatureAvailable("monographAnalytics");
 
   return (
-    <Flex sx={{ flexDirection: "column", gap: "spacing4" }}>
+    <Flex sx={{ flexDirection: "column", gap: "spacing6" }}>
       {publishedAt ? (
         <MonographRow
           icon={Clock}
@@ -474,7 +471,7 @@ function MonographRow({
             minWidth: 0
           }}
         >
-          <Flex sx={{ flexDirection: "column", gap: "spacing3", minWidth: 0 }}>
+          <Flex sx={{ flexDirection: "column", gap: "spacing2", minWidth: 0 }}>
             <Text sx={{ fontWeight: 500, color: "heading", fontSize: "body" }}>
               {title}
             </Text>

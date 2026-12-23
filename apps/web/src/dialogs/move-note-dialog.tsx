@@ -65,7 +65,7 @@ export const MoveNoteDialog = DialogManager.register(function MoveNoteDialog({
       title={strings.selectNotebooks()}
       description={strings.selectNotebooksDesktopDesc(isMac() ? "Cmd" : "Ctrl")}
       onClose={() => onClose(false)}
-      width={700}
+      size="large"
       noScroll
       sx={{ minHeight: "553px" }}
       positiveButton={{

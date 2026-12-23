@@ -122,7 +122,6 @@ export const NoteLinkingDialog = DialogManager.register(
         title={
           attributes ? strings.editInternalLink() : strings.newInternalLink()
         }
-        width={460}
         sx={{ height: ["100%", "80%", "70%"] }}
         onClose={() => props.onClose(false)}
         positiveButton={{

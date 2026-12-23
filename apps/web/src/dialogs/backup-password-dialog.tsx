@@ -62,9 +62,7 @@ export const BackupPasswordDialog = DialogManager.register(
         <Flex
           sx={{
             flexDirection: "column",
-            gap: "spacing6",
-            mt: "spacing7",
-            mb: "spacing7"
+            gap: "spacing6"
           }}
         >
           <Box

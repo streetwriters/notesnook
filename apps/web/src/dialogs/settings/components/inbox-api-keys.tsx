@@ -461,9 +461,7 @@ const AddApiKeyDialog = DialogManager.register(function AddApiKeyDialog(
       <Flex
         sx={{
           flexDirection: "column",
-          gap: "spacing4",
-          mt: "spacing6",
-          mb: "spacing7"
+          gap: "spacing6"
         }}
       >
         <Field

@@ -221,7 +221,7 @@ export const AttachFilesDialog = DialogManager.register(
           if (isProcessing) return;
           onClose(false);
         }}
-        width={500}
+        size="medium"
         positiveButton={
           isCompressionOptional && !isDone
             ? {

@@ -96,9 +96,7 @@ export const AddNotebookDialog = DialogManager.register(
         <Flex
           sx={{
             flexDirection: "column",
-            mt: "spacing6",
-            mb: "spacing7",
-            gap: "spacing4"
+            gap: "spacing6"
           }}
         >
           <Field

@@ -1219,12 +1219,10 @@ const CancelInfoDialog = DialogManager.register(function CancelInfoDialog(
       description={strings.cancelAnytimeHassleFreeDesc()}
       showCloseButton={true}
       onClose={() => props.onClose(false)}
-      width={550}
+      size="medium"
     >
       <Flex
         sx={{
-          mt: "spacing6",
-          mb: "spacing7",
           flexDirection: "column",
           gap: "spacing4",
           width: "100%"
