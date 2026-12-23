@@ -582,6 +582,13 @@ const calculateCommandItemLocation: CalculateViewLocation = ({
   };
 };
 
+function formatHelpKey(key: string) {
+  const formatted = formatKey(key, isMac(), "+");
+  return isMac()
+    ? formatted.replace(/\+/g, "")
+    : formatted.replace("⇧", "Shift");
+}
+
 function getCommandPaletteHelp(isCommandMode: boolean) {
   return [
     {
@@ -591,10 +598,9 @@ function getCommandPaletteHelp(isCommandMode: boolean) {
     ...(isCommandMode
       ? [
           {
-            key: keybindings.openQuickOpen
-              .keys(IS_DESKTOP_APP)
-              .map((k) => formatKey(k, isMac(), "+"))
-              .join(" / "),
+            key: formatHelpKey(
+              keybindings.openQuickOpen.keys(IS_DESKTOP_APP)[0]
+            ),
             description: strings.quickOpen()
           }
         ]
@@ -604,14 +610,13 @@ function getCommandPaletteHelp(isCommandMode: boolean) {
             description: strings.openInNewTab()
           },
           {
-            key: "Shift+⏎",
+            key: isMac() ? "⇧⏎" : "Shift+⏎",
             description: strings.createNewNote()
           },
           {
-            key: keybindings.openCommandPalette
-              .keys(IS_DESKTOP_APP)
-              .map((k) => formatKey(k, isMac(), "+"))
-              .join(" / "),
+            key: formatHelpKey(
+              keybindings.openCommandPalette.keys(IS_DESKTOP_APP)[0]
+            ),
             description: strings.commandPalette()
           }
         ])
