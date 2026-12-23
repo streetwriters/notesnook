@@ -58,7 +58,7 @@ export function ThemesSelector() {
   return (
     <ThemesTRPC.Provider client={ThemesClient} queryClient={ThemesQueryClient}>
       <QueryClientProvider client={ThemesQueryClient}>
-        <Flex sx={{ flexDirection: "column", mt: "-5px" }}>
+        <Flex sx={{ flexDirection: "column", mt: "-4px" }}>
           <ThemesList />
         </Flex>
       </QueryClientProvider>
@@ -272,7 +272,7 @@ function ThemesList() {
       </Flex>
 
       <Box sx={{ mt: "spacing6", overflowX: "clip" }}>
-        <Box sx={{ mx: "-7.5px" }}>
+        <Box sx={{ mx: "-8px" }}>
           {themes.isInitialLoading ? (
             <Loader title={strings.loadingThemes()} />
           ) : (
@@ -286,7 +286,7 @@ function ThemesList() {
                 themes.hasNextPage ? themes.fetchNextPage() : null
               }
               renderItem={({ item: theme }) => (
-                <Box sx={{ px: "7.5px", pb: "spacing6", height: "100%" }}>
+                <Box sx={{ px: "8px", pb: "spacing6", height: "100%" }}>
                   <ThemeItem
                     key={theme.id}
                     theme={theme}

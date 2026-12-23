@@ -258,7 +258,7 @@ function DesktopAppContents({
           {isFocusMode ? null : (
             <Pane
               id="nav-pane"
-              initialSize={isTablet ? 0 : 250}
+              initialSize={isTablet ? 0 : 256}
               className={`nav-pane`}
               snapSize={150}
               minSize={50}

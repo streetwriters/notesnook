@@ -303,7 +303,7 @@ function NavigationMenu({
         borderRight: "1px solid var(--separator)",
         py: "spacing4",
         transition: "width 0.1s ease-in",
-        width: isNavPaneCollapsed ? (expanded ? 250 : 45) : "100%"
+        width: isNavPaneCollapsed ? (expanded ? 256 : 45) : "100%"
       }}
       onMouseEnter={() => {
         clearTimeout(mouseHoverTimeout.current);
@@ -549,7 +549,7 @@ function NavigationMenu({
       {currentTab.id === "home" && !isCollapsed && shouldShowWrapped() ? (
         <Button
           variant="accent"
-          sx={{ m: 2 }}
+          sx={{ m: "spacing4" }}
           onClick={() => {
             hardNavigate("/wrapped");
           }}

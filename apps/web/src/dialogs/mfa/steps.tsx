@@ -954,7 +954,7 @@ function VerifyAuthenticatorForm(props: VerifyAuthenticatorFormProps) {
       }}
     >
       {children}
-      <Flex sx={{ alignItems: "center", gap: "7px" }}>
+      <Flex sx={{ alignItems: "center", gap: "spacing3" }}>
         <Flex
           sx={{
             width: 32,

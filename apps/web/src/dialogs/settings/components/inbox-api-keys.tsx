@@ -180,7 +180,7 @@ export function InboxApiKeyCards() {
     <Flex
       sx={{
         flexDirection: "column",
-        mt: "-5px",
+        mt: "-4px",
         gap: "spacing3"
       }}
     >

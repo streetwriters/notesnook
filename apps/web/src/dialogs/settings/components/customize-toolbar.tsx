@@ -106,7 +106,7 @@ export function CustomizeToolbar() {
     <Flex sx={{ flexDirection: "column" }}>
       <Flex
         sx={{
-          ml: "37px",
+          ml: "38px",
           justifyContent: "space-between",
           alignItems: "center"
         }}
@@ -161,7 +161,7 @@ export function CustomizeToolbar() {
         sx={{
           mt: "spacing6",
           mb: "spacing6",
-          mx: "-13px",
+          mx: "-12px",
           height: "1px",
           bg: "separator"
         }}

@@ -400,9 +400,9 @@ function Header(props: RouteContainerProps) {
         <Box
           sx={{
             /**
-             * 1px margin top aligns this separator with the separator in the sidebar
+             * -1px margin top aligns this separator with the separator in the sidebar
              */
-            mt: "1px",
+            mt: "-1px",
             height: "1px",
             background: "separator",
             width: "100%"

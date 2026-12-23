@@ -65,8 +65,8 @@ export function SpellCheckerLanguages() {
       <Input
         placeholder={strings.filterLanguages()}
         sx={{
-          ml: "37px",
-          width: "calc(100% - 37px)",
+          ml: "38px",
+          width: "calc(100% - 38px)",
           boxSizing: "border-box",
           px: "spacing4",
           py: "spacing6",
@@ -82,14 +82,14 @@ export function SpellCheckerLanguages() {
       <Box
         sx={{
           mt: "spacing6",
-          mx: "-13px",
+          mx: "-12px",
           borderTop: "1px solid",
           borderColor: "separator"
         }}
       >
         <FlexScrollContainer
           suppressAutoHide
-          style={{ maxHeight: 215, paddingTop: 15 }}
+          style={{ maxHeight: 215, paddingTop: 16 }}
         >
           <Box
             sx={{
