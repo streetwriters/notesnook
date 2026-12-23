@@ -91,6 +91,7 @@ const Tiptap = ({
   };
   useEffect(() => {
     setPasswordError(null);
+    setShowPassword(false);
   }, [tab.session?.noteId]);
 
   logger("info", tabRef.current.id, "rendering");
@@ -719,6 +720,7 @@ const Tiptap = ({
                           result.error || strings.passwordIncorrect()
                         );
                       }
+                      if (result?.success) setShowPassword(false);
                     }}
                     style={{
                       width: "100%",
@@ -758,6 +760,10 @@ const Tiptap = ({
                           ref={controller.passwordInputRef}
                           name="password"
                           type={showPassword ? "text" : "password"}
+                          autoComplete="off"
+                          autoCorrect="off"
+                          autoCapitalize="off"
+                          spellCheck={false}
                           onChange={() => {
                             if (passwordError) setPasswordError(null);
                           }}
