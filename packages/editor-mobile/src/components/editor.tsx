@@ -27,6 +27,9 @@ import {
 } from "@notesnook/editor";
 import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
+import AlertCircleOutlineIcon from "mdi-react/AlertCircleOutlineIcon";
+import EyeIcon from "mdi-react/EyeIcon";
+import EyeOffIcon from "mdi-react/EyeOffIcon";
 import FingerprintIcon from "mdi-react/FingerprintIcon";
 import {
   useCallback,
@@ -66,6 +69,7 @@ const Tiptap = ({
   const isFocused = useTabStore((state) => state.currentTab === tab?.id);
   const [tick, setTick] = useState(0);
   const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const noteStateUpdateTimer = useRef<NodeJS.Timeout>();
   const tabRef = useRef<TabItem>(tab);
@@ -632,8 +636,8 @@ const Tiptap = ({
                 position: "absolute",
                 zIndex: 999,
                 backgroundColor: colors.primary.background,
-                paddingRight: 12,
-                paddingLeft: 12,
+                paddingRight: tab.session?.noteLocked ? 16 : 12,
+                paddingLeft: tab.session?.noteLocked ? 16 : 12,
                 display: "flex",
                 flexDirection: "column",
                 alignItems: tab.session?.noteLocked ? "center" : "flex-start",
@@ -645,30 +649,49 @@ const Tiptap = ({
               }}
             >
               {tab.session?.noteLocked ? (
-                <>
-                  <p
+                <div
+                  style={{
+                    width: "100%",
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    rowGap: 16
+                  }}
+                >
+                  <div
                     style={{
-                      color: colors.primary.paragraph,
-                      fontSize: 20,
-                      fontWeight: "600",
-                      textAlign: "center",
-                      padding: "0px 20px",
-                      marginBottom: 0,
-                      userSelect: "none"
+                      width: "100%",
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      rowGap: 8
                     }}
                   >
-                    {controller.title}
-                  </p>
-                  <p
-                    style={{
-                      color: colors.primary.paragraph,
-                      marginTop: 0,
-                      marginBottom: 0,
-                      userSelect: "none"
-                    }}
-                  >
-                    {strings.thisNoteLocked()}
-                  </p>
+                    <p
+                      style={{
+                        color: colors.primary.heading,
+                        fontSize: 18,
+                        fontWeight: "600",
+                        lineHeight: 1.2,
+                        textAlign: "center",
+                        margin: 0,
+                        userSelect: "none"
+                      }}
+                    >
+                      {controller.title}
+                    </p>
+                    <p
+                      style={{
+                        color: colors.primary.paragraph,
+                        fontSize: 14,
+                        textAlign: "center",
+                        margin: 0,
+                        userSelect: "none"
+                      }}
+                    >
+                      {strings.thisNoteLocked()}
+                    </p>
+                  </div>
 
                   <form
                     onSubmit={async (e) => {
@@ -698,60 +721,111 @@ const Tiptap = ({
                       }
                     }}
                     style={{
+                      width: "100%",
                       display: "flex",
                       flexDirection: "column",
-                      rowGap: 10,
-                      justifyContent: "center",
+                      rowGap: 16,
                       alignItems: "center"
                     }}
                   >
-                    <input
-                      placeholder={strings.enterPassword()}
-                      ref={controller.passwordInputRef}
-                      name="password"
-                      type="password"
-                      onChange={() => {
-                        if (passwordError) setPasswordError(null);
-                      }}
+                    <div
                       style={{
-                        boxSizing: "border-box",
-                        width: 300,
-                        height: 45,
-                        borderRadius: 5,
-                        border: `1px solid ${colors.primary.border}`,
-                        paddingLeft: 12,
-                        paddingRight: 12,
-                        fontSize: "1em",
-                        backgroundColor: "transparent",
-                        caretColor: colors.primary.accent,
-                        color: colors.primary.paragraph
+                        width: "100%",
+                        display: "flex",
+                        flexDirection: "column",
+                        rowGap: 8
                       }}
-                    />
-                    {passwordError ? (
-                      <p
+                    >
+                      <div
                         style={{
-                          color: colors.error.paragraph,
-                          fontSize: "0.8rem",
-                          margin: 0,
-                          width: 300,
-                          userSelect: "none"
+                          boxSizing: "border-box",
+                          width: "100%",
+                          height: 40,
+                          display: "flex",
+                          alignItems: "center",
+                          columnGap: 8,
+                          paddingLeft: 12,
+                          paddingRight: 12,
+                          borderRadius: 8,
+                          backgroundColor: colors.secondary.background,
+                          border: passwordError
+                            ? `1px solid ${colors.error.border}`
+                            : "1px solid transparent"
                         }}
                       >
-                        {passwordError}
-                      </p>
-                    ) : null}
+                        <input
+                          placeholder={strings.enterPassword()}
+                          ref={controller.passwordInputRef}
+                          name="password"
+                          type={showPassword ? "text" : "password"}
+                          onChange={() => {
+                            if (passwordError) setPasswordError(null);
+                          }}
+                          style={{
+                            flex: 1,
+                            minWidth: 0,
+                            height: "100%",
+                            padding: 0,
+                            border: "none",
+                            outline: "none",
+                            fontSize: 14,
+                            backgroundColor: "transparent",
+                            caretColor: colors.primary.accent,
+                            color: colors.primary.paragraph
+                          }}
+                        />
+                        <button
+                          type="button"
+                          onMouseDown={(e) => {
+                            // keep the keyboard open and the input focused
+                            e.preventDefault();
+                          }}
+                          onClick={() => setShowPassword((show) => !show)}
+                          style={{
+                            display: "flex",
+                            padding: 0,
+                            border: "none",
+                            background: "transparent",
+                            color: colors.secondary.icon
+                          }}
+                        >
+                          {showPassword ? (
+                            <EyeOffIcon size={16} />
+                          ) : (
+                            <EyeIcon size={16} />
+                          )}
+                        </button>
+                      </div>
+                      {passwordError ? (
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            columnGap: 8,
+                            color: colors.error.paragraph,
+                            userSelect: "none"
+                          }}
+                        >
+                          <AlertCircleOutlineIcon size={14} />
+                          <p style={{ fontSize: 14, margin: 0 }}>
+                            {passwordError}
+                          </p>
+                        </div>
+                      ) : null}
+                    </div>
 
                     <button
                       className="unlock-note"
                       style={{
                         backgroundColor: colors.primary.accent,
-                        borderRadius: 5,
+                        borderRadius: 10,
                         boxSizing: "border-box",
                         border: "none",
                         color: colors.static.white,
-                        width: 300,
-                        fontSize: "0.9em",
-                        height: 45,
+                        width: "100%",
+                        padding: 12,
+                        fontSize: 16,
+                        fontWeight: "600",
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center"
@@ -762,28 +836,36 @@ const Tiptap = ({
                         }
                       }}
                     >
-                      <p
+                      <span
                         style={{
                           userSelect: "none"
                         }}
                       >
                         {strings.unlockNote()}
-                      </p>
+                      </span>
                     </button>
 
                     {biometryAvailable && !biometryEnrolled ? (
-                      <div
+                      <label
                         style={{
+                          boxSizing: "border-box",
+                          width: "100%",
                           display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          gap: 5
+                          alignItems: "flex-start",
+                          columnGap: 8,
+                          padding: 12,
+                          borderRadius: 10,
+                          backgroundColor: colors.selected.background
                         }}
                       >
                         <input
                           type="checkbox"
                           name="enrollBiometrics"
                           style={{
+                            width: 16,
+                            height: 16,
+                            margin: 0,
+                            flexShrink: 0,
                             accentColor: colors.primary.accent
                           }}
                           onMouseDown={(e) => {
@@ -793,17 +875,18 @@ const Tiptap = ({
                           }}
                         />
 
-                        <p
+                        <span
                           style={{
                             color: colors.primary.paragraph,
-                            marginTop: 0,
-                            marginBottom: 0,
+                            fontSize: 12,
+                            lineHeight: 1.2,
+                            textAlign: "left",
                             userSelect: "none"
                           }}
                         >
-                          {strings.vaultEnableBiometrics()}
-                        </p>
-                      </div>
+                          {strings.vaultEnableBiometrics().trim()}
+                        </span>
+                      </label>
                     ) : null}
                   </form>
 
@@ -811,17 +894,14 @@ const Tiptap = ({
                     <button
                       style={{
                         backgroundColor: "transparent",
-                        borderRadius: 5,
-                        boxSizing: "border-box",
                         border: "none",
+                        padding: 0,
                         color: colors.primary.accent,
-                        width: 300,
-                        fontSize: "0.9em",
-                        height: 45,
+                        fontSize: 14,
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
-                        columnGap: 5,
+                        columnGap: 8,
                         userSelect: "none"
                       }}
                       onMouseDown={(e) => {
@@ -833,17 +913,11 @@ const Tiptap = ({
                         post("editor-events:unlock-biometrics");
                       }}
                     >
-                      <FingerprintIcon />
-                      <p
-                        style={{
-                          userSelect: "none"
-                        }}
-                      >
-                        {strings.unlockWithBiometrics()}
-                      </p>
+                      <FingerprintIcon size={16} />
+                      <span>{strings.unlockWithBiometrics()}</span>
                     </button>
                   ) : null}
-                </>
+                </div>
               ) : (
                 <>
                   <div
