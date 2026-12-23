@@ -8,6 +8,7 @@ const { webkit, devices } = require("@playwright/test");
 const browser = await webkit.launch();
 const page = await browser.newPage({
   ...devices["iPhone 13"],
+  locale: "it-IT",
   serviceWorkers: "block"
 });
 const url = process.env.APPO_TEST_URL || "http://127.0.0.1:4179/";
@@ -50,7 +51,7 @@ try {
   await page.getByText("Crea quaderno locale", { exact: true }).click();
   await page.locator("#new-passphrase").fill("Local-test-only-2026!");
   await page.locator("#confirm-passphrase").fill("Local-test-only-2026!");
-  await page.locator('button:has-text("Lock my journal")').click();
+  await page.getByRole("button", { name: "Lock my journal" }).click();
   await page.locator("#journal-name").fill("Collaudo iPhone", { timeout: 90000 });
   await page.getByRole("button", { name: "Continue" }).click();
   await addNote("Prima nota");
