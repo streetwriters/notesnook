@@ -152,6 +152,10 @@ export interface RouteParams extends ParamListBase {
   AddReference: {
     resolverId: string;
   };
+  LinkOptions: {
+    note: Note;
+    resolverId: string;
+  };
 }
 
 export type RouteName = keyof RouteParams;
