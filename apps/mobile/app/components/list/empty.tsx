@@ -19,16 +19,20 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { useThemeColors } from "@notesnook/theme";
 import React from "react";
-import { ActivityIndicator, View } from "react-native";
+import { ActivityIndicator, View, ViewStyle } from "react-native";
 import { notesnook } from "../../../e2e/test.ids";
 import { Spacing } from "../../common/design/spacing";
 import { RouteParams } from "../../stores/use-navigation-store";
+import { FontSizes } from "../../common/design/font";
 import { AppFontSize } from "../../utils/size";
 import { Button } from "../ui/button";
 import AppIcon from "../ui/AppIcon";
 import CirclesBackground from "../ui/circles-background";
 import Heading from "../ui/typography/heading";
 import Paragraph from "../ui/typography/paragraph";
+
+// icon inside the 50px solid centre circle of the large illustration
+const LARGE_ICON_SIZE = FontSizes.XL;
 
 export type PlaceholderData = {
   title: string;
@@ -48,6 +52,8 @@ type EmptyListProps = {
   color?: string;
   dataType: string;
   screen?: keyof RouteParams;
+  /** Overrides for the outer container, e.g. to top-align the content. */
+  style?: ViewStyle;
 };
 
 export const Empty = React.memo(function Empty({
@@ -56,7 +62,8 @@ export const Empty = React.memo(function Empty({
   title,
   color,
   dataType,
-  screen
+  screen,
+  style
 }: EmptyListProps) {
   const { colors } = useThemeColors();
 
@@ -68,23 +75,24 @@ export const Empty = React.memo(function Empty({
           width: "100%",
           justifyContent: "center",
           alignSelf: "center"
-        }
+        },
+        style
       ]}
     >
       {!loading ? (
         <View
           style={{
             alignItems: "center",
-            gap: Spacing.LEVEL_7
+            gap: placeholder?.illustration ? Spacing.LEVEL_4 : Spacing.LEVEL_7
           }}
         >
           {placeholder?.illustration ? (
-            <CirclesBackground size={100}>
+            <CirclesBackground variant="large">
               <AppIcon
                 iconFamily="notesnook"
                 name={placeholder.illustration}
-                size={AppFontSize.xl}
-                color={colors.static.white}
+                size={LARGE_ICON_SIZE}
+                color={colors.primary.accentForeground}
               />
             </CirclesBackground>
           ) : null}
@@ -95,22 +103,25 @@ export const Empty = React.memo(function Empty({
             }}
           >
             <Heading
-              fontSize={placeholder?.illustration ? "MD" : "XL"}
+              fontSize="XL"
               lineHeight="120%"
+              style={{ textAlign: "center" }}
               color={colors.primary.heading}
             >
               {placeholder?.title}
             </Heading>
-            <Paragraph
-              style={{
-                textAlign: "center",
-                maxWidth: "80%"
-              }}
-              fontSize="SM"
-              color={colors.primary.paragraph}
-            >
-              {placeholder?.paragraph}
-            </Paragraph>
+            {placeholder?.paragraph ? (
+              <Paragraph
+                style={{
+                  textAlign: "center",
+                  maxWidth: "80%"
+                }}
+                fontSize="SM"
+                color={colors.primary.paragraph}
+              >
+                {placeholder.paragraph}
+              </Paragraph>
+            ) : null}
 
             {placeholder?.button && (
               <Button

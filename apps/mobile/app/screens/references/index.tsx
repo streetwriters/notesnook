@@ -44,7 +44,7 @@ import { eOnLoadNote } from "../../utils/events";
 import { fluidTabsRef } from "../../utils/global-refs";
 import { AppFontSize } from "../../utils/size";
 import { SafeAreaView } from "react-native-safe-area-context";
-import CirclesBackground from "../../components/ui/circles-background";
+import { Empty } from "../../components/list/empty";
 import LineSeparator from "../../components/ui/seperator/line-separator";
 import Input from "../../components/ui/input";
 
@@ -343,56 +343,25 @@ const References = (props: NavigationProps<"References">) => {
         </View>
 
         {hasNoRelations ? (
-          <View
-            style={{
-              flex: 1,
-              alignItems: "center",
-              gap: Spacing.LEVEL_2
+          <Empty
+            loading={false}
+            style={{ justifyContent: "flex-start" }}
+            dataType="references"
+            placeholder={{
+              title: isSearching
+                ? strings.noResultsFound(searchQuery)
+                : tab === 1
+                  ? strings.notReferenced()
+                  : strings.notLinked(),
+              paragraph: isSearching
+                ? ""
+                : tab === 1
+                  ? strings.emptyReferences()
+                  : // TODO(strings): move to intl after redesign
+                    "Add links from the editor using the References option.",
+              illustration: isSearching ? "search" : "link-simple"
             }}
-          >
-            <CirclesBackground>
-              <AppIcon
-                name={isSearching ? "search" : "link-simple"}
-                iconFamily="notesnook"
-                size={18}
-                color={colors.primary.accentForeground}
-              />
-            </CirclesBackground>
-
-            <View
-              style={{
-                gap: Spacing.LEVEL_1,
-                alignItems: "center"
-              }}
-            >
-              <Heading
-                style={{
-                  textAlign: "center"
-                }}
-                fontSize="XL"
-              >
-                {isSearching
-                  ? strings.noResultsFound(searchQuery)
-                  : tab === 1
-                    ? strings.notReferenced()
-                    : strings.notLinked()}
-              </Heading>
-              {isSearching ? null : (
-                <Paragraph
-                  style={{
-                    textAlign: "center",
-                    maxWidth: 270
-                  }}
-                  fontSize="SM"
-                >
-                  {tab === 1
-                    ? strings.emptyReferences()
-                    : // TODO(strings): move to intl after redesign
-                      "Add links from the editor using the References option."}
-                </Paragraph>
-              )}
-            </View>
-          </View>
+          />
         ) : (
           <LegendList
             bounces={false}

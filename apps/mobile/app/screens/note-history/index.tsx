@@ -23,17 +23,16 @@ import { HistorySession, Note, VirtualizedGrouping } from "@notesnook/core";
 import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
 import React, { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { FontSizes } from "../../common/design/font";
 import { Radius, Spacing } from "../../common/design/spacing";
 import { db } from "../../common/database";
 import { Header } from "../../components/header";
 import AppIcon from "../../components/ui/AppIcon";
-import CirclesBackground from "../../components/ui/circles-background";
+import { Empty } from "../../components/list/empty";
 import { presentDialog } from "../../components/dialog/functions";
 import { Pressable } from "../../components/ui/pressable";
-import Heading from "../../components/ui/typography/heading";
 import Paragraph from "../../components/ui/typography/paragraph";
 import { useDBItem } from "../../hooks/use-db-item";
 import { ToastManager } from "../../services/event-manager";
@@ -244,40 +243,17 @@ const NoteHistory = (props: NavigationProps<"NoteHistory">) => {
             extraData={history}
             contentContainerStyle={{ flexGrow: 1 }}
             ListEmptyComponent={
-              <View
-                style={{
-                  flex: 1,
-                  justifyContent: "center",
-                  alignItems: "center",
-                  gap: Spacing.LEVEL_4
+              <Empty
+                loading={loading}
+                dataType="note-history"
+                placeholder={{
+                  // TODO(strings)
+                  title: "No note history",
+                  paragraph: strings.noteHistoryPlaceholder(),
+                  illustration: "clock",
+                  loading: ""
                 }}
-              >
-                {loading ? (
-                  <ActivityIndicator color={colors.primary.accent} />
-                ) : (
-                  <>
-                    <CirclesBackground>
-                      <AppIcon
-                        name="clock"
-                        iconFamily="notesnook"
-                        size={FontSizes.XL}
-                        color={colors.primary.accentForeground}
-                      />
-                    </CirclesBackground>
-                    <View
-                      style={{ gap: Spacing.LEVEL_0_6, alignItems: "center" }}
-                    >
-                      <Heading fontSize="XL" style={{ textAlign: "center" }}>
-                        {/* TODO(strings) */}
-                        No note history
-                      </Heading>
-                      <Paragraph fontSize="SM" style={{ textAlign: "center" }}>
-                        {strings.noteHistoryPlaceholder()}
-                      </Paragraph>
-                    </View>
-                  </>
-                )}
-              </View>
+              />
             }
             renderItem={renderItem}
           />
