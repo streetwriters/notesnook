@@ -127,9 +127,6 @@ export async function fillColorDialog(page: Page, item: Color) {
 export async function fillPasswordDialog(page: Page, password: string) {
   const dialog = page.locator(getTestId("password-dialog"));
   await dialog.locator(getTestId("password")).fill(password);
-  // only shown when the vault is created
-  const confirmPassword = dialog.locator(getTestId("confirmPassword"));
-  if (await confirmPassword.isVisible()) await confirmPassword.fill(password);
   await confirmDialog(dialog);
 }
 
