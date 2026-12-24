@@ -86,7 +86,7 @@ export const MigrationDialog = DialogManager.register(function MigrationDialog(
     return (
       <Dialog
         isOpen={true}
-        width="474px"
+        width="460px"
         title={strings.migrationFailed()}
         description={""}
         positiveButton={{
@@ -119,9 +119,8 @@ export const MigrationDialog = DialogManager.register(function MigrationDialog(
               className="selectable"
               sx={{
                 flex: 1,
-                fontSize: "xs",
+                fontSize: "body",
                 fontWeight: 400,
-                lineHeight: 1.35,
                 color: "paragraph-error",
                 whiteSpace: "pre-wrap",
                 overflowWrap: "break-word"
@@ -135,10 +134,9 @@ export const MigrationDialog = DialogManager.register(function MigrationDialog(
           <Text
             as="p"
             sx={{
-              fontSize: "sm",
-              lineHeight: 1.4,
+              fontSize: "body",
               color: "paragraph",
-              "& a": { color: "accent", textDecoration: "underline" }
+              "& a": { color: "accent", textDecoration: "none" }
             }}
           >
             {strings.migrationErrorNotice()[0]}{" "}
@@ -157,7 +155,7 @@ export const MigrationDialog = DialogManager.register(function MigrationDialog(
 
   return (
     <Dialog
-      width="474px"
+      width="460px"
       isOpen={true}
       title={strings.migrationSaveBackup()}
       description={strings.migrationSaveBackupDesc()}
