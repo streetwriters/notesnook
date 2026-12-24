@@ -27,7 +27,8 @@ import { Button } from "@notesnook/ui";
 import { xxhash64 } from "hash-wasm";
 import { useRef, useState } from "react";
 import { importNote } from "../../../utils/importer";
-import { LogMessage, LogsBox } from "./logs-box";
+import { LogMessage } from "./logs-box";
+import { ImportProgress } from "./import-progress";
 import { ImportResult } from "./import-result";
 import { TransformResult } from "../types";
 import { strings } from "@notesnook/intl";
@@ -55,6 +56,7 @@ function getProviderSettings(
 export function NetworkProviderHandler(props: NetworkProviderHandlerProps) {
   const { provider, result, onTransformFinished, onReset } = props;
   const [totalNoteCount, setTotalNoteCount] = useState(0);
+  const [currentNote, setCurrentNote] = useState<string>();
   const [_, setCounter] = useState<number>(0);
   const logs = useRef<LogMessage[]>([]);
 
@@ -67,6 +69,7 @@ export function NetworkProviderHandler(props: NetworkProviderHandlerProps) {
         clear: async () => undefined,
         get: async () => [],
         write: async (data) => {
+          setCurrentNote(data.title);
           logs.current.push({
             type: "info",
             date: Date.now(),
@@ -116,12 +119,11 @@ export function NetworkProviderHandler(props: NetworkProviderHandlerProps) {
 
   if (totalNoteCount) {
     return (
-      <Flex variant="card">
-        <CardTitle title={strings.importingNotesFrom(provider.name)}>
-          {strings.foundNotes(totalNoteCount)}
-        </CardTitle>
-        <LogsBox logs={logs.current} />
-      </Flex>
+      <ImportProgress
+        notesCount={totalNoteCount}
+        currentNote={currentNote}
+        logs={logs.current}
+      />
     );
   }
 

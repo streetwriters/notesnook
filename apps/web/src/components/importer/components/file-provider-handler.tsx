@@ -31,7 +31,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { importNote } from "../../../utils/importer";
 import { PromptDialog } from "../../../dialogs/prompt";
-import { LogMessage, LogsBox } from "./logs-box";
+import { LogMessage } from "./logs-box";
+import { ImportProgress } from "./import-progress";
 import { ImportResult } from "./import-result";
 import { TransformResult } from "../types";
 import { useStore as useAppStore } from "../../../stores/app-store";
@@ -58,6 +59,11 @@ export function FileProviderHandler(props: FileProviderHandlerProps) {
     total: 0
   });
   const [totalNoteCount, setTotalNoteCount] = useState(0);
+  const [itemsProgress, setItemsProgress] = useState<Progress>({
+    done: 0,
+    total: 0
+  });
+  const [currentNote, setCurrentNote] = useState<string>();
   const [_, setCounter] = useState<number>(0);
   const logs = useRef<LogMessage[]>([]);
 
@@ -89,6 +95,7 @@ export function FileProviderHandler(props: FileProviderHandlerProps) {
         clear: async () => undefined,
         get: async () => [],
         write: async (data) => {
+          setCurrentNote(data.title);
           logs.current.push({
             type: "info",
             date: Date.now(),
@@ -139,6 +146,14 @@ export function FileProviderHandler(props: FileProviderHandlerProps) {
       done: 0
     });
 
+    setItemsProgress({ total: files.length, done: 0 });
+    const trackedProvider = trackProgress(provider, {
+      // a selected file counts as one item until we know what is inside it
+      onUnpacked: (count) =>
+        setItemsProgress((p) => ({ ...p, total: p.total - 1 + count })),
+      onProcessed: () => setItemsProgress((p) => ({ ...p, done: p.done + 1 }))
+    });
+
     for (const file of files) {
       setFilesProgress((p) => ({
         ...p,
@@ -151,7 +166,9 @@ export function FileProviderHandler(props: FileProviderHandlerProps) {
         size: file.size,
         data: file
       };
-      errors.push(...(await transform(provider, [providerFile], settings)));
+      errors.push(
+        ...(await transform(trackedProvider, [providerFile], settings))
+      );
     }
     await useAppStore.getState().refresh();
     onTransformFinished({
@@ -174,17 +191,13 @@ export function FileProviderHandler(props: FileProviderHandlerProps) {
 
   if (filesProgress.done) {
     return (
-      <Flex variant="card">
-        <CardTitle
-          title={strings.processingFiles(
-            filesProgress.done,
-            filesProgress.total
-          )}
-        >
-          {strings.foundNotes(totalNoteCount)}
-        </CardTitle>
-        <LogsBox logs={logs.current} />
-      </Flex>
+      <ImportProgress
+        filesCount={filesProgress.total}
+        notesCount={totalNoteCount}
+        currentNote={currentNote}
+        progress={itemsProgress}
+        logs={logs.current}
+      />
     );
   }
 
@@ -322,5 +335,32 @@ export function FileProviderHandler(props: FileProviderHandlerProps) {
         </Flex>
       ) : null}
     </>
+  );
+}
+
+function trackProgress(
+  provider: IFileProvider,
+  events: { onUnpacked: (count: number) => void; onProcessed: () => void }
+): IFileProvider {
+  const tracked: IFileProvider = Object.create(provider);
+  tracked.preprocess = async (files) => {
+    events.onUnpacked(
+      files.filter((file) => !isHidden(file) && provider.filter(file)).length
+    );
+    return provider.preprocess?.(files);
+  };
+  tracked.process = async function* (...args) {
+    try {
+      yield* provider.process(...args);
+    } finally {
+      events.onProcessed();
+    }
+  };
+  return tracked;
+}
+
+function isHidden(file: { name: string; path?: string }) {
+  return [file.name, ...(file.path?.split("/") || [])].some((part) =>
+    part.startsWith(".")
   );
 }

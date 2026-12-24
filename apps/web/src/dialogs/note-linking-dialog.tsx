@@ -322,6 +322,7 @@ function SearchField(props: {
     <Field
       autoFocus
       placeholder={props.placeholder}
+      clearable
       leftIcon={MagnifyingGlass}
       sx={{ flexShrink: 0, mx: "spacing7" }}
       onChange={(e) => props.onChange(e.target.value)}

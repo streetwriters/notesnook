@@ -103,7 +103,7 @@ export function Select(props: SelectProps) {
             key: o.value,
             title: o.title,
             isDisabled: o.disabled,
-            isChecked: o.value === value,
+            isSelected: o.value === value,
             onClick: () => onChange(o.value)
           })),
           {

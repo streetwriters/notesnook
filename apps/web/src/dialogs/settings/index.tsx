@@ -491,6 +491,7 @@ function SettingsSideBar(props: SettingsSideBarProps) {
             leftIcon={SearchIcon}
             placeholder="Search settings"
             data-test-id="settings-search"
+            clearable
             sx={{ width: "100%" }}
             onChange={(e) => {
               const rawQuery = e.target.value.trim();
@@ -660,7 +661,7 @@ function SettingButton(props: {
               visibility: copied ? "visible" : "hidden"
             }}
           >
-            {strings.copied()}
+            Copied!
           </Text>
         </Flex>
       ) : (

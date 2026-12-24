@@ -290,7 +290,7 @@ function ApiKeyItem({ apiKey, onRevoke }: ApiKeyItemProps) {
             py: "14px",
             bg: "background-secondary",
             border: "1px solid",
-            borderColor: viewing || isApiKeyExpired ? "accent" : "transparent",
+            borderColor: viewing ? "accent" : "transparent",
             borderRadius: "radius2",
             opacity: isApiKeyExpired ? 0.5 : 1
           }}
@@ -324,7 +324,8 @@ function ApiKeyItem({ apiKey, onRevoke }: ApiKeyItemProps) {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              borderRadius: "radius1"
+              borderRadius: "radius1",
+              ...(isApiKeyExpired ? { ":disabled": { opacity: 1 } } : {})
             }}
           >
             {viewing ? (

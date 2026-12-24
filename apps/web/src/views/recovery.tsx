@@ -393,8 +393,9 @@ function RecoveryKeyMethod(props: BaseRecoveryComponentProps<"method:key">) {
         autoComplete="none"
         autoFocus
         defaultValue={formData?.recoveryKey || ""}
+        showError
       />
-      <SubmitButton text={strings.continue()} />
+      <SubmitButton hideError text={strings.continue()} />
 
       <AuthenticatedAsCard user={user} />
       <Button

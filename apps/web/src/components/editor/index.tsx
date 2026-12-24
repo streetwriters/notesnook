@@ -1003,6 +1003,7 @@ function UnlockNoteView(props: UnlockNoteViewProps) {
     >
       <UnlockView
         buttonTitle={strings.openNote()}
+        loadingTitle="Opening note"
         subtitle={strings.enterPasswordToUnlockNote()}
         title={session.note.title}
         unlock={async (password) => {

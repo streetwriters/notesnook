@@ -810,6 +810,7 @@ function Sidebar(props: SidebarProps) {
           autoFocus
           leftIcon={SearchIcon}
           placeholder="Search attachments"
+          clearable
           sx={{ width: "100%" }}
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}

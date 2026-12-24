@@ -173,6 +173,7 @@ function ThemesList() {
           name="search-themes"
           leftIcon={SearchIcon}
           placeholder={strings.searchThemes()}
+          clearable
           sx={{ width: "100%" }}
           onChange={debounce((e) => setSearchQuery(e.target.value), 500)}
         />

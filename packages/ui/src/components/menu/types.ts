@@ -57,6 +57,7 @@ export type MenuButtonItem = BaseMenuItem<"button"> & {
   tooltip?: string;
   isDisabled?: boolean;
   isChecked?: boolean;
+  isSelected?: boolean;
   modifier?: string;
   menu?: { title?: string; items: MenuItem[] };
   premium?: boolean;

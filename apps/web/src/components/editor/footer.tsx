@@ -25,7 +25,6 @@ import {
   Loading,
   Plus,
   Minus,
-  SidebarSimple,
   EditorMargins,
   CornersIn,
   CornersOut,
@@ -89,7 +88,8 @@ function EditorFooter() {
       title: editorMargins
         ? strings.disableEditorMargins()
         : strings.enableEditorMargins(),
-      icon: editorMargins ? EditorMargins : SidebarSimple,
+      icon: EditorMargins,
+      active: editorMargins,
       enabled: true,
       hideOnMobile: true,
       onClick: () => useEditorStore.getState().toggleEditorMargins()
@@ -99,6 +99,7 @@ function EditorFooter() {
         ? strings.exitFullScreen()
         : strings.enterFullScreen(),
       icon: isFullscreen ? CornersIn : CornersOut,
+      active: isFullscreen,
       enabled: true,
       hidden: !isFocusMode,
       hideOnMobile: true,
@@ -113,6 +114,7 @@ function EditorFooter() {
     {
       title: isFocusMode ? strings.normalMode() : strings.focusMode(),
       icon: isFocusMode ? EyeglassesEmpty : Eyeglasses,
+      active: isFocusMode,
       enabled: true,
       hideOnMobile: true,
       onClick: () => useAppStore.getState().toggleFocusMode()
@@ -135,6 +137,7 @@ function EditorFooter() {
               variant="button"
               data-test-id={tool.title}
               disabled={!tool.enabled}
+              active={tool.active}
               title={tool.title}
               key={tool.title}
               onClick={tool.onClick}

@@ -660,8 +660,10 @@ function AccountRecovery(props: BaseAuthComponentProps<"recover">) {
               label={strings.enterEmailAddress()}
               defaultValue={formData ? formData.email : ""}
               autoFocus
+              showError
             />
             <SubmitButton
+              hideError
               loading={options?.loading}
               text={
                 options?.loading
@@ -806,12 +808,18 @@ function MFACode(props: BaseAuthComponentProps<"mfa:code">) {
               <AuthOtpInput value={otpValue} onChange={setOtpValue} />
             </Flex>
           ) : (
-            <AuthField id="code" type="text" label={texts.label} autoFocus />
+            <AuthField
+              id="code"
+              type="text"
+              label={texts.label}
+              autoFocus
+              showError
+            />
           )}
           <SubmitButton
             loading={options?.loading}
             text={options?.loading ? strings.verifying() : strings.submit()}
-            hideError={selectedMethod !== "recoveryCode"}
+            hideError
           />
           <Flex
             sx={{
@@ -1249,6 +1257,7 @@ export function AuthFormContainer<
           <Button
             type="button"
             variant="new_bordered"
+            disabled={isSubmitting}
             sx={{ width: "100%", mt: "spacing4" }}
             onClick={async () => {
               const ok = await ConfirmDialog.show({
@@ -1340,11 +1349,14 @@ function SubtitleWithAction(props: SubtitleWithActionProps) {
   );
 }
 
-export function AuthField(props: FieldProps) {
+export function AuthField(props: FieldProps & { showError?: boolean }) {
+  const { showError, ...fieldProps } = props;
+  const { error } = useContext(AuthFormContext);
   return (
     <Field
       required
-      {...props}
+      {...fieldProps}
+      error={showError ? error : fieldProps.error}
       name={props.name || props.id}
       data-test-id={props["data-test-id"] || props.id}
       sx={{ mt: 2, width: "100%" }}
