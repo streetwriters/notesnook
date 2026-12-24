@@ -31,7 +31,7 @@ import { usePromise } from "@notesnook/common";
 import { AuthProps } from "./views/auth";
 import { loadDatabase } from "./hooks/use-database";
 import AppLock from "./views/app-lock";
-import { Text } from "@theme-ui/components";
+import { removeSplash, setSplashStep } from "./common/splash";
 import { EV, EVENTS } from "@notesnook/core";
 import { useEffect, useState } from "react";
 import { isAuthRoute } from "./navigation/auth-routes";
@@ -63,7 +63,6 @@ export async function startApp(children?: React.ReactNode) {
         <ErrorBoundary>
           <GlobalErrorHandler>
             <BaseThemeProvider
-              onRender={() => document.getElementById("splash")?.remove()}
               sx={{ bg: "background", flex: 1, overflow: "hidden" }}
             >
               <AppLock>
@@ -115,44 +114,24 @@ function RouteWrapper(props: {
     await loadDatabase(persistence);
   }, [path, persistence]);
 
+  const isLoading = result.status === "pending" || isMigrating;
+
+  useEffect(() => {
+    if (!isLoading) return removeSplash();
+    setSplashStep(
+      "decrypting",
+      isMigrating
+        ? strings.migratingDatabaseNotice()
+        : strings.decryptingNotes()
+    );
+  }, [isLoading, isMigrating]);
+
   if (result.status === "rejected") {
     throw result.reason instanceof Error
       ? result.reason
       : new Error(result.reason);
   }
-  if (result.status === "pending" || isMigrating)
-    return (
-      <div
-        style={{
-          backgroundColor: "var(--background)",
-          height: "100%",
-          width: "100%",
-          position: "absolute",
-          top: 0,
-          left: 0,
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "center",
-          alignItems: "center"
-        }}
-      >
-        <svg
-          style={{
-            height: 120,
-            transform: "scale(1)",
-            animation: "pulse 2s infinite",
-            marginBottom: 10
-          }}
-        >
-          <use href="#themed-logo" />
-        </svg>
-        <Text variant="body" sx={{ fontFamily: "monospace" }}>
-          {isMigrating
-            ? strings.migratingDatabaseNotice()
-            : strings.decryptingNotes()}
-        </Text>
-      </div>
-    );
+  if (isLoading) return null;
   performance.mark("render:app");
   return <Component route={routeProps?.route || "login"} />;
 }
