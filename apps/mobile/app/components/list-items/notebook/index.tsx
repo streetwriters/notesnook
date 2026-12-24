@@ -76,15 +76,32 @@ export const NotebookItem = ({
             {item.title}
           </Paragraph>
         ) : (
-          <Heading
-            size={AppFontSize.md}
-            numberOfLines={1}
+          <View
             style={{
-              flexWrap: "wrap"
+              flexDirection: "row",
+              alignItems: "center",
+              gap: Spacing.LEVEL_0_6
             }}
           >
-            {item.title}
-          </Heading>
+            {isTrash ? (
+              <AppIcon
+                color={colors.secondary.icon}
+                size={AppFontSize.md}
+                name="notebook"
+                iconFamily="notesnook"
+              />
+            ) : null}
+            <Heading
+              size={AppFontSize.md}
+              numberOfLines={1}
+              style={{
+                flexWrap: "wrap",
+                flexShrink: 1
+              }}
+            >
+              {item.title}
+            </Heading>
+          </View>
         )}
 
         {!item.description || compactMode ? null : (
@@ -128,27 +145,6 @@ export const NotebookItem = ({
                   <AppIcon
                     color={colors.secondary.icon}
                     size={AppFontSize.xs}
-                    name="notebook"
-                    iconFamily="notesnook"
-                  />
-                  <Paragraph
-                    color={colors.secondary.paragraph}
-                    size={AppFontSize.xs}
-                  >
-                    {(item as TrashItem).itemType[0].toUpperCase() +
-                      (item as TrashItem).itemType.slice(1)}
-                  </Paragraph>
-                </View>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    gap: Spacing.LEVEL_0_6
-                  }}
-                >
-                  <AppIcon
-                    color={colors.secondary.icon}
-                    size={AppFontSize.xs}
                     name="trash-alt"
                     iconFamily="notesnook"
                   />
@@ -175,15 +171,17 @@ export const NotebookItem = ({
                 {getFormattedDate(date, "date")}
               </Paragraph>
             )}
-            <Paragraph
-              color={colors.secondary.paragraph}
-              size={AppFontSize.xs}
-              style={{
-                marginRight: 6
-              }}
-            >
-              {strings.notes(totalNotes)}
-            </Paragraph>
+            {isTrash ? null : (
+              <Paragraph
+                color={colors.secondary.paragraph}
+                size={AppFontSize.xs}
+                style={{
+                  marginRight: 6
+                }}
+              >
+                {strings.notes(totalNotes)}
+              </Paragraph>
+            )}
 
             {item.pinned ? (
               <Icon
@@ -205,7 +203,7 @@ export const NotebookItem = ({
           alignItems: "center"
         }}
       >
-        {compactMode ? (
+        {compactMode && !isTrash ? (
           <>
             <Paragraph
               color={colors.primary.icon}
