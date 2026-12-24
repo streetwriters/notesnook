@@ -50,10 +50,9 @@ const onPressFloatingButton = () => {
       ToastManager.show({
         heading: strings.trashCleared(),
         type: "success",
-        context: "local"
+        context: "global"
       });
-    },
-    positiveType: "error"
+    }
   });
 };
 const PLACEHOLDER_DATA = (trashCleanupInterval = 7) => ({
@@ -64,6 +63,7 @@ const PLACEHOLDER_DATA = (trashCleanupInterval = 7) => ({
       : trashCleanupInterval === 1
         ? strings.trashCleanupIntervalTextDaily()
         : strings.trashCleanupIntervalTextDays(trashCleanupInterval),
+  illustration: "trash-alt",
   loading: strings.loadingTrash()
 });
 

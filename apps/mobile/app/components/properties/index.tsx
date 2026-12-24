@@ -303,6 +303,7 @@ export const Properties = ({
               item.type === "note" ||
               item.type === "notebook" ||
               item.type === "reminder" ||
+              item.type === "trash" ||
               item.type === "tag" ||
               item.type === "color"
             }

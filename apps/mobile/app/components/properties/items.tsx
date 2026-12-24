@@ -537,7 +537,7 @@ export const Items = ({
             <View style={{ gap: Spacing.LEVEL_2 }}>
               <Paragraph
                 fontFamily="MEDIUM"
-                fontSize="SM"
+                fontSize={item.type === "trash" ? "XS" : "SM"}
                 color={colors.primary.accent}
               >
                 {strings.actionsHeading()}
