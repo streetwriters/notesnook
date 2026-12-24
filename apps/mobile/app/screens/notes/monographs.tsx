@@ -32,6 +32,7 @@ export const getMonographPlaceholderData = () => ({
   action: openMonographsWebpage,
   loading: strings.loadingMonographs(),
   type: "monograph",
+  illustration: "cloud-arrow-up",
   buttonIcon: null
 });
 

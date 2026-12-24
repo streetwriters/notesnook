@@ -110,33 +110,60 @@ export const NotebookItem = ({
             }}
           >
             {isTrash ? (
-              <>
-                <Paragraph
-                  color={colors.secondary.paragraph}
-                  size={AppFontSize.xs}
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: Spacing.LEVEL_1,
+                  marginRight: Spacing.LEVEL_1
+                }}
+              >
+                <View
                   style={{
-                    textAlignVertical: "center",
-                    marginRight: 6
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: Spacing.LEVEL_0_6
                   }}
                 >
-                  {strings.deletedOn(
-                    new Date((item as TrashItem).dateDeleted)
-                      .toISOString()
-                      .slice(0, 10)
-                  )}
-                </Paragraph>
-                <Paragraph
-                  color={colors.primary.accent}
-                  size={AppFontSize.xs}
+                  <AppIcon
+                    color={colors.secondary.icon}
+                    size={AppFontSize.xs}
+                    name="notebook"
+                    iconFamily="notesnook"
+                  />
+                  <Paragraph
+                    color={colors.secondary.paragraph}
+                    size={AppFontSize.xs}
+                  >
+                    {(item as TrashItem).itemType[0].toUpperCase() +
+                      (item as TrashItem).itemType.slice(1)}
+                  </Paragraph>
+                </View>
+                <View
                   style={{
-                    textAlignVertical: "center",
-                    marginRight: 6
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: Spacing.LEVEL_0_6
                   }}
                 >
-                  {(item as TrashItem).itemType[0].toUpperCase() +
-                    (item as TrashItem).itemType.slice(1)}
-                </Paragraph>
-              </>
+                  <AppIcon
+                    color={colors.secondary.icon}
+                    size={AppFontSize.xs}
+                    name="trash-alt"
+                    iconFamily="notesnook"
+                  />
+                  <Paragraph
+                    color={colors.secondary.paragraph}
+                    size={AppFontSize.xs}
+                  >
+                    {strings.deletedOn(
+                      new Date((item as TrashItem).dateDeleted)
+                        .toISOString()
+                        .slice(0, 10)
+                    )}
+                  </Paragraph>
+                </View>
+              </View>
             ) : (
               <Paragraph
                 color={colors.secondary.paragraph}
