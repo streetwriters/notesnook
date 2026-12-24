@@ -28,7 +28,7 @@ import {
   Copy,
   PencilSimple,
   ArrowCounterClockwise,
-  LinkSimple,
+  ArrowSquareOut,
   LinkBreak,
   LinkHorizontal,
   Trash
@@ -175,7 +175,7 @@ export const tagMenuItems: (
       title: db.shortcuts.exists(tag.id)
         ? strings.removeShortcut()
         : strings.addShortcut(),
-      iconComponent: db.shortcuts.exists(tag.id) ? LinkBreak : LinkSimple,
+      iconComponent: db.shortcuts.exists(tag.id) ? LinkBreak : ArrowSquareOut,
       premium: !features.shortcuts.isAllowed,
       onClick: withFeatureCheck(features.shortcuts, () =>
         appStore.addToShortcuts(tag)

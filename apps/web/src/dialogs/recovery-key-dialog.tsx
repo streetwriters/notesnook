@@ -34,7 +34,8 @@ import {
   Copy,
   Download,
   FloppyDisk,
-  RecoveryKeyShieldCheck
+  RecoveryKeyShieldCheck,
+  Warning
 } from "../components/icons";
 import { ScrollContainer, Button } from "@notesnook/ui";
 
@@ -51,7 +52,21 @@ export const RecoveryKeyDialog = DialogManager.register(
         testId="recovery-key-dialog"
         isOpen={true}
         title={strings.saveRecoveryKey()}
-        description={strings.saveRecoveryKeyDesc()}
+        description={
+          <Flex
+            sx={{
+              gap: "spacing3",
+              p: "spacing4",
+              bg: "background-error",
+              borderRadius: "radius1"
+            }}
+          >
+            <Warning size={16} color="icon-error" sx={{ flexShrink: 0 }} />
+            <Text sx={{ fontSize: "body", color: "paragraph-error" }}>
+              {strings.saveRecoveryKeyDesc()}
+            </Text>
+          </Flex>
+        }
         size="medium"
         positiveButton={{
           text: strings.keyBackedUp(),

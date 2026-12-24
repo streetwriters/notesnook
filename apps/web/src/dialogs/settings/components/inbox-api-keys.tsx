@@ -329,9 +329,9 @@ function ApiKeyItem({ apiKey, onRevoke }: ApiKeyItemProps) {
             }}
           >
             {viewing ? (
-              <PasswordInvisible size={15} />
+              <PasswordVisible size={16} />
             ) : (
-              <PasswordVisible size={15} />
+              <PasswordInvisible size={16} />
             )}
           </Button>
         </Flex>

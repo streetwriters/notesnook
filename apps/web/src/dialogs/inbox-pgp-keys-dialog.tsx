@@ -163,7 +163,7 @@ export const InboxPGPKeysDialog = DialogManager.register(
         <Flex
           sx={{
             flexDirection: "column",
-            gap: "spacing7"
+            gap: "spacing6"
           }}
         >
           <KeyField

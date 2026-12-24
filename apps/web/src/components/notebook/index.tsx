@@ -29,7 +29,7 @@ import {
   ArrowUp,
   Copy,
   PencilSimple,
-  LinkSimple,
+  ArrowSquareOut,
   LinkBreak,
   ArrowsInCardinal,
   LinkHorizontal,
@@ -253,7 +253,9 @@ export const notebookMenuItems: (
     {
       type: "button",
       key: "shortcut",
-      iconComponent: db.shortcuts.exists(notebook.id) ? LinkBreak : LinkSimple,
+      iconComponent: db.shortcuts.exists(notebook.id)
+        ? LinkBreak
+        : ArrowSquareOut,
       title: db.shortcuts.exists(notebook.id)
         ? strings.removeShortcut()
         : strings.addShortcut(),

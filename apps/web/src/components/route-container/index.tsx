@@ -190,7 +190,7 @@ function HeaderActions({
           }
           sx={{ p: 0 }}
         >
-          {viewMode === "compact" ? <List size={15} /> : <ViewList size={15} />}
+          {viewMode === "compact" ? <ViewList size={15} /> : <List size={15} />}
         </Button>
       )}
     </Box>

@@ -217,18 +217,7 @@ function ListContainer(props: ListContainerProps) {
             <ListLoader />
           ) : (
             <Flex
-              sx={{
-                pt: "spacing6",
-                px: "spacing4",
-                ...(props.isSearching
-                  ? {
-                      flex: 1,
-                      pt: 0,
-                      alignItems: "center",
-                      justifyContent: "center"
-                    }
-                  : {})
-              }}
+              sx={{ pt: "spacing6", px: "spacing4" }}
               className="list-container-placeholder"
               data-test-id="list-placeholder"
             >

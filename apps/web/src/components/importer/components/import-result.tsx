@@ -44,7 +44,7 @@ export function ImportResult(props: ImportResultProps) {
           {strings.failedToImportSelectedFiles()}
         </CardTitle>
         {result.errors.length > 0 && <ImportErrors errors={result.errors} />}
-        <LogsBox logs={logs} failed />
+        <LogsBox logs={logs} />
         <Flex sx={{ gap: "spacing4", alignItems: "center" }}>
           <Button
             variant="new_bordered"

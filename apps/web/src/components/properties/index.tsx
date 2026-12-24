@@ -921,34 +921,11 @@ function Colors({ noteId, color }: { noteId: string; color?: string }) {
       sx={{
         alignItems: "center",
         flexWrap: "wrap",
-        gap: 0
+        gap: "spacing3"
       }}
     >
-      <Button
-        aria-label={strings.addColor()}
-        onClick={addColor}
-        variant="secondary"
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          width: 25,
-          height: 25,
-          minHeight: 25,
-          flexShrink: 0,
-          p: 0,
-          cursor: "pointer",
-          borderRadius: "radius5",
-          bg: "background-secondary",
-          color: "paragraph",
-          zIndex: result.status === "fulfilled" ? result.value.length + 1 : 1
-        }}
-        data-test-id="properties-add-color"
-      >
-        <Plus size={12} />
-      </Button>
       {result.status === "fulfilled" &&
-        result.value.map((c, index) => {
+        result.value.map((c) => {
           const isChecked = c.id === color;
           return (
             <Flex
@@ -962,9 +939,7 @@ function Colors({ noteId, color }: { noteId: string; color?: string }) {
                 justifyContent: "center",
                 width: 25,
                 height: 25,
-                flexShrink: 0,
-                ml: "-8px",
-                zIndex: result.value.length - index
+                flexShrink: 0
               }}
               data-test-id={`properties-${c.title}`}
             >
@@ -983,6 +958,28 @@ function Colors({ noteId, color }: { noteId: string; color?: string }) {
             </Flex>
           );
         })}
+      <Button
+        aria-label={strings.addColor()}
+        onClick={addColor}
+        variant="secondary"
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          width: 25,
+          height: 25,
+          minHeight: 25,
+          flexShrink: 0,
+          p: 0,
+          cursor: "pointer",
+          borderRadius: "radius5",
+          bg: "background-secondary",
+          color: "paragraph"
+        }}
+        data-test-id="properties-add-color"
+      >
+        <Plus size={12} />
+      </Button>
     </Flex>
   );
 }

@@ -21,6 +21,7 @@ import { Flex, Text } from "@theme-ui/components";
 import { Button } from "@notesnook/ui";
 import {
   ArrowsClockwise,
+  Bell,
   BookOpen,
   Icon,
   ShieldCheck,
@@ -78,7 +79,7 @@ const SERVERS: Server[] = [
     id: "sse",
     host: "SSE_HOST",
     title: strings.sseServer(),
-    icon: ShieldCheck,
+    icon: Bell,
     example: "http://localhost:7326",
     description: strings.sseServerDesc(),
     versionEndpoint: "/version"

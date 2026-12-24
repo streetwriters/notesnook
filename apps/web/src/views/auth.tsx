@@ -300,7 +300,7 @@ function Login(props: BaseAuthComponentProps<"login">) {
             variant="new_anchor"
             onClick={() => navigate("recover", { email: form?.email || "" })}
             sx={{
-              mt: "spacing4",
+              mt: "spacing6",
               fontSize: "body",
               color: "paragraph",
               textDecoration: "none",
@@ -1353,14 +1353,19 @@ export function AuthField(props: FieldProps & { showError?: boolean }) {
   const { showError, ...fieldProps } = props;
   const { error } = useContext(AuthFormContext);
   return (
-    <Field
-      required
-      {...fieldProps}
-      error={showError ? error : fieldProps.error}
-      name={props.name || props.id}
-      data-test-id={props["data-test-id"] || props.id}
-      sx={{ mt: 2, width: "100%" }}
-    />
+    <Box
+      className="auth-field"
+      sx={{ width: "100%", ".auth-field + &": { mt: "spacing6" } }}
+    >
+      <Field
+        required
+        {...fieldProps}
+        error={showError ? error : fieldProps.error}
+        name={props.name || props.id}
+        data-test-id={props["data-test-id"] || props.id}
+        sx={{ width: "100%" }}
+      />
+    </Box>
   );
 }
 

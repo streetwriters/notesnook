@@ -204,16 +204,18 @@ function getSortMenuItems(
   sortBy: SortOptions,
   onSort: (sortBy: SortOptions) => void
 ): MenuItem[] {
-  return SORT_GROUPS.flatMap((group) => [
+  return SORT_GROUPS.flatMap((group, index) => [
+    ...(index > 0
+      ? [{ type: "separator" as const, key: `separator-${group.title}` }]
+      : []),
     {
       type: "popup",
       key: `heading-${group.title}`,
       component: () => (
         <Text
           sx={{
-            px: "spacing4",
-            py: "spacing1",
-            fontSize: "body",
+            p: "spacing4",
+            fontSize: "caption",
             fontWeight: 500,
             color: "accent"
           }}
@@ -222,7 +224,6 @@ function getSortMenuItems(
         </Text>
       )
     },
-    { type: "separator", key: `separator-${group.title}` },
     ...group.items.map(
       (item): MenuItem => ({
         type: "button",

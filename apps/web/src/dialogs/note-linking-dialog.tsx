@@ -235,8 +235,9 @@ export const NoteLinkingDialog = DialogManager.register(
                       <Button
                         variant="anchor"
                         sx={{
-                          fontSize: "caption",
-                          overflow: "visible"
+                          display: "inline-flex",
+                          color: "accent",
+                          textDecoration: "none"
                         }}
                         onClick={() =>
                           UpgradeDialog.show({
@@ -460,9 +461,7 @@ function SelectedNoteItem(
 
 function HelperText(props: React.PropsWithChildren) {
   return (
-    <Text sx={{ fontSize: "caption", color: "paragraph" }}>
-      {props.children}
-    </Text>
+    <Text sx={{ fontSize: "body", color: "paragraph" }}>{props.children}</Text>
   );
 }
 
