@@ -241,7 +241,7 @@ function EditorFooter() {
               <Text sx={{ fontSize: "body", color: "paragraph" }}>
                 {strings[key as keyof NoteStatistics]()}
               </Text>
-              <Text sx={{ color: "paragraph", fontSize: "body" }}>
+              <Text sx={{ color: "paragraph", fontSize: "caption" }}>
                 {value.total}
                 {value.selected ? (
                   <span> ({strings.selectedWords(value.selected)})</span>

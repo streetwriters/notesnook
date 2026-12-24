@@ -122,8 +122,8 @@ export function CirclePartners() {
                   <Text
                     variant="heading"
                     sx={{
-                      fontSize: "heading",
-                      fontWeight: 500,
+                      fontSize: "title",
+                      fontWeight: 600,
                       color: "heading"
                     }}
                   >
@@ -258,7 +258,7 @@ export function CirclePartners() {
                       py: "spacing6",
                       bg: "background-secondary",
                       color: "heading",
-                      fontSize: "body",
+                      fontSize: "heading",
                       fontWeight: 500,
                       borderRadius: "radius2",
                       ":hover:not(:disabled)": { bg: "hover" }

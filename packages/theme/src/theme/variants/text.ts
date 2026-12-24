@@ -36,14 +36,14 @@ const title: ThemeUIStyleObject = {
   variant: "text.heading",
   color: "heading",
   fontSize: "heading",
-  fontWeight: "bold"
+  fontWeight: 500
 };
 
 const subtitle: ThemeUIStyleObject = {
   variant: "text.heading",
   color: "heading",
   fontSize: "heading",
-  fontWeight: "bold"
+  fontWeight: 500
 };
 
 const body: ThemeUIStyleObject = { variant: "text.default", fontSize: "body" };

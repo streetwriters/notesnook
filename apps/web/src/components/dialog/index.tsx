@@ -265,7 +265,7 @@ export function DialogButton({
       sx={{
         maxWidth: "100%",
         px: "spacing8",
-        py: "spacing4"
+        py: "spacing6"
       }}
     >
       {loading ? <Loading size={16} color={"currentColor"} /> : text}

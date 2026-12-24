@@ -184,8 +184,8 @@ function Note(props: NoteProps) {
               variant: "text.truncate",
               color: "heading",
               minWidth: 0,
-              fontWeight: 600,
-              fontSize: "body"
+              fontWeight: compact ? 500 : 600,
+              fontSize: compact ? "caption" : "body"
             }}
           >
             {note.title}
