@@ -56,6 +56,8 @@ class Vault {
     return showPasswordDialog({
       title: strings.clearVault(),
       subtitle: strings.clearVaultDesc(),
+      positiveButtonText: strings.clearVault(),
+      positiveButtonVariant: "new_error",
       inputs: {
         password: {
           label: strings.password(),
@@ -82,6 +84,8 @@ class Vault {
       ? showPasswordDialog({
           title: strings.deleteVault(),
           subtitle: strings.deleteVaultDesc(),
+          positiveButtonText: strings.deleteVault(),
+          positiveButtonVariant: "new_error",
           inputs: {
             password: {
               label: strings.accountPassword(),
@@ -101,6 +105,8 @@ class Vault {
       : showPasswordDialog({
           title: strings.deleteVault(),
           subtitle: strings.deleteVaultDesc(),
+          positiveButtonText: strings.deleteVault(),
+          positiveButtonVariant: "new_error",
           inputs: {},
           checks: {
             deleteAllLockedNotes: {

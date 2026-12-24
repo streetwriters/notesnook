@@ -176,6 +176,8 @@ export const ProfileSettings: SettingsGroup[] = [
               showPasswordDialog({
                 title: strings.deleteAccount(),
                 subtitle: strings.deleteAccountDesc(),
+                positiveButtonText: strings.deleteAccount(),
+                positiveButtonVariant: "new_error",
                 inputs: {
                   password: {
                     label: strings.password(),

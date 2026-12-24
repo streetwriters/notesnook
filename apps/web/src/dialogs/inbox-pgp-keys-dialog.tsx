@@ -85,8 +85,9 @@ export const InboxPGPKeysDialog = DialogManager.register(
           const ok = await ConfirmDialog.show({
             title: strings.changeInboxPgpKeys(),
             subtitle: strings.changingInboxPgpKeysNotice(),
-            positiveButtonText: strings.yes(),
-            negativeButtonText: strings.no()
+            positiveButtonText: "Change keys",
+            negativeButtonText: strings.cancel(),
+            positiveButtonVariant: "new_error"
           });
           if (!ok) return;
         }

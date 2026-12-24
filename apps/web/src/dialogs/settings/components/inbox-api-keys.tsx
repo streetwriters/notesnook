@@ -367,7 +367,8 @@ function ApiKeyItem({ apiKey, onRevoke }: ApiKeyItemProps) {
                 title: strings.revokeInboxApiKey(apiKey.name),
                 subtitle: strings.revokeApiKeyConfirmation(apiKey.name),
                 positiveButtonText: strings.revoke(),
-                negativeButtonText: strings.cancel()
+                negativeButtonText: strings.cancel(),
+                positiveButtonVariant: "new_error"
               });
               if (!ok) return;
 

@@ -232,7 +232,8 @@ export function showUnpublishConfirmation() {
     title: strings.doActions.unpublish.note(1),
     subtitle: strings.unpublishNoteConfirm(),
     positiveButtonText: strings.yesUnpublish(),
-    negativeButtonText: strings.cancel()
+    negativeButtonText: strings.cancel(),
+    positiveButtonVariant: "new_error"
   });
 }
 

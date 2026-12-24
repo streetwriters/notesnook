@@ -25,6 +25,7 @@ import Field, { FieldProps } from "../components/field";
 import { Warning } from "../components/icons";
 import { Label } from "@theme-ui/components";
 import { mdToHtml } from "../utils/md";
+import { ButtonProps } from "@notesnook/ui";
 import { BaseDialogProps, DialogManager } from "../common/dialog-manager";
 import { strings } from "@notesnook/intl";
 
@@ -39,6 +40,8 @@ export type PasswordDialogProps<
   inputs: Record<TInputId, FieldProps>;
   validate: (passwords: Record<TInputId, string>) => Promise<boolean>;
   checks?: Record<TCheckId, Check>;
+  positiveButtonText?: string;
+  positiveButtonVariant?: ButtonProps["variant"];
 };
 const PasswordDialog = DialogManager.register(function PasswordDialog<
   TInputId extends string,
@@ -58,7 +61,8 @@ const PasswordDialog = DialogManager.register(function PasswordDialog<
       positiveButton={{
         form: "passwordForm",
         type: "submit",
-        text: strings.submit(),
+        text: props.positiveButtonText || strings.submit(),
+        variant: props.positiveButtonVariant,
         loading: isLoading,
         disabled: isLoading
       }}
@@ -133,6 +137,7 @@ const PasswordDialog = DialogManager.register(function PasswordDialog<
                     fontSize: "body",
                     fontFamily: "body",
                     alignItems: "center",
+                    gap: "spacing3",
                     color: "paragraph"
                   }}
                 >

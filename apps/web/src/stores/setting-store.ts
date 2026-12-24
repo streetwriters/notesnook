@@ -321,8 +321,9 @@ class SettingStore extends BaseStore<SettingStore> {
         const ok = await ConfirmDialog.show({
           title: strings.disableInboxApi(),
           subtitle: strings.disableInboxApiWarning(),
-          positiveButtonText: strings.yes(),
-          negativeButtonText: strings.no()
+          positiveButtonText: strings.disable(),
+          negativeButtonText: strings.cancel(),
+          positiveButtonVariant: "new_error"
         });
         if (!ok) return;
 
