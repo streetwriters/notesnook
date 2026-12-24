@@ -138,7 +138,9 @@ export const DateMeta = ({
               key === "dateCreated"
                 ? dateCreated
                 : (item[key as keyof Item] as string),
-              item.type === "note" || item.type === "reminder"
+              item.type === "note" ||
+                item.type === "reminder" ||
+                item.type === "trash"
                 ? "date"
                 : "date-time"
             )}
