@@ -236,7 +236,7 @@ export const NoteLinkingDialog = DialogManager.register(
                       <Button
                         variant="anchor"
                         sx={{
-                          fontSize: "3xs",
+                          fontSize: "caption",
                           overflow: "visible"
                         }}
                         onClick={() =>
@@ -331,8 +331,7 @@ function SearchField(props: {
           pr: "spacing4",
           py: "spacing6",
           height: 50,
-          fontSize: "sm",
-          lineHeight: 1,
+          fontSize: "body",
           color: "heading"
         }
       }}
@@ -391,7 +390,7 @@ function NoteItem(props: {
       <Text
         sx={{
           variant: "text.truncate",
-          fontSize: "xs",
+          fontSize: "body",
           color: "paragraph",
           minWidth: 0
         }}
@@ -449,7 +448,7 @@ function SelectedNoteItem(
             title={note.title}
             sx={{
               variant: "text.truncate",
-              fontSize: "xs",
+              fontSize: "body",
               fontWeight: 500,
               color: "paragraph-selected",
               minWidth: 0
@@ -471,7 +470,7 @@ function SelectedNoteItem(
 
 function HelperText(props: React.PropsWithChildren) {
   return (
-    <Text sx={{ fontSize: "3xs", lineHeight: 1, color: "paragraph" }}>
+    <Text sx={{ fontSize: "caption", color: "paragraph" }}>
       {props.children}
     </Text>
   );
@@ -526,8 +525,7 @@ function BlockItem(props: { block: ContentBlock; onClick: () => void }) {
               <Text
                 key={index}
                 sx={{
-                  fontSize: "xs",
-                  lineHeight: 1,
+                  fontSize: "body",
                   color: "inherit",
                   whiteSpace: "pre-wrap",
                   wordBreak: "break-word"
@@ -544,8 +542,7 @@ function BlockItem(props: { block: ContentBlock; onClick: () => void }) {
             p: "spacing1",
             bg: "background-secondary",
             borderRadius: "radius0",
-            fontSize: "xs",
-            lineHeight: 1,
+            fontSize: "body",
             color: "paragraph"
           }}
         >
@@ -577,9 +574,8 @@ function EmptyState(props: {
     >
       <Text
         sx={{
-          fontSize: "sm",
+          fontSize: "body",
           fontWeight: 600,
-          lineHeight: "normal",
           color: "heading"
         }}
       >
@@ -588,8 +584,7 @@ function EmptyState(props: {
       {props.description ? (
         <Text
           sx={{
-            fontSize: "xs",
-            lineHeight: 1.2,
+            fontSize: "body",
             color: "paragraph"
           }}
         >

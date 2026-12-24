@@ -221,7 +221,7 @@ function MenuContainer(props: PropsWithChildren<MenuContainerProps>) {
             data-test-id="menu-title"
             sx={{
               fontFamily: "body",
-              fontSize: "xxs",
+              fontSize: "body",
               color: "accent",
               py: "spacing1",
               px: "spacing4",

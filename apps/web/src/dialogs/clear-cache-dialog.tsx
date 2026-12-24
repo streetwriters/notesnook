@@ -25,8 +25,7 @@ import { BaseDialogProps, DialogManager } from "../common/dialog-manager";
 import { mdToHtml } from "../utils/md";
 
 const inlineStyle: ThemeUIStyleObject = {
-  fontSize: "xs",
-  lineHeight: 1.3,
+  fontSize: "body",
   color: "paragraph",
   overflowWrap: "break-word",
   "strong, em": { fontWeight: 600, fontStyle: "normal" }
@@ -66,15 +65,12 @@ function Description({ markdown }: { markdown: string }) {
                 <Markdown
                   key={i}
                   text={`•  ${line.replace(/^[-*]\s+/, "")}`}
-                  sx={{ lineHeight: 1, whiteSpace: "pre-wrap" }}
+                  sx={{ whiteSpace: "pre-wrap" }}
                 />
               ))}
             </Flex>
           );
         }
-
-        if (index === 0)
-          return <Markdown key={index} text={block} sx={{ fontSize: "md" }} />;
 
         if (afterDivider)
           return (

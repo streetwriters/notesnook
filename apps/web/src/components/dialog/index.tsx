@@ -158,9 +158,8 @@ function BaseDialog(props: React.PropsWithChildren<DialogProps>) {
                       variant="heading"
                       data-test-id="dialog-title"
                       sx={{
-                        fontSize: "lg",
+                        fontSize: "title",
                         fontWeight: 600,
-                        lineHeight: "100%",
                         textAlign: props.textAlignment || "left",
                         color: "heading",
                         overflowWrap: "anywhere",
@@ -178,8 +177,7 @@ function BaseDialog(props: React.PropsWithChildren<DialogProps>) {
                     sx={{
                       textAlign: props.textAlignment || "left",
                       color: "paragraph",
-                      fontSize: "md",
-                      lineHeight: "text",
+                      fontSize: "body",
                       overflowWrap: "anywhere",
                       wordSpacing: "wrap"
                     }}

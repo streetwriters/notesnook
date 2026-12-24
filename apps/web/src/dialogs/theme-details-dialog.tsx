@@ -63,24 +63,17 @@ export const ThemeDetailsDialog = DialogManager.register(
             <Text
               variant="heading"
               sx={{
-                fontSize: "lg",
+                fontSize: "title",
                 fontWeight: 600,
-                lineHeight: 1,
                 color: "heading"
               }}
             >
               {theme.name}
             </Text>
-            <Text
-              variant="body"
-              sx={{ fontSize: "md", lineHeight: 1.3, color: "paragraph" }}
-            >
+            <Text variant="body" sx={{ fontSize: "body", color: "paragraph" }}>
               {theme.description}
             </Text>
-            <Text
-              variant="body"
-              sx={{ fontSize: "md", lineHeight: 1.3, color: "paragraph" }}
-            >
+            <Text variant="body" sx={{ fontSize: "body", color: "paragraph" }}>
               {[
                 theme.authors.map((author) => author.name).join(", "),
                 theme.totalInstalls && theme.totalInstalls > 0
@@ -98,8 +91,7 @@ export const ThemeDetailsDialog = DialogManager.register(
                   target="_blank"
                   variant="text.body"
                   sx={{
-                    fontSize: "md",
-                    lineHeight: 1,
+                    fontSize: "body",
                     color: "accent",
                     textDecoration: "underline"
                   }}
@@ -113,8 +105,7 @@ export const ThemeDetailsDialog = DialogManager.register(
                   target="_blank"
                   variant="text.body"
                   sx={{
-                    fontSize: "md",
-                    lineHeight: 1,
+                    fontSize: "body",
                     color: "accent",
                     textDecoration: "underline"
                   }}

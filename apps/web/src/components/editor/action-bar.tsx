@@ -285,9 +285,8 @@ export function EditorActionBar({
           <Text
             sx={{
               color: "paragraph",
-              fontSize: "xs",
-              fontWeight: 500,
-              lineHeight: 1
+              fontSize: "body",
+              fontWeight: 500
             }}
           >
             Command
@@ -814,7 +813,7 @@ function Tab(props: TabProps) {
           variant="body"
           sx={{
             variant: "text.truncate",
-            fontSize: "3xs",
+            fontSize: "caption",
             overflowX: "hidden",
             pointerEvents: "none",
             maxWidth: 120,

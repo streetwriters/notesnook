@@ -211,10 +211,9 @@ function Checkout() {
             </svg>
             <Text
               sx={{
-                fontSize: "2xl",
+                fontSize: "display",
                 color: "heading",
                 fontWeight: 600,
-                lineHeight: "120%",
                 letterSpacing: "-0.88px"
               }}
             >
@@ -293,8 +292,8 @@ function Checkout() {
                     >
                       <Text
                         sx={{
-                          fontSize: "sm",
-                          fontWeight: 600,
+                          fontSize: "body",
+                          fontWeight: 500,
                           color:
                             currentStep >= step
                               ? "accentForeground"
@@ -308,7 +307,7 @@ function Checkout() {
                     <Text
                       sx={{
                         color: "heading",
-                        fontSize: "sm",
+                        fontSize: "body",
                         fontWeight: 500
                       }}
                     >
@@ -366,14 +365,18 @@ function Checkout() {
                   sx={{ flexDirection: "column", overflow: "hidden", flex: 1 }}
                 >
                   <Text
-                    sx={{ color: "heading", fontSize: "2xl", fontWeight: 600 }}
+                    sx={{
+                      color: "heading",
+                      fontSize: "title",
+                      fontWeight: 600
+                    }}
                   >
                     {strings.finalStepMakePayment()}
                   </Text>
                   <Text
                     variant="body"
                     sx={{
-                      fontSize: "sm",
+                      fontSize: "body",
                       color: "paragraph",
                       mt: "spacing3",
                       mb: "spacing11"
@@ -518,9 +521,8 @@ function CheckoutSuccessCard(props: CheckoutSuccessCardProps) {
             <Text
               sx={{
                 color: "heading",
-                fontSize: "2xl",
-                fontWeight: 600,
-                lineHeight: 1
+                fontSize: "title",
+                fontWeight: 600
               }}
             >
               {strings.paymentConfirmed()}
@@ -528,9 +530,8 @@ function CheckoutSuccessCard(props: CheckoutSuccessCardProps) {
             <Text
               sx={{
                 color: "paragraph",
-                fontSize: "sm",
-                fontWeight: 400,
-                lineHeight: 1.5
+                fontSize: "body",
+                fontWeight: 400
               }}
             >
               {strings.paymentConfirmedDesc()}
@@ -551,9 +552,8 @@ function CheckoutSuccessCard(props: CheckoutSuccessCardProps) {
             <Text
               sx={{
                 color: "heading",
-                fontSize: "lg",
-                fontWeight: 600,
-                lineHeight: 1
+                fontSize: "heading",
+                fontWeight: 500
               }}
             >
               {strings.activeMembership()}
@@ -570,9 +570,8 @@ function CheckoutSuccessCard(props: CheckoutSuccessCardProps) {
               <Text
                 sx={{
                   color: "accent",
-                  fontSize: "sm",
-                  fontWeight: 600,
-                  lineHeight: 1
+                  fontSize: "body",
+                  fontWeight: 500
                 }}
               >
                 {strings.planWithTitle(
@@ -598,9 +597,8 @@ function CheckoutSuccessCard(props: CheckoutSuccessCardProps) {
                   <Text
                     sx={{
                       color: "paragraph",
-                      fontSize: "xs",
-                      fontWeight: 400,
-                      lineHeight: 1
+                      fontSize: "body",
+                      fontWeight: 400
                     }}
                   >
                     {feature.title}
@@ -608,9 +606,8 @@ function CheckoutSuccessCard(props: CheckoutSuccessCardProps) {
                   <Text
                     sx={{
                       color: "heading",
-                      fontSize: "sm",
-                      fontWeight: 500,
-                      lineHeight: 1
+                      fontSize: "body",
+                      fontWeight: 500
                     }}
                   >
                     {feature.value}
@@ -628,7 +625,7 @@ function CheckoutSuccessCard(props: CheckoutSuccessCardProps) {
           width: "100%",
           px: "spacing4",
           py: "spacing5",
-          fontSize: "sm"
+          fontSize: "body"
         }}
       >
         {strings.startTakingNotesSecurely()}
@@ -657,10 +654,9 @@ function CheckoutSummaryMobile() {
     >
       <Text
         sx={{
-          fontSize: "sm",
+          fontSize: "body",
           fontWeight: 400,
-          color: "heading-secondary",
-          lineHeight: "100%"
+          color: "heading-secondary"
         }}
       >
         {strings.paymentSummary()}
@@ -697,10 +693,9 @@ function CheckoutSummary() {
     >
       <Text
         sx={{
-          fontSize: "sm",
+          fontSize: "body",
           fontWeight: 400,
-          color: "heading-secondary",
-          lineHeight: "100%"
+          color: "heading-secondary"
         }}
       >
         {strings.paymentSummary()}
@@ -771,10 +766,9 @@ function SummaryContent(props: SummaryContentProps) {
       >
         <Text
           sx={{
-            fontSize: "2xl",
+            fontSize: "title",
             fontWeight: 600,
-            color: "heading",
-            lineHeight: "100%"
+            color: "heading"
           }}
         >
           {strings.planWithTitle(
@@ -784,9 +778,8 @@ function SummaryContent(props: SummaryContentProps) {
         <Text
           sx={{
             fontWeight: 400,
-            fontSize: "sm",
-            color: "paragraph",
-            lineHeight: "100%"
+            fontSize: "body",
+            color: "paragraph"
           }}
         >
           {PERIOD_METADATA[selectedPlan.period].title} Billing
@@ -813,9 +806,8 @@ function SummaryContent(props: SummaryContentProps) {
             >
               <Text
                 sx={{
-                  fontSize: "sm",
+                  fontSize: "body",
                   color: "paragraph",
-                  lineHeight: "100%",
                   fontWeight: 400
                 }}
               >
@@ -826,9 +818,8 @@ function SummaryContent(props: SummaryContentProps) {
               ) : (
                 <Text
                   sx={{
-                    fontSize: "sm",
+                    fontSize: "body",
                     color: "heading",
-                    lineHeight: "100%",
                     fontWeight: 500
                   }}
                 >
@@ -851,9 +842,8 @@ function SummaryContent(props: SummaryContentProps) {
         <Flex sx={{ justifyContent: "space-between", alignItems: "center" }}>
           <Text
             sx={{
-              fontSize: "sm",
+              fontSize: "body",
               color: "paragraph",
-              lineHeight: "100%",
               fontWeight: 400
             }}
           >
@@ -861,10 +851,9 @@ function SummaryContent(props: SummaryContentProps) {
           </Text>
           <Text
             sx={{
-              fontSize: "sm",
-              fontWeight: 600,
-              color: "accent",
-              lineHeight: "100%"
+              fontSize: "body",
+              fontWeight: 500,
+              color: "accent"
             }}
           >
             {price.trial_period
@@ -877,20 +866,18 @@ function SummaryContent(props: SummaryContentProps) {
           <Flex sx={{ justifyContent: "space-between", alignItems: "center" }}>
             <Text
               sx={{
-                fontSize: "sm",
+                fontSize: "body",
                 fontWeight: 400,
-                color: "paragraph",
-                lineHeight: "100%"
+                color: "paragraph"
               }}
             >
               After {price.trial_period.frequency} days
             </Text>
             <Text
               sx={{
-                fontSize: "sm",
+                fontSize: "body",
                 fontWeight: 500,
-                color: "heading",
-                lineHeight: "100%"
+                color: "heading"
               }}
             >
               {price.subtotal}
@@ -902,9 +889,8 @@ function SummaryContent(props: SummaryContentProps) {
           <Flex sx={{ justifyContent: "space-between", alignItems: "center" }}>
             <Text
               sx={{
-                fontSize: "sm",
+                fontSize: "body",
                 color: "paragraph-secondary",
-                lineHeight: "100%",
                 fontWeight: 400
               }}
             >
@@ -919,9 +905,8 @@ function SummaryContent(props: SummaryContentProps) {
             </Text>
             <Text
               sx={{
-                fontSize: "sm",
-                color: "paragraph-secondary",
-                lineHeight: "100%"
+                fontSize: "body",
+                color: "paragraph-secondary"
               }}
             >
               {pricingInfo.recurringPrice.subtotal}
@@ -935,20 +920,18 @@ function SummaryContent(props: SummaryContentProps) {
       <Flex sx={{ justifyContent: "space-between", alignItems: "center" }}>
         <Text
           sx={{
-            fontSize: "md",
+            fontSize: "body",
             fontWeight: 500,
-            color: "heading",
-            lineHeight: "100%"
+            color: "heading"
           }}
         >
           {strings.totalForToday()}
         </Text>
         <Text
           sx={{
-            fontSize: "lg",
+            fontSize: "title",
             fontWeight: 600,
-            color: "heading",
-            lineHeight: "100%"
+            color: "heading"
           }}
         >
           {price.trial_period ? formatPrice(0, price.currency) : price.total}
@@ -982,11 +965,10 @@ function SummaryContent(props: SummaryContentProps) {
             border: "none",
             outline: "none !important",
             bg: "transparent",
-            fontSize: "sm",
+            fontSize: "body",
             color: "paragraph",
             pl: "38px",
-            pr: "85px",
-            lineHeight: "100%"
+            pr: "85px"
           }
         }}
         leftActions={[
@@ -1028,10 +1010,9 @@ function SummaryContent(props: SummaryContentProps) {
               <Button
                 variant="new_accent"
                 sx={{
-                  fontSize: "sm",
-                  fontWeight: 600,
+                  fontSize: "body",
+                  fontWeight: 500,
                   p: "spacing6",
-                  lineHeight: "100%",
                   borderRadius: "radius2"
                 }}
               >

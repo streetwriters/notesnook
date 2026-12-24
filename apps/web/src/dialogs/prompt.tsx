@@ -62,7 +62,7 @@ export const PromptDialog = DialogManager.register(function PromptDialog(
           mt: "spacing6",
           mb: "spacing7",
           input: {
-            fontSize: "sm",
+            fontSize: "body",
             px: "spacing4",
             py: "spacing6"
           }

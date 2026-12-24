@@ -183,7 +183,7 @@ function WelcomeSlide({ loading }: { loading: boolean }) {
             variant="body"
             sx={{
               mt: 4,
-              fontSize: "title",
+              fontSize: "heading",
               color: "paragraph-secondary",
               textAlign: "center",
               animation: "fadeIn 1s ease-out 0.4s both"

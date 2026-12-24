@@ -81,10 +81,9 @@ export function SidebarPlaceholder({
         <Text
           variant="body"
           sx={{
-            fontSize: "md",
-            fontWeight: "heading",
-            color: "heading",
-            lineHeight: 1
+            fontSize: "heading",
+            fontWeight: 500,
+            color: "heading"
           }}
         >
           {title}
@@ -93,9 +92,8 @@ export function SidebarPlaceholder({
           variant="body"
           sx={{
             width: "208px",
-            fontSize: "sm",
-            color: "paragraph",
-            lineHeight: 1.2
+            fontSize: "body",
+            color: "paragraph"
           }}
         >
           {text}
@@ -109,9 +107,8 @@ export function SidebarPlaceholder({
           justifyContent: "center",
           gap: "spacing3",
           color: "accent",
-          fontSize: "sm",
-          fontWeight: 600,
-          lineHeight: 1,
+          fontSize: "body",
+          fontWeight: 500,
           width: "fit-content"
         }}
       >
@@ -231,10 +228,9 @@ export function ListPanePlaceholder({
         <Text
           variant="body"
           sx={{
-            fontSize: "md",
-            fontWeight: 600,
-            color: "heading",
-            lineHeight: 1
+            fontSize: "heading",
+            fontWeight: 500,
+            color: "heading"
           }}
         >
           {title}
@@ -242,9 +238,8 @@ export function ListPanePlaceholder({
         <Text
           sx={{
             maxWidth: "250px",
-            fontSize: "sm",
-            color: "paragraph",
-            lineHeight: 1.2
+            fontSize: "body",
+            color: "paragraph"
           }}
         >
           {description}

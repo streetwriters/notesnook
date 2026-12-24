@@ -58,7 +58,7 @@ export function SessionItem(props: SessionItemProps) {
         sx={{
           variant: "text.truncate",
           color: "paragraph",
-          fontSize: "xs"
+          fontSize: "body"
         }}
       >
         {label}
@@ -69,8 +69,7 @@ export function SessionItem(props: SessionItemProps) {
           alignItems: "center",
           gap: "spacing2",
           color: "paragraph",
-          fontSize: "3xs",
-          lineHeight: 1,
+          fontSize: "caption",
           flexShrink: 0
         }}
       >

@@ -35,9 +35,8 @@ export function StatusPill(props: { label: string }) {
       <CheckSvgIcon size={10} color="accentForeground" />
       <Text
         sx={{
-          fontSize: "3xs",
+          fontSize: "caption",
           fontWeight: 500,
-          lineHeight: 1,
           color: "accentForeground"
         }}
       >

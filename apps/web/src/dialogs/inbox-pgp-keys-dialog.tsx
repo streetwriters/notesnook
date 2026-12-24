@@ -212,12 +212,11 @@ function KeyField(props: {
         input: {
           px: "spacing4",
           py: "spacing6",
-          fontSize: "sm",
-          lineHeight: 1.2,
+          fontSize: "body",
           minHeight: "100px",
           height: value ? "165px" : "100px",
           resize: "vertical",
-          "::placeholder": { fontSize: "xs", color: "paragraph-secondary" }
+          "::placeholder": { fontSize: "body", color: "paragraph-secondary" }
         }
       }}
       placeholder={placeholder}
@@ -272,17 +271,14 @@ function KeyOption(props: {
       <Flex sx={{ flexDirection: "column", gap: "spacing3", flex: 1 }}>
         <Text
           sx={{
-            fontSize: "sm",
+            fontSize: "body",
             fontWeight: 500,
-            lineHeight: 1,
             color: "heading"
           }}
         >
           {title}
         </Text>
-        <Text sx={{ fontSize: "xs", lineHeight: 1, color: "paragraph" }}>
-          {description}
-        </Text>
+        <Text sx={{ fontSize: "body", color: "paragraph" }}>{description}</Text>
       </Flex>
     </Button>
   );

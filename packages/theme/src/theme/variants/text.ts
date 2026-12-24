@@ -18,9 +18,6 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { ThemeUIStyleObject } from "@theme-ui/core";
-import { getLineHeights } from "../font/line-height.js";
-
-const lineHeights = getLineHeights();
 
 const defaultVariant: ThemeUIStyleObject = {
   color: "paragraph",
@@ -32,61 +29,55 @@ const heading: ThemeUIStyleObject = {
   color: "heading",
   fontFamily: "heading",
   fontWeight: "bold",
-  fontSize: "heading"
+  fontSize: "title"
 };
 
 const title: ThemeUIStyleObject = {
   variant: "text.heading",
   color: "heading",
-  fontSize: "title",
-  fontWeight: "bold"
+  fontSize: "heading",
+  fontWeight: 500
 };
 
 const subtitle: ThemeUIStyleObject = {
   variant: "text.heading",
   color: "heading",
-  fontSize: "subtitle",
-  fontWeight: "bold"
+  fontSize: "heading",
+  fontWeight: 500
 };
 
 const body: ThemeUIStyleObject = { variant: "text.default", fontSize: "body" };
 
 const subBody: ThemeUIStyleObject = {
   variant: "text.default",
-  fontSize: "subBody",
+  fontSize: "caption",
   color: "paragraph-secondary"
 };
 
 const error: ThemeUIStyleObject = {
   variant: "text.default",
-  fontSize: "subBody",
+  fontSize: "caption",
   color: "paragraph-error"
 };
 
 const sectionHeading: ThemeUIStyleObject = {
   variant: "text.default",
-  fontSize: "xs",
-  fontWeight: 600,
-  lineHeight: 1,
+  fontSize: "body",
+  fontWeight: 500,
   color: "accent"
 };
 
 const pageHeading: ThemeUIStyleObject = {
   variant: "text.default",
-  fontSize: "lg",
+  fontSize: "title",
   fontWeight: 600,
-  lineHeight: 1,
   color: "heading"
 };
 
 const truncate: ThemeUIStyleObject = {
   overflow: "hidden",
   textOverflow: "ellipsis",
-  whiteSpace: "nowrap",
-  lineHeight: "text",
-  // the taller line box keeps descenders from being clipped; the negative margin
-  // cancels the extra height so the text still takes up 1em in its row
-  marginBlock: `${(lineHeights.single - lineHeights.text) / 2}em`
+  whiteSpace: "nowrap"
 };
 
 export const textVariants = {

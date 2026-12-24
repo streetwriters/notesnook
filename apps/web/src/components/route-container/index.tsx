@@ -268,7 +268,7 @@ function Header(props: RouteContainerProps) {
               sx={{
                 variant: "text.truncate",
                 color: "heading",
-                fontSize: "lg",
+                fontSize: "title",
                 fontWeight: "bold",
                 minWidth: 0
               }}
@@ -320,7 +320,7 @@ function Header(props: RouteContainerProps) {
                     m: 0,
                     p: "spacing4",
                     pl: "spacing10",
-                    fontSize: "xs",
+                    fontSize: "body",
                     color: "paragraph",
                     bg: "background-secondary",
                     borderRadius: "dialog",

@@ -74,9 +74,8 @@ function ErrorBadge({
         borderRadius: "26px",
         px: "spacing3",
         py: "spacing2",
-        fontSize: "3xs",
+        fontSize: "caption",
         fontWeight: 500,
-        lineHeight: 1,
         whiteSpace: "nowrap"
       }}
     >
@@ -178,9 +177,8 @@ function DetailsBox(props: { sections: DetailSection[]; copyText: string }) {
         >
           <Text
             sx={{
-              fontSize: "xs",
+              fontSize: "body",
               fontWeight: 500,
-              lineHeight: 1,
               color: "heading"
             }}
           >
@@ -197,9 +195,8 @@ function DetailsBox(props: { sections: DetailSection[]; copyText: string }) {
                     sx={{
                       width: "25px",
                       flexShrink: 0,
-                      fontSize: "xs",
+                      fontSize: "body",
                       fontWeight: 400,
-                      lineHeight: 1.3,
                       color: "paragraph"
                     }}
                   >
@@ -207,9 +204,8 @@ function DetailsBox(props: { sections: DetailSection[]; copyText: string }) {
                   </Text>
                   <Text
                     sx={{
-                      fontSize: "xs",
+                      fontSize: "body",
                       fontWeight: 400,
-                      lineHeight: 1.3,
                       color: "paragraph",
                       userSelect: "text",
                       overflowWrap: "anywhere"
@@ -223,8 +219,7 @@ function DetailsBox(props: { sections: DetailSection[]; copyText: string }) {
           ) : (
             <Text
               sx={{
-                fontSize: "xs",
-                lineHeight: 1.3,
+                fontSize: "body",
                 color: "paragraph",
                 userSelect: "text",
                 whiteSpace: "pre-wrap",
@@ -273,9 +268,8 @@ function FailedItem(props: FailedItemProps) {
         <Text
           sx={{
             minWidth: 0,
-            fontSize: "md",
-            fontWeight: 600,
-            lineHeight: 1.2,
+            fontSize: "heading",
+            fontWeight: 500,
             color: "heading",
             overflowWrap: "anywhere"
           }}
@@ -298,9 +292,8 @@ function FailedItem(props: FailedItemProps) {
             >
               <Text
                 sx={{
-                  fontSize: "xs",
+                  fontSize: "body",
                   fontWeight: 500,
-                  lineHeight: 1,
                   color: "heading"
                 }}
               >
@@ -334,8 +327,7 @@ function FailedItem(props: FailedItemProps) {
         <ErrorBadge message={message} />
         <Text
           sx={{
-            fontSize: "xs",
-            lineHeight: 1,
+            fontSize: "body",
             color: "paragraph",
             whiteSpace: "nowrap"
           }}
@@ -398,9 +390,8 @@ export const InboxHistoryDialog = DialogManager.register(
                 py: "spacing2",
                 bg: "hover",
                 color: "heading",
-                fontSize: "sm",
+                fontSize: "body",
                 fontWeight: 500,
-                lineHeight: 1,
                 borderRadius: "radius2"
               }}
             >

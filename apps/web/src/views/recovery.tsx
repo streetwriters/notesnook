@@ -320,7 +320,7 @@ function RecoveryMethods(props: BaseRecoveryComponentProps<"methods">) {
                   variant={"body"}
                   sx={{
                     fontWeight: 500,
-                    fontSize: "sm",
+                    fontSize: "body",
                     color: "heading",
                     whiteSpace: "nowrap"
                   }}
@@ -331,9 +331,8 @@ function RecoveryMethods(props: BaseRecoveryComponentProps<"methods">) {
                   variant={"body"}
                   sx={{
                     fontWeight: 400,
-                    fontSize: "xs",
-                    color: "paragraph",
-                    lineHeight: "1.3"
+                    fontSize: "body",
+                    color: "paragraph"
                   }}
                 >
                   {method.description()}
@@ -450,9 +449,8 @@ function RecoveryKeyMethod(props: BaseRecoveryComponentProps<"method:key">) {
           <Text
             sx={{
               color: "heading",
-              fontSize: "sm",
+              fontSize: "body",
               fontWeight: 500,
-              lineHeight: 1,
               textAlign: "left"
             }}
           >
@@ -601,7 +599,7 @@ function Final() {
           >
             <Text
               sx={{
-                fontSize: "md",
+                fontSize: "title",
                 fontWeight: 600,
                 color: "heading",
                 whiteSpace: "nowrap"
@@ -611,11 +609,10 @@ function Final() {
             </Text>
             <Text
               sx={{
-                fontSize: "sm",
+                fontSize: "body",
                 color: "paragraph",
                 fontWeight: 400,
-                textAlign: "center",
-                lineHeight: "1.4"
+                textAlign: "center"
               }}
             >
               {strings.yourPasswordHasBeenUpdated()}
@@ -671,13 +668,13 @@ function AuthenticatedAsCard({ user }: { user: User }) {
             sx={{
               variant: "text.truncate",
               color: "heading",
-              fontSize: "sm",
+              fontSize: "body",
               fontWeight: 500
             }}
           >
             Authenticated as {user.email}
           </Text>
-          <Text sx={{ color: "paragraph", fontSize: "xs", lineHeight: 1 }}>
+          <Text sx={{ color: "paragraph", fontSize: "body" }}>
             {strings.rememberedYourPassword()}
           </Text>
         </Flex>
@@ -689,7 +686,7 @@ function AuthenticatedAsCard({ user }: { user: User }) {
         sx={{
           flexShrink: 0,
           color: "accent",
-          fontSize: "xs",
+          fontSize: "body",
           fontWeight: 500,
           p: 0,
           textDecoration: "none"

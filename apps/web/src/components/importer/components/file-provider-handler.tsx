@@ -213,7 +213,7 @@ export function FileProviderHandler(props: FileProviderHandlerProps) {
             border: "1.5px dashed",
             borderColor: "border",
             borderRadius: "radius2",
-            fontSize: "xs",
+            fontSize: "body",
             textAlign: "center",
             cursor: "pointer",
             bg: isDragActive ? "hover" : "transparent",
@@ -221,12 +221,12 @@ export function FileProviderHandler(props: FileProviderHandlerProps) {
           }}
         >
           <Input {...getInputProps()} />
-          <Text sx={{ fontWeight: 500, lineHeight: 1, color: "heading" }}>
+          <Text sx={{ fontWeight: 500, color: "heading" }}>
             {isDragActive
               ? strings.dropTheFilesHere()
               : strings.dragDropFilesHere()}
           </Text>
-          <Text sx={{ lineHeight: 1.3, color: "paragraph" }}>
+          <Text sx={{ color: "paragraph" }}>
             {strings.onlySupportedExtensions(
               provider?.supportedExtensions.join(", ")
             )}{" "}
@@ -248,9 +248,8 @@ export function FileProviderHandler(props: FileProviderHandlerProps) {
         <Flex variant="card">
           <Text
             sx={{
-              fontSize: "sm",
+              fontSize: "body",
               fontWeight: 500,
-              lineHeight: 1,
               color: "heading"
             }}
           >
@@ -275,8 +274,7 @@ export function FileProviderHandler(props: FileProviderHandlerProps) {
                   alignItems: "center",
                   justifyContent: "space-between",
                   gap: "spacing4",
-                  fontSize: "xs",
-                  lineHeight: 1.3,
+                  fontSize: "body",
                   cursor: "pointer",
                   ":hover": { bg: "hover" }
                 }}
@@ -296,14 +294,13 @@ export function FileProviderHandler(props: FileProviderHandlerProps) {
               </Flex>
             ))}
           </Flex>
-          <Text sx={{ fontSize: "xs", lineHeight: 1.3, color: "paragraph" }}>
+          <Text sx={{ fontSize: "body", color: "paragraph" }}>
             {strings.freeSpaceWarning(totalSize)}
           </Text>
           {provider.requiresNetwork ? (
             <Box
               sx={{
-                fontSize: "xs",
-                lineHeight: 1.3,
+                fontSize: "body",
                 color: "paragraph-error",
                 bg: "background-error",
                 border: "1px solid",

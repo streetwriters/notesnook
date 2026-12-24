@@ -70,8 +70,7 @@ export function SpellCheckerLanguages() {
           boxSizing: "border-box",
           px: "spacing4",
           py: "spacing6",
-          fontSize: "sm",
-          lineHeight: 1,
+          fontSize: "body",
           bg: "background-secondary",
           border: "none",
           borderRadius: "radius2",
@@ -124,8 +123,7 @@ export function SpellCheckerLanguages() {
                   <Text
                     variant="body"
                     sx={{
-                      fontSize: "sm",
-                      lineHeight: 1,
+                      fontSize: "body",
                       color: checked
                         ? "paragraph-selected"
                         : "paragraph-secondary"

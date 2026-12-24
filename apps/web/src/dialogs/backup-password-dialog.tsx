@@ -25,7 +25,7 @@ import { Button } from "@notesnook/ui";
 import { BaseDialogProps, DialogManager } from "../common/dialog-manager";
 import { strings } from "@notesnook/intl";
 
-const inputStyle = { px: "spacing4", py: "spacing6", fontSize: "sm" };
+const inputStyle = { px: "spacing4", py: "spacing6", fontSize: "body" };
 
 export type BackupPasswordDialogProps = BaseDialogProps<boolean> & {
   validate: (outputs: {
@@ -124,7 +124,7 @@ export const BackupPasswordDialog = DialogManager.register(
           </Box>
           <Button
             variant="anchor"
-            sx={{ alignSelf: "flex-start", fontSize: "xs" }}
+            sx={{ alignSelf: "flex-start", fontSize: "body" }}
             onClick={() => setIsEncryptionKey((s) => !s)}
           >
             {isEncryptionKey ? "Use password" : strings.useEncryptionKey()}

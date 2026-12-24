@@ -91,7 +91,7 @@ function Tags() {
             flex: 1,
             minWidth: 0,
             p: 0,
-            fontSize: "xs",
+            fontSize: "body",
             color: "paragraph"
           }}
           onChange={debounce(async (e) => {

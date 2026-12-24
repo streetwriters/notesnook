@@ -173,9 +173,8 @@ export const ConfirmDialog = DialogManager.register(function ConfirmDialog(
                 id={id}
                 sx={{
                   fontFamily: "body",
-                  fontSize: "xs",
+                  fontSize: "body",
                   color: "paragraph",
-                  lineHeight: 1,
                   display: "flex",
                   alignItems: "center",
                   gap: "spacing3"

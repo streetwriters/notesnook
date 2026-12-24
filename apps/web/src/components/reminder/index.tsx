@@ -139,7 +139,7 @@ function Reminder(props: ReminderProps) {
                 sx={{
                   variant: "text.truncate",
                   color: "heading",
-                  fontSize: compact ? "xs" : "sm",
+                  fontSize: "body",
                   fontWeight: compact ? 400 : 600,
                   textDecoration: completed ? "line-through" : "none"
                 }}
@@ -198,7 +198,7 @@ function Reminder(props: ReminderProps) {
               variant: "text.truncate",
               ml: "spacing8",
               color: "paragraph",
-              fontSize: "xs"
+              fontSize: "body"
             }}
           >
             {reminder.description}
@@ -250,7 +250,7 @@ function Reminder(props: ReminderProps) {
             sx={{
               color:
                 group === "Past" ? "paragraph-error" : "paragraph-secondary",
-              fontSize: "3xs",
+              fontSize: "caption",
               textDecoration: completed ? "line-through" : "none"
             }}
           >
@@ -262,7 +262,7 @@ function Reminder(props: ReminderProps) {
               sx={{ alignItems: "center", gap: "spacing3", width: "100%" }}
             >
               <ArrowsClockwise size={11} color="icon-secondary" />
-              <Text sx={{ color: "paragraph-secondary", fontSize: "3xs" }}>
+              <Text sx={{ color: "paragraph-secondary", fontSize: "caption" }}>
                 {getReminderRepeatText(
                   reminder.recurringMode,
                   reminder.selectedDays || [],
@@ -273,7 +273,7 @@ function Reminder(props: ReminderProps) {
             </Flex>
           )}
           {completed && reminder.completedAt && (
-            <Text sx={{ color: "paragraph-secondary", fontSize: "3xs" }}>
+            <Text sx={{ color: "paragraph-secondary", fontSize: "caption" }}>
               {strings.completed()}:{" "}
               {formatDate(reminder.completedAt, {
                 dateFormat: "ddd, MMM D",

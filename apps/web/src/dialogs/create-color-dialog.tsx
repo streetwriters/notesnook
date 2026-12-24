@@ -85,7 +85,7 @@ export const CreateColorDialog = DialogManager.register(
             data-test-id="title-input"
             sx={{
               input: {
-                fontSize: "sm",
+                fontSize: "body",
                 px: "spacing4",
                 py: "spacing6"
               }
@@ -169,7 +169,7 @@ export const CreateColorDialog = DialogManager.register(
             ]}
             sx={{
               input: {
-                fontSize: "sm",
+                fontSize: "body",
                 px: "spacing4",
                 py: "spacing6"
               }

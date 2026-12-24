@@ -44,9 +44,8 @@ export function LogsBox(props: { logs: LogMessage[]; failed?: boolean }) {
     >
       <Text
         sx={{
-          fontSize: "sm",
+          fontSize: "body",
           fontWeight: 500,
-          lineHeight: 1,
           color: "heading"
         }}
       >
@@ -59,8 +58,7 @@ export function LogsBox(props: { logs: LogMessage[]; failed?: boolean }) {
             flexDirection: "column",
             gap: "spacing2",
             maxHeight: 250,
-            fontSize: failed ? "xxs" : "xs",
-            lineHeight: 1,
+            fontSize: "body",
             color: failed ? "paragraph-secondary" : "paragraph",
             whiteSpace: "pre-wrap"
           }}

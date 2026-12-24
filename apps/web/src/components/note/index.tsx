@@ -184,8 +184,8 @@ function Note(props: NoteProps) {
               variant: "text.truncate",
               color: "heading",
               minWidth: 0,
-              fontWeight: 600,
-              fontSize: compact ? "xs" : "sm"
+              fontWeight: compact ? 500 : 600,
+              fontSize: compact ? "caption" : "body"
             }}
           >
             {note.title}
@@ -257,8 +257,8 @@ function Note(props: NoteProps) {
               <TimeAgo
                 sx={{
                   color: "paragraph-secondary",
-                  fontSize: "3xs",
-                  fontWeight: "medium",
+                  fontSize: "caption",
+                  fontWeight: 400,
                   whiteSpace: "nowrap"
                 }}
                 live={true}
@@ -286,8 +286,8 @@ function Note(props: NoteProps) {
                 <Text
                   sx={{
                     color: "paragraph-secondary",
-                    fontSize: "3xs",
-                    fontWeight: "medium"
+                    fontSize: "caption",
+                    fontWeight: 400
                   }}
                 >
                   {formatDate(date, { type: "date", dateFormat })}
@@ -981,7 +981,7 @@ function getMetadataItems(props: {
         sx={{ alignItems: "center", gap: "spacing1" }}
       >
         <NoteLink size={14} color="icon" />
-        <Text sx={{ color: "heading", fontSize: "xs" }}>
+        <Text sx={{ color: "heading", fontSize: "body" }}>
           {attachments.total}
         </Text>
       </Flex>
@@ -993,7 +993,7 @@ function getMetadataItems(props: {
         sx={{ alignItems: "center", gap: "spacing1" }}
       >
         <AttachmentError size={13} color="icon-error" />
-        <Text sx={{ color: "paragraph", fontSize: "xs" }}>
+        <Text sx={{ color: "paragraph", fontSize: "body" }}>
           {attachments.failed}
         </Text>
       </Flex>

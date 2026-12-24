@@ -96,7 +96,7 @@ export function NotebookHeader(props: {
               sx={{
                 variant: "text.truncate",
                 minWidth: 0,
-                fontSize: "md",
+                fontSize: "heading",
                 fontWeight: 500,
                 color: "heading"
               }}
@@ -107,9 +107,8 @@ export function NotebookHeader(props: {
           {notebook.description && (
             <Text
               sx={{
-                fontSize: "3xs",
+                fontSize: "caption",
                 fontWeight: 400,
-                lineHeight: "text",
                 color: "paragraph"
               }}
             >
@@ -121,11 +120,11 @@ export function NotebookHeader(props: {
       <Flex sx={{ alignItems: "center", justifyContent: "space-between" }}>
         <Flex sx={{ alignItems: "center", gap: "spacing2" }}>
           <NoteCalendar size={13} color="icon-secondary" />
-          <Text sx={{ fontSize: "3xs", color: "paragraph" }}>
+          <Text sx={{ fontSize: "caption", color: "paragraph" }}>
             {formatDate(notebook.dateEdited, { type: "date", dateFormat })}
           </Text>
-          <Text sx={{ fontSize: "3xs", color: "icon-disabled" }}>•</Text>
-          <Text sx={{ fontSize: "3xs", color: "paragraph" }}>
+          <Text sx={{ fontSize: "caption", color: "icon-disabled" }}>•</Text>
+          <Text sx={{ fontSize: "caption", color: "paragraph" }}>
             {strings.notes(totalNotes || 0)}
           </Text>
         </Flex>
@@ -239,7 +238,7 @@ function CrumbText(props: { text: string; onClick: () => void }) {
     <Text
       sx={{
         variant: "text.truncate",
-        fontSize: "3xs",
+        fontSize: "caption",
         textDecoration: "none",
         color: "paragraph-secondary",
         cursor: "pointer",

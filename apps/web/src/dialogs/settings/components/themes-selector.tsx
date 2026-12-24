@@ -159,9 +159,8 @@ function ThemesList() {
         <Text
           variant="body"
           sx={{
-            fontSize: "sm",
+            fontSize: "body",
             fontWeight: 500,
-            lineHeight: 1,
             color: "heading"
           }}
         >
@@ -180,7 +179,7 @@ function ThemesList() {
               py: "spacing6",
               pr: "spacing4",
               pl: "spacing10",
-              fontSize: "xs",
+              fontSize: "body",
               color: "paragraph",
               bg: "background-secondary",
               borderRadius: "dialog",
@@ -217,9 +216,8 @@ function ThemesList() {
                   px: "spacing4",
                   py: "spacing5",
                   flexShrink: 0,
-                  fontSize: "sm",
+                  fontSize: "body",
                   fontWeight: isSelected ? 500 : 400,
-                  lineHeight: 1,
                   border: "1px solid",
                   borderColor: isSelected ? "transparent" : "border",
                   bg: isSelected ? "background-selected" : "transparent",
@@ -263,9 +261,8 @@ function ThemesList() {
             px: "spacing4",
             py: "spacing5",
             flexShrink: 0,
-            fontSize: "sm",
-            fontWeight: 600,
-            lineHeight: 1,
+            fontSize: "body",
+            fontWeight: 500,
             borderRadius: "radius2",
             border: "none"
           }}
@@ -393,7 +390,7 @@ function ThemeItem(props: ThemeItemProps) {
             variant="body"
             sx={{
               variant: "text.truncate",
-              fontSize: "md",
+              fontSize: "heading",
               fontWeight: 500,
               color: "heading"
             }}
@@ -404,13 +401,13 @@ function ThemeItem(props: ThemeItemProps) {
             variant="body"
             sx={{
               variant: "text.truncate",
-              fontSize: "xs",
+              fontSize: "body",
               color: "paragraph"
             }}
           >
             {theme.authors[0].name}
           </Text>
-          <Text variant="body" sx={{ fontSize: "xs", color: "paragraph" }}>
+          <Text variant="body" sx={{ fontSize: "body", color: "paragraph" }}>
             {theme.colorScheme === "dark" ? strings.dark() : strings.light()}
             &nbsp;
             {theme.totalInstalls
@@ -428,9 +425,8 @@ function ThemeItem(props: ThemeItemProps) {
               flexShrink: 0,
               px: "spacing4",
               py: "spacing5",
-              fontSize: "sm",
-              fontWeight: 600,
-              lineHeight: 1,
+              fontSize: "body",
+              fontWeight: 500,
               borderRadius: "radius2",
               border: "none"
             }}

@@ -201,7 +201,7 @@ export function PlansList(props: PlansListProps) {
               border: "none",
               borderRadius: "8px",
               p: "spacing6",
-              fontSize: "md"
+              fontSize: "body"
             }}
             onClick={() => setPeriod(id as Period)}
           >
@@ -214,9 +214,8 @@ export function PlansList(props: PlansListProps) {
                   px: "spacing2",
                   py: "spacing1",
                   color: "accentForeground",
-                  fontSize: "subtitle",
-                  fontWeight: "normal",
-                  lineHeight: "1"
+                  fontSize: "caption",
+                  fontWeight: "normal"
                 }}
               >
                 -20%
@@ -274,9 +273,8 @@ export function PlansList(props: PlansListProps) {
               <Text
                 sx={{
                   color: "heading",
-                  fontSize: "lg",
-                  fontWeight: 600,
-                  lineHeight: 1
+                  fontSize: "title",
+                  fontWeight: 600
                 }}
               >
                 {strings.cancelAnytimeShort()}
@@ -284,9 +282,8 @@ export function PlansList(props: PlansListProps) {
               <Text
                 sx={{
                   color: "paragraph",
-                  fontSize: "sm",
-                  fontWeight: 400,
-                  lineHeight: 1
+                  fontSize: "body",
+                  fontWeight: 400
                 }}
               >
                 {strings.moneyBackGuarantee14Days()}
@@ -305,9 +302,8 @@ export function PlansList(props: PlansListProps) {
             <Text
               sx={{
                 color: "heading-secondary",
-                fontSize: "sm",
-                fontWeight: 600,
-                lineHeight: 1,
+                fontSize: "body",
+                fontWeight: 500,
                 whiteSpace: "nowrap"
               }}
             >
@@ -426,7 +422,7 @@ export function Footer() {
             variant="heading"
             id="compare-plans"
             sx={{
-              fontSize: "2xl",
+              fontSize: "title",
               textAlign: "center"
             }}
           >
@@ -435,10 +431,9 @@ export function Footer() {
           <Text
             variant="body"
             sx={{
-              fontSize: "sm",
+              fontSize: "body",
               color: "paragraph",
-              textAlign: "center",
-              lineHeight: "1.5"
+              textAlign: "center"
             }}
           >
             {strings.faqDescription()}
@@ -457,13 +452,12 @@ export function Footer() {
               title={faq.question()}
               isClosed={index !== 0}
               variant="faq"
-              titleSx={{ fontSize: "lg" }}
+              titleSx={{ fontSize: "heading", fontWeight: 500 }}
             >
               <Text
                 sx={{
-                  fontSize: "sm",
-                  color: "paragraph",
-                  lineHeight: "1.5"
+                  fontSize: "body",
+                  color: "paragraph"
                 }}
               >
                 {faq.answer()}
@@ -492,9 +486,9 @@ function RecurringPricing(props: PricingProps) {
       <Text
         sx={{
           textDecorationLine: hasDiscount ? "line-through" : "none",
-          fontSize: "md",
-          color: isDialog ? "heading-secondary" : "paragraph-secondary",
-          ...(isDialog ? { fontWeight: 500, lineHeight: 1 } : {})
+          fontSize: "body",
+          fontWeight: 500,
+          color: isDialog ? "heading-secondary" : "paragraph-secondary"
         }}
       >
         {hasDiscount ? (
@@ -511,9 +505,8 @@ function RecurringPricing(props: PricingProps) {
         as="span"
         sx={{
           fontWeight: isDialog ? 600 : "bold",
-          fontSize: "xl",
-          color: "heading",
-          ...(isDialog ? { lineHeight: 1 } : {})
+          fontSize: "title",
+          color: "heading"
         }}
       >
         {getCurrencySymbol(plan.currency)}
@@ -524,7 +517,7 @@ function RecurringPricing(props: PricingProps) {
           <Text
             as="span"
             sx={{
-              fontSize: "sm",
+              fontSize: "body",
               color: isDialog ? "paragraph" : "paragraph-secondary",
               fontWeight: 400
             }}
@@ -538,10 +531,9 @@ function RecurringPricing(props: PricingProps) {
       <Text
         as="div"
         sx={{
-          fontSize: "sm",
+          fontSize: "body",
           color: isDialog ? "paragraph" : "paragraph-secondary",
-          fontWeight: 400,
-          ...(isDialog ? { lineHeight: 1 } : {})
+          fontWeight: 400
         }}
       >
         {isZero
@@ -566,13 +558,17 @@ function OneTimePricing(props: PricingProps) {
   const { plan } = props;
   return (
     <>
-      <Text as="div" sx={{ fontSize: "lg", fontWeight: 600 }}>
+      <Text as="div" sx={{ fontSize: "title", fontWeight: 600 }}>
         {getCurrencySymbol(plan.currency)}
         {plan.price.gross}
       </Text>
       <Text
         as="div"
-        sx={{ fontSize: "md", fontWeight: 400, color: "paragraph-secondary" }}
+        sx={{
+          fontSize: "heading",
+          fontWeight: 400,
+          color: "paragraph-secondary"
+        }}
       >
         {formatOneTimePeriod(plan.period)}
       </Text>
@@ -636,9 +632,8 @@ export function ComparePlans(props: ComparePlansProps = {}) {
             variant="body"
             sx={{
               fontWeight: isDialog ? 500 : 600,
-              fontSize: isDialog ? "xs" : "lg",
-              color: "heading",
-              ...(isDialog ? { lineHeight: 1.2 } : {})
+              fontSize: "body",
+              color: "heading"
             }}
           >
             Features
@@ -658,9 +653,8 @@ export function ComparePlans(props: ComparePlansProps = {}) {
               variant="body"
               sx={{
                 fontWeight: isDialog ? 500 : 600,
-                fontSize: isDialog ? "xs" : "lg",
-                color: "heading",
-                ...(isDialog ? { lineHeight: 1.2 } : {})
+                fontSize: "body",
+                color: "heading"
               }}
             >
               {PLAN_METADATA[plan].title}
@@ -693,9 +687,8 @@ export function ComparePlans(props: ComparePlansProps = {}) {
               variant="body"
               sx={{
                 fontWeight: isDialog ? 400 : 500,
-                fontSize: isDialog ? "xs" : "md",
-                color: isDialog ? "paragraph" : "heading",
-                ...(isDialog ? { lineHeight: 1 } : {})
+                fontSize: "body",
+                color: isDialog ? "paragraph" : "heading"
               }}
             >
               {feature[0]}
@@ -718,9 +711,8 @@ export function ComparePlans(props: ComparePlansProps = {}) {
                   <Text
                     variant="body"
                     sx={{
-                      fontSize: isDialog ? "sm" : "18px",
-                      color: "paragraph",
-                      ...(isDialog ? { lineHeight: 1 } : {})
+                      fontSize: "body",
+                      color: "paragraph"
                     }}
                   >
                     -
@@ -730,9 +722,8 @@ export function ComparePlans(props: ComparePlansProps = {}) {
                 <Text
                   variant="body"
                   sx={{
-                    fontSize: isDialog ? "sm" : "18px",
-                    color: "paragraph",
-                    ...(isDialog ? { lineHeight: 1 } : {})
+                    fontSize: "body",
+                    color: "paragraph"
                   }}
                 >
                   ∞
@@ -741,9 +732,8 @@ export function ComparePlans(props: ComparePlansProps = {}) {
                 <Text
                   variant="body"
                   sx={{
-                    fontSize: isDialog ? "xs" : "sm",
-                    color: "paragraph",
-                    ...(isDialog ? { lineHeight: 1 } : {})
+                    fontSize: "body",
+                    color: "paragraph"
                   }}
                 >
                   {limit.caption}
@@ -793,9 +783,8 @@ export function ComparePlans(props: ComparePlansProps = {}) {
             <Flex sx={{ flexDirection: "column", gap: "spacing4" }}>
               <Text
                 sx={{
-                  fontSize: "lg",
+                  fontSize: "title",
                   fontWeight: 600,
-                  lineHeight: 1,
                   color: "heading"
                 }}
               >
@@ -803,9 +792,8 @@ export function ComparePlans(props: ComparePlansProps = {}) {
               </Text>
               <Text
                 sx={{
-                  fontSize: "md",
+                  fontSize: "body",
                   fontWeight: 400,
-                  lineHeight: 1,
                   color: "paragraph"
                 }}
               >
@@ -895,7 +883,7 @@ export function ComparePlans(props: ComparePlansProps = {}) {
       >
         <Text
           sx={{
-            fontSize: "2xl",
+            fontSize: "title",
             textAlign: "center",
             color: "heading",
             fontWeight: 600
@@ -906,11 +894,10 @@ export function ComparePlans(props: ComparePlansProps = {}) {
         </Text>
         <Text
           sx={{
-            fontSize: "sm",
+            fontSize: "body",
             fontWeight: 400,
             color: "paragraph",
             textAlign: "center",
-            lineHeight: "1.5",
             maxWidth: 712
           }}
         >
@@ -998,11 +985,10 @@ export function TestimonialsCarousel() {
         <Text
           variant="heading"
           sx={{
-            fontSize: "2xl",
+            fontSize: "title",
             textAlign: "center",
             color: "heading",
-            fontWeight: 600,
-            lineHeight: "100%"
+            fontWeight: 600
           }}
         >
           Testimonials
@@ -1010,11 +996,10 @@ export function TestimonialsCarousel() {
         <Text
           variant="body"
           sx={{
-            fontSize: "sm",
+            fontSize: "body",
             color: "paragraph",
             textAlign: "center",
-            maxWidth: 689,
-            lineHeight: "1.5"
+            maxWidth: 689
           }}
         >
           {strings.testimonialsDescription()}
@@ -1105,9 +1090,8 @@ export function TestimonialsCarousel() {
                     <Text
                       variant="heading"
                       sx={{
-                        fontSize: "xl",
+                        fontSize: "title",
                         fontWeight: 600,
-                        lineHeight: "100%",
                         color: "heading"
                       }}
                     >
@@ -1115,10 +1099,8 @@ export function TestimonialsCarousel() {
                     </Text>
                     <Text
                       sx={{
-                        fontSize: 14,
+                        fontSize: "caption",
                         color: "paragraph",
-                        lineHeight: "1.3",
-                        letterSpacing: "-0.14px",
                         fontWeight: 400
                       }}
                     >
@@ -1128,9 +1110,8 @@ export function TestimonialsCarousel() {
                 </Flex>
                 <Text
                   sx={{
-                    fontSize: "sm",
+                    fontSize: "body",
                     color: "paragraph",
-                    lineHeight: "1.7",
                     fontWeight: 400
                   }}
                 >
@@ -1324,9 +1305,8 @@ function CancelInfoCard(props: CancelInfoCardProps) {
           <Text
             sx={{
               color: "heading",
-              fontSize: "sm",
+              fontSize: "body",
               fontWeight: 500,
-              lineHeight: 1,
               whiteSpace: "nowrap"
             }}
           >
@@ -1335,9 +1315,8 @@ function CancelInfoCard(props: CancelInfoCardProps) {
           <Text
             sx={{
               color: "paragraph",
-              fontSize: "sm",
-              fontWeight: 400,
-              lineHeight: 1.4
+              fontSize: "body",
+              fontWeight: 400
             }}
           >
             {props.description}
@@ -1409,8 +1388,8 @@ function PlanCard({
             <Text
               variant="heading"
               sx={{
-                fontSize: "xl",
-                ...(isDialog ? { fontWeight: 600, lineHeight: 1 } : {})
+                fontSize: "title",
+                ...(isDialog ? { fontWeight: 600 } : {})
               }}
               data-test-id="title"
             >
@@ -1425,8 +1404,8 @@ function PlanCard({
                   px: "spacing3",
                   py: "spacing2",
                   color: "accentForeground",
-                  fontSize: isDialog ? "subtitle" : "sm",
-                  lineHeight: "100%"
+                  fontSize: "caption",
+                  fontWeight: plan.discount?.type === "regional" ? 400 : 500
                 }}
               >
                 {plan.discount?.type === "regional"
@@ -1437,10 +1416,9 @@ function PlanCard({
           </Flex>
           <Text
             sx={{
-              fontSize: "sm",
+              fontSize: "body",
               color: "paragraph",
-              fontWeight: "normal",
-              ...(isDialog ? { lineHeight: 1 } : {})
+              fontWeight: "normal"
             }}
           >
             {metadata.subtitle}
@@ -1480,10 +1458,9 @@ function PlanCard({
                   <FeatureIcon id={feature.id} />
                   <Text
                     sx={{
-                      fontSize: "md",
+                      fontSize: "body",
                       color: "paragraph",
-                      fontWeight: "normal",
-                      ...(isDialog ? { lineHeight: 1 } : {})
+                      fontWeight: "normal"
                     }}
                   >
                     {feature.title}
@@ -1491,10 +1468,9 @@ function PlanCard({
                 </Flex>
                 <Text
                   sx={{
-                    fontSize: isDialog ? "md" : "sm",
-                    fontWeight: isDialog ? 600 : "bold",
-                    color: "paragraph",
-                    ...(isDialog ? { lineHeight: 1 } : {})
+                    fontSize: "body",
+                    fontWeight: 600,
+                    color: "paragraph"
                   }}
                 >
                   <FeatureCaption caption={caption} />
@@ -1521,15 +1497,14 @@ function PlanCard({
           onClick={() => onPlanSelected(plan)}
           sx={{
             width: "100%",
-            ...(!isDialog ? { fontSize: "md" } : {}),
+            fontSize: "body",
             ...(isDialog
               ? {
                   mt: "auto",
-                  fontWeight: 600,
-                  lineHeight: 1,
+                  fontWeight: 500,
                   ...(isHighlighted
-                    ? { fontSize: "sm", px: "spacing4", py: "spacing5" }
-                    : { fontSize: "md", px: "spacing5", py: "spacing6" })
+                    ? { px: "spacing4", py: "spacing5" }
+                    : { px: "spacing5", py: "spacing6" })
                 }
               : {})
           }}

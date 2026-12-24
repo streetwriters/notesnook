@@ -244,7 +244,7 @@ export function OpenLink(props: ToolProps) {
         <LinkTypeIcon type={linkData.type} metadata={linkData.metadata} />
       )}
       {loading ? (
-        <Text sx={{ fontSize: "subBody" }}>{strings.loading()}</Text>
+        <Text sx={{ fontSize: "caption" }}>{strings.loading()}</Text>
       ) : (
         <Link
           href={href}
@@ -257,7 +257,7 @@ export function OpenLink(props: ToolProps) {
           variant="body"
           sx={{
             variant: "text.truncate",
-            fontSize: "subBody",
+            fontSize: "caption",
             fontFamily: "body",
             mr: 4,
             color: "accent",

@@ -153,8 +153,7 @@ export function PdfPreview(props: PdfPreviewProps) {
                       outline: "none",
                       fontFamily: "body",
                       fontWeight: 500,
-                      fontSize: "3xs",
-                      lineHeight: 1,
+                      fontSize: "caption",
                       color: "paragraph-selected",
                       textAlign: "left",
                       WebkitAppRegion: "no-drag",
@@ -208,9 +207,8 @@ export function PdfPreview(props: PdfPreviewProps) {
                         <Text
                           sx={{
                             fontFamily: "body",
-                            fontSize: "3xs",
+                            fontSize: "caption",
                             fontWeight: 500,
-                            lineHeight: 1,
                             color: "icon-secondary"
                           }}
                         >
@@ -249,9 +247,8 @@ export function PdfPreview(props: PdfPreviewProps) {
                       <Text
                         sx={{
                           fontFamily: "body",
-                          fontSize: "xs",
+                          fontSize: "body",
                           fontWeight: 400,
-                          lineHeight: 1,
                           color: "paragraph"
                         }}
                       >{`${Math.round(props.scale * 100)}%`}</Text>
@@ -583,8 +580,7 @@ function SearchPopover(props: SearchPopoverProps) {
               outline: "none",
               bg: "transparent",
               fontFamily: "body",
-              fontSize: "xxs",
-              lineHeight: 1,
+              fontSize: "body",
               color: "heading",
               ":focus": { outline: "none" },
               ":hover:not(:focus)": { outline: "none" }
@@ -599,9 +595,8 @@ function SearchPopover(props: SearchPopoverProps) {
               <Text
                 sx={{
                   fontFamily: "body",
-                  fontSize: "3xs",
+                  fontSize: "caption",
                   fontWeight: 500,
-                  lineHeight: 1,
                   color: "icon-secondary"
                 }}
               >
@@ -706,8 +701,7 @@ function SearchOption(props: {
       <Text
         sx={{
           fontFamily: "body",
-          fontSize: "xxs",
-          lineHeight: 1,
+          fontSize: "body",
           color: "paragraph"
         }}
       >

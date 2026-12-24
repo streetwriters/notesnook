@@ -82,8 +82,7 @@ function TableOfContents(props: TableOfContentsProps) {
           <Text
             sx={{
               color: "paragraph-secondary",
-              fontSize: "xs",
-              lineHeight: "100%"
+              fontSize: "body"
             }}
           >
             {strings.noHeadingsFound()}.
@@ -202,7 +201,7 @@ function TableOfContents(props: TableOfContentsProps) {
                     <Circle size={5} color="icon" />
                   </Flex>
                 )}
-                <Text as="p" sx={{ fontSize: "xs", color: "paragraph" }}>
+                <Text as="p" sx={{ fontSize: "body", color: "paragraph" }}>
                   {item.data.title}
                 </Text>
               </Button>

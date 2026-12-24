@@ -347,9 +347,8 @@ function ChooseAuthenticator(props: ChooseAuthenticatorProps) {
                 <Text
                   variant={"body"}
                   sx={{
-                    fontSize: "sm",
+                    fontSize: "body",
                     fontWeight: 500,
-                    lineHeight: 1,
                     color: "heading"
                   }}
                 >
@@ -368,9 +367,8 @@ function ChooseAuthenticator(props: ChooseAuthenticatorProps) {
                       px: "spacing2",
                       py: "spacing1",
                       borderRadius: "50px",
-                      fontSize: "3xs",
-                      fontWeight: 500,
-                      lineHeight: 1
+                      fontSize: "caption",
+                      fontWeight: 500
                     }}
                   >
                     {strings.recommended()}
@@ -380,7 +378,7 @@ function ChooseAuthenticator(props: ChooseAuthenticatorProps) {
               <Text
                 as="div"
                 variant="body"
-                sx={{ fontSize: "xs", lineHeight: 1, color: "paragraph" }}
+                sx={{ fontSize: "body", color: "paragraph" }}
               >
                 {auth.subtitle}
               </Text>
@@ -491,9 +489,8 @@ function SetupAuthenticatorApp(props: SetupAuthenticatorProps) {
           <Text
             variant={"body"}
             sx={{
-              fontSize: "xs",
+              fontSize: "body",
               fontWeight: 600,
-              lineHeight: 1.3,
               color: "paragraph-secondary"
             }}
           >{`${strings.scanQrError()}:`}</Text>
@@ -513,8 +510,7 @@ function SetupAuthenticatorApp(props: SetupAuthenticatorProps) {
                 flex: 1,
                 overflowWrap: "anywhere",
                 color: "placeholder",
-                fontSize: "xs",
-                lineHeight: 1
+                fontSize: "body"
               }}
             >
               {authenticatorDetails.sharedKey ? (
@@ -532,9 +528,8 @@ function SetupAuthenticatorApp(props: SetupAuthenticatorProps) {
                 alignItems: "center",
                 gap: "spacing3",
                 cursor: "pointer",
-                fontSize: "sm",
-                fontWeight: 600,
-                lineHeight: 1,
+                fontSize: "body",
+                fontWeight: 500,
                 color: "accent",
                 overflow: "visible"
               }}
@@ -591,8 +586,7 @@ function SetupEmail(props: SetupAuthenticatorProps) {
         <Text
           sx={{
             flex: 1,
-            fontSize: "sm",
-            lineHeight: 1,
+            fontSize: "body",
             color: "paragraph"
           }}
         >
@@ -606,9 +600,8 @@ function SetupEmail(props: SetupAuthenticatorProps) {
             fontFamily: "body",
             alignItems: "center",
             cursor: "pointer",
-            fontSize: "sm",
-            fontWeight: 600,
-            lineHeight: 1,
+            fontSize: "body",
+            fontWeight: 500,
             color: "accent",
             ":disabled": { cursor: "default", opacity: 0.7 }
           }}
@@ -662,7 +655,7 @@ function SetupSMS(props: SetupAuthenticatorProps) {
         autoFocus
         required
         styles={{
-          input: { flex: 1, px: "spacing4", py: "spacing6", fontSize: "sm" }
+          input: { flex: 1, px: "spacing4", py: "spacing6", fontSize: "body" }
         }}
         placeholder={"+1234567890"}
         onChange={() => {
@@ -683,7 +676,7 @@ function SetupSMS(props: SetupAuthenticatorProps) {
           component: (
             <Text
               variant={"body"}
-              sx={{ fontSize: "sm", fontWeight: 600, color: "accent" }}
+              sx={{ fontSize: "body", fontWeight: 600, color: "accent" }}
             >
               {isSending ? (
                 <Loading size={15} />
@@ -735,9 +728,8 @@ const recoveryActionSx: RestrictedSxProp = {
   borderRadius: "radius2",
   cursor: "pointer",
 
-  fontSize: "xs",
-  fontWeight: 600,
-  lineHeight: 1,
+  fontSize: "body",
+  fontWeight: 500,
   color: "buttonForeground-secondary",
   ":hover": { bg: "hover" }
 };
@@ -833,8 +825,7 @@ function BackupRecoveryCodes(props: TwoFactorEnabledProps) {
             variant={"body"}
             sx={{
               textAlign: "center",
-              fontSize: "xs",
-              lineHeight: 1.2,
+              fontSize: "body",
               color: "heading"
             }}
           >
@@ -911,7 +902,7 @@ function Fallback2FAEnabled(props: Fallback2FAEnabledProps) {
       <Text
         variant={"heading"}
         mt={2}
-        sx={{ fontSize: "subheading", textAlign: "center" }}
+        sx={{ fontSize: "title", textAlign: "center" }}
       >
         {strings.fallbackMethodEnabled()}
       </Text>
@@ -981,18 +972,14 @@ function VerifyAuthenticatorForm(props: VerifyAuthenticatorFormProps) {
           <Text
             variant="body"
             sx={{
-              fontSize: "sm",
+              fontSize: "body",
               fontWeight: 500,
-              lineHeight: 1,
               color: "heading"
             }}
           >
             {strings.enterSixDigitCode()}
           </Text>
-          <Text
-            variant="body"
-            sx={{ fontSize: "xs", lineHeight: 1, color: "paragraph" }}
-          >
+          <Text variant="body" sx={{ fontSize: "body", color: "paragraph" }}>
             {codeHelpText}
           </Text>
         </Flex>

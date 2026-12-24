@@ -137,9 +137,8 @@ export const UpgradeDialog = DialogManager.register(function UpgradeDialog(
               <Text
                 className="selectable"
                 sx={{
-                  fontSize: "sm",
+                  fontSize: "body",
                   fontWeight: 400,
-                  lineHeight: 1,
                   color: "paragraph-error"
                 }}
               >
@@ -151,9 +150,8 @@ export const UpgradeDialog = DialogManager.register(function UpgradeDialog(
             <Text
               data-test-id="dialog-title"
               sx={{
-                fontSize: "lg",
+                fontSize: "title",
                 fontWeight: 600,
-                lineHeight: 1.4,
                 color: "heading"
               }}
             >
@@ -161,9 +159,8 @@ export const UpgradeDialog = DialogManager.register(function UpgradeDialog(
             </Text>
             <Text
               sx={{
-                fontSize: "sm",
+                fontSize: "body",
                 fontWeight: 400,
-                lineHeight: 1,
                 color: "paragraph"
               }}
             >
@@ -184,9 +181,8 @@ export const UpgradeDialog = DialogManager.register(function UpgradeDialog(
             >
               <Text
                 sx={{
-                  fontSize: "md",
+                  fontSize: "body",
                   fontWeight: 600,
-                  lineHeight: 1,
                   color: "heading"
                 }}
               >
@@ -203,9 +199,8 @@ export const UpgradeDialog = DialogManager.register(function UpgradeDialog(
                 />
                 <Text
                   sx={{
-                    fontSize: "sm",
+                    fontSize: "body",
                     fontWeight: 600,
-                    lineHeight: 1,
                     color: "accent"
                   }}
                 >
@@ -251,9 +246,8 @@ export const UpgradeDialog = DialogManager.register(function UpgradeDialog(
                       <Flex sx={{ flexDirection: "column", gap: "spacing4" }}>
                         <Text
                           sx={{
-                            fontSize: "xs",
+                            fontSize: "body",
                             fontWeight: 400,
-                            lineHeight: 1,
                             color: isCurrent ? "accent" : "paragraph"
                           }}
                         >
@@ -261,9 +255,8 @@ export const UpgradeDialog = DialogManager.register(function UpgradeDialog(
                         </Text>
                         <Text
                           sx={{
-                            fontSize: "sm",
+                            fontSize: "body",
                             fontWeight: 500,
-                            lineHeight: 1,
                             color: isCurrent ? "accent" : "heading"
                           }}
                         >
@@ -291,7 +284,7 @@ export const UpgradeDialog = DialogManager.register(function UpgradeDialog(
               borderRadius: "radius2"
             }}
           >
-            <Text sx={{ fontSize: "sm", fontWeight: 400, lineHeight: 1 }}>
+            <Text sx={{ fontSize: "body", fontWeight: 400 }}>
               <Text as="span" sx={{ fontWeight: 500, color: "heading" }}>
                 {strings.cancelAnytime()}
               </Text>{" "}

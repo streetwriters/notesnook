@@ -155,7 +155,7 @@ export default function AppLock(props: PropsWithChildren<unknown>) {
             variant="heading"
             mx={100}
             mt={25}
-            sx={{ fontSize: 36, textAlign: "center" }}
+            sx={{ fontSize: "display", fontWeight: 600, textAlign: "center" }}
           >
             {strings.unlockNotes()}
           </Text>
@@ -167,6 +167,7 @@ export default function AppLock(props: PropsWithChildren<unknown>) {
           sx={{
             textAlign: "center",
             fontSize: "title",
+            fontWeight: 600,
             color: "var(--paragraph-secondary)"
           }}
         >

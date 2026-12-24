@@ -34,8 +34,7 @@ export function ImportErrors(props: ImportErrorsProps) {
         border: "1px solid",
         borderColor: "border-error",
         borderRadius: "radius1",
-        fontSize: "xxs",
-        lineHeight: "normal",
+        fontSize: "body",
         color: "paragraph-error",
         overflowX: "auto"
       }}

@@ -115,7 +115,7 @@ const PasswordDialog = DialogManager.register(function PasswordDialog<
             sx={{
               mt: "spacing7",
               input: {
-                fontSize: "sm",
+                fontSize: "body",
                 px: "spacing4",
                 py: "spacing6"
               }
@@ -138,7 +138,7 @@ const PasswordDialog = DialogManager.register(function PasswordDialog<
                 key={id}
                 sx={{
                   mt: "spacing6",
-                  fontSize: "xs",
+                  fontSize: "body",
                   fontFamily: "body",
                   alignItems: "center",
                   color: "paragraph"
@@ -171,7 +171,7 @@ const PasswordDialog = DialogManager.register(function PasswordDialog<
             <Warning size={13} color="icon-error" />
             <Text
               sx={{
-                fontSize: "xs",
+                fontSize: "body",
                 fontWeight: 400,
                 color: "paragraph-error"
               }}

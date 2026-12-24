@@ -45,7 +45,7 @@ export function DictionaryWords() {
         >
           <Text
             variant="body"
-            sx={{ fontSize: "sm", fontWeight: 400, color: "paragraph" }}
+            sx={{ fontSize: "body", fontWeight: 400, color: "paragraph" }}
           >
             {word}
           </Text>

@@ -25,7 +25,6 @@ import { Theme as ThemeUITheme } from "@theme-ui/css";
 
 export { createButtonVariant } from "./variants/button.js";
 export { getFontConfig } from "./font/index.js";
-export { getLineHeights } from "./font/line-height.js";
 export type Theme = {
   breakpoints: string[];
   space: (number | string)[] & {

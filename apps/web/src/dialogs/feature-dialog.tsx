@@ -132,7 +132,7 @@ export const FeatureDialog = DialogManager.register(function FeatureDialog(
             mt: "spacing4",
             mb: "spacing7",
             color: "paragraph",
-            fontSize: "md",
+            fontSize: "body",
             fontWeight: 400,
             lineHeight: 1.4,
             whiteSpace: "pre-line"
@@ -187,7 +187,7 @@ export function Code(props: CodeProps) {
         px: 1,
         borderRadius: 5,
         fontFamily: "monospace",
-        fontSize: "subBody",
+        fontSize: "caption",
         border: "1px solid var(--border)",
         cursor: props.href ? "pointer" : "unset"
       }}

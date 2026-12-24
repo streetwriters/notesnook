@@ -83,7 +83,6 @@ export function MenuButton(props: MenuButtonProps) {
             fontSize: "inherit",
             fontFamily: "inherit",
             minWidth: 0,
-            overflow: "hidden",
             alignItems: "center",
             gap: "spacing3"
           }}
@@ -114,7 +113,7 @@ export function MenuButton(props: MenuButtonProps) {
               fontFamily: "inherit",
               color: variant === "dangerous" ? "paragraph-error" : "paragraph",
               textAlign: "left",
-              fontSize: "xxs",
+              fontSize: "body",
               fontWeight: 400,
               minWidth: 0,
               ...styles?.title
@@ -134,7 +133,7 @@ export function MenuButton(props: MenuButtonProps) {
                 as="span"
                 sx={{
                   fontFamily: "body",
-                  fontSize: "subBody",
+                  fontSize: "caption",
                   color: "paragraph-secondary",
                   mr: isChecked || menu ? 1 : 19
                 }}

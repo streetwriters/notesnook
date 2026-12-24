@@ -69,9 +69,10 @@ function Header(props: HeaderProps) {
     <>
       <Flex
         sx={{
-          lineHeight: 2.5,
           alignItems: "center",
           flexWrap: "wrap",
+          gap: "spacing2",
+          ":not(:empty)": { pt: "4px", pb: "6px" },
           opacity: !noteId ? 0.5 : 1
         }}
         data-test-id="tags"
@@ -91,7 +92,6 @@ function Header(props: HeaderProps) {
                 ? undefined
                 : () => setTag(noteId, tags, tag.title)
             }
-            styles={{ container: { mr: 1 } }}
           />
         ))}
         {!readonly && tags ? (
@@ -219,8 +219,7 @@ export function Autosuggest<T>(props: AutosuggestProps<T>) {
         width: "auto",
         border: "none",
         p: 0,
-        fontSize: "body",
-        alignSelf: "flex-start"
+        fontSize: "body"
       }}
       placeholder={strings.addATag()}
       data-test-id="editor-tag-input"

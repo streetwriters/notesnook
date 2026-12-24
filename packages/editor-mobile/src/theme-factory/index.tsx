@@ -40,7 +40,7 @@ const modifyToolbarTheme = (toolbarTheme: Theme) => {
   };
   toolbarTheme.fontSizes = {
     ...toolbarTheme.fontSizes,
-    subBody: "0.8rem",
+    caption: "0.8rem",
     body: "0.9rem"
   };
 

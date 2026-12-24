@@ -103,9 +103,8 @@ export function UnlockView(props: UnlockViewProps) {
             data-test-id="unlock-note-title"
             variant="heading"
             sx={{
-              fontSize: "xl",
+              fontSize: "title",
               fontWeight: 600,
-              lineHeight: 1,
               color: "heading",
               textAlign: "center",
               wordBreak: "break-word"
@@ -119,8 +118,7 @@ export function UnlockView(props: UnlockViewProps) {
               width: "253px",
               maxWidth: "100%",
               textAlign: "center",
-              fontSize: "sm",
-              lineHeight: 1.2,
+              fontSize: "body",
               color: "paragraph"
             }}
           >
@@ -136,12 +134,11 @@ export function UnlockView(props: UnlockViewProps) {
             type="password"
             sx={{ width: "100%" }}
             styles={{
-              label: { lineHeight: 1 },
               input: {
                 height: "45px",
                 px: "spacing4",
                 py: "spacing6",
-                fontSize: "sm",
+                fontSize: "body",
                 color: "paragraph"
               }
             }}

@@ -22,10 +22,7 @@ import { strings } from "@notesnook/intl";
 
 export function BackupAttachmentsNote() {
   return (
-    <Text
-      variant="body"
-      sx={{ fontSize: "xs", lineHeight: 1.2, color: "paragraph" }}
-    >
+    <Text variant="body" sx={{ fontSize: "body", color: "paragraph" }}>
       {strings.automaticBackupsWithAttachmentsDesc()[1]}
     </Text>
   );

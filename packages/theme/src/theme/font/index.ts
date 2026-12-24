@@ -18,7 +18,6 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { FontSizes, getFontSizes } from "./fontsize.js";
-import { LineHeights, getLineHeights } from "./line-height.js";
 
 const SANS_FONT_STACK = [
   `"Inter"`,
@@ -46,7 +45,6 @@ const MONOSPACE_FONT_STACK = [
 
 export type FontConfig = {
   fontSizes: FontSizes;
-  lineHeights: LineHeights;
   fontWeights: {
     normal: number;
     body: number;
@@ -59,7 +57,6 @@ export type FontConfig = {
 export function getFontConfig(): FontConfig {
   return {
     fontSizes: getFontSizes(),
-    lineHeights: getLineHeights(),
     fontWeights: {
       normal: 400,
       body: 400,

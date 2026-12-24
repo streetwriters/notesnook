@@ -88,10 +88,9 @@ export const newCreateButtonVariant = (
   display: "flex",
   py: "spacing5",
   px: "spacing5",
-  fontSize: "sm",
-  fontWeight: 600,
-  borderRadius: "radius2",
-  lineHeight: "100%"
+  fontSize: "body",
+  fontWeight: 500,
+  borderRadius: "radius2"
 });
 
 const newAccent = newCreateButtonVariant("accent", "accentForeground", {
@@ -120,7 +119,7 @@ const newErrorBordered: ThemeUIStyleObject = {
 
 const newAnchor: ThemeUIStyleObject = {
   variant: "buttons.anchor",
-  fontSize: "sm",
+  fontSize: "body",
   fontWeight: 500,
   ":hover:not(:disabled):not(:active)": {
     bg: "transparent"

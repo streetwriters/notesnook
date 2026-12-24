@@ -70,7 +70,7 @@ function Toggle(props: ToggleProps) {
           sx={{
             variant: "text.truncate",
             color: "heading",
-            fontSize: "xs"
+            fontSize: "body"
           }}
         >
           {label}

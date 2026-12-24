@@ -213,7 +213,7 @@ function getSortMenuItems(
           sx={{
             px: "spacing4",
             py: "spacing1",
-            fontSize: "xxs",
+            fontSize: "body",
             fontWeight: 500,
             color: "accent"
           }}
@@ -422,9 +422,8 @@ export const AttachmentsDialog = DialogManager.register(
                       p: "spacing5",
                       borderRadius: "radius2",
                       fontFamily: "body",
-                      fontSize: "xs",
-                      fontWeight: 600,
-                      lineHeight: 1,
+                      fontSize: "body",
+                      fontWeight: 500,
                       whiteSpace: "nowrap",
                       color: tool.isDestructive
                         ? "paragraph-error"
@@ -471,9 +470,8 @@ export const AttachmentsDialog = DialogManager.register(
                   py: "spacing5",
                   borderRadius: "radius2",
                   fontFamily: "body",
-                  fontSize: "sm",
-                  fontWeight: 600,
-                  lineHeight: 1,
+                  fontSize: "body",
+                  fontWeight: 500,
                   color: "buttonForeground-secondary"
                 }}
               >
@@ -502,8 +500,7 @@ export const AttachmentsDialog = DialogManager.register(
                     variant="body"
                     sx={{
                       width: 208,
-                      fontSize: "sm",
-                      lineHeight: 1.2,
+                      fontSize: "body",
                       color: "paragraph",
                       textAlign: "center"
                     }}
@@ -614,7 +611,7 @@ function TableHeader({
               variant="body"
               sx={{
                 variant: "text.truncate",
-                fontSize: "xs",
+                fontSize: "body",
                 color: "paragraph",
                 fontWeight: 400
               }}
@@ -741,9 +738,8 @@ function SidebarAction({
         borderRadius: "radius1",
         bg: "transparent",
         fontFamily: "body",
-        fontSize: "xs",
+        fontSize: "body",
         fontWeight: 500,
-        lineHeight: 1,
         color: "buttonForeground-secondary",
         textAlign: "left",
         ":hover:not(:disabled):not(:active)": { bg: "hover" },
@@ -855,7 +851,7 @@ function Sidebar(props: SidebarProps) {
               m: 0,
               p: "spacing4",
               pl: "spacing10",
-              fontSize: "xs",
+              fontSize: "body",
               color: "paragraph",
               bg: "background-secondary",
               borderRadius: "radius2",
@@ -885,8 +881,7 @@ function Sidebar(props: SidebarProps) {
             >
               <Text
                 sx={{
-                  fontSize: "3xs",
-                  lineHeight: 1,
+                  fontSize: "caption",
                   color: route === item.id ? "paragraph" : "paragraph-secondary"
                 }}
               >
@@ -925,9 +920,8 @@ function Sidebar(props: SidebarProps) {
               sx={{
                 flex: 1,
                 minWidth: 0,
-                fontSize: "xs",
+                fontSize: "body",
                 fontWeight: 500,
-                lineHeight: 1,
                 color: "buttonForeground-secondary"
               }}
             >
@@ -962,14 +956,13 @@ function Sidebar(props: SidebarProps) {
         <Box sx={{ height: "1px", bg: "separator" }} />
         <Flex sx={{ flexDirection: "column", gap: "spacing3" }}>
           <Flex sx={{ alignItems: "center", justifyContent: "space-between" }}>
-            <Text sx={{ fontSize: "xs", lineHeight: 1, color: "paragraph" }}>
+            <Text sx={{ fontSize: "body", color: "paragraph" }}>
               {strings.files(counts.all)}
             </Text>
             {result.status === "fulfilled" && (
               <Text
                 sx={{
-                  fontSize: "3xs",
-                  lineHeight: 1,
+                  fontSize: "caption",
                   color: "paragraph-secondary"
                 }}
               >

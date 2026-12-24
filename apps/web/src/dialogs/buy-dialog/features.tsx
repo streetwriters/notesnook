@@ -457,7 +457,7 @@ export function Features() {
             <Text
               variant="body"
               mt={1}
-              sx={{ fontSize: "title", color: "paragraph" }}
+              sx={{ fontSize: "heading", color: "paragraph" }}
             >
               {section.detail}
             </Text>
@@ -493,7 +493,7 @@ export function Features() {
                       </Flex>
                     )}
                     {feature.title && (
-                      <Text variant="body" sx={{ fontSize: "subtitle" }}>
+                      <Text variant="body" sx={{ fontSize: "heading" }}>
                         {feature.title}
                       </Text>
                     )}

@@ -48,7 +48,7 @@ export function ImportResult(props: ImportResultProps) {
         <Flex sx={{ gap: "spacing4", alignItems: "center" }}>
           <Button
             variant="new_bordered"
-            sx={{ px: "spacing8", py: "spacing6", fontSize: "xs" }}
+            sx={{ px: "spacing8", py: "spacing6", fontSize: "body" }}
             onClick={() =>
               window.open(
                 "https://github.com/streetwriters/notesnook-importer/issues/new",
@@ -75,7 +75,7 @@ export function ImportResult(props: ImportResultProps) {
       <CardTitle title={strings.importCompleted()}>
         {strings.notesSuccessfullyImported(result.totalNotes)}
       </CardTitle>
-      <Text sx={{ fontSize: "xs", lineHeight: 1, color: "paragraph" }}>
+      <Text sx={{ fontSize: "body", color: "paragraph" }}>
         {filesCount !== undefined
           ? `${filesCount} ${filesCount === 1 ? "file" : "files"} • `
           : ""}

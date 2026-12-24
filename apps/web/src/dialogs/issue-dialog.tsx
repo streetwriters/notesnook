@@ -123,8 +123,7 @@ export const IssueDialog = DialogManager.register(function IssueDialog(
           p="spacing4"
           sx={{
             borderRadius: "radius2",
-            fontSize: "xs",
-            lineHeight: 1.3,
+            fontSize: "body",
             color: "paragraph",
             a: { color: "accent", fontWeight: 500, textDecoration: "none" }
           }}
@@ -147,7 +146,10 @@ export const IssueDialog = DialogManager.register(function IssueDialog(
           </Link>
         </Text>
         <Text
-          sx={{ fontSize: "sm", lineHeight: 1.3, color: "paragraph-secondary" }}
+          sx={{
+            fontSize: "body",
+            color: "paragraph-secondary"
+          }}
         >
           {getDeviceInfo([`Plan: ${getSubscriptionInfo().title}`])
             .split("\n")

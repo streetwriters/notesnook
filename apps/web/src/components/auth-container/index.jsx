@@ -85,8 +85,8 @@ function AuthContainer(props) {
                 <Text
                   sx={{
                     color: "heading",
-                    fontWeight: 700,
-                    fontSize: "2xl"
+                    fontWeight: 600,
+                    fontSize: "display"
                   }}
                 >
                   End-to-end encrypted.
@@ -94,8 +94,8 @@ function AuthContainer(props) {
                 <Text
                   sx={{
                     color: "heading",
-                    fontWeight: 700,
-                    fontSize: "2xl"
+                    fontWeight: 600,
+                    fontSize: "display"
                   }}
                 >
                   {strings.privacySimplified()}
@@ -105,7 +105,7 @@ function AuthContainer(props) {
                 sx={{
                   color: "paragraph",
                   fontWeight: 400,
-                  fontSize: "md"
+                  fontSize: "body"
                 }}
               >
                 {strings.privacySimplifiedDesc()}

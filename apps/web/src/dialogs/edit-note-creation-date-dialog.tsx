@@ -125,7 +125,7 @@ export const EditNoteCreationDateDialog = DialogManager.register(
             onChange={(e) => setDate((d) => setDateOnly(e.target.value, d))}
             sx={{
               input: {
-                fontSize: "sm",
+                fontSize: "body",
                 px: "spacing4",
                 py: "spacing6"
               }
@@ -182,7 +182,7 @@ export const EditNoteCreationDateDialog = DialogManager.register(
             onChange={(e) => setDate((d) => setTimeOnly(e.target.value, d))}
             sx={{
               input: {
-                fontSize: "sm",
+                fontSize: "body",
                 px: "spacing4",
                 py: "spacing6"
               }

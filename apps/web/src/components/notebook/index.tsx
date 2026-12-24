@@ -162,7 +162,7 @@ export function Notebook(props: NotebookProps) {
               whiteSpace: "pre",
               fontWeight: "normal",
               display: "block",
-              fontSize: "xs",
+              fontSize: "body",
               minWidth: 0
             }}
           >
@@ -174,7 +174,7 @@ export function Notebook(props: NotebookProps) {
         <Text
           variant="subBody"
           color={isOpened ? "paragraph" : "paragraph-secondary"}
-          sx={{ fontSize: "3xs", lineHeight: 1 }}
+          sx={{ fontSize: "caption" }}
         >
           {currentContext ? currentContext?.length : totalNotes}
         </Text>

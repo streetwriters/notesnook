@@ -138,7 +138,7 @@ export function NotebookPicker(props: {
             pl: "spacing10",
             py: "spacing6",
             pr: "spacing4",
-            fontSize: "sm"
+            fontSize: "body"
           }
         }}
         value={query}
@@ -245,8 +245,7 @@ export function NotebookPicker(props: {
           <Text
             sx={{
               color: "paragraph-secondary",
-              fontSize: "sm",
-              lineHeight: "120%"
+              fontSize: "body"
             }}
           >
             {strings.notebooksEmpty()}
@@ -258,8 +257,8 @@ export function NotebookPicker(props: {
               alignItems: "center",
               gap: "spacing3",
               color: "accent",
-              fontWeight: 600,
-              fontSize: "sm"
+              fontWeight: 500,
+              fontSize: "body"
             }}
             onClick={() =>
               AddNotebookDialog.show({}).then((res) =>
@@ -417,7 +416,7 @@ export function NotebookItem(props: {
               variant: "text.truncate",
               minWidth: 0,
               color: isSelected ? "paragraph-selected" : "paragraph",
-              fontSize: "sm"
+              fontSize: "body"
             }}
           >
             {notebook.title}
@@ -520,7 +519,7 @@ export function NotebookItem(props: {
             sx={{ flex: 1, m: 0, gap: "spacing2" }}
             styles={{
               input: {
-                fontSize: "sm",
+                fontSize: "body",
                 px: "spacing5",
                 py: "spacing6",
                 height: "45px"

@@ -27,7 +27,7 @@ const defaultVariant: ThemeUIStyleObject = {
   // outline: "1.5px solid var(--border)",
   fontFamily: "body",
   fontWeight: "body",
-  fontSize: "xs",
+  fontSize: "body",
   color: "paragraph",
   background: "background-secondary",
   ":-webkit-autofill": {
@@ -94,8 +94,7 @@ const bordered: ThemeUIStyleObject = {
   bg: "transparent",
   border: "1px solid",
   borderColor: "border",
-  borderRadius: "radius2",
-  lineHeight: 1
+  borderRadius: "radius2"
 };
 
 const radio: ThemeUIStyleObject = {

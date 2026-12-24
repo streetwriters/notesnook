@@ -241,9 +241,8 @@ function ListItem<TItem extends Item, TContext>(
               data-test-id={`description`}
               sx={{
                 color: "paragraph",
-                fontSize: "xs",
+                fontSize: "body",
                 width: "100%",
-                lineHeight: "text",
                 overflow: "hidden",
                 textOverflow: "ellipsis",
                 whiteSpace: "pre-wrap",

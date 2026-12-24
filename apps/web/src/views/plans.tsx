@@ -136,17 +136,16 @@ function Plans() {
               <Text
                 id="select-plan"
                 variant="heading"
-                sx={{ fontSize: "4xl", textAlign: "center" }}
+                sx={{ fontSize: "display", textAlign: "center" }}
               >
                 {strings.notesnookPlansTitle()}
               </Text>
               <Text
                 variant="body"
                 sx={{
-                  fontSize: "sm",
+                  fontSize: "body",
                   color: "paragraph",
                   textAlign: "center",
-                  lineHeight: "1.5",
                   fontWeight: 400
                 }}
               >
@@ -259,8 +258,7 @@ function PlansCTA() {
             <Text
               sx={{
                 color: inverseAccentForeground,
-                fontSize: "sm",
-                lineHeight: 1,
+                fontSize: "body",
                 whiteSpace: "nowrap"
               }}
             >
@@ -283,8 +281,7 @@ function PlansCTA() {
             >
               <Text
                 sx={{
-                  fontSize: "50px",
-                  lineHeight: 1.2,
+                  fontSize: "display",
                   fontWeight: 600,
                   color: inverseHeading
                 }}
@@ -294,8 +291,7 @@ function PlansCTA() {
               <Text
                 sx={{
                   color: inverseParagraph,
-                  fontSize: "sm",
-                  lineHeight: 1.5
+                  fontSize: "body"
                 }}
               >
                 {strings.notesDeserveMoreThanStorageDesc()}
@@ -346,8 +342,7 @@ function PlansCTA() {
               aria-hidden="true"
               sx={{
                 color: inverseParagraphSecondary,
-                fontSize: "sm",
-                lineHeight: 1
+                fontSize: "body"
               }}
             >
               ©
@@ -355,8 +350,7 @@ function PlansCTA() {
             <Text
               sx={{
                 color: inverseParagraphSecondary,
-                fontSize: "sm",
-                lineHeight: 1,
+                fontSize: "body",
                 whiteSpace: "nowrap"
               }}
             >
@@ -371,8 +365,7 @@ function PlansCTA() {
               rel="noreferrer"
               sx={{
                 color: inverseParagraph,
-                fontSize: "sm",
-                lineHeight: 1,
+                fontSize: "body",
                 textDecoration: "none",
                 whiteSpace: "nowrap"
               }}
@@ -386,8 +379,7 @@ function PlansCTA() {
               rel="noreferrer"
               sx={{
                 color: inverseParagraph,
-                fontSize: "sm",
-                lineHeight: 1,
+                fontSize: "body",
                 textDecoration: "none",
                 whiteSpace: "nowrap"
               }}

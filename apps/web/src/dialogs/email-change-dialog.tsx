@@ -36,7 +36,7 @@ export type EmailChangeDialogProps = BaseDialogProps<boolean>;
 const inputStyle = {
   px: "spacing4",
   py: "spacing6",
-  fontSize: "sm",
+  fontSize: "body",
   height: "45px"
 };
 
@@ -188,7 +188,7 @@ export const EmailChangeDialog = DialogManager.register(
                 styles={{ input: inputStyle }}
                 required
               />
-              <Text variant="subBody" sx={{ fontSize: "xs" }}>
+              <Text variant="subBody" sx={{ fontSize: "body" }}>
                 {strings.changeEmailNotice()}
               </Text>
             </>
