@@ -495,26 +495,6 @@ const NoteItem = ({
             gap: Spacing.LEVEL_1
           }}
         >
-          {isTrash ? (
-            <View
-              style={{
-                gap: Spacing.LEVEL_0_6,
-                flexDirection: "row",
-                alignItems: "center"
-              }}
-            >
-              <AppIcon
-                color={colors.secondary.icon}
-                size={AppFontSize.xs}
-                name="file-text"
-                iconFamily="notesnook"
-              />
-              <Paragraph color={colors.secondary.paragraph} fontSize="XS">
-                {strings.note()}
-              </Paragraph>
-            </View>
-          ) : null}
-
           {compactMode ? null : (
             <View
               style={{
