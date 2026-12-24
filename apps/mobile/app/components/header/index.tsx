@@ -155,7 +155,7 @@ export const Header = ({
         ) : (
           <Heading
             fontSize="XL"
-            lineHeight="100%"
+            lineHeight="120%"
             fontFamily={canGoBack ? "MEDIUM" : "SEMI_BOLD"}
           >
             {selectionMode
@@ -171,7 +171,10 @@ export const Header = ({
           }}
         >
           {rightButton ? (
-            <IconButton {...rightButton} color={colors.primary.icon} />
+            <IconButton
+              {...rightButton}
+              color={rightButton.color ?? colors.primary.icon}
+            />
           ) : !hasSearch ? (
             <View
               style={{

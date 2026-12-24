@@ -23,6 +23,7 @@ import { useMessageStore } from "../../../stores/use-message-store";
 import { RouteParams } from "../../../stores/use-navigation-store";
 import { Announcement } from "../../announcements/announcement";
 import { Card } from "../../list/card";
+import { ConflictBanner } from "../../list/conflict-banner";
 
 export type ListHeaderProps = {
   noAnnouncement?: boolean;
@@ -45,6 +46,7 @@ export const Header = React.memo(
 
     return (
       <>
+        {screen === "Notes" ? <ConflictBanner /> : null}
         {announcements.length !== 0 && !noAnnouncement ? (
           <Announcement />
         ) : (screen as any) === "Search" ? null : !shouldShow ? (

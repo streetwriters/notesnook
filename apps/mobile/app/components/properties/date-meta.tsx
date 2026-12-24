@@ -28,6 +28,7 @@ import { Radius, Spacing } from "../../common/design/spacing";
 import { presentDateTimePicker } from "../date-time-picker";
 import AppIcon from "../ui/AppIcon";
 import Paragraph from "../ui/typography/paragraph";
+import { AppFontSize } from "../../utils/size";
 export const DateMeta = ({
   item,
   compact
@@ -90,7 +91,7 @@ export const DateMeta = ({
       >
         <View
           style={{
-            gap: compact ? 6 : Spacing.LEVEL_1
+            gap: compact ? Spacing.LEVEL_0_6 : Spacing.LEVEL_1
           }}
         >
           <Paragraph
@@ -119,14 +120,20 @@ export const DateMeta = ({
               key === "dateCreated"
                 ? dateCreated
                 : (item[key as keyof Item] as string),
-              item.type === "reminder" ? "date" : "date-time"
+              item.type === "note" || item.type === "reminder"
+                ? "date"
+                : "date-time"
             )}
           </Paragraph>
         </View>
 
         {key === "dateCreated" && item.type === "note" ? (
           <>
-            <AppIcon name="edit-pencil" size={16} iconFamily="notesnook" />
+            <AppIcon
+              name="edit-pencil"
+              size={AppFontSize.md}
+              iconFamily="notesnook"
+            />
           </>
         ) : null}
       </TouchableOpacity>

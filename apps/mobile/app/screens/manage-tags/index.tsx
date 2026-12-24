@@ -466,11 +466,10 @@ const TagItem = ({
       style={{
         flexDirection: "row",
         alignItems: "center",
-        gap: Spacing.LEVEL_1,
+        gap: Spacing.LEVEL_1_10,
         justifyContent: "flex-start",
         padding: Spacing.LEVEL_2,
-        borderRadius: Radius.XS,
-        marginBottom: Spacing.LEVEL_0
+        borderRadius: Radius.XS
       }}
       onPress={() => {
         if (!tag) return;
@@ -496,6 +495,8 @@ const TagItem = ({
       />
       <Paragraph
         fontSize="SM"
+        lineHeight="120%"
+        style={{ flexShrink: 1 }}
         color={selected ? colors.primary.heading : colors.secondary.paragraph}
       >
         {"#" + tag?.title}

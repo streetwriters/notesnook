@@ -25,14 +25,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { db } from "../../common/database";
 import { Header } from "../../components/header";
 import List from "../../components/list";
-import { Button } from "../../components/ui/button";
-import Paragraph from "../../components/ui/typography/paragraph";
 import Navigation, { NavigationProps } from "../../services/navigation";
 import { useRelationStore } from "../../stores/use-relation-store";
-import { AppFontSize } from "../../utils/size";
-import AppIcon from "../../components/ui/AppIcon";
-import CirclesBackground from "../../components/ui/circles-background";
-import Heading from "../../components/ui/typography/heading";
+import { Empty } from "../../components/list/empty";
 import { Spacing } from "../../common/design/spacing";
 
 type RelationsListProps = {
@@ -97,56 +92,25 @@ function RelationsList(props: NavigationProps<"RelationsList">) {
       />
       <View style={{ flex: 1 }}>
         {hasNoRelations ? (
-          <View
+          <Empty
+            loading={false}
             style={{
+              flex: 0,
               height: "85%",
               justifyContent: "flex-start",
-              alignItems: "center",
-              gap: Spacing.LEVEL_3,
               paddingHorizontal: Spacing.LEVEL_3 * 2,
               marginTop: 46
             }}
-          >
-            <CirclesBackground>
-              <AppIcon
-                name={IconsByType[referenceType as keyof typeof IconsByType]}
-                iconFamily="notesnook"
-                size={AppFontSize.lg}
-                color={colors.primary.accentForeground}
-              />
-            </CirclesBackground>
-
-            <View
-              style={{
-                gap: Spacing.LEVEL_0_6,
-                alignItems: "center"
-              }}
-            >
-              <Heading fontSize="XL" lineHeight="120%">
-                {listEmptyTitle}
-              </Heading>
-              <Paragraph
-                style={{
-                  textAlign: "center",
-                  maxWidth: 270
-                }}
-                fontSize="SM"
-              >
-                {listEmptyParagraph}
-              </Paragraph>
-            </View>
-            <Button
-              onPress={onAdd}
-              fontSize={AppFontSize.md}
-              type="transparent"
-              icon="plus"
-              iconFamily="notesnook"
-              style={{
-                marginTop: Spacing.LEVEL_0
-              }}
-              title={strings.addItem(referenceType)}
-            />
-          </View>
+            dataType="relations"
+            placeholder={{
+              title: listEmptyTitle ?? "",
+              paragraph: listEmptyParagraph ?? "",
+              illustration:
+                IconsByType[referenceType as keyof typeof IconsByType],
+              button: strings.addItem(referenceType),
+              action: onAdd
+            }}
+          />
         ) : (
           <List
             data={items}

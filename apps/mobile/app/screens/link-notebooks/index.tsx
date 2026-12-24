@@ -25,7 +25,7 @@ import { ActivityIndicator, View } from "react-native";
 import { FlatList } from "react-native-actions-sheet";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { db } from "../../common/database";
-import { Spacing } from "../../common/design/spacing";
+import { Radius, Spacing } from "../../common/design/spacing";
 import Navigation, { NavigationProps } from "../../services/navigation";
 import {
   createNotebookTreeStores,
@@ -276,6 +276,8 @@ const LinkNotebooks = (props: NavigationProps<"LinkNotebooks">) => {
           >
             <Input
               placeholder={strings.searchNotebooks()}
+              fontSize={AppFontSize.sm}
+              placeholderTextColor={colors.primary.paragraph}
               onChangeText={(value) => {
                 searchQuery.current = value;
                 searchTimer.current = setTimeout(() => {
@@ -284,14 +286,15 @@ const LinkNotebooks = (props: NavigationProps<"LinkNotebooks">) => {
               }}
               containerStyle={{
                 backgroundColor: colors.secondary.background,
-                borderWidth: 0
+                borderWidth: 0,
+                borderRadius: Radius.S
               }}
               button={{
-                icon: "search",
-                iconFamily: "notesnook",
-                onPress: () => {},
-                color: colors.secondary.icon,
-                size: 16
+                icon: "plus",
+                onPress: onCreateNotebook,
+                color: colors.primary.icon,
+                size: AppFontSize.md,
+                padding: Spacing.LEVEL_0
               }}
             />
 
@@ -300,15 +303,6 @@ const LinkNotebooks = (props: NavigationProps<"LinkNotebooks">) => {
                 height: 1,
                 backgroundColor: colors.primary.separator
               }}
-            />
-
-            <Button
-              title={strings.createNotebook()}
-              icon="plus"
-              iconPosition="left"
-              type="accent-outline"
-              width="100%"
-              onPress={onCreateNotebook}
             />
 
             {!multiSelect ? (

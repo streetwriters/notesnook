@@ -287,15 +287,20 @@ export const VaultDialog: React.FC = () => {
 
       eSendEvent(eUpdateNoteInEditor, noteRef.current, true);
 
-      close();
       ToastManager.show({
-        message: strings.noteLocked(),
-        type: "error",
-        context: "local"
+        heading: strings.noteLocked(),
+        type: "success",
+        context: "global"
       });
+      if (biometricUnlock && !isBiometryEnrolled) {
+        // closes the dialog once the fingerprint is stored
+        await enrollFingerprint(password);
+      } else {
+        close();
+      }
       setLoading(false);
     }
-  }, [close]);
+  }, [biometricUnlock, isBiometryEnrolled, enrollFingerprint, close]);
 
   const permanantUnlock = useCallback(() => {
     const { password } = formRef.current.getValues();
@@ -515,7 +520,7 @@ export const VaultDialog: React.FC = () => {
         .changePassword(password, newPassword)
         .then(async () => {
           setLoading(false);
-          if (biometricUnlock) {
+          if (biometricUnlock || isBiometryEnrolled) {
             enrollFingerprint(newPassword);
           } else {
             await BiometricService.resetCredentials();
@@ -572,6 +577,7 @@ export const VaultDialog: React.FC = () => {
   }, [
     loading,
     biometricUnlock,
+    isBiometryEnrolled,
     revokeFingerprintAccess,
     close,
     createVault,
@@ -602,6 +608,10 @@ export const VaultDialog: React.FC = () => {
         }
       } catch (e) {
         console.error(e);
+        // fingerprint cancelled/failed: let the user type the password
+        eSendEvent(eCloseActionSheet);
+        await sleep(300);
+        setVisible(true);
       }
     },
     [onPress]
@@ -714,11 +724,7 @@ export const VaultDialog: React.FC = () => {
         }}
       >
         <DialogHeader
-          title={
-            requestType === VaultRequestType.PermanentUnlock
-              ? noteRef.current?.title
-              : titleRef.current
-          }
+          title={titleRef.current}
           paragraph={
             paragraphRef.current || customActionParagraphRef.current || ""
           }
@@ -785,8 +791,7 @@ export const VaultDialog: React.FC = () => {
                 validators={[validators.required(strings.passwordRequired())]}
               />
 
-              {!biometricUnlock ||
-              !isBiometryEnrolled ||
+              {!isBiometryEnrolled ||
               !isBiometryAvailable ||
               isCreateVault ||
               isChangePassword ||
