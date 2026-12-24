@@ -296,7 +296,8 @@ export const useEditorEvents = (
         useNavigationStore.getState().currentRoute === "ManageTags" ||
         useNavigationStore.getState().currentRoute === "LinkNotebooks" ||
         useNavigationStore.getState().currentRoute === "AddReminder" ||
-        useNavigationStore.getState().currentRoute === "AddReference"
+        useNavigationStore.getState().currentRoute === "AddReference" ||
+        useNavigationStore.getState().currentRoute === "LinkOptions"
       ) {
         Navigation.goBack();
       } else {
