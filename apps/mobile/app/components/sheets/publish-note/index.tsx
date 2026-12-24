@@ -408,7 +408,8 @@ const PublishNoteSheet = ({
                 iconFamily="notesnook"
                 fontFamily="SEMI_BOLD"
                 style={{
-                  padding: Spacing.LEVEL_0_6,
+                  paddingHorizontal: Spacing.LEVEL_0_6,
+                  paddingVertical: Spacing.LEVEL_0_6,
                   borderRadius: Radius.XXL
                 }}
                 textStyle={{ marginLeft: Spacing.LEVEL_0_6, marginRight: 0 }}
@@ -501,7 +502,11 @@ const PublishNoteSheet = ({
               />
             ) : null}
           </View>
+        </>
+      )}
 
+      <View style={{ gap: Spacing.LEVEL_2 }}>
+        {publishing || monographData.loading ? null : (
           <View
             style={{
               width: "100%",
@@ -533,36 +538,33 @@ const PublishNoteSheet = ({
               title={isPublished ? strings.update() : strings.publish()}
             />
           </View>
-        </>
-      )}
-
-      <Paragraph
-        color={colors.secondary.paragraph}
-        fontSize="XS"
-        style={{
-          textAlign: "center",
-          // container gap is LEVEL_3, footer needs LEVEL_2
-          marginTop: -Spacing.LEVEL_1
-        }}
-        onPress={async () => {
-          try {
-            await openLinkInBrowser(
-              "https://notesnook.com/help/publish-notes-with-monographs"
-            );
-          } catch (e) {
-            console.error(e);
-          }
-        }}
-      >
-        {strings.monographLearnMore[0]()}{" "}
+        )}
         <Paragraph
+          color={colors.secondary.paragraph}
           fontSize="XS"
-          fontFamily="MEDIUM"
-          color={colors.primary.accent}
+          style={{
+            textAlign: "center"
+          }}
+          onPress={async () => {
+            try {
+              await openLinkInBrowser(
+                "https://notesnook.com/help/publish-notes-with-monographs"
+              );
+            } catch (e) {
+              console.error(e);
+            }
+          }}
         >
-          {strings.monographLearnMore[1]()}
+          {strings.monographLearnMore[0]()}{" "}
+          <Paragraph
+            fontSize="XS"
+            fontFamily="MEDIUM"
+            color={colors.primary.accent}
+          >
+            {strings.monographLearnMore[1]()}
+          </Paragraph>
         </Paragraph>
-      </Paragraph>
+      </View>
     </View>
   );
 };
