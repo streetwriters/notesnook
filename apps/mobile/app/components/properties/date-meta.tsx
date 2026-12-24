@@ -29,6 +29,13 @@ import { presentDateTimePicker } from "../date-time-picker";
 import AppIcon from "../ui/AppIcon";
 import Paragraph from "../ui/typography/paragraph";
 import { AppFontSize } from "../../utils/size";
+const TRASH_DATE_ORDER = [
+  "dateCreated",
+  "dateEdited",
+  "dateModified",
+  "dateDeleted"
+];
+
 export const DateMeta = ({
   item,
   compact
@@ -65,7 +72,14 @@ export const DateMeta = ({
         keys.findIndex((k) => k === "dateModified"),
         1
       );
-    return keys.filter((key) => key.startsWith("date") && key !== "date");
+    const dateKeys = keys.filter(
+      (key) => key.startsWith("date") && key !== "date"
+    );
+    return item.type === "trash"
+      ? dateKeys.sort(
+          (a, b) => TRASH_DATE_ORDER.indexOf(a) - TRASH_DATE_ORDER.indexOf(b)
+        )
+      : dateKeys;
   }
 
   const renderItem = (key: string) =>
@@ -113,14 +127,20 @@ export const DateMeta = ({
           <Paragraph
             fontSize="XS"
             lineHeight={compact ? "100%" : undefined}
-            color={compact ? colors.primary.paragraph : colors.primary.heading}
+            color={
+              compact && item.type !== "trash"
+                ? colors.primary.paragraph
+                : colors.primary.heading
+            }
             fontFamily="MEDIUM"
           >
             {getFormattedDate(
               key === "dateCreated"
                 ? dateCreated
                 : (item[key as keyof Item] as string),
-              item.type === "note" || item.type === "reminder"
+              item.type === "note" ||
+                item.type === "reminder" ||
+                item.type === "trash"
                 ? "date"
                 : "date-time"
             )}

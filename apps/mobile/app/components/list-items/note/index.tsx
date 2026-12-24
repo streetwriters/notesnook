@@ -495,22 +495,10 @@ const NoteItem = ({
             gap: Spacing.LEVEL_1
           }}
         >
-          {isTrash ? (
-            <Paragraph
-              color={colors.secondary.paragraph}
-              fontSize="XS"
-              style={{
-                marginRight: Spacing.LEVEL_0_6
-              }}
-            >
-              {strings.note()}
-            </Paragraph>
-          ) : null}
-
           {compactMode ? null : (
             <View
               style={{
-                gap: Spacing.LEVEL_0,
+                gap: isTrash ? Spacing.LEVEL_0_6 : Spacing.LEVEL_0,
                 flexDirection: "row"
               }}
             >

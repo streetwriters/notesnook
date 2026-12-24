@@ -34,7 +34,6 @@ import {
 import Navigation from "../../../services/navigation";
 import { useAttachmentStore } from "../../../stores/use-attachment-store";
 import { openLinkInBrowser } from "../../../utils/functions";
-import DialogHeader from "../../dialog/dialog-header";
 import { presentDialog } from "../../dialog/functions";
 import AppIcon, { IconProps } from "../../ui/AppIcon";
 import { Button } from "../../ui/button";
@@ -79,15 +78,15 @@ const OptionRow = ({
       style={{
         flexDirection: "row",
         alignItems: "center",
-        gap: Spacing.LEVEL_2,
+        gap: Spacing.LEVEL_1_10,
         width: "100%"
       }}
     >
       <View
         style={{
-          width: 32,
-          height: 32,
-          borderRadius: Radius.XS,
+          width: Spacing.LEVEL_7,
+          height: Spacing.LEVEL_7,
+          borderRadius: Radius.XS_2,
           backgroundColor: colors.secondary.background,
           alignItems: "center",
           justifyContent: "center"
@@ -100,11 +99,19 @@ const OptionRow = ({
           color={colors.primary.icon}
         />
       </View>
-      <View style={{ flex: 1, gap: Spacing.LEVEL_0 }}>
-        <Paragraph fontFamily="MEDIUM" fontSize="SM">
+      <View style={{ flex: 1, gap: Spacing.LEVEL_0_6 }}>
+        <Paragraph
+          fontFamily="MEDIUM"
+          fontSize="SM"
+          color={colors.primary.heading}
+        >
           {title}
         </Paragraph>
-        <Paragraph fontSize="XS" color={colors.secondary.paragraph}>
+        <Paragraph
+          fontSize="XS"
+          lineHeight="120%"
+          color={colors.secondary.paragraph}
+        >
           {description}
         </Paragraph>
       </View>
@@ -303,18 +310,28 @@ const PublishNoteSheet = ({
       style={{
         width: "100%",
         alignSelf: "center",
-        paddingHorizontal: Spacing.LEVEL_3,
-        gap: Spacing.LEVEL_3,
-        paddingTop: Spacing.LEVEL_3
+        paddingHorizontal: Spacing.LEVEL_2,
+        paddingVertical: Spacing.LEVEL_3,
+        gap: Spacing.LEVEL_3
       }}
     >
       <Dialog context="local" />
-      <DialogHeader
-        title={
-          isPublished ? strings.editPublishedMonograph() : strings.publishNote()
-        }
-        paragraph={isPublished ? undefined : strings.publishNoteDesc()}
-      />
+      <View style={{ gap: Spacing.LEVEL_0_6 }}>
+        <Heading fontSize="XL" lineHeight="120%">
+          {isPublished
+            ? strings.editPublishedMonograph()
+            : strings.publishNote()}
+        </Heading>
+        {isPublished ? null : (
+          <Paragraph
+            fontSize="SM"
+            lineHeight="130%"
+            color={colors.primary.paragraph}
+          >
+            {strings.publishNoteDesc()}
+          </Paragraph>
+        )}
+      </View>
 
       {publishing || monographData.loading ? (
         <View
@@ -327,6 +344,8 @@ const PublishNoteSheet = ({
         >
           <ActivityIndicator size={25} color={colors.primary.accent} />
           <Paragraph
+            fontSize="SM"
+            color={colors.primary.paragraph}
             style={{
               textAlign: "center"
             }}
@@ -344,24 +363,32 @@ const PublishNoteSheet = ({
           {isPublished && publishUrl ? (
             <View
               style={{
-                gap: Spacing.LEVEL_0,
+                gap: Spacing.LEVEL_1,
                 backgroundColor: colors.selected.background,
-                padding: Spacing.LEVEL_2,
-                borderRadius: Radius.S,
-                flexDirection: "row"
+                paddingHorizontal: Spacing.LEVEL_2,
+                paddingVertical: Spacing.LEVEL_3,
+                borderRadius: Radius.S_2,
+                flexDirection: "row",
+                alignItems: "center"
               }}
             >
               <View
                 style={{
-                  gap: Spacing.LEVEL_0,
+                  gap: Spacing.LEVEL_0_6,
+                  flexShrink: 1,
                   flexGrow: 1
                 }}
               >
-                <Heading fontFamily="MEDIUM" fontSize="SM">
+                <Heading
+                  fontFamily="MEDIUM"
+                  fontSize="SM"
+                  color={colors.primary.heading}
+                >
                   {strings.publishedNoteLink()}
                 </Heading>
                 <Paragraph
                   fontSize="SM"
+                  numberOfLines={1}
                   color={colors.secondary.paragraph}
                   onPress={async () => {
                     try {
@@ -381,9 +408,12 @@ const PublishNoteSheet = ({
                 iconFamily="notesnook"
                 fontFamily="SEMI_BOLD"
                 style={{
-                  paddingHorizontal: Spacing.LEVEL_1,
-                  paddingVertical: Spacing.LEVEL_0
+                  paddingHorizontal: Spacing.LEVEL_0_6,
+                  paddingVertical: Spacing.LEVEL_0_6,
+                  borderRadius: Radius.XXL
                 }}
+                textStyle={{ marginLeft: Spacing.LEVEL_0_6, marginRight: 0 }}
+                iconSize={FontSizes.XS}
                 fontSize={FontSizes.XS}
                 title={strings.copy()}
                 onPress={() => {
@@ -413,6 +443,7 @@ const PublishNoteSheet = ({
               containerStyle={{
                 maxHeight: 100
               }}
+              inputStyle={{ color: colors.primary.heading }}
               placeholder={strings.noteTitle()}
               validators={[validators.required(strings.titleIsRequired())]}
             />
@@ -424,6 +455,7 @@ const PublishNoteSheet = ({
               fwdRef={pwdInput}
               blurOnSubmit
               secureTextEntry
+              inputStyle={{ color: colors.primary.heading }}
               placeholder={
                 isPublished
                   ? strings.enterNewPassword()
@@ -470,7 +502,11 @@ const PublishNoteSheet = ({
               />
             ) : null}
           </View>
+        </>
+      )}
 
+      <View style={{ gap: Spacing.LEVEL_2 }}>
+        {publishing || monographData.loading ? null : (
           <View
             style={{
               width: "100%",
@@ -481,7 +517,11 @@ const PublishNoteSheet = ({
             {isPublished ? (
               <Button
                 onPress={confirmUnpublishNote}
-                style={{ flex: 1 }}
+                style={{
+                  flex: 1,
+                  paddingVertical: Spacing.LEVEL_2,
+                  borderRadius: Radius.S
+                }}
                 type="error-outline"
                 title={strings.unpublish()}
               />
@@ -489,39 +529,42 @@ const PublishNoteSheet = ({
 
             <Button
               onPress={publishNote}
-              style={{ flex: 1 }}
+              style={{
+                flex: 1,
+                paddingVertical: Spacing.LEVEL_2,
+                borderRadius: Radius.S
+              }}
               type="accent"
               title={isPublished ? strings.update() : strings.publish()}
             />
           </View>
-        </>
-      )}
-
-      <Paragraph
-        color={colors.secondary.paragraph}
-        fontSize="XS"
-        style={{
-          textAlign: "center"
-        }}
-        onPress={async () => {
-          try {
-            await openLinkInBrowser(
-              "https://notesnook.com/help/publish-notes-with-monographs"
-            );
-          } catch (e) {
-            console.error(e);
-          }
-        }}
-      >
-        {strings.monographLearnMore[0]()}{" "}
+        )}
         <Paragraph
+          color={colors.secondary.paragraph}
           fontSize="XS"
-          fontFamily="MEDIUM"
-          color={colors.primary.accent}
+          style={{
+            textAlign: "center"
+          }}
+          onPress={async () => {
+            try {
+              await openLinkInBrowser(
+                "https://notesnook.com/help/publish-notes-with-monographs"
+              );
+            } catch (e) {
+              console.error(e);
+            }
+          }}
         >
-          {strings.monographLearnMore[1]()}
+          {strings.monographLearnMore[0]()}{" "}
+          <Paragraph
+            fontSize="XS"
+            fontFamily="MEDIUM"
+            color={colors.primary.accent}
+          >
+            {strings.monographLearnMore[1]()}
+          </Paragraph>
         </Paragraph>
-      </Paragraph>
+      </View>
     </View>
   );
 };
