@@ -253,8 +253,7 @@ function Checkout() {
               border: "1px solid var(--border-secondary)",
               borderRadius: "radius4",
               boxShadow: "0px 4px 25px rgba(0,0,0,0.05)",
-              px: "spacing9",
-              py: "spacing11"
+              p: "spacing7"
             }}
           >
             <Flex
@@ -697,8 +696,7 @@ function CheckoutSummary() {
           border: "1px solid var(--border-secondary)",
           borderRadius: "radius4",
           boxShadow: "0px 4px 25px rgba(0,0,0,0.05)",
-          px: "spacing9",
-          py: "spacing11"
+          p: "spacing7"
         }}
       >
         <SummaryContent

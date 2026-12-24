@@ -170,12 +170,15 @@ export function PlansList(props: PlansListProps) {
         sx={{
           bg: isDialog ? "background-secondary" : "background-tertiary",
           ...(isDialog
-            ? { border: "1px solid", borderColor: "border" }
-            : { border: "1px solid var(--border-primary)" }),
-          borderRadius: isDialog ? "radius3" : "16px",
+            ? { border: "1px solid", borderColor: "border", p: "spacing4" }
+            : {
+                outline: "1px solid var(--border)",
+                outlineOffset: "-1px",
+                p: "spacing1"
+              }),
+          borderRadius: "radius3",
           alignSelf: "center",
-          gap: "spacing4",
-          p: "spacing4"
+          gap: "spacing4"
         }}
       >
         {Object.entries(PERIOD_METADATA).map(([id, period]) => (
@@ -198,7 +201,9 @@ export function PlansList(props: PlansListProps) {
                   : "heading-secondary",
               fontWeight: selectedPeriod === id ? 600 : 500,
               borderRadius: "8px",
-              p: "spacing6",
+              ...(isDialog
+                ? { p: "spacing6" }
+                : { height: "32px", px: "spacing6", py: 0 }),
               fontSize: "body"
             }}
             onClick={() => setPeriod(id as Period)}
@@ -222,11 +227,17 @@ export function PlansList(props: PlansListProps) {
           </Button>
         ))}
       </Flex>
-      <Flex sx={{ flexDirection: "column", width: "100%" }}>
+      <Flex
+        sx={{
+          flexDirection: "column",
+          width: "100%",
+          mt: isDialog ? 0 : "spacing9"
+        }}
+      >
         <Flex
           sx={{
             flexDirection: ["column", "row"],
-            gap: "spacing8"
+            gap: isDialog ? "spacing8" : "spacing6"
           }}
         >
           {isLoading ? (
@@ -253,26 +264,27 @@ export function PlansList(props: PlansListProps) {
         <Flex
           sx={{
             display: isDialog ? "none" : "flex",
-            mt: "spacing7",
+            mt: "spacing6",
             alignItems: "center",
             justifyContent: "space-between",
-            p: "spacing6",
+            px: "spacing6",
+            py: "spacing5",
             bg: "background",
             border: "1px solid",
             borderColor: "border",
             borderRadius: "radius2"
           }}
         >
-          <Flex sx={{ alignItems: "flex-start", gap: "spacing6" }}>
+          <Flex sx={{ alignItems: "center", gap: "spacing5" }}>
             <Flex variant="iconBox">
               <ShieldCheck size={20} color="icon" />
             </Flex>
-            <Flex sx={{ flexDirection: "column", gap: "spacing3" }}>
+            <Flex sx={{ flexDirection: "column", gap: "spacing1" }}>
               <Text
                 sx={{
                   color: "heading",
-                  fontSize: "title",
-                  fontWeight: 600
+                  fontSize: "heading",
+                  fontWeight: 500
                 }}
               >
                 {strings.cancelAnytimeShort()}
@@ -327,7 +339,7 @@ export function FeaturedOn() {
       sx={{
         bg: "background",
         flexWrap: "wrap",
-        gap: "spacing9",
+        gap: "spacing6",
         px: "spacing14",
         py: "spacing13",
         alignItems: "center",
@@ -342,22 +354,21 @@ export function FeaturedOn() {
           target="_blank"
           sx={{
             textDecoration: "none",
-            alignSelf: "stretch",
             flexShrink: 0,
-            minWidth: 250
+            width: 268
           }}
         >
           <Flex
             sx={{
               bg: "background",
               border: "1px solid var(--border-secondary)",
-              borderRadius: "16px",
+              borderRadius: "radius3",
               boxShadow: "0px 4px 25px rgba(0,0,0,0.04)",
-              height: "90px",
-              px: "spacing9",
-              py: "spacing7",
+              height: "64px",
+              px: "spacing6",
+              py: "spacing1",
               alignItems: "center",
-              gap: "spacing9",
+              gap: "spacing3",
               justifyContent: "center"
             }}
           >
@@ -440,7 +451,7 @@ export function Footer() {
         <Flex
           sx={{
             flexDirection: "column",
-            gap: "spacing6",
+            gap: "spacing3",
             width: "100%"
           }}
         >
@@ -537,7 +548,9 @@ function RecurringPricing(props: PricingProps) {
         {isZero
           ? strings.forever()
           : plan.period === "monthly"
-          ? ""
+          ? isDialog
+            ? ""
+            : "Billed monthly"
           : plan.period === "yearly"
           ? strings.billedAnnually(
               `${getCurrencySymbol(plan.currency)}${plan.price.gross}`
@@ -596,8 +609,8 @@ export function ComparePlans(props: ComparePlansProps = {}) {
     SubscriptionPlan.PRO,
     SubscriptionPlan.BELIEVER
   ] as const;
-  const cellPx = isDialog ? "spacing6" : "spacing7";
-  const cellPy = isDialog ? "spacing4" : "spacing6";
+  const cellPx = "spacing6";
+  const cellPy = "spacing4";
 
   const table = (
     <Flex
@@ -607,15 +620,15 @@ export function ComparePlans(props: ComparePlansProps = {}) {
         bg: "background",
         ...(isDialog
           ? { overflow: "hidden" }
-          : { borderRadius: "radius6", p: "spacing7" })
+          : { borderRadius: "radius6", p: "spacing5" })
       }}
     >
       <Flex
         sx={{
           bg: "background-selected",
-          borderRadius: isDialog ? "radius2" : "16px",
+          borderRadius: isDialog ? "radius2" : "radius3",
           borderBottom: "1px solid var(--border-secondary)",
-          py: isDialog ? 0 : "spacing3"
+          ...(isDialog ? {} : { minHeight: "44px", alignItems: "center" })
         }}
       >
         <Flex
@@ -665,11 +678,12 @@ export function ComparePlans(props: ComparePlansProps = {}) {
           key={feature[0]}
           sx={{
             bg: rowIndex % 2 === 0 ? "background" : "background-secondary",
+            alignItems: "center",
             ...(isDialog
-              ? { height: "36px", alignItems: "center" }
+              ? { height: "36px" }
               : {
-                  py: "spacing3",
-                  ...(rowIndex % 2 === 1 ? { borderRadius: "16px" } : {})
+                  minHeight: "44px",
+                  ...(rowIndex % 2 === 1 ? { borderRadius: "radius3" } : {})
                 })
           }}
         >
@@ -931,8 +945,8 @@ export function TestimonialsCarousel() {
     return () => resizeObserver.disconnect();
   }, []);
 
-  const lastIndex = Math.ceil(maxOffset / 620);
-  const offset = Math.min(currentIndex * 620, maxOffset);
+  const lastIndex = Math.ceil(maxOffset / 616);
+  const offset = Math.min(currentIndex * 616, maxOffset);
 
   useEffect(() => {
     setCurrentIndex((index) => Math.min(index, lastIndex));
@@ -1013,7 +1027,7 @@ export function TestimonialsCarousel() {
         <Flex
           ref={trackRef}
           sx={{
-            gap: "spacing7",
+            gap: "spacing6",
             transform: `translateX(-${offset}px)`,
             transition: "transform 0.3s ease"
           }}
@@ -1023,12 +1037,12 @@ export function TestimonialsCarousel() {
               key={index}
               sx={{
                 bg: "background",
-                border: "1px solid var(--border-secondary)",
+                outline: "1px solid var(--border-secondary)",
+                outlineOffset: "-1px",
                 borderRadius: "radius6",
                 flexDirection: "column",
-                gap: "spacing11",
                 px: "spacing7",
-                py: "spacing11",
+                py: "spacing8",
                 width: 600,
                 flexShrink: 0,
                 position: "relative",
@@ -1045,14 +1059,14 @@ export function TestimonialsCarousel() {
                   pointerEvents: "none",
                   left: "8px",
                   right: "8px",
-                  top: "6px",
-                  bottom: "6px"
+                  top: "4px",
+                  bottom: "4px"
                 }}
               />
               <Flex
                 sx={{
                   flexDirection: "column",
-                  gap: "spacing7",
+                  gap: "spacing5",
                   alignItems: "flex-start"
                 }}
               >
@@ -1120,14 +1134,14 @@ export function TestimonialsCarousel() {
           ))}
         </Flex>
       </Flex>
-      <Flex sx={{ gap: "spacing7", alignItems: "center" }}>
+      <Flex sx={{ gap: "spacing5", alignItems: "center" }}>
         <Flex
           sx={{
-            width: 50,
-            height: 50,
+            width: 40,
+            height: 40,
             alignItems: "center",
             justifyContent: "center",
-            borderRadius: "radius3",
+            borderRadius: "radius2",
             bg: "background",
             boxShadow: "0px 4px 64px 0px rgba(0,0,0,0.07)",
             cursor: isFirst ? "default" : "pointer",
@@ -1146,11 +1160,11 @@ export function TestimonialsCarousel() {
         </Flex>
         <Flex
           sx={{
-            width: 50,
-            height: 50,
+            width: 40,
+            height: 40,
             alignItems: "center",
             justifyContent: "center",
-            borderRadius: "radius3",
+            borderRadius: "radius2",
             bg: "background",
             boxShadow: "0px 4px 64px 0px rgba(0,0,0,0.07)",
             cursor: isLast ? "default" : "pointer",
@@ -1346,15 +1360,15 @@ function PlanCard({
       data-test-id={`checkout-plan`}
       sx={{
         bg: isHighlighted ? "background-selected" : "background",
-        border: isHighlighted
+        [isDialog ? "border" : "outline"]: isHighlighted
           ? "1px solid var(--accent)"
           : "1px solid var(--border-secondary)",
         borderRadius: "radius4",
         flexDirection: "column",
-        gap: isDialog ? "spacing8" : "spacing11",
-        p: "spacing7",
+        gap: isDialog ? "spacing8" : "spacing6",
+        p: isDialog ? "spacing7" : "spacing6",
         flex: 1,
-        ...(isDialog ? { minWidth: 0 } : {}),
+        ...(isDialog ? { minWidth: 0 } : { outlineOffset: "-1px" }),
         boxShadow: isHighlighted
           ? isDialog
             ? "0px 0px 25px rgba(0,0,0,0.12)"
@@ -1365,14 +1379,14 @@ function PlanCard({
       <Flex
         sx={{
           flexDirection: "column",
-          gap: "spacing9",
+          gap: isDialog ? "spacing9" : "spacing7",
           width: "100%"
         }}
       >
         <Flex
           sx={{
             flexDirection: "column",
-            gap: "spacing4"
+            gap: isDialog ? "spacing4" : "spacing1"
           }}
         >
           <Flex
@@ -1420,7 +1434,12 @@ function PlanCard({
             {metadata.subtitle}
           </Text>
         </Flex>
-        <Flex sx={{ flexDirection: "column", gap: "spacing3" }}>
+        <Flex
+          sx={{
+            flexDirection: "column",
+            gap: isDialog ? "spacing3" : "spacing1"
+          }}
+        >
           {plan.recurring ? (
             <RecurringPricing plan={plan} variant={variant} />
           ) : (
@@ -1430,7 +1449,7 @@ function PlanCard({
         <Flex
           sx={{
             flexDirection: "column",
-            gap: "spacing6"
+            gap: isDialog ? "spacing6" : "spacing5"
           }}
         >
           {PLAN_CARD_FEATURES.map((feature, index) => {
@@ -1440,7 +1459,7 @@ function PlanCard({
               <Flex
                 key={feature.id}
                 sx={{
-                  pt: index > 0 ? "spacing6" : 0,
+                  pt: index === 0 ? 0 : isDialog ? "spacing6" : "spacing5",
                   borderTop:
                     index > 0 ? "1px solid var(--border-secondary)" : "none",
                   borderColor: isHighlighted
@@ -1450,7 +1469,12 @@ function PlanCard({
                   alignItems: "center"
                 }}
               >
-                <Flex sx={{ gap: "spacing6", alignItems: "center" }}>
+                <Flex
+                  sx={{
+                    gap: isDialog ? "spacing6" : "spacing3",
+                    alignItems: "center"
+                  }}
+                >
                   <FeatureIcon id={feature.id} />
                   <Text
                     sx={{

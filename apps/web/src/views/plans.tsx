@@ -68,7 +68,7 @@ function Plans() {
               flexDirection: "column",
               alignItems: "center",
               p: "spacing14",
-              gap: "spacing13"
+              gap: "spacing6"
             }}
           >
             <Image
@@ -95,8 +95,8 @@ function Plans() {
               src={Star}
               sx={{
                 position: "absolute",
-                top: 266,
-                right: 229,
+                top: 229,
+                right: 18,
                 width: "43px",
                 height: "43px"
               }}
@@ -211,14 +211,21 @@ function PlansCTA() {
       : darkTheme.scopes.base.secondary.paragraph;
 
   return (
-    <>
+    <Flex
+      sx={{
+        position: "relative",
+        overflow: "hidden",
+        background: inverseBackground,
+        flexDirection: "column",
+        flexShrink: 0,
+        minHeight: "480px"
+      }}
+    >
       <Flex
         sx={{
-          position: "relative",
-          overflow: "hidden",
-          background: inverseBackground,
+          flex: 1,
           px: "spacing14",
-          py: "spacing14"
+          pt: "spacing7"
         }}
       >
         <Image
@@ -240,7 +247,7 @@ function PlansCTA() {
             flexDirection: "column",
             alignItems: "flex-start",
             justifyContent: "center",
-            gap: "spacing7",
+            gap: "spacing6",
             zIndex: 1
           }}
         >
@@ -249,8 +256,10 @@ function PlansCTA() {
               alignItems: "center",
               gap: "spacing4",
               borderRadius: "radius2",
-              p: "spacing3",
-              border: "1px solid var(--border)"
+              px: "spacing3",
+              py: "spacing1",
+              outline: "1px solid var(--border)",
+              outlineOffset: "-1px"
             }}
           >
             <Lightning size={15} color={inverseAccentForeground} />
@@ -267,15 +276,15 @@ function PlansCTA() {
           <Flex
             sx={{
               flexDirection: "column",
-              gap: "spacing9"
+              gap: "spacing7"
             }}
           >
             <Flex
               sx={{
                 flexDirection: "column",
                 alignItems: "flex-start",
-                gap: "spacing3",
-                maxWidth: "650px"
+                gap: "spacing1",
+                maxWidth: "652px"
               }}
             >
               <Text
@@ -317,10 +326,10 @@ function PlansCTA() {
           borderTop: "1px solid",
           borderColor: inverseBorder,
           flexDirection: "column",
-          gap: "spacing11",
-          px: "spacing14",
-          py: "spacing9",
-          bg: inverseBackground
+          mx: "spacing14",
+          py: "spacing8",
+          position: "relative",
+          zIndex: 1
         }}
       >
         <Flex
@@ -382,7 +391,7 @@ function PlansCTA() {
           </Flex>
         </Flex>
       </Flex>
-    </>
+    </Flex>
   );
 }
 
