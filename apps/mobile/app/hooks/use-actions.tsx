@@ -740,7 +740,9 @@ export const useActions = ({
     );
   }
 
-  if (item.type === "notebook" || item.type === "note") {
+  // The side menu notebook tree doesn't show pinned notebooks, so notebooks
+  // can only be unpinned (e.g. ones pinned elsewhere and synced).
+  if (item.type === "note" || (item.type === "notebook" && item.pinned)) {
     actions.push({
       id: "pin",
       title: item.pinned ? strings.unpin() : strings.pin(),

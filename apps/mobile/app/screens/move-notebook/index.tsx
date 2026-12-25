@@ -245,6 +245,7 @@ export const MoveNotebook = (props: NavigationProps<"MoveNotebook">) => {
         renderItem={renderItem}
         keyExtractor={(item) => item.notebook.id}
         windowSize={3}
+        contentContainerStyle={{ flexGrow: 1 }}
         ListHeaderComponent={
           <View
             style={{
@@ -346,13 +347,13 @@ export const MoveNotebook = (props: NavigationProps<"MoveNotebook">) => {
               flex: 1,
               justifyContent: "center",
               alignItems: "center",
-              height: 200,
               paddingHorizontal: Spacing.LEVEL_3
             }}
           >
             <Text
               style={{
-                color: colors.secondary.icon,
+                color: colors.secondary.paragraph,
+                fontSize: AppFontSize.sm,
                 textAlign: "center"
               }}
             >

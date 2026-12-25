@@ -37,6 +37,9 @@ import { fluidTabsRef } from "../../utils/global-refs";
 import { IconButton, IconButtonProps } from "../ui/icon-button";
 import Heading from "../ui/typography/heading";
 
+// width of one header icon button (icon + padding on both sides) in canGoBack layout
+const HEADER_ICON_WIDTH = FontSizes.MD + Spacing.LEVEL_1 * 2;
+
 export const Header = ({
   renderedInRoute,
   onLeftMenuButtonPress,
@@ -104,6 +107,10 @@ export const Header = ({
     Navigation.goBack();
   };
 
+  // the empty placeholder takes the width of one icon
+  const rightIconCount =
+    (rightButtons?.length || (!hasSearch ? 1 : 0)) + (hasSearch ? 1 : 0);
+
   return (
     <View
       style={{
@@ -129,7 +136,14 @@ export const Header = ({
         <View
           style={
             canGoBack
-              ? { flex: 1, flexDirection: "row", marginLeft: -Spacing.LEVEL_1 }
+              ? {
+                  flex: 1,
+                  flexDirection: "row",
+                  marginLeft: -Spacing.LEVEL_1,
+                  // flex: 1 has a 0 basis, don't let a long title squeeze
+                  // the icons out
+                  minWidth: HEADER_ICON_WIDTH
+                }
               : undefined
           }
         >
@@ -161,7 +175,16 @@ export const Header = ({
             }}
           />
         ) : (
-          <Heading fontSize="XL" lineHeight="100%">
+          <Heading
+            fontSize="XL"
+            lineHeight="120%"
+            numberOfLines={1}
+            style={{
+              flexShrink: 1,
+              textAlign: "center",
+              marginHorizontal: Spacing.LEVEL_2
+            }}
+          >
             {selectionMode
               ? strings.itemsSelected(selectedItemsList.length)
               : title}
@@ -174,6 +197,9 @@ export const Header = ({
             alignItems: "center",
             justifyContent: "flex-end",
             flex: canGoBack ? 1 : undefined,
+            minWidth: canGoBack
+              ? HEADER_ICON_WIDTH * rightIconCount
+              : undefined,
             marginRight: canGoBack ? -Spacing.LEVEL_1 : 0
           }}
         >
