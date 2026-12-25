@@ -76,7 +76,7 @@ export function Checkbox(props: CheckboxProps) {
         }
       }}
       size={CHECKBOX_SIZE}
-      color={checked || indeterminate ? "accent" : "icon-secondary"}
+      color={checked || indeterminate ? "accent" : "icon-tertiary"}
       sx={{
         cursor: "pointer",
         borderRadius: "radius0",
@@ -127,7 +127,7 @@ export function CheckboxInput(
       <CheckboxUnchecked
         className="unchecked"
         size={CHECKBOX_SIZE}
-        color="icon-secondary"
+        color="icon-tertiary"
       />
       <CheckboxIcon className="checked" size={CHECKBOX_SIZE} color="accent" />
     </Box>

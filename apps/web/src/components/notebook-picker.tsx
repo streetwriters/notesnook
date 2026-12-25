@@ -132,6 +132,7 @@ export function NotebookPicker(props: {
     >
       <Field
         autoFocus
+        clearable
         sx={{
           mb: "spacing4"
         }}

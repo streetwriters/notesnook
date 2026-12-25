@@ -42,7 +42,7 @@ export function Radio(props: RadioProps) {
         margin: 0,
         borderRadius: "50%",
         cursor: "inherit",
-        border: `1px solid var(--${checked ? "accent" : "icon-secondary"})`,
+        border: `1px solid var(--${checked ? "accent" : "icon-tertiary"})`,
         backgroundColor: checked ? "var(--accent)" : "transparent",
         boxShadow: checked ? "inset 0 0 0 3px var(--background)" : "none"
       }}

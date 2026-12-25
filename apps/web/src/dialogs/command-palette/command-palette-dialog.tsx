@@ -173,6 +173,7 @@ export const CommandPaletteDialog = DialogManager.register(
         >
           <Field
             autoFocus
+            clearable
             placeholder={
               props.isCommandMode
                 ? strings.executeACommand()
