@@ -31,7 +31,12 @@ import { ToastManager } from "../../../services/event-manager";
 import { verifyUser } from "../verify-user";
 import { SettingSection } from "../types";
 import { restoreBackup } from "../restore-backup";
-import { keepLocalCopy, pick } from "@react-native-documents/picker";
+import {
+  errorCodes,
+  isErrorWithCode,
+  keepLocalCopy,
+  pick
+} from "@react-native-documents/picker";
 import * as ScopedStorage from "react-native-scoped-storage";
 
 const formatBackupDate = (date: number) =>
@@ -306,32 +311,41 @@ export const getBackRestoreGroup = (): SettingSection => ({
                 useUserStore.setState({
                   disableAppLockRequests: true
                 });
-                const file = await pick();
-                const fileCopy = await keepLocalCopy({
-                  destination: "cachesDirectory",
-                  files: [
-                    {
-                      uri: file[0].uri,
-                      fileName: file[0].name ?? `backup_restore_${Date.now()}`
-                    }
-                  ]
-                });
-
-                if (fileCopy[0].status === "error") {
-                  ToastManager.error(new Error(strings.fileCopyError()));
-                  return;
-                }
-
-                setTimeout(() => {
-                  useUserStore.setState({
-                    disableAppLockRequests: false
+                try {
+                  const file = await pick();
+                  const fileCopy = await keepLocalCopy({
+                    destination: "cachesDirectory",
+                    files: [
+                      {
+                        uri: file[0].uri,
+                        fileName: file[0].name ?? `backup_restore_${Date.now()}`
+                      }
+                    ]
                   });
-                }, 1000);
 
-                restoreBackup({
-                  uri: fileCopy[0].localUri,
-                  deleteFile: true
-                });
+                  if (fileCopy[0].status === "error") {
+                    ToastManager.error(new Error(strings.fileCopyError()));
+                    return;
+                  }
+
+                  restoreBackup({
+                    uri: fileCopy[0].localUri,
+                    deleteFile: true
+                  });
+                } catch (e) {
+                  if (
+                    isErrorWithCode(e) &&
+                    e.code === errorCodes.OPERATION_CANCELED
+                  )
+                    return;
+                  ToastManager.error(e as Error);
+                } finally {
+                  setTimeout(() => {
+                    useUserStore.setState({
+                      disableAppLockRequests: false
+                    });
+                  }, 1000);
+                }
               },
               description: strings.selectBackupFileDesc()
             },

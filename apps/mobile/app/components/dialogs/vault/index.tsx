@@ -587,9 +587,7 @@ export const VaultDialog: React.FC = () => {
           description || descriptionRef.current || ""
         );
 
-        if (!credentials) throw new Error("Failed to get user credentials");
-
-        if (credentials?.password) {
+        if (credentials && credentials.password) {
           formRef.current.setValue("password", credentials.password);
           onPress();
         } else {
@@ -599,6 +597,7 @@ export const VaultDialog: React.FC = () => {
         }
       } catch (e) {
         console.error(e);
+        setVisible(true);
       }
     },
     [onPress]
@@ -694,8 +693,8 @@ export const VaultDialog: React.FC = () => {
   const isGoToEditor = requestType === VaultRequestType.GoToEditor;
 
   return (
-      toastContext="local"
     <BaseDialog
+      toastContext="local"
       onShow={async () => {
         await sleep(100);
         passInputRef.current?.focus();

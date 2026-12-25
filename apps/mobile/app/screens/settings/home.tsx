@@ -63,7 +63,7 @@ const Home = ({
     );
 
   return (
-    <View>
+    <View style={{ flex: 1 }}>
       <Header
         renderedInRoute="Settings"
         title={strings.routes.Settings()}

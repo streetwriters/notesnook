@@ -25,8 +25,7 @@ import { Radius, Spacing } from "../../../common/design/spacing";
 import { Button } from "../../ui/button";
 import { Checkbox } from "../../ui/checkbox";
 import Paragraph from "../../ui/typography/paragraph";
-import { presentSheet, eSendEvent } from "../../../services/event-manager";
-import { eCloseSheet } from "../../../utils/events";
+import { presentSheet } from "../../../services/event-manager";
 import { sleep } from "../../../utils/time";
 import { Progress } from "../progress";
 import { SheetHeader } from "../sheet-header";
@@ -49,9 +48,7 @@ function ForceSync({ mode, close }: ForceSyncProps) {
     close?.();
     await sleep(300);
     Progress.present();
-    Sync.run("global", true, mode, () => {
-      eSendEvent(eCloseSheet);
-    });
+    Sync.run("global", true, mode);
   };
 
   const title =

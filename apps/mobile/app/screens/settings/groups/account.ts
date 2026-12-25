@@ -510,6 +510,12 @@ export const getAccountGroup = (): SettingSection => ({
               description: strings.autoSyncDesc(),
               type: "switch",
               property: "disableAutoSync",
+              getter: () => !SettingsService.get().disableAutoSync,
+              modifer: () => {
+                SettingsService.set({
+                  disableAutoSync: !SettingsService.get().disableAutoSync
+                });
+              },
               featureId: "syncControls",
               icon: "arrows-clockwise",
               iconFamily: "notesnook"
@@ -520,6 +526,13 @@ export const getAccountGroup = (): SettingSection => ({
               description: strings.realtimeSyncDesc(),
               type: "switch",
               property: "disableRealtimeSync",
+              getter: () => !SettingsService.get().disableRealtimeSync,
+              modifer: () => {
+                SettingsService.set({
+                  disableRealtimeSync:
+                    !SettingsService.get().disableRealtimeSync
+                });
+              },
               featureId: "syncControls",
               icon: "cloud-check",
               iconFamily: "notesnook"

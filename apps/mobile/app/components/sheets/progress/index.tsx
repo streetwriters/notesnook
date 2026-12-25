@@ -18,10 +18,12 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { Radius, Spacing } from "../../../common/design/spacing";
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { View } from "react-native";
 import useSyncProgress from "../../../hooks/use-sync-progress";
-import { presentSheet } from "../../../services/event-manager";
+import { eSendEvent, presentSheet } from "../../../services/event-manager";
+import { useUserStore } from "../../../stores/use-user-store";
+import { eCloseSheet } from "../../../utils/events";
 import { useThemeColors } from "@notesnook/theme";
 import AppIcon from "../../ui/AppIcon";
 import { ProgressBarComponent } from "../../ui/svg/lazy";
@@ -31,16 +33,15 @@ import { strings } from "@notesnook/intl";
 export const Progress = () => {
   const { colors } = useThemeColors();
   const { progress } = useSyncProgress();
-  const [currentProgress, setCurrentProgress] = useState(0.1);
 
-  useEffect(() => {
-    const nextProgress = progress ? progress?.current / progress?.total : 0.1;
-
-    setCurrentProgress((currentProgress) => {
-      if (currentProgress > nextProgress) return currentProgress;
-      return progress ? progress?.current / progress?.total : 0.1;
-    });
-  }, [progress]);
+  useEffect(
+    () =>
+      useUserStore.subscribe((state, prev) => {
+        if (prev.syncing && !state.syncing)
+          eSendEvent(eCloseSheet, "sync_progress");
+      }),
+    []
+  );
 
   return (
     <View
@@ -99,7 +100,7 @@ export const Progress = () => {
           borderRadius={3}
           animated={true}
           useNativeDriver
-          progress={currentProgress}
+          indeterminate
           unfilledColor={colors.secondary.background}
           color={colors.primary.accent}
           borderWidth={0}
