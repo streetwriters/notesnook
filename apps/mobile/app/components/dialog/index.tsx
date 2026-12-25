@@ -34,7 +34,6 @@ import {
 import { eCloseSimpleDialog, eOpenSimpleDialog } from "../../utils/events";
 import { AppFontSize } from "../../utils/size";
 import { sleep } from "../../utils/time";
-import { Toast } from "../toast";
 import { ButtonProps } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
 import Input from "../ui/input";
@@ -160,6 +159,7 @@ export const Dialog = ({ context = "global" }: { context?: string }) => {
 
   return visible && dialogInfo ? (
     <BaseDialog
+      toastContext="local"
       statusBarTranslucent={
         dialogInfo.statusBarTranslucent === undefined
           ? false
@@ -322,7 +322,6 @@ export const Dialog = ({ context = "global" }: { context?: string }) => {
           />
         </DialogContainer>
       )}
-      <Toast context="local" />
     </BaseDialog>
   ) : null;
 };

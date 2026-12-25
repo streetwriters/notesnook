@@ -39,7 +39,6 @@ import { Dialog } from "../dialog";
 import BaseDialog from "../dialog/base-dialog";
 import { presentDialog } from "../dialog/functions";
 import SheetProvider from "../sheet-provider";
-import { Toast } from "../toast";
 import AppIcon from "../ui/AppIcon";
 import { Button } from "../ui/button";
 import CirclesBackground from "../ui/circles-background";
@@ -133,6 +132,7 @@ export const SessionExpired = () => {
   return (
     visible && (
       <BaseDialog
+        toastContext="local"
         transparent={false}
         background={colors.primary.background}
         bounce={false}
@@ -253,7 +253,6 @@ export const SessionExpired = () => {
             />
           </View>
         </View>
-        <Toast context="local" />
         <Dialog context="session_expiry" />
 
         <SheetProvider context="two_factor_verify" />

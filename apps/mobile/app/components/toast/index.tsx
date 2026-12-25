@@ -91,13 +91,7 @@ function blendHex(base: string, overlay: string, ratio: number) {
     .join("")}`;
 }
 
-export const Toast = ({
-  context = "global",
-  avoidKeyboard = context === "global"
-}: {
-  context?: string;
-  avoidKeyboard?: boolean;
-}) => {
+export const Toast = ({ context = "global" }: { context?: string }) => {
   const { colors } = useThemeColors();
   const [toastOptions, setToastOptions] = useState<ToastMessage | undefined>();
   const currentToast = useRef<ToastMessage | undefined>(toastOptions);
@@ -137,16 +131,14 @@ export const Toast = ({
   const animatedStyle = useAnimatedStyle(
     () => ({
       bottom:
-        avoidKeyboard && keyboardHeight.value > 0
+        keyboardHeight.value > 0
           ? Math.max(keyboardHeight.value, restingBottom)
           : restingBottom
     }),
-    [avoidKeyboard, restingBottom]
+    [restingBottom]
   );
 
   useEffect(() => {
-    if (!avoidKeyboard) return;
-
     const onKeyboardHide = () => {
       keyboardHeight.value = withTiming(0, {
         duration: 250
@@ -177,7 +169,7 @@ export const Toast = ({
     return () => {
       sub.forEach((s) => s.remove());
     };
-  }, [avoidKeyboard, getKeyboardOffset, keyboardHeight]);
+  }, [getKeyboardOffset, keyboardHeight]);
 
   const showNext = useCallback(() => {
     if (hideTimeout.current) {
@@ -210,11 +202,7 @@ export const Toast = ({
       idCounter.current += 1;
       toastMessages.current.push({ ...data, id: idCounter.current });
 
-      if (
-        avoidKeyboard &&
-        keyboardHeight.value === 0 &&
-        Keyboard.isVisible?.()
-      ) {
+      if (keyboardHeight.value === 0 && Keyboard.isVisible?.()) {
         const offset = getKeyboardOffset();
         if (offset > 0) {
           keyboardHeight.value = offset;
@@ -224,7 +212,7 @@ export const Toast = ({
       // Nothing is currently on screen, show the queued message right away.
       if (!currentToast.current) showNext();
     },
-    [avoidKeyboard, context, getKeyboardOffset, keyboardHeight, showNext]
+    [context, getKeyboardOffset, keyboardHeight, showNext]
   );
 
   const hideToast = useCallback(() => {

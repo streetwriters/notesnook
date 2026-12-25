@@ -43,7 +43,6 @@ import { sleep } from "../../../utils/time";
 import BaseDialog from "../../dialog/base-dialog";
 import DialogButtons from "../../dialog/dialog-buttons";
 import DialogContainer from "../../dialog/dialog-container";
-import { Toast } from "../../toast";
 import { Checkbox } from "../../ui/checkbox";
 import FormInput, {
   createFormRef,
@@ -160,6 +159,7 @@ export const AppLockPassword = () => {
 
   return !visible ? null : (
     <BaseDialog
+      toastContext="local"
       onShow={async () => {
         await sleep(100);
         if (mode !== "change") {
@@ -283,8 +283,6 @@ export const AppLockPassword = () => {
           positiveTitle={mode === "remove" ? strings.remove() : strings.save()}
         />
       </DialogContainer>
-
-      <Toast context="local" />
     </BaseDialog>
   );
 };

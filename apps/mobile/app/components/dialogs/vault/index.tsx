@@ -49,7 +49,6 @@ import BaseDialog from "../../dialog/base-dialog";
 import DialogContainer from "../../dialog/dialog-container";
 import DialogButtons from "../../dialog/dialog-buttons";
 import DialogHeader from "../../dialog/dialog-header";
-import { Toast } from "../../toast";
 import { Button } from "../../ui/button";
 import FormInput, {
   createFormRef,
@@ -695,6 +694,7 @@ export const VaultDialog: React.FC = () => {
   const isGoToEditor = requestType === VaultRequestType.GoToEditor;
 
   return (
+      toastContext="local"
     <BaseDialog
       onShow={async () => {
         await sleep(100);
@@ -931,7 +931,6 @@ export const VaultDialog: React.FC = () => {
           positiveTitle={buttonTitleRef.current || strings.unlock()}
         />
       </DialogContainer>
-      <Toast context="local" />
     </BaseDialog>
   );
 };
