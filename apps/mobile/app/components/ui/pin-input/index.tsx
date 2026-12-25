@@ -45,6 +45,8 @@ type PinInputProps = {
   onChangeText: (value: string) => void;
   sanitize?: (value: string) => string;
   showDashAfterDigit?: number;
+  filled?: boolean;
+  hasError?: boolean;
 };
 
 const defaultSanitizer = (value: string) => value;
@@ -59,7 +61,9 @@ const PinInput = ({
   onSubmitEditing,
   onChangeText,
   sanitize = defaultSanitizer,
-  showDashAfterDigit
+  showDashAfterDigit,
+  filled,
+  hasError
 }: PinInputProps) => {
   const { colors } = useThemeColors();
   const inputRefs = useRef<Array<TextInput | null>>([]);
@@ -244,15 +248,16 @@ const PinInput = ({
           justifyContent: "center",
           alignItems: "center",
           flexWrap: "nowrap",
-          rowGap: Spacing.LEVEL_1,
-          columnGap: Spacing.LEVEL_1,
+          gap: Spacing.LEVEL_1_10,
           borderWidth: 1,
-          borderColor:
-            focusedIndex !== null
-              ? colors.selected.accent
+          borderColor: hasError
+            ? colors.error.border
+            : filled
+              ? "transparent"
               : colors.primary.border,
-          borderRadius: Radius.S,
-          paddingVertical: Spacing.LEVEL_3,
+          backgroundColor: filled ? colors.secondary.background : undefined,
+          borderRadius: Radius.XS,
+          paddingVertical: Spacing.LEVEL_1_10,
           paddingHorizontal: Spacing.LEVEL_2
         }}
       >
@@ -260,20 +265,21 @@ const PinInput = ({
           const isActive = focusedIndex === index;
 
           return (
-            <>
+            <React.Fragment key={`${index}`}>
               <TouchableOpacity
-                key={`${index}`}
                 activeOpacity={0.9}
                 onPress={() => focusCell(index)}
               >
                 <View
                   style={{
-                    width: 16,
-                    height: 16,
+                    width: 14,
                     borderBottomWidth: 2,
-                    borderBottomColor: isActive
-                      ? colors.selected.accent
-                      : colors.primary.shade,
+                    borderBottomColor:
+                      isActive || char
+                        ? colors.primary.accent
+                        : filled
+                          ? colors.secondary.icon
+                          : colors.primary.border,
                     justifyContent: "center",
                     alignItems: "center"
                   }}
@@ -305,7 +311,7 @@ const PinInput = ({
                     selectionColor={colors.selected.accent}
                     style={{
                       width: "100%",
-                      height: "100%",
+                      minHeight: 16,
                       textAlign: "center",
                       fontSize: AppFontSize.sm,
                       color: colors.primary.paragraph,
@@ -321,7 +327,7 @@ const PinInput = ({
               {showDashAfterDigit === index + 1 ? (
                 <Paragraph>-</Paragraph>
               ) : null}
-            </>
+            </React.Fragment>
           );
         })}
       </View>

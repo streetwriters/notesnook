@@ -39,9 +39,9 @@ import { Dialog } from "../dialog";
 import BaseDialog from "../dialog/base-dialog";
 import { presentDialog } from "../dialog/functions";
 import SheetProvider from "../sheet-provider";
-import { Toast } from "../toast";
 import AppIcon from "../ui/AppIcon";
 import { Button } from "../ui/button";
+import CirclesBackground from "../ui/circles-background";
 import Heading from "../ui/typography/heading";
 import Paragraph from "../ui/typography/paragraph";
 import { useLogin } from "./use-login";
@@ -132,6 +132,7 @@ export const SessionExpired = () => {
   return (
     visible && (
       <BaseDialog
+        toastContext="local"
         transparent={false}
         background={colors.primary.background}
         bounce={false}
@@ -155,42 +156,22 @@ export const SessionExpired = () => {
         <View
           style={{
             width: focused ? "100%" : "99.9%",
-            padding: Spacing.LEVEL_3,
-            justifyContent: "center",
-            gap: Spacing.LEVEL_7,
+            paddingHorizontal: Spacing.LEVEL_3,
+            paddingTop: Spacing.LEVEL_8,
+            gap: Spacing.LEVEL_6,
             flex: 1,
             backgroundColor: colors.primary.background
           }}
         >
           <View style={{ gap: Spacing.LEVEL_7, alignItems: "center" }}>
-            <View
-              style={{
-                width: 100,
-                height: 100,
-                borderRadius: 50,
-                alignItems: "center",
-                justifyContent: "center",
-                backgroundColor: colors.error.background
-              }}
-            >
-              <View
-                style={{
-                  width: 56,
-                  height: 56,
-                  borderRadius: 28,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  backgroundColor: colors.error.accent
-                }}
-              >
-                <AppIcon
-                  name="warning"
-                  iconFamily="notesnook"
-                  size={30}
-                  color={colors.static.white}
-                />
-              </View>
-            </View>
+            <CirclesBackground color={colors.error.icon}>
+              <AppIcon
+                name="warning"
+                iconFamily="notesnook"
+                size={20}
+                color={colors.static.white}
+              />
+            </CirclesBackground>
 
             <View style={{ width: "100%", gap: Spacing.LEVEL_3 }}>
               <View
@@ -208,6 +189,7 @@ export const SessionExpired = () => {
                 </Heading>
                 <Paragraph
                   fontSize="SM"
+                  lineHeight="130%"
                   color={colors.primary.paragraph}
                   style={{
                     textAlign: "center"
@@ -271,7 +253,6 @@ export const SessionExpired = () => {
             />
           </View>
         </View>
-        <Toast context="local" />
         <Dialog context="session_expiry" />
 
         <SheetProvider context="two_factor_verify" />

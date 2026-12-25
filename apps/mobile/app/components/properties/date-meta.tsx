@@ -119,7 +119,7 @@ export const DateMeta = ({
               key === "dateCreated"
                 ? dateCreated
                 : (item[key as keyof Item] as string),
-              item.type === "reminder" ? "date" : "date-time"
+              compact ? "date" : "date-time"
             )}
           </Paragraph>
         </View>

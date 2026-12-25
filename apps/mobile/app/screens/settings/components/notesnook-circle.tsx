@@ -26,6 +26,7 @@ import { ActivityIndicator, Image, ScrollView, View } from "react-native";
 import { db } from "../../../common/database";
 import { Radius, Spacing } from "../../../common/design/spacing";
 import { presentDialog } from "../../../components/dialog/functions";
+import AppIcon from "../../../components/ui/AppIcon";
 import { Button } from "../../../components/ui/button";
 import { Notice } from "../../../components/ui/notice";
 import Heading from "../../../components/ui/typography/heading";
@@ -38,9 +39,9 @@ import { eCloseSimpleDialog } from "../../../utils/events";
 import { openLinkInBrowser } from "../../../utils/functions";
 import { AppFontSize } from "../../../utils/size";
 import { sleep } from "../../../utils/time";
-import LineSeparator from "../../../components/ui/seperator/line-separator";
 let p: any;
 export const NotesnookCircle = () => {
+  const { colors } = useThemeColors();
   const user = useUserStore((state) => state.user);
   const isOnTrial =
     PremiumService.get() &&
@@ -84,27 +85,28 @@ export const NotesnookCircle = () => {
 
   return (
     <View>
-      <LineSeparator paddingHorizontal={Spacing.LEVEL_3} />
-
       <ScrollView
         contentContainerStyle={{
           gap: Spacing.LEVEL_3,
           paddingHorizontal: Spacing.LEVEL_3,
-          paddingTop: Spacing.LEVEL_4
+          paddingTop: Spacing.LEVEL_4,
+          paddingBottom: Spacing.LEVEL_8
         }}
       >
         <View
           style={{
-            gap: Spacing.LEVEL_0
+            gap: Spacing.LEVEL_0_6
           }}
         >
           <Heading fontSize="XL">{strings.partnerOffers()}</Heading>
-          <Paragraph>{strings.partnerOffersDesc()}</Paragraph>
+          <Paragraph fontSize="SM" lineHeight="120%">
+            {strings.partnerOffersDesc()}
+          </Paragraph>
         </View>
 
         {!isFree && !isOnTrial ? null : (
-          <View>
-            <Paragraph>
+          <View style={{ gap: Spacing.LEVEL_2 }}>
+            <Paragraph fontSize="SM" lineHeight="120%">
               {isFree
                 ? strings.freeUserCircleNotice()
                 : strings.trialUserCircleNotice()}
@@ -121,16 +123,20 @@ export const NotesnookCircle = () => {
                       : "logged-out"
                   });
                 }}
+                fontSize={AppFontSize.sm}
                 style={{
                   alignSelf: "flex-start",
-                  paddingHorizontal: 0
+                  paddingHorizontal: 0,
+                  paddingVertical: 0
                 }}
               />
             )}
           </View>
         )}
 
-        {partners.loading ? <ActivityIndicator /> : null}
+        {partners.loading ? (
+          <ActivityIndicator size={24} color={colors.primary.accent} />
+        ) : null}
 
         {partners.error ? (
           <Notice type="alert" text={partners.error.message} />
@@ -157,6 +163,7 @@ const Partner = ({
 }) => {
   const { colors } = useThemeColors();
   const [code, setCode] = useState<string>();
+  const [copied, setCopied] = useState(false);
 
   return (
     <View
@@ -182,22 +189,36 @@ const Partner = ({
             height: 24
           }}
         />
-        <Heading>{item.name}</Heading>
+        <Heading fontSize="MD">{item.name}</Heading>
       </View>
 
-      <Paragraph fontSize="XS">{item.longDescription.trim()}</Paragraph>
+      <Paragraph fontSize="SM" lineHeight="130%">
+        {item.longDescription.trim()}
+      </Paragraph>
 
       <View
         style={{
           width: "100%",
           borderRadius: Radius.XS,
           backgroundColor: colors.primary.shade,
-          paddingVertical: 4,
-          paddingHorizontal: 8,
-          marginBottom: Spacing.LEVEL_1
+          padding: Spacing.LEVEL_1,
+          flexDirection: "row",
+          alignItems: "center",
+          gap: Spacing.LEVEL_0
         }}
       >
-        <Paragraph fontSize="XS" color={colors.primary.accent}>
+        <AppIcon
+          name="sparkle"
+          iconFamily="notesnook"
+          size={12}
+          color={colors.primary.accent}
+        />
+        <Paragraph
+          fontSize="XS"
+          lineHeight="100%"
+          color={colors.primary.accent}
+          style={{ flexShrink: 1 }}
+        >
           {item.offerDescription}
         </Paragraph>
       </View>
@@ -208,8 +229,8 @@ const Partner = ({
             <Button
               type="tertiary"
               style={{
-                borderWidth: 1,
-                borderColor: colors.primary.border
+                marginTop: Spacing.LEVEL_1,
+                borderRadius: Radius.XS
               }}
               title={strings.redeemCode()}
               width="100%"
@@ -234,48 +255,45 @@ const Partner = ({
             <>
               <View
                 style={{
+                  marginTop: Spacing.LEVEL_1,
                   alignItems: "center",
+                  justifyContent: "space-between",
                   flexDirection: "row",
-                  gap: Spacing.LEVEL_2
+                  gap: Spacing.LEVEL_2,
+                  borderWidth: 1,
+                  borderStyle: "dashed",
+                  borderColor: colors.primary.accent,
+                  borderRadius: Radius.XS,
+                  paddingVertical: Spacing.LEVEL_1,
+                  paddingHorizontal: Spacing.LEVEL_3
                 }}
               >
-                <View
-                  style={{
-                    backgroundColor: colors.tertiary.background,
-                    borderRadius: Radius.XS,
-                    paddingVertical: Spacing.LEVEL_1,
-                    paddingHorizontal: Spacing.LEVEL_2,
-                    flexGrow: 1
-                  }}
+                <Paragraph
+                  fontSize="SM"
+                  lineHeight="100%"
+                  selectable
+                  style={{ flexShrink: 1 }}
                 >
-                  <Paragraph
-                    color={colors.secondary.paragraph}
-                    size={AppFontSize.xs}
-                  >
-                    {strings.discountCode()}
-                  </Paragraph>
-                  <Paragraph
-                    size={AppFontSize.xxs}
-                    color={colors.primary.heading}
-                    fontFamily="SEMI_BOLD"
-                  >
-                    {code}
-                  </Paragraph>
-                </View>
+                  {code}
+                </Paragraph>
 
                 <Button
-                  title={strings.copy()}
-                  type="accent"
+                  title={copied ? strings.copied() : strings.copy()}
+                  type="tertiary"
+                  icon={copied ? "check" : "copy-simple"}
+                  iconFamily="notesnook"
+                  fontSize={AppFontSize.sm}
+                  buttonType={{ text: colors.primary.accent }}
+                  textStyle={{ marginRight: 0 }}
                   style={{
-                    paddingVertical: 0,
-                    height: "100%"
+                    paddingVertical: Spacing.LEVEL_0,
+                    paddingHorizontal: Spacing.LEVEL_0,
+                    borderRadius: Radius.XXS
                   }}
                   onPress={() => {
                     Clipboard.setString(code);
-                    ToastManager.show({
-                      message: strings.codeCopied(),
-                      type: "success"
-                    });
+                    setCopied(true);
+                    setTimeout(() => setCopied(false), 3000);
                   }}
                 />
               </View>
@@ -283,6 +301,7 @@ const Partner = ({
               {item.codeRedeemUrl ? (
                 <Paragraph
                   fontSize="XS"
+                  lineHeight="120%"
                   color={colors.primary.accent}
                   fontFamily="MEDIUM"
                   style={{

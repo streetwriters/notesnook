@@ -31,11 +31,11 @@ import { DatabaseLogger, db } from "../../../common/database";
 import { deleteCacheFileByName } from "../../../common/filesystem/io";
 import { cacheDir, copyFileAsync } from "../../../common/filesystem/utils";
 import DialogButtons from "../../../components/dialog/dialog-buttons";
+import DialogHeader from "../../../components/dialog/dialog-header";
 import {
   hideDialog,
   presentDialog
 } from "../../../components/dialog/functions";
-import AppIcon from "../../../components/ui/AppIcon";
 import { Button } from "../../../components/ui/button";
 import { Checkbox } from "../../../components/ui/checkbox";
 import {
@@ -43,12 +43,12 @@ import {
   FormInput,
   validators
 } from "../../../components/ui/input/form-input";
-import { ProgressBarComponent } from "../../../components/ui/svg/lazy";
-import Heading from "../../../components/ui/typography/heading";
-import Paragraph from "../../../components/ui/typography/paragraph";
 import { ToastManager } from "../../../services/event-manager";
 import { DDS } from "../../../services/device-detection";
 import DialogContainer from "../../../components/dialog/dialog-container";
+import { ProgressContent } from "../../../components/dialogs/progress/progress";
+import { PASSWORD_PLACEHOLDER } from "../../../utils/constants";
+import { AppFontSize } from "../../../utils/size";
 import Navigation from "../../../services/navigation";
 import { refreshAllStores } from "../../../stores/create-db-collection-store";
 
@@ -60,7 +60,6 @@ type RestoreProgressState = {
   mode: Mode;
   title?: string;
   paragraph?: string;
-  icon?: string;
   progress?: string;
   confirmTitle?: string;
   confirmParagraph?: string;
@@ -122,7 +121,7 @@ function openDialog() {
 }
 
 const RestoreProgress = {
-  present(options: { title?: string; paragraph?: string; icon?: string }) {
+  present(options: { title?: string; paragraph?: string }) {
     clearPending();
     state = { mode: "progress", progress: undefined, ...options };
     emit();
@@ -218,8 +217,7 @@ export const restoreBackup = async (options: {
 
     RestoreProgress.present({
       title: strings.restoring(),
-      paragraph: strings.preparingBackupRestore(),
-      icon: "arrows-clockwise"
+      paragraph: strings.preparingBackupRestore()
     });
 
     let filePath = options.uri;
@@ -330,7 +328,10 @@ export const restoreBackup = async (options: {
       for (const path of extractedAttachments) {
         if (path === ".attachments_key") continue;
         RestoreProgress.update(
-          strings.restoringAttachmentsCount(count++, extractedAttachments.length)
+          strings.restoringAttachmentsCount(
+            count++,
+            extractedAttachments.length
+          )
         );
         const hash = path;
         const attachment = await db.attachments.attachment(hash as string);
@@ -495,8 +496,6 @@ function RestoreProgressDialog() {
     }
   };
 
-  const isError = current.mode === "error";
-
   const title =
     current.mode === "password"
       ? strings.backupEncrypted()
@@ -515,77 +514,39 @@ function RestoreProgressDialog() {
           ? current.errorMessage
           : current.progress || current.paragraph;
 
-  const iconName =
-    current.mode === "password"
-      ? "lock"
-      : current.mode === "error"
-        ? "warning-circle"
-        : current.icon || "arrows-clockwise";
-
   return (
     <DialogContainer
       width={DDS.isTab ? 400 : undefined}
       style={{
-        paddingVertical: Spacing.LEVEL_4,
-        gap: Spacing.LEVEL_4
+        paddingVertical: Spacing.LEVEL_3,
+        paddingHorizontal: Spacing.LEVEL_2,
+        gap: Spacing.LEVEL_3
       }}
     >
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "flex-start",
-          gap: Spacing.LEVEL_2,
-          paddingHorizontal: Spacing.LEVEL_3
-        }}
-      >
-        <View
-          style={{
-            width: 40,
-            height: 40,
-            borderRadius: Radius.XS,
-            alignItems: "center",
-            justifyContent: "center",
-            backgroundColor: isError
-              ? colors.error.background
-              : colors.secondary.background
-          }}
-        >
-          <AppIcon
-            name={iconName}
-            iconFamily="notesnook"
-            size={20}
-            color={isError ? colors.error.icon : colors.primary.icon}
-          />
-        </View>
-        <View style={{ flex: 1, gap: Spacing.LEVEL_1 }}>
-          <Heading
-            fontSize="LG"
-            lineHeight="100%"
-            color={colors.primary.heading}
-          >
-            {title}
-          </Heading>
-          <Paragraph fontSize="SM" color={colors.secondary.paragraph}>
-            {paragraph}
-          </Paragraph>
-        </View>
-      </View>
+      {current.mode === "progress" ? (
+        <ProgressContent title={title} paragraph={paragraph} />
+      ) : (
+        <DialogHeader
+          title={title}
+          paragraph={paragraph}
+          paragraphColor={
+            current.mode === "error" ? colors.error.paragraph : undefined
+          }
+        />
+      )}
 
       {current.mode === "error" ? (
         <>
-          <View style={{ paddingHorizontal: Spacing.LEVEL_3 }}>
-            <Button
-              title={strings.copyLogs()}
-              icon="copy"
-              iconFamily="notesnook"
-              type="secondary"
-              width="100%"
-              onPress={onCopyLogs}
-            />
-          </View>
+          <Button
+            title={strings.copyLogs()}
+            type="plain-outline"
+            width="100%"
+            onPress={onCopyLogs}
+            style={{ borderRadius: Radius.S }}
+          />
           <DialogButtons
+            paddingHorizontal={0}
             positiveTitle={strings.retry()}
-            positiveType="accent"
             negativeTitle={strings.close()}
             onPressPositive={onRetry}
             onPressNegative={onCloseError}
@@ -593,8 +554,8 @@ function RestoreProgressDialog() {
         </>
       ) : current.mode === "confirm" ? (
         <DialogButtons
+          paddingHorizontal={0}
           positiveTitle={strings.restore()}
-          positiveType="accent"
           onPressPositive={onConfirm}
           onPressNegative={onCancelConfirm}
         />
@@ -602,15 +563,19 @@ function RestoreProgressDialog() {
         <>
           <View
             style={{
-              paddingHorizontal: Spacing.LEVEL_3,
-              gap: Spacing.LEVEL_2
+              gap: Spacing.LEVEL_3
             }}
           >
             <FormInput
               name="password"
               formRef={formRef}
+              label={
+                isEncryptionKey
+                  ? strings.encryptionKey()
+                  : strings.enterYourPassword()
+              }
               placeholder={
-                isEncryptionKey ? strings.encryptionKey() : strings.password()
+                isEncryptionKey ? strings.encryptionKey() : PASSWORD_PLACEHOLDER
               }
               secureTextEntry
               autoFocus
@@ -622,38 +587,25 @@ function RestoreProgressDialog() {
               checked={isEncryptionKey}
               onPress={() => setIsEncryptionKey(!isEncryptionKey)}
               title={strings.useEncryptionKey()}
+              type="transparent"
+              fontSize={AppFontSize.sm}
+              fontFamily="REGULAR"
+              style={{
+                paddingHorizontal: 0,
+                paddingVertical: 0,
+                borderWidth: 0
+              }}
             />
           </View>
 
           <DialogButtons
+            paddingHorizontal={0}
             positiveTitle={strings.restore()}
-            positiveType="accent"
             onPressPositive={onSubmitPassword}
             onPressNegative={onCancelPassword}
           />
         </>
-      ) : (
-        <View
-          style={{
-            flexDirection: "row",
-            width: "100%",
-            paddingHorizontal: Spacing.LEVEL_3
-          }}
-        >
-          <ProgressBarComponent
-            height={8}
-            width={null}
-            style={{ flex: 1 }}
-            animated={true}
-            useNativeDriver
-            indeterminate
-            indeterminateAnimationDuration={2000}
-            unfilledColor={colors.secondary.background}
-            color={colors.primary.accent}
-            borderWidth={0}
-          />
-        </View>
-      )}
+      ) : null}
     </DialogContainer>
   );
 }

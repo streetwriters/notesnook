@@ -63,6 +63,10 @@ import { FAQItem } from "./faq-item";
 import { PricingPlanCard } from "./plan-card";
 import { ReviewItem } from "./review-item";
 
+const PLAN_CARD_WIDTH = 318;
+const BILLING_TAB_WIDTH = 121;
+const PLAN_CARD_GAP = Spacing.LEVEL_2;
+
 const PRESS_LOGOS = (dark?: boolean) => [
   {
     id: "android-police",
@@ -90,7 +94,10 @@ const PRESS_LOGOS = (dark?: boolean) => [
   },
   {
     id: "techlore",
-    src: TECHLORE_SVG.replace(/white/g, dark ? "white" : "#1F2937"),
+    src: TECHLORE_SVG.replace(
+      /"white"(\/>\s*<defs>)/,
+      dark ? '"white"$1' : '"#1F2937"$1'
+    ),
     width: 72,
     height: 14
   },
@@ -121,6 +128,8 @@ const PayWall = (props: NavigationProps<"PayWall">) => {
   const [planPageIndex, setPlanPageIndex] = useState(1);
   const [testimonialIndex, setTestimonialIndex] = useState(0);
   const isTablet = width > 600;
+  const planCardInset = (width - PLAN_CARD_WIDTH) / 2 - Spacing.LEVEL_3;
+  const planCardOffset = PLAN_CARD_WIDTH + PLAN_CARD_GAP - planCardInset;
   const { colors, isDark } = useThemeColors();
   const pricingPlans = usePricingPlans({
     planId: routeParams.state?.planId,
@@ -201,13 +210,12 @@ const PayWall = (props: NavigationProps<"PayWall">) => {
         flex: 1
       }}
     >
-      {step === Steps.finish ? null : routeParams.context === "signup" &&
-        step === Steps.select ? (
+      {step === Steps.finish ? null : step === Steps.select ? (
         <View
           style={{
             height: 50,
             justifyContent: "flex-end",
-            alignItems: "flex-end",
+            alignItems: "center",
             flexDirection: "row",
             paddingHorizontal: Spacing.LEVEL_3
           }}
@@ -216,10 +224,14 @@ const PayWall = (props: NavigationProps<"PayWall">) => {
             name="close"
             iconFamily="notesnook"
             testID="paywall-close"
-            color={colors.primary.icon}
+            color={colors.secondary.icon}
             size={18}
             onPress={() => {
-              Navigation.navigate("FluidPanelsView", {});
+              if (routeParams.context === "signup") {
+                Navigation.navigate("FluidPanelsView", {});
+              } else {
+                Navigation.goBack();
+              }
             }}
           />
         </View>
@@ -235,7 +247,7 @@ const PayWall = (props: NavigationProps<"PayWall">) => {
           }}
         >
           <IconButton
-            name="arrow-back"
+            name="arrow-left"
             iconFamily="notesnook"
             testID="paywall-close"
             color={colors.primary.icon}
@@ -287,9 +299,10 @@ const PayWall = (props: NavigationProps<"PayWall">) => {
             <View
               style={{
                 borderBottomColor: colors.primary.border,
-                gap: Spacing.LEVEL_2,
+                gap: Spacing.LEVEL_1,
                 paddingHorizontal: Spacing.LEVEL_3,
-                paddingVertical: Spacing.LEVEL_4
+                paddingTop: Spacing.LEVEL_0,
+                paddingBottom: Spacing.LEVEL_4
               }}
             >
               <View
@@ -308,7 +321,7 @@ const PayWall = (props: NavigationProps<"PayWall">) => {
                 </Heading>
               </View>
 
-              <Paragraph key="description" fontSize="SM">
+              <Paragraph key="description" fontSize="SM" lineHeight="120%">
                 {strings.readyToTakeNextStep()}
               </Paragraph>
             </View>
@@ -317,14 +330,12 @@ const PayWall = (props: NavigationProps<"PayWall">) => {
               <View
                 style={{
                   borderRadius: Radius.S,
-                  borderWidth: 1,
-                  borderColor: colors.primary.border,
                   backgroundColor: colors.secondary.background,
                   padding: Spacing.LEVEL_1,
                   flexDirection: "row",
-                  gap: Spacing.LEVEL_1,
+                  gap: Spacing.LEVEL_2,
                   alignSelf: "center",
-                  marginBottom: Spacing.LEVEL_3
+                  marginBottom: Spacing.LEVEL_1
                 }}
               >
                 <Button
@@ -335,12 +346,14 @@ const PayWall = (props: NavigationProps<"PayWall">) => {
                   textStyle={{
                     color: !annualBilling
                       ? colors.primary.accentForeground
-                      : colors.secondary.paragraph
+                      : colors.primary.heading
                   }}
+                  fontSize={AppFontSize.sm}
                   style={{
-                    width: 130,
+                    minWidth: BILLING_TAB_WIDTH,
                     paddingVertical: Spacing.LEVEL_2,
-                    paddingHorizontal: Spacing.LEVEL_2,
+                    paddingHorizontal: Spacing.LEVEL_1,
+                    borderRadius: Radius.XS,
                     borderWidth: 0
                   }}
                   title={strings.monthly()}
@@ -351,11 +364,13 @@ const PayWall = (props: NavigationProps<"PayWall">) => {
                     setAnnualBilling(true);
                   }}
                   style={{
-                    width: 130,
+                    width: undefined,
+                    minWidth: BILLING_TAB_WIDTH,
                     flexDirection: "row",
-                    paddingVertical: Spacing.LEVEL_1,
-                    paddingHorizontal: Spacing.LEVEL_2,
-                    gap: Spacing.LEVEL_1,
+                    paddingVertical: Spacing.LEVEL_2,
+                    paddingHorizontal: Spacing.LEVEL_1,
+                    borderRadius: Radius.XS,
+                    gap: Spacing.LEVEL_0_6,
                     borderWidth: 0
                   }}
                   type={annualBilling ? "accent" : "transparent"}
@@ -365,22 +380,33 @@ const PayWall = (props: NavigationProps<"PayWall">) => {
                     style={{
                       color: annualBilling
                         ? colors.primary.accentForeground
-                        : colors.secondary.paragraph
+                        : colors.primary.heading
                     }}
-                    fontSize="MD"
+                    fontSize="SM"
                   >
                     {strings.yearly()}
                   </Heading>
 
                   <View
                     style={{
-                      borderRadius: 100,
-                      backgroundColor: colors.secondary.accent,
-                      padding: Spacing.LEVEL_0
+                      borderRadius: Radius.XXL,
+                      backgroundColor: annualBilling
+                        ? colors.primary.accentForeground
+                        : colors.primary.accent,
+                      paddingHorizontal: Spacing.LEVEL_0_6,
+                      paddingVertical: Spacing.LEVEL_0 / 2
                     }}
                   >
-                    <Paragraph color={colors.primary.accentForeground}>
-                      -20%
+                    <Paragraph
+                      fontSize="XS"
+                      lineHeight="100%"
+                      color={
+                        annualBilling
+                          ? colors.primary.accent
+                          : colors.primary.accentForeground
+                      }
+                    >
+                      {strings.percentOff("20")}
                     </Paragraph>
                   </View>
                 </Pressable>
@@ -391,18 +417,32 @@ const PayWall = (props: NavigationProps<"PayWall">) => {
                   flexDirection: "row"
                 }}
                 contentContainerStyle={{
-                  gap: Spacing.LEVEL_3
+                  gap: PLAN_CARD_GAP
                 }}
                 showsHorizontalScrollIndicator={false}
                 horizontal
                 pagingEnabled
-                snapToOffsets={[310, 650]}
+                snapToOffsets={[
+                  planCardOffset,
+                  planCardOffset + PLAN_CARD_WIDTH + PLAN_CARD_GAP
+                ]}
                 onMomentumScrollEnd={(event) => {
                   const value = event.nativeEvent.contentOffset.x;
-                  setPlanPageIndex(value > 600 ? 2 : value > 300 ? 1 : 0);
+                  setPlanPageIndex(
+                    Math.max(
+                      0,
+                      Math.min(
+                        2,
+                        Math.round(
+                          (value + planCardInset) /
+                            (PLAN_CARD_WIDTH + PLAN_CARD_GAP)
+                        )
+                      )
+                    )
+                  );
                 }}
                 contentOffset={{
-                  x: 310,
+                  x: planCardOffset,
                   y: 0
                 }}
               >
@@ -411,7 +451,7 @@ const PayWall = (props: NavigationProps<"PayWall">) => {
                     <View
                       key={plan.id}
                       style={{
-                        width: 320,
+                        width: PLAN_CARD_WIDTH,
                         marginLeft: index === 1 ? Spacing.LEVEL_3 : 0,
                         marginRight: index === 3 ? Spacing.LEVEL_3 : 0,
                         paddingVertical: Spacing.LEVEL_1
@@ -453,7 +493,7 @@ const PayWall = (props: NavigationProps<"PayWall">) => {
                   flexDirection: "row",
                   gap: 6,
                   alignSelf: "center",
-                  paddingTop: Spacing.LEVEL_4
+                  paddingTop: Spacing.LEVEL_2
                 }}
               >
                 {[0, 1, 2].map((item) => (
@@ -465,7 +505,7 @@ const PayWall = (props: NavigationProps<"PayWall">) => {
                       backgroundColor:
                         planPageIndex === item
                           ? colors.primary.accent
-                          : colors.primary.shade,
+                          : colors.secondary.background,
                       borderRadius: 100
                     }}
                   />
@@ -511,7 +551,7 @@ const PayWall = (props: NavigationProps<"PayWall">) => {
               <View
                 style={{
                   alignItems: "center",
-                  paddingVertical: Spacing.LEVEL_4
+                  paddingBottom: Spacing.LEVEL_3
                 }}
               >
                 <Heading fontSize="XL">{strings.testimonials()}</Heading>
@@ -601,7 +641,7 @@ After trying all the privacy security oriented note taking apps, for the price a
                       backgroundColor:
                         testimonialIndex === item
                           ? colors.primary.accent
-                          : colors.primary.shade,
+                          : colors.secondary.background,
                       borderRadius: 100
                     }}
                   />
@@ -612,17 +652,19 @@ After trying all the privacy security oriented note taking apps, for the price a
             <View
               style={{
                 alignItems: "center",
-                paddingVertical: Spacing.LEVEL_4
+                paddingTop: Spacing.LEVEL_7,
+                paddingBottom: Spacing.LEVEL_3
               }}
             >
-              <Heading fontSize="XL" lineHeight={null}>
+              <Heading fontSize="XL">
                 {strings.frequentlyAskedQuestions()}
               </Heading>
             </View>
 
             <View
               style={{
-                paddingHorizontal: Spacing.LEVEL_3
+                paddingHorizontal: Spacing.LEVEL_3,
+                gap: Spacing.LEVEL_1
               }}
             >
               {strings.checkoutFaqs.map((item) => (
@@ -637,7 +679,8 @@ After trying all the privacy security oriented note taking apps, for the price a
             <View
               style={{
                 alignItems: "center",
-                paddingVertical: Spacing.LEVEL_4
+                paddingTop: Spacing.LEVEL_7,
+                paddingBottom: Spacing.LEVEL_3
               }}
             >
               <Heading fontSize="XL">{strings.comparePlans()}</Heading>
@@ -676,7 +719,7 @@ After trying all the privacy security oriented note taking apps, for the price a
               width: 60,
               height: 60,
               borderRadius: 200,
-              backgroundColor: colors.primary.shade,
+              backgroundColor: colors.secondary.background,
               justifyContent: "center",
               alignItems: "center"
             }}

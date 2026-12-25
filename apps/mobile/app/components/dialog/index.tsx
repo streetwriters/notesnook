@@ -34,7 +34,6 @@ import {
 import { eCloseSimpleDialog, eOpenSimpleDialog } from "../../utils/events";
 import { AppFontSize } from "../../utils/size";
 import { sleep } from "../../utils/time";
-import { Toast } from "../toast";
 import { ButtonProps } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
 import Input from "../ui/input";
@@ -160,6 +159,7 @@ export const Dialog = ({ context = "global" }: { context?: string }) => {
 
   return visible && dialogInfo ? (
     <BaseDialog
+      toastContext="local"
       statusBarTranslucent={
         dialogInfo.statusBarTranslucent === undefined
           ? false
@@ -205,19 +205,13 @@ export const Dialog = ({ context = "global" }: { context?: string }) => {
           style={{
             paddingVertical: Spacing.LEVEL_3,
             paddingHorizontal: Spacing.LEVEL_2,
-            gap:
-              dialogInfo?.form || dialogInfo?.input
-                ? Spacing.LEVEL_4
-                : Spacing.LEVEL_3
+            gap: Spacing.LEVEL_3
           }}
         >
           <View
             style={[
               {
-                gap:
-                  dialogInfo?.form || dialogInfo?.input
-                    ? Spacing.LEVEL_2
-                    : Spacing.LEVEL_4
+                gap: Spacing.LEVEL_3
               }
             ]}
           >
@@ -286,16 +280,11 @@ export const Dialog = ({ context = "global" }: { context?: string }) => {
             ) : null}
 
             {dialogInfo?.notice ? (
-              <View
-                style={{
-                  paddingHorizontal: Spacing.LEVEL_3
-                }}
-              >
-                <Notice
-                  type={dialogInfo.notice.type || "information"}
-                  text={dialogInfo.notice.text}
-                />
-              </View>
+              <Notice
+                type={dialogInfo.notice.type || "information"}
+                text={dialogInfo.notice.text}
+                size="small"
+              />
             ) : null}
 
             {dialogInfo.check ? (
@@ -306,11 +295,10 @@ export const Dialog = ({ context = "global" }: { context?: string }) => {
                 }}
                 title={dialogInfo.check.info}
                 type="transparent"
-                fontSize={AppFontSize.sm}
+                fontSize={AppFontSize.xs}
                 fontFamily="REGULAR"
                 iconColor={checked ? undefined : colors.disabled.icon}
                 style={{
-                  marginTop: -Spacing.LEVEL_1,
                   paddingHorizontal: 0,
                   paddingVertical: 0,
                   borderWidth: 0
@@ -334,7 +322,6 @@ export const Dialog = ({ context = "global" }: { context?: string }) => {
           />
         </DialogContainer>
       )}
-      <Toast context="local" />
     </BaseDialog>
   ) : null;
 };

@@ -49,7 +49,6 @@ import BaseDialog from "../../dialog/base-dialog";
 import DialogContainer from "../../dialog/dialog-container";
 import DialogButtons from "../../dialog/dialog-buttons";
 import DialogHeader from "../../dialog/dialog-header";
-import { Toast } from "../../toast";
 import { Button } from "../../ui/button";
 import FormInput, {
   createFormRef,
@@ -64,8 +63,6 @@ import {
 } from "@notesnook/core";
 import { useThemeColors } from "@notesnook/theme";
 import { useUserStore } from "../../../stores/use-user-store";
-import { Pressable } from "../../ui/pressable";
-import AppIcon from "../../ui/AppIcon";
 import { Spacing } from "../../../common/design/spacing";
 import { PASSWORD_PLACEHOLDER } from "../../../utils/constants";
 import { AppFontSize } from "../../../utils/size";
@@ -91,9 +88,9 @@ export const VaultDialog: React.FC = () => {
   const descriptionRef = useRef<string | null>(null);
   const paragraphRef = useRef<string | null>(null);
   const buttonTitleRef = useRef<string | null>(null);
-  const positiveButtonTypeRef = useRef<"errorShade" | "transparent" | "accent">(
-    "accent"
-  );
+  const positiveButtonTypeRef = useRef<
+    "errorShade" | "transparent" | "accent" | "destructive"
+  >("accent");
   const customActionTitleRef = useRef<string | null>(null);
   const customActionParagraphRef = useRef<string | null>(null);
   const noteLockedRef = useRef(false);
@@ -590,9 +587,7 @@ export const VaultDialog: React.FC = () => {
           description || descriptionRef.current || ""
         );
 
-        if (!credentials) throw new Error("Failed to get user credentials");
-
-        if (credentials?.password) {
+        if (credentials && credentials.password) {
           formRef.current.setValue("password", credentials.password);
           onPress();
         } else {
@@ -602,6 +597,7 @@ export const VaultDialog: React.FC = () => {
         }
       } catch (e) {
         console.error(e);
+        setVisible(true);
       }
     },
     [onPress]
@@ -698,6 +694,7 @@ export const VaultDialog: React.FC = () => {
 
   return (
     <BaseDialog
+      toastContext="local"
       onShow={async () => {
         await sleep(100);
         passInputRef.current?.focus();
@@ -710,7 +707,9 @@ export const VaultDialog: React.FC = () => {
       <DialogContainer
         width={DDS.isTab ? 350 : undefined}
         style={{
-          paddingVertical: Spacing.LEVEL_4
+          paddingVertical: Spacing.LEVEL_3,
+          paddingHorizontal: Spacing.LEVEL_2,
+          gap: Spacing.LEVEL_3
         }}
       >
         <DialogHeader
@@ -722,215 +721,207 @@ export const VaultDialog: React.FC = () => {
           paragraph={
             paragraphRef.current || customActionParagraphRef.current || ""
           }
-          style={{
-            paddingHorizontal: Spacing.LEVEL_3
-          }}
           centered={!!icon}
           icon={icon}
           iconType="error"
           iconFamily="notesnook"
         />
 
-        <View
-          style={{
-            paddingHorizontal: Spacing.LEVEL_3,
-            gap: isDeleteVault ? 0 : Spacing.LEVEL_4,
-            marginTop: Spacing.LEVEL_4,
-            marginBottom: Spacing.LEVEL_4
-          }}
-        >
-          {(isChangePassword ||
-            isClearVault ||
-            requestType === VaultRequestType.LockNote ||
-            requestType === VaultRequestType.UnlockNote ||
-            requestType === VaultRequestType.PermanentUnlock ||
-            isGoToEditor ||
-            isShareNote ||
-            isDeleteNote ||
-            isEnableFingerprint ||
-            (isDeleteVault && isUserLoggedIn) ||
-            isCustomAction) &&
-          !isRevokeFingerprint ? (
-            <>
-              <FormInput
-                name="password"
-                formRef={formRef}
-                label={
-                  isDeleteVault
-                    ? strings.enterAccountPassword()
-                    : isClearVault
-                      ? strings.enterVaultPassword()
-                      : isChangePassword
-                        ? strings.currentPassword()
-                        : strings.password()
-                }
-                fwdRef={passInputRef}
-                editable={!loading}
-                autoCapitalize="none"
-                testID={notesnook.ids.dialogs.vault.pwd}
-                autoComplete="password"
-                onSubmitEditing={() => {
-                  if (isChangePassword) {
-                    newPassInputRef.current?.focus();
-                  } else {
-                    onPress();
+        {isRevokeFingerprint ? null : (
+          <View
+            style={{
+              gap: isChangePassword ? Spacing.LEVEL_2 : Spacing.LEVEL_3
+            }}
+          >
+            {(isChangePassword ||
+              isClearVault ||
+              requestType === VaultRequestType.LockNote ||
+              requestType === VaultRequestType.UnlockNote ||
+              requestType === VaultRequestType.PermanentUnlock ||
+              isGoToEditor ||
+              isShareNote ||
+              isDeleteNote ||
+              isEnableFingerprint ||
+              (isDeleteVault && isUserLoggedIn) ||
+              isCustomAction) &&
+            !isRevokeFingerprint ? (
+              <>
+                <FormInput
+                  name="password"
+                  formRef={formRef}
+                  label={
+                    isDeleteVault
+                      ? strings.enterAccountPassword()
+                      : isClearVault
+                        ? strings.enterVaultPassword()
+                        : isChangePassword
+                          ? strings.currentPassword()
+                          : strings.password()
                   }
-                }}
-                returnKeyLabel={
-                  isChangePassword ? strings.next() : titleRef.current
-                }
-                returnKeyType={isChangePassword ? "next" : "done"}
-                secureTextEntry
-                placeholder={PASSWORD_PLACEHOLDER}
-                validators={[validators.required(strings.passwordRequired())]}
-              />
-
-              {!biometricUnlock ||
-              !isBiometryEnrolled ||
-              !isBiometryAvailable ||
-              isCreateVault ||
-              isChangePassword ||
-              isCustomAction ||
-              isDeleteVault ? null : (
-                <Button
-                  onPress={() =>
-                    onPressFingerprintAuth(strings.unlockNote(), "")
+                  fwdRef={passInputRef}
+                  editable={!loading}
+                  autoCapitalize="none"
+                  testID={notesnook.ids.dialogs.vault.pwd}
+                  autoComplete="password"
+                  onSubmitEditing={() => {
+                    if (isChangePassword) {
+                      newPassInputRef.current?.focus();
+                    } else {
+                      onPress();
+                    }
+                  }}
+                  returnKeyLabel={
+                    isChangePassword ? strings.next() : titleRef.current
                   }
-                  icon="fingerprint"
-                  width="100%"
-                  title={strings.unlockWithBiometrics()}
-                  type="transparent"
+                  returnKeyType={isChangePassword ? "next" : "done"}
+                  secureTextEntry
+                  placeholder={PASSWORD_PLACEHOLDER}
+                  validators={[validators.required(strings.passwordRequired())]}
                 />
-              )}
-            </>
-          ) : null}
 
-          {isDeleteVault && (
-            <Button
-              onPress={() => setDeleteAll(!deleteAll)}
-              icon={deleteAll ? "checkbox" : "box-empty"}
-              iconFamily="notesnook"
-              fontFamily="MEDIUM"
-              iconSize={14}
-              fontSize={AppFontSize.sm}
-              width="100%"
-              style={{
-                justifyContent: "flex-start",
-                paddingHorizontal: 0,
-                paddingVertical: 0,
-                marginTop: Spacing.LEVEL_1
-              }}
-              title={strings.deleteAllNotes()}
-              type="transparent"
-              iconColor={
-                deleteAll
-                  ? [colors.error.accent, colors.error.accentForeground]
-                  : colors.error.accent
-              }
-              textStyle={{
-                color: colors.error.accent
-              }}
-            />
-          )}
+                {!isBiometryEnrolled ||
+                !isBiometryAvailable ||
+                isCreateVault ||
+                isChangePassword ||
+                isCustomAction ||
+                isDeleteVault ? null : (
+                  <Button
+                    onPress={() => onPressFingerprintAuth()}
+                    icon="fingerprint-simple"
+                    iconFamily="notesnook"
+                    width="100%"
+                    title={strings.unlockWithBiometrics()}
+                    type="transparent"
+                  />
+                )}
+              </>
+            ) : null}
 
-          {isChangePassword ? (
-            <>
-              <FormInput
-                name="newPassword"
-                label={strings.newPassword()}
-                formRef={formRef}
-                fwdRef={newPassInputRef}
-                editable={!loading}
-                testID={notesnook.ids.dialogs.vault.changePwd}
-                autoCapitalize="none"
-                autoComplete="password"
-                onSubmitEditing={() => {
-                  onPress();
+            {isDeleteVault && (
+              <Checkbox
+                checked={deleteAll}
+                onPress={() => setDeleteAll(!deleteAll)}
+                title={strings.deleteAllNotes()}
+                type="transparent"
+                fontFamily="REGULAR"
+                fontSize={AppFontSize.sm}
+                iconSize={14}
+                iconColor={
+                  deleteAll
+                    ? [colors.error.accent, colors.error.accentForeground]
+                    : colors.error.accent
+                }
+                textStyle={{
+                  color: colors.error.accent
                 }}
-                returnKeyLabel="Change"
-                returnKeyType="done"
-                secureTextEntry
-                placeholder={PASSWORD_PLACEHOLDER}
-                validators={[validators.required(strings.passwordRequired())]}
-              />
-            </>
-          ) : null}
-
-          {isCreateVault ? (
-            <View
-              style={{
-                gap: Spacing.LEVEL_2
-              }}
-            >
-              <FormInput
-                name="password"
-                label={strings.password()}
-                formRef={formRef}
-                fwdRef={passInputRef}
-                autoCapitalize="none"
-                testID={notesnook.ids.dialogs.vault.pwd}
-                autoComplete="password"
-                returnKeyLabel={strings.next()}
-                returnKeyType="next"
-                secureTextEntry
-                onSubmitEditing={() => {
-                  confirmPassRef.current?.focus();
+                style={{
+                  paddingHorizontal: 0,
+                  paddingVertical: 0,
+                  borderWidth: 0
                 }}
-                placeholder={PASSWORD_PLACEHOLDER}
-                validators={[validators.required(strings.passwordRequired())]}
               />
+            )}
 
-              <FormInput
-                name="confirmPassword"
-                label={strings.confirmPassword()}
-                formRef={formRef}
-                fwdRef={confirmPassRef}
-                autoCapitalize="none"
-                testID={notesnook.ids.dialogs.vault.pwdAlt}
-                secureTextEntry
-                autoComplete="password"
-                returnKeyLabel="Create"
-                returnKeyType="done"
-                marginBottom={0}
-                onSubmitEditing={() => {
-                  onPress();
+            {isChangePassword ? (
+              <>
+                <FormInput
+                  name="newPassword"
+                  label={strings.newPassword()}
+                  formRef={formRef}
+                  fwdRef={newPassInputRef}
+                  editable={!loading}
+                  testID={notesnook.ids.dialogs.vault.changePwd}
+                  autoCapitalize="none"
+                  autoComplete="password"
+                  onSubmitEditing={() => {
+                    onPress();
+                  }}
+                  returnKeyLabel="Change"
+                  returnKeyType="done"
+                  secureTextEntry
+                  placeholder={PASSWORD_PLACEHOLDER}
+                  validators={[validators.required(strings.passwordRequired())]}
+                />
+              </>
+            ) : null}
+
+            {isCreateVault ? (
+              <View
+                style={{
+                  gap: Spacing.LEVEL_2
                 }}
-                placeholder={PASSWORD_PLACEHOLDER}
-                validators={[
-                  validators.required(strings.confirmPasswordRequired()),
-                  validators.matchField(
-                    "password",
-                    strings.passwordNotMatched()
-                  )
-                ]}
-              />
-            </View>
-          ) : null}
+              >
+                <FormInput
+                  name="password"
+                  label={strings.password()}
+                  formRef={formRef}
+                  fwdRef={passInputRef}
+                  autoCapitalize="none"
+                  testID={notesnook.ids.dialogs.vault.pwd}
+                  autoComplete="password"
+                  returnKeyLabel={strings.next()}
+                  returnKeyType="next"
+                  secureTextEntry
+                  onSubmitEditing={() => {
+                    confirmPassRef.current?.focus();
+                  }}
+                  placeholder={PASSWORD_PLACEHOLDER}
+                  validators={[validators.required(strings.passwordRequired())]}
+                />
 
-          {!isBiometryEnrolled &&
-          isBiometryAvailable &&
-          (requestType === VaultRequestType.CopyNote ||
-            requestType === VaultRequestType.DeleteNote ||
-            requestType === VaultRequestType.ShareNote ||
-            requestType === VaultRequestType.CustomAction ||
-            requestType === VaultRequestType.GoToEditor ||
-            requestType === VaultRequestType.PermanentUnlock ||
-            requestType === VaultRequestType.LockNote) ? (
-            <Checkbox
-              title={strings.vaultEnableBiometrics()}
-              checked={biometricUnlock}
-              iconSize={12}
-              style={{
-                marginTop: -Spacing.LEVEL_1
-              }}
-              onPress={() => {
-                setBiometricUnlock(!biometricUnlock);
-              }}
-            />
-          ) : null}
-        </View>
+                <FormInput
+                  name="confirmPassword"
+                  label={strings.confirmPassword()}
+                  formRef={formRef}
+                  fwdRef={confirmPassRef}
+                  autoCapitalize="none"
+                  testID={notesnook.ids.dialogs.vault.pwdAlt}
+                  secureTextEntry
+                  autoComplete="password"
+                  returnKeyLabel="Create"
+                  returnKeyType="done"
+                  marginBottom={0}
+                  onSubmitEditing={() => {
+                    onPress();
+                  }}
+                  placeholder={PASSWORD_PLACEHOLDER}
+                  validators={[
+                    validators.required(strings.confirmPasswordRequired()),
+                    validators.matchField(
+                      "password",
+                      strings.passwordNotMatched()
+                    )
+                  ]}
+                />
+              </View>
+            ) : null}
+
+            {!isBiometryEnrolled &&
+            isBiometryAvailable &&
+            (requestType === VaultRequestType.CopyNote ||
+              requestType === VaultRequestType.DeleteNote ||
+              requestType === VaultRequestType.ShareNote ||
+              requestType === VaultRequestType.CustomAction ||
+              requestType === VaultRequestType.GoToEditor ||
+              requestType === VaultRequestType.PermanentUnlock ||
+              requestType === VaultRequestType.LockNote) ? (
+              <Checkbox
+                title={strings.vaultEnableBiometrics()}
+                checked={biometricUnlock}
+                iconSize={12}
+                style={{
+                  marginTop: -Spacing.LEVEL_1
+                }}
+                onPress={() => {
+                  setBiometricUnlock(!biometricUnlock);
+                }}
+              />
+            ) : null}
+          </View>
+        )}
 
         <DialogButtons
+          paddingHorizontal={0}
           onPressNegative={close}
           onPressPositive={onPress}
           loading={loading}
@@ -938,7 +929,6 @@ export const VaultDialog: React.FC = () => {
           positiveTitle={buttonTitleRef.current || strings.unlock()}
         />
       </DialogContainer>
-      <Toast context="local" />
     </BaseDialog>
   );
 };

@@ -61,10 +61,9 @@ const DialogButtons = ({
         onPress={onPressNegative}
         fontSize={AppFontSize.md}
         testID={notesnook.ids.default.dialog.no}
-        type="plain-outline"
+        type={onPressPositive ? "plain-outline" : "accent"}
         style={{
           flex: 1,
-          minHeight: Spacing.LEVEL_8,
           borderRadius: Radius.S
         }}
         title={negativeTitle}
@@ -76,7 +75,6 @@ const DialogButtons = ({
           testID={notesnook.ids.default.dialog.yes}
           style={{
             flex: 1,
-            minHeight: Spacing.LEVEL_8,
             borderRadius: Radius.S
           }}
           loading={loading}

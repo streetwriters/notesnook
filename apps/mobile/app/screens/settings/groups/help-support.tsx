@@ -52,7 +52,7 @@ export const getHelpSupportGroup = (): SettingSection => ({
         ToastManager.show({
           heading: strings.emailCopied(),
           type: "success",
-          icon: "copy",
+          icon: "copy-simple",
           iconFamily: "notesnook"
         });
         setTimeout(() => {
@@ -77,7 +77,6 @@ export const getHelpSupportGroup = (): SettingSection => ({
       description: strings.downloadDebugLogsDesc(),
       icon: "bug-droid",
       iconFamily: "notesnook",
-      isModal: true,
       modifer: () => {
         DownloadLogs.present();
       }

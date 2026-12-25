@@ -28,7 +28,7 @@ import Paragraph from "../../../../components/ui/typography/paragraph";
 import { getColorLinearShade } from "../../../../utils/colors";
 import { AppFontSize, defaultBorderRadius } from "../../../../utils/size";
 import { verifyUser } from "../../verify-user";
-import { Button } from "../../../../components/ui/button";
+import AppIcon from "../../../../components/ui/AppIcon";
 import { Radius, Spacing } from "../../../../common/design/spacing";
 
 type PickerType = "menu" | "buttons";
@@ -93,37 +93,52 @@ export function SettingsPicker<T>({
             flexDirection: "row",
             alignItems: "center",
             flexWrap: "wrap",
-            gap: Spacing.LEVEL_1
+            gap: Spacing.LEVEL_2
           }}
         >
-          {options.map((item) => (
-            <Button
-              key={`option-${getItemKey(item)}`}
-              title={formatValue(item)}
-              fontSize={AppFontSize.sm}
-              fontFamily="REGULAR"
-              type={
-                compareValue(currentValue, item) ? "selected" : "plain-outline"
-              }
-              onPress={() => {
-                onChange(item);
-              }}
-              textStyle={{
-                color: compareValue(currentValue, item)
-                  ? colors.selected.heading
-                  : colors.primary.paragraph
-              }}
-              style={{
-                paddingVertical: Spacing.LEVEL_1,
-                paddingHorizontal: Spacing.LEVEL_1,
-                borderRadius: Radius.XS,
-                borderWidth: compareValue(currentValue, item) ? 0 : 1,
-                borderColor: compareValue(currentValue, item)
-                  ? "transparent"
-                  : colors.primary.border
-              }}
-            />
-          ))}
+          {options.map((item) => {
+            const selected = compareValue(currentValue, item);
+            return (
+              <Pressable
+                key={`option-${getItemKey(item)}`}
+                type={selected ? "selected" : "transparent"}
+                onPress={() => {
+                  onChange(item);
+                }}
+                style={{
+                  width: "auto",
+                  flexDirection: "row",
+                  gap: Spacing.LEVEL_0_6,
+                  paddingHorizontal: Spacing.LEVEL_2,
+                  paddingVertical: Spacing.LEVEL_1,
+                  borderRadius: Radius.XS,
+                  borderWidth: 1,
+                  borderColor: selected
+                    ? colors.selected.accent
+                    : colors.primary.separator
+                }}
+              >
+                {selected ? (
+                  <AppIcon
+                    name="check"
+                    iconFamily="notesnook"
+                    size={14}
+                    color={colors.selected.accent}
+                  />
+                ) : null}
+                <Paragraph
+                  fontSize="XS"
+                  lineHeight="120%"
+                  fontFamily={selected ? "SEMI_BOLD" : "MEDIUM"}
+                  color={
+                    selected ? colors.selected.accent : colors.primary.paragraph
+                  }
+                >
+                  {formatValue(item)}
+                </Paragraph>
+              </Pressable>
+            );
+          })}
         </View>
       ) : null}
 

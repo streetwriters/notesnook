@@ -35,6 +35,7 @@ import { Spacing } from "../../common/design/spacing";
 import useIsFloatingKeyboard from "../../hooks/use-is-floating-keyboard";
 import { useSettingStore } from "../../stores/use-setting-store";
 import { useUserStore } from "../../stores/use-user-store";
+import { Toast } from "../toast";
 import { BouncingView } from "../ui/transitions/bouncing-view";
 
 export type DialogPosition = "top" | "center" | "bottom";
@@ -57,6 +58,7 @@ export interface BaseDialogProps extends PropsWithChildren {
   useSafeArea?: boolean;
   avoidKeyboardResize?: boolean;
   enableSheetKeyboardHandler?: boolean;
+  toastContext?: string;
 }
 
 const BaseDialog = ({
@@ -77,7 +79,8 @@ const BaseDialog = ({
   useSafeArea = true,
   avoidKeyboardResize = false,
   enableSheetKeyboardHandler,
-  background
+  background,
+  toastContext
 }: BaseDialogProps) => {
   const floating = useIsFloatingKeyboard();
   const lockEvents = useRef(false);
@@ -223,6 +226,7 @@ const BaseDialog = ({
             </BouncingView>
           </KeyboardAvoidingView>
         </Wrapper>
+        {toastContext ? <Toast context={toastContext} /> : null}
       </Modal>
     </ScopedThemeProvider>
   );

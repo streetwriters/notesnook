@@ -56,12 +56,36 @@ import { logoutUser } from "../logout";
 import { SettingSection } from "../types";
 import RecoveryKeySheet from "../../../components/sheets/recovery-key";
 
+const getSubscriptionSource = () => {
+  const subscription = useUserStore.getState().user?.subscription;
+  if (!subscription || subscription.plan === SubscriptionPlan.FREE) return;
+  return strings.subscriptionProviderInfo[subscription.provider];
+};
+
 export const getAccountGroup = (): SettingSection => ({
   id: "account",
   name: strings.account(),
   useHook: () => useUserStore((state) => state.user),
   hidden: (current) => !current,
   sections: [
+    {
+      id: "subscription-source",
+      icon: "trophy",
+      iconFamily: "notesnook",
+      name: () => getSubscriptionSource()?.title() || "",
+      description: strings.neverHesitate(),
+      isModal: true,
+      useHook: () => useUserStore((state) => state.user),
+      hidden: () => !getSubscriptionSource(),
+      modifer: () => {
+        const source = getSubscriptionSource();
+        if (!source) return;
+        presentSheet({
+          title: source.title(),
+          paragraph: source.desc()
+        });
+      }
+    },
     {
       id: "redeem-gift-code",
       name: strings.redeemGiftCode(),
@@ -138,8 +162,8 @@ export const getAccountGroup = (): SettingSection => ({
               type: "screen",
               component: "change-email",
               description: strings.changeEmailDesc(),
-              icon: "at",
-              headerBottomBorder: true
+              icon: "envelope-simple",
+              iconFamily: "notesnook"
             },
             {
               id: "subscription-not-active",
@@ -155,7 +179,6 @@ export const getAccountGroup = (): SettingSection => ({
                 ),
               hidden: (isFreeUser) =>
                 Platform.OS !== "ios" || !(isFreeUser as boolean),
-              isModal: true,
               modifer: async () => {
                 if (Platform.OS === "android") return;
                 presentSheet({
@@ -205,8 +228,7 @@ export const getAccountGroup = (): SettingSection => ({
               description: strings.changePasswordDesc(),
               component: "change-password",
               icon: "pencil-simple-line",
-              iconFamily: "notesnook",
-              headerBottomBorder: true
+              iconFamily: "notesnook"
             },
             {
               id: "2fa-settings",
@@ -323,6 +345,7 @@ export const getAccountGroup = (): SettingSection => ({
               icon: "paperclip",
               iconFamily: "notesnook",
               description: strings.manageAttachmentsDesc(),
+              isModal: true,
               modifer: () => {
                 Navigation.navigate("Attachments");
               }
@@ -330,14 +353,18 @@ export const getAccountGroup = (): SettingSection => ({
             {
               id: "clear-cache",
               name: strings.clearCache(),
-              icon: "trash",
+              icon: "trash-simple",
               iconFamily: "notesnook",
-              isModal: true,
               modifer: async () => {
                 presentDialog({
                   title: strings.clearCacheConfirm(),
-                  paragraph: strings.clearCacheConfirmDesc(),
+                  paragraph: strings
+                    .clearCacheConfirmDesc()
+                    .replace(/^---\n\n/m, "")
+                    .replace(/\*\*|\b_|_\b/g, "")
+                    .replace(/^- /gm, "• "),
                   positiveText: strings.clear(),
+                  positiveType: "destructive",
                   negativeText: strings.cancel(),
                   positivePress: async () => {
                     filesystem.clearCache();
@@ -387,7 +414,6 @@ export const getAccountGroup = (): SettingSection => ({
               description: strings.logoutWarnin(),
               icon: "user-sheet-logout",
               iconFamily: "notesnook",
-              isModal: true,
               modifer: logoutUser
             },
             {
@@ -397,7 +423,6 @@ export const getAccountGroup = (): SettingSection => ({
               icon: "user-circle-minus",
               iconFamily: "notesnook",
               description: strings.deleteAccountDesc(),
-              isModal: true,
               modifer: () => {
                 presentDialog({
                   title: strings.deleteAccount(),
@@ -485,6 +510,12 @@ export const getAccountGroup = (): SettingSection => ({
               description: strings.autoSyncDesc(),
               type: "switch",
               property: "disableAutoSync",
+              getter: () => !SettingsService.get().disableAutoSync,
+              modifer: () => {
+                SettingsService.set({
+                  disableAutoSync: !SettingsService.get().disableAutoSync
+                });
+              },
               featureId: "syncControls",
               icon: "arrows-clockwise",
               iconFamily: "notesnook"
@@ -495,10 +526,24 @@ export const getAccountGroup = (): SettingSection => ({
               description: strings.realtimeSyncDesc(),
               type: "switch",
               property: "disableRealtimeSync",
+              getter: () => !SettingsService.get().disableRealtimeSync,
+              modifer: () => {
+                SettingsService.set({
+                  disableRealtimeSync:
+                    !SettingsService.get().disableRealtimeSync
+                });
+              },
               featureId: "syncControls",
               icon: "cloud-check",
               iconFamily: "notesnook"
-            },
+            }
+          ]
+        },
+        {
+          id: "offline-storage-sub-section",
+          type: "group",
+          name: strings.offlineAndStorage(),
+          sections: [
             {
               id: "offline-mode",
               icon: "wifi-slash",
@@ -564,7 +609,8 @@ export const getAccountGroup = (): SettingSection => ({
             {
               id: "pull-sync",
               name: strings.forcePullChanges(),
-              description: strings.forcePullChangesDesc(),
+              description: strings.forceSyncPullSheetDesc(),
+              info: strings.forcePullChangesDesc(),
               icon: "git-pull-request",
               iconFamily: "notesnook",
               isModal: true,
@@ -575,7 +621,8 @@ export const getAccountGroup = (): SettingSection => ({
             {
               id: "push-sync",
               name: strings.forcePushChanges(),
-              description: strings.forcePushChangesDesc(),
+              description: strings.forceSyncPushSheetDesc(),
+              info: strings.forcePushChangesDesc(),
               icon: "arrow-fat-up",
               iconFamily: "notesnook",
               isModal: true,
@@ -627,6 +674,7 @@ export const getAccountGroup = (): SettingSection => ({
                       title: strings.disableInboxAPI(),
                       paragraph: strings.disableInboxAPIDesc(),
                       positiveText: strings.disable(),
+                      positiveType: "destructive",
                       onClose: () => {
                         resolve();
                       },
@@ -657,7 +705,6 @@ export const getAccountGroup = (): SettingSection => ({
                     id: "setup-inbox-keys",
                     name: strings.setupInboxKeys(),
                     type: "screen",
-                    headerBottomBorder: true,
                     component: "setup-inbox-keys"
                   } as any);
                 } catch (e) {
@@ -686,7 +733,6 @@ export const getAccountGroup = (): SettingSection => ({
                 });
               },
               type: "screen",
-              headerBottomBorder: true,
               component: "manage-inbox-keys"
             },
             {
@@ -697,7 +743,6 @@ export const getAccountGroup = (): SettingSection => ({
               hidden: (current) => !current,
               type: "screen",
               component: "inbox-keys",
-              headerBottomBorder: true,
               icon: "key",
               iconFamily: "notesnook"
             },

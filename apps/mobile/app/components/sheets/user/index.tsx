@@ -35,7 +35,6 @@ import { TimeSince } from "../../ui/time-since";
 import Paragraph from "../../ui/typography/paragraph";
 import Sync from "../../../services/sync";
 import { Radius, Spacing } from "../../../common/design/spacing";
-import { LineHeightMultipliers } from "../../../common/design/font";
 import Clipboard from "@react-native-clipboard/clipboard";
 import { logoutUser } from "../../../screens/settings/logout";
 import { sleep } from "../../../utils/time";
@@ -74,7 +73,7 @@ export const UserSheet = () => {
         ? `${strings.syncFailed()}${isOffline ? ` (${strings.offline()})` : ""}`
         : canShowLastSyncedTime
           ? `${strings.lastSynced()}${isOffline ? ` (${strings.offline()})` : ""}`
-          : strings.never();
+          : strings.notSyncedYet();
 
   const actionItems = [
     {
@@ -197,9 +196,10 @@ export const UserSheet = () => {
             }}
           >
             <AppIcon
-              name="account-outline"
+              name="user"
+              iconFamily="notesnook"
               size={AppFontSize.md}
-              color={colors.secondary.icon}
+              color={colors.primary.icon}
             />
           </View>
         )}
@@ -210,14 +210,7 @@ export const UserSheet = () => {
           }}
         >
           <View style={{ gap: Spacing.LEVEL_0_6 }}>
-            <Heading
-              style={{
-                fontSize: AppFontSize.xl,
-                lineHeight: AppFontSize.xl * LineHeightMultipliers["120%"]
-              }}
-              fontFamily="SEMI_BOLD"
-              color={colors.primary.heading}
-            >
+            <Heading fontSize={user ? "XL" : "LG"} numberOfLines={1}>
               {user
                 ? userProfile?.fullName || strings.account()
                 : strings.loginMessageActionText()}
@@ -230,11 +223,13 @@ export const UserSheet = () => {
               }}
             >
               <Paragraph
-                style={{
-                  fontSize: AppFontSize.sm,
-                  lineHeight: AppFontSize.sm * LineHeightMultipliers["120%"]
-                }}
-                color={colors.primary.paragraph}
+                fontSize="SM"
+                lineHeight="100%"
+                color={
+                  user && !syncing && lastSyncStatus === SyncStatus.Failed
+                    ? colors.error.paragraph
+                    : colors.primary.paragraph
+                }
               >
                 {canShowLastSyncedTime ? (
                   <>
@@ -261,7 +256,7 @@ export const UserSheet = () => {
                     backgroundColor:
                       lastSyncStatus === SyncStatus.Failed
                         ? colors.error.accent
-                        : colors.success.accent
+                        : colors.primary.accent
                   }}
                 />
               ) : null}
@@ -269,7 +264,7 @@ export const UserSheet = () => {
           </View>
         </View>
         {syncing ? (
-          <ActivityIndicator size="small" color={colors.primary.icon} />
+          <ActivityIndicator size={16} color={colors.primary.icon} />
         ) : null}
       </Pressable>
 
@@ -297,6 +292,7 @@ export const UserSheet = () => {
               style={{
                 padding: Spacing.LEVEL_2,
                 borderRadius: Radius.XS,
+                borderWidth: 0,
                 alignItems: "center",
                 flexDirection: "row",
                 justifyContent: "flex-start",
@@ -326,25 +322,10 @@ export const UserSheet = () => {
                 />
               </View>
 
-              <View style={{ flex: 1, gap: Spacing.LEVEL_0_6 }}>
-                <Heading
-                  style={{
-                    fontSize: AppFontSize.sm,
-                    lineHeight: AppFontSize.sm * LineHeightMultipliers["120%"]
-                  }}
-                  fontFamily="MEDIUM"
-                  color={colors.primary.heading}
-                >
-                  {item.title}
-                </Heading>
+              <View style={{ flex: 1, gap: Spacing.LEVEL_1 }}>
+                <Heading fontSize="MD">{item.title}</Heading>
                 {item.subtitle ? (
-                  <Paragraph
-                    style={{
-                      fontSize: AppFontSize.xs,
-                      lineHeight: AppFontSize.xs * LineHeightMultipliers["120%"]
-                    }}
-                    color={colors.primary.paragraph}
-                  >
+                  <Paragraph fontSize="SM" lineHeight="120%">
                     {item.subtitle}
                   </Paragraph>
                 ) : null}

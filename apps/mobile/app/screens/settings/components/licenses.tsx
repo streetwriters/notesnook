@@ -24,7 +24,6 @@ import { Linking, Platform } from "react-native";
 import { Pressable } from "../../../components/ui/pressable";
 import Heading from "../../../components/ui/typography/heading";
 import Paragraph from "../../../components/ui/typography/paragraph";
-import { AppFontSize } from "../../../utils/size";
 import { LICENSES } from "./license-data";
 
 type LicenseEntry = {
@@ -47,9 +46,9 @@ export const Licenses = () => {
         key={item.name}
         style={{
           alignItems: "flex-start",
-          justifyContent: "flex-start",
-          alignSelf: "flex-start",
-          padding: Spacing.LEVEL_3,
+          gap: 2,
+          paddingHorizontal: Spacing.LEVEL_3,
+          paddingVertical: Spacing.LEVEL_2,
           borderBottomWidth: 1,
           borderBottomColor: colors.primary.separator,
           borderRadius: 0
@@ -61,8 +60,10 @@ export const Licenses = () => {
           });
         }}
       >
-        <Heading size={AppFontSize.sm}>{item.name}</Heading>
-        <Paragraph>
+        <Heading fontSize="SM" lineHeight="120%">
+          {item.name}
+        </Heading>
+        <Paragraph fontSize="SM" lineHeight="120%">
           {item.licenseType} | {item.author?.split("<")[0]}
         </Paragraph>
       </Pressable>
@@ -75,6 +76,7 @@ export const Licenses = () => {
       style={{
         width: "100%"
       }}
+      contentContainerStyle={{ paddingBottom: Spacing.LEVEL_3 }}
       renderItem={renderItem}
     />
   );

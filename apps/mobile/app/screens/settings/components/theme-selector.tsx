@@ -19,6 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import { LegendList } from "@legendapp/list";
 import { strings } from "@notesnook/intl";
 import {
+  PreviewColors,
   THEME_COMPATIBILITY_VERSION,
   ThemeDefinition,
   getPreviewColors,
@@ -52,6 +53,10 @@ import { Radius, Spacing } from "../../../common/design/spacing";
 import { santizeUri } from "../../../common/filesystem/utils";
 import SheetProvider from "../../../components/sheet-provider";
 import AppIcon from "../../../components/ui/AppIcon";
+import { IconButton } from "../../../components/ui/icon-button";
+import { SegmentedControl } from "../../../components/ui/segmented-control";
+import LineSeparator from "../../../components/ui/seperator/line-separator";
+import { ErrorState } from "../../../components/ui/state-view";
 import { Button } from "../../../components/ui/button";
 import Input from "../../../components/ui/input";
 import { Pressable } from "../../../components/ui/pressable";
@@ -61,7 +66,6 @@ import { ToastManager, presentSheet } from "../../../services/event-manager";
 import { useThemeStore } from "../../../stores/use-theme-store";
 import { getElevationStyle } from "../../../utils/elevation";
 import { openLinkInBrowser } from "../../../utils/functions";
-import { AppFontSize } from "../../../utils/size";
 
 const THEME_SERVER_URL = "https://themes-api.notesnook.com";
 //@ts-ignore
@@ -78,6 +82,39 @@ const THEME_CARD_PREVIEW_HEIGHT = 154;
 const THEME_CARD_CHECK_SIZE = 24;
 const THEME_CARD_PREVIEW_PADDING = 19;
 const THEME_CARD_ROW_OFFSET = 10;
+
+function ColorSchemeLabel({
+  colorScheme,
+  previewColors
+}: {
+  colorScheme?: string;
+  previewColors: PreviewColors;
+}) {
+  const isDark = colorScheme === "dark";
+  return (
+    <View
+      style={{
+        position: "absolute",
+        right: Spacing.LEVEL_0,
+        bottom: Spacing.LEVEL_0,
+        borderRadius: Radius.S,
+        padding: Spacing.LEVEL_0,
+        backgroundColor: isDark
+          ? previewColors.list.background
+          : previewColors.navigationMenu.background
+      }}
+    >
+      <Paragraph
+        fontSize="XXS"
+        color={
+          isDark ? previewColors.navigationMenu.accent : previewColors.paragraph
+        }
+      >
+        {(isDark ? strings.dark() : strings.light()).toUpperCase()}
+      </Paragraph>
+    </View>
+  );
+}
 
 function ThemeCard({
   item,
@@ -279,33 +316,10 @@ function ThemeCard({
             </View>
           </View>
 
-          <View
-            style={{
-              position: "absolute",
-              right: 4,
-              bottom: 4,
-              borderRadius: 10,
-              paddingHorizontal: Spacing.LEVEL_0,
-              paddingVertical: Spacing.LEVEL_0,
-              backgroundColor:
-                item.colorScheme === "dark"
-                  ? previewColors.list.background
-                  : previewColors.navigationMenu.background
-            }}
-          >
-            <Paragraph
-              size={AppFontSize.xxs}
-              color={
-                item.colorScheme === "dark"
-                  ? previewColors.navigationMenu.accent
-                  : previewColors.paragraph
-              }
-            >
-              {item.colorScheme === "dark"
-                ? strings.dark().toUpperCase()
-                : strings.light().toUpperCase()}
-            </Paragraph>
-          </View>
+          <ColorSchemeLabel
+            colorScheme={item.colorScheme}
+            previewColors={previewColors}
+          />
         </View>
 
         {selected ? (
@@ -324,6 +338,7 @@ function ThemeCard({
           >
             <AppIcon
               name="check"
+              iconFamily="notesnook"
               size={16}
               color={colors.primary.accentForeground}
             />
@@ -331,15 +346,11 @@ function ThemeCard({
         ) : null}
       </View>
 
-      <View style={{ gap: Spacing.LEVEL_0 + 2 }}>
-        <Heading fontSize="SM" lineHeight="100%" color={colors.primary.heading}>
+      <View style={{ gap: Spacing.LEVEL_0 }}>
+        <Heading fontSize="MD" numberOfLines={1}>
           {item.name}
         </Heading>
-        <Paragraph
-          fontSize="XS"
-          lineHeight="120%"
-          color={colors.primary.paragraph}
-        >
+        <Paragraph fontSize="XS" lineHeight="120%" numberOfLines={1}>
           {strings.by()} {item.authors?.[0].name}
         </Paragraph>
       </View>
@@ -456,19 +467,12 @@ function ThemeSelector() {
           style={{
             paddingHorizontal: Spacing.LEVEL_3,
             marginBottom: Spacing.LEVEL_2,
-            paddingTop: Spacing.LEVEL_0,
-            gap: Spacing.LEVEL_2
+            gap: Spacing.LEVEL_3
           }}
         >
           <Input
             onChangeText={onSearch}
             placeholder={strings.searchThemes()}
-            containerStyle={{
-              paddingLeft: Spacing.LEVEL_2,
-              paddingRight: Spacing.LEVEL_2,
-              backgroundColor: colors.secondary.background,
-              borderWidth: 0
-            }}
             button={{
               icon: "search",
               size: 16,
@@ -478,101 +482,37 @@ function ThemeSelector() {
             }}
           />
 
-          <View
-            style={{
-              marginVertical: Spacing.LEVEL_0,
-              borderBottomWidth: 1,
-              borderColor: colors.primary.separator
-            }}
-          />
+          <LineSeparator />
 
           <View
             style={{
               flexDirection: "row",
-              justifyContent: "space-between",
               alignItems: "center",
-              gap: Spacing.LEVEL_2
+              gap: Spacing.LEVEL_2,
+              marginTop: Spacing.LEVEL_1
             }}
           >
-            <View
-              style={{
-                flexDirection: "row",
-                gap: Spacing.LEVEL_1
-              }}
-            >
-              <Button
-                style={{
-                  borderRadius: Radius.XXL,
-                  paddingHorizontal: 14,
-                  paddingVertical: Spacing.LEVEL_1
-                }}
-                type={
-                  colorScheme === "all" || !colorScheme
-                    ? "selected"
-                    : "plain-outline"
-                }
-                textStyle={{
-                  color:
-                    colorScheme === "all"
-                      ? colors.primary.heading
-                      : colors.secondary.paragraph
-                }}
-                title={strings.all()}
-                fontSize={AppFontSize.sm}
-                onPress={() => {
-                  setColorScheme("all");
-                }}
-              />
-              <Button
-                style={{
-                  borderRadius: Radius.XXL,
-                  paddingHorizontal: 14,
-                  paddingVertical: Spacing.LEVEL_1
-                }}
-                type={colorScheme === "dark" ? "selected" : "plain-outline"}
-                textStyle={{
-                  color:
-                    colorScheme === "dark"
-                      ? colors.primary.heading
-                      : colors.secondary.paragraph
-                }}
-                title={strings.dark()}
-                fontSize={AppFontSize.sm}
-                onPress={() => {
-                  setColorScheme("dark");
-                }}
-              />
-              <Button
-                style={{
-                  borderRadius: Radius.XXL,
-                  paddingHorizontal: 14,
-                  paddingVertical: Spacing.LEVEL_1
-                }}
-                fontSize={AppFontSize.sm}
-                type={colorScheme === "light" ? "selected" : "plain-outline"}
-                textStyle={{
-                  color:
-                    colorScheme === "light"
-                      ? colors.primary.heading
-                      : colors.secondary.paragraph
-                }}
-                title={strings.light()}
-                onPress={() => {
-                  setColorScheme("light");
-                }}
-              />
-            </View>
+            <SegmentedControl
+              style={{ flex: 1 }}
+              value={colorScheme}
+              onChange={setColorScheme}
+              segments={[
+                { id: "all", title: strings.all() },
+                { id: "dark", title: strings.dark() },
+                { id: "light", title: strings.light() }
+              ]}
+            />
 
-            <Button
-              title={strings.loadFromFile()}
-              style={{
-                borderRadius: Radius.XS,
-                paddingHorizontal: Spacing.LEVEL_2,
-                paddingVertical: Spacing.LEVEL_1,
-                minWidth: 123
-              }}
-              type={"accent-outline"}
-              fontSize={AppFontSize.sm}
+            <IconButton
+              name="upload"
+              iconFamily="notesnook"
+              type="secondary-simple"
+              size={18}
+              padding={10}
+              tooltipText={strings.loadFromFile()}
+              accessibilityLabel={strings.loadFromFile()}
+              color={colors.primary.icon}
+              style={{ borderRadius: Radius.S }}
               onPress={async () => {
                 try {
                   const pickResponse = await pick({
@@ -656,95 +596,96 @@ function ThemeSelector() {
           </View>
         </View>
 
-        <LegendList
-          numColumns={2}
-          contentContainerStyle={{
-            paddingHorizontal: Spacing.LEVEL_2,
-            paddingBottom: Spacing.LEVEL_4,
-            marginTop: -Spacing.LEVEL_0
-          }}
-          data={
-            themes.isLoading || themes.isError
-              ? []
-              : [
-                  ...(colorScheme === "dark" ||
-                  (searchQuery && searchQuery !== "")
-                    ? []
-                    : [
-                        {
-                          ...lightTheme,
-                          description: strings.defaultLightThemeDesc()
-                        } as unknown as ThemeMetadata
-                      ]),
-                  ...(colorScheme === "light" ||
-                  (searchQuery && searchQuery !== "")
-                    ? []
-                    : [
-                        {
-                          ...darkTheme,
-                          description: strings.defaultDarkThemeDesc()
-                        } as unknown as ThemeMetadata
-                      ]),
-                  ...getThemes()
-                ]
-          }
-          ListEmptyComponent={
-            <View
-              style={{
-                height: 100,
-                width: screenWidth - Spacing.LEVEL_3 * 2,
-                justifyContent: "center",
-                alignItems: "center",
-                paddingHorizontal: Spacing.LEVEL_3
-              }}
-            >
-              {themes.isLoading ? (
-                <ActivityIndicator color={colors.primary.accent} />
-              ) : searchQuery ? (
-                <Paragraph
-                  color={colors.secondary.paragraph}
-                  style={{ textAlign: "center" }}
-                >
-                  {strings.noResultsForSearch(searchQuery)}
-                </Paragraph>
-              ) : (
-                <Paragraph style={{ textAlign: "center" }}>
-                  {strings.noThemesFound()}.
-                </Paragraph>
-              )}
-            </View>
-          }
-          ListFooterComponent={
-            <View
-              style={{
-                height: 100,
-                width: screenWidth - Spacing.LEVEL_3 * 2,
-                justifyContent: "center",
-                alignItems: "center",
-                paddingHorizontal: Spacing.LEVEL_3
-              }}
-            >
-              {themes.isError ? (
-                <Paragraph
-                  color={colors.error.paragraph}
-                  style={{ textAlign: "center" }}
-                >
-                  {strings.errorLoadingThemes()}. {themes.error.message}.
-                </Paragraph>
-              ) : (themes.isLoading || themes.isFetching) &&
+        {themes.isError ? (
+          <ErrorState
+            title={strings.errorLoadingThemes()}
+            description={themes.error.message}
+            onRetry={() => themes.refetch()}
+          />
+        ) : (
+          <LegendList
+            numColumns={2}
+            contentContainerStyle={{
+              paddingHorizontal: Spacing.LEVEL_2,
+              paddingBottom: Spacing.LEVEL_4,
+              marginTop: -Spacing.LEVEL_0
+            }}
+            data={
+              themes.isLoading || themes.isError
+                ? []
+                : [
+                    ...(colorScheme === "dark" ||
+                    (searchQuery && searchQuery !== "")
+                      ? []
+                      : [
+                          {
+                            ...lightTheme,
+                            description: strings.defaultLightThemeDesc()
+                          } as unknown as ThemeMetadata
+                        ]),
+                    ...(colorScheme === "light" ||
+                    (searchQuery && searchQuery !== "")
+                      ? []
+                      : [
+                          {
+                            ...darkTheme,
+                            description: strings.defaultDarkThemeDesc()
+                          } as unknown as ThemeMetadata
+                        ]),
+                    ...getThemes()
+                  ]
+            }
+            ListEmptyComponent={
+              <View
+                style={{
+                  height: 100,
+                  width: screenWidth - Spacing.LEVEL_3 * 2,
+                  justifyContent: "center",
+                  alignItems: "center",
+                  paddingHorizontal: Spacing.LEVEL_3
+                }}
+              >
+                {themes.isLoading ? (
+                  <ActivityIndicator size={24} color={colors.primary.icon} />
+                ) : searchQuery ? (
+                  <Paragraph
+                    color={colors.secondary.paragraph}
+                    style={{ textAlign: "center" }}
+                  >
+                    {strings.noResultsForSearch(searchQuery)}
+                  </Paragraph>
+                ) : (
+                  <Paragraph style={{ textAlign: "center" }}>
+                    {strings.noThemesFound()}.
+                  </Paragraph>
+                )}
+              </View>
+            }
+            ListFooterComponent={
+              <View
+                style={{
+                  height: 100,
+                  width: screenWidth - Spacing.LEVEL_3 * 2,
+                  justifyContent: "center",
+                  alignItems: "center",
+                  paddingHorizontal: Spacing.LEVEL_3
+                }}
+              >
+                {(themes.isLoading || themes.isFetching) &&
                 getThemes().length ? (
-                <ActivityIndicator color={colors.primary.accent} />
-              ) : null}
-            </View>
-          }
-          estimatedItemSize={260}
-          renderItem={renderItem}
-          keyExtractor={(item) => item.id}
-          onEndReachedThreshold={0.1}
-          onEndReached={() => {
-            themes.fetchNextPage();
-          }}
-        />
+                  <ActivityIndicator size={24} color={colors.primary.icon} />
+                ) : null}
+              </View>
+            }
+            estimatedItemSize={260}
+            renderItem={renderItem}
+            keyExtractor={(item) => item.id}
+            onEndReachedThreshold={0.1}
+            onEndReached={() => {
+              themes.fetchNextPage();
+            }}
+          />
+        )}
       </View>
     </>
   );
@@ -826,8 +767,7 @@ const ThemeSetter = ({
     <>
       <View
         style={{
-          paddingHorizontal: Spacing.LEVEL_3,
-          paddingTop: Spacing.LEVEL_2,
+          paddingHorizontal: Spacing.LEVEL_2,
           gap: Spacing.LEVEL_3
         }}
       >
@@ -841,13 +781,15 @@ const ThemeSetter = ({
               width: "100%",
               justifyContent: "center",
               alignItems: "center",
-              backgroundColor: colors?.accent + "20",
-              padding: Spacing.LEVEL_3,
-              borderRadius: 15
+              backgroundColor: themeColors.colors.secondary.background,
+              paddingVertical: 45,
+              paddingHorizontal: 54,
+              borderRadius: Radius.MD
             }}
           >
             <View
               style={{
+                width: "100%",
                 height: THEME_CARD_PREVIEW_HEIGHT,
                 borderRadius: 10,
                 flexDirection: "row",
@@ -858,7 +800,7 @@ const ThemeSetter = ({
               <View
                 style={{
                   height: "100%",
-                  width: 70,
+                  width: 46,
                   backgroundColor: colors.navigationMenu.background,
                   borderTopLeftRadius: 10,
                   borderBottomLeftRadius: 10,
@@ -914,7 +856,7 @@ const ThemeSetter = ({
               <View
                 style={{
                   height: "100%",
-                  width: 140,
+                  flex: 1,
                   backgroundColor: colors.list.background,
                   borderTopRightRadius: 10,
                   borderBottomRightRadius: 10,
@@ -988,17 +930,14 @@ const ThemeSetter = ({
                   />
                 </View>
               </View>
+              <ColorSchemeLabel
+                colorScheme={theme.colorScheme}
+                previewColors={colors}
+              />
             </View>
           </View>
 
-          <View
-            style={{
-              width: "100%",
-              borderBottomWidth: 1,
-              borderBottomColor: themeColors.colors.primary.separator,
-              marginVertical: Spacing.LEVEL_3
-            }}
-          />
+          <LineSeparator paddingVertical={Spacing.LEVEL_3} />
 
           <View
             style={{
@@ -1007,56 +946,45 @@ const ThemeSetter = ({
               alignItems: "center"
             }}
           >
-            <Heading
-              size={AppFontSize.xl}
-              color={themeColors.colors.primary.heading}
-            >
+            <Heading fontSize="XL" style={{ flexShrink: 1 }}>
               {theme.name}
             </Heading>
 
             {theme.homepage ? (
-              <View
+              <Pressable
+                type="transparent"
+                hitSlop={10}
+                onPress={() => Linking.openURL(theme.homepage as string)}
                 style={{
-                  flexDirection: "row"
+                  width: "auto",
+                  flexDirection: "row",
+                  gap: Spacing.LEVEL_0,
+                  borderWidth: 0
                 }}
               >
                 <Paragraph
-                  size={AppFontSize.xxs}
-                  color={colors.accent}
+                  fontSize="XXS"
+                  color={themeColors.colors.primary.accent}
                   fontFamily="SEMI_BOLD"
-                  style={{
-                    textAlignVertical: "center"
-                  }}
-                  onPress={() => {
-                    Linking.openURL(theme.homepage as string);
-                  }}
                 >
-                  {strings.visitHomePage()}{" "}
-                  <AppIcon
-                    color={colors.accent}
-                    name="arrow-right"
-                    iconFamily="notesnook"
-                    size={10}
-                  />
+                  {strings.visitHomePage()}
                 </Paragraph>
-              </View>
+                <AppIcon
+                  color={themeColors.colors.primary.accent}
+                  name="arrow-right"
+                  iconFamily="notesnook"
+                  size={10}
+                />
+              </Pressable>
             ) : null}
           </View>
 
           <Paragraph
-            style={{
-              marginTop: Spacing.LEVEL_0
-            }}
-            color={themeColors.colors.primary.paragraph}
+            fontSize="SM"
+            lineHeight="120%"
+            style={{ marginTop: Spacing.LEVEL_1 }}
           >
             {theme.description}
-          </Paragraph>
-
-          <Paragraph
-            size={AppFontSize.xs}
-            color={themeColors.colors.secondary.paragraph}
-          >
-            {strings.by()} {theme.authors?.[0]?.name}
           </Paragraph>
           <View
             style={{
@@ -1073,10 +1001,7 @@ const ThemeSetter = ({
                 flex: 1
               }}
             >
-              <Paragraph
-                size={AppFontSize.sm}
-                color={themeColors.colors.secondary.paragraph}
-              >
+              <Paragraph fontSize="SM" lineHeight="120%" numberOfLines={1}>
                 {strings.version()} {theme.version}
               </Paragraph>
             </View>
@@ -1089,55 +1014,27 @@ const ThemeSetter = ({
                 flex: 1
               }}
             >
-              <Paragraph
-                size={AppFontSize.sm}
-                color={themeColors.colors.secondary.paragraph}
-              >
+              <Paragraph fontSize="SM" lineHeight="120%" numberOfLines={1}>
                 {theme.license}
               </Paragraph>
             </View>
           </View>
         </View>
 
-        {darkTheme.id === theme.id || lightTheme.id === theme.id ? (
-          <Pressable
-            onPress={applyTheme}
-            type="secondary"
-            style={{
-              paddingVertical: Spacing.LEVEL_2,
-              borderWidth: 0
-            }}
-          >
-            <Heading
-              color={themeColors.colors.secondary.buttonForeground}
-              size={AppFontSize.md}
-            >
-              {darkTheme.id === theme.id
-                ? strings.appliedDark()
-                : strings.appliedLight()}
-            </Heading>
-          </Pressable>
-        ) : (
-          <Button
-            style={{
-              width: "100%",
-              marginBottom: Spacing.LEVEL_2,
-              borderWidth: 0,
-              paddingVertical: Spacing.LEVEL_2
-            }}
-            noborder
-            onPress={applyTheme}
-            textStyle={{
-              color: themeColors.colors.secondary.buttonForeground
-            }}
-            title={
-              theme.colorScheme === "dark"
-                ? strings.setAsDarkTheme()
-                : strings.setAsLightTheme()
-            }
-            type="secondary"
-          />
-        )}
+        <Button
+          title={
+            darkTheme.id === theme.id
+              ? strings.appliedDark()
+              : lightTheme.id === theme.id
+                ? strings.appliedLight()
+                : theme.colorScheme === "dark"
+                  ? strings.setAsDarkTheme()
+                  : strings.setAsLightTheme()
+          }
+          type="secondary-simple"
+          width="100%"
+          onPress={applyTheme}
+        />
       </View>
     </>
   );

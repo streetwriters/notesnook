@@ -77,17 +77,16 @@ export const TitleFormat = () => {
           <Button
             key={item.token}
             title={item.title()}
-            type="secondary"
+            type="secondary-simple"
             bold={false}
-            fontSize={AppFontSize.xs}
+            fontSize={AppFontSize.sm}
             onPress={() => updateFormat(`${titleFormat}${item.token}`)}
-            fontFamily="REGULAR"
+            fontFamily="MEDIUM"
+            textStyle={{ color: colors.primary.paragraph }}
             style={{
-              paddingHorizontal: Spacing.LEVEL_2,
-              paddingVertical: Spacing.LEVEL_1,
-              borderRadius: Radius.XS,
-              width: undefined,
-              borderWidth: 0
+              paddingHorizontal: Spacing.LEVEL_1,
+              paddingVertical: Spacing.LEVEL_0_6,
+              borderRadius: Radius.XS
             }}
           />
         ))}

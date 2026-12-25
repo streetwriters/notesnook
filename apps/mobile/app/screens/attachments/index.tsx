@@ -27,22 +27,22 @@ import {
 import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
 import React, { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, FlatList, ScrollView, View } from "react-native";
+import { ActivityIndicator, FlatList, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import create from "zustand";
 import { db } from "../../common/database";
-import { FontSizes } from "../../common/design/font";
 import { Radius, Spacing } from "../../common/design/spacing";
 import filesystem from "../../common/filesystem";
 import { downloadAttachments } from "../../common/filesystem/download-attachment";
 import { AttachmentItem } from "../../components/attachments/attachment-item";
 import { presentDialog } from "../../components/dialog/functions";
 import { Header } from "../../components/header";
+import AttachmentSortSheet from "../../components/sheets/attachment-sort";
 import AppIcon from "../../components/ui/AppIcon";
-import { Button } from "../../components/ui/button";
 import { IconButton } from "../../components/ui/icon-button";
 import Input from "../../components/ui/input";
-import { Pressable } from "../../components/ui/pressable";
+import { SegmentedControl } from "../../components/ui/segmented-control";
+import { StateView } from "../../components/ui/state-view";
 import LineSeparator from "../../components/ui/seperator/line-separator";
 import Heading from "../../components/ui/typography/heading";
 import Paragraph from "../../components/ui/typography/paragraph";
@@ -52,7 +52,7 @@ import { useAttachmentStore } from "../../stores/use-attachment-store";
 import { AttachmentGroupProgress } from "../settings/components/attachment-group-progress";
 
 const DEFAULT_SORTING: SortOptions = {
-  sortBy: "dateModified",
+  sortBy: "dateUploaded",
   sortDirection: "desc"
 };
 
@@ -95,32 +95,45 @@ const useRechecker = create<RecheckerState>((set) => ({
 
 const getAttachmentTypes = () => [
   {
-    title: strings.mediaTypes.all(),
-    filterBy: "all"
+    title: strings.all(),
+    id: "all",
+    icon: "squares-four"
   },
   {
     title: strings.mediaTypes.image(),
-    filterBy: "images"
+    id: "images",
+    icon: "image",
+    iconOnly: true
   },
   {
     title: strings.mediaTypes.audio(),
-    filterBy: "audio"
+    id: "audio",
+    icon: "music-notes",
+    iconOnly: true
   },
   {
     title: strings.mediaTypes.video(),
-    filterBy: "video"
+    id: "video",
+    icon: "video-camera",
+    iconOnly: true
   },
   {
     title: strings.mediaTypes.document(),
-    filterBy: "documents"
-  },
-  {
-    title: strings.mediaTypes.orphaned(),
-    filterBy: "orphaned"
+    id: "documents",
+    icon: "file-text",
+    iconOnly: true
   },
   {
     title: strings.mediaTypes.errors(),
-    filterBy: "errors"
+    id: "errors",
+    icon: "warning-circle",
+    iconOnly: true
+  },
+  {
+    title: strings.mediaTypes.orphaned(),
+    id: "orphaned",
+    icon: "link-break",
+    iconOnly: true
   }
 ];
 
@@ -130,7 +143,6 @@ const Attachments = (props: NavigationProps<"Attachments">) => {
   const [attachments, setAttachments] =
     useState<VirtualizedGrouping<Attachment>>();
   const attachmentSearchValue = useRef<string>(undefined);
-  const [searchVisible, setSearchVisible] = useState(false);
   const [loading, setLoading] = useState(true);
   const searchTimer = useRef<NodeJS.Timeout>(undefined);
   const [currentFilter, setCurrentFilter] = useState("all");
@@ -139,6 +151,9 @@ const Attachments = (props: NavigationProps<"Attachments">) => {
   );
   const currentFilterRef = useRef(currentFilter);
   currentFilterRef.current = currentFilter;
+  const [sortOptions, setSortOptions] = useState(DEFAULT_SORTING);
+  const sortOptionsRef = useRef(sortOptions);
+  sortOptionsRef.current = sortOptions;
 
   useEffect(() => {
     useRechecker.setState({
@@ -150,16 +165,18 @@ const Attachments = (props: NavigationProps<"Attachments">) => {
     if (note) {
       db.attachments
         .ofNote(note.id, "all")
-        .sorted(DEFAULT_SORTING)
+        .sorted({ ...sortOptionsRef.current })
         .then((attachments) => {
           setLoading(false);
           setAttachments(attachments);
         });
     } else {
-      db.attachments.all.sorted(DEFAULT_SORTING).then((attachments) => {
-        setAttachments(attachments);
-        setLoading(false);
-      });
+      db.attachments.all
+        .sorted({ ...sortOptionsRef.current })
+        .then((attachments) => {
+          setAttachments(attachments);
+          setLoading(false);
+        });
     }
   }, [note]);
 
@@ -169,18 +186,15 @@ const Attachments = (props: NavigationProps<"Attachments">) => {
 
   const onChangeText = async (text: string) => {
     attachmentSearchValue.current = text;
-    if (
-      !attachmentSearchValue.current ||
-      attachmentSearchValue.current === ""
-    ) {
-      setAttachments(await filterAttachments(currentFilter));
-      refresh();
-    }
     clearTimeout(searchTimer.current);
+    if (!text) {
+      setAttachments(await filterAttachments(currentFilterRef.current));
+      return;
+    }
     searchTimer.current = setTimeout(async () => {
       const results = await db.lookup
         .attachments(attachmentSearchValue.current as string)
-        .sorted();
+        .sorted({ ...sortOptionsRef.current });
       if (results.length === 0) return;
       setAttachments(results);
     }, 300);
@@ -294,7 +308,7 @@ const Attachments = (props: NavigationProps<"Attachments">) => {
           : db.attachments.all;
     }
 
-    return await items.sorted(DEFAULT_SORTING);
+    return await items.sorted({ ...sortOptionsRef.current });
   };
 
   const downloadAll = () => {
@@ -303,6 +317,7 @@ const Attachments = (props: NavigationProps<"Attachments">) => {
       title: strings.doActions.download.attachment(
         attachments.placeholders.length
       ),
+      paragraph: strings.downloadAttachmentsDesc(),
       positiveText: strings.network.download(),
       positivePress: async () => {
         downloadAttachments(await attachments.ids());
@@ -311,13 +326,29 @@ const Attachments = (props: NavigationProps<"Attachments">) => {
     });
   };
 
-  const currentType = getAttachmentTypes().find(
-    (item) => item.filterBy === currentFilter
-  );
-  const sectionTitle =
-    currentFilter === "all"
-      ? strings.allAttachments()
-      : currentType?.title || strings.allAttachments();
+  const applyFilter = (filterBy: string) => {
+    setCurrentFilter(filterBy);
+    setLoading(true);
+    filterAttachments(filterBy)
+      .then((results) => {
+        if (filterBy !== currentFilterRef.current) return;
+        setAttachments(results);
+        setLoading(false);
+      })
+      .catch(() => {
+        /* empty */
+      });
+  };
+
+  const applySort = async (options: SortOptions) => {
+    setSortOptions(options);
+    sortOptionsRef.current = options;
+    if (attachmentSearchValue.current) {
+      onChangeText(attachmentSearchValue.current);
+      return;
+    }
+    setAttachments(await filterAttachments(currentFilterRef.current));
+  };
 
   return (
     <SafeAreaView
@@ -331,6 +362,26 @@ const Attachments = (props: NavigationProps<"Attachments">) => {
         style={{
           backgroundColor: colors.primary.background
         }}
+        rightButtons={[
+          {
+            name: "download-simple",
+            iconFamily: "notesnook",
+            size: 18,
+            tooltipText: strings.downloadAllAttachments(),
+            accessibilityLabel: strings.downloadAllAttachments(),
+            disabled: !attachments?.placeholders.length,
+            onPress: downloadAll
+          },
+          {
+            name: "shield-check",
+            iconFamily: "notesnook",
+            size: 18,
+            tooltipText: strings.verifyFiles(),
+            accessibilityLabel: strings.verifyFiles(),
+            disabled: rechecker.isWorking,
+            onPress: onCheck
+          }
+        ]}
       />
 
       <View
@@ -340,81 +391,45 @@ const Attachments = (props: NavigationProps<"Attachments">) => {
           gap: Spacing.LEVEL_3
         }}
       >
-        <Input
-          placeholder={strings.filterAttachments()}
-          onChangeText={onChangeText}
-          containerStyle={{
-            borderWidth: 0,
-            backgroundColor: colors.secondary.background
-          }}
-          onSubmit={() => {
-            onChangeText(attachmentSearchValue.current as string);
-          }}
-          button={{
-            icon: "search",
-            iconFamily: "notesnook",
-            color: colors.primary.icon,
-            size: 16,
-            onPress: () => {}
-          }}
-        />
+        <View style={{ flexDirection: "row", gap: Spacing.LEVEL_1 }}>
+          <Input
+            placeholder={strings.filterAttachments()}
+            onChangeText={onChangeText}
+            wrapperStyle={{ flex: 1 }}
+            onSubmit={() => {
+              onChangeText(attachmentSearchValue.current as string);
+            }}
+            button={{
+              icon: "search",
+              iconFamily: "notesnook",
+              color: colors.primary.icon,
+              size: 16,
+              onPress: () => {}
+            }}
+          />
+          <IconButton
+            name="sliders"
+            iconFamily="notesnook"
+            type="secondary-simple"
+            size={16}
+            padding={Spacing.LEVEL_2}
+            tooltipText={strings.sortBy()}
+            accessibilityLabel={strings.sortBy()}
+            color={colors.primary.icon}
+            style={{ borderRadius: Radius.S }}
+            onPress={() => AttachmentSortSheet.present(sortOptions, applySort)}
+          />
+        </View>
 
         <LineSeparator />
 
-        <View>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{
-              gap: Spacing.LEVEL_1
-            }}
-          >
-            {getAttachmentTypes().map((item) =>
-              item.filterBy === "orphaned" && note ? null : (
-                <Pressable
-                  key={item.filterBy}
-                  type={
-                    currentFilter === item.filterBy ? "selected" : "transparent"
-                  }
-                  onPress={() => {
-                    const filterBy = item.filterBy;
-                    setCurrentFilter(filterBy);
-                    setLoading(true);
-                    filterAttachments(filterBy)
-                      .then((results) => {
-                        if (filterBy !== currentFilterRef.current) return;
-                        setAttachments(results);
-                        setLoading(false);
-                      })
-                      .catch(() => {
-                        /* empty */
-                      });
-                  }}
-                  style={{
-                    borderRadius: Radius.XXL,
-                    borderWidth: currentFilter === item.filterBy ? 0 : 1,
-                    borderColor: colors.primary.border,
-                    paddingHorizontal: Spacing.LEVEL_3,
-                    paddingVertical: Spacing.LEVEL_1,
-                    width: "auto"
-                  }}
-                >
-                  <Paragraph
-                    fontFamily="MEDIUM"
-                    fontSize="SM"
-                    color={
-                      currentFilter === item.filterBy
-                        ? colors.primary.heading
-                        : colors.secondary.paragraph
-                    }
-                  >
-                    {item.title}
-                  </Paragraph>
-                </Pressable>
-              )
-            )}
-          </ScrollView>
-        </View>
+        <SegmentedControl
+          value={currentFilter}
+          onChange={applyFilter}
+          segments={getAttachmentTypes().filter(
+            (item) => item.id !== "orphaned" || !note
+          )}
+        />
 
         {rechecker.shown ? (
           <View
@@ -423,16 +438,18 @@ const Attachments = (props: NavigationProps<"Attachments">) => {
               alignItems: "center",
               width: "100%",
               borderRadius: Radius.S,
-              padding: Spacing.LEVEL_2,
-              gap: Spacing.LEVEL_2,
+              paddingHorizontal: Spacing.LEVEL_1,
+              paddingVertical: Spacing.LEVEL_2,
+              gap: Spacing.LEVEL_1,
               justifyContent: "space-between",
-              backgroundColor: colors.primary.shade
+              borderWidth: 1,
+              borderColor: colors.primary.accent
             }}
           >
             <View
               style={{
                 flexDirection: "row",
-                gap: Spacing.LEVEL_2,
+                gap: Spacing.LEVEL_1,
                 alignItems: "center",
                 flexShrink: 1
               }}
@@ -441,17 +458,17 @@ const Attachments = (props: NavigationProps<"Attachments">) => {
                 style={{
                   width: 32,
                   height: 32,
-                  backgroundColor: colors.secondary.background,
+                  backgroundColor: colors.primary.shade,
                   borderRadius: Radius.XS,
                   justifyContent: "center",
                   alignItems: "center"
                 }}
               >
                 <AppIcon
-                  name="check-circle"
+                  name="check-circle-simple"
                   iconFamily="notesnook"
                   size={20}
-                  color={colors.primary.icon}
+                  color={colors.primary.accent}
                 />
               </View>
 
@@ -463,7 +480,7 @@ const Attachments = (props: NavigationProps<"Attachments">) => {
                       : strings.checkingAllAttachments()
                     : strings.attachmentRecheckComplete()}
                 </Heading>
-                <Paragraph fontSize="XS" color={colors.secondary.paragraph}>
+                <Paragraph fontSize="XS" lineHeight="100%">
                   {`${
                     rechecker.isWorking ? `${strings.pleaseWait()} ` : ""
                   }${strings.passed()}: ${
@@ -474,11 +491,12 @@ const Attachments = (props: NavigationProps<"Attachments">) => {
             </View>
 
             <IconButton
-              type={rechecker.isWorking ? "errorShade" : "plain"}
-              name={"close"}
+              type="plain"
+              name="close"
               iconFamily="notesnook"
               size={12}
-              color={colors.secondary.icon}
+              padding={Spacing.LEVEL_1}
+              color={colors.primary.icon}
               onPress={() => {
                 useRechecker.getState().setProgress(note?.id || "all", {
                   ...useRechecker.getState().progress[note?.id || "all"],
@@ -490,63 +508,24 @@ const Attachments = (props: NavigationProps<"Attachments">) => {
           </View>
         ) : null}
 
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "space-between"
-          }}
-        >
-          <Heading fontSize="LG">{sectionTitle}</Heading>
-
-          <Button
-            title={strings.verifyFiles()}
-            icon="shield-check"
-            iconFamily="notesnook"
-            type="accent"
-            fontSize={FontSizes.XS}
-            loading={rechecker.isWorking}
-            style={{
-              paddingVertical: Spacing.LEVEL_2,
-              paddingHorizontal: Spacing.LEVEL_2
-            }}
-            onPress={onCheck}
-          />
-        </View>
-
         <FlatList
           style={{ flex: 1 }}
           keyboardDismissMode="none"
           keyboardShouldPersistTaps="always"
           ListEmptyComponent={
-            <View
-              style={{
-                height: 250,
-                justifyContent: "center",
-                alignItems: "center",
-                gap: Spacing.LEVEL_2,
-                paddingHorizontal: Spacing.LEVEL_3
-              }}
-            >
-              {loading ? (
-                <ActivityIndicator size={40} color={colors.primary.accent} />
-              ) : (
-                <>
-                  <AppIcon
-                    name="paperclip"
-                    iconFamily="notesnook"
-                    size={50}
-                    color={colors.secondary.icon}
-                  />
-                  <Paragraph
-                    color={colors.secondary.paragraph}
-                    style={{ textAlign: "center" }}
-                  >
-                    {strings.noAttachments()}
-                  </Paragraph>
-                </>
-              )}
-            </View>
+            loading ? (
+              <ActivityIndicator
+                size={24}
+                color={colors.primary.icon}
+                style={{ marginTop: Spacing.LEVEL_8 }}
+              />
+            ) : (
+              <StateView
+                icon="link-simple"
+                title={strings.noAttachments()}
+                description={strings.noAttachmentsDesc()}
+              />
+            )
           }
           ListHeaderComponent={<AllProgress note={note} />}
           ListFooterComponent={<View style={{ height: 350 }} />}

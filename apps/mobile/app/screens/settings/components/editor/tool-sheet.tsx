@@ -28,6 +28,7 @@ import AppIcon from "../../../../components/ui/AppIcon";
 import { Button } from "../../../../components/ui/button";
 import { Pressable } from "../../../../components/ui/pressable";
 import { SvgView } from "../../../../components/ui/svg";
+import LineSeparator from "../../../../components/ui/seperator/line-separator";
 import Heading from "../../../../components/ui/typography/heading";
 import Paragraph from "../../../../components/ui/typography/paragraph";
 import { presentSheet } from "../../../../services/event-manager";
@@ -103,30 +104,19 @@ function ToolSheet({
         onPress={() => toggle(item)}
         style={{
           width: "100%",
-          paddingVertical: Spacing.LEVEL_2,
+          padding: Spacing.LEVEL_1,
           borderRadius: Radius.S,
           flexDirection: "row",
           alignItems: "center",
-          gap: Spacing.LEVEL_1,
+          gap: Spacing.LEVEL_1_10,
           justifyContent: "flex-start"
         }}
       >
-        <AppIcon
-          name={isSelected ? "checkbox" : "box-empty"}
-          iconFamily="notesnook"
-          size={16}
-          color={
-            isSelected
-              ? [colors.selected.accent, colors.static.white]
-              : colors.secondary.icon
-          }
-        />
         <View
           style={{
-            flexDirection: "row",
-            alignItems: "center",
-            gap: Spacing.LEVEL_0,
-            flexShrink: 1
+            padding: Spacing.LEVEL_1,
+            borderRadius: Radius.XS,
+            backgroundColor: colors.secondary.background
           }}
         >
           {iconName ? (
@@ -138,11 +128,23 @@ function ToolSheet({
             />
           ) : iconSvgString ? (
             <SvgView width={16} height={16} src={iconSvgString} />
-          ) : null}
-          <Paragraph fontSize="SM" color={colors.secondary.paragraph}>
-            {tool?.title}
-          </Paragraph>
+          ) : (
+            <View style={{ width: 16, height: 16 }} />
+          )}
         </View>
+        <Paragraph fontSize="MD" style={{ flex: 1 }} numberOfLines={1}>
+          {tool?.title}
+        </Paragraph>
+        <AppIcon
+          name={isSelected ? "checkbox" : "box-empty"}
+          iconFamily="notesnook"
+          size={16}
+          color={
+            isSelected
+              ? [colors.selected.accent, colors.static.white]
+              : colors.disabled.icon
+          }
+        />
       </Pressable>
     );
   };
@@ -150,13 +152,11 @@ function ToolSheet({
   return (
     <View
       style={{
-        paddingHorizontal: Spacing.LEVEL_3,
-        paddingTop: Spacing.LEVEL_2,
-        paddingBottom: Spacing.LEVEL_4,
+        paddingHorizontal: Spacing.LEVEL_2,
         gap: Spacing.LEVEL_3
       }}
     >
-      <View style={{ gap: Spacing.LEVEL_0 }}>
+      <View style={{ gap: Spacing.LEVEL_0_6 }}>
         <View
           style={{
             flexDirection: "row",
@@ -164,17 +164,12 @@ function ToolSheet({
             justifyContent: "space-between"
           }}
         >
-          <Heading fontSize="XL" lineHeight="100%">
-            {strings.addToolsToGroup()}
-          </Heading>
+          <Heading fontSize="XL">{strings.addToolsToGroup()}</Heading>
           {ungrouped.length > 0 ? (
             <Pressable
               type="transparent"
               onPress={toggleSelectAll}
-              style={{
-                paddingVertical: Spacing.LEVEL_0,
-                width: "auto"
-              }}
+              style={{ width: "auto" }}
             >
               <Heading
                 fontSize="SM"
@@ -186,12 +181,12 @@ function ToolSheet({
             </Pressable>
           ) : null}
         </View>
-        <Paragraph fontSize="XS" color={colors.primary.paragraph}>
+        <Paragraph fontSize="SM" lineHeight="120%">
           {strings.addToolsToGroupDesc()}
         </Paragraph>
       </View>
 
-      <View style={{ height: 1, backgroundColor: colors.primary.border }} />
+      <LineSeparator />
 
       {ungrouped.length === 0 ? (
         <Paragraph

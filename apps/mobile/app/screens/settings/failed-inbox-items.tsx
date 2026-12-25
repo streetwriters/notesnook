@@ -23,13 +23,13 @@ import { useThemeColors } from "@notesnook/theme";
 import Clipboard from "@react-native-clipboard/clipboard";
 import React, { useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, View } from "react-native";
-import { FontSizes } from "../../common/design/font";
 import { Radius, Spacing } from "../../common/design/spacing";
 import { db } from "../../common/database";
 import { presentDialog } from "../../components/dialog/functions";
 import { Header } from "../../components/header";
 import AppIcon from "../../components/ui/AppIcon";
-import { Button } from "../../components/ui/button";
+import { ErrorState } from "../../components/ui/state-view";
+import { IconButton } from "../../components/ui/icon-button";
 import { Pressable } from "../../components/ui/pressable";
 import Heading from "../../components/ui/typography/heading";
 import Paragraph from "../../components/ui/typography/paragraph";
@@ -54,9 +54,16 @@ function parseErrorContext(
   }
 }
 
-function PayloadDataBlock({ value }: { value: string }) {
+function PayloadDataBlock({
+  value,
+  defaultExpanded
+}: {
+  value: string;
+  defaultExpanded: boolean;
+}) {
   const { colors } = useThemeColors();
   const [copied, setCopied] = useState(false);
+  const [expanded, setExpanded] = useState(defaultExpanded);
 
   useEffect(() => {
     if (!copied) return;
@@ -74,85 +81,74 @@ function PayloadDataBlock({ value }: { value: string }) {
         width: "100%"
       }}
     >
-      <View
+      <Pressable
+        type="transparent"
+        onPress={() => setExpanded((prev) => !prev)}
         style={{
           flexDirection: "row",
-          alignItems: "center",
           justifyContent: "space-between",
-          width: "100%"
+          borderRadius: 0
         }}
       >
         <Heading fontSize="MD" lineHeight="100%">
           {strings.payloadData()}
         </Heading>
 
-        <Pressable
-          type="transparent"
-          onPress={() => {
-            try {
-              Clipboard.setString(value);
-              setCopied(true);
-              ToastManager.show({
-                message: strings.copied(),
-                type: "success"
-              });
-            } catch {
-              ToastManager.show({
-                message: strings.failedToCopyToClipboard(),
-                type: "error"
-              });
-            }
-          }}
+        <View
           style={{
             flexDirection: "row",
             alignItems: "center",
-            gap: Spacing.LEVEL_1,
-            paddingVertical: 0,
-            paddingHorizontal: 0,
-
-            flexShrink: 1,
-            width: undefined
+            gap: Spacing.LEVEL_1
           }}
         >
-          <AppIcon
-            name={copied ? "check" : "copy"}
-            iconFamily={"notesnook"}
+          <IconButton
+            name={copied ? "check" : "copy-simple"}
+            iconFamily="notesnook"
             size={16}
             color={colors.primary.accent}
+            onPress={() => {
+              try {
+                Clipboard.setString(value);
+                setCopied(true);
+                ToastManager.show({
+                  message: strings.copied(),
+                  type: "success"
+                });
+              } catch {
+                ToastManager.show({
+                  message: strings.failedToCopyToClipboard(),
+                  type: "error"
+                });
+              }
+            }}
           />
-          <Paragraph
-            fontFamily="MEDIUM"
-            fontSize="SM"
-            color={colors.primary.accent}
-          >
-            {strings.copy()}
-          </Paragraph>
-        </Pressable>
-      </View>
+          <AppIcon
+            name={expanded ? "caret-up" : "caret-down"}
+            iconFamily="notesnook"
+            size={16}
+            color={colors.primary.icon}
+          />
+        </View>
+      </Pressable>
 
-      <View style={{ height: 1, backgroundColor: colors.primary.separator }} />
-
-      <View
-        style={{
-          backgroundColor: colors.tertiary.background,
-          borderRadius: Radius.S,
-          padding: Spacing.LEVEL_2,
-          width: "100%"
-        }}
-      >
-        <ScrollView
-          style={{ maxHeight: 160, width: "100%" }}
-          nestedScrollEnabled
-        >
-          <Paragraph
-            fontSize="SM"
-            color={colors.primary.paragraph}
-            style={{ fontFamily: "monospace" }}
+      {expanded ? (
+        <>
+          <LineSeparator />
+          <View
+            style={{
+              backgroundColor: colors.tertiary.background,
+              borderRadius: Radius.S,
+              padding: Spacing.LEVEL_2
+            }}
           >
-            {value}
-          </Paragraph>
-        </ScrollView>
-      </View>
+            <ScrollView style={{ maxHeight: 240 }} nestedScrollEnabled>
+              <Paragraph fontSize="SM" lineHeight="120%">
+                {value}
+              </Paragraph>
+            </ScrollView>
+          </View>
+        </>
+      ) : null}
     </View>
   );
 }
@@ -191,30 +187,33 @@ export const FailedInboxItems = () => {
         style={{
           backgroundColor: "transparent"
         }}
-        rightButton={
+        rightButtons={
           items?.length > 0
-            ? {
-                name: "trash",
-                iconFamily: "notesnook",
-                size: 20,
-                color: colors.primary.icon,
-                onPress: async () => {
-                  presentDialog({
-                    title: strings.deleteAll(),
-                    paragraph: strings.deleteAllFailedItemsDesc(),
-                    positiveText: strings.delete(),
-                    positiveType: "error-shade-outline",
-                    positivePress: async () => {
-                      if (result.status !== "pending") {
-                        await db.inboxItemsHistory.deleteFailed();
-                        result.refresh();
-                      }
+            ? [
+                {
+                  name: "trash",
+                  iconFamily: "notesnook",
+                  size: 16,
+                  color: colors.error.icon,
+                  onPress: async () => {
+                    presentDialog({
+                      title: strings.deleteAll(),
+                      paragraph: strings.deleteAllFailedItemsDesc(),
+                      positiveText: strings.delete(),
+                      negativeText: strings.cancel(),
+                      positiveType: "destructive",
+                      positivePress: async () => {
+                        if (result.status !== "pending") {
+                          await db.inboxItemsHistory.deleteFailed();
+                          result.refresh();
+                        }
 
-                      return true;
-                    }
-                  });
+                        return true;
+                      }
+                    });
+                  }
                 }
-              }
+              ]
             : undefined
         }
       />
@@ -230,7 +229,7 @@ export const FailedInboxItems = () => {
             gap: Spacing.LEVEL_2
           }}
         >
-          <ActivityIndicator size="small" color={colors.primary.accent} />
+          <ActivityIndicator size={24} color={colors.primary.icon} />
           <Paragraph color={colors.secondary.paragraph}>
             {strings.loading()}
           </Paragraph>
@@ -238,27 +237,14 @@ export const FailedInboxItems = () => {
       ) : null}
 
       {result.status === "rejected" ? (
-        <View
-          style={{
-            flex: 1,
-            justifyContent: "center",
-            alignItems: "center",
-            gap: Spacing.LEVEL_2,
-            paddingHorizontal: Spacing.LEVEL_3
-          }}
-        >
-          <Paragraph color={colors.error.paragraph}>
-            {strings.failed()}
-          </Paragraph>
-          <Button
-            title={strings.retry()}
-            type="accent"
-            onPress={result.refresh}
-          />
-        </View>
+        <ErrorState
+          title={strings.somethingWentWrong()}
+          description={result.reason?.message}
+          onRetry={result.refresh}
+        />
       ) : null}
 
-      {items.length === 0 ? (
+      {result.status === "fulfilled" && items.length === 0 ? (
         <View
           style={{
             paddingHorizontal: Spacing.LEVEL_3,
@@ -282,9 +268,8 @@ export const FailedInboxItems = () => {
           contentContainerStyle={{
             gap: Spacing.LEVEL_4,
             paddingHorizontal: Spacing.LEVEL_3,
-            paddingVertical: Spacing.LEVEL_4,
-            paddingBottom: 50,
-            paddingTop: Spacing.LEVEL_3
+            paddingTop: Spacing.LEVEL_4,
+            paddingBottom: Spacing.LEVEL_4
           }}
         >
           {items.map((item) => {
@@ -302,78 +287,94 @@ export const FailedInboxItems = () => {
               <View
                 key={item.id}
                 style={{
-                  gap: Spacing.LEVEL_3,
+                  gap: Spacing.LEVEL_2,
                   width: "100%"
                 }}
               >
-                <View style={{ gap: Spacing.LEVEL_2, width: "100%" }}>
-                  <View style={{ gap: Spacing.LEVEL_1, width: "100%" }}>
-                    <Heading fontSize="LG" lineHeight="100%">
-                      {(message as string) || strings.failed()}
-                    </Heading>
-                    {description ? (
-                      <Paragraph fontSize="SM" color={colors.primary.paragraph}>
-                        {description as string}
-                      </Paragraph>
-                    ) : null}
-                  </View>
+                <View
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "flex-start",
+                    gap: Spacing.LEVEL_2
+                  }}
+                >
+                  <View style={{ gap: Spacing.LEVEL_2, flex: 1 }}>
+                    <View style={{ gap: Spacing.LEVEL_0_6 }}>
+                      <Heading fontSize="LG">
+                        {(message as string) || strings.failed()}
+                      </Heading>
+                      {description ? (
+                        <Paragraph fontSize="SM" lineHeight="120%">
+                          {description as string}
+                        </Paragraph>
+                      ) : null}
+                    </View>
 
-                  <View
-                    style={{
-                      flexDirection: "row",
-                      alignItems: "center",
-                      gap: Spacing.LEVEL_0 + 2
-                    }}
-                  >
-                    <Paragraph fontSize="XS" color={colors.secondary.paragraph}>
-                      {getFormattedDate(item.dateSynced, "date")}
-                    </Paragraph>
                     <View
                       style={{
-                        width: 4,
-                        height: 4,
-                        borderRadius: Radius.MD,
-                        backgroundColor: colors.secondary.paragraph
+                        flexDirection: "row",
+                        alignItems: "center",
+                        gap: Spacing.LEVEL_0_6
                       }}
-                    />
-                    <Paragraph fontSize="XS" color={colors.secondary.paragraph}>
-                      {getFormattedDate(item.dateSynced, "time")}
-                    </Paragraph>
+                    >
+                      <Paragraph
+                        fontSize="XS"
+                        color={colors.secondary.paragraph}
+                      >
+                        {getFormattedDate(item.dateSynced, "date")}
+                      </Paragraph>
+                      <View
+                        style={{
+                          width: 4,
+                          height: 4,
+                          borderRadius: Radius.MD,
+                          backgroundColor: colors.secondary.paragraph
+                        }}
+                      />
+                      <Paragraph
+                        fontSize="XS"
+                        color={colors.secondary.paragraph}
+                      >
+                        {getFormattedDate(item.dateSynced, "time")}
+                      </Paragraph>
+                    </View>
                   </View>
+
+                  <IconButton
+                    type="secondary-simple"
+                    name="trash"
+                    iconFamily="notesnook"
+                    size={16}
+                    padding={Spacing.LEVEL_1}
+                    color={colors.error.icon}
+                    style={{ borderRadius: Radius.XS, alignSelf: "flex-start" }}
+                    onPress={() => {
+                      presentDialog({
+                        title: strings.delete(),
+                        paragraph: strings.areYouSure(),
+                        positiveText: strings.delete(),
+                        positiveType: "destructive",
+                        negativeText: strings.cancel(),
+                        positivePress: async () => {
+                          try {
+                            await deleteItem(item.id);
+                            return true;
+                          } catch (error) {
+                            ToastManager.error(error as Error);
+                            return false;
+                          }
+                        }
+                      });
+                    }}
+                  />
                 </View>
 
-                {details ? <PayloadDataBlock value={details} /> : null}
-
-                <Button
-                  title={strings.delete()}
-                  type="error"
-                  fontSize={FontSizes.MD}
-                  style={{
-                    width: "100%",
-                    borderWidth: 1,
-                    borderColor: colors.error.border,
-                    borderRadius: Radius.XS,
-                    paddingVertical: Spacing.LEVEL_3
-                  }}
-                  onPress={() => {
-                    presentDialog({
-                      title: strings.delete(),
-                      paragraph: strings.areYouSure(),
-                      positiveText: strings.delete(),
-                      positiveType: "error-shade-outline",
-                      negativeText: strings.cancel(),
-                      positivePress: async () => {
-                        try {
-                          await deleteItem(item.id);
-                          return true;
-                        } catch (error) {
-                          ToastManager.error(error as Error);
-                          return false;
-                        }
-                      }
-                    });
-                  }}
-                />
+                {details ? (
+                  <PayloadDataBlock
+                    value={details}
+                    defaultExpanded={items.length === 1}
+                  />
+                ) : null}
               </View>
             );
           })}

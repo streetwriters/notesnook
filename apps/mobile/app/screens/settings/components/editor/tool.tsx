@@ -106,6 +106,8 @@ export const Tool = ({
                 context: "global",
                 title: strings.deleteCollapsed(),
                 positiveText: strings.delete(),
+                positiveType: "destructive",
+                negativeText: strings.cancel(),
                 paragraph: strings.deleteCollapsedDesc(),
                 positivePress: async () => {
                   if (typeof groupIndex !== "number") return;
@@ -142,7 +144,7 @@ export const Tool = ({
           {
             name: "minus",
             iconFamily: "notesnook",
-            color: colors.primary.icon,
+            color: colors.secondary.icon,
             onPress: async () => {
               const feature = await isFeatureAvailable("customToolbarPreset");
               if (!feature.isAllowed) {
@@ -175,7 +177,7 @@ export const Tool = ({
       btns.unshift({
         name: "format-arrows-in-simple",
         iconFamily: "notesnook",
-        color: colors.primary.icon,
+        color: colors.secondary.icon,
         onPress: async () => {
           if (groupIndex === undefined) return;
           const _data = useDragState.getState().data.slice();
@@ -203,7 +205,7 @@ export const Tool = ({
       btns.unshift({
         name: "format-arrows-out-simple",
         iconFamily: "notesnook",
-        color: colors.primary.icon,
+        color: colors.secondary.icon,
         onPress: async () => {
           const feature = await isFeatureAvailable("customToolbarPreset");
           if (!feature.isAllowed) {
@@ -233,6 +235,7 @@ export const Tool = ({
   }, [
     colors.error.icon,
     colors.primary.icon,
+    colors.secondary.icon,
     groupIndex,
     index,
     isSubgroup,
@@ -255,8 +258,8 @@ export const Tool = ({
               : colors.secondary.background,
             marginBottom: Spacing.LEVEL_1,
             width: isDragged ? dimensions.current.width : "100%",
-            height: isSubgroup ? 40 : undefined,
-            padding: isSubgroup ? 0 : Spacing.LEVEL_2,
+            paddingHorizontal: isSubgroup ? 0 : Spacing.LEVEL_2,
+            paddingVertical: isSubgroup ? Spacing.LEVEL_1 : Spacing.LEVEL_2,
             borderRadius: Radius.S,
             flexDirection: "row",
             alignItems: "center",
@@ -268,7 +271,7 @@ export const Tool = ({
             style={{
               flexDirection: "row",
               alignItems: "center",
-              gap: Spacing.LEVEL_0,
+              gap: isSubgroup ? Spacing.LEVEL_0_6 : Spacing.LEVEL_0,
               paddingLeft: isSubgroup ? Spacing.LEVEL_3 : 0
             }}
           >
@@ -309,7 +312,7 @@ export const Tool = ({
             style={{
               flexDirection: "row",
               alignItems: "center",
-              gap: Spacing.LEVEL_1
+              gap: isSubgroup ? Spacing.LEVEL_2 : Spacing.LEVEL_1
             }}
           >
             {buttons().map((btn) => (

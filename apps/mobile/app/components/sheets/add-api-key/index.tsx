@@ -17,22 +17,21 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 import { strings } from "@notesnook/intl";
-import { useThemeColors } from "@notesnook/theme";
 import React, { useRef, useState } from "react";
 import { View } from "react-native";
 import { ScrollView } from "react-native-actions-sheet";
 import { Radius, Spacing } from "../../../common/design/spacing";
 import { db } from "../../../common/database";
 import { ToastManager, presentSheet } from "../../../services/event-manager";
-import AppIcon from "../../ui/AppIcon";
 import { Button } from "../../ui/button";
 import FormInput, {
   createFormRef,
   validators
 } from "../../ui/input/form-input";
-import { Pressable } from "../../ui/pressable";
+import LineSeparator from "../../ui/seperator/line-separator";
 import Heading from "../../ui/typography/heading";
-import Paragraph from "../../ui/typography/paragraph";
+import { OptionItem } from "../option-sheet";
+import { SheetHeader } from "../sheet-header";
 
 const getExpiryOptions = () => [
   { label: strings.expiryOneDay(), value: 24 * 60 * 60 * 1000 },
@@ -42,13 +41,11 @@ const getExpiryOptions = () => [
   { label: strings.never(), value: -1 }
 ];
 
-type AddApiKeySheetProps = {
-  close?: (ctx?: string | undefined) => void;
-  onAdd: () => void;
+type ApiKeyFormProps = {
+  onCreated: (key?: string) => void;
 };
 
-export default function AddApiKeySheet({ close, onAdd }: AddApiKeySheetProps) {
-  const { colors } = useThemeColors();
+export function ApiKeyForm({ onCreated }: ApiKeyFormProps) {
   const formRef = useRef(
     createFormRef({
       keyName: ""
@@ -69,12 +66,16 @@ export default function AddApiKeySheet({ close, onAdd }: AddApiKeySheetProps) {
 
       setIsCreating(true);
       await db.inboxApiKeys.create(keyName, selectedExpiry);
-      ToastManager.show({
-        message: strings.apiKeyCreatedSuccessfully(),
-        type: "success"
-      });
-      onAdd();
-      close?.();
+      let createdKey: string | undefined;
+      try {
+        const keys = await db.inboxApiKeys.get();
+        createdKey = keys
+          ?.slice()
+          .sort((a, b) => b.dateCreated - a.dateCreated)[0]?.key;
+      } catch (e) {
+        // the key was created; only fetching it for display failed
+      }
+      onCreated(createdKey);
     } catch (error) {
       const message = error instanceof Error ? error.message : "";
       ToastManager.show({
@@ -91,103 +92,44 @@ export default function AddApiKeySheet({ close, onAdd }: AddApiKeySheetProps) {
   };
 
   return (
-    <ScrollView
-      contentContainerStyle={{
-        paddingHorizontal: Spacing.LEVEL_3,
-        gap: Spacing.LEVEL_3,
-        paddingTop: Spacing.LEVEL_2,
-        paddingBottom: Spacing.LEVEL_2 * 2
-      }}
-    >
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "flex-start",
-          gap: Spacing.LEVEL_1
-        }}
-      >
-        <View
-          style={{
-            width: 32,
-            height: 32,
-            borderRadius: Radius.XS,
-            alignItems: "center",
-            justifyContent: "center",
-            backgroundColor: colors.secondary.background
+    <View style={{ gap: Spacing.LEVEL_3 }}>
+      <View style={{ gap: Spacing.LEVEL_1 }}>
+        <SheetHeader
+          title={strings.createApiKey()}
+          description={strings.createApiKeyDesc()}
+          icon="key"
+          separator={false}
+        />
+
+        <FormInput
+          name="keyName"
+          formRef={formRef}
+          label={strings.keyName()}
+          placeholder={strings.exampleKeyName()}
+          validators={[validators.required(strings.enterKeyName())]}
+          containerStyle={{ borderRadius: Radius.XS }}
+          onChangeText={() => {
+            formRef.current.setError("keyName", undefined);
           }}
-        >
-          <AppIcon
-            name="key"
-            iconFamily="notesnook"
-            size={16}
-            color={colors.primary.icon}
-          />
-        </View>
-        <View style={{ flex: 1, gap: Spacing.LEVEL_0_6 }}>
-          <Heading fontSize="XL" lineHeight="100%">
-            {strings.createApiKey()}
-          </Heading>
-          <Paragraph fontSize="SM" color={colors.secondary.paragraph}>
-            {strings.createApiKeyDesc()}
-          </Paragraph>
-        </View>
+          onSubmitEditing={handleCreate}
+        />
       </View>
 
-      <FormInput
-        name="keyName"
-        formRef={formRef}
-        label={strings.keyName()}
-        placeholder={strings.exampleKeyName()}
-        validators={[validators.required(strings.enterKeyName())]}
-        containerStyle={{ borderRadius: Radius.XS }}
-        onChangeText={() => {
-          formRef.current.setError("keyName", undefined);
-        }}
-        onSubmitEditing={handleCreate}
-      />
-
-      <View style={{ height: 1, backgroundColor: colors.primary.border }} />
+      <LineSeparator />
 
       <View style={{ gap: Spacing.LEVEL_2 }}>
         <Heading fontSize="MD" lineHeight="100%">
           {strings.expiresIn()}
         </Heading>
         <View style={{ gap: Spacing.LEVEL_2 }}>
-          {getExpiryOptions().map((option) => {
-            const selected = selectedExpiry === option.value;
-            return (
-              <Pressable
-                key={option.label}
-                onPress={() => setSelectedExpiry(option.value)}
-                type={selected ? "selected" : "transparent"}
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  padding: Spacing.LEVEL_2,
-                  borderRadius: Radius.XS,
-                  borderWidth: selected ? 0 : 1,
-                  borderColor: colors.secondary.border
-                }}
-              >
-                <Heading
-                  fontFamily="MEDIUM"
-                  fontSize="SM"
-                  lineHeight="100%"
-                  color={
-                    selected ? colors.selected.heading : colors.secondary.heading
-                  }
-                >
-                  {option.label}
-                </Heading>
-                <AppIcon
-                  name={selected ? "radiobox-marked" : "radiobox-blank"}
-                  size={16}
-                  color={selected ? colors.selected.accent : colors.secondary.icon}
-                />
-              </Pressable>
-            );
-          })}
+          {getExpiryOptions().map((option) => (
+            <OptionItem
+              key={option.label}
+              title={option.label}
+              selected={selectedExpiry === option.value}
+              onPress={() => setSelectedExpiry(option.value)}
+            />
+          ))}
         </View>
       </View>
 
@@ -198,6 +140,29 @@ export default function AddApiKeySheet({ close, onAdd }: AddApiKeySheetProps) {
         loading={isCreating}
         disabled={isCreating}
         onPress={handleCreate}
+        style={{ borderRadius: Radius.S, marginTop: -Spacing.LEVEL_0 }}
+      />
+    </View>
+  );
+}
+
+type AddApiKeySheetProps = {
+  close?: (ctx?: string | undefined) => void;
+  onAdd: () => void;
+};
+
+export default function AddApiKeySheet({ close, onAdd }: AddApiKeySheetProps) {
+  return (
+    <ScrollView contentContainerStyle={{ paddingHorizontal: Spacing.LEVEL_2 }}>
+      <ApiKeyForm
+        onCreated={() => {
+          ToastManager.show({
+            message: strings.apiKeyCreatedSuccessfully(),
+            type: "success"
+          });
+          onAdd();
+          close?.();
+        }}
       />
     </ScrollView>
   );

@@ -30,7 +30,6 @@ import { useRelationStore } from "../../../stores/use-relation-store";
 import { useSettingStore } from "../../../stores/use-setting-store";
 import BaseDialog from "../../dialog/base-dialog";
 import DialogContainer from "../../dialog/dialog-container";
-import { Toast } from "../../toast";
 import { Button } from "../../ui/button";
 import Input from "../../ui/input";
 import { Pressable } from "../../ui/pressable";
@@ -56,6 +55,7 @@ const ColorPicker = ({
 
   return (
     <BaseDialog
+      toastContext="color-picker"
       visible={visible}
       onRequestClose={() => {
         title.current = undefined;
@@ -65,7 +65,6 @@ const ColorPicker = ({
       statusBarTranslucent={false}
       centered
     >
-      <Toast context="color-picker" />
       <DialogContainer
         style={{
           maxHeight: 600

@@ -17,7 +17,6 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 import { strings } from "@notesnook/intl";
-import { useThemeColors } from "@notesnook/theme";
 import React, { useEffect, useRef, useState } from "react";
 import { TextInput, View } from "react-native";
 import { Radius, Spacing } from "../../../common/design/spacing";
@@ -40,12 +39,11 @@ import {
   eCloseAppLocKPasswordDailog,
   eOpenAppLockPasswordDialog
 } from "../../../utils/events";
-import { AppFontSize } from "../../../utils/size";
 import { sleep } from "../../../utils/time";
 import BaseDialog from "../../dialog/base-dialog";
+import DialogButtons from "../../dialog/dialog-buttons";
 import DialogContainer from "../../dialog/dialog-container";
-import { Toast } from "../../toast";
-import { Button } from "../../ui/button";
+import { Checkbox } from "../../ui/checkbox";
 import FormInput, {
   createFormRef,
   validators
@@ -53,7 +51,6 @@ import FormInput, {
 import Heading from "../../ui/typography/heading";
 
 export const AppLockPassword = () => {
-  const { colors } = useThemeColors();
   const [mode, setMode] = useState<"create" | "change" | "remove">("create");
   const [visible, setVisible] = useState(false);
   const currentPasswordInputRef = useRef<TextInput>(null);
@@ -162,6 +159,7 @@ export const AppLockPassword = () => {
 
   return !visible ? null : (
     <BaseDialog
+      toastContext="local"
       onShow={async () => {
         await sleep(100);
         if (mode !== "change") {
@@ -178,12 +176,12 @@ export const AppLockPassword = () => {
       <DialogContainer
         width={DDS.isTab ? 350 : undefined}
         style={{
-          paddingHorizontal: Spacing.LEVEL_3,
-          paddingVertical: Spacing.LEVEL_4,
-          gap: Spacing.LEVEL_4
+          paddingHorizontal: Spacing.LEVEL_2,
+          paddingVertical: Spacing.LEVEL_3,
+          gap: Spacing.LEVEL_3
         }}
       >
-        <Heading fontSize="XL" lineHeight="100%">
+        <Heading fontSize="LG" lineHeight="100%">
           {strings.changeAppLockCredentials(mode, "password")}
         </Heading>
 
@@ -260,51 +258,31 @@ export const AppLockPassword = () => {
           ) : null}
 
           {mode === "remove" ? (
-            <Button
-              icon={accountPass ? "checkbox" : "box-empty"}
-              iconFamily="notesnook"
+            <Checkbox
+              checked={accountPass}
               onPress={() => setAccountPass(!accountPass)}
-              iconSize={AppFontSize.sm}
-              fontFamily="MEDIUM"
-              fontSize={AppFontSize.xs}
-              type="plain"
-              iconColor={
-                accountPass
-                  ? [colors.primary.accent, colors.primary.accentForeground]
-                  : colors.primary.icon
-              }
-              textStyle={{
-                color: colors.primary.paragraph
-              }}
               title={strings.useAccountPassword()}
+              type="transparent"
+              fontFamily="REGULAR"
+              iconSize={14}
               style={{
-                width: "100%",
-                alignSelf: "flex-start",
-                justifyContent: "flex-start",
+                marginTop: Spacing.LEVEL_0,
                 paddingHorizontal: 0,
-                paddingVertical: 0
+                paddingVertical: 0,
+                borderWidth: 0
               }}
             />
           ) : null}
         </View>
 
-        <View style={{ flexDirection: "row", gap: Spacing.LEVEL_2 }}>
-          <Button
-            title={strings.cancel()}
-            type="plain-outline"
-            onPress={close}
-            style={{ flex: 1, paddingVertical: Spacing.LEVEL_3 }}
-          />
-          <Button
-            title={mode === "remove" ? strings.remove() : strings.save()}
-            type="accent"
-            onPress={onSubmit}
-            style={{ flex: 1, paddingVertical: Spacing.LEVEL_3 }}
-          />
-        </View>
+        <DialogButtons
+          paddingHorizontal={0}
+          onPressNegative={close}
+          onPressPositive={onSubmit}
+          positiveType={mode === "remove" ? "destructive" : "accent"}
+          positiveTitle={mode === "remove" ? strings.remove() : strings.save()}
+        />
       </DialogContainer>
-
-      <Toast context="local" />
     </BaseDialog>
   );
 };
