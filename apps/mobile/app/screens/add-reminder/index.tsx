@@ -563,7 +563,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                                       borderWidth: 1,
                                       borderColor: selected
                                         ? "transparent"
-                                        : colors.secondary.border
+                                        : colors.primary.separator
                                     }}
                                   >
                                     <Paragraph
@@ -600,7 +600,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                                       borderWidth: 1,
                                       borderColor: selected
                                         ? "transparent"
-                                        : colors.secondary.border
+                                        : colors.primary.separator
                                     }}
                                   >
                                     <Paragraph
@@ -820,7 +820,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                             borderWidth: 1,
                             borderColor: selected
                               ? "transparent"
-                              : colors.secondary.border
+                              : colors.primary.separator
                           }}
                           onPress={() => {
                             SettingsService.set({

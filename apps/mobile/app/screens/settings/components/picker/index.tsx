@@ -115,7 +115,7 @@ export function SettingsPicker<T>({
                   borderWidth: 1,
                   borderColor: selected
                     ? colors.selected.accent
-                    : colors.secondary.border
+                    : colors.primary.separator
                 }}
               >
                 {selected ? (
