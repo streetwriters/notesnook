@@ -122,35 +122,33 @@ const Actions = ({
         setLoading({
           name: strings.fileCheck()
         });
-        const result = await filesystem.checkAttachment(attachment.hash);
-        if (!result) {
+        try {
+          const result = await filesystem.checkAttachment(attachment.hash);
+          if (!result) return;
+
+          if (result.failed) {
+            db.attachments.markAsFailed(attachment.id, result.failed);
+            setFailed(result.failed);
+            ToastManager.show({
+              heading: strings.fileCheckFailed(result.failed),
+              type: "error",
+              context: "local"
+            });
+          } else {
+            setFailed(undefined);
+            db.attachments.markAsFailed(attachment.id);
+            eSendEvent(eDBItemUpdate, attachment.id);
+            ToastManager.show({
+              heading: strings.fileCheckPassed(),
+              type: "success",
+              context: "local"
+            });
+          }
+
+          setAttachments();
+        } finally {
           setLoading({});
-          return;
         }
-
-        if (result.failed) {
-          db.attachments.markAsFailed(attachment.id, result.failed);
-          setFailed(result.failed);
-          ToastManager.show({
-            heading: strings.fileCheckFailed(result.failed),
-            type: "error",
-            context: "local"
-          });
-        } else {
-          setFailed(undefined);
-          db.attachments.markAsFailed(attachment.id);
-          eSendEvent(eDBItemUpdate, attachment.id);
-          ToastManager.show({
-            heading: strings.fileCheckPassed(),
-            type: "success",
-            context: "local"
-          });
-        }
-
-        setAttachments();
-        setLoading({
-          name: undefined
-        });
       },
       icon: "shield-check"
     },

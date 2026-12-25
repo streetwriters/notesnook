@@ -47,7 +47,6 @@ import {
 } from "../../../utils/events";
 import { AppFontSize } from "../../../utils/size";
 import { SortOption } from "./sort-option";
-import { Button } from "../../ui/button";
 import { Pressable } from "../../ui/pressable";
 import Heading from "../../ui/typography/heading";
 import Paragraph from "../../ui/typography/paragraph";

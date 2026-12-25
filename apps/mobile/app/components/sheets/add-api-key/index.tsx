@@ -66,11 +66,16 @@ export function ApiKeyForm({ onCreated }: ApiKeyFormProps) {
 
       setIsCreating(true);
       await db.inboxApiKeys.create(keyName, selectedExpiry);
-      const keys = await db.inboxApiKeys.get();
-      const created = keys
-        ?.slice()
-        .sort((a, b) => b.dateCreated - a.dateCreated)[0];
-      onCreated(created?.key);
+      let createdKey: string | undefined;
+      try {
+        const keys = await db.inboxApiKeys.get();
+        createdKey = keys
+          ?.slice()
+          .sort((a, b) => b.dateCreated - a.dateCreated)[0]?.key;
+      } catch (e) {
+        // the key was created; only fetching it for display failed
+      }
+      onCreated(createdKey);
     } catch (error) {
       const message = error instanceof Error ? error.message : "";
       ToastManager.show({

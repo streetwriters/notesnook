@@ -243,7 +243,6 @@ const SettingsUserSection = ({ item }) => {
 
                 {isUnlimited ? null : (
                   <>
-                    {" "}
                     <View
                       style={{
                         backgroundColor: colors.tertiary.background,

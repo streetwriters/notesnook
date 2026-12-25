@@ -63,7 +63,7 @@ import {
 } from "@notesnook/core";
 import { useThemeColors } from "@notesnook/theme";
 import { useUserStore } from "../../../stores/use-user-store";
-import { Radius, Spacing } from "../../../common/design/spacing";
+import { Spacing } from "../../../common/design/spacing";
 import { PASSWORD_PLACEHOLDER } from "../../../utils/constants";
 import { AppFontSize } from "../../../utils/size";
 import { useSettingStore } from "../../../stores/use-setting-store";
@@ -791,8 +791,7 @@ export const VaultDialog: React.FC = () => {
                     iconFamily="notesnook"
                     width="100%"
                     title={strings.unlockWithBiometrics()}
-                    type="plain-outline"
-                    style={{ borderRadius: Radius.S }}
+                    type="transparent"
                   />
                 )}
               </>

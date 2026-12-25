@@ -343,6 +343,10 @@ const Attachments = (props: NavigationProps<"Attachments">) => {
   const applySort = async (options: SortOptions) => {
     setSortOptions(options);
     sortOptionsRef.current = options;
+    if (attachmentSearchValue.current) {
+      onChangeText(attachmentSearchValue.current);
+      return;
+    }
     setAttachments(await filterAttachments(currentFilterRef.current));
   };
 
