@@ -44,6 +44,10 @@ import {
   store as appstore
 } from "../../stores/app-store";
 import { useStore as useUserStore } from "../../stores/user-store";
+import {
+  isSharedReadOnly,
+  useStore as useOnlineSyncStore
+} from "../../stores/online-sync-store";
 import { useStore as useSearchStore } from "../../stores/search-store";
 import { AppEventManager, AppEvents } from "../../common/app-events";
 import { FlexScrollContainer } from "../scroll-container";
@@ -58,14 +62,14 @@ import {
   downloadAttachment,
   previewImageAttachment
 } from "../../common/attachments";
-import { EVENTS } from "@notesnook/core";
+import { EVENTS, mergeHtml3, textBeforeMerge } from "@notesnook/core";
 import { db } from "../../common/db";
 import Titlebox, { resizeTextarea } from "./title-box";
 import Config from "../../utils/config";
 import { ScopedThemeProvider } from "../theme-provider";
 import { showToast } from "../../utils/toast";
 import { Item, MaybeDeletedItem, isDeleted } from "@notesnook/core";
-import { debounce, debounceWithId } from "@notesnook/common";
+import { debounce } from "@notesnook/common";
 import { Freeze } from "react-freeze";
 import { UnlockView } from "../unlock";
 import DiffViewer from "../diff-viewer";
@@ -74,6 +78,7 @@ import { scrollIntoViewById } from "@notesnook/editor";
 import { IEditor } from "./types";
 import { EditorActionBar } from "./action-bar";
 import { logger } from "../../utils/logger";
+import { debounceSave } from "../../utils/pending-saves";
 import { NoteLinkingDialog } from "../../dialogs/note-linking-dialog";
 import { strings } from "@notesnook/intl";
 import { onPageVisibilityChanged } from "../../utils/page-visibility";
@@ -121,7 +126,7 @@ export async function saveContent(
     );
   });
 }
-const deferredSave = debounceWithId(saveContent, 100);
+const deferredSave = debounceSave("content", saveContent, 100);
 
 export default function TabsView() {
   const tabs = useEditorStore((store) => store.tabs);
@@ -132,6 +137,7 @@ export default function TabsView() {
     (store) => store.arePropertiesVisible
   );
   const isTOCVisible = useEditorStore((store) => store.isTOCVisible);
+  const isFocusMode = useAppStore((store) => store.isFocusMode);
   const [dropRef, overlayRef] = useDragOverlay();
 
   return (
@@ -147,7 +153,7 @@ export default function TabsView() {
           flexDirection: "column"
         }}
       >
-        <Flex
+        {!isFocusMode && <Flex
           className="editor-action-bar"
           sx={{
             zIndex: 2,
@@ -157,7 +163,7 @@ export default function TabsView() {
           }}
         >
           <EditorActionBar />
-        </Flex>
+        </Flex>}
         <SplitPane
           style={{
             position: "relative"
@@ -186,7 +192,7 @@ export default function TabsView() {
             })}
           </Pane>
 
-          {documentPreview ? (
+          {!isFocusMode && documentPreview ? (
             <Pane id="pdf-preview-panel" initialSize={435} minSize={435}>
               <ScopedThemeProvider
                 scope="editorSidebar"
@@ -223,12 +229,12 @@ export default function TabsView() {
             </Pane>
           ) : null}
 
-          {isTOCVisible && activeSession ? (
+          {!isFocusMode && isTOCVisible && activeSession ? (
             <Pane id="table-of-contents-pane" initialSize={300} minSize={300}>
               <TableOfContents sessionId={activeSession.id} />
             </Pane>
           ) : null}
-          {arePropertiesVisible &&
+          {!isFocusMode && arePropertiesVisible &&
             activeSession &&
             activeSession.type !== "new" &&
             activeSession.type !== "locked" && (
@@ -296,14 +302,24 @@ function EditorView({
         const isContent =
           item.type === "tiptap" && item.noteId === session.note.id;
         const isNote = item.type === "note" && item.id === session.note.id;
+        if (isContent && !item.locked) {
+          // Text from another device. Merge it with what is in the editor
+          // now, including keystrokes not saved yet, so nothing is lost.
+          const current = editor.getContent();
+          const before = textBeforeMerge.get(item.id);
+          const next =
+            before !== undefined && current !== before
+              ? mergeHtml3(before, current, item.data)
+              : item.data;
+          if (!session.content)
+            session.content = { type: "tiptap", data: next };
+          else session.content.data = next;
+          if (next !== current) editor.updateContent(next);
+          if (next !== item.data)
+            deferredSave(session.id, session.id, false, next);
+          return;
+        }
         if (isContent && lastChangedTime.current < item.dateModified) {
-          if (!item.locked) {
-            if (!session.content)
-              session.content = { type: "tiptap", data: item.data };
-            else session.content.data = item.data;
-            return editor.updateContent(item.data);
-          }
-
           const result = await db.vault
             .decryptContent(item)
             .catch(() => db.eventManager.publish(EVENTS.vaultLocked));
@@ -327,7 +343,9 @@ function EditorView({
   }, [editor, session]);
 
   useLayoutEffect(() => {
-    editor?.focus();
+    // L'apertura della nota deve lasciare visibile l'intestazione su iPhone.
+    // Il tocco nell'editor assegna il focus e apre la tastiera quando serve.
+    if (!isMobile()) editor?.focus({ scrollIntoView: false });
 
     const unsub = useSearchStore.subscribe(
       (store) => store.isSearching,
@@ -506,12 +524,15 @@ export function Editor(props: EditorProps) {
     onContentChange,
     onPreviewDocument
   } = props;
-  const { readonly, headless, spellcheck } = options || {
+  const sharedReadOnly = useOnlineSyncStore(isSharedReadOnly);
+  const { headless, spellcheck } = options || {
     headless: false,
     readonly: false,
     focusMode: false,
     spellcheck: false
   };
+  // Il ruolo del quaderno prevale sulle preferenze della singola nota.
+  const readonly = sharedReadOnly || !!options?.readonly;
   const saveSessionContentIfNotSaved = useEditorStore(
     (store) => store.saveSessionContentIfNotSaved
   );
@@ -561,6 +582,7 @@ export function Editor(props: EditorProps) {
     <EditorChrome {...props}>
       <Tiptap
         id={id}
+        shareTitle={"note" in session ? session.note?.title || "Senza titolo" : undefined}
         isHydrating={!!session.needsHydration}
         nonce={nonce}
         readonly={readonly}
@@ -691,7 +713,7 @@ export function Editor(props: EditorProps) {
         {headless ? null : (
           <>
             <Titlebox id={id} readonly={readonly || false} />
-            <Header id={id} readonly={readonly || false} />
+            {!options?.focusMode && <Header id={id} readonly={readonly || false} />}
           </>
         )}
       </Tiptap>
@@ -776,7 +798,7 @@ function EditorChrome(props: PropsWithChildren<EditorProps>) {
           className="editor"
           sx={{
             alignSelf: ["stretch", focusMode ? "center" : "stretch", "center"],
-            maxWidth: editorMargins ? "min(100%, 850px)" : "auto",
+            maxWidth: focusMode || editorMargins ? "min(100%, 850px)" : "auto",
             width: "100%"
           }}
           pl={[2, 6]}
@@ -980,8 +1002,15 @@ function restoreScrollPosition(session: EditorSession) {
 
 function restoreSelection(editor: IEditor, id: string) {
   setTimeout(() => {
+    const position = Config.get<{ from: number; to: number } | undefined>(
+      `${id}:selection`
+    );
+    if (isMobile()) {
+      if (position) editor.setSelection(position);
+      return;
+    }
     editor.focus({
-      position: Config.get(`${id}:selection`)
+      position
     });
   });
 }

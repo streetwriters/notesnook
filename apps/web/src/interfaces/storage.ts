@@ -39,7 +39,7 @@ import { strings } from "@notesnook/intl";
 type EncryptedKey = { iv: Uint8Array; cipher: BufferSource };
 export type DatabasePersistence = "memory" | "db";
 
-const APP_SALT = "oVzKtazBo7d8sb7TBvY9jw";
+import { accountSalt } from "./account-salt";
 
 export class NNStorage implements IStorage {
   database: IKVStore;
@@ -188,7 +188,7 @@ export class NNStorage implements IStorage {
   }
 
   async hash(password: string, email: string): Promise<string> {
-    return await NNCrypto.hash(password, `${APP_SALT}${email}`);
+    return await NNCrypto.hash(password, accountSalt(email));
   }
 
   encrypt(key: SerializedKey, plainText: string): Promise<Cipher<"base64">> {

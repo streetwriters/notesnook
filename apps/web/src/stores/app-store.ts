@@ -33,6 +33,7 @@ import { Notice } from "../common/notices";
 import { EVENTS, SYNC_CHECK_IDS, SyncOptions } from "@notesnook/core";
 import { logger } from "../utils/logger";
 import Config from "../utils/config";
+import { ONLINE_JOURNALS_ENABLED } from "../common/appo-version";
 import {
   onNetworkStatusChanged,
   onPageVisibilityChanged
@@ -96,7 +97,13 @@ class AppStore extends BaseStore<AppStore> {
     this.get().sync({ type: "full" });
 
     db.eventManager.subscribe(EVENTS.appRefreshRequested, () => this.refresh());
-    db.eventManager.subscribe(EVENTS.syncCompleted, () => this.refresh());
+    db.eventManager.subscribe(EVENTS.syncCompleted, () => {
+      this.refresh();
+      // I permessi possono cambiare mentre un quaderno condiviso è aperto.
+      void import("./online-sync-store")
+        .then(({ useStore }) => useStore.getState().refreshPermission())
+        .catch((error) => logger.error(error, "Impossibile aggiornare i permessi"));
+    });
 
     db.eventManager.subscribe(EVENTS.syncProgress, ({ type, current }) => {
       this.set((state) => {
@@ -211,11 +218,13 @@ class AppStore extends BaseStore<AppStore> {
   };
 
   toggleFocusMode = () => {
+    const leaving = this.get().isFocusMode;
     this.set((state) => (state.isFocusMode = !state.isFocusMode));
-    if (document.fullscreenElement) exitFullscreen();
+    if (leaving && document.fullscreenElement) exitFullscreen();
     const session = useEditorStore.getState().getActiveSession();
     const editor = session && useEditorManager.getState().getEditor(session.id);
-    if (editor) editor.editor?.focus();
+    if (editor && !window.matchMedia("(pointer: coarse)").matches)
+      editor.editor?.focus({ scrollIntoView: false });
   };
 
   toggleAutoSync = () => {
@@ -308,6 +317,9 @@ class AppStore extends BaseStore<AppStore> {
   };
 
   sync = async (options: SyncOptions = { type: "full", force: false }) => {
+    if (!ONLINE_JOURNALS_ENABLED) return;
+    const { useStore: onlineStore } = await import("./online-sync-store");
+    if (!onlineStore.getState().username) return;
     if (this.isSyncing() || !this.get().isSyncEnabled) {
       logger.info("Ignoring duplicate sync", {
         options,

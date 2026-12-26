@@ -108,6 +108,9 @@ export const PrivacySettings: SettingsGroup[] = [
         key: "custom-cors",
         title: strings.corsBypass(),
         description: strings.corsBypassDesc(),
+        // The web app's CSP only allows connections to its own server, so a
+        // CORS proxy (Notesnook's by default) can never be reached.
+        isHidden: () => !IS_DESKTOP_APP,
         components: [
           {
             type: "button",
@@ -140,6 +143,7 @@ export const PrivacySettings: SettingsGroup[] = [
         description: strings.proxyDescription(),
         onStateChange: (listener) =>
           useSettingStore.subscribe((c) => c.proxyRules, listener),
+        isHidden: () => !IS_DESKTOP_APP,
         components: [
           {
             type: "input",

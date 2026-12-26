@@ -27,6 +27,8 @@ import { useStore as useSettingStore } from "./stores/setting-store";
 import { Toaster } from "react-hot-toast";
 import NavigationMenu from "./components/navigation-menu";
 import StatusBar from "./components/status-bar";
+import { JournalBar } from "./components/journal-bar";
+import { FocusModeControls } from "./components/focus-mode-controls";
 import { FlexScrollContainer } from "./components/scroll-container";
 import CachedRouter from "./components/cached-router";
 import { WebExtensionRelay } from "./utils/web-extension-relay";
@@ -122,10 +124,14 @@ function App() {
         sx={{
           overflow: "hidden",
           flexDirection: "column",
-          height: "100%"
+          flex: "1 1 0%",
+          minHeight: 0,
+          minWidth: 0
         }}
       >
+        {!isFocusMode && <JournalBar />}
         {isMobile ? <MobileAppContents /> : <DesktopAppContents />}
+        {isFocusMode && <FocusModeControls />}
         <Toaster
           containerClassName="toasts-container"
           containerStyle={{ bottom: STATUS_BAR_HEIGHT + 10 }}
@@ -162,6 +168,8 @@ function DesktopAppContents() {
     );
 
     const navEvent = NavigationEvents.subscribe("onNavigate", () => {
+      // The tree tab keeps the notes list hidden.
+      if (useStore.getState().navigationTab === "notebooks") return;
       useStore.getState().toggleListPane(true);
     });
     return () => {
@@ -169,6 +177,21 @@ function DesktopAppContents() {
       event.unsubscribe();
     };
   }, []);
+
+  // The tree tab shows notes itself, so it hides the notes list to leave
+  // two panes: tree and editor, as in Appotree.
+  const navigationTab = useStore((store) => store.navigationTab);
+  useEffect(() => {
+    const show = navigationTab !== "notebooks";
+    useStore.getState().toggleListPane(show);
+    // The split pane reports its saved sizes once it has laid out; apply the
+    // choice again after that.
+    const timeout = setTimeout(
+      () => useStore.getState().toggleListPane(show),
+      300
+    );
+    return () => clearTimeout(timeout);
+  }, [navigationTab]);
 
   useEffect(() => {
     if (isListPaneVisible) {
@@ -202,10 +225,9 @@ function DesktopAppContents() {
             });
           }}
         >
-          {isFocusMode ? null : (
             <Pane
               id="nav-pane"
-              initialSize={isTablet ? 0 : 250}
+              initialSize={isTablet ? 0 : 300}
               className={`nav-pane`}
               snapSize={150}
               minSize={50}
@@ -220,8 +242,6 @@ function DesktopAppContents() {
                 canExpand={!isTablet}
               />
             </Pane>
-          )}
-          {isFocusMode ? null : (
             <Pane
               id="list-pane"
               initialSize={380}
@@ -244,7 +264,6 @@ function DesktopAppContents() {
                 <CachedRouter />
               </ScopedThemeProvider>
             </Pane>
-          )}
           <Pane
             id="editor-pane"
             className="editor-pane"
@@ -260,33 +279,46 @@ function DesktopAppContents() {
           </Pane>
         </SplitPane>
       </Flex>
-      <StatusBar />
+      {!isFocusMode && <StatusBar />}
     </>
   );
 }
 
 function MobileAppContents() {
+  const isFocusMode = useStore((store) => store.isFocusMode);
+  const wasFocused = useRef(false);
   const { ref, slideToIndex } = useSlider({
-    onSliding: (_e, { position }) => {
-      const offset = 70;
-      const width = 300;
-
-      const percent = offset - (position / width) * offset;
+    onSliding: (_e, { position, firstSlideWidth }) => {
+      const percent = Math.max(0, Math.min(70, 70 * (1 - position / firstSlideWidth)));
       const overlay = document.getElementById("overlay");
       if (!overlay) return;
       if (percent > 0) {
-        overlay.style.opacity = `${percent}%`;
+        overlay.style.opacity = String(percent / 100);
         overlay.style.pointerEvents = "all";
       } else {
-        overlay.style.opacity = "0%";
+        overlay.style.opacity = "0";
         overlay.style.pointerEvents = "none";
       }
     },
     onChange: (e, { slide, lastSlide }) => {
+      if (useStore.getState().isFocusMode) return;
       slide.node.classList.add("pane-active");
       lastSlide?.node.classList.remove("pane-active");
     }
   });
+
+  useEffect(() => {
+    if (isFocusMode) {
+      wasFocused.current = true;
+      if (ref.current) ref.current.scrollLeft = 0;
+      return;
+    }
+    if (!wasFocused.current) return;
+    wasFocused.current = false;
+    // Restore the editor slide after the hidden panes have been laid out.
+    const timer = setTimeout(() => slideToIndex(2), 100);
+    return () => clearTimeout(timer);
+  }, [isFocusMode, slideToIndex]);
 
   useEffect(() => {
     const toggleSideMenuEvent = AppEventManager.subscribe(
@@ -313,12 +345,14 @@ function MobileAppContents() {
         flexDirection: "row",
         overflowY: "hidden",
         scrollSnapType: "x mandatory",
-        scrollBehavior: "smooth",
         WebkitOverflowScrolling: "touch",
         scrollSnapStop: "always",
         overscrollBehavior: "contain",
         overflowX: "auto",
-        flex: 1
+        position: "relative",
+        minHeight: 0,
+        minWidth: 0,
+        flex: "1 1 0%"
       }}
     >
       <Flex
@@ -330,7 +364,7 @@ function MobileAppContents() {
           flexShrink: 0
         }}
       >
-        <NavigationMenu />
+        <NavigationMenu canExpand={false} />
       </Flex>
       <Flex
         className="mobile-list-pane"
@@ -340,7 +374,9 @@ function MobileAppContents() {
           scrollSnapAlign: "start",
           scrollSnapStop: "always",
           flexShrink: 0,
-          width: "100vw"
+          width: "100%",
+          minHeight: 0,
+          minWidth: 0
         }}
       >
         <CachedRouter />
@@ -368,7 +404,9 @@ function MobileAppContents() {
           scrollSnapStop: "always",
           flexDirection: "column",
           flexShrink: 0,
-          width: "100vw"
+          width: "100%",
+          minHeight: 0,
+          minWidth: 0
         }}
       >
         <HashRouter />

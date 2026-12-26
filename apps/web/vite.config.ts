@@ -43,9 +43,13 @@ const isTesting =
   process.env.TEST === "true" || process.env.NODE_ENV === "development";
 const isDesktop = process.env.PLATFORM === "desktop";
 const isThemeBuilder = process.env.THEME_BUILDER === "true";
+const isWordPressRelease = process.env.WORDPRESS_RELEASE === "1";
 const isAnalyzing = process.env.ANALYZING === "true";
 
 export default defineConfig({
+  // WordPress serves the app from a plugin directory. Relative asset URLs
+  // allow PHP to mount the entry page at /software/appojournal/.
+  base: isWordPressRelease ? "./" : "/",
   envPrefix: "NN_",
   root: "src/",
   publicDir: isThemeBuilder ? path.join(__dirname, "public") : "../public",
@@ -55,7 +59,7 @@ export default defineConfig({
     minify: "esbuild",
     cssMinify: true,
     emptyOutDir: true,
-    sourcemap: !isDesktop,
+    sourcemap: !isDesktop && process.env.HQ_RELEASE !== "1",
     rollupOptions: {
       output: {
         plugins: [emitEditorStyles()],
@@ -75,11 +79,13 @@ export default defineConfig({
     }
   },
   define: {
-    APP_TITLE: `"${isThemeBuilder ? "Notesnook Theme Builder" : "Notesnook"}"`,
+    APP_TITLE: `"${isThemeBuilder ? "Notesnook Theme Builder" : "Appojournal"}"`,
     GIT_HASH: `"${gitHash}"`,
     APP_VERSION: `"${version}"`,
     PUBLIC_URL: `"${process.env.PUBLIC_URL || ""}"`,
     IS_DESKTOP_APP: isDesktop,
+    IS_HQ_RELEASE: process.env.HQ_RELEASE === "1",
+    IS_WORDPRESS_RELEASE: isWordPressRelease,
     PLATFORM: `"${process.env.PLATFORM}"`,
     IS_TESTING: process.env.TEST === "true",
     IS_BETA: isBeta,
@@ -140,7 +146,7 @@ export default defineConfig({
           }) as PluginOption
         ]
       : []),
-    ...((isThemeBuilder || isDesktop) && process.env.NODE_ENV === "production"
+    ...(isWordPressRelease || ((isThemeBuilder || isDesktop) && process.env.NODE_ENV === "production")
       ? []
       : [
           VitePWA({

@@ -24,6 +24,11 @@ import { SecurityKeyConfig } from "../utils/webauthn";
 import BaseStore, { GetState, SetState } from "../stores";
 import createStore from "../common/store";
 import { strings } from "@notesnook/intl";
+import { NNCrypto } from "./nncrypto";
+import { flushPendingSaves } from "../utils/pending-saves";
+import { notifyUnlock } from "../utils/unlock-alert";
+import type { ImportedNode } from "../common/appotree-io";
+import type { JournalEntry, PendingJournalSetup } from "../common/journals";
 
 // Key chain credentials:
 /**
@@ -39,10 +44,16 @@ import { strings } from "@notesnook/intl";
 
 export type CredentialType = "password" | "securityKey";
 type BaseCredential<T extends CredentialType> = { type: T; id: string };
+export type PasswordKdf = "pbkdf2" | "argon2id";
 type PasswordCredential = BaseCredential<"password"> & {
   password: string;
   salt: Uint8Array;
   iterations: number | undefined;
+  /**
+   * How the passphrase is turned into a key. Credentials saved before this
+   * field existed have no value and use PBKDF2.
+   */
+  kdf?: PasswordKdf;
 };
 
 type SecurityKeyCredential = BaseCredential<"securityKey"> & {
@@ -60,7 +71,7 @@ export type SerializableCredential = CredentialWithoutSecret & {
   active: boolean;
 };
 export type CredentialWithSecret =
-  | Omit<PasswordCredential, "salt" | "iterations">
+  | Omit<PasswordCredential, "salt" | "iterations" | "kdf">
   | Omit<SecurityKeyCredential, "config">;
 export type CredentialQuery = BaseCredential<CredentialType> & {
   active?: boolean;
@@ -80,10 +91,25 @@ function isCredentialWithSecret(
 const defaultSecrets = {
   databaseKey: new ArrayBuffer(0),
   lockAfter: 0,
-  userEncryptionKey: ""
+  userEncryptionKey: "",
+  /** The journals (.appo) on this device; see common/journals.ts. */
+  journals: [] as JournalEntry[],
+  activeJournal: "",
+  lastOnlineJournal: "",
+  /** Database keys of the journals other than the first, base64. */
+  journalKeys: {} as Record<string, string>,
+  /** Set up a journal on its first open (name, online session). */
+  pendingJournalSetup: null as PendingJournalSetup | null,
+  /** Pending backup contents are encrypted under the device key. */
+  pendingJournalImports: {} as Record<
+    string,
+    { name: string; nodes: ImportedNode[] }
+  >
 };
 type Secrets = typeof defaultSecrets;
 
+/** Minutes of inactivity before the journal locks itself. */
+export const DEFAULT_LOCK_AFTER = 10;
 export const DEFAULT_ITERATIONS = 100000;
 const FALLBACK_ITERATIONS = 650000;
 const encoder = new TextEncoder();
@@ -133,6 +159,7 @@ class KeyStore extends BaseStore<KeyStore> {
   #wrappingKeyId = "wrappingKey";
   #key?: CryptoKey;
   #unlockListeners: (() => void)[] = [];
+  #locking = false;
 
   credentials: SerializableCredential[] = [];
   secrets: Record<string, EncryptedData> = {};
@@ -277,17 +304,21 @@ class KeyStore extends BaseStore<KeyStore> {
 
     const key = await unwrapKey(encryptedKey, [
       await getWrappingKey(deserializeCredential(cred, credential)),
-      await getWrappingKey(fallbackCredential(cred, credential))
+      await getFallbackWrappingKey(cred, credential)
     ]).catch((e) => {
       if (e instanceof Error && e.message === "Could not unwrap key.")
         throw new Error(wrongCredentialError(credential));
       throw e;
     });
+    if (cred.type === "password" && credential.type === "password")
+      await this.upgradeToArgon2(cred, credential.password, key);
+
     if (options?.permanent) {
       await this.disable();
     } else this.#key = key;
 
     this.set({ isLocked: false });
+    notifyUnlock();
   };
 
   disable = async () => {
@@ -297,9 +328,72 @@ class KeyStore extends BaseStore<KeyStore> {
     this.#key = undefined;
   };
 
-  relock = () => {
+  relock = async (reason: "lock" | "switch" = "lock") => {
+    if (this.#locking) return;
+    this.#locking = true;
+    // Flush edits before deciding whether the account can be signed out.
+    await flushPendingSaves().catch(() => {});
+    await import("../stores/editor-store").then(({useEditorStore}) => useEditorStore.getState().rememberActiveNode()).catch(() => undefined);
+    if (reason === "lock") {
+      try {
+        const { logoutIfJournalUnmodified } = await import(
+          "../common/journal-lock"
+        );
+        if (await logoutIfJournalUnmodified())
+          sessionStorage.setItem("appojournal.onlineLogout", "1");
+      } catch {
+        // If activity cannot be verified, keep the ordinary encrypted lock.
+      }
+    }
     this.#key = undefined;
     this.set({ isLocked: true });
+    // Hiding the UI isn't enough: the open database and decrypted notes stay
+    // in memory. Reloading throws all of that away, and the app starts
+    // again behind the lock screen.
+    // Older installed service workers can serve an old app shell on reload.
+    // The HQ launch route is excluded from their offline navigation cache.
+    const hqHost = ["hq.digireale.com", "digireale-hq.pages.dev", "dev.digireale.com", "digireale-dev.pages.dev"].includes(
+      window.location.hostname
+    );
+    if (!IS_DESKTOP_APP && hqHost && navigator.onLine) {
+      window.location.replace("/hq?app=1");
+    } else {
+      window.location.reload();
+    }
+  };
+
+  /**
+   * Re-wraps the key of a passphrase saved with PBKDF2 using Argon2id.
+   * Runs once, on the first successful unlock after updating.
+   */
+  private upgradeToArgon2 = async (
+    cred: SerializableCredential,
+    password: string,
+    key: CryptoKey
+  ) => {
+    if (cred.type !== "password" || cred.kdf === "argon2id") return;
+    const salt = window.crypto.getRandomValues(new Uint8Array(16));
+    const wrappedKey = await wrapKey(
+      key,
+      await getWrappingKey({
+        type: "password",
+        id: cred.id,
+        password,
+        salt,
+        iterations: undefined,
+        kdf: "argon2id"
+      })
+    );
+    const credentials = this.get().credentials.map((c) =>
+      matchCredential(c, cred)
+        ? { ...c, salt, iterations: undefined, kdf: "argon2id" as const }
+        : c
+    );
+    await this.#metadataStore.setMany([
+      [this.getCredentialKey(cred), wrappedKey],
+      ["credentials", credentials]
+    ]);
+    this.set({ credentials });
   };
 
   findCredential = (credential: CredentialQuery) => {
@@ -324,24 +418,40 @@ class KeyStore extends BaseStore<KeyStore> {
 
     const decryptedKey = await unwrapKey(encryptedKey, [
       await getWrappingKey(deserializeCredential(cred, oldCredential)),
-      await getWrappingKey(fallbackCredential(cred, oldCredential))
+      await getFallbackWrappingKey(cred, oldCredential)
     ]);
 
     const newCred = deserializeCredential(cred, newCredential);
+    if (newCred.type === "password") {
+      newCred.kdf = "argon2id";
+      newCred.salt = window.crypto.getRandomValues(new Uint8Array(16));
+      newCred.iterations = undefined;
+    }
     const reencryptedKey = await wrapKey(
       decryptedKey,
       await getWrappingKey(newCred)
     );
     if (!reencryptedKey) throw new Error(wrongCredentialError(newCredential));
 
-    await this.#metadataStore.set(
-      this.getCredentialKey(newCredential),
-      reencryptedKey
+    // Save the new wrapped key and the matching salt/KDF together, so a
+    // crash can't leave a key that no stored settings can unwrap.
+    const credentials = this.get().credentials.map((c) =>
+      matchCredential(c, oldCredential) &&
+      c.type === "password" &&
+      newCred.type === "password"
+        ? {
+            ...c,
+            salt: newCred.salt,
+            iterations: newCred.iterations,
+            kdf: newCred.kdf
+          }
+        : c
     );
-    await this.update(oldCredential, (c) => {
-      if (c.type === "password" && newCred.type === "password")
-        c.iterations = newCred.iterations;
-    });
+    await this.#metadataStore.setMany([
+      [this.getCredentialKey(newCredential), reencryptedKey],
+      ["credentials", credentials]
+    ]);
+    this.set({ credentials });
   };
 
   verifyCredential = async (credential: CredentialWithSecret) => {
@@ -356,7 +466,7 @@ class KeyStore extends BaseStore<KeyStore> {
 
       const decryptedKey = await unwrapKey(encryptedKey, [
         await getWrappingKey(deserializeCredential(cred, credential)),
-        await getWrappingKey(fallbackCredential(cred, credential))
+        await getFallbackWrappingKey(cred, credential)
       ]);
       return !!decryptedKey;
     } catch {
@@ -515,7 +625,8 @@ function serializeCredential(
         id: credential.id,
         active,
         salt: credential.salt,
-        iterations: credential.iterations
+        iterations: credential.iterations,
+        kdf: credential.kdf
       };
     case "securityKey":
       return {
@@ -537,7 +648,8 @@ function deserializeCredential(
       id: credential.id,
       salt: credential.salt,
       password: secret.password,
-      iterations: credential.iterations || DEFAULT_ITERATIONS
+      iterations: credential.iterations || DEFAULT_ITERATIONS,
+      kdf: credential.kdf
     };
   } else if (secret.type === "securityKey" && credential.type === "securityKey")
     return {
@@ -554,7 +666,11 @@ function fallbackCredential(
   credential: SerializableCredential,
   secret: CredentialWithSecret
 ): Credential | undefined {
-  if (secret.type === "password" && credential.type === "password") {
+  if (
+    secret.type === "password" &&
+    credential.type === "password" &&
+    credential.kdf !== "argon2id"
+  ) {
     return {
       type: "password",
       id: credential.id,
@@ -576,9 +692,10 @@ export function wrongCredentialError(query: CredentialQuery): string {
 
 async function unwrapKey(
   wrappedKey: ArrayBuffer,
-  wrappingKeys: CryptoKey[]
+  wrappingKeys: (CryptoKey | undefined)[]
 ): Promise<CryptoKey> {
   for (const key of wrappingKeys) {
+    if (!key) continue;
     const unwrapped = await window.crypto.subtle
       .unwrapKey(
         "raw",
@@ -608,7 +725,15 @@ async function getWrappingKey(credential?: Credential): Promise<CryptoKey> {
       false,
       ["wrapKey", "unwrapKey"]
     );
-  else if (credential.type === "password") {
+  else if (credential.type === "password" && credential.kdf === "argon2id") {
+    wrappingKey = await window.crypto.subtle.importKey(
+      "raw",
+      await argon2idKey(credential.password, credential.salt),
+      { name: "AES-KW" },
+      false,
+      ["wrapKey", "unwrapKey"]
+    );
+  } else if (credential.type === "password") {
     wrappingKey = await window.crypto.subtle.deriveKey(
       {
         name: "PBKDF2",
@@ -637,8 +762,33 @@ async function getWrappingKey(credential?: Credential): Promise<CryptoKey> {
   return wrappingKey;
 }
 
+async function getFallbackWrappingKey(
+  credential: SerializableCredential,
+  secret: CredentialWithSecret
+) {
+  const fallback = fallbackCredential(credential, secret);
+  return fallback ? getWrappingKey(fallback) : undefined;
+}
+
+/**
+ * Argon2id (libsodium, 3 passes, 64 MiB) is memory-hard, so guessing
+ * passphrases on GPUs is far slower than against PBKDF2.
+ */
+async function argon2idKey(password: string, salt: Uint8Array) {
+  const hash = await NNCrypto.hash(password, toHex(salt));
+  const base64 = hash.replace(/-/g, "+").replace(/_/g, "/");
+  const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
+  const bytes = Uint8Array.from(atob(padded), (c) => c.charCodeAt(0));
+  if (bytes.length !== 32) throw new Error("Could not derive key.");
+  return bytes;
+}
+
+function toHex(bytes: Uint8Array) {
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 async function encrypt(
-  data: string | number | boolean | ArrayBuffer,
+  data: string | number | boolean | ArrayBuffer | object | null,
   key: CryptoKey
 ) {
   const iv = window.crypto.getRandomValues(new Uint8Array(12));

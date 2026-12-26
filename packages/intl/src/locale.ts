@@ -48,6 +48,27 @@ async function getLocaleMessages(lang: string): Promise<Messages> {
   return "default" in mod ? mod.default.messages : mod.messages;
 }
 
+/** The app's display name, shown instead of the upstream "Notesnook". */
+export const APP_NAME = "Appojournal";
+
+/**
+ * Replaces the upstream product name in every translated message. Doing it
+ * here, after compilation, keeps the translation catalogs untouched so they
+ * can still be merged from upstream.
+ */
+export function rebrandMessages(messages: Messages): Messages {
+  const rename = (value: unknown): unknown =>
+    typeof value === "string"
+      ? value.replace(/Notesnook/g, APP_NAME)
+      : Array.isArray(value)
+      ? value.map(rename)
+      : value;
+  const result: Messages = {};
+  for (const key in messages)
+    result[key] = rename(messages[key]) as Messages[string];
+  return result;
+}
+
 export type InitLocaleOptions = {
   getSavedLocale?: () => string | null | undefined;
   systemLocale: string;
@@ -71,7 +92,7 @@ function activateLocale(targetLang: string) {
 
 export function initLocaleSync(options: InitLocaleOptions): string {
   const targetLang = resolveLocale(options);
-  const messages = getLocaleMessagesSync(targetLang);
+  const messages = rebrandMessages(getLocaleMessagesSync(targetLang));
   defaultI18n.load({ [targetLang]: messages });
   activateLocale(targetLang);
   return targetLang;
@@ -79,7 +100,7 @@ export function initLocaleSync(options: InitLocaleOptions): string {
 
 export async function initLocale(options: InitLocaleOptions): Promise<string> {
   const targetLang = resolveLocale(options);
-  const messages = await getLocaleMessages(targetLang);
+  const messages = rebrandMessages(await getLocaleMessages(targetLang));
   defaultI18n.load({ [targetLang]: messages });
   activateLocale(targetLang);
   return targetLang;

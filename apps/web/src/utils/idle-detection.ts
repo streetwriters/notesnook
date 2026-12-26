@@ -17,36 +17,47 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+const ACTIVITY_EVENTS = [
+  "mousemove",
+  "mousedown",
+  "wheel",
+  "keydown",
+  "scroll",
+  "touchstart",
+  "touchmove",
+  "pointerdown"
+] as const;
+
+/**
+ * Calls `onTrigger` once there has been no user activity for `ms`.
+ *
+ * The clock starts right away (not on the first event), and idle time is
+ * measured with timestamps instead of one long timer, because browsers
+ * throttle timers in background tabs. Time spent in a hidden tab counts as
+ * idle, and is checked as soon as the tab is shown again.
+ */
 export function startIdleDetection(ms: number, onTrigger: () => void) {
-  console.log("starting idle detection", ms);
-  let timeout = 0;
-  function onEvent() {
-    clearTimeout(timeout);
-    timeout = setTimeout(onTrigger, ms) as unknown as number;
+  let lastActivity = Date.now();
+  let triggered = false;
+
+  function onActivity() {
+    lastActivity = Date.now();
+  }
+  function check() {
+    if (triggered || Date.now() - lastActivity < ms) return;
+    triggered = true;
+    onTrigger();
   }
 
-  window.addEventListener("mousemove", onEvent);
-  window.addEventListener("wheel", onEvent);
-  window.addEventListener("keydown", onEvent);
-  window.addEventListener("keydown", onEvent);
-  window.addEventListener("scroll", onEvent);
-  window.addEventListener("touchmove", onEvent);
-  window.addEventListener("touchstart", onEvent);
-  window.addEventListener("click", onEvent);
-  window.addEventListener("focus", onEvent);
-  window.addEventListener("blur", onEvent);
+  for (const event of ACTIVITY_EVENTS)
+    window.addEventListener(event, onActivity, { passive: true });
+  document.addEventListener("visibilitychange", check);
+  const interval = setInterval(check, Math.min(15_000, ms));
 
   return () => {
-    clearTimeout(timeout);
-    window.removeEventListener("mousemove", onEvent);
-    window.removeEventListener("wheel", onEvent);
-    window.removeEventListener("keydown", onEvent);
-    window.removeEventListener("keydown", onEvent);
-    window.removeEventListener("scroll", onEvent);
-    window.removeEventListener("touchmove", onEvent);
-    window.removeEventListener("touchstart", onEvent);
-    window.removeEventListener("click", onEvent);
-    window.removeEventListener("focus", onEvent);
-    window.removeEventListener("blur", onEvent);
+    clearInterval(interval);
+    for (const event of ACTIVITY_EVENTS)
+      window.removeEventListener(event, onActivity);
+    document.removeEventListener("visibilitychange", check);
   };
 }

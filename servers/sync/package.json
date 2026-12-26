@@ -1,0 +1,20 @@
+{
+  "name": "@appojournal/sync-server",
+  "version": "0.1.0",
+  "description": "End-to-end encrypted sync server for Appojournal (Cloudflare Pages Functions + D1 + R2)",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "dev": "mkdir -p .site && echo ok > .site/index.html && cd ../.. && wrangler pages dev servers/sync/.site --d1=DB --r2=FILES --port 8788 --persist-to servers/sync/.wrangler --binding REGISTER_PER_HOUR=100 --binding ADMIN_EMAIL=admin@example.com --binding ADMIN_TEMP_PASSWORD=temporary-pass-1",
+    "test": "node --test test/*.test.mjs",
+    "typecheck": "tsc -p .",
+    "dev:alerts": "mkdir -p .site && echo ok > .site/index.html && cd ../.. && wrangler pages dev servers/sync/.site --d1=DB --r2=FILES --port 8788 --persist-to servers/sync/.wrangler --binding ALERT_EMAIL_TO=owner@example.com --binding RESEND_API_KEY=test-key --binding RESEND_API_URL=http://127.0.0.1:8799/emails --binding \"MAIL_FROM=Appojournal <noreply@example.com>\" --binding REGISTER_PER_HOUR=100"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "wrangler": "^4.0.0"
+  },
+  "dependencies": {
+    "better-auth": "1.7.30"
+  }
+}

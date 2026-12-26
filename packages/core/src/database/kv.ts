@@ -21,6 +21,7 @@ import { sql } from "@streetwriters/kysely";
 import { LazyDatabaseAccessor, RawDatabaseSchema } from "./index.js";
 import { Token } from "../api/token-manager.js";
 import { User } from "../types.js";
+import type { AppoSyncState } from "../api/appo-sync/index.js";
 
 interface KV {
   v: number;
@@ -37,6 +38,16 @@ interface KV {
    * Revision of the user when the current master key was set.
    */
   masterKeyRevision: number;
+  /** Online sync session and data key. Never exported in backups. */
+  appoSync: AppoSyncState;
+  /** Name the user gave this journal (shown as "<name>.appo"). */
+  journalName: string;
+  /** Whether the first named note was created or an existing journal was detected. */
+  journalInitialNoteId: string | null;
+  /** Whether the imported journal was restored successfully. */
+  journalImportComplete: boolean;
+  /** Most recently opened note or folder cover in this journal. */
+  lastOpenedNodeId: string;
 }
 
 export const KEYS: (keyof KV)[] = [
@@ -68,6 +79,18 @@ export class KVStorage {
     );
     if (!result?.value) return;
     return JSON.parse(result.value) as KV[T];
+  }
+
+  async lastModified(key: keyof KV): Promise<number> {
+    const row = await this.db.then((db) =>
+      db
+        .selectFrom("kv")
+        .where("key", "==", key)
+        .select("dateModified")
+        .limit(1)
+        .executeTakeFirst()
+    );
+    return row?.dateModified || 0;
   }
 
   async write<T extends keyof KV>(key: T, value: KV[T]) {

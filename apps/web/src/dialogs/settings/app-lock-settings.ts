@@ -18,14 +18,14 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { strings } from "@notesnook/intl";
-import { checkFeature, verifyAccount } from "../../common";
+import { verifyAccount } from "../../common";
 import { Checkmark } from "../../components/icons";
 import { showPasswordDialog } from "../../dialogs/password-dialog";
 import {
   CredentialType,
   CredentialWithSecret,
   CredentialWithoutSecret,
-  DEFAULT_ITERATIONS,
+  DEFAULT_LOCK_AFTER,
   useKeyStore,
   wrongCredentialError
 } from "../../interfaces/key-store";
@@ -47,43 +47,15 @@ export const AppLockSettings: SettingsGroup[] = [
       useKeyStore.subscribe((s) => s.credentials, listener),
     settings: [
       {
-        key: "enable-app-lock",
-        get title() {
-          return strings.enableAppLock();
-        },
-        onStateChange: (listener) =>
-          useKeyStore.subscribe((s) => s.credentials, listener),
-        featureId: "appLock",
-        components: [
-          {
-            type: "toggle",
-            toggle: async () => {
-              const { credentials } = useKeyStore.getState();
-              const defaultCredential = credentials
-                .filter((c) => c.active)
-                .at(0);
-
-              if (!defaultCredential) {
-                const verified = await verifyAccount();
-                if (!verified) return;
-
-                await registerCredential("password");
-              } else {
-                await unlockAppLock(defaultCredential);
-              }
-            },
-            isToggled: () =>
-              useKeyStore.getState().credentials.some((c) => c.active)
-          }
-        ]
-      },
-      {
         key: "lock-app-after",
         get title() {
           return strings.lockAppAfter();
         },
         get description() {
-          return strings.appLockTimeoutDesc();
+          return (
+            strings.appLockTimeoutDesc() +
+            " Dopo 10 minuti senza modifiche, il blocco chiude anche la sessione online."
+          );
         },
         isHidden: () => useKeyStore.getState().activeCredentials().length <= 0,
         onStateChange: (listener) =>
@@ -100,8 +72,7 @@ export const AppLockSettings: SettingsGroup[] = [
                 { title: strings.nMinutes(15), value: 15 },
                 { title: strings.nMinutes(30), value: 30 },
                 { title: strings.nMinutes(45), value: 45 },
-                { title: strings.nHour(1), value: 60 },
-                { title: strings.never(), value: -1 }
+                { title: strings.nHour(1), value: 60 }
               ];
             },
             onSelectionChanged: async (value) => {
@@ -112,7 +83,10 @@ export const AppLockSettings: SettingsGroup[] = [
               useKeyStore.getState().setValue("lockAfter", parseInt(value));
             },
             selectedOption: async () => {
-              return (await useKeyStore.getState().getValue("lockAfter")) || 0;
+              return (
+                (await useKeyStore.getState().getValue("lockAfter")) ??
+                DEFAULT_LOCK_AFTER
+              );
             }
           }
         ]
@@ -320,7 +294,8 @@ async function registerCredential(type: CredentialType) {
           type,
           id: "password",
           salt: window.crypto.getRandomValues(new Uint8Array(16)),
-          iterations: DEFAULT_ITERATIONS
+          iterations: undefined,
+          kdf: "argon2id"
         }).then(() =>
           activate({
             type,
@@ -366,12 +341,6 @@ async function registerCredential(type: CredentialType) {
       showToast("error", (e as Error).message);
     }
   }
-}
-
-async function unlockAppLock(credential: CredentialWithoutSecret) {
-  await verifyCredential(credential, (cred) =>
-    useKeyStore.getState().unlock(cred, { permanent: true })
-  );
 }
 
 async function deactivateCredential(credential: CredentialWithoutSecret) {

@@ -1,0 +1,14 @@
+import assert from "node:assert/strict";
+import { checkFolderLevel, checkFolderMove, checkImportedFolders } from "../apps/web/src/common/folder-depth.ts";
+checkFolderLevel(10);
+assert.throws(()=>checkFolderLevel(11),/10 livelli/);
+const branch = (n,folder=true) => n ? [{folder,children:branch(n-1,folder)}] : [];
+checkImportedFolders(branch(10));
+checkImportedFolders(branch(30,false),10);
+assert.throws(()=>checkImportedFolders(branch(10),1),/10 livelli/);
+const children=async ids=>ids.includes("a")?[{id:"b"},{id:"c"}]:ids.includes("c")?[{id:"d"}]:[];
+await checkFolderMove(7,"a",children);
+await assert.rejects(checkFolderMove(8,"a",children),/10 livelli/);
+await checkFolderMove(9,"d",children);
+await assert.rejects(checkFolderMove(10,"d",children),/10 livelli/);
+console.log("Folder limits OK");

@@ -48,7 +48,7 @@ export function ProviderSelector(props: ProviderSelectorProps) {
         >
           {strings.cantFindNotesApp()}{" "}
           <a
-            href="https://github.com/streetwriters/notesnook-importer/issues/new"
+            href="https://github.com/informaticaetica/appoknox/issues/new"
             target="_blank"
           >
             {strings.sendUsARequest()}

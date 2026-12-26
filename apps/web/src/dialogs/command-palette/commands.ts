@@ -52,6 +52,7 @@ import { notebookMenuItems } from "../../components/notebook";
 import { tagMenuItems } from "../../components/tag";
 import { useEditorManager } from "../../components/editor/manager";
 import Config from "../../utils/config";
+import { DOCS_URL } from "../../common/project-links";
 import { KeyboardShortcutsDialog } from "../keyboard-shortcuts-dialog";
 
 export interface BaseCommand {
@@ -181,7 +182,7 @@ const staticCommands: Command[] = [
     id: "help",
     title: strings.helpAndSupport(),
     icon: ArrowTopRight,
-    action: () => (window.location.href = "https://notesnook.com/help"),
+    action: () => void window.open(DOCS_URL, "_blank", "noopener"),
     group: strings.navigate(),
     type: "command"
   },

@@ -81,9 +81,13 @@ function registerValidSW(
   config: ServiceWorkerRegistrationConfig
 ) {
   navigator.serviceWorker
-    .register(swUrl)
+    .register(swUrl, { updateViaCache: "none" })
     .then((registration) => {
       if (config.onSuccess) config.onSuccess(registration);
+      if (IS_HQ_RELEASE) {
+        // Check the network on startup without reloading open journals.
+        void registration.update().catch(() => undefined);
+      }
       registration.onupdatefound = () => {
         const installingWorker = registration.installing;
         if (installingWorker == null) {

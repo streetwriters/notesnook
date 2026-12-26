@@ -17,10 +17,11 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Box, Button, Flex, Image, Text } from "@theme-ui/components";
 import {
   Note,
+  Calendar,
   StarOutline,
   Monographs,
   Trash,
@@ -30,14 +31,10 @@ import {
   Topic,
   DarkMode,
   LightMode,
-  Login,
   Circle,
   Icon,
   Reminders,
   User,
-  Pro,
-  Documentation,
-  Logout,
   Reset,
   Rename,
   ExpandSidebar,
@@ -45,13 +42,14 @@ import {
   Archive,
   Home,
   Notebook as NotebookIcon,
+  FileTree,
   Plus,
   SortBy,
   Tag as TagIcon,
   InternalLink,
   ClearTrash
 } from "../icons";
-import { SortableNavigationItem } from "./navigation-item";
+import NavigationItem, { SortableNavigationItem } from "./navigation-item";
 import {
   getCurrentPath,
   hardNavigate,
@@ -62,6 +60,10 @@ import {
 import { db } from "../../common/db";
 import { isMobile } from "../../hooks/use-mobile";
 import { useStore as useAppStore } from "../../stores/app-store";
+import {
+  isSharedReadOnly,
+  useStore as useOnlineSyncStore
+} from "../../stores/online-sync-store";
 import { useStore as useUserStore } from "../../stores/user-store";
 import { useStore as useThemeStore } from "../../stores/theme-store";
 import { useStore as useSettingStore } from "../../stores/setting-store";
@@ -93,18 +95,18 @@ import { usePersistentState } from "../../hooks/use-persistent-state";
 import { MenuItem } from "@notesnook/ui";
 import { Color, createInternalLink, Notebook, Tag } from "@notesnook/core";
 import { handleDrop } from "../../common/drop-handler";
-import { Menu, useMenuStore, useMenuTrigger } from "../../hooks/use-menu";
+import { Menu, useMenuStore } from "../../hooks/use-menu";
 import { RenameColorDialog } from "../../dialogs/item-dialog";
+import { AppEventManager, AppEvents } from "../../common/app-events";
 import { ConfirmDialog } from "../../dialogs/confirm";
 import { showToast } from "../../utils/toast";
 import { strings } from "@notesnook/intl";
 import Tags from "../../views/tags";
-import { Notebooks } from "../../views/notebooks";
-import { UserProfile } from "../../dialogs/settings/components/user-profile";
+import { NoteTree } from "../../views/note-tree";
+import { treeStrings } from "../../common/tree-strings";
 import {
   checkFeature,
   createSetDefaultHomepageMenuItem,
-  logout,
   withFeatureCheck
 } from "../../common";
 import { TabItem } from "./tab-item";
@@ -113,13 +115,12 @@ import { CREATE_BUTTON_MAP } from "../../common";
 import { useStore as useNotebookStore } from "../../stores/notebook-store";
 import { useStore as useTagStore } from "../../stores/tag-store";
 import { showSortMenu } from "../group-header";
-import { BuyDialog } from "../../dialogs/buy-dialog";
 import {
   FeatureResult,
   isFeatureAvailable,
   useIsFeatureAvailable
 } from "@notesnook/common";
-import { isUserSubscribed } from "../../hooks/use-is-user-premium";
+import { openTodayEntry } from "../../common/journal";
 import { shouldShowWrapped } from "../../utils/should-show-wrapped";
 import { writeToClipboard } from "../../utils/clipboard";
 
@@ -189,24 +190,11 @@ const tabs: NavigationTabItem[] = [
     actions: []
   },
   {
+    // Appotree-style tree of folders, notes and sub-notes.
     id: "notebooks",
-    icon: NotebookIcon,
-    title: strings.routes.Notebooks(),
-    actions: [
-      {
-        id: "create-notebook-button",
-        title: CREATE_BUTTON_MAP.notebooks.title,
-        icon: Plus,
-        onClick: CREATE_BUTTON_MAP.notebooks.onClick
-      },
-      {
-        id: "notebooks-sort-button",
-        title: strings.sortBy(),
-        icon: SortBy,
-        onClick: () =>
-          showSortMenu("notebooks", () => useNotebookStore.getState().refresh())
-      }
-    ]
+    icon: FileTree,
+    title: treeStrings().tree,
+    actions: []
   },
   {
     id: "tags",
@@ -239,12 +227,17 @@ function NavigationMenu({
 }) {
   const isFocusMode = useAppStore((store) => store.isFocusMode);
   const navigationTab = useAppStore((store) => store.navigationTab);
+  const readOnly = useOnlineSyncStore(isSharedReadOnly);
   const setNavigationTab = useAppStore((store) => store.setNavigationTab);
   const isNavPaneCollapsed = useAppStore((store) => store.isNavPaneCollapsed);
   const [expanded, setExpanded] = useState(false);
   const isCollapsed = isNavPaneCollapsed && !expanded;
   const mouseHoverTimeout = useRef(0);
   const currentTab = tabs.find((tab) => tab.id === navigationTab) || tabs[0];
+
+  useEffect(() => {
+    if (readOnly && navigationTab !== "notebooks") setNavigationTab("notebooks");
+  }, [readOnly, navigationTab, setNavigationTab]);
 
   useEffect(() => {
     if (isNavPaneCollapsed) setExpanded(false);
@@ -258,8 +251,12 @@ function NavigationMenu({
       setExpanded(false);
     }
     const event = NavigationEvents.subscribe("onNavigate", onNavigate);
+    const sideMenu = AppEventManager.subscribe(AppEvents.toggleSideMenu, (open) => {
+      if (open && useAppStore.getState().isNavPaneCollapsed) setExpanded(true);
+    });
     return () => {
       event.unsubscribe();
+      sideMenu.unsubscribe();
     };
   }, []);
 
@@ -350,7 +347,7 @@ function NavigationMenu({
                 display: "block"
               }}
             >
-              Notesnook
+              Appojournal
             </Text>
           </Flex>
           <Flex sx={{ gap: "small", alignItems: "center" }}>
@@ -389,7 +386,7 @@ function NavigationMenu({
             flex: 1
           }}
         >
-          {tabs.map((tab) => (
+          {tabs.filter((tab) => !readOnly || tab.id === "notebooks").map((tab) => (
             <TabItem
               key={tab.id}
               data-test-id={`tab-${tab.id}`}
@@ -403,7 +400,7 @@ function NavigationMenu({
             />
           ))}
         </Flex>
-        {!isCollapsed && currentTab.actions.length > 0 ? (
+        {!readOnly && !isCollapsed && currentTab.actions.length > 0 ? (
           <Flex sx={{ alignItems: "center" }}>
             {currentTab.actions.map((action) => (
               <Button
@@ -432,11 +429,18 @@ function NavigationMenu({
         }}
         onContextMenu={async (e) => {
           e.preventDefault();
+          if (readOnly) return;
           Menu.openMenu(await getSidebarItemsAsMenuItems());
         }}
       >
         <Freeze freeze={isCollapsed || currentTab.id !== "notebooks"}>
-          <Notebooks />
+          <NoteTree
+            onNoteOpened={() => {
+              // On narrow screens the sidebar covers the editor: get it out
+              // of the way so the note shows at once.
+              if (isNavPaneCollapsed) setExpanded(false);
+            }}
+          />
         </Freeze>
         <Freeze freeze={isCollapsed || currentTab.id !== "tags"}>
           <Tags />
@@ -454,6 +458,20 @@ function NavigationMenu({
             suppressScrollX={true}
           >
             <Flex sx={{ flexDirection: "column", px: 1, gap: [1, 1, "small"] }}>
+              <NavigationItem
+                id="today"
+                title="Today"
+                icon={Calendar}
+                isCollapsed={isCollapsed}
+                selected={false}
+                data-test-id="journal-today"
+                onClick={() => {
+                  openTodayEntry().catch((e) =>
+                    showToast("error", (e as Error).message)
+                  );
+                  if (isNavPaneCollapsed) setExpanded(false);
+                }}
+              />
               <Routes
                 isCollapsed={isCollapsed}
                 collapse={() => isNavPaneCollapsed && setExpanded(false)}
@@ -865,10 +883,6 @@ function NavigationDropdown() {
     (store) => store.setFollowSystemTheme
   );
 
-  const isSubscribed = useMemo(() => isUserSubscribed(user), [user]);
-
-  const notLoggedIn = Boolean(!user || !user.id);
-
   return (
     <Button
       variant="secondary"
@@ -876,15 +890,6 @@ function NavigationDropdown() {
         e.preventDefault();
         Menu.openMenu(
           [
-            {
-              type: "popup",
-              component: () => <UserProfile minimal />,
-              key: "profile"
-            },
-            {
-              type: "separator",
-              key: "sep"
-            },
             {
               type: "button",
               title: strings.toggleDarkLightMode(),
@@ -897,45 +902,12 @@ function NavigationDropdown() {
             },
             {
               type: "button",
-              title: strings.upgradeToPro(),
-              icon: Pro.path,
-              key: "upgrade",
-              onClick: () => BuyDialog.show({}),
-              isHidden: notLoggedIn || isSubscribed
-            },
-            {
-              type: "button",
               title: settings.title,
               key: settings.id,
               icon: settings.icon.path,
               onClick: () => {
                 hashNavigate(settings.path);
               }
-            },
-            {
-              type: "button",
-              title: strings.helpAndSupport(),
-              icon: Documentation.path,
-              key: "help-and-support",
-              onClick: () => {
-                window.open("https://notesnook.com/help/", "_blank");
-              }
-            },
-            {
-              type: "button",
-              title: strings.login(),
-              icon: Login.path,
-              key: "login",
-              isHidden: !notLoggedIn,
-              onClick: () => hardNavigate("/login")
-            },
-            {
-              type: "button",
-              title: strings.logout(),
-              icon: Logout.path,
-              key: "logout",
-              isHidden: notLoggedIn,
-              onClick: () => logout()
             }
           ],
           {

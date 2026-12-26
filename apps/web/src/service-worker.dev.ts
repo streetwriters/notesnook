@@ -20,6 +20,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 /// <reference lib="webworker" />
 /// <reference lib="es2015" />
 
+import { APPO_VERSION } from "./common/appo-version";
+
 declare const self: ServiceWorkerGlobalScope & typeof globalThis;
 
 self.addEventListener("activate", () => self.clients.claim());
@@ -52,6 +54,7 @@ self.addEventListener("message", async (event) => {
         event.source.postMessage({
           type: data.type,
           version: APP_VERSION,
+          appoVersion: APPO_VERSION,
           hash: GIT_HASH,
           isBeta: IS_BETA
         });

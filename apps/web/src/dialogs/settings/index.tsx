@@ -21,7 +21,6 @@ import { Flex, Text, Button, Input, Switch } from "@theme-ui/components";
 import Dialog from "../../components/dialog";
 import {
   About,
-  Account,
   Appearance,
   Backup,
   Behaviour,
@@ -33,14 +32,10 @@ import {
   Legal,
   Loading,
   Notification,
-  PasswordAndAuth,
   Privacy,
   Pro,
-  Servers,
   ShieldLock,
-  Sync,
-  Inbox,
-  CircleEmpty
+  Sync
 } from "../../components/icons";
 import NavigationItem from "../../components/navigation-menu/navigation-item";
 import { FlexScrollContainer } from "../../components/scroll-container";
@@ -53,10 +48,8 @@ import {
   Setting,
   SettingsGroup
 } from "./types";
-import { ProfileSettings } from "./profile-settings";
-import { AuthenticationSettings } from "./auth-settings";
 import { useStore as useUserStore } from "../../stores/user-store";
-import { SyncSettings } from "./sync-settings";
+import { OnlineSyncSettings } from "./online-sync-settings";
 import { BehaviourSettings } from "./behaviour-settings";
 import { DesktopIntegrationSettings } from "./desktop-integration-settings";
 import { NotificationsSettings } from "./notifications-settings";
@@ -73,16 +66,12 @@ import {
 } from "./other-settings";
 import { AppearanceSettings } from "./appearance-settings";
 import { debounce, useIsFeatureAvailable, usePromise } from "@notesnook/common";
-import { SubscriptionSettings } from "./subscription-settings";
 import { ScopedThemeProvider } from "../../components/theme-provider";
 import { AppLockSettings } from "./app-lock-settings";
 import { BaseDialogProps, DialogManager } from "../../common/dialog-manager";
-import { ServersSettings } from "./servers-settings";
 import { strings } from "@notesnook/intl";
 import { mdToHtml } from "../../utils/md";
-import { InboxSettings } from "./inbox-settings";
 import { withFeatureCheck } from "../../common";
-import { NotesnookCircleSettings } from "./notesnook-circle-settings";
 import { hashNavigate } from "../../navigation";
 
 type SettingsDialogProps = BaseDialogProps<false> & {
@@ -90,42 +79,12 @@ type SettingsDialogProps = BaseDialogProps<false> & {
 };
 
 const sectionGroups: SectionGroup[] = [
+  // Appojournal has no Notesnook account or subscription sections. Sync is
+  // optional and runs against the Appojournal server (online-sync-settings).
   {
     key: "account",
-    title: strings.account(),
-    sections: [
-      { key: "profile", title: strings.profile(), icon: Account },
-      {
-        key: "subscription",
-        title: strings.subDetails(),
-        icon: Pro,
-        isHidden: () => !useUserStore.getState().isLoggedIn
-      },
-      {
-        key: "auth",
-        title: strings.authentication(),
-        icon: PasswordAndAuth,
-        isHidden: () => !useUserStore.getState().isLoggedIn
-      },
-      {
-        key: "sync",
-        title: strings.sync(),
-        icon: Sync,
-        isHidden: () => !useUserStore.getState().isLoggedIn
-      },
-      {
-        key: "circle",
-        title: strings.notesnookCircle(),
-        icon: CircleEmpty,
-        isHidden: () => !useUserStore.getState().isLoggedIn
-      },
-      {
-        key: "inbox",
-        title: strings.inbox(),
-        icon: Inbox,
-        isHidden: () => !useUserStore.getState().isLoggedIn
-      }
-    ]
+    title: "Journal",
+    sections: [{ key: "sync", title: "Storage and sync", icon: Sync }]
   },
   {
     key: "customization",
@@ -144,8 +103,7 @@ const sectionGroups: SectionGroup[] = [
         key: "notifications",
         title: strings.notifications(),
         icon: Notification
-      },
-      { key: "servers", title: strings.servers(), icon: Servers }
+      }
     ]
   },
   {
@@ -176,10 +134,11 @@ const sectionGroups: SectionGroup[] = [
   }
 ];
 
+// Notesnook account, subscription, server, inbox and Circle settings are left
+// out on purpose: they have no section here and would otherwise still show up
+// in the settings search.
 const SettingsGroups = [
-  ...ProfileSettings,
-  ...AuthenticationSettings,
-  ...SyncSettings,
+  ...OnlineSyncSettings,
   ...AppearanceSettings,
   ...BehaviourSettings,
   ...DesktopIntegrationSettings,
@@ -192,11 +151,7 @@ const SettingsGroups = [
   ...EditorSettings,
   ...LegalSettings,
   ...SupportSettings,
-  ...AboutSettings,
-  ...SubscriptionSettings,
-  ...ServersSettings,
-  ...InboxSettings,
-  ...NotesnookCircleSettings
+  ...AboutSettings
 ];
 
 // Thoughts:
@@ -216,7 +171,7 @@ export const SettingsDialog = DialogManager.register(function SettingsDialog(
 ) {
   const [activeSettings, setActiveSettings] = useState<SettingsGroup[]>(
     SettingsGroups.filter(
-      (g) => g.section === (props.activeSection || "profile")
+      (g) => g.section === (props.activeSection || "appearance")
     )
   );
 
@@ -276,7 +231,9 @@ type SettingsSideBarProps = {
 };
 function SettingsSideBar(props: SettingsSideBarProps) {
   const { onNavigate, activeSection } = props;
-  const [route, setRoute] = useState<SectionKeys>(activeSection || "profile");
+  const [route, setRoute] = useState<SectionKeys>(
+    activeSection || "appearance"
+  );
   useUserStore((store) => store.isLoggedIn);
 
   useEffect(() => {

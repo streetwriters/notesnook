@@ -205,6 +205,8 @@ const tabSessionHistory = new TabSessionHistory({
 const saveMutex = new Mutex();
 
 class EditorStore extends BaseStore<EditorStore> {
+  private openRequest = 0;
+  getNavigationRevision = () => this.openRequest;
   tabs: TabItem[] = [];
   tabHistory: TabHistory = {};
   activeTabId: string | undefined;
@@ -241,6 +243,7 @@ class EditorStore extends BaseStore<EditorStore> {
   };
 
   init = async () => {
+    const initialOpenRequest = this.openRequest;
     useSettingStore.subscribe(
       (s) => s.hideNoteTitle,
       (state) => {
@@ -532,6 +535,14 @@ class EditorStore extends BaseStore<EditorStore> {
       }
     );
 
+    const remembered = await db.kv().read("lastOpenedNodeId");
+    if (this.openRequest !== initialOpenRequest) return;
+    const rememberedNote = remembered && (await db.notes.note(remembered));
+    if (this.openRequest !== initialOpenRequest) return;
+    if (rememberedNote) {
+      await this.openSession(remembered, { force: true });
+      return;
+    }
     const { rehydrateSession, activeTabId, newSession } = this.get();
     if (activeTabId) {
       const tab = this.get().tabs.find((t) => t.id === activeTabId);
@@ -599,7 +610,12 @@ class EditorStore extends BaseStore<EditorStore> {
       setDocumentTitle(session.note.title);
     } else setDocumentTitle();
 
-    AppEventManager.publish(AppEvents.toggleEditor, true);
+    if (!silent) AppEventManager.publish(AppEvents.toggleEditor, true);
+    if (!silent && session && "note" in session && session.type !== "deleted" && session.type !== "diff")
+      void db
+        .kv()
+        .write("lastOpenedNodeId", session.note.id)
+        .catch(() => undefined);
 
     if (activeBlockId && session)
       this.updateSession(session.id, [session.type], {
@@ -692,6 +708,10 @@ class EditorStore extends BaseStore<EditorStore> {
       activeSearchResultId?: string;
     } = {}
   ): Promise<void> => {
+    const request = ++this.openRequest;
+    const commitSession = (session: EditorSession, options?: { force?: boolean; silent?: boolean }) => {
+      if (request === this.openRequest) this.addSession(session, options);
+    };
     const {
       getSession,
       sessions,
@@ -738,7 +758,7 @@ class EditorStore extends BaseStore<EditorStore> {
       typeof noteOrId === "object" && !activeSession?.needsHydration
         ? noteOrId
         : (await db.notes.note(noteId)) || (await db.notes.trashed(noteId));
-    if (!note) return;
+    if (!note || request !== this.openRequest) return;
 
     const oldSessionOfNote = sessions.find(
       (s) => "note" in s && s.note.id === noteId && s.tabId === tabId
@@ -750,6 +770,7 @@ class EditorStore extends BaseStore<EditorStore> {
         ? activeSession.id
         : tabSessionHistory.add(tabId, oldSessionOfNote?.id);
     const isLocked = await db.vaults.itemExists(note);
+    if (request !== this.openRequest) return;
 
     if (note.conflicted) {
       const content = note.contentId
@@ -768,7 +789,7 @@ class EditorStore extends BaseStore<EditorStore> {
         return this.openSession(note, { ...options, force: true });
       }
 
-      this.addSession(
+      commitSession(
         {
           type: "conflicted",
           content: content,
@@ -780,7 +801,7 @@ class EditorStore extends BaseStore<EditorStore> {
         options
       );
     } else if (isLocked && note.type !== "trash") {
-      this.addSession(
+      commitSession(
         {
           type: "locked",
           id: sessionId,
@@ -801,7 +822,7 @@ class EditorStore extends BaseStore<EditorStore> {
       }
 
       if (note.type === "trash") {
-        this.addSession(
+        commitSession(
           {
             type: "deleted",
             note,
@@ -820,7 +841,7 @@ class EditorStore extends BaseStore<EditorStore> {
         const tags = await db.notes.tags(note.id);
         const colors = await db.relations.to(note, "color").get();
         if (note.readonly) {
-          this.addSession(
+          commitSession(
             {
               type: "readonly",
               note,
@@ -839,7 +860,7 @@ class EditorStore extends BaseStore<EditorStore> {
             options
           );
         } else {
-          this.addSession(
+          commitSession(
             {
               type: "default",
               id: sessionId,
@@ -1272,6 +1293,25 @@ class EditorStore extends BaseStore<EditorStore> {
     return session && "note" in session ? session.note : undefined;
   };
 
+  // A journal downloaded on login may not contain the remembered note until sync finishes.
+  resumeAfterSync = async (revision: number) => {
+    const untouched = () => {
+      const active = this.getActiveSession();
+      return this.openRequest === revision &&
+        (!active || (active.type === "new" && !active.content && !active.title));
+    };
+    if (!untouched()) return;
+    const id = await db.kv().read("lastOpenedNodeId");
+    const note = id ? await db.notes.note(id) : undefined;
+    if (note && untouched()) await this.openSession(note.id, { force: true });
+  };
+
+  rememberActiveNode = async () => {
+    const active = this.getActiveSession();
+    if (active && "note" in active && active.type !== "deleted" && active.type !== "diff" && !active.needsHydration)
+      await db.kv().write("lastOpenedNodeId", active.note.id);
+  };
+
   isNoteOpen = (noteId: string) => {
     return this.getActiveNote()?.id === noteId;
   };
@@ -1334,7 +1374,13 @@ class EditorStore extends BaseStore<EditorStore> {
     });
 
     sessionId = sessionId || tab?.sessionId;
-    if (sessionId) this.rehydrateSession(sessionId);
+    if (sessionId) {
+      const session = this.get().getSession(sessionId);
+      if (session && !session.needsHydration && "note" in session &&
+          session.type !== "deleted" && session.type !== "diff")
+        void this.rememberActiveNode().catch(() => undefined);
+      this.rehydrateSession(sessionId);
+    }
   };
 
   refreshSessionWithNoteIds = (noteIds: string[]) => {

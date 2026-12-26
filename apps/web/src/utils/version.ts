@@ -17,12 +17,15 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { APPO_VERSION } from "../common/appo-version";
+
 export type Platforms = "web" | "desktop";
 export type AppVersion = typeof appVersion;
 export const appVersion = {
-  formatted: format(APP_VERSION, GIT_HASH, PLATFORM),
-  clean: APP_VERSION,
+  formatted: format(APPO_VERSION, GIT_HASH, PLATFORM),
+  clean: APPO_VERSION,
   numerical: versionAsNumber(APP_VERSION),
+  appoVersion: APPO_VERSION as string | undefined,
   hash: GIT_HASH,
   isBeta: IS_BETA
 };
@@ -44,11 +47,12 @@ export function getServiceWorkerVersion(
       if (type !== "GET_VERSION") return;
 
       navigator.serviceWorker.removeEventListener("message", onMessage);
-      const { version, hash, isBeta } = ev.data;
+      const { version, hash, isBeta, appoVersion } = ev.data;
       resolve({
-        formatted: format(version, hash, PLATFORM),
+        formatted: format(appoVersion || version, hash, PLATFORM),
         numerical: versionAsNumber(version),
-        clean: version,
+        appoVersion,
+        clean: appoVersion || version,
         hash,
         isBeta
       });

@@ -649,9 +649,9 @@ export async function areFeaturesAvailable<TIds extends FeatureId[]>(
 }
 
 async function getUserPlan() {
-  const user = await db.user.getUser();
-  const plan = user?.subscription?.plan || SubscriptionPlan.FREE;
-  return plan;
+  // Appoknox: every feature is free and local. There are no paid plans, so
+  // treat every user as having the highest plan.
+  return SubscriptionPlan.BELIEVER;
 }
 
 async function availableOn(id: FeatureId, value?: number) {

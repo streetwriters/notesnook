@@ -22,25 +22,46 @@ import Field from "../components/field";
 import Dialog from "../components/dialog";
 import { BaseDialogProps, DialogManager } from "../common/dialog-manager";
 import { strings } from "@notesnook/intl";
+import useMobile from "../hooks/use-mobile";
 
 export type PromptDialogProps = BaseDialogProps<undefined | string> & {
   title: string;
   description?: string;
   defaultValue?: string;
+  /** Hide what is typed, for passwords. */
+  password?: boolean;
+  /** Keep short tree prompts visible above the mobile keyboard. */
+  compact?: boolean;
+  submitText?: string;
 };
 
 export const PromptDialog = DialogManager.register(function PromptDialog(
   props: PromptDialogProps
 ) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const isMobile = useMobile();
   return (
     <Dialog
       isOpen={true}
       title={props.title}
       description={props.description}
+      sx={
+        props.compact && isMobile
+          ? {
+              position: "absolute",
+              top: "max(12px, env(safe-area-inset-top))",
+              left: "12px",
+              right: "12px",
+              width: "auto",
+              height: "auto",
+              maxHeight: "calc(100dvh - 24px)",
+              "& button": { minHeight: "44px" }
+            }
+          : undefined
+      }
       onClose={() => props.onClose(props.defaultValue)}
       positiveButton={{
-        text: strings.submit(),
+        text: props.submitText || strings.submit(),
         onClick: () => props.onClose(inputRef.current?.value || "")
       }}
       negativeButton={{
@@ -51,6 +72,13 @@ export const PromptDialog = DialogManager.register(function PromptDialog(
       <Field
         inputRef={inputRef}
         defaultValue={props.defaultValue}
+        type={props.password ? "password" : undefined}
+        aria-label={props.title}
+        styles={
+          props.compact && isMobile
+            ? { input: { fontSize: "16px", minHeight: "44px" } }
+            : undefined
+        }
         autoFocus
         onKeyUp={(e) => {
           if (e.key == "Enter") props.onClose(inputRef.current?.value || "");

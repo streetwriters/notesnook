@@ -17,15 +17,12 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { getCurrentHash, getCurrentPath, makeURL } from "./navigation";
-import Config from "./utils/config";
 import type { AuthProps } from "./views/auth";
 import {
   initializeFeatureChecks,
   isFeatureSupported
 } from "./utils/feature-check";
 import { initializeLogger, logger } from "./utils/logger";
-import { shouldShowWrapped } from "./utils/should-show-wrapped";
 
 type Route<TProps = null> = {
   component: () => Promise<{
@@ -105,73 +102,19 @@ const routes = {
   default: { component: () => import("./app"), props: null }
 } as const;
 
-const sessionExpiryExceptions: Routes[] = [
-  "/payments",
-  "/recover",
-  "/account/recovery",
-  "/sessionexpired",
-  "/login/mfa/code",
-  "/login/mfa/select",
-  "/login/password"
-];
-
 function getRoute(): RouteWithPath<AuthProps> | RouteWithPath {
-  let path = getCurrentPath() as Routes;
-  // logger.info(`Getting route for path: ${path}`);
-
-  const isAccountRecovery = isAccountRecoveryRoute(path);
-  if (isAccountRecovery) path = "/account/recovery";
-
-  const signup = redirectToRegistration(path);
-  const sessionExpired = isSessionExpired(path);
-  const fallback = fallbackRoute();
-  const route = (
-    routes[path] ? { route: routes[path], path } : null
-  ) as RouteWithPath<AuthProps> | null;
-
-  if (route?.path === "/wrapped" && !shouldShowWrapped())
-    return {
-      route: routes.default,
-      path: "default"
-    };
-
-  return signup || sessionExpired || route || fallback;
-}
-
-function isAccountRecoveryRoute(path: Routes): boolean {
-  return path.startsWith("/account/recovery");
+  // Appojournal is local-only: there are no account, login, signup or
+  // payment pages, so every path opens the journal itself.
+  return fallbackRoute();
 }
 
 function fallbackRoute(): RouteWithPath {
   return { route: routes.default, path: "default" };
 }
 
-function redirectToRegistration(path: Routes): RouteWithPath<AuthProps> | null {
-  if (!IS_TESTING && !shouldSkipInitiation() && !routes[path]) {
-    window.history.replaceState({}, "", makeURL("/signup", getCurrentHash()));
-    return { route: routes["/signup"], path: "/signup" };
-  }
-  return null;
-}
-
-function isSessionExpired(path: Routes): RouteWithPath<AuthProps> | null {
-  const isSessionExpired = Config.get("sessionExpired", false);
-  if (isSessionExpired && !sessionExpiryExceptions.includes(path)) {
-    // logger.info(`User session has expired. Routing to /sessionexpired`);
-
-    window.history.replaceState(
-      {},
-      "",
-      makeURL("/sessionexpired", getCurrentHash())
-    );
-    return { route: routes["/sessionexpired"], path: "/sessionexpired" };
-  }
-  return null;
-}
-
 function checkPrerequisites() {
   if (!window.isSecureContext)
-    throw new Error("Please run Notesnook in a secure (https) context.");
+    throw new Error("Please run Appojournal in a secure (https) context.");
   if (!navigator.locks)
     throw new Error("Your browser does not support the Web Locks API.");
   if (!crypto.subtle)
@@ -194,17 +137,11 @@ export async function init() {
     initializeLogger()
   ]);
 
-  const persistence = isAccountRecoveryRoute(path)
-    ? ("memory" as const)
-    : ("db" as const);
+  const persistence = "db" as const;
 
   logger.info(
     `Initializing key store with persistence: ${persistence} for path: ${path}`
   );
 
   return { Component, path, props: route.props, persistence };
-}
-
-function shouldSkipInitiation() {
-  return IS_THEME_BUILDER || localStorage.getItem("skipInitiation") || false;
 }

@@ -23,6 +23,7 @@ import { FileStorage, FileStorageAccessor } from "../database/fs.js";
 import { Notebooks } from "../collections/notebooks.js";
 import Trash from "../collections/trash.js";
 import Sync, { SyncOptions } from "./sync/index.js";
+import { AppoSync } from "./appo-sync/index.js";
 import { Tags } from "../collections/tags.js";
 import { Colors } from "../collections/colors.js";
 import Vault from "./vault.js";
@@ -103,6 +104,8 @@ type Options = {
   compressor: () => Promise<ICompressor>;
   maxNoteVersions: () => Promise<number | undefined>;
   batchSize: number;
+  /** Name of the SQLite database. Appojournal keeps one per journal. */
+  databaseName?: string;
 };
 
 // const DIFFERENCE_THRESHOLD = 20 * 1000;
@@ -290,6 +293,8 @@ class Database {
 
   user = new UserManager(this);
   syncer = new Sync(this);
+  /** Optional end-to-end encrypted online sync (Appojournal server). */
+  appoSync = new AppoSync(this);
   vault = new Vault(this);
   lookup = new Lookup(this);
   backup = new Backup(this);
@@ -360,7 +365,7 @@ class Database {
     await initializeDatabase(
       this.sql().withTables(),
       new NNMigrationProvider(),
-      "notesnook"
+      this.options.databaseName || "notesnook"
     );
     await this.onInit(this.sql() as unknown as Kysely<RawDatabaseSchema>);
     await this.initCollections();
@@ -412,11 +417,14 @@ class Database {
       this.disconnectSSE();
     });
 
-    this._sql = (await createDatabase<RawDatabaseSchema>("notesnook", {
-      ...this.options.sqliteOptions,
-      migrationProvider: new NNMigrationProvider(),
-      onInit: (db) => this.onInit(db)
-    })) as unknown as Kysely<DatabaseSchema>;
+    this._sql = (await createDatabase<RawDatabaseSchema>(
+      this.options.databaseName || "notesnook",
+      {
+        ...this.options.sqliteOptions,
+        migrationProvider: new NNMigrationProvider(),
+        onInit: (db) => this.onInit(db)
+      }
+    )) as unknown as Kysely<DatabaseSchema>;
     this.databaseReady.resolve(this._sql);
 
     await this.sanitizer.init();
@@ -571,8 +579,13 @@ class Database {
     return this.kv().write("lastSynced", lastSynced);
   }
 
-  sync(options: SyncOptions) {
-    return this.syncer.start(options);
+  /**
+   * Appojournal syncs only with its own server, and only when the user
+   * chose online mode. In local-only mode this does nothing.
+   */
+  async sync(options: SyncOptions) {
+    if (!(await this.appoSync.isLoggedIn())) return true;
+    return this.appoSync.sync(options);
   }
 
   hasUnsyncedChanges() {

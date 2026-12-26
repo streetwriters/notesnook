@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Crea account · Appojournal</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; background: #eef3f8; color: #17324d; font: 16px/1.5 system-ui,sans-serif }
+    main { max-width: 500px; margin: 24px auto; padding: 16px }
+    section { padding: 24px; background: white; border-radius: 16px }
+    header { font-size: clamp(32px,8vw,56px); font-weight: 850; line-height: 1.1; margin-bottom: 20px }
+    h1 { font-size: 1.6rem; line-height: 1.2 }
+    label { display: block; font-weight: 600; margin-top: 16px }
+    input:not([type=checkbox]), button, .link { width: 100%; min-height: 46px; border-radius: 8px; font: inherit }
+    input:not([type=checkbox]) { padding: 8px 12px; border: 1px solid #71869b }
+    button, .link { display: block; text-align: center; margin-top: 16px; padding: 10px; background: #096958; color: white; border: 0; cursor: pointer; text-decoration: none }
+    button:disabled { opacity: .6; cursor: wait }
+    #key { padding: 12px; background: #eef3f8; overflow-wrap: anywhere; font-family: monospace; user-select: all }
+    [hidden] { display: none !important }
+    @media(max-width:480px) { main { margin: 0 auto; padding: 12px } section { padding: 18px } }
+  </style>
+  <script type="module" src="/hq-first-access.js"></script>
+</head>
+<body><main>
+  <header>Appojournal v__APPO_VERSION__</header>
+  <section>
+    <h1>Registrati</h1>
+    <p id="intro">Usa la tua email come nome utente. Riceverai un link di conferma e la chiave di recupero. Proteggi la casella perché la chiave permette di recuperare i quaderni.</p>
+    <form id="registration">
+      <label for="email">Nome utente (email)</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="password">Password (almeno 10 caratteri)</label>
+      <input id="password" type="password" autocomplete="new-password" minlength="10" required>
+      <label><input id="show" type="checkbox"> Mostra password</label>
+      <button id="create-button">Registrati</button>
+    </form>
+    <a class="link" id="open" href="/hq" hidden>Accedi al pannello</a>
+    <p id="message" role="status" aria-live="polite"></p>
+    <p><a href="/hq">Torna al pannello</a></p>
+  </section>
+</main></body>
+</html>

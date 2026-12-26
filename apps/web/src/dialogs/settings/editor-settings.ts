@@ -156,6 +156,21 @@ export const EditorSettings: SettingsGroup[] = [
             toggle: () => useSettingStore.getState().toggleFontLigatures()
           }
         ]
+      },
+      {
+        key: "journal-timestamps",
+        title: "Data e ora",
+        description:
+          "Aggiunge data e ora alla fine della riga quando vai a capo, per esempio [19 dic 2026, 08:46].",
+        onStateChange: (listener) =>
+          useSettingStore.subscribe((c) => c.journalTimestamps, listener),
+        components: [
+          {
+            type: "toggle",
+            isToggled: () => useSettingStore.getState().journalTimestamps,
+            toggle: () => useSettingStore.getState().toggleJournalTimestamps()
+          }
+        ]
       }
     ]
   },

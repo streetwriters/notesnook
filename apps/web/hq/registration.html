@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Attiva account · Appojournal</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; background: #eef3f8; color: #17324d; font: 16px/1.5 system-ui, sans-serif; }
+      main { max-width: 500px; margin: 32px auto; padding: 16px; }
+      section { background: white; border-radius: 16px; padding: 24px; box-shadow: 0 2px 12px #17324d18; }
+      h1 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 12px; }
+      .version { font-size: clamp(32px, 8vw, 56px); font-weight: 850; line-height: 1.1; margin: 0 0 20px; }
+      label { display: block; font-weight: 600; margin-top: 16px; }
+      input:not([type=checkbox]), button, .link { width: 100%; min-height: 46px; border-radius: 8px; font: inherit; }
+      input:not([type=checkbox]) { padding: 8px 12px; border: 1px solid #71869b; }
+      button, .link { display: block; text-align: center; margin-top: 16px; padding: 10px; background: #096958; color: white; border: 0; cursor: pointer; }
+      button:disabled { opacity: .6; cursor: wait; }
+      .link { text-decoration: none; }
+      #key { padding: 12px; background: #eef3f8; overflow-wrap: anywhere; font-family: monospace; user-select: all; }
+      [hidden] { display: none !important; }
+      @media (max-width: 480px) { main { margin: 0 auto; padding: 12px; } section { padding: 18px; } }
+    </style>
+    <script type="module" src="/hq-registration-v1.js"></script>
+  </head>
+  <body>
+    <main>
+      <header class="version">Appojournal v__APPO_VERSION__</header>
+      <section>
+        <h1>Attiva il tuo account</h1>
+        <p>Verifica l’email invitata e scegli la password per i tuoi quaderni cifrati.</p>
+        <form id="registration">
+          <label for="email">Email</label>
+          <input id="email" type="email" autocomplete="username" required />
+          <button id="send-code" type="button">Invia codice di verifica</button>
+          <label for="code">Codice ricevuto</label>
+          <input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required />
+          <label for="password">Password personale</label>
+          <input id="password" type="password" autocomplete="new-password" minlength="10" required />
+          <label for="repeat">Ripeti la password</label>
+          <input id="repeat" type="password" autocomplete="new-password" minlength="10" required />
+          <button id="submit" type="submit">Crea account</button>
+        </form>
+        <div id="recovery" hidden>
+          <h2>Conserva la chiave di recupero</h2>
+          <p>Questa chiave serve per recuperare l’accesso ai quaderni cifrati se dimentichi la password.</p>
+          <p id="key"></p>
+          <button id="download-key" type="button">Scarica la chiave</button>
+          <label><input id="saved" type="checkbox" /> Ho conservato la chiave</label>
+          <a class="link" id="open-app" href="/hq?app=1" hidden>Accedi al diario</a>
+        </div>
+        <p id="message" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Gestione utenti · HQ Digireale</title>
+    <link rel="icon" href="/favicon.svg" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f4f6fa;
+        color: #172d45;
+        font: 16px/1.5 system-ui, sans-serif;
+      }
+      header {
+        background: #102a43;
+        color: white;
+        position: sticky;
+        top: 0;
+        z-index: 2;
+      }
+      nav,
+      main {
+        max-width: 1040px;
+        margin: auto;
+        padding: 20px 5%;
+      }
+      nav,
+      .line,
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      nav strong {
+        font-size: 19px;
+        letter-spacing: -0.4px;
+      }
+      nav a {
+        color: white;
+        text-decoration: none;
+        font-size: 14px;
+      }
+      nav span {
+        color: #8fddc8;
+        margin-right: 8px;
+      }
+      #release-label {
+        display: inline-block;
+        margin-top: 4px;
+        padding: 2px 9px;
+        border: 1px solid #6c9eac;
+        border-radius: 20px;
+        color: #b8efdf;
+        font-size: clamp(32px, 8vw, 56px);
+        line-height: 1.1;
+        font-weight: 850;
+      }
+      #invite-card {
+        scroll-margin-top: 120px;
+      }
+      #invite-form input {
+        width: 100%;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+      #users-message, #invite-message {
+        color: #435b72;
+        overflow-wrap: anywhere;
+      }
+      @media (max-width: 560px) {
+        nav, main { padding-left: 14px; padding-right: 14px; }
+        main { padding-top: 24px; }
+        .row { padding: 14px; }
+        .actions button { min-height: 42px; }
+      }
+      h1 {
+        font-size: clamp(28px, 5vw, 36px);
+        line-height: 1.15;
+        letter-spacing: -1px;
+        margin: 0 0 12px;
+      }
+      p,
+      small {
+        color: #51667c;
+      }
+      p {
+        margin: 0 0 20px;
+      }
+      main {
+        padding-top: clamp(40px, 8vh, 92px);
+      }
+      input,
+      button,
+      select {
+        font: inherit;
+        border: 1px solid #c7d2df;
+        padding: 11px 14px;
+        border-radius: 9px;
+        color: inherit;
+        background: white;
+      }
+      button {
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 14px;
+      }
+      button:hover {
+        border-color: #087560;
+      }
+      button:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+      .primary {
+        color: white;
+        background: #096958;
+        border-color: #096958;
+      }
+      .primary:hover {
+        background: #064f44;
+      }
+      .card {
+        background: white;
+        border: 1px solid #dfe5ec;
+        border-radius: 18px;
+        box-shadow: 0 8px 26px #102a4309;
+      }
+      form {
+        max-width: 450px;
+        margin: auto;
+        padding: clamp(22px, 5vw, 38px);
+      }
+      label {
+        display: block;
+        font-weight: 600;
+        font-size: 14px;
+        margin: 16px 0 6px;
+      }
+      form input,
+      form button {
+        width: 100%;
+      }
+      form button {
+        margin-top: 24px;
+        padding: 14px;
+      }
+      #tools {
+        margin: 22px 0 15px;
+      }
+      #search {
+        flex: 1;
+        min-width: 170px;
+      }
+      .row {
+        padding: 20px;
+        border-bottom: 1px solid #e6ebf0;
+      }
+      .row:last-child {
+        border: 0;
+      }
+      .row b {
+        overflow-wrap: anywhere;
+        display: block;
+      }
+      .row div:first-child {
+        min-width: 0;
+        flex: 1 1 200px;
+      }
+      .badge {
+        font-size: 13px;
+        font-weight: 600;
+        color: #12654d;
+        background: #e4f6ec;
+        border-radius: 18px;
+        padding: 5px 12px;
+      }
+      .pending {
+        background: #fff1cf;
+        color: #875900;
+      }
+      .suspended {
+        background: #fce7e7;
+        color: #9c3333;
+      }
+      #message {
+        max-width: 620px;
+        margin: 14px auto;
+        text-align: center;
+        color: #932828;
+      }
+      #summary {
+        margin: 14px 0;
+        color: #51667c;
+      }
+      .danger {
+        color: #a82929;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 3px solid #7ac7bd;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      fieldset {
+        border: 0;
+        margin: 0;
+        padding: 0;
+        min-width: 0;
+      }
+      #forgot,
+      #back {
+        margin-top: 12px;
+      }
+    </style>
+    <script type="module" src="/hq-admin.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <div>
+          <strong><span>HQ</span> Digireale</strong>
+          <div id="release-label">Appojournal v__APPO_VERSION__</div>
+        </div>
+        <div class="line">
+          <a href="/hq?app=1">Apri il diario ↗</a
+          ><button id="logout" hidden style="color: #102a43">Esci</button>
+        </div>
+      </nav>
+    </header>
+    <main>
+      <form class="card" id="login" hidden>
+        <h1>Gestione utenti</h1>
+        <p>Accedi con il tuo account amministratore.</p>
+        <label for="email">Email</label
+        ><input id="email" type="email" autocomplete="username" required />
+        <label for="password">Password</label
+        ><input
+          id="password"
+          type="password"
+          autocomplete="current-password"
+          required
+        />
+        <button class="primary" id="submit">Accedi al pannello</button>
+        <button type="button" id="forgot">Password dimenticata?</button>
+        <p><a href="/hq-first-access">Registrati</a></p>
+      </form>
+      <div id="message" role="alert"></div>
+      <section id="panel" hidden>
+        <div class="line">
+          <h1>Gestione utenti</h1>
+          <div class="actions">
+            <button id="add-user" type="button" class="primary">Aggiungi utente</button>
+            <button id="refresh" type="button">Aggiorna elenco</button>
+          </div>
+        </div>
+        <p>
+          Approva gli account, gestisci l’accesso e invia agli utenti il collegamento
+          per recuperare la password.
+        </p>
+        <div class="card" id="invite-card" style="padding:20px;margin:16px 0">
+          <h2 style="margin-top:0">Aggiungi utente</h2>
+          <p>Invita una persona tramite email. Dopo la verifica dell’indirizzo potrà accedere con la propria password.</p>
+          <form id="invite-form" style="max-width:none;padding:0">
+            <label for="invite-email">Email del nuovo utente</label>
+            <input id="invite-email" type="email" autocomplete="email" placeholder="nome@esempio.it" required />
+            <button class="primary" id="invite-submit" type="submit">Aggiungi e invia invito</button>
+          </form>
+          <p id="invite-message" role="status" aria-live="polite"></p>
+          <div id="invite-list"></div>
+        </div>
+        <div id="summary" aria-live="polite"></div>
+        <p id="users-message" role="status" aria-live="polite"></p>
+        <div class="line" id="tools">
+          <input
+            type="search"
+            id="search"
+            aria-label="Cerca per email"
+            placeholder="Cerca per email"
+          /><select id="filter" aria-label="Filtra per stato">
+            <option value="">Tutti gli stati</option>
+            <option value="pending">In attesa</option>
+            <option value="active">Attivi</option>
+            <option value="suspended">Sospesi</option>
+          </select>
+        </div>
+        <div class="card" id="rows"></div>
+        <div class="card" style="margin-top:24px;padding:20px">
+          <h2>Backup dei quaderni</h2>
+          <p>Le copie contengono i dati cifrati degli account. Il download viene ulteriormente cifrato sul dispositivo.</p>
+          <form id="backup-settings" style="max-width:none;padding:0">
+            <label><input id="backup-enabled" type="checkbox" style="width:auto" /> Backup automatici</label>
+            <label for="backup-interval">Frequenza</label>
+            <select id="backup-interval">
+              <option value="1">Ogni ora</option><option value="5">Ogni 5 ore</option><option value="6">Ogni 6 ore</option>
+              <option value="12">Ogni 12 ore</option><option value="24">Ogni giorno</option>
+              <option value="168">Ogni settimana</option>
+            </select>
+            <label for="backup-count">Copie da conservare</label>
+            <input id="backup-count" type="number" min="1" max="30" required />
+            <button class="primary" type="submit">Salva impostazioni</button>
+          </form>
+          <p id="backup-status" role="status"></p>
+          <button id="backup-create" type="button">Crea backup adesso</button>
+          <h3>Backup disponibili</h3>
+          <p>Nome dei file in formato giorno-mese-anno-ore-minuti (ora italiana). La copia viene cifrata al download.</p>
+          <div id="backup-list" aria-live="polite"></div>
+          <form id="backup-download" style="max-width:none;padding:0">
+            <select id="backup-run" hidden></select>
+            <p id="backup-selected">Seleziona un backup da scaricare.</p>
+            <label for="backup-password">Password per cifrare il download</label>
+            <input id="backup-password" type="password" minlength="12" autocomplete="new-password" required />
+            <label for="backup-confirm">Conferma password</label>
+            <input id="backup-confirm" type="password" minlength="12" autocomplete="new-password" required />
+            <p>Conserva questa password. Serve per aprire il file scaricato.</p>
+            <button class="primary" id="backup-submit" type="submit">Scarica backup cifrato</button>
+          </form>
+          <p id="backup-message" role="status"></p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
