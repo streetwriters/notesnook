@@ -21,24 +21,28 @@ import { Tag, VirtualizedGrouping } from "@notesnook/core";
 import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
 import React, { useEffect } from "react";
-import { TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Platform, TextInput, View } from "react-native";
 import { DatabaseLogger, db } from "../../common/database";
 import { useDBItem, useTotalNotes } from "../../hooks/use-db-item";
 import { TaggedNotes } from "../../screens/notes/tagged";
+import { presentDialog } from "../dialog/functions";
 import Navigation from "../../services/navigation";
 import useNavigationStore from "../../stores/use-navigation-store";
-import { useTags } from "../../stores/use-tag-store";
-import { AppFontSize, defaultBorderRadius } from "../../utils/size";
-import { DefaultAppStyles } from "../../utils/styles";
+import { useTags, useTagStore } from "../../stores/use-tag-store";
+import { AppFontSize } from "../../utils/size";
 import { Properties } from "../properties";
 import AppIcon from "../ui/AppIcon";
 import { Pressable } from "../ui/pressable";
 import Paragraph from "../ui/typography/paragraph";
 import { SideMenuHeader } from "./side-menu-header";
 import { SideMenuListEmpty } from "./side-menu-list-empty";
+import { SideMenuSortButton } from "./sort-button";
 import { useSideMenuTagsSelectionStore } from "./stores";
 import { LegendList, LegendListRenderItemProps } from "@legendapp/list";
 import { useRelationStore } from "../../stores/use-relation-store";
+import { Radius, Spacing } from "../../common/design/spacing";
+import { createFormRef, validators } from "../ui/input/form-input";
+import { ToastManager } from "../../services/event-manager";
 
 const TagItem = (props: {
   tags: VirtualizedGrouping<Tag>;
@@ -67,28 +71,38 @@ const TagItem = (props: {
   return (
     <View
       style={{
-        minHeight: 35,
-        justifyContent: "center",
-        paddingHorizontal: DefaultAppStyles.GAP,
-        marginTop:
-          (props.id as number) === 0 ? DefaultAppStyles.GAP_VERTICAL : 2
+        paddingHorizontal: Spacing.LEVEL_2
       }}
     >
       {item ? (
         <Pressable
-          type={isSelected || isFocused ? "selected" : "transparent"}
+          type={isFocused || isSelected ? "selected" : "transparent"}
           onLongPress={() => {
             Properties.present(item, false, [
               {
                 id: "select",
-                title: strings.select() + " " + strings.dataTypes["tag"](),
-                icon: "checkbox-outline",
+                title: strings.select(),
+                icon: "check-square",
+                checkedState: {
+                  subscribe: useSideMenuTagsSelectionStore.subscribe,
+                  get: () => {
+                    const s = useSideMenuTagsSelectionStore.getState();
+                    return !!s.enabled && s.selection[item.id] === "selected";
+                  }
+                },
                 onPress: () => {
                   const store = useSideMenuTagsSelectionStore;
-                  store.setState({
-                    enabled: true,
-                    selection: {}
-                  });
+                  const s = store.getState();
+                  if (s.enabled && s.selection[item.id] === "selected") {
+                    s.markAs(item, "deselected");
+                    if (store.getState().getSelectedItemIds().length === 0) {
+                      store.setState({ enabled: false });
+                    }
+                    return;
+                  }
+                  if (!s.enabled) {
+                    store.setState({ enabled: true, selection: {} });
+                  }
                   store.getState().markAs(item, "selected");
                 }
               }
@@ -118,31 +132,26 @@ const TagItem = (props: {
             width: "100%",
             alignItems: "center",
             flexDirection: "row",
-            borderRadius: defaultBorderRadius,
-            paddingRight: DefaultAppStyles.GAP_SMALL
+            borderRadius: Radius.XS,
+            paddingHorizontal: Spacing.LEVEL_1,
+            paddingVertical: Spacing.LEVEL_1,
+            marginBottom: Spacing.LEVEL_0
           }}
         >
           <View
             style={{
               flexDirection: "row",
               alignItems: "center",
-              flexShrink: 1
+              flexShrink: 1,
+              gap: Spacing.LEVEL_1
             }}
           >
-            <View
-              style={{
-                width: 32,
-                height: 32,
-                justifyContent: "center",
-                alignItems: "center"
-              }}
-            >
-              <AppIcon
-                size={AppFontSize.md}
-                color={isFocused ? colors.selected.icon : colors.primary.icon}
-                name="pound"
-              />
-            </View>
+            <AppIcon
+              size={16}
+              color={isFocused ? colors.selected.icon : colors.primary.icon}
+              name="shopping-mode"
+              iconFamily="notesnook"
+            />
 
             <Paragraph
               color={
@@ -158,29 +167,28 @@ const TagItem = (props: {
           </View>
 
           {enabled ? (
-            <View
-              style={{
-                width: 22,
-                height: 22,
-                justifyContent: "center",
-                alignItems: "center"
-              }}
-            >
-              <AppIcon
-                name={
-                  isSelected ? "checkbox-outline" : "checkbox-blank-outline"
-                }
-                color={isSelected ? colors.selected.icon : colors.primary.icon}
-              />
-            </View>
+            <AppIcon
+              name={isSelected ? "checkbox" : "box-empty"}
+              iconFamily="notesnook"
+              size={16}
+              color={
+                isSelected
+                  ? [colors.selected.accent, colors.selected.accentForeground]
+                  : colors.primary.icon
+              }
+            />
           ) : (
             <>
-              {item?.id && totalNotes.totalNotes?.(item?.id) ? (
+              {item?.id && totalNotes.totalNotes?.(item?.id) !== undefined ? (
                 <Paragraph
-                  size={AppFontSize.xxs}
-                  color={colors.secondary.paragraph}
+                  fontSize="XS"
+                  color={
+                    isFocused
+                      ? colors.selected.paragraph
+                      : colors.primary.paragraph
+                  }
                   style={{
-                    marginLeft: DefaultAppStyles.GAP_SMALL
+                    marginLeft: Spacing.LEVEL_1
                   }}
                 >
                   {totalNotes.totalNotes(item?.id)}
@@ -189,7 +197,11 @@ const TagItem = (props: {
             </>
           )}
         </Pressable>
-      ) : null}
+      ) : (
+        <View style={{ padding: Spacing.LEVEL_1 }}>
+          <Paragraph size={AppFontSize.sm}> </Paragraph>
+        </View>
+      )}
     </View>
   );
 };
@@ -215,6 +227,7 @@ export const SideMenuTags = () => {
 
         if (allSelected) {
           useSideMenuTagsSelectionStore.getState().setSelection({});
+          useSideMenuTagsSelectionStore.setState({ enabled: false });
         } else {
           useSideMenuTagsSelectionStore.getState().setSelection(
             tags.reduce((acc: any, tag) => {
@@ -241,6 +254,47 @@ export const SideMenuTags = () => {
     setLoading(false);
   }, [tags]);
 
+  const onPressAddTag = React.useCallback(() => {
+    presentDialog({
+      title: strings.addTag(),
+      form: {
+        formRef: createFormRef({
+          title: ""
+        }),
+        items: [
+          {
+            label: strings.enterTitle(),
+            name: "title",
+            placeholder: strings.tagTitlePlaceholder(),
+            ref: React.createRef(),
+            validators: [validators.required(strings.titleIsRequired())],
+            inputProps: {
+              autoCapitalize: "none"
+            }
+          }
+        ],
+        onFormSubmit: async (form) => {
+          try {
+            if (!form.validate()) return false;
+            await db.tags.add({
+              title: form.getValue("title").trim()
+            });
+            useTagStore.getState().refresh();
+            ToastManager.show({
+              message: strings.actions.created.tag(1),
+              type: "success"
+            });
+            return true;
+          } catch (e) {
+            form.setError("title", (e as Error).message);
+            return false;
+          }
+        }
+      },
+      positiveText: strings.add()
+    });
+  }, []);
+
   useEffect(() => {
     if (!isLoading) {
       updateTags();
@@ -254,73 +308,112 @@ export const SideMenuTags = () => {
     [filteredTags]
   );
   return (
-    <View
-      style={{
-        width: "100%",
-        height: "100%"
-      }}
+    <KeyboardAvoidingView
+      style={{ height: "100%" }}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      keyboardVerticalOffset={Platform.OS === "android" ? 64 : 0}
     >
       {!tags || tags?.placeholders.length === 0 ? (
         <SideMenuListEmpty
-          placeholder={strings.emptyPlaceholders("tag")}
+          placeholderTitle={strings.noTagsYet()}
+          placeholderBody={strings.tagsEmptyBody()}
+          placeholderButtonTitle={strings.addTag()}
+          onPressPlaceholderButton={onPressAddTag}
           isLoading={loading}
         />
       ) : (
         <>
           <LegendList
+            style={{ flex: 1 }}
             data={filteredTags?.placeholders || []}
             extraData={filteredTags}
             bounces={false}
+            keyboardShouldPersistTaps="handled"
             estimatedItemSize={35}
             bouncesZoom={false}
             overScrollMode="never"
+            contentContainerStyle={
+              !filteredTags?.placeholders.length && lastQuery.current
+                ? { flexGrow: 1 }
+                : undefined
+            }
             ListHeaderComponent={
               <View
                 style={{
                   backgroundColor: colors.primary.background,
-                  paddingTop: DefaultAppStyles.GAP_VERTICAL
+                  paddingBottom: Spacing.LEVEL_3
                 }}
               >
                 <SideMenuHeader />
               </View>
             }
+            ListEmptyComponent={
+              lastQuery.current ? (
+                <View
+                  style={{
+                    flex: 1,
+                    justifyContent: "center",
+                    alignItems: "center",
+                    paddingHorizontal: Spacing.LEVEL_3
+                  }}
+                >
+                  <Paragraph
+                    fontSize="SM"
+                    color={colors.primary.paragraph}
+                    style={{ textAlign: "center" }}
+                  >
+                    {strings.noResultsForSearch(lastQuery.current.trim())}
+                  </Paragraph>
+                </View>
+              ) : null
+            }
             renderItem={renderItem}
           />
           <View
             style={{
-              width: "100%",
-              paddingHorizontal: DefaultAppStyles.GAP,
-              backgroundColor: colors.primary.background,
-              borderTopColor: colors.primary.border,
-              borderTopWidth: 1,
-              paddingVertical: DefaultAppStyles.GAP_VERTICAL
+              borderTopColor: colors.primary.separator,
+              borderTopWidth: 1
             }}
           >
-            <TextInput
-              placeholder={strings.filterTags()}
+            <View
               style={{
-                fontFamily: "Inter-Regular",
-                fontSize: AppFontSize.xs,
-                paddingTop: 0,
-                paddingBottom: 0
+                width: "100%",
+                backgroundColor: colors.primary.background,
+                paddingHorizontal: Spacing.LEVEL_2,
+                paddingVertical: Spacing.LEVEL_2,
+                flexDirection: "row",
+                justifyContent: "space-between"
               }}
-              cursorColor={colors.primary.accent}
-              onChangeText={async (value) => {
-                searchTimer.current && clearTimeout(searchTimer.current);
-                searchTimer.current = setTimeout(async () => {
-                  try {
-                    lastQuery.current = value;
-                    updateTags();
-                  } catch (e) {
-                    DatabaseLogger.error(e);
-                  }
-                }, 100);
-              }}
-              placeholderTextColor={colors.primary.placeholder}
-            />
+            >
+              <TextInput
+                placeholder={strings.filterTags()}
+                style={{
+                  fontFamily: "Inter-Regular",
+                  fontSize: AppFontSize.sm,
+                  color: colors.primary.paragraph,
+                  paddingTop: 0,
+                  paddingBottom: 0
+                }}
+                cursorColor={colors.primary.accent}
+                onChangeText={async (value) => {
+                  searchTimer.current && clearTimeout(searchTimer.current);
+                  searchTimer.current = setTimeout(async () => {
+                    try {
+                      lastQuery.current = value;
+                      updateTags();
+                    } catch (e) {
+                      DatabaseLogger.error(e);
+                    }
+                  }, 100);
+                }}
+                placeholderTextColor={colors.primary.placeholder}
+              />
+
+              <SideMenuSortButton type="tag" />
+            </View>
           </View>
         </>
       )}
-    </View>
+    </KeyboardAvoidingView>
   );
 };

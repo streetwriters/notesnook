@@ -29,11 +29,11 @@ import { TreeItem } from "../../stores/create-notebook-tree-stores";
 import useNavigationStore from "../../stores/use-navigation-store";
 import { useNotebooks } from "../../stores/use-notebook-store";
 import { AppFontSize } from "../../utils/size";
-import { DefaultAppStyles } from "../../utils/styles";
 import { Properties } from "../properties";
 import { NotebookItem } from "./notebook-item";
 import { SideMenuHeader } from "./side-menu-header";
 import { SideMenuListEmpty } from "./side-menu-list-empty";
+import { SideMenuSortButton } from "./sort-button";
 import {
   useSideMenuNotebookExpandedStore,
   useSideMenuNotebookSelectionStore,
@@ -41,6 +41,10 @@ import {
 } from "./stores";
 import { LegendList } from "@legendapp/list";
 import { useRelationStore } from "../../stores/use-relation-store";
+import { AddNotebookSheet } from "../sheets/add-notebook";
+import { Spacing } from "../../common/design/spacing";
+import Paragraph from "../ui/typography/paragraph";
+import { KeyboardAvoidingView, Platform } from "react-native";
 useSideMenuNotebookSelectionStore.setState({
   multiSelect: true
 });
@@ -53,7 +57,7 @@ export const SideMenuNotebooks = () => {
   const [filteredNotebooks, setFilteredNotebooks] = React.useState(notebooks);
   const searchTimer = React.useRef<NodeJS.Timeout>(undefined);
   const lastQuery = React.useRef<string>(undefined);
-  const updater = useRelationStore(state => state.updater);
+  const updater = useRelationStore((state) => state.updater);
   const loadRootNotebooks = React.useCallback(async () => {
     if (!filteredNotebooks) return;
     const _notebooks: Notebook[] = [];
@@ -81,7 +85,7 @@ export const SideMenuNotebooks = () => {
 
   useEffect(() => {
     updateNotebooks();
-  }, [updateNotebooks,updater]);
+  }, [updateNotebooks, updater]);
 
   useEffect(() => {
     (async () => {
@@ -106,7 +110,8 @@ export const SideMenuNotebooks = () => {
 
         if (allSelected) {
           useSideMenuNotebookSelectionStore.setState({
-            selection: {}
+            selection: {},
+            enabled: false
           });
           return;
         }
@@ -127,70 +132,112 @@ export const SideMenuNotebooks = () => {
     },
     []
   );
-
   return (
-    <View
-      style={{
-        height: "100%"
-      }}
+    <KeyboardAvoidingView
+      style={{ height: "100%" }}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      keyboardVerticalOffset={Platform.OS === "android" ? 64 : 0}
     >
       {!notebooks || notebooks.placeholders.length === 0 ? (
         <SideMenuListEmpty
-          placeholder={strings.emptyPlaceholders("notebook")}
+          placeholderTitle={strings.noNotebooksYet()}
+          placeholderBody={strings.notebooksEmptyBody()}
+          placeholderButtonTitle={strings.createNotebook()}
+          onPressPlaceholderButton={() => {
+            AddNotebookSheet.present();
+          }}
           isLoading={isLoading}
         />
       ) : (
         <>
           <LegendList
+            style={{ flex: 1 }}
             data={tree}
             bounces={false}
+            keyboardShouldPersistTaps="handled"
             bouncesZoom={false}
             overScrollMode="never"
             estimatedItemSize={30}
+            contentContainerStyle={
+              filteredNotebooks?.placeholders.length === 0 && lastQuery.current
+                ? { flexGrow: 1 }
+                : undefined
+            }
             ListHeaderComponent={
               <View
                 style={{
                   backgroundColor: colors.primary.background,
-                  paddingTop: DefaultAppStyles.GAP_VERTICAL
+                  paddingBottom: Spacing.LEVEL_3
                 }}
               >
                 <SideMenuHeader />
               </View>
             }
+            ListEmptyComponent={
+              filteredNotebooks?.placeholders.length === 0 &&
+              lastQuery.current ? (
+                <View
+                  style={{
+                    flex: 1,
+                    justifyContent: "center",
+                    alignItems: "center",
+                    paddingHorizontal: Spacing.LEVEL_3
+                  }}
+                >
+                  <Paragraph
+                    fontSize="SM"
+                    color={colors.primary.paragraph}
+                    style={{ textAlign: "center" }}
+                  >
+                    {strings.noResultsForSearch(lastQuery.current.trim())}
+                  </Paragraph>
+                </View>
+              ) : null
+            }
             renderItem={renderItem}
           />
+
           <View
             style={{
-              width: "100%",
-              paddingHorizontal: DefaultAppStyles.GAP,
-              backgroundColor: colors.primary.background,
-              borderTopColor: colors.primary.border,
-              borderTopWidth: 1,
-              paddingVertical: DefaultAppStyles.GAP_VERTICAL
+              borderTopColor: colors.primary.separator,
+              borderTopWidth: 1
             }}
           >
-            <TextInput
-              placeholder={strings.filterNotebooks()}
+            <View
               style={{
-                fontFamily: "Inter-Regular",
-                fontSize: AppFontSize.xs,
-                paddingTop: 0,
-                paddingBottom: 0
+                width: "100%",
+                backgroundColor: colors.primary.background,
+                paddingHorizontal: Spacing.LEVEL_2,
+                paddingVertical: Spacing.LEVEL_2,
+                flexDirection: "row",
+                justifyContent: "space-between"
               }}
-              cursorColor={colors.primary.accent}
-              onChangeText={async (value: string) => {
-                searchTimer.current && clearTimeout(searchTimer.current);
-                searchTimer.current = setTimeout(async () => {
-                  lastQuery.current = value;
-                  updateNotebooks();
-                }, 500);
-              }}
-              placeholderTextColor={colors.primary.placeholder}
-            />
+            >
+              <TextInput
+                placeholder={strings.filterNotebooks()}
+                style={{
+                  fontFamily: "Inter-Regular",
+                  fontSize: AppFontSize.sm,
+                  paddingTop: 0,
+                  paddingBottom: 0,
+                  color: colors.primary.paragraph
+                }}
+                cursorColor={colors.primary.accent}
+                onChangeText={async (value: string) => {
+                  searchTimer.current && clearTimeout(searchTimer.current);
+                  searchTimer.current = setTimeout(async () => {
+                    lastQuery.current = value;
+                    updateNotebooks();
+                  }, 500);
+                }}
+                placeholderTextColor={colors.primary.placeholder}
+              />
+              <SideMenuSortButton type="notebook" />
+            </View>
           </View>
         </>
       )}
-    </View>
+    </KeyboardAvoidingView>
   );
 };
 
@@ -235,8 +282,7 @@ const NotebookItemWrapper = React.memo(
     return (
       <View
         style={{
-          paddingHorizontal: DefaultAppStyles.GAP,
-          marginTop: index === 0 ? DefaultAppStyles.GAP_VERTICAL : 0
+          paddingHorizontal: Spacing.LEVEL_2
         }}
       >
         <NotebookItem
@@ -265,6 +311,7 @@ const NotebookItemWrapper = React.memo(
           selected={selected}
           selectionEnabled={selectionEnabled}
           selectionStore={useSideMenuNotebookSelectionStore}
+          canDisableSelectionMode
           onItemUpdate={onItemUpdate}
           focused={focused}
           onPress={() => {
@@ -275,14 +322,34 @@ const NotebookItemWrapper = React.memo(
             Properties.present(item.notebook, false, [
               {
                 id: "select",
-                title: strings.select() + " " + strings.dataTypes["notebook"](),
-                icon: "checkbox-outline",
+                title: strings.select(),
+                icon: "check-square",
+                checkedState: {
+                  subscribe: useSideMenuNotebookSelectionStore.subscribe,
+                  get: () => {
+                    const s = useSideMenuNotebookSelectionStore.getState();
+                    return (
+                      !!s.enabled &&
+                      s.selection[item.notebook.id] === "selected"
+                    );
+                  }
+                },
                 onPress: () => {
                   const store = useSideMenuNotebookSelectionStore;
-                  store.setState({
-                    enabled: true,
-                    selection: {}
-                  });
+                  const s = store.getState();
+                  if (
+                    s.enabled &&
+                    s.selection[item.notebook.id] === "selected"
+                  ) {
+                    s.markAs(item.notebook, "deselected");
+                    if (store.getState().getSelectedItemIds().length === 0) {
+                      store.setState({ enabled: false });
+                    }
+                    return;
+                  }
+                  if (!s.enabled) {
+                    store.setState({ enabled: true, selection: {} });
+                  }
                   store.getState().markAs(item.notebook, "selected");
                 }
               }

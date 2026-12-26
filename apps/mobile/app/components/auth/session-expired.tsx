@@ -34,21 +34,20 @@ import Sync from "../../services/sync";
 import { clearAllStores } from "../../stores";
 import { useUserStore } from "../../stores/use-user-store";
 import { eLoginSessionExpired, eUserLoggedIn } from "../../utils/events";
-import { AppFontSize } from "../../utils/size";
 import { sleep } from "../../utils/time";
 import { Dialog } from "../dialog";
 import BaseDialog from "../dialog/base-dialog";
 import { presentDialog } from "../dialog/functions";
 import SheetProvider from "../sheet-provider";
-import { Toast } from "../toast";
+import AppIcon from "../ui/AppIcon";
 import { Button } from "../ui/button";
-import { IconButton } from "../ui/icon-button";
+import CirclesBackground from "../ui/circles-background";
 import Heading from "../ui/typography/heading";
 import Paragraph from "../ui/typography/paragraph";
-import { LoginSteps, useLogin } from "./use-login";
+import { useLogin } from "./use-login";
 import { strings } from "@notesnook/intl";
 import { getObfuscatedEmail } from "../../utils/functions";
-import { DefaultAppStyles } from "../../utils/styles";
+import { Spacing } from "../../common/design/spacing";
 import FormInput, { validators } from "../ui/input/form-input";
 
 export const SessionExpired = () => {
@@ -133,6 +132,7 @@ export const SessionExpired = () => {
   return (
     visible && (
       <BaseDialog
+        toastContext="local"
         transparent={false}
         background={colors.primary.background}
         bounce={false}
@@ -156,96 +156,103 @@ export const SessionExpired = () => {
         <View
           style={{
             width: focused ? "100%" : "99.9%",
-            padding: DefaultAppStyles.GAP,
-            justifyContent: "center",
+            paddingHorizontal: Spacing.LEVEL_3,
+            paddingTop: Spacing.LEVEL_8,
+            gap: Spacing.LEVEL_6,
             flex: 1,
             backgroundColor: colors.primary.background
           }}
         >
-          <View
-            style={{
-              justifyContent: "center",
-              alignItems: "center",
-              width: "100%",
-              marginBottom: 20,
-              borderRadius: 10,
-              paddingVertical: 20
-            }}
-          >
-            <IconButton
-              style={{
-                width: 60,
-                height: 60
-              }}
-              name="alert"
-              color={colors.error.icon}
-              size={50}
-            />
-            <Heading size={AppFontSize.xxxl} color={colors.primary.heading}>
-              {strings.sessionExpired()}
-            </Heading>
-            <Paragraph
-              style={{
-                textAlign: "center"
-              }}
-            >
-              {strings.sessionExpiredDesc(
-                getObfuscatedEmail(formRef.current.getValue("email") as string)
-              )}
-            </Paragraph>
+          <View style={{ gap: Spacing.LEVEL_7, alignItems: "center" }}>
+            <CirclesBackground color={colors.error.icon}>
+              <AppIcon
+                name="warning"
+                iconFamily="notesnook"
+                size={20}
+                color={colors.static.white}
+              />
+            </CirclesBackground>
+
+            <View style={{ width: "100%", gap: Spacing.LEVEL_3 }}>
+              <View
+                style={{
+                  alignItems: "center",
+                  gap: Spacing.LEVEL_0_6
+                }}
+              >
+                <Heading
+                  fontSize="XL"
+                  lineHeight="100%"
+                  color={colors.primary.heading}
+                >
+                  {strings.sessionExpired()}
+                </Heading>
+                <Paragraph
+                  fontSize="SM"
+                  lineHeight="130%"
+                  color={colors.primary.paragraph}
+                  style={{
+                    textAlign: "center"
+                  }}
+                >
+                  {strings.sessionExpiredDesc(
+                    getObfuscatedEmail(
+                      formRef.current.getValue("email") as string
+                    )
+                  )}
+                </Paragraph>
+              </View>
+
+              <FormInput
+                fwdRef={passwordInputRef}
+                formRef={formRef}
+                name="password"
+                label={strings.enterYourPassword()}
+                validators={[validators.required(strings.passwordRequired())]}
+                returnKeyLabel={strings.done()}
+                returnKeyType="next"
+                secureTextEntry
+                autoComplete="password"
+                autoCapitalize="none"
+                autoCorrect={false}
+                placeholder={strings.password()}
+                onSubmitEditing={() => {
+                  login();
+                }}
+              />
+            </View>
           </View>
 
-          {step === LoginSteps.passwordAuth ? (
-            <FormInput
-              fwdRef={passwordInputRef}
-              formRef={formRef}
-              name="password"
-              validators={[validators.required(strings.passwordRequired())]}
-              returnKeyLabel={strings.done()}
-              returnKeyType="next"
-              secureTextEntry
-              autoComplete="password"
-              autoCapitalize="none"
-              autoCorrect={false}
-              placeholder={strings.password()}
-              onSubmitEditing={() => {
-                login();
+          <View style={{ gap: Spacing.LEVEL_2 }}>
+            <Button
+              style={{
+                width: "100%"
               }}
+              loading={loading}
+              onPress={() => login()}
+              type="accent"
+              title={loading ? null : strings.login()}
             />
-          ) : null}
 
-          <Button
-            style={{
-              marginTop: DefaultAppStyles.GAP_VERTICAL,
-              width: 250,
-              borderRadius: 100
-            }}
-            loading={loading}
-            onPress={() => login()}
-            type="accent"
-            title={loading ? null : strings.login()}
-          />
-
-          <Button
-            style={{
-              marginTop: DefaultAppStyles.GAP_VERTICAL,
-              width: "100%"
-            }}
-            onPress={() => {
-              presentDialog({
-                context: "session_expiry",
-                title: strings.logoutFromDevice(),
-                paragraph: strings.logoutDesc(),
-                positiveText: strings.logout(),
-                positiveType: "errorShade",
-                positivePress: logout
-              });
-            }}
-            type="errorShade"
-            title={loading ? null : strings.logoutFromDevice()}
-          />
+            <Button
+              style={{
+                width: "100%"
+              }}
+              onPress={() => {
+                presentDialog({
+                  context: "session_expiry",
+                  title: strings.logoutFromDevice(),
+                  paragraph: strings.logoutDesc(),
+                  positiveText: strings.logout(),
+                  positiveType: "error-shade-outline",
+                  positivePress: logout
+                });
+              }}
+              type="plain-outline"
+              title={strings.logoutFromDevice()}
+            />
+          </View>
         </View>
-        <Toast context="local" />
         <Dialog context="session_expiry" />
 
         <SheetProvider context="two_factor_verify" />

@@ -16,6 +16,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+import { Spacing } from "../../../common/design/spacing";
 import { useThemeColors } from "@notesnook/theme";
 import React from "react";
 import { View } from "react-native";
@@ -31,7 +32,6 @@ import {
 } from "../../../screens/editor/tiptap/utils";
 import { FlatList } from "react-native-actions-sheet";
 import { strings } from "@notesnook/intl";
-import { DefaultAppStyles } from "../../../utils/styles";
 
 type TableOfContentsItem = {
   level: number;
@@ -100,9 +100,9 @@ const TableOfContents = ({ toc, close }: TableOfContentsProps) => {
   return (
     <View
       style={{
-        paddingHorizontal: DefaultAppStyles.GAP,
+        paddingHorizontal: Spacing.LEVEL_3,
         gap: 12,
-        paddingTop: DefaultAppStyles.GAP_VERTICAL
+        paddingTop: Spacing.LEVEL_2
       }}
     >
       <View

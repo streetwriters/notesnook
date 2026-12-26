@@ -19,26 +19,18 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 export function getFontSizes(): FontSizes {
   return {
-    heading: "24px",
-    subheading: "20px",
-    input: "12px",
-    title: "16px",
-    subtitle: "14px",
-    body: "12px",
-    subBody: "10px",
-    menu: "12px",
-    code: "14px"
+    display: "30px",
+    title: "20px",
+    heading: "15px",
+    body: "13px",
+    caption: "11px"
   };
 }
 
 export type FontSizes = {
-  heading: string;
-  subheading: string;
-  input: string;
+  display: string;
   title: string;
-  subtitle: string;
+  heading: string;
   body: string;
-  menu: string;
-  subBody: string;
-  code: string;
+  caption: string;
 };

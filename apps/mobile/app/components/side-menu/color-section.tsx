@@ -31,6 +31,7 @@ import { Properties } from "../properties";
 import { useSideBarDraggingStore } from "./dragging-store";
 import { MenuItem } from "./menu-item";
 import { getDefaultDragAction } from "../../hooks/use-actions";
+import { Radius, Spacing } from "../../common/design/spacing";
 
 export const ColorSection = React.memo(
   function ColorSection() {
@@ -63,25 +64,16 @@ export const ColorSection = React.memo(
       Properties.present(item.data as Color, false, [getDefaultDragAction()]);
     }, []);
 
-    const renderIcon = React.useCallback((item: SideMenuItem, size: number) => {
+    const renderIcon = React.useCallback((item: SideMenuItem) => {
       return (
         <View
           style={{
-            width: size,
-            height: size,
-            justifyContent: "center",
-            alignItems: "center"
+            width: Spacing.LEVEL_1_10,
+            height: Spacing.LEVEL_1_10,
+            backgroundColor: (item.data as Color).colorCode,
+            borderRadius: Radius.XXL
           }}
-        >
-          <View
-            style={{
-              width: size - 5,
-              height: size - 5,
-              backgroundColor: (item.data as Color).colorCode,
-              borderRadius: 100
-            }}
-          />
-        </View>
+        />
       );
     }, []);
 

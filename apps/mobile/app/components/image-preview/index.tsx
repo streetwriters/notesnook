@@ -17,6 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { Spacing } from "../../common/design/spacing";
 import Sodium from "@ammarahmed/react-native-sodium";
 import { DataURL, getFileNameWithExtension } from "@notesnook/core";
 import { strings } from "@notesnook/intl";
@@ -39,7 +40,6 @@ import { ProgressBarComponent } from "../ui/svg/lazy";
 import RNFetchBlob from "react-native-blob-util";
 import Share from "react-native-share";
 import useGlobalSafeAreaInsets from "../../hooks/use-global-safe-area-insets";
-import { DefaultAppStyles } from "../../utils/styles";
 import FileViewer from "react-native-file-viewer";
 
 const ImagePreview = () => {
@@ -136,7 +136,7 @@ const ImagePreview = () => {
             justifyContent: "flex-end",
             alignItems: "center",
             height: 50,
-            paddingHorizontal: DefaultAppStyles.GAP,
+            paddingHorizontal: Spacing.LEVEL_3,
             gap: 10
           }}
         >

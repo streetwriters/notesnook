@@ -32,10 +32,17 @@ import Animated, {
 } from "react-native-reanimated";
 import Sync from "../../services/sync";
 import { SyncStatus, useUserStore } from "../../stores/use-user-store";
-import { AppFontSize } from "../../utils/size";
 import NativeTooltip from "../../utils/tooltip";
 import AppIcon from "../ui/AppIcon";
 import { IconButton } from "../ui/icon-button";
+import {
+  eSendEvent,
+  presentSheet,
+  ToastManager
+} from "../../services/event-manager";
+import { eCloseSheet } from "../../utils/events";
+import { AppFontSize } from "../../utils/size";
+import { Radius, Spacing } from "../../common/design/spacing";
 
 const SyncStatusButton = () => {
   const { colors } = useThemeColors();
@@ -61,7 +68,7 @@ const SyncStatusButton = () => {
 
   const getIconColor = (): string => {
     if (syncing) return colors.primary.accent;
-    if (isSynced) return colors.primary.accent;
+    if (isSynced) return colors.primary.icon;
     return colors.secondary.icon;
   };
 
@@ -92,17 +99,54 @@ const SyncStatusButton = () => {
     const offlineSuffix = isOffline ? ` (${strings.offline()})` : "";
 
     if (syncing) return strings.syncing();
-    if (!hasSyncedBefore) return `${strings.never()}${offlineSuffix}`;
+    if (!hasSyncedBefore) return `${strings.notSyncedYet()}${offlineSuffix}`;
     if (isFailed) return `${strings.syncFailed()}${offlineSuffix}`;
     return `${strings.synced()} • ${lastSyncedTimeAgo}${offlineSuffix ? ` • ${offlineSuffix}` : ""}`;
   }, [isOffline, syncing, hasSyncedBefore, isFailed, lastSyncedTimeAgo]);
 
   const onPress = () => {
     if (syncing) return;
+
+    if (isOffline) {
+      ToastManager.show({
+        type: "warning",
+        heading: strings.youAreOffline(),
+        context: "global"
+      });
+      return;
+    }
+
+    if (isFailed) {
+      presentSheet({
+        title: strings.anErrorOccured(),
+        paragraph: strings.anErrorOccuredDuringSync(),
+        actionsArray: [
+          {
+            action: () => {
+              Sync.run();
+              eSendEvent(eCloseSheet);
+            },
+            actionText: strings.tryAgain(),
+            type: "accent"
+          }
+        ]
+      });
+      return;
+    }
+
     Sync.run();
   };
 
   if (!user || isLoggingOut) return null;
+
+  const buttonStyle = {
+    width: Spacing.LEVEL_6,
+    height: Spacing.LEVEL_6,
+    borderRadius: Radius.XS,
+    borderWidth: 0.5,
+    borderColor: colors.primary.border,
+    backgroundColor: colors.primary.background
+  };
 
   return (
     <View
@@ -115,43 +159,44 @@ const SyncStatusButton = () => {
       {syncing ? (
         <View
           style={{
-            width: 28,
-            height: 28,
-            borderRadius: 6,
-            borderWidth: 1,
-            borderColor: colors.primary.border,
+            ...buttonStyle,
             justifyContent: "center",
             alignItems: "center"
           }}
         >
           <Animated.View style={rotationStyle}>
-            <AppIcon name="sync" size={AppFontSize.lg} color={getIconColor()} />
+            <AppIcon
+              name="user-sheet-sync"
+              iconFamily="notesnook"
+              size={AppFontSize.md}
+              color={getIconColor()}
+            />
           </Animated.View>
         </View>
       ) : (
         <IconButton
-          name="sync"
+          name="user-sheet-sync"
+          iconFamily="notesnook"
           onPress={onPress}
           tooltipText={tooltipText}
           tooltipPosition={NativeTooltip.POSITIONS.BOTTOM}
-          size={AppFontSize.lg}
+          size={AppFontSize.md}
           color={getIconColor()}
-          style={{
-            width: 28,
-            height: 28,
-            borderRadius: 6,
-            borderWidth: 1,
-            borderColor: colors.primary.border
-          }}
+          style={buttonStyle}
         />
       )}
 
       {!syncing && (isFailed || isOffline) ? (
         <AppIcon
-          name="information"
-          color={isOffline ? colors.static.yellow : colors.error.icon}
-          size={AppFontSize.xxs}
-          style={{ position: "absolute", bottom: -3, right: -3 }}
+          name="warning-circle-filled"
+          iconFamily="notesnook"
+          color={isOffline ? colors.static.orange : colors.error.icon}
+          size={AppFontSize.md}
+          style={{
+            position: "absolute",
+            bottom: -Spacing.LEVEL_0,
+            right: -Spacing.LEVEL_0
+          }}
         />
       ) : null}
     </View>

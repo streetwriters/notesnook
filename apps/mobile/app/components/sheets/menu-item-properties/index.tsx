@@ -33,9 +33,9 @@ import {
   eCloseSheet,
   eMenuItemUpdate
 } from "../../../utils/events";
+import { Radius, Spacing } from "../../../common/design/spacing";
 import { SideMenuItem } from "../../../utils/menu-items";
 import { AppFontSize } from "../../../utils/size";
-import { DefaultAppStyles } from "../../../utils/styles";
 import { useSideBarDraggingStore } from "../../side-menu/dragging-store";
 import AppIcon from "../../ui/AppIcon";
 import { Pressable } from "../../ui/pressable";
@@ -64,13 +64,14 @@ export const MenuItemProperties = ({ item }: { item: SideMenuItem }) => {
     <View
       style={{
         width: "100%",
+        paddingHorizontal: Spacing.LEVEL_2,
         justifyContent: "center",
         alignItems: "center"
       }}
     >
       {[
         {
-          title: strings.setAsHomepage(),
+          title: strings.setAsHomepageTitle(),
           onPress: async () => {
             if (!featuresAvailable?.customHomepage.isAllowed) {
               ToastManager.show({
@@ -90,7 +91,8 @@ export const MenuItemProperties = ({ item }: { item: SideMenuItem }) => {
             });
             eSendEvent(eCloseSheet);
           },
-          icon: "home-outline",
+          icon: "home",
+          iconFamily: "notesnook" as const,
           type: "switch",
           state: SettingsService.getProperty("homepageV2")?.id === item.id,
           locked: !featuresAvailable?.customHomepage.isAllowed
@@ -115,6 +117,7 @@ export const MenuItemProperties = ({ item }: { item: SideMenuItem }) => {
             });
             eSendEvent(eCloseSheet);
           },
+          iconFamily: "notesnook" as const,
           icon: "sort-ascending",
           locked: !featuresAvailable?.customizableSidebar.isAllowed
         },
@@ -130,6 +133,7 @@ export const MenuItemProperties = ({ item }: { item: SideMenuItem }) => {
                       title: strings.clearTrashConfirm(),
                       paragraph: strings.clearTrashDesc(),
                       positiveText: strings.clear(),
+                      positiveType: "error",
                       positivePress: async () => {
                         await db.trash.clear();
                         useTrashStore.getState().clear();
@@ -144,7 +148,8 @@ export const MenuItemProperties = ({ item }: { item: SideMenuItem }) => {
                     });
                   }, 500);
                 },
-                icon: "delete-sweep-outline",
+                icon: "trash",
+                iconFamily: "notesnook" as const,
                 disabled: !trash || trash?.length === 0
               }
             ]
@@ -153,14 +158,13 @@ export const MenuItemProperties = ({ item }: { item: SideMenuItem }) => {
         <Pressable
           key={item.title}
           style={{
-            paddingVertical: DefaultAppStyles.GAP_VERTICAL,
+            padding: Spacing.LEVEL_1,
             alignItems: "center",
             flexDirection: "row",
             justifyContent: "flex-start",
-            gap: DefaultAppStyles.GAP_SMALL,
-            borderRadius: 0,
-            paddingHorizontal: DefaultAppStyles.GAP,
-            opacity: item.disabled || item.locked ? 0.6 : 1
+            gap: Spacing.LEVEL_1,
+            borderRadius: Radius.XS,
+            opacity: item.disabled ? 0.4 : item.locked ? 0.6 : 1
           }}
           onPress={() => {
             item.onPress();
@@ -170,27 +174,42 @@ export const MenuItemProperties = ({ item }: { item: SideMenuItem }) => {
             style={{
               flexDirection: "row",
               alignItems: "center",
-              gap: DefaultAppStyles.GAP_SMALL
+              gap: Spacing.LEVEL_1
             }}
           >
-            <AppIcon
-              color={colors.secondary.icon}
-              name={item.icon}
-              size={AppFontSize.xl}
-            />
-            <Paragraph>{item.title}</Paragraph>
+            <View
+              style={{
+                width: Spacing.LEVEL_7,
+                height: Spacing.LEVEL_7,
+                borderRadius: Radius.XS,
+                backgroundColor: colors.secondary.background,
+                alignItems: "center",
+                justifyContent: "center"
+              }}
+            >
+              <AppIcon
+                color={colors.secondary.icon}
+                name={item.icon}
+                iconFamily={"iconFamily" in item ? item.iconFamily : undefined}
+                size={16}
+              />
+            </View>
+            <Paragraph fontSize="SM" color={colors.primary.heading}>
+              {item.title}
+            </Paragraph>
           </View>
           {item.locked ? (
             <AppIcon
-              name="lock"
-              size={AppFontSize.lg}
-              color={colors.primary.icon}
+              name="crown-simple"
+              iconFamily="notesnook"
+              size={14}
+              color={colors.static.orange}
               style={{ marginLeft: "auto" }}
             />
           ) : item.type === "switch" && item.state ? (
             <AppIcon
               name="check"
-              size={AppFontSize.lg}
+              size={16}
               color={colors.primary.accent}
               style={{ marginLeft: "auto" }}
             />

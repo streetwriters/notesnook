@@ -180,7 +180,7 @@ export function EmbedPopup(props: EmbedPopupProps) {
               autoFocus
               variant={"forms.input"}
               sx={{
-                fontSize: "subBody",
+                fontSize: "caption",
                 fontFamily: "monospace",
                 minHeight: [200, 100]
               }}

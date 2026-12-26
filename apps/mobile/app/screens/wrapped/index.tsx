@@ -17,6 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { Spacing } from "../../common/design/spacing";
 import { formatBytes } from "@notesnook/common";
 import { WrappedStats } from "@notesnook/core";
 import { strings } from "@notesnook/intl";
@@ -42,7 +43,7 @@ import useGlobalSafeAreaInsets from "../../hooks/use-global-safe-area-insets";
 import { useNavigationFocus } from "../../hooks/use-navigation-focus";
 import Navigation, { NavigationProps } from "../../services/navigation";
 import { AppFontSize } from "../../utils/size";
-import { DefaultAppStyles } from "../../utils/styles";
+import { useSettingStore } from "../../stores/use-setting-store";
 
 function formatNumber(num: number) {
   if (num >= 1000000) {
@@ -106,7 +107,7 @@ function WelcomeSlide({ width }: { width: number }) {
     <Slide width={width}>
       <View
         style={{
-          paddingHorizontal: DefaultAppStyles.GAP
+          paddingHorizontal: Spacing.LEVEL_3
         }}
       >
         <Paragraph
@@ -180,7 +181,7 @@ function TotalNotesSlide({ count, width }: { count: number; width: number }) {
           width: "80%",
           height: 2,
           backgroundColor: colors.primary.border,
-          marginVertical: DefaultAppStyles.GAP_VERTICAL * 2,
+          marginVertical: Spacing.LEVEL_2 * 2,
           alignSelf: "center"
         }}
       />
@@ -249,7 +250,7 @@ function TotalWordsSlide({ count, width }: { count: number; width: number }) {
           width: "80%",
           height: 2,
           backgroundColor: colors.primary.border,
-          marginVertical: DefaultAppStyles.GAP_VERTICAL * 2,
+          marginVertical: Spacing.LEVEL_2 * 2,
           alignSelf: "center"
         }}
       />
@@ -288,7 +289,7 @@ function ActivityStatsSlide({
     <Slide width={width}>
       <View
         style={{
-          gap: DefaultAppStyles.GAP_VERTICAL * 2
+          gap: Spacing.LEVEL_2 * 2
         }}
       >
         {mostNotesCreatedInMonth && (
@@ -405,13 +406,13 @@ function MostUsedTagsSlide({ tags, totalTags, width }: MostUsedTagsSlideProps) {
         </Paragraph>{" "}
         {strings.tagsYourFavorites(totalTags)}
       </Paragraph>
-      <View style={{ gap: DefaultAppStyles.GAP_VERTICAL, width: "100%" }}>
+      <View style={{ gap: Spacing.LEVEL_2, width: "100%" }}>
         {tags.map((tag, index) => (
           <View
             key={tag.title}
             style={{
               backgroundColor: colors.secondary.background,
-              padding: DefaultAppStyles.GAP,
+              padding: Spacing.LEVEL_3,
               borderRadius: 10,
               flexDirection: "row",
               justifyContent: "space-between",
@@ -490,13 +491,13 @@ function MostActiveNotebooksSlide({
         </Paragraph>{" "}
         {strings.notebooksYourFavorites(totalNotebooks)}
       </Paragraph>
-      <View style={{ gap: DefaultAppStyles.GAP_VERTICAL, width: "100%" }}>
+      <View style={{ gap: Spacing.LEVEL_2, width: "100%" }}>
         {notebooks.map((notebook, index) => (
           <View
             key={notebook.title}
             style={{
               backgroundColor: colors.secondary.background,
-              padding: DefaultAppStyles.GAP,
+              padding: Spacing.LEVEL_3,
               borderRadius: 10,
               flexDirection: "row",
               justifyContent: "space-between",
@@ -632,7 +633,7 @@ function SummarySlide({
         >
           <View
             style={{
-              padding: DefaultAppStyles.GAP,
+              padding: Spacing.LEVEL_3,
               backgroundColor: colors.primary.background
             }}
           >
@@ -649,13 +650,13 @@ function SummarySlide({
             </Heading>
             <View
               style={{
-                gap: DefaultAppStyles.GAP_VERTICAL,
+                gap: Spacing.LEVEL_2,
                 width: "100%"
               }}
             >
               <View
                 style={{
-                  gap: DefaultAppStyles.GAP_VERTICAL
+                  gap: Spacing.LEVEL_2
                 }}
               >
                 <View
@@ -708,7 +709,7 @@ function SummarySlide({
                 <View
                   style={{
                     backgroundColor: colors.secondary.background,
-                    padding: DefaultAppStyles.GAP,
+                    padding: Spacing.LEVEL_3,
                     borderRadius: 10
                   }}
                 >
@@ -786,7 +787,7 @@ function SummarySlide({
                     key={item.title}
                     style={{
                       backgroundColor: colors.secondary.background,
-                      padding: DefaultAppStyles.GAP_SMALL,
+                      padding: Spacing.LEVEL_1,
                       borderRadius: 10,
                       width: "31%"
                     }}
@@ -826,9 +827,9 @@ function SummarySlide({
               <View
                 style={{
                   backgroundColor: colors.secondary.background,
-                  padding: DefaultAppStyles.GAP,
+                  padding: Spacing.LEVEL_3,
                   borderRadius: 10,
-                  gap: DefaultAppStyles.GAP_VERTICAL
+                  gap: Spacing.LEVEL_2
                 }}
               >
                 <Heading size={AppFontSize.md}>{strings.funFactsOfTheYear()}</Heading>
@@ -927,6 +928,7 @@ function SummarySlide({
           onPress={async () => {
             const path = await viewShotRef.current?.capture?.();
             console.log(path, "shared path");
+            useSettingStore.getState().setAppDidEnterBackgroundForAction(true);
             Share.open({
               url: path
             }).catch(() => {});
@@ -1067,7 +1069,7 @@ export const Wrapped = ({ navigation, route }: NavigationProps<"Wrapped">) => {
             style={{
               position: "absolute",
               top: insets.top + 5,
-              right: DefaultAppStyles.GAP,
+              right: Spacing.LEVEL_3,
               zIndex: 1000
             }}
           >
@@ -1098,7 +1100,7 @@ export const Wrapped = ({ navigation, route }: NavigationProps<"Wrapped">) => {
               backgroundColor: colors.primary.background,
               borderRadius: 100,
               paddingHorizontal: 12,
-              paddingVertical: DefaultAppStyles.GAP_VERTICAL,
+              paddingVertical: Spacing.LEVEL_2,
               alignItems: "center"
             }}
             data={slides}
@@ -1111,13 +1113,13 @@ export const Wrapped = ({ navigation, route }: NavigationProps<"Wrapped">) => {
             flex: 1,
             justifyContent: "center",
             alignItems: "center",
-            paddingHorizontal: DefaultAppStyles.GAP
+            paddingHorizontal: Spacing.LEVEL_3
           }}
         >
           <View
             style={{
               alignItems: "center",
-              gap: DefaultAppStyles.GAP_VERTICAL
+              gap: Spacing.LEVEL_2
             }}
           >
             <ActivityIndicator size="large" color={colors.primary.accent} />

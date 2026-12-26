@@ -17,18 +17,20 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { Button, Flex, FlexProps, Text } from "@theme-ui/components";
+import { Flex, FlexProps, Text } from "@theme-ui/components";
 import { Menu } from "../../hooks/use-menu";
 import { PropsWithChildren } from "react";
 import { Icon } from "../icons";
 import { SchemeColors, createButtonVariant } from "@notesnook/theme";
-import { MenuItem } from "@notesnook/ui";
+import { MenuItem, Button } from "@notesnook/ui";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { AppEventManager, AppEvents } from "../../common/app-events";
 
 type NavigationItemProps = {
   icon?: Icon;
+  iconSize?: number;
+  collapsedIconSize?: number;
   color?: SchemeColors;
   title?: string;
   isCollapsed?: boolean;
@@ -45,6 +47,8 @@ function NavigationItem(
 ) {
   const {
     icon: Icon,
+    iconSize = 13,
+    collapsedIconSize = 15,
     color,
     title,
     isLoading,
@@ -76,12 +80,11 @@ function NavigationItem(
             }
           }
         ),
-        borderRadius: "default",
-        px: isCollapsed ? 1 : 2,
-        py: 1,
+        borderRadius: "radius1",
+        px: "spacing2",
+        py: isCollapsed ? "spacing2" : "spacing4",
         alignItems: "center",
         position: "relative",
-        ":focus": { bg: selected ? "hover-selected" : "hover" },
         ...sx
       }}
       onClick={() => {
@@ -107,7 +110,7 @@ function NavigationItem(
       >
         {Icon ? (
           <Icon
-            size={isCollapsed ? 16 : 14}
+            size={isCollapsed ? collapsedIconSize : iconSize}
             color={color || (selected ? "icon-selected" : "icon")}
             rotate={isLoading}
           />
@@ -117,13 +120,13 @@ function NavigationItem(
           <Text
             variant="body"
             sx={{
-              whiteSpace: "nowrap",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
+              variant: "text.truncate",
+              fontSize: "body",
               fontWeight: "normal",
-              color: selected ? "paragraph-selected" : "paragraph"
+              color: selected ? "paragraph-selected" : "paragraph",
+              pr: "spacing1"
             }}
-            ml={1}
+            ml="spacing3"
             data-test-id="title"
           >
             {title}

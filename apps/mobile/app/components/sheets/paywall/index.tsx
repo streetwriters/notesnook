@@ -37,13 +37,13 @@ import PremiumService from "../../../services/premium";
 import SettingsService from "../../../services/settings";
 import { useUserStore } from "../../../stores/use-user-store";
 import { eCloseSheet } from "../../../utils/events";
-import { AppFontSize } from "../../../utils/size";
-import { DefaultAppStyles } from "../../../utils/styles";
+import { Radius, Spacing } from "../../../common/design/spacing";
 import { AuthMode } from "../../auth/common";
 import AppIcon from "../../ui/AppIcon";
 import { Button } from "../../ui/button";
 import Heading from "../../ui/typography/heading";
 import Paragraph from "../../ui/typography/paragraph";
+import { SheetHeader } from "../sheet-header";
 const isGithubRelease = Config.GITHUB_RELEASE === "true";
 const INDEX_TO_PLAN = {
   1: "essential",
@@ -87,181 +87,141 @@ export default function PaywallSheet<Tid extends FeatureId>(props: {
       SubscriptionProvider.GOOGLE &&
       Platform.OS === "android");
 
-  return !pricingPlans.currentPlan ? null : (
+  if (!pricingPlans.currentPlan) return null;
+
+  const onUpgrade = () => {
+    if (PremiumService.get()) {
+      if (
+        pricingPlans.user?.subscription.plan === SubscriptionPlan.LEGACY_PRO ||
+        !isCurrentPlatform
+      ) {
+        ToastManager.show({
+          message: strings.cannotChangePlan(),
+          context: "local"
+        });
+        return;
+      }
+
+      if (isSubscribedOnWeb) {
+        ToastManager.show({
+          message: strings.changePlanOnWeb(),
+          context: "local"
+        });
+        return;
+      }
+    }
+
+    eSendEvent(eCloseSheet);
+    if (!useUserStore.getState().user) {
+      Navigation.navigate("Auth", {
+        mode: AuthMode.login
+      });
+      return;
+    }
+    Navigation.navigate("PayWall", {
+      context: "logged-in",
+      state: {
+        planId: pricingPlans.currentPlan?.id,
+        productId: isGithubRelease
+          ? "yearly"
+          : (pricingPlans.selectProduct as any).productId,
+        billingType: "annual"
+      }
+    });
+  };
+
+  const overview =
+    PlanOverView[pricingPlans.currentPlan.id as keyof typeof PlanOverView];
+
+  const benefits = [
+    {
+      title: `${overview.storage} ${strings.cloudStorage()}`,
+      description: strings.cloudStorageBenefit()
+    },
+    {
+      title: strings.appLockSecurity(),
+      description: strings.appLockSecurityBenefit()
+    },
+    {
+      title: strings.advancedNoteElements(),
+      description: strings.advancedNoteElementsBenefit()
+    }
+  ];
+
+  return (
     <View
       style={{
         width: "100%",
-        justifyContent: "center",
-        alignItems: "center",
-        gap: DefaultAppStyles.GAP_VERTICAL
+        paddingHorizontal: Spacing.LEVEL_2,
+        gap: Spacing.LEVEL_4
       }}
     >
-      <>
-        <View
-          style={{
-            width: "100%",
-            paddingHorizontal: DefaultAppStyles.GAP,
-            gap: DefaultAppStyles.GAP_VERTICAL
-          }}
-        >
-          <Paragraph>
-            <AppIcon
-              name="crown"
-              size={AppFontSize.md}
-              color={colors.static.orange}
-            />
-            {strings.upgradePlanTo(pricingPlans.currentPlan?.name)}
-          </Paragraph>
+      <View>
+        <SheetHeader
+          title={strings.tryItForFree()}
+          description={strings.unlockPremiumFeatures()}
+          icon="crown-simple"
+          iconColor={colors.static.yellow}
+        />
 
-          <View
-            style={{
-              gap: DefaultAppStyles.GAP_VERTICAL_SMALL,
-              width: "100%"
-            }}
-          >
-            <Heading>{strings.tryItForFree()}</Heading>
-
-            <Heading size={AppFontSize.sm}>
-              {strings.getThisAndSoMuchMore()}
-            </Heading>
-
+        <View style={{ gap: Spacing.LEVEL_2 }}>
+          {benefits.map((item) => (
             <View
-              style={{
-                gap: DefaultAppStyles.GAP_SMALL,
-                flexDirection: "row"
-              }}
+              key={item.title}
+              style={{ flexDirection: "row", gap: Spacing.LEVEL_1 }}
             >
-              <AppIcon name="cloud" size={AppFontSize.xxl} />
-              <Paragraph
-                style={{
-                  flexShrink: 1
-                }}
-              >
-                <Heading size={AppFontSize.sm}>
-                  {
-                    PlanOverView[
-                      pricingPlans.currentPlan.id as keyof typeof PlanOverView
-                    ].storage
-                  }
-                </Heading>{" "}
-                {strings.cloudSpace()}
-              </Paragraph>
-            </View>
-
-            {pricingPlans.currentPlan.id !== "essential" ? (
-              <View
-                style={{
-                  gap: DefaultAppStyles.GAP_SMALL,
-                  flexDirection: "row"
-                }}
-              >
-                <AppIcon name="lock" size={AppFontSize.xxl} />
-                <Paragraph
-                  style={{
-                    flexShrink: 1
-                  }}
-                >
-                  <Heading size={AppFontSize.sm}>{strings.appLock()}</Heading>{" "}
-                  {strings.appLockFeatureBenefit()}
+              <AppIcon
+                name="check"
+                iconFamily="notesnook"
+                size={16}
+                color={colors.primary.accent}
+              />
+              <View style={{ flex: 1, gap: Spacing.LEVEL_0_6 }}>
+                <Heading fontSize="SM">{item.title}</Heading>
+                <Paragraph fontSize="XS" lineHeight="100%">
+                  {item.description}
                 </Paragraph>
               </View>
-            ) : null}
+            </View>
+          ))}
+        </View>
 
+        {pricingPlans.userCanRequestTrial ? (
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: Spacing.LEVEL_0_6,
+              marginTop: Spacing.LEVEL_3,
+              padding: Spacing.LEVEL_1,
+              borderRadius: Radius.XS,
+              backgroundColor: colors.selected.background
+            }}
+          >
+            <Paragraph fontSize="XS" lineHeight="100%">
+              {strings.sevenDayFreeTrial()}
+            </Paragraph>
             <View
               style={{
-                gap: DefaultAppStyles.GAP_SMALL,
-                flexDirection: "row"
+                width: 4,
+                height: 4,
+                borderRadius: 2,
+                backgroundColor: colors.primary.paragraph
               }}
-            >
-              <AppIcon name="vector-link" size={AppFontSize.xxl} />
-              <Paragraph
-                style={{
-                  flexShrink: 1
-                }}
-              >
-                {strings.advancedNoteTaking[0]()}{" "}
-                <Heading size={AppFontSize.sm}>
-                  {strings.advancedNoteTaking[1]()}
-                </Heading>{" "}
-                {strings.advancedNoteTaking[2]()}
-              </Paragraph>
-            </View>
+            />
+            <Paragraph fontSize="XS" lineHeight="100%">
+              {strings.cancelAnytimeShort()}
+            </Paragraph>
           </View>
-        </View>
+        ) : null}
+      </View>
 
-        <View
-          style={{
-            width: "100%",
-            paddingHorizontal: DefaultAppStyles.GAP
-          }}
-        >
-          <Paragraph
-            style={{
-              marginVertical: 10
-            }}
-            size={AppFontSize.xs}
-          >
-            <Heading size={AppFontSize.xs}>{strings.cancelAnytime()}</Heading>{" "}
-            {strings.googleReminderTrial()}
-          </Paragraph>
-
-          <Button
-            type="accent"
-            title={strings.upgrade()}
-            style={{
-              marginVertical: DefaultAppStyles.GAP_VERTICAL,
-              width: "100%"
-            }}
-            onPress={() => {
-              if (PremiumService.get()) {
-                if (
-                  pricingPlans.user?.subscription.plan ===
-                    SubscriptionPlan.LEGACY_PRO ||
-                  !isCurrentPlatform
-                ) {
-                  ToastManager.show({
-                    message: strings.cannotChangePlan(),
-                    context: "local"
-                  });
-                  return;
-                }
-
-                if (isSubscribedOnWeb) {
-                  ToastManager.show({
-                    message: strings.changePlanOnWeb(),
-                    context: "local"
-                  });
-                  return;
-                }
-              }
-
-              eSendEvent(eCloseSheet);
-              if (!useUserStore.getState().user) {
-                Navigation.navigate("Auth", {
-                  mode: AuthMode.login
-                });
-                return;
-              }
-              Navigation.navigate("PayWall", {
-                context: "logged-in",
-                state: {
-                  planId: pricingPlans.currentPlan?.id,
-                  productId: isGithubRelease
-                    ? "yearly"
-                    : (pricingPlans.selectProduct as any).productId,
-                  billingType: "annual"
-                }
-              });
-            }}
-          />
-        </View>
-
+      <View style={{ flexDirection: "row", gap: Spacing.LEVEL_2 }}>
         {isSubscribedOnWeb ? null : (
           <Button
-            type="plain"
-            title={strings.exploreAllPlans()}
-            icon="arrow-right"
-            iconPosition="right"
+            type="plain-outline"
+            title={strings.viewPlans()}
+            style={{ flex: 1, borderRadius: Radius.S }}
             onPress={() => {
               eSendEvent(eCloseSheet);
               Navigation.navigate("PayWall", {
@@ -272,7 +232,13 @@ export default function PaywallSheet<Tid extends FeatureId>(props: {
             }}
           />
         )}
-      </>
+        <Button
+          type="accent"
+          title={strings.upgrade()}
+          style={{ flex: 1, borderRadius: Radius.S }}
+          onPress={onUpgrade}
+        />
+      </View>
     </View>
   );
 }

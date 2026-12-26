@@ -17,6 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { Spacing } from "../../common/design/spacing";
 import { getFormattedDate } from "@notesnook/common";
 import {
   EncryptedContentItem,
@@ -48,7 +49,6 @@ import Sync from "../../services/sync";
 import { useSettingStore } from "../../stores/use-setting-store";
 import { eOnLoadNote, eShowMergeDialog } from "../../utils/events";
 import { AppFontSize } from "../../utils/size";
-import { DefaultAppStyles } from "../../utils/styles";
 import { Dialog } from "../dialog";
 import BaseDialog from "../dialog/base-dialog";
 import DialogButtons from "../dialog/dialog-buttons";
@@ -254,7 +254,7 @@ const MergeConflicts = () => {
           flexDirection: "row",
           justifyContent: "space-between",
           alignItems: "center",
-          paddingHorizontal: DefaultAppStyles.GAP,
+          paddingHorizontal: Spacing.LEVEL_3,
           paddingLeft: 6
         }}
       >
@@ -313,7 +313,7 @@ const MergeConflicts = () => {
               height={30}
               style={{
                 borderRadius: 100,
-                paddingHorizontal: DefaultAppStyles.GAP
+                paddingHorizontal: Spacing.LEVEL_3
               }}
               fontSize={AppFontSize.xs}
             />
@@ -330,7 +330,7 @@ const MergeConflicts = () => {
               height={30}
               style={{
                 borderRadius: 100,
-                paddingHorizontal: DefaultAppStyles.GAP
+                paddingHorizontal: Spacing.LEVEL_3
               }}
               fontSize={AppFontSize.xs}
               onPress={() => {
@@ -344,7 +344,7 @@ const MergeConflicts = () => {
                 height={30}
                 style={{
                   borderRadius: 100,
-                  paddingHorizontal: DefaultAppStyles.GAP,
+                  paddingHorizontal: Spacing.LEVEL_3,
                   minWidth: 60,
                   marginLeft: 10
                 }}

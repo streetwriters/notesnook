@@ -18,26 +18,34 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { Debug, IssueReportResponse } from "@notesnook/core";
-import { getModel, getBrand, getSystemVersion } from "react-native-device-info";
+import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
+import Clipboard from "@react-native-clipboard/clipboard";
 import React, { useRef, useState } from "react";
-import { Linking, Platform, Text, TextInput, View } from "react-native";
-import { getVersion } from "react-native-device-info";
+import { Linking, Platform, View } from "react-native";
+import Config from "react-native-config";
+import {
+  getBrand,
+  getModel,
+  getSystemVersion,
+  getVersion
+} from "react-native-device-info";
+import { Radius, Spacing } from "../../../common/design/spacing";
 import { useStoredRef } from "../../../hooks/use-stored-ref";
 import { eSendEvent, ToastManager } from "../../../services/event-manager";
 import PremiumService from "../../../services/premium";
 import { useUserStore } from "../../../stores/use-user-store";
-import { openLinkInBrowser } from "../../../utils/functions";
-import { defaultBorderRadius, AppFontSize } from "../../../utils/size/index";
-import DialogHeader from "../../dialog/dialog-header";
-import { Button } from "../../ui/button";
-import Seperator from "../../ui/seperator";
-import Heading from "../../ui/typography/heading";
-import Paragraph from "../../ui/typography/paragraph";
-import { strings } from "@notesnook/intl";
-import { DefaultAppStyles } from "../../../utils/styles";
-import Config from "react-native-config";
 import { eCloseSheet } from "../../../utils/events";
+import { openLinkInBrowser } from "../../../utils/functions";
+import { Button } from "../../ui/button";
+import {
+  createFormRef,
+  FormInput,
+  validators
+} from "../../ui/input/form-input";
+import Paragraph from "../../ui/typography/paragraph";
+import { SheetHeader } from "../sheet-header";
+import { StatusHeader } from "../sheet-header/status-header";
 
 export const Issue = ({
   defaultTitle,
@@ -54,22 +62,27 @@ export const Issue = ({
   const [done, setDone] = useState(false);
   const user = useUserStore((state) => state.user);
   const [loading, setLoading] = useState(false);
-  const bodyRef = useRef<TextInput>(null);
-  const initialLayout = useRef(false);
+  const formRef = useRef(
+    createFormRef({
+      title: title.current || "",
+      body: body.current || ""
+    })
+  );
   const issueReportResponse = useRef<IssueReportResponse>(undefined);
 
   const onPress = async () => {
     if (loading) return;
-    if (!title.current || !body.current) return;
-    if (title.current?.trim() === "" || body.current?.trim().length === 0)
-      return;
+    if (!formRef.current.validate()) return;
+
+    const titleValue = formRef.current.getValue("title").trim();
+    const bodyValue = formRef.current.getValue("body").trim();
 
     try {
       setLoading(true);
       issueReportResponse.current = await Debug.report({
-        title: title.current,
+        title: titleValue,
         body:
-          body.current +
+          bodyValue +
           `\n${defaultBody || ""}` +
           `\n_______________
 **Device information:**
@@ -93,6 +106,8 @@ Github Release: ${Config.GITHUB_RELEASE === "true" ? "Yes" : "No"}`,
       setLoading(false);
       body.reset();
       title.reset();
+      formRef.current.setValue("title", "");
+      formRef.current.setValue("body", "");
       setDone(true);
     } catch (e) {
       setLoading(false);
@@ -135,163 +150,230 @@ Github Release: ${Config.GITHUB_RELEASE === "true" ? "Yes" : "No"}`,
 
   const responseInfo = getResponseInfo(issueReportResponse.current);
 
-  console.log(responseInfo, issueReportResponse.current);
-
   return (
     <View
       style={{
-        paddingHorizontal: DefaultAppStyles.GAP,
-        width: "100%"
+        width: "100%",
+        paddingHorizontal: Spacing.LEVEL_2
       }}
     >
       {done ? (
-        <>
-          <View
-            style={{
-              justifyContent: "center",
-              alignItems: "center",
-              gap: 10
-            }}
-          >
-            <Heading>{responseInfo?.title}</Heading>
-            <Paragraph
-              style={{
-                textAlign: "center"
-              }}
-              selectable={true}
-            >
-              {responseInfo?.message}
-            </Paragraph>
-
-            <Button
-              title={responseInfo?.positiveButtonText || strings.done()}
-              onPress={() => {
-                if (responseInfo?.url) {
-                  Linking.openURL(responseInfo?.url);
-                }
-                eSendEvent(eCloseSheet);
-              }}
-              type="accent"
-              width="100%"
-            />
-          </View>
-        </>
-      ) : (
-        <>
-          <DialogHeader
-            title={issueTitle || strings.issueTitle()}
-            paragraph={issueTitle ? strings.issueDesc() : strings.issueDesc2()}
+        <View style={{ gap: Spacing.LEVEL_4 }}>
+          <StatusHeader
+            success
+            title={responseInfo?.title}
+            description={
+              responseInfo ? (
+                <RichText text={responseInfo.message} />
+              ) : undefined
+            }
           />
 
-          <Seperator half />
-
-          <TextInput
-            placeholder={strings.title()}
-            onChangeText={(v) => (title.current = v)}
-            defaultValue={title.current}
-            style={{
-              borderWidth: 1,
-              borderColor: colors.primary.border,
-              borderRadius: defaultBorderRadius,
-              padding: DefaultAppStyles.GAP,
-              fontFamily: "Inter-Regular",
-              marginBottom: DefaultAppStyles.GAP_VERTICAL,
-              fontSize: AppFontSize.md,
-              color: colors.primary.heading
-            }}
-            placeholderTextColor={colors.primary.placeholder}
-          />
-
-          <TextInput
-            ref={bodyRef}
-            multiline
-            placeholder={strings.issuePlaceholder()}
-            numberOfLines={5}
-            textAlignVertical="top"
-            onChangeText={(v) => (body.current = v)}
-            onLayout={() => {
-              if (initialLayout.current) return;
-              initialLayout.current = true;
-              if (body.current) {
-                bodyRef.current?.setNativeProps({
-                  text: body.current,
-                  selection: {
-                    start: 0,
-                    end: 0
-                  }
+          <Button
+            title={responseInfo?.positiveButtonText || strings.done()}
+            onPress={() => {
+              if (responseInfo?.url) {
+                Clipboard.setString(responseInfo.url);
+                ToastManager.show({
+                  heading: strings.linkCopied(),
+                  type: "success"
                 });
               }
+              eSendEvent(eCloseSheet);
             }}
-            style={{
-              borderWidth: 1,
-              borderColor: colors.primary.border,
-              borderRadius: defaultBorderRadius,
-              padding: DefaultAppStyles.GAP,
-              fontFamily: "Inter-Regular",
-              maxHeight: 200,
-              fontSize: AppFontSize.sm,
-              marginBottom: 2.5,
-              color: colors.primary.paragraph
-            }}
-            placeholderTextColor={colors.primary.placeholder}
-          />
-          <Paragraph
-            size={AppFontSize.xs}
-            color={colors.secondary.paragraph}
-          >{`${strings.appVersion()}: ${getVersion()} ${strings.platform()}: ${
-            Platform.OS
-          } ${strings.phoneModel()}: ${getBrand()}-${getModel()}-${getSystemVersion()}`}</Paragraph>
-
-          <Seperator />
-          <Button
-            onPress={onPress}
-            title={loading ? null : strings.submit()}
-            loading={loading}
-            width="100%"
+            style={{ borderRadius: Radius.S }}
             type="accent"
+            width="100%"
+          />
+        </View>
+      ) : (
+        <>
+          <SheetHeader
+            title={issueTitle || strings.issueTitle()}
+            description={
+              issueTitle ? strings.issueDesc() : strings.issueDesc2()
+            }
+            icon="warning-circle"
+            iconColor={colors.error.accent}
+            iconBackground={colors.error.background}
           />
 
-          <Paragraph
-            color={colors.secondary.paragraph}
-            size={AppFontSize.xs}
+          <View
             style={{
-              marginTop: DefaultAppStyles.GAP_VERTICAL,
-              textAlign: "center"
+              gap: Spacing.LEVEL_4
             }}
           >
-            {strings.issueNotice[0]()}{" "}
-            <Text
-              onPress={() => {
-                Linking.openURL(
-                  "https://github.com/streetwriters/notesnook/issues"
-                );
-              }}
+            <View
               style={{
-                textDecorationLine: "underline",
-                color: colors.primary.accent
+                gap: Spacing.LEVEL_2
               }}
             >
-              github.com/streetwriters/notesnook.
-            </Text>{" "}
-            {strings.issueNotice[1]()}{" "}
-            <Text
+              <FormInput
+                name="title"
+                formRef={formRef}
+                label={strings.issueSummary()}
+                placeholder={strings.issueTitlePlaceholder()}
+                defaultValue={title.current}
+                validators={[validators.required(strings.allFieldsRequired())]}
+                onChangeText={(v) => (title.current = v)}
+              />
+
+              <FormInput
+                name="body"
+                formRef={formRef}
+                label={strings.details()}
+                placeholder={strings.issuePlaceholder()}
+                multiline
+                numberOfLines={5}
+                textAlignVertical="top"
+                validators={[validators.required(strings.allFieldsRequired())]}
+                onChangeText={(v) => (body.current = v)}
+                containerStyle={{
+                  alignItems: "flex-start"
+                }}
+                inputStyle={{
+                  minHeight: 74
+                }}
+              />
+            </View>
+
+            <View
               style={{
-                textDecorationLine: "underline",
-                color: colors.primary.accent
+                backgroundColor: colors.secondary.background,
+                borderRadius: Radius.S,
+                padding: Spacing.LEVEL_2,
+                gap: Spacing.LEVEL_0
               }}
-              onPress={async () => {
-                try {
-                  await openLinkInBrowser("https://discord.gg/zQBK97EE22");
-                } catch (e) {
-                  console.error(e);
+            >
+              {[
+                { label: strings.appVersion(), value: getVersion() },
+                {
+                  label: strings.platform(),
+                  value: `${Platform.OS === "ios" ? "iOS" : "Android"} ${getSystemVersion()}`
+                },
+                {
+                  label: strings.model(),
+                  value: `${getBrand()} ${getModel()}`
                 }
-              }}
-            >
-              {strings.issueNotice[2]()}
-            </Text>
-          </Paragraph>
+              ].map((item) => (
+                <View
+                  key={item.label}
+                  style={{
+                    flexDirection: "row",
+                    justifyContent: "space-between",
+                    gap: Spacing.LEVEL_2
+                  }}
+                >
+                  <Paragraph fontSize="XS" color={colors.secondary.paragraph}>
+                    {item.label}
+                  </Paragraph>
+                  <Paragraph
+                    fontSize="XS"
+                    fontFamily="MEDIUM"
+                    color={colors.primary.heading}
+                    style={{ flexShrink: 1 }}
+                  >
+                    {item.value}
+                  </Paragraph>
+                </View>
+              ))}
+            </View>
+
+            <View style={{ gap: Spacing.LEVEL_2 }}>
+              <Button
+                onPress={onPress}
+                title={loading ? null : strings.submit()}
+                loading={loading}
+                width="100%"
+                type="accent"
+                style={{
+                  borderRadius: Radius.S
+                }}
+              />
+
+              <Paragraph
+                color={colors.secondary.paragraph}
+                fontSize="XS"
+                lineHeight="130%"
+                style={{
+                  textAlign: "center"
+                }}
+              >
+                {strings.issueNotice[0]()}{" "}
+                <Paragraph
+                  onPress={() => {
+                    Linking.openURL(
+                      "https://github.com/streetwriters/notesnook/issues"
+                    );
+                  }}
+                  fontSize="XS"
+                  fontFamily="MEDIUM"
+                  style={{
+                    color: colors.primary.accent
+                  }}
+                >
+                  Github.
+                </Paragraph>{" "}
+                {strings.issueNotice[1]()}{" "}
+                <Paragraph
+                  style={{
+                    color: colors.primary.accent
+                  }}
+                  fontSize="XS"
+                  fontFamily="MEDIUM"
+                  onPress={async () => {
+                    try {
+                      await openLinkInBrowser("https://discord.gg/zQBK97EE22");
+                    } catch (e) {
+                      console.error(e);
+                    }
+                  }}
+                >
+                  {strings.issueNotice[2]()}
+                </Paragraph>
+              </Paragraph>
+            </View>
+          </View>
         </>
       )}
     </View>
+  );
+};
+
+const RICH_TEXT_PATTERN = /(\[[^\]]+\]\([^)]+\)|\*\*[^*]+\*\*)/g;
+
+const RichText = ({ text }: { text: string }) => {
+  const { colors } = useThemeColors();
+
+  return (
+    <>
+      {text.split(RICH_TEXT_PATTERN).map((part, index) => {
+        const link = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part);
+        if (link) {
+          return (
+            <Paragraph
+              key={index}
+              fontSize="SM"
+              color={colors.primary.accent}
+              onPress={() => {
+                Linking.openURL(link[2]).catch(() => {
+                  /* empty */
+                });
+              }}
+            >
+              {link[1]}
+            </Paragraph>
+          );
+        }
+        if (part.startsWith("**")) {
+          return (
+            <Paragraph key={index} fontSize="SM" fontFamily="SEMI_BOLD">
+              {part.slice(2, -2)}
+            </Paragraph>
+          );
+        }
+        return part;
+      })}
+    </>
   );
 };

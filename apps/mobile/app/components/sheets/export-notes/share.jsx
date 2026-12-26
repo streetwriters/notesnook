@@ -17,13 +17,14 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { Spacing } from "../../../common/design/spacing";
 import React from "react";
 import { View } from "react-native";
 import FileViewer from "react-native-file-viewer";
 import { ToastManager } from "../../../services/event-manager";
 import { Button } from "../../ui/button";
 import { strings } from "@notesnook/intl";
-import { DefaultAppStyles } from "../../../utils/styles";
+import { useSettingStore } from "../../../stores/use-setting-store";
 export const ShareComponent = ({ uri, name, padding }) => {
   return (
     <View
@@ -36,6 +37,7 @@ export const ShareComponent = ({ uri, name, padding }) => {
         type="accent"
         width="100%"
         onPress={async () => {
+          useSettingStore.getState().setAppDidEnterBackgroundForAction(true);
           FileViewer.open(uri, {
             showOpenWithDialog: true,
             showAppsSuggestions: true
@@ -53,9 +55,10 @@ export const ShareComponent = ({ uri, name, padding }) => {
         type="shade"
         width="100%"
         style={{
-          marginTop: DefaultAppStyles.GAP_VERTICAL
+          marginTop: Spacing.LEVEL_1
         }}
         onPress={async () => {
+          useSettingStore.getState().setAppDidEnterBackgroundForAction(true);
           FileViewer.open(uri, {
             showOpenWithDialog: true,
             showAppsSuggestions: true,

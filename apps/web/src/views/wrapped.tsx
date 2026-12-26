@@ -17,7 +17,8 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { Button, Flex, Text, Box, FlexProps } from "@theme-ui/components";
+import { Flex, Text, Box, FlexProps } from "@theme-ui/components";
+import { Button } from "@notesnook/ui";
 import { db } from "../common/db";
 import { useState, useEffect, useRef } from "react";
 import { NoteStats, WrappedStats } from "@notesnook/core";
@@ -182,7 +183,7 @@ function WelcomeSlide({ loading }: { loading: boolean }) {
             variant="body"
             sx={{
               mt: 4,
-              fontSize: "title",
+              fontSize: "heading",
               color: "paragraph-secondary",
               textAlign: "center",
               animation: "fadeIn 1s ease-out 0.4s both"

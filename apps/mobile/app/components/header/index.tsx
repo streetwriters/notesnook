@@ -20,22 +20,25 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
 import React, { useCallback, useEffect, useState } from "react";
-import { View } from "react-native";
+import { Platform, View, ViewStyle } from "react-native";
+import { notesnook } from "../../../e2e/test.ids";
+import { Radius, Spacing } from "../../common/design/spacing";
+import { FontSizes } from "../../common/design/font";
 import {
   eSubscribeEvent,
   eUnSubscribeEvent
 } from "../../services/event-manager";
+import Navigation from "../../services/navigation";
 import { RouteName } from "../../stores/use-navigation-store";
 import { useSelectionStore } from "../../stores/use-selection-store";
+import { useSettingStore } from "../../stores/use-setting-store";
 import { eScrollEvent } from "../../utils/events";
-import { AppFontSize } from "../../utils/size";
-import { DefaultAppStyles } from "../../utils/styles";
-import { IconButtonProps } from "../ui/icon-button";
-import { Pressable } from "../ui/pressable";
+import { fluidTabsRef } from "../../utils/global-refs";
+import { IconButton, IconButtonProps } from "../ui/icon-button";
 import Heading from "../ui/typography/heading";
-import Paragraph from "../ui/typography/paragraph";
-import { LeftMenus } from "./left-menus";
-import { RightMenus } from "./right-menus";
+
+// width of one header icon button (icon + padding on both sides) in canGoBack layout
+const HEADER_ICON_WIDTH = FontSizes.MD + Spacing.LEVEL_1 * 2;
 
 export const Header = ({
   renderedInRoute,
@@ -45,7 +48,8 @@ export const Header = ({
   canGoBack,
   hasSearch,
   onSearch,
-  rightButton
+  rightButtons,
+  style
 }: {
   onLeftMenuButtonPress?: () => void;
   renderedInRoute?: RouteName;
@@ -55,7 +59,8 @@ export const Header = ({
   onPressDefaultRightButton?: () => void;
   hasSearch?: boolean;
   onSearch?: () => void;
-  rightButton?: IconButtonProps;
+  rightButtons?: IconButtonProps[];
+  style?: ViewStyle;
 }) => {
   const { colors } = useThemeColors();
   const [borderHidden, setBorderHidden] = useState(true);
@@ -63,6 +68,9 @@ export const Header = ({
     state.selectedItemsList,
     state.selectionMode
   ]);
+
+  const deviceMode = useSettingStore((state) => state.deviceMode);
+  const isTablet = deviceMode === "tablet";
 
   const onScroll = useCallback(
     (data: { x: number; y: number; id?: string; route: string }) => {
@@ -85,34 +93,77 @@ export const Header = ({
     };
   }, [borderHidden, onScroll]);
 
-  const HeaderWrapper = hasSearch ? Pressable : View;
+  const _onLeftButtonPress = () => {
+    if (onLeftMenuButtonPress) return onLeftMenuButtonPress();
+
+    if (!canGoBack) {
+      if (fluidTabsRef.current?.isDrawerOpen()) {
+        Navigation.closeDrawer();
+      } else {
+        Navigation.openDrawer();
+      }
+      return;
+    }
+    Navigation.goBack();
+  };
+
+  // the empty placeholder takes the width of one icon
+  const rightIconCount =
+    (rightButtons?.length || (!hasSearch ? 1 : 0)) + (hasSearch ? 1 : 0);
 
   return (
     <View
       style={{
-        paddingHorizontal: DefaultAppStyles.GAP
+        paddingHorizontal: Spacing.LEVEL_3,
+        marginTop: Platform.OS === "android" ? Spacing.LEVEL_0 : 0
       }}
     >
-      <HeaderWrapper
-        style={{
-          flexDirection: "row",
-          justifyContent: "space-between",
-          borderRadius: 10,
-          paddingVertical: 3,
-          borderWidth: hasSearch ? 1 : 0,
-          borderColor: colors.primary.border,
-          paddingHorizontal: !hasSearch ? 0 : DefaultAppStyles.GAP_SMALL,
-          alignItems: "center"
-        }}
+      <View
+        style={[
+          {
+            flexDirection: "row",
+            justifyContent: "space-between",
+            borderRadius: Radius.XS,
+            paddingHorizontal: style?.backgroundColor ? 0 : Spacing.LEVEL_2,
+            paddingVertical: canGoBack ? Spacing.LEVEL_1_10 : Spacing.LEVEL_3,
+            backgroundColor: colors.secondary.background,
+            alignItems: "center"
+          },
+          style
+        ]}
         testID="search-header"
-        onPress={() => {
-          onSearch?.();
-        }}
       >
-        <LeftMenus
-          canGoBack={canGoBack}
-          onLeftButtonPress={onLeftMenuButtonPress}
-        />
+        <View
+          style={
+            canGoBack
+              ? {
+                  flex: 1,
+                  flexDirection: "row",
+                  marginLeft: -Spacing.LEVEL_1,
+                  // flex: 1 has a 0 basis, don't let a long title squeeze
+                  // the icons out
+                  minWidth: HEADER_ICON_WIDTH
+                }
+              : undefined
+          }
+        >
+          {isTablet && !canGoBack ? null : (
+            <IconButton
+              testID={notesnook.ids.default.header.buttons.left}
+              left={40}
+              top={40}
+              onPress={_onLeftButtonPress}
+              onLongPress={() => {
+                Navigation.popToTop();
+              }}
+              padding={canGoBack ? Spacing.LEVEL_1 : undefined}
+              size={FontSizes.MD}
+              name={canGoBack ? "arrow-left" : "menu"}
+              iconFamily="notesnook"
+              color={colors.primary.icon}
+            />
+          )}
+        </View>
 
         {!title ? (
           <View
@@ -123,18 +174,68 @@ export const Header = ({
               borderRadius: 100
             }}
           />
-        ) : hasSearch ? (
-          <Paragraph>
+        ) : (
+          <Heading
+            fontSize="XL"
+            lineHeight="120%"
+            numberOfLines={1}
+            style={{
+              flexShrink: 1,
+              textAlign: "center",
+              marginHorizontal: Spacing.LEVEL_2
+            }}
+          >
             {selectionMode
               ? strings.itemsSelected(selectedItemsList.length)
-              : strings.searchInRoute(title)}
-          </Paragraph>
-        ) : (
-          <Heading size={AppFontSize.lg}>{title}</Heading>
+              : title}
+          </Heading>
         )}
 
-        <RightMenus rightButton={rightButton} />
-      </HeaderWrapper>
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "flex-end",
+            flex: canGoBack ? 1 : undefined,
+            minWidth: canGoBack
+              ? HEADER_ICON_WIDTH * rightIconCount
+              : undefined,
+            marginRight: canGoBack ? -Spacing.LEVEL_1 : 0
+          }}
+        >
+          {rightButtons?.length ? (
+            rightButtons.map((button) => (
+              <IconButton
+                key={button.name}
+                color={colors.primary.icon}
+                padding={canGoBack ? Spacing.LEVEL_1 : undefined}
+                {...button}
+              />
+            ))
+          ) : !hasSearch ? (
+            <View
+              style={{
+                width: canGoBack
+                  ? FontSizes.MD + Spacing.LEVEL_1 * 2
+                  : Spacing.LEVEL_4,
+                height: Spacing.LEVEL_4
+              }}
+            />
+          ) : null}
+
+          {hasSearch ? (
+            <IconButton
+              color={colors.primary.icon}
+              size={FontSizes.MD}
+              onPress={() => {
+                onSearch?.();
+              }}
+              iconFamily="notesnook"
+              name="search"
+            />
+          ) : null}
+        </View>
+      </View>
     </View>
   );
 };

@@ -22,7 +22,6 @@ import { ThemeProvider as EmotionThemeProvider } from "@emotion/react";
 import { useSettingsStore } from "../hooks/useSettings";
 
 const modifyToolbarTheme = (toolbarTheme: Theme) => {
-  toolbarTheme.space = [0, 10, 12, 18];
   toolbarTheme.space.small = "10px";
 
   toolbarTheme.buttons.menuitem = {
@@ -41,7 +40,7 @@ const modifyToolbarTheme = (toolbarTheme: Theme) => {
   };
   toolbarTheme.fontSizes = {
     ...toolbarTheme.fontSizes,
-    subBody: "0.8rem",
+    caption: "0.8rem",
     body: "0.9rem"
   };
 
@@ -83,7 +82,6 @@ export const EmotionEditorTheme = (props: PropsWithChildren<any>) => {
       }),
     [colors, isDark]
   );
-  theme.space = [0, 10, 12, 20];
   return (
     <EmotionThemeProvider theme={theme}>{props.children}</EmotionThemeProvider>
   );

@@ -27,16 +27,14 @@ import Animated, {
   useSharedValue,
   withTiming
 } from "react-native-reanimated";
-import Icon from "react-native-vector-icons/MaterialCommunityIcons";
 import { notesnook } from "../../../e2e/test.ids";
 import { editorState } from "../../screens/editor/tiptap/utils";
 import { useSelectionStore } from "../../stores/use-selection-store";
 import { useSettingStore } from "../../stores/use-setting-store";
-import { getElevationStyle } from "../../utils/elevation";
-import { AppFontSize, normalize } from "../../utils/size";
-import { DefaultAppStyles } from "../../utils/styles";
 import { hexToRGBA, RGB_Linear_Shade } from "../../utils/colors";
 import useGlobalSafeAreaInsets from "../../hooks/use-global-safe-area-insets";
+import AppIcon from "../ui/AppIcon";
+import { Radius, Spacing } from "../../common/design/spacing";
 
 interface FloatingButtonProps {
   onPress: () => void;
@@ -50,6 +48,14 @@ interface FloatingButtonProps {
   style?: ViewStyle;
   hideOnKeyboard?: boolean;
 }
+
+const fabShadow = {
+  elevation: 5,
+  shadowColor: "#000",
+  shadowOffset: { width: 0, height: 4 },
+  shadowOpacity: 0.12,
+  shadowRadius: 25
+};
 
 const FloatingButton = ({
   onPress,
@@ -79,7 +85,9 @@ const FloatingButton = ({
         translateY: hideOnKeyboard ? translate.value : 0
       }
     ],
-    bottom: hideOnKeyboard ? 15 : keyboardHeight.value + 15
+    bottom: hideOnKeyboard
+      ? Spacing.LEVEL_0
+      : keyboardHeight.value + Spacing.LEVEL_0
   }));
 
   const animate = useCallback(
@@ -133,11 +141,11 @@ const FloatingButton = ({
       style={[
         {
           position: "absolute",
-          right: position === "right" ? DefaultAppStyles.GAP - 7 : undefined,
-          left: position === "left" ? DefaultAppStyles.GAP - 7 : undefined,
-          bottom: 15,
+          right: position === "right" ? Spacing.LEVEL_1 : undefined,
+          left: position === "left" ? Spacing.LEVEL_1 : undefined,
+          bottom: Spacing.LEVEL_0,
           zIndex: 10,
-          padding: 15,
+          padding: Spacing.LEVEL_3,
           ...style
         },
         animatedStyle
@@ -148,13 +156,16 @@ const FloatingButton = ({
         testID={testID || notesnook.buttons.add}
         activeOpacity={0.95}
         style={{
-          ...getElevationStyle(5),
-          borderRadius: size === "small" ? 15 : 20,
+          ...(size === "small" ? {} : fabShadow),
+          borderRadius: size === "small" ? Radius.S : Radius.MD,
           borderTopWidth: 0,
           borderBottomWidth: 0,
           borderLeftWidth: 0,
           borderRightWidth: 0,
-          backgroundColor: colors.primary.background
+          backgroundColor:
+            size === "small"
+              ? colors.selected.background
+              : colors.primary.accent
         }}
         onPress={onPress}
       >
@@ -162,26 +173,35 @@ const FloatingButton = ({
           style={{
             alignItems: "center",
             justifyContent: "center",
-            height: normalize(size === "small" ? 40 : 60),
-            width: normalize(size === "small" ? 40 : 60),
+            height: size === "small" ? undefined : 55,
+            width: size === "small" ? undefined : 55,
+            padding: size === "small" ? Spacing.LEVEL_2 : 0,
             backgroundColor: color
               ? RGB_Linear_Shade(0.87, hexToRGBA(color))
-              : colors.primary.shade,
-            borderRadius: size === "small" ? 15 : 20
+              : size === "small"
+                ? undefined
+                : colors.primary.accent,
+            borderRadius: size === "small" ? Radius.S : Radius.MD
           }}
         >
-          <Icon
+          <AppIcon
             name={
               icon
                 ? icon
                 : route.name === "Notebooks"
-                  ? "notebook-plus"
+                  ? "plus"
                   : route.name === "Trash"
-                    ? "delete"
+                    ? "trash-alt"
                     : "plus"
             }
-            color={color || colors.primary.accent}
-            size={size === "small" ? AppFontSize.xl : AppFontSize.xxxl}
+            iconFamily="notesnook"
+            color={
+              color ||
+              (size === "small"
+                ? colors.selected.icon
+                : colors.primary.accentForeground)
+            }
+            size={size === "small" ? 20 : 18}
           />
         </View>
       </TouchableOpacity>

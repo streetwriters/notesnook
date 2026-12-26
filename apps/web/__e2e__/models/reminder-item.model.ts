@@ -25,9 +25,11 @@ import { ContextMenuModel } from "./context-menu.model";
 import { confirmDialog, fillReminderDialog } from "./utils";
 
 export class ReminderItemModel extends BaseItemModel {
+  readonly completedCheckbox: Locator;
   private readonly contextMenu: ContextMenuModel;
   constructor(locator: Locator) {
     super(locator);
+    this.completedCheckbox = locator.locator(getTestId("reminder-complete"));
     this.contextMenu = new ContextMenuModel(this.page);
   }
 
@@ -37,10 +39,6 @@ export class ReminderItemModel extends BaseItemModel {
 
   getRecurringMode() {
     return this.locator.locator(getTestId("recurring-mode")).textContent();
-  }
-
-  isDisabled() {
-    return this.locator.locator(getTestId("disabled")).isVisible();
   }
 
   async delete() {
@@ -58,9 +56,9 @@ export class ReminderItemModel extends BaseItemModel {
     await fillReminderDialog(this.page, reminder);
   }
 
-  async toggle() {
+  async toggleCompleted() {
     await this.contextMenu.open(this.locator);
-    await this.contextMenu.clickOnItem("toggle");
+    await this.contextMenu.clickOnItem("mark-complete");
   }
 
   async open() {

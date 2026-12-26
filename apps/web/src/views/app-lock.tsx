@@ -26,7 +26,8 @@ import {
 } from "react";
 import { isFeatureAvailable, usePromise } from "@notesnook/common";
 // import { KeyChain } from "../interfaces/key-store";
-import { Button, Flex, Text } from "@theme-ui/components";
+import { Flex, Text } from "@theme-ui/components";
+import { Button } from "@notesnook/ui";
 import { Loading, Lock } from "../components/icons";
 import { ErrorText } from "../components/error-text";
 import Field from "../components/field";
@@ -154,7 +155,7 @@ export default function AppLock(props: PropsWithChildren<unknown>) {
             variant="heading"
             mx={100}
             mt={25}
-            sx={{ fontSize: 36, textAlign: "center" }}
+            sx={{ fontSize: "display", fontWeight: 600, textAlign: "center" }}
           >
             {strings.unlockNotes()}
           </Text>
@@ -166,6 +167,7 @@ export default function AppLock(props: PropsWithChildren<unknown>) {
           sx={{
             textAlign: "center",
             fontSize: "title",
+            fontWeight: 600,
             color: "var(--paragraph-secondary)"
           }}
         >

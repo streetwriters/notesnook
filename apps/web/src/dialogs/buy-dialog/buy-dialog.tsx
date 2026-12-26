@@ -18,7 +18,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { useCallback, useEffect } from "react";
-import { Text, Flex, Button, Box, Image } from "@theme-ui/components";
+import { Text, Flex, Box, Image } from "@theme-ui/components";
+import { Button } from "@notesnook/ui";
 import { Loading, Coupon } from "../../components/icons";
 import { useStore as useUserStore } from "../../stores/user-store";
 import { useStore as useThemeStore } from "../../stores/theme-store";
@@ -548,8 +549,9 @@ export function CheckoutPricing(props: CheckoutPricingProps) {
               variant="anchor"
               onClick={async () => {
                 const code = await PromptDialog.show({
-                  title: strings.enterDiscountCode(),
-                  defaultValue: pricingInfo.coupon
+                  title: strings.discountCode(),
+                  defaultValue: pricingInfo.coupon,
+                  label: strings.enterDiscountCode()
                 });
                 if (code) applyCoupon(code);
               }}

@@ -36,6 +36,7 @@ export async function logoutUser() {
     title: strings.logout(),
     paragraph: strings.logoutConfirmation(),
     positiveText: strings.logout(),
+    positiveType: "error",
     check: {
       info: strings.backupDataBeforeLogout(),
       defaultValue: true
@@ -77,7 +78,7 @@ export async function logoutUser() {
                   title: strings.failedToTakeBackup(),
                   paragraph: `${
                     (error as Error).message
-                  }. ${strings.failedToTakeBackupMessage()}?`,
+                  }. ${strings.failedToTakeBackupMessage()}`,
                   positiveText: strings.yes(),
                   negativeText: strings.no(),
                   positivePress: async () => {
@@ -90,6 +91,7 @@ export async function logoutUser() {
                 });
               });
               if (!canLogout) {
+                useUserStore.getState().setIsLoggingOut(false);
                 endProgress();
                 return;
               }

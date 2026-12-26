@@ -19,34 +19,38 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { useThemeColors } from "@notesnook/theme";
 import React, {
+  RefObject,
   useCallback,
   useEffect,
   useRef,
-  useState,
-  RefObject
+  useState
 } from "react";
-import { TextInput, View, ViewStyle } from "react-native";
-import { DDS } from "../../services/device-detection";
+import { TextInput, View } from "react-native";
+import { Spacing } from "../../common/design/spacing";
 import {
   eSubscribeEvent,
   eUnSubscribeEvent
 } from "../../services/event-manager";
-import { getContainerBorder } from "../../utils/colors";
-import { getElevationStyle } from "../../utils/elevation";
 import { eCloseSimpleDialog, eOpenSimpleDialog } from "../../utils/events";
-import { defaultBorderRadius } from "../../utils/size";
-import { DefaultAppStyles } from "../../utils/styles";
+import { AppFontSize } from "../../utils/size";
 import { sleep } from "../../utils/time";
-import { Toast } from "../toast";
-import { Button } from "../ui/button";
+import { ButtonProps } from "../ui/button";
+import { Checkbox } from "../ui/checkbox";
 import Input from "../ui/input";
 import { FormInput, type FormRef } from "../ui/input/form-input";
 import { Notice } from "../ui/notice";
-import Seperator from "../ui/seperator";
 import BaseDialog from "./base-dialog";
+import DialogContainer from "./dialog-container";
 import DialogButtons from "./dialog-buttons";
 import DialogHeader from "./dialog-header";
 import { DialogInfo } from "./functions";
+
+const DESTRUCTIVE_POSITIVE_TYPES: ButtonProps["type"][] = [
+  "error",
+  "errorShade",
+  "error-outline",
+  "error-shade-outline"
+];
 
 export const Dialog = ({ context = "global" }: { context?: string }) => {
   const { colors } = useThemeColors();
@@ -74,7 +78,10 @@ export const Dialog = ({ context = "global" }: { context?: string }) => {
         }
         if (dialogInfo.form.onFormSubmit) {
           setLoading(true);
-          const result = await dialogInfo.form.onFormSubmit(formRef.current);
+          const result = await dialogInfo.form.onFormSubmit(
+            formRef.current,
+            checked
+          );
           if (result === false) {
             setLoading(false);
             return;
@@ -146,30 +153,26 @@ export const Dialog = ({ context = "global" }: { context?: string }) => {
     hide();
   };
 
-  const style: ViewStyle = {
-    ...getElevationStyle(5),
-    width: DDS.isTab ? 400 : "85%",
-    maxHeight: 450,
-    borderRadius: defaultBorderRadius,
-    backgroundColor: colors.primary.background,
-    paddingTop: 12,
-    ...getContainerBorder(colors.primary.border, 0.5),
-    overflow: "hidden"
-  };
+  const isDestructive =
+    dialogInfo?.positiveType !== undefined &&
+    DESTRUCTIVE_POSITIVE_TYPES.includes(dialogInfo.positiveType);
 
   return visible && dialogInfo ? (
     <BaseDialog
+      toastContext="local"
       statusBarTranslucent={
         dialogInfo.statusBarTranslucent === undefined
           ? false
           : dialogInfo.statusBarTranslucent
       }
+      initialDialogPosition={
+        dialogInfo.initialDialogPosition ||
+        (dialogInfo.input || dialogInfo.form ? "top" : "center")
+      }
       bounce={!dialogInfo.input && !dialogInfo.form}
       closeOnTouch={!dialogInfo.disableBackdropClosing}
       background={dialogInfo.background}
-      transparent={
-        dialogInfo.transparent === undefined ? false : dialogInfo.transparent
-      }
+      transparent={dialogInfo.transparent}
       onShow={async () => {
         if (dialogInfo.input && !dialogInfo.form) {
           inputRef.current?.setNativeProps({
@@ -198,54 +201,64 @@ export const Dialog = ({ context = "global" }: { context?: string }) => {
         : dialogInfo.component}
 
       {dialogInfo.component ? null : (
-        <View style={style}>
-          <DialogHeader
-            title={dialogInfo.title}
-            icon={dialogInfo.icon}
-            paragraph={dialogInfo.paragraph}
-            paragraphColor={dialogInfo.paragraphColor}
-            padding={12}
-            style={{
-              minHeight: 0
-            }}
-          />
-          <Seperator half />
+        <DialogContainer
+          style={{
+            paddingVertical: Spacing.LEVEL_3,
+            paddingHorizontal: Spacing.LEVEL_2,
+            gap: Spacing.LEVEL_3
+          }}
+        >
+          <View
+            style={[
+              {
+                gap: Spacing.LEVEL_3
+              }
+            ]}
+          >
+            <DialogHeader
+              title={dialogInfo.title}
+              icon={dialogInfo.icon}
+              iconFamily={dialogInfo.iconFamily}
+              iconType={dialogInfo.iconType}
+              centered={dialogInfo.centered}
+              paragraph={dialogInfo.paragraph}
+              paragraphColor={dialogInfo.paragraphColor}
+              style={{
+                minHeight: 0
+              }}
+            />
 
-          {dialogInfo.form ? (
-            <View
-              style={{
-                paddingHorizontal: DefaultAppStyles.GAP,
-                gap: DefaultAppStyles.GAP / 2
-              }}
-            >
-              {dialogInfo.form.items.map((item, index) => (
-                <FormInput
-                  key={item.name}
-                  fwdRef={item.ref}
-                  name={item.name}
-                  autoFocus={index === 0}
-                  placeholder={item.placeholder}
-                  formRef={formRef as RefObject<FormRef>}
-                  validators={item.validators}
-                  defaultValue={item.defaultValue}
-                  secureTextEntry={dialogInfo.secureTextEntry}
-                  onSubmitEditing={() => {
-                    const nextItem = dialogInfo?.form?.items?.[index + 1];
-                    if (nextItem) {
-                      nextItem?.ref.current?.focus();
-                    } else {
-                      onPressPositive();
-                    }
-                  }}
-                />
-              ))}
-            </View>
-          ) : dialogInfo.input ? (
-            <View
-              style={{
-                paddingHorizontal: DefaultAppStyles.GAP
-              }}
-            >
+            {dialogInfo.form ? (
+              <View
+                style={{
+                  gap: Spacing.LEVEL_2
+                }}
+              >
+                {dialogInfo.form.items.map((item, index) => (
+                  <FormInput
+                    {...item.inputProps}
+                    key={item.name}
+                    fwdRef={item.ref}
+                    name={item.name}
+                    label={item.label}
+                    autoFocus={index === 0}
+                    placeholder={item.placeholder}
+                    formRef={formRef as RefObject<FormRef>}
+                    validators={item.validators}
+                    defaultValue={item.defaultValue}
+                    secureTextEntry={dialogInfo.secureTextEntry}
+                    onSubmitEditing={() => {
+                      const nextItem = dialogInfo?.form?.items?.[index + 1];
+                      if (nextItem) {
+                        nextItem?.ref.current?.focus();
+                      } else {
+                        onPressPositive();
+                      }
+                    }}
+                  />
+                ))}
+              </View>
+            ) : dialogInfo.input ? (
               <Input
                 fwdRef={inputRef}
                 autoCapitalize="none"
@@ -255,6 +268,7 @@ export const Dialog = ({ context = "global" }: { context?: string }) => {
                 testID="input-value"
                 secureTextEntry={dialogInfo.secureTextEntry}
                 defaultValue={dialogInfo.defaultValue}
+                label={dialogInfo.inputLabel}
                 onSubmit={() => {
                   onPressPositive();
                 }}
@@ -263,49 +277,37 @@ export const Dialog = ({ context = "global" }: { context?: string }) => {
                 keyboardType={dialogInfo.keyboardType || "default"}
                 placeholder={dialogInfo.inputPlaceholder}
               />
-            </View>
-          ) : null}
+            ) : null}
 
-          {dialogInfo?.notice ? (
-            <View
-              style={{
-                paddingHorizontal: DefaultAppStyles.GAP
-              }}
-            >
+            {dialogInfo?.notice ? (
               <Notice
                 type={dialogInfo.notice.type || "information"}
                 text={dialogInfo.notice.text}
+                size="small"
               />
-            </View>
-          ) : null}
+            ) : null}
 
-          {dialogInfo.check ? (
-            <>
-              <Button
+            {dialogInfo.check ? (
+              <Checkbox
+                checked={checked}
                 onPress={() => {
                   setChecked(!checked);
                 }}
-                icon={
-                  checked
-                    ? "check-circle-outline"
-                    : "checkbox-blank-circle-outline"
-                }
-                iconColor={
-                  checked ? colors.secondary.icon : colors.primary.icon
-                }
-                style={{
-                  justifyContent: "flex-start"
-                }}
-                height={35}
-                iconSize={20}
-                width="100%"
                 title={dialogInfo.check.info}
-                type={checked ? dialogInfo.check.type || "plain" : "plain"}
+                type="transparent"
+                fontSize={AppFontSize.xs}
+                fontFamily="REGULAR"
+                iconColor={checked ? undefined : colors.disabled.icon}
+                style={{
+                  paddingHorizontal: 0,
+                  paddingVertical: 0,
+                  borderWidth: 0
+                }}
               />
-            </>
-          ) : null}
-
+            ) : null}
+          </View>
           <DialogButtons
+            paddingHorizontal={0}
             onPressNegative={onNegativePress}
             onPressPositive={
               (dialogInfo.positivePress || dialogInfo.form?.onFormSubmit) &&
@@ -314,11 +316,12 @@ export const Dialog = ({ context = "global" }: { context?: string }) => {
             loading={loading}
             positiveTitle={dialogInfo.positiveText}
             negativeTitle={dialogInfo.negativeText}
-            positiveType={dialogInfo.positiveType}
+            positiveType={
+              isDestructive ? "destructive" : dialogInfo.positiveType
+            }
           />
-        </View>
+        </DialogContainer>
       )}
-      <Toast context="local" />
     </BaseDialog>
   ) : null;
 };

@@ -17,6 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { Spacing } from "../../../common/design/spacing";
 import { Tag } from "@notesnook/core";
 import { useThemeColors } from "@notesnook/theme";
 import React from "react";
@@ -28,9 +29,9 @@ import { Properties } from "../../properties";
 import { IconButton } from "../../ui/icon-button";
 import Heading from "../../ui/typography/heading";
 import Paragraph from "../../ui/typography/paragraph";
-import SelectionWrapper, { selectItem } from "../selection-wrapper";
+import SelectionWrapper from "../selection-wrapper";
+import { selectItem } from "../../../stores/use-selection-store";
 import { strings } from "@notesnook/intl";
-import { DefaultAppStyles } from "../../../utils/styles";
 
 const TagItem = React.memo(
   ({
@@ -76,7 +77,7 @@ const TagItem = React.memo(
             color={colors.secondary.paragraph}
             size={AppFontSize.xs}
             style={{
-              marginTop: DefaultAppStyles.GAP_VERTICAL_SMALL
+              marginTop: Spacing.LEVEL_0_6
             }}
           >
             {strings.notes(totalNotes)}

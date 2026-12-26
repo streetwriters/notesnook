@@ -21,13 +21,12 @@ import { useThemeColors } from "@notesnook/theme";
 import React from "react";
 import { ActivityIndicator, View } from "react-native";
 import { notesnook } from "../../../e2e/test.ids";
-import { TTip, useTip } from "../../services/tip-manager";
+import { Spacing } from "../../common/design/spacing";
 import { RouteParams } from "../../stores/use-navigation-store";
-import { useSettingStore } from "../../stores/use-setting-store";
 import { AppFontSize } from "../../utils/size";
-import { Tip } from "../tip";
 import { Button } from "../ui/button";
-import Seperator from "../ui/seperator";
+import AppIcon from "../ui/AppIcon";
+import CirclesBackground from "../ui/circles-background";
 import Heading from "../ui/typography/heading";
 import Paragraph from "../ui/typography/paragraph";
 
@@ -35,6 +34,8 @@ export type PlaceholderData = {
   title: string;
   paragraph: string;
   button?: string;
+  buttonIcon?: string | null;
+  illustration?: string;
   action?: () => void;
   loading?: string;
   type?: string;
@@ -58,73 +59,91 @@ export const Empty = React.memo(function Empty({
   screen
 }: EmptyListProps) {
   const { colors } = useThemeColors();
-  const introCompleted = useSettingStore(
-    (state) => state.settings.introCompleted
-  );
-  const tip = useTip(
-    screen === "Notes" && introCompleted
-      ? "first-note"
-      : placeholder?.type || ((dataType + "s") as any),
-    screen === "Notes" ? "notes" : "list"
-  );
 
   return (
     <View
       style={[
         {
           flex: 1,
-          width: "80%",
+          width: "100%",
           justifyContent: "center",
           alignSelf: "center"
         }
       ]}
     >
       {!loading ? (
-        <>
-          <Tip
-            color={color}
-            tip={
-              screen !== "Search"
-                ? tip || ({ text: () => placeholder?.paragraph } as TTip)
-                : ({ text: () => placeholder?.paragraph } as TTip)
-            }
+        <View
+          style={{
+            alignItems: "center",
+            gap: Spacing.LEVEL_7
+          }}
+        >
+          {placeholder?.illustration ? (
+            <CirclesBackground size={100}>
+              <AppIcon
+                iconFamily="notesnook"
+                name={placeholder.illustration}
+                size={AppFontSize.md}
+                color={colors.static.white}
+              />
+            </CirclesBackground>
+          ) : null}
+          <View
             style={{
-              backgroundColor: "transparent",
-              paddingHorizontal: 0
+              alignItems: "center",
+              gap: Spacing.LEVEL_0_6
             }}
-          />
-          {placeholder?.button && (
-            <Button
-              testID={notesnook.buttons.add}
-              type="secondaryAccented"
-              title={placeholder?.button}
-              iconPosition="right"
-              icon="arrow-right"
-              onPress={placeholder?.action}
+          >
+            <Heading
+              fontSize={placeholder?.illustration ? "MD" : "XL"}
+              lineHeight="120%"
+              color={colors.primary.heading}
+            >
+              {placeholder?.title}
+            </Heading>
+            <Paragraph
               style={{
-                alignSelf: "flex-start"
+                textAlign: "center",
+                maxWidth: "80%"
               }}
-            />
-          )}
-        </>
+              fontSize="SM"
+              color={colors.primary.paragraph}
+            >
+              {placeholder?.paragraph}
+            </Paragraph>
+
+            {placeholder?.button && (
+              <Button
+                testID={notesnook.buttons.add}
+                type="transparent"
+                title={placeholder?.button}
+                icon={
+                  placeholder.buttonIcon === undefined
+                    ? "plus"
+                    : placeholder.buttonIcon || undefined
+                }
+                iconFamily="notesnook"
+                style={{ marginTop: Spacing.LEVEL_4 - Spacing.LEVEL_0_6 }}
+                onPress={placeholder?.action}
+              />
+            )}
+          </View>
+        </View>
       ) : (
         <>
           <View
             style={{
               alignSelf: "center",
-              alignItems: "flex-start",
-              width: "100%"
+              alignItems: "center",
+              width: "100%",
+              gap: Spacing.LEVEL_2
             }}
           >
-            <Heading>{placeholder?.title}</Heading>
-            <Paragraph size={AppFontSize.sm} textBreakStrategy="balanced">
-              {placeholder?.loading}
-            </Paragraph>
-            <Seperator />
             <ActivityIndicator
               size={AppFontSize.lg}
               color={color || colors.primary.accent}
             />
+            <Paragraph>{placeholder?.loading}</Paragraph>
           </View>
         </>
       )}

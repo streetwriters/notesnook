@@ -17,6 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { Spacing } from "../../common/design/spacing";
 import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
 import React, { useState } from "react";
@@ -25,7 +26,6 @@ import { MMKV } from "../../common/database/mmkv";
 import { eSendEvent, presentSheet } from "../../services/event-manager";
 import { eCloseSheet } from "../../utils/events";
 import { AppFontSize } from "../../utils/size";
-import { DefaultAppStyles } from "../../utils/styles";
 import { sleep } from "../../utils/time";
 import { Button } from "../ui/button";
 import Heading from "../ui/typography/heading";
@@ -52,8 +52,8 @@ export const Walkthrough = ({
       style={{
         justifyContent: "center",
         alignItems: "center",
-        padding: DefaultAppStyles.GAP,
-        gap: DefaultAppStyles.GAP_VERTICAL
+        padding: Spacing.LEVEL_3,
+        gap: Spacing.LEVEL_2
       }}
     >
       {step.walkthroughItem(colors)}
@@ -116,7 +116,7 @@ export const Walkthrough = ({
       {canSkip ? (
         <Button
           style={{
-            paddingVertical: DefaultAppStyles.GAP_VERTICAL_SMALL
+            paddingVertical: Spacing.LEVEL_0_6
           }}
           textStyle={{
             textDecorationLine: "underline"

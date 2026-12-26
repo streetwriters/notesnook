@@ -31,9 +31,9 @@ import { AppFontSize } from "../../utils/size";
 import { sleep } from "../../utils/time";
 import { Button } from "../ui/button";
 import SheetWrapper from "../ui/sheet";
-import Heading from "../ui/typography/heading";
 import Paragraph from "../ui/typography/paragraph";
-import { DefaultAppStyles } from "../../utils/styles";
+import { Radius, Spacing } from "../../common/design/spacing";
+import { SheetHeader } from "../sheets/sheet-header";
 const SheetProvider = ({ context = "global" }) => {
   const { colors } = useThemeColors();
   const [visible, setVisible] = useState(false);
@@ -113,43 +113,28 @@ const SheetProvider = ({ context = "global" }) => {
           : data.enableGesturesInScrollView
       }
     >
-      <View
-        style={{
-          justifyContent: "center",
-          alignItems: "center",
-          marginBottom:
-            !data.progress && !data.icon && !data.title && !data.paragraph
-              ? 0
-              : 10,
-          paddingHorizontal: DefaultAppStyles.GAP
-        }}
-      >
-        {data?.progress ? (
-          <ActivityIndicator
-            style={{
-              marginTop: DefaultAppStyles.GAP
-            }}
-            size={50}
-            color={colors.primary.accent}
+      {data?.progress || data?.icon || data?.paragraph ? (
+        <View
+          style={{
+            paddingHorizontal: Spacing.LEVEL_2,
+            marginBottom: Spacing.LEVEL_3
+          }}
+        >
+          <SheetHeader
+            title={data.title}
+            description={data.paragraph}
+            icon={data.icon}
+            iconColor={data.iconColor}
+            iconBackground={data.iconBackground}
+            leading={
+              data.progress && !data.icon ? (
+                <ActivityIndicator size={24} color={colors.primary.accent} />
+              ) : undefined
+            }
+            separator={false}
           />
-        ) : null}
-
-        {data?.icon ? (
-          <Icon
-            color={colors[data.iconColor] || colors.primary.accent}
-            name={data.icon}
-            size={50}
-          />
-        ) : null}
-
-        {data?.title ? <Heading> {data?.title}</Heading> : null}
-
-        {data?.paragraph ? (
-          <Paragraph style={{ textAlign: "center" }}>
-            {data?.paragraph}
-          </Paragraph>
-        ) : null}
-      </View>
+        </View>
+      ) : null}
 
       {typeof data.component === "function"
         ? data.component(
@@ -170,7 +155,7 @@ const SheetProvider = ({ context = "global" }) => {
 
       <View
         style={{
-          paddingHorizontal: DefaultAppStyles.GAP,
+          paddingHorizontal: Spacing.LEVEL_3,
           marginBottom: data.valueArray ? 12 : 0
         }}
       >
@@ -194,7 +179,7 @@ const SheetProvider = ({ context = "global" }) => {
 
       <View
         style={{
-          paddingHorizontal: DefaultAppStyles.GAP
+          paddingHorizontal: Spacing.LEVEL_2
         }}
       >
         {data?.action ? (
@@ -212,26 +197,34 @@ const SheetProvider = ({ context = "global" }) => {
           />
         ) : null}
 
-        {data?.actionsArray &&
-          data?.actionsArray.map((item) => (
-            <Button
-              onPress={item.action}
-              key={item.accentText}
-              title={item.actionText}
-              icon={item.icon && item.icon}
-              type={item.type || "accent"}
-              style={{
-                marginBottom: DefaultAppStyles.GAP_VERTICAL
-              }}
-              width="100%"
-            />
-          ))}
+        <View
+          style={{
+            flexDirection: "row",
+            gap: Spacing.LEVEL_2
+          }}
+        >
+          {data?.actionsArray &&
+            data?.actionsArray.map((item) => (
+              <Button
+                onPress={item.action}
+                key={item.accentText}
+                title={item.actionText}
+                icon={item.icon && item.icon}
+                type={item.type || "accent"}
+                style={{
+                  flex: 1,
+                  flexShrink: 1,
+                  borderRadius: Radius.S
+                }}
+              />
+            ))}
+        </View>
 
         {data?.learnMore ? (
           <Paragraph
             style={{
               alignSelf: "center",
-              marginTop: DefaultAppStyles.GAP_VERTICAL,
+              marginTop: Spacing.LEVEL_2,
               textDecorationLine: "underline"
             }}
             size={AppFontSize.xs}

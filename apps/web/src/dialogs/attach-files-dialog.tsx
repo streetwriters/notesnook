@@ -345,9 +345,7 @@ function FileRow({
         <Text
           variant="body"
           sx={{
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            whiteSpace: "nowrap"
+            variant: "text.truncate"
           }}
         >
           {activeFile.name}

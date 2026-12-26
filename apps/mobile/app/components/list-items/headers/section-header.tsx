@@ -22,22 +22,22 @@ import {
   GroupingByIdKey,
   GroupingKey,
   GroupOptions,
-  ItemType
+  ItemType,
+  Item,
+  VirtualizedGrouping
 } from "@notesnook/core";
 import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
-import React from "react";
-import { View } from "react-native";
+import React, { RefObject, useEffect, useState } from "react";
+import { FlatList, View } from "react-native";
+import { Radius, Spacing } from "../../../common/design/spacing";
 import { useIsCompactModeEnabled } from "../../../hooks/use-is-compact-mode-enabled";
 import { presentSheet } from "../../../services/event-manager";
 import SettingsService from "../../../services/settings";
 import { RouteName } from "../../../stores/use-navigation-store";
-import { AppFontSize } from "../../../utils/size";
-import { DefaultAppStyles } from "../../../utils/styles";
 import Sort from "../../sheets/sort";
 import { IconButton } from "../../ui/icon-button";
-import { Pressable } from "../../ui/pressable";
-import Heading from "../../ui/typography/heading";
+import Paragraph from "../../ui/typography/paragraph";
 
 
 type SectionHeaderProps = {
@@ -50,8 +50,9 @@ type SectionHeaderProps = {
   group: GroupingKey;
   groupId?: string;
   type?: GroupingByIdKey;
-  onOpenJumpToDialog: () => void;
   itemCount?: number;
+  data?: VirtualizedGrouping<Item>;
+  ref?: RefObject<FlatList>;
 };
 
 export const SectionHeader = React.memo<
@@ -65,22 +66,49 @@ export const SectionHeader = React.memo<
     screen,
     groupOptions,
     group,
-    onOpenJumpToDialog,
     itemCount,
     groupId,
-    type
+    type,
+    data,
+    ref
   }: SectionHeaderProps) {
-    const { colors } = useThemeColors();
+    const { colors } = useThemeColors("list");
     const isCompactModeEnabled = useIsCompactModeEnabled(
       dataType as "note" | "notebook" | "searchResult"
     );
+    const [groupCount, setGroupCount] = useState<number>();
+
+    useEffect(() => {
+      if (dataType !== "reminder") return;
+      let cancelled = false;
+      data?.groups?.().then((groups) => {
+        if (cancelled) return;
+        const position = groups.findIndex(
+          (group) => group.group.title === item.title
+        );
+        if (position === -1) return;
+        setGroupCount(
+          (groups[position + 1]?.index ?? data.length) - groups[position].index
+        );
+      });
+      return () => {
+        cancelled = true;
+      };
+    }, [data, data?.length, dataType, item.title]);
 
     return (
       <View
         style={{
           width: "100%",
-          paddingHorizontal: DefaultAppStyles.GAP,
-          marginBottom: DefaultAppStyles.GAP_VERTICAL
+          paddingHorizontal: Spacing.LEVEL_3,
+          marginBottom:
+            dataType === "reminder" ? Spacing.LEVEL_2 : Spacing.LEVEL_1,
+          marginTop:
+            index === 0
+              ? 0
+              : dataType === "reminder"
+                ? Spacing.LEVEL_0
+                : Spacing.LEVEL_3
         }}
       >
         <View
@@ -89,58 +117,64 @@ export const SectionHeader = React.memo<
             alignItems: "center",
             width: "100%",
             alignSelf: "center",
-            justifyContent: "space-between",
-            borderBottomWidth: 1,
-            borderColor: colors.primary.border,
-            paddingBottom: 1,
-            paddingTop:
-              index === 0
-                ? DefaultAppStyles.GAP_VERTICAL
-                : DefaultAppStyles.GAP_VERTICAL_SMALL
+            justifyContent: "space-between"
           }}
         >
-          <Pressable
-            onPress={() => {
-              onOpenJumpToDialog();
-            }}
-            hitSlop={{ top: 10, left: 10, right: 30, bottom: 15 }}
+          <View
             style={{
-              justifyContent: "flex-start",
               flexDirection: "row",
-              width: "auto"
+              alignItems: "center",
+              gap: Spacing.LEVEL_0_6
             }}
           >
-            <Heading
-              size={AppFontSize.xxs}
+            <Paragraph
+              fontSize="SM"
+              fontFamily="MEDIUM"
               style={{
                 alignSelf: "center",
                 textAlignVertical: "center"
               }}
-              color={color || colors.primary.accent}
+              color={colors.primary.accent}
             >
               {!item.title || item.title === ""
                 ? screen === "Search"
                   ? strings.results(itemCount || 0)
-                  : strings.pinned().toUpperCase()
-                : item.title.toUpperCase()}
-            </Heading>
-          </Pressable>
+                  : strings.pinned()
+                : item.title}
+            </Paragraph>
+            {dataType === "reminder" && groupCount !== undefined ? (
+              <>
+                <View
+                  style={{
+                    width: Spacing.LEVEL_0,
+                    height: Spacing.LEVEL_0,
+                    borderRadius: 100,
+                    backgroundColor: colors.primary.accent
+                  }}
+                />
+                <Paragraph
+                  fontSize="SM"
+                  fontFamily="MEDIUM"
+                  color={colors.primary.accent}
+                >
+                  {groupCount}
+                </Paragraph>
+              </>
+            ) : null}
+          </View>
 
           <View
             style={{
               flexDirection: "row",
               alignItems: "center",
-              gap: DefaultAppStyles.GAP_SMALL
+              gap: Spacing.LEVEL_1
             }}
           >
             {index === 0 ? (
               <>
                 <IconButton
-                  name={
-                    groupOptions.sortDirection === "asc"
-                      ? "sort-ascending"
-                      : "sort-descending"
-                  }
+                  name={"sliders"}
+                  iconFamily="notesnook"
                   color={colors.secondary.icon}
                   testID="icon-sort"
                   onPress={() => {
@@ -156,32 +190,41 @@ export const SectionHeader = React.memo<
                           hideGroupOptions={
                             screen === "Reminders" || screen === "Search"
                           }
+                          data={data}
+                          ref={ref}
                         />
                       )
                     });
                   }}
                   style={{
-                    width: 25,
-                    height: 25
+                    width: 30,
+                    height: 30,
+                    borderWidth: 1,
+                    borderRadius: Radius.XS_2,
+                    borderColor: colors.primary.separator,
+                    backgroundColor: colors.primary.background
                   }}
-                  size={AppFontSize.lg - 2}
+                  size={16}
                 />
                 <IconButton
                   hidden={
-                    dataType !== "note" &&
-                    dataType !== "notebook" &&
-                    screen !== "Notes" &&
-                    screen !== "Search"
+                    dataType === "reminder" ||
+                    (dataType !== "note" &&
+                      dataType !== "notebook" &&
+                      screen !== "Notes" &&
+                      screen !== "Search")
                   }
                   style={{
-                    width: 25,
-                    height: 25
+                    width: 30,
+                    height: 30,
+                    borderWidth: 1,
+                    borderRadius: Radius.XXS,
+                    borderColor: colors.secondary.border
                   }}
                   testID="icon-compact-mode"
                   color={colors.secondary.icon}
-                  name={
-                    isCompactModeEnabled ? "view-list" : "view-list-outline"
-                  }
+                  name={"view-list"}
+                  iconFamily="notesnook"
                   onPress={() => {
                     SettingsService.set({
                       [dataType === "notebook"
@@ -193,20 +236,11 @@ export const SectionHeader = React.memo<
                         : "normal"
                     });
                   }}
-                  size={AppFontSize.lg - 2}
+                  type={isCompactModeEnabled ? "shade" : undefined}
+                  size={16}
                 />
               </>
             ) : null}
-
-            {/* <IconButton
-              style={{
-                width: 25,
-                height: 25
-              }}
-              color={colors.secondary.icon}
-              name={"chevron-down"}
-              size={SIZE.lg - 2}
-            /> */}
           </View>
         </View>
       </View>
@@ -214,6 +248,7 @@ export const SectionHeader = React.memo<
   },
   (prev, next) => {
     if (prev.item.title !== next.item.title) return false;
+    if (next.dataType === "reminder" && prev.data !== next.data) return false;
     if (prev.itemCount !== next.itemCount) return false;
     if (prev.groupOptions?.groupBy !== next.groupOptions.groupBy) return false;
     if (prev.groupOptions?.sortDirection !== next.groupOptions.sortDirection)

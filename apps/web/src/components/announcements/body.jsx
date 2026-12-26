@@ -19,11 +19,11 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import {
   Box,
-  Button,
   Flex,
   Image as RebassImage,
   Text as RebassText
 } from "@theme-ui/components";
+import { Button } from "@notesnook/ui";
 import {
   Sync,
   Notebook,
@@ -72,7 +72,7 @@ export default function AnnouncementBody({ components, type, dismiss }) {
             return (
               <Title
                 item={{ ...item, style: { ...item.style, textAlign: "left" } }}
-                fontSize="subtitle"
+                fontSize="heading"
               />
             );
           case "description":
@@ -113,9 +113,9 @@ export default function AnnouncementBody({ components, type, dismiss }) {
           case "title":
             return <Title item={item} />;
           case "subheading":
-            return <Title item={item} fontSize={"title"} />;
+            return <Title item={item} fontSize={"heading"} />;
           case "description":
-            return <Description item={item} fontSize="subtitle" />;
+            return <Description item={item} fontSize="heading" />;
           case "callToActions":
             return <CalltoActions item={item} dismissAnnouncement={dismiss} />;
           case "features":

@@ -26,27 +26,133 @@ import React, { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, ScrollView, View } from "react-native";
 import { DatabaseLogger, db } from "../../common/database";
 import { Storage } from "../../common/database/storage";
+import { Radius, Spacing } from "../../common/design/spacing";
 import { presentDialog } from "../../components/dialog/functions";
-import AddApiKeySheet from "../../components/sheets/add-api-key";
+import AddApiKeySheet, {
+  ApiKeyForm
+} from "../../components/sheets/add-api-key";
+import AppIcon from "../../components/ui/AppIcon";
 import { Button } from "../../components/ui/button";
+import CirclesBackground from "../../components/ui/circles-background";
 import { IconButton } from "../../components/ui/icon-button";
-import Input from "../../components/ui/input";
+import { ErrorState } from "../../components/ui/state-view";
+import LineSeparator from "../../components/ui/seperator/line-separator";
 import FormInput, {
   createFormRef,
+  FormInputProps,
+  InputError,
   validators
 } from "../../components/ui/input/form-input";
 import { Notice } from "../../components/ui/notice";
+import { Pressable } from "../../components/ui/pressable";
+import { Radio } from "../../components/ui/radio";
 import Heading from "../../components/ui/typography/heading";
 import Paragraph from "../../components/ui/typography/paragraph";
 import { ToastManager } from "../../services/event-manager";
 import Navigation from "../../services/navigation";
 import { useSettingStore } from "../../stores/use-setting-store";
-import { AppFontSize } from "../../utils/size";
-import { DefaultAppStyles } from "../../utils/styles";
-import AppIcon from "../../components/ui/AppIcon";
+
+type InboxKeysOption = "auto" | "own";
+type SetupStep = "choose" | "edit" | "create-key" | "success";
+
+type KeyFieldProps = {
+  name: "publicKey" | "privateKey";
+  label: string;
+  formRef: FormInputProps["formRef"];
+  validators: FormInputProps["validators"];
+  placeholder?: string;
+  labelSize?: "XS" | "SM";
+  onPaste: () => void;
+};
+
+function KeyField({
+  label,
+  onPaste,
+  labelSize = "XS",
+  ...props
+}: KeyFieldProps) {
+  const { colors } = useThemeColors();
+  return (
+    <View style={{ gap: Spacing.LEVEL_1 }}>
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between"
+        }}
+      >
+        <Paragraph
+          fontSize={labelSize}
+          color={
+            labelSize === "SM"
+              ? colors.primary.paragraph
+              : colors.secondary.paragraph
+          }
+        >
+          {label}
+        </Paragraph>
+        <Paragraph
+          fontSize="XS"
+          color={colors.primary.accent}
+          fontFamily="SEMI_BOLD"
+          onPress={onPaste}
+        >
+          {strings.paste()}
+        </Paragraph>
+      </View>
+      <FormInput
+        {...props}
+        multiline
+        containerStyle={{ alignItems: "flex-start" }}
+        inputStyle={{
+          maxHeight: 180,
+          lineHeight: 18,
+          textAlignVertical: "top"
+        }}
+      />
+    </View>
+  );
+}
+
+function StatusIllustration({
+  icon,
+  title,
+  description
+}: {
+  icon: string;
+  title: string;
+  description: string;
+}) {
+  const { colors } = useThemeColors();
+  return (
+    <View style={{ alignItems: "center", gap: Spacing.LEVEL_7 }}>
+      <CirclesBackground size={100}>
+        <AppIcon
+          name={icon}
+          iconFamily="notesnook"
+          size={20}
+          color={colors.static.white}
+        />
+      </CirclesBackground>
+      <View style={{ alignItems: "center", gap: Spacing.LEVEL_0_6 }}>
+        <Heading fontSize="XL" style={{ textAlign: "center" }}>
+          {title}
+        </Heading>
+        <Paragraph
+          fontSize="SM"
+          lineHeight="120%"
+          style={{ textAlign: "center", maxWidth: 274 }}
+        >
+          {description}
+        </Paragraph>
+      </View>
+    </View>
+  );
+}
 
 export const SetupInboxKeys = () => {
-  const [mode, setMode] = useState<"choose" | "edit">("choose");
+  const [mode, setMode] = useState<SetupStep>("choose");
+  const [option, setOption] = useState<InboxKeysOption>("auto");
   const [error, setError] = useState("");
   const { colors } = useThemeColors();
   const [isLoading, setIsLoading] = useState(false);
@@ -56,6 +162,14 @@ export const SetupInboxKeys = () => {
       privateKey: ""
     })
   );
+  const [createdKey, setCreatedKey] = useState("");
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 1500);
+    return () => clearTimeout(timer);
+  }, [copied]);
 
   const handleAutoGenerate = async () => {
     try {
@@ -68,12 +182,20 @@ export const SetupInboxKeys = () => {
       useSettingStore.setState({
         inboxEnabled: true
       });
-      Navigation.goBack();
+      setMode("create-key");
     } catch (error) {
       DatabaseLogger.error(error as Error);
       ToastManager.error(error as Error);
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleContinue = () => {
+    if (option === "auto") {
+      handleAutoGenerate();
+    } else {
+      setMode("edit");
     }
   };
 
@@ -95,111 +217,202 @@ export const SetupInboxKeys = () => {
       useSettingStore.setState({
         inboxEnabled: true
       });
-      Navigation.goBack();
       ToastManager.show({
         message: strings.inboxKeysSaved(),
         type: "success"
       });
+      setMode("create-key");
     } catch (e) {
       DatabaseLogger.error(e);
       ToastManager.error(e as Error);
     }
   };
 
+  const pasteInto = async (name: "publicKey" | "privateKey") => {
+    const value = await Clipboard.getString();
+    if (!value) return;
+    formRef.current.setValue(name, value.trim());
+  };
+
+  const handleCopyKey = () => {
+    if (!createdKey) return;
+    Clipboard.setString(createdKey);
+    setCopied(true);
+    ToastManager.show({
+      message: strings.apiKeyCopiedToClipboard(),
+      type: "success"
+    });
+  };
+
   return (
-    <View>
+    <ScrollView
+      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={{
+        paddingHorizontal: Spacing.LEVEL_3,
+        paddingVertical: Spacing.LEVEL_4,
+        gap: Spacing.LEVEL_4
+      }}
+    >
       {mode === "choose" ? (
         <>
-          <View
-            style={{
-              paddingHorizontal: DefaultAppStyles.GAP,
-              gap: DefaultAppStyles.GAP_VERTICAL
-            }}
-          >
-            <Paragraph>{strings.setupInboxPgpKeysDescription()}</Paragraph>
-            <View style={{ gap: DefaultAppStyles.GAP_VERTICAL }}>
-              <Button
-                title={strings.autoGenerateKeys()}
-                type="accent"
-                width="100%"
-                onPress={handleAutoGenerate}
-                disabled={isLoading}
-              />
-              <Button
-                title={strings.provideOwnKeys()}
-                type="secondary"
-                width="100%"
-                onPress={() => setMode("edit")}
-                disabled={isLoading}
-              />
-            </View>
+          <StatusIllustration
+            icon="shield-check"
+            title={strings.setupInboxKeys()}
+            description={strings.setupInboxKeysDesc()}
+          />
+
+          <View style={{ gap: Spacing.LEVEL_2 }}>
+            <InboxKeysOptionCard
+              title={strings.autoGenerateKeys()}
+              description={strings.autoGenerateKeysDesc()}
+              selected={option === "auto"}
+              onPress={() => setOption("auto")}
+            />
+            <InboxKeysOptionCard
+              title={strings.provideOwnKeys()}
+              description={strings.provideOwnKeysDesc()}
+              selected={option === "own"}
+              onPress={() => setOption("own")}
+            />
           </View>
+
+          <Button
+            title={strings.continue()}
+            type="accent"
+            width="100%"
+            onPress={handleContinue}
+            loading={isLoading}
+            disabled={isLoading}
+          />
         </>
-      ) : (
-        <ScrollView
-          contentContainerStyle={{
-            paddingHorizontal: DefaultAppStyles.GAP,
-            gap: DefaultAppStyles.GAP_VERTICAL,
-            marginTop: DefaultAppStyles.GAP_VERTICAL
-          }}
-        >
-          <Paragraph>{strings.publicKey()}</Paragraph>
-          <FormInput
+      ) : null}
+
+      {mode === "edit" ? (
+        <>
+          <KeyField
             name="publicKey"
+            label={strings.publicKey()}
             formRef={formRef}
-            numberOfLines={5}
             validators={[validators.required(strings.publicKeyRequired())]}
             placeholder={strings.enterPgpPublicKey()}
-            multiline
-            containerStyle={{ minHeight: 150, alignItems: "flex-start" }}
-            inputStyle={{ minHeight: 150, textAlignVertical: "top" }}
-            wrapperStyle={{ minHeight: 150 }}
+            onPaste={() => pasteInto("publicKey")}
           />
-          <Paragraph>{strings.privateKey()}</Paragraph>
-          <FormInput
+          <KeyField
             name="privateKey"
+            label={strings.privateKey()}
             formRef={formRef}
-            numberOfLines={5}
-            placeholder={strings.enterPgpPrivateKey()}
             validators={[validators.required(strings.privateKeyRequired())]}
-            multiline
-            containerStyle={{ minHeight: 150, alignItems: "flex-start" }}
-            inputStyle={{ minHeight: 150, textAlignVertical: "top" }}
-            wrapperStyle={{ minHeight: 150 }}
+            placeholder={strings.enterPgpPrivateKey()}
+            onPaste={() => pasteInto("privateKey")}
           />
 
           {error ? (
-            <Paragraph
-              numberOfLines={4}
-              onPress={() => {}}
-              color={colors.error.accent}
-              style={{
-                textAlign: "center"
-              }}
-            >
-              <AppIcon
-                color={colors.error.accent}
-                name="alert-circle-outline"
-                size={AppFontSize.sm - 1}
-              />{" "}
-              {error}
-            </Paragraph>
+            <View style={{ marginTop: -Spacing.LEVEL_1 }}>
+              <InputError error={error} />
+            </View>
           ) : null}
 
           <Button
             title={strings.save()}
             type="accent"
-            width={"100%"}
+            width="100%"
             onPress={handleSave}
           />
-        </ScrollView>
-      )}
-    </View>
+        </>
+      ) : null}
+
+      {mode === "create-key" ? (
+        <ApiKeyForm
+          onCreated={(key) => {
+            setCreatedKey(key || "");
+            setMode("success");
+          }}
+        />
+      ) : null}
+
+      {mode === "success" ? (
+        <>
+          <StatusIllustration
+            icon="shield-check"
+            title={strings.apiKeyCreatedSuccessfully()}
+            description={strings.apiKeyCreatedDesc()}
+          />
+
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: Spacing.LEVEL_1,
+              padding: Spacing.LEVEL_2,
+              backgroundColor: colors.secondary.background,
+              borderRadius: Radius.S
+            }}
+          >
+            <Paragraph numberOfLines={1} style={{ flex: 1 }} fontSize="SM">
+              {createdKey}
+            </Paragraph>
+            <IconButton
+              name={copied ? "check" : "copy-simple"}
+              iconFamily="notesnook"
+              size={16}
+              color={copied ? colors.primary.accent : colors.primary.icon}
+              onPress={handleCopyKey}
+            />
+          </View>
+
+          <Button
+            title={strings.done()}
+            type="accent"
+            width="100%"
+            onPress={() => Navigation.goBack()}
+          />
+        </>
+      ) : null}
+    </ScrollView>
   );
 };
 
-const ManageInboxKeys = () => {
+type InboxKeysOptionCardProps = {
+  title: string;
+  description: string;
+  selected: boolean;
+  onPress: () => void;
+};
+
+function InboxKeysOptionCard({
+  title,
+  description,
+  selected,
+  onPress
+}: InboxKeysOptionCardProps) {
   const { colors } = useThemeColors();
+  return (
+    <Pressable
+      type="transparent"
+      onPress={onPress}
+      style={{
+        flexDirection: "row",
+        alignItems: "flex-start",
+        gap: Spacing.LEVEL_1,
+        padding: Spacing.LEVEL_2,
+        borderRadius: Radius.XS,
+        borderWidth: 1,
+        borderColor: selected ? colors.primary.accent : colors.primary.border,
+        backgroundColor: selected ? colors.selected.background : "transparent"
+      }}
+    >
+      <Radio selected={selected} />
+      <View style={{ flex: 1, gap: Spacing.LEVEL_1 }}>
+        <Heading fontSize="SM" lineHeight="100%">
+          {title}
+        </Heading>
+        <Paragraph fontSize="XS">{description}</Paragraph>
+      </View>
+    </Pressable>
+  );
+}
+
+const ManageInboxKeys = () => {
   const keys = usePromise(() => db.user.getInboxKeys());
   const inboxKeys = keys.status === "fulfilled" ? keys.value : undefined;
   const formRef = useRef(
@@ -211,6 +424,13 @@ const ManageInboxKeys = () => {
   const [formVersion, setFormVersion] = useState(0);
   const [hasChanged, setHasChanged] = useState(false);
   const [error, setError] = useState("");
+
+  const pasteInto = async (name: "publicKey" | "privateKey") => {
+    const value = await Clipboard.getString();
+    if (!value) return;
+    formRef.current.setValue(name, value.trim());
+    setFormVersion((prev) => prev + 1);
+  };
 
   useEffect(() => {
     if (!inboxKeys) return;
@@ -238,53 +458,40 @@ const ManageInboxKeys = () => {
 
   return (
     <ScrollView
+      keyboardShouldPersistTaps="handled"
       contentContainerStyle={{
-        paddingHorizontal: DefaultAppStyles.GAP,
-        gap: DefaultAppStyles.GAP_VERTICAL,
-        marginTop: DefaultAppStyles.GAP_VERTICAL
+        paddingHorizontal: Spacing.LEVEL_3,
+        paddingVertical: Spacing.LEVEL_4,
+        gap: Spacing.LEVEL_3
       }}
     >
       <Notice type="alert" text={strings.changingInboxPgpKeysNotice()} />
 
-      <Paragraph>{strings.publicKey()}</Paragraph>
-      <FormInput
-        key={`public-key-${formVersion}`}
-        name="publicKey"
-        formRef={formRef}
-        validators={[validators.required(strings.publicKeyRequired())]}
-        multiline
-        containerStyle={{ minHeight: 150, alignItems: "flex-start" }}
-        inputStyle={{ height: 140, textAlignVertical: "top" }}
-        wrapperStyle={{ minHeight: 150 }}
-      />
-      <Paragraph>{strings.privateKey()}</Paragraph>
-      <FormInput
-        key={`private-key-${formVersion}`}
-        name="privateKey"
-        formRef={formRef}
-        validators={[validators.required(strings.privateKeyRequired())]}
-        multiline
-        containerStyle={{ minHeight: 150, alignItems: "flex-start" }}
-        inputStyle={{ height: 140, textAlignVertical: "top" }}
-        wrapperStyle={{ minHeight: 150 }}
-      />
+      <View style={{ gap: Spacing.LEVEL_2 }}>
+        <KeyField
+          key={`public-key-${formVersion}`}
+          name="publicKey"
+          label={strings.publicKey()}
+          formRef={formRef}
+          validators={[validators.required(strings.publicKeyRequired())]}
+          onPaste={() => pasteInto("publicKey")}
+          labelSize="SM"
+        />
+        <KeyField
+          key={`private-key-${formVersion}`}
+          name="privateKey"
+          label={strings.privateKey()}
+          formRef={formRef}
+          validators={[validators.required(strings.privateKeyRequired())]}
+          onPaste={() => pasteInto("privateKey")}
+          labelSize="SM"
+        />
+      </View>
 
       {error ? (
-        <Paragraph
-          numberOfLines={4}
-          onPress={() => {}}
-          color={colors.error.accent}
-          style={{
-            textAlign: "center"
-          }}
-        >
-          <AppIcon
-            color={colors.error.accent}
-            name="alert-circle-outline"
-            size={AppFontSize.sm - 1}
-          />{" "}
-          {error}
-        </Paragraph>
+        <View style={{ marginTop: -Spacing.LEVEL_1 }}>
+          <InputError error={error} />
+        </View>
       ) : null}
 
       <Button
@@ -356,12 +563,12 @@ const InboxKeysList = () => {
           flex: 1,
           justifyContent: "center",
           alignItems: "center",
-          paddingHorizontal: DefaultAppStyles.GAP,
-          gap: DefaultAppStyles.GAP_VERTICAL,
+          paddingHorizontal: Spacing.LEVEL_3,
+          gap: Spacing.LEVEL_2,
           width: "100%"
         }}
       >
-        <ActivityIndicator size="small" color={colors.primary.accent} />
+        <ActivityIndicator size={24} color={colors.primary.icon} />
         <Paragraph color={colors.secondary.paragraph}>
           {strings.loadingApiKeys()}
         </Paragraph>
@@ -372,28 +579,11 @@ const InboxKeysList = () => {
   if (apiKeysPromise.status === "rejected") {
     DatabaseLogger.log(apiKeysPromise.reason);
     return (
-      <View
-        style={{
-          flex: 1,
-          justifyContent: "center",
-          alignItems: "center",
-          paddingHorizontal: DefaultAppStyles.GAP,
-          gap: DefaultAppStyles.GAP_VERTICAL,
-          width: "100%"
-        }}
-      >
-        <Paragraph
-          color={colors.error.paragraph}
-          style={{ textAlign: "center" }}
-        >
-          {strings.failedToLoadApiKeys()}
-        </Paragraph>
-        <Button
-          title={strings.retry()}
-          type="accent"
-          onPress={() => apiKeysPromise.refresh()}
-        />
-      </View>
+      <ErrorState
+        title={strings.somethingWentWrong()}
+        description={strings.failedToLoadApiKeys()}
+        onRetry={() => apiKeysPromise.refresh()}
+      />
     );
   }
 
@@ -402,81 +592,69 @@ const InboxKeysList = () => {
   return (
     <ScrollView
       contentContainerStyle={{
-        gap: DefaultAppStyles.GAP_VERTICAL,
-        paddingVertical: DefaultAppStyles.GAP_VERTICAL,
         width: "100%",
-        paddingHorizontal: DefaultAppStyles.GAP,
-        paddingBottom: 50,
-        minHeight: "100%"
+        paddingHorizontal: Spacing.LEVEL_3,
+        minHeight: "100%",
+        paddingVertical: Spacing.LEVEL_4
       }}
     >
       {apiKeys.length === 0 ? (
-        <View
-          style={{
-            padding: DefaultAppStyles.GAP * 2,
-            alignItems: "center",
-            gap: DefaultAppStyles.GAP_VERTICAL,
-            flex: 1,
-            justifyContent: "center"
-          }}
-        >
-          <Paragraph
-            color={colors.secondary.paragraph}
-            style={{ textAlign: "center" }}
-          >
-            {strings.createFirstApiKey()}
-          </Paragraph>
+        <View style={{ alignItems: "center", gap: Spacing.LEVEL_4 }}>
+          <StatusIllustration
+            icon="key-plus"
+            title={strings.createKey()}
+            description={strings.createFirstApiKey()}
+          />
 
           <Button
-            title={strings.createKey()}
+            title={strings.continue()}
             type="accent"
-            style={{
-              paddingVertical: DefaultAppStyles.GAP_VERTICAL_SMALL,
-              width: "100%"
-            }}
+            style={{ width: 157 }}
             onPress={() => {
-              if (apiKeys.length >= 10) {
-                presentDialog({
-                  title: strings.apiKeysLimitReached(),
-                  paragraph: strings.apiKeysLimitReachedMessage(),
-                  positiveText: strings.ok()
-                });
-              } else {
-                AddApiKeySheet.present(() => apiKeysPromise.refresh());
-              }
+              AddApiKeySheet.present(() => apiKeysPromise.refresh());
             }}
           />
         </View>
       ) : (
-        <View style={{ gap: 0 }}>
-          {apiKeys.map((key, i) => (
-            <ApiKeyItem
-              key={key.key}
-              apiKey={key}
-              onRevoke={() => apiKeysPromise.refresh()}
-              isAtEnd={i === apiKeys.length - 1}
-            />
-          ))}
-
-          <Button
-            title={strings.createKey()}
-            type="accent"
+        <View style={{ gap: Spacing.LEVEL_3 }}>
+          <View
             style={{
-              paddingVertical: DefaultAppStyles.GAP_VERTICAL_SMALL,
-              width: "100%"
+              flexDirection: "row",
+              justifyContent: "space-between",
+              alignItems: "center"
             }}
-            onPress={() => {
-              if (apiKeys.length >= 10) {
-                presentDialog({
-                  title: strings.apiKeysLimitReached(),
-                  paragraph: strings.apiKeysLimitReachedMessage(),
-                  positiveText: strings.ok()
-                });
-              } else {
-                AddApiKeySheet.present(() => apiKeysPromise.refresh());
-              }
-            }}
-          />
+          >
+            <Heading fontSize="LG">{strings.viewAPIKeys()}</Heading>
+
+            <IconButton
+              name="plus"
+              iconFamily="notesnook"
+              size={20}
+              padding={10}
+              color={colors.primary.accent}
+              onPress={() => {
+                if (apiKeys.length >= 10) {
+                  presentDialog({
+                    title: strings.apiKeysLimitReached(),
+                    paragraph: strings.apiKeysLimitReachedMessage(),
+                    negativeText: strings.ok()
+                  });
+                } else {
+                  AddApiKeySheet.present(() => apiKeysPromise.refresh());
+                }
+              }}
+            />
+          </View>
+
+          {apiKeys.map((key, i) => (
+            <React.Fragment key={key.key}>
+              <ApiKeyItem
+                apiKey={key}
+                onRevoke={() => apiKeysPromise.refresh()}
+              />
+              {apiKeys[i + 1] ? <LineSeparator /> : null}
+            </React.Fragment>
+          ))}
         </View>
       )}
     </ScrollView>
@@ -488,10 +666,9 @@ const VIEW_KEY_TIMEOUT = 15;
 type ApiKeyItemProps = {
   apiKey: InboxApiKey;
   onRevoke: () => void;
-  isAtEnd: boolean;
 };
 
-function ApiKeyItem({ apiKey, onRevoke, isAtEnd }: ApiKeyItemProps) {
+function ApiKeyItem({ apiKey, onRevoke }: ApiKeyItemProps) {
   const { colors } = useThemeColors();
   const [copied, setCopied] = useState(false);
   const [viewing, setViewing] = useState(false);
@@ -504,24 +681,35 @@ function ApiKeyItem({ apiKey, onRevoke, isAtEnd }: ApiKeyItemProps) {
       paragraph: strings.enterPasswordToViewApiKey(),
       positiveText: strings.authenticate(),
       negativeText: strings.cancel(),
-      input: true,
       secureTextEntry: true,
-      inputPlaceholder: strings.accountPassword(),
-      positivePress: async (value) => {
-        try {
-          const verified = await db.user.verifyPassword(value);
-          if (!verified) {
-            ToastManager.show({
-              message: strings.invalidPassword(),
-              type: "error"
-            });
+      form: {
+        formRef: createFormRef({
+          password: ""
+        }),
+        items: [
+          {
+            name: "password",
+            placeholder: strings.accountPassword(),
+            ref: React.createRef(),
+            validators: [validators.required(strings.passwordRequired())]
+          }
+        ],
+        onFormSubmit: async (form) => {
+          try {
+            if (!form.validate()) return false;
+            const verified = await db.user.verifyPassword(
+              form.getValue("password")
+            );
+            if (!verified) {
+              form.setError("password", strings.invalidPassword());
+              return false;
+            }
+            setViewing(true);
+            return true;
+          } catch (error) {
+            form.setError("password", (error as Error).message);
             return false;
           }
-          setViewing(true);
-          return true;
-        } catch (error) {
-          ToastManager.error(error as Error);
-          return false;
         }
       }
     });
@@ -572,151 +760,156 @@ function ApiKeyItem({ apiKey, onRevoke, isAtEnd }: ApiKeyItemProps) {
   const isApiKeyExpired =
     apiKey.expiryDate !== -1 && Date.now() > apiKey.expiryDate;
 
+  const revokeKey = () => {
+    presentDialog({
+      title: strings.revokeInboxApiKey(apiKey.name),
+      paragraph: strings.revokeApiKeyConfirmation(apiKey.name),
+      positiveText: strings.revoke(),
+      negativeText: strings.cancel(),
+      positiveType: "destructive",
+      positivePress: async () => {
+        try {
+          setIsRevoking(true);
+          await db.inboxApiKeys.revoke(apiKey.key);
+          onRevoke();
+          ToastManager.show({
+            message: strings.apiKeyRevoked(),
+            type: "success"
+          });
+          return true;
+        } catch (error) {
+          ToastManager.show({
+            message: strings.failedToRevokeApiKey(),
+            type: "error"
+          });
+          return false;
+        } finally {
+          setIsRevoking(false);
+        }
+      }
+    });
+  };
+
   return (
     <View
       style={{
-        paddingVertical: DefaultAppStyles.GAP_VERTICAL,
-        borderBottomWidth: isAtEnd ? 0 : 1,
-        borderBottomColor: colors.secondary.border
+        backgroundColor: colors.secondary.background,
+        borderRadius: Radius.S,
+        padding: Spacing.LEVEL_2,
+        gap: Spacing.LEVEL_2
       }}
     >
+      <View style={{ gap: Spacing.LEVEL_0_6 }}>
+        <Heading fontSize="MD">{apiKey.name}</Heading>
+
+        <View style={{ gap: Spacing.LEVEL_0 }}>
+          <Paragraph fontSize="XS" color={colors.secondary.paragraph}>
+            {strings.status()}:{" "}
+            <Paragraph
+              fontSize="XS"
+              fontFamily="SEMI_BOLD"
+              color={
+                isApiKeyExpired ? colors.error.accent : colors.primary.accent
+              }
+            >
+              {apiKey.lastUsedAt
+                ? `${strings.lastUsedOn()} ${getFormattedDate(apiKey.lastUsedAt, "date")}`
+                : strings.neverUsed()}
+            </Paragraph>
+          </Paragraph>
+          <Paragraph fontSize="XS" color={colors.secondary.paragraph}>
+            {strings.created()}: {getFormattedDate(apiKey.dateCreated, "date")}
+          </Paragraph>
+          <Paragraph fontSize="XS" color={colors.secondary.paragraph}>
+            {strings.expires()}:{" "}
+            <Paragraph
+              fontSize="XS"
+              color={
+                isApiKeyExpired
+                  ? colors.error.accent
+                  : colors.secondary.paragraph
+              }
+            >
+              {apiKey.expiryDate === -1
+                ? strings.never()
+                : getFormattedDate(apiKey.expiryDate, "date")}
+            </Paragraph>
+          </Paragraph>
+        </View>
+      </View>
+
+      <LineSeparator />
+
       <View
         style={{
-          flexDirection: "column",
-          gap: DefaultAppStyles.GAP_VERTICAL
+          flexDirection: "row",
+          alignItems: "center",
+          gap: Spacing.LEVEL_1
         }}
       >
         <View
           style={{
+            flex: 1,
             flexDirection: "row",
             alignItems: "center",
-            gap: DefaultAppStyles.GAP_SMALL
+            gap: Spacing.LEVEL_1,
+            padding: Spacing.LEVEL_2,
+            backgroundColor: colors.tertiary.background,
+            borderRadius: Radius.S
           }}
         >
-          <Heading size={AppFontSize.md}>{apiKey.name}</Heading>
-          {isApiKeyExpired && (
-            <View
-              style={{
-                paddingVertical: 4,
-                paddingHorizontal: 8,
-                backgroundColor: colors.error.background,
-                borderRadius: 5
-              }}
-            >
-              <Paragraph
-                color={colors.static.red}
-                size={AppFontSize.xxs}
-                style={{ fontWeight: "bold" }}
-              >
-                {strings.expired().toUpperCase()}
-              </Paragraph>
-            </View>
-          )}
-        </View>
+          <Paragraph
+            numberOfLines={1}
+            ellipsizeMode={viewing ? "tail" : "clip"}
+            style={{ flex: 1 }}
+            fontSize="SM"
+          >
+            {viewing ? apiKey.key : "\u2022".repeat(20)}
+          </Paragraph>
 
-        <View style={{ gap: 4 }}>
-          <Paragraph size={AppFontSize.xs} color={colors.secondary.paragraph}>
-            {apiKey.lastUsedAt
-              ? `${strings.lastUsedOn()} ${getFormattedDate(apiKey.lastUsedAt, "date-time")}`
-              : strings.neverUsed()}
-          </Paragraph>
-          <Paragraph size={AppFontSize.xs} color={colors.secondary.paragraph}>
-            {strings.createdOn()}{" "}
-            {getFormattedDate(apiKey.dateCreated, "date-time")}
-          </Paragraph>
-          <Paragraph size={AppFontSize.xs} color={colors.secondary.paragraph}>
-            {apiKey.expiryDate === -1
-              ? strings.neverExpires()
-              : `${isApiKeyExpired ? strings.expired() : strings.expiresOn()} ${getFormattedDate(apiKey.expiryDate, "date-time")}`}
-          </Paragraph>
-        </View>
-
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            gap: DefaultAppStyles.GAP_SMALL
-          }}
-        >
-          <Input
-            editable={false}
-            value={
-              viewing
-                ? apiKey.key
-                : `${apiKey.key.slice(0, 10)}${"*".repeat(
-                    apiKey.key.length - 10
-                  )}`
-            }
-            style={{
-              flex: 1,
-              fontFamily: "monospace",
-              fontSize: AppFontSize.xs
-            }}
-            wrapperStyle={{
-              flex: 1
-            }}
-          />
-          {!viewing && (
+          {viewing ? null : (
             <IconButton
-              name="eye-off-outline"
+              name="eye-filled"
+              iconFamily="notesnook"
+              size={16}
               color={colors.primary.icon}
-              onPress={() => viewKey()}
+              onPress={viewKey}
             />
           )}
-          {viewing && (
-            <>
-              <Paragraph
-                style={{
-                  fontFamily: "monospace",
-                  minWidth: 35,
-                  textAlign: "center"
-                }}
-                color={colors.primary.accent}
-              >
-                {secondsLeft}s
-              </Paragraph>
-              <IconButton
-                name={copied ? "check" : "content-copy"}
-                color={colors.primary.icon}
-                onPress={() => copyToClipboard()}
-              />
-            </>
-          )}
-          <IconButton
-            name="delete-outline"
-            color={colors.error.icon}
-            disabled={isRevoking}
-            onPress={async () => {
-              presentDialog({
-                title: strings.revokeInboxApiKey(apiKey.name),
-                paragraph: strings.revokeApiKeyConfirmation(apiKey.name),
-                positiveText: strings.revoke(),
-                negativeText: strings.cancel(),
-                positiveType: "error",
-                positivePress: async () => {
-                  try {
-                    setIsRevoking(true);
-                    await db.inboxApiKeys.revoke(apiKey.key);
-                    onRevoke();
-                    ToastManager.show({
-                      message: strings.apiKeyRevoked(),
-                      type: "success"
-                    });
-                    return true;
-                  } catch (error) {
-                    ToastManager.show({
-                      message: strings.failedToRevokeApiKey(),
-                      type: "error"
-                    });
-                    return false;
-                  } finally {
-                    setIsRevoking(false);
-                  }
-                }
-              });
-            }}
-          />
         </View>
+
+        {viewing ? (
+          <>
+            <Paragraph
+              fontSize="XS"
+              fontFamily="MEDIUM"
+              color={colors.primary.accent}
+              style={{ fontVariant: ["tabular-nums"] }}
+            >
+              {secondsLeft}s
+            </Paragraph>
+            <IconButton
+              name={copied ? "check" : "copy-simple"}
+              iconFamily="notesnook"
+              size={16}
+              padding={Spacing.LEVEL_0}
+              color={copied ? colors.primary.accent : colors.primary.icon}
+              onPress={copyToClipboard}
+            />
+          </>
+        ) : null}
+
+        <IconButton
+          type="tertiary"
+          name="trash"
+          iconFamily="notesnook"
+          size={16}
+          padding={Spacing.LEVEL_1}
+          color={colors.error.icon}
+          disabled={isRevoking}
+          onPress={revokeKey}
+          style={{ borderRadius: Radius.XS }}
+        />
       </View>
     </View>
   );

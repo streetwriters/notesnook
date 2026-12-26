@@ -22,7 +22,6 @@ import { Image, View } from "react-native";
 import { NOTESNOOK_LOGO_SVG } from "../../assets/images/assets";
 import { useUserStore } from "../../stores/use-user-store";
 import { AppFontSize } from "../../utils/size";
-import { DefaultAppStyles } from "../../utils/styles";
 import { UserSheet } from "../sheets/user";
 import AppIcon from "../ui/AppIcon";
 import { IconButton, IconButtonProps } from "../ui/icon-button";
@@ -31,9 +30,11 @@ import { SvgView } from "../ui/svg";
 import Heading from "../ui/typography/heading";
 import { useSideBarDraggingStore } from "./dragging-store";
 import SyncStatusButton from "./sync-status-button";
+import { Spacing } from "../../common/design/spacing";
 
 const SettingsIcon = () => {
   const { colors } = useThemeColors();
+  const user = useUserStore((state) => state.user);
   const userProfile = useUserStore((state) => state.profile);
 
   return (
@@ -44,8 +45,12 @@ const SettingsIcon = () => {
       }}
       testID="sidemenu-settings-icon"
       style={{
-        width: 40,
-        height: 40
+        width: Spacing.LEVEL_7,
+        height: Spacing.LEVEL_7,
+        borderRadius: 100,
+        overflow: "hidden",
+        borderWidth: userProfile?.profilePicture ? 0 : 1,
+        borderColor: colors.primary.border
       }}
     >
       {userProfile?.profilePicture ? (
@@ -54,16 +59,16 @@ const SettingsIcon = () => {
             uri: userProfile?.profilePicture
           }}
           style={{
-            width: 25,
-            height: 25,
-            borderRadius: 100
+            width: "100%",
+            height: "100%"
           }}
         />
       ) : (
         <AppIcon
-          name="cog-outline"
+          name={user ? "user" : "user-sheet-settings"}
+          iconFamily="notesnook"
           color={colors.primary.icon}
-          size={AppFontSize.lg}
+          size={16}
         />
       )}
     </Pressable>
@@ -78,38 +83,36 @@ export const SideMenuHeader = (props: { rightButtons?: IconButtonProps[] }) => {
         flexDirection: "row",
         justifyContent: "space-between",
         alignItems: "center",
-        borderBottomWidth: 1,
-        borderBottomColor: colors.primary.border,
-        paddingBottom: DefaultAppStyles.GAP,
-        paddingHorizontal: DefaultAppStyles.GAP
+        paddingHorizontal: Spacing.LEVEL_2
       }}
     >
       <View
         style={{
           flexDirection: "row",
-          gap: DefaultAppStyles.GAP_SMALL,
+          gap: Spacing.LEVEL_1,
           alignItems: "center"
         }}
       >
         <View
           style={{
-            backgroundColor: "black",
-            width: 28,
-            height: 28,
-            borderRadius: 10
+            width: 26,
+            height: 26,
+            overflow: "hidden"
           }}
         >
-          <SvgView width={28} height={28} src={NOTESNOOK_LOGO_SVG} />
+          <SvgView width={26} height={26} src={NOTESNOOK_LOGO_SVG} />
         </View>
 
-        <Heading size={AppFontSize.lg}>Notesnook</Heading>
+        <Heading lineHeight="120%" fontSize="XL">
+          Notesnook
+        </Heading>
       </View>
 
       <View
         style={{
           flexDirection: "row",
           alignItems: "center",
-          gap: DefaultAppStyles.GAP_SMALL
+          gap: Spacing.LEVEL_1
         }}
       >
         {props.rightButtons?.map((button, index) => (
@@ -117,8 +120,8 @@ export const SideMenuHeader = (props: { rightButtons?: IconButtonProps[] }) => {
             key={index}
             {...button}
             style={{
-              width: 28,
-              height: 28
+              width: Spacing.LEVEL_6,
+              height: Spacing.LEVEL_6
             }}
             color={colors.primary.icon}
             size={AppFontSize.lg}

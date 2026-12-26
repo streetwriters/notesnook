@@ -16,6 +16,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+import { Spacing } from "../../common/design/spacing";
 import React, { useEffect, useState } from "react";
 import { Platform, View, ViewStyle } from "react-native";
 import { openLinkInBrowser } from "../../utils/functions";
@@ -36,7 +37,6 @@ import useGlobalSafeAreaInsets from "../../hooks/use-global-safe-area-insets";
 import { db } from "../../common/database";
 import { i18n } from "@notesnook/intl";
 import { defaultBorderRadius } from "../../utils/size";
-import { DefaultAppStyles } from "../../utils/styles";
 
 const onShouldStartLoadWithRequest = (request: ShouldStartLoadRequest) => {
   if (request.url.includes("https")) {
@@ -207,7 +207,7 @@ export function ReadonlyEditor(props: {
           >
             <View
               style={{
-                paddingHorizontal: DefaultAppStyles.GAP,
+                paddingHorizontal: Spacing.LEVEL_3,
                 width: "100%",
                 alignItems: "flex-start"
               }}
@@ -225,7 +225,7 @@ export function ReadonlyEditor(props: {
                 style={{
                   height: 12,
                   width: "100%",
-                  marginTop: DefaultAppStyles.GAP_VERTICAL,
+                  marginTop: Spacing.LEVEL_2,
                   flexDirection: "row"
                 }}
               >
@@ -264,7 +264,7 @@ export function ReadonlyEditor(props: {
                   width: "100%",
                   backgroundColor: colors.secondary.background,
                   borderRadius: defaultBorderRadius,
-                  marginTop: DefaultAppStyles.GAP_VERTICAL
+                  marginTop: Spacing.LEVEL_2
                 }}
               />
 
@@ -274,7 +274,7 @@ export function ReadonlyEditor(props: {
                   width: "100%",
                   backgroundColor: colors.secondary.background,
                   borderRadius: defaultBorderRadius,
-                  marginTop: DefaultAppStyles.GAP_VERTICAL
+                  marginTop: Spacing.LEVEL_2
                 }}
               />
 
@@ -284,7 +284,7 @@ export function ReadonlyEditor(props: {
                   width: 200,
                   backgroundColor: colors.secondary.background,
                   borderRadius: defaultBorderRadius,
-                  marginTop: DefaultAppStyles.GAP_VERTICAL
+                  marginTop: Spacing.LEVEL_2
                 }}
               />
             </View>

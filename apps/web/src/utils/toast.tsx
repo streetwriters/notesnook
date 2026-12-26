@@ -17,7 +17,8 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { Button, Flex, Text } from "@theme-ui/components";
+import { Flex, Text } from "@theme-ui/components";
+import { Button } from "@notesnook/ui";
 import { ScopedThemeProvider } from "../components/theme-provider";
 import { Error, Warn, Success, Info } from "../components/icons";
 import toast from "react-hot-toast";
@@ -85,7 +86,7 @@ function ToastContainer(props: ToastContainerProps) {
           <Button
             variant="dialog"
             sx={{
-              py: "7px",
+              py: "spacing3",
               m: 0,
               flexShrink: 0,
               fontSize: "body",
