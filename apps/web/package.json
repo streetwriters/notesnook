@@ -1,11 +1,14 @@
 {
-  "name": "@notesnook/web",
-  "description": "Your private note taking space",
+  "name": "@appojournal/web",
+  "description": "Appojournal - private encrypted journal (HQ edition)",
   "version": "3.4.15",
   "private": true,
   "main": "./src/app.js",
-  "homepage": "https://notesnook.com/",
-  "repository": "https://github.com/streetwriters/notesnook",
+  "homepage": "https://github.com/informaticaetica/appoknox/tree/hq-fiducia",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/informaticaetica/appoknox.git"
+  },
   "license": "GPL-3.0-or-later",
   "dependencies": {
     "@dnd-kit/core": "^6.1.0",

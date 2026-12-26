@@ -1,4 +1,5 @@
-import { requireAdmin } from "./admin";
+import { requireAdmin, requireFreshPanelAdmin } from "./admin";
+import { encryptBackupStream, decryptBackupExport, verifyBackupPlaintext } from "./backup-export";
 import { createBackup } from "./backup-engine";
 import type { D1Database, Env } from "./types";
 import { HttpError, json, readJson } from "./util";
@@ -42,7 +43,7 @@ export async function manualBackup(db: D1Database, env: Env, request: Request) {
 }
 
 /** Stream opaque encrypted records in pages. The browser encrypts the archive. */
-export async function downloadBackup(db: D1Database, env: Env, request: Request, id: string) {
+async function downloadBackupPlain(db: D1Database, env: Env, request: Request, id: string) {
   await requireAdmin(db, env, request);
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id))
     throw new HttpError(400, "invalid_backup");
@@ -90,3 +91,8 @@ export async function downloadBackup(db: D1Database, env: Env, request: Request,
     "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"
   }});
 }
+async function ensureAudit(db:D1Database){await db.prepare("CREATE TABLE IF NOT EXISTS backup_audit(id TEXT PRIMARY KEY,at INTEGER NOT NULL,actor TEXT NOT NULL,action TEXT NOT NULL,run_id TEXT,detail TEXT)").run();}
+export async function auditBackup(db:D1Database,actor:string,action:string,runId:string|null,detail:string){await ensureAudit(db);await db.prepare("INSERT INTO backup_audit(id,at,actor,action,run_id,detail) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),Date.now(),actor,action,runId,detail.slice(0,500)).run();}
+export async function listBackupAudit(db:D1Database,env:Env,request:Request){await requireAdmin(db,env,request);await ensureAudit(db);const r=await db.prepare("SELECT id,at,actor,action,run_id,detail FROM backup_audit ORDER BY at DESC LIMIT 100").all();return json({audit:r.results});}
+export async function downloadBackup(db:D1Database,env:Env,request:Request,id:string){const user=await requireFreshPanelAdmin(db,env,request);const body=await readJson(request,4096).catch(()=>({}));const password=String((body as any).password||"");if(password.length<12)throw new HttpError(400,"export_password_too_short");const plain=await downloadBackupPlain(db,env,request,id);if(!plain.body)throw new HttpError(500,"backup_empty");await auditBackup(db,user.username,"backup_export_encrypted",id,"server-side AES-GCM export");const stream=await encryptBackupStream(plain.body,password);return new Response(stream,{headers:{"content-type":"application/octet-stream","content-disposition":"attachment; filename=appojournal-backup-"+id+".appobk","cache-control":"no-store","x-content-type-options":"nosniff"}});}
+export async function verifyRestore(db:D1Database,env:Env,request:Request){const user=await requireFreshPanelAdmin(db,env,request);const password=request.headers.get("x-backup-password")||"";if(password.length<12)throw new HttpError(400,"export_password_too_short");const data=new Uint8Array(await request.arrayBuffer());if(!data.length||data.length>200000000)throw new HttpError(400,"invalid_backup_size");try{const plain=await decryptBackupExport(data,password);const info=await verifyBackupPlaintext(plain);await auditBackup(db,user.username,"backup_restore_verify",null,JSON.stringify(info));return json({ok:true,dryRun:true,...info});}catch(e){await auditBackup(db,user.username,"backup_restore_verify_failed",null,String((e as Error).message||e));throw new HttpError(400,"backup_verification_failed");}}

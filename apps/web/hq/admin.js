@@ -344,10 +344,10 @@ el("backup-download").onsubmit = async (e) => {
   el("backup-submit").disabled = true;
   try {
     const response = await fetch("/api/admin/backups/" + encodeURIComponent(id) + "/download", {
-      headers: { "X-HQ-Panel": "1" }, credentials: "same-origin", cache: "no-store"
+      method: "POST", headers: { "X-HQ-Panel": "1", "content-type": "application/json" }, credentials: "same-origin", cache: "no-store", body: JSON.stringify({ password })
     });
-    if (!response.ok || !response.body) throw new Error("Download non disponibile. Accedi di nuovo o riprova.");
-    const blob = await encryptBackup(response.body, password);
+    if (!response.ok || !response.body) throw new Error("Download non disponibile. Per sicurezza accedi di nuovo (step-up) e riprova.");
+    const blob = await response.blob();
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url; link.download = selectBackupFilename();

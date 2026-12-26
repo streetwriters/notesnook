@@ -6,6 +6,8 @@
 <h3 align="center">A private journal that stays encrypted on your device.</h3>
 <p align="center"><a href="https://appojournal.pages.dev">Demo</a> | <a href="./SECURITY.md">How it protects you</a></p>
 
+Repository: https://github.com/informaticaetica/appoknox (branch `hq-fiducia`: https://github.com/informaticaetica/appoknox/tree/hq-fiducia)
+
 ## Appojournal HQ
 
 Appojournal is a web journal derived from Notesnook. The HQ edition includes online journals, account approval, encrypted backups and a mobile tree interface.

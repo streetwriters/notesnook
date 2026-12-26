@@ -1,5 +1,4 @@
-/*
-This file is part of Appojournal, a fork of the Notesnook project
+/* This file is part of Appojournal, a fork of the Notesnook project
 (https://notesnook.com/).
 
 This program is free software: you can redistribute it and/or modify
@@ -112,7 +111,11 @@ export async function handleApi(
         return await backups.backupSettings(db, env, request);
       case "PUT /api/admin/backups":
         return await backups.updateBackupSettings(db, env, request);
-      case "POST /api/admin/backups":
+      case "GET /api/admin/backups/audit":
+      return await backups.listBackupAudit(db, env, request);
+    case "POST /api/admin/backups/restore/verify":
+      return await backups.verifyRestore(db, env, request);
+    case "POST /api/admin/backups":
         return await backups.manualBackup(db, env, request);
       case "GET /api/admin/users":
         return await admin.listUsers(db, env, request);
@@ -176,7 +179,7 @@ export async function handleApi(
       return await handleBetterAuth(db, request, path);
 
     const backupDownload = /^\/api\/admin\/backups\/([^/]+)\/download$/.exec(path);
-    if (backupDownload && method === "GET")
+    if (backupDownload && method === "POST")
       return await backups.downloadBackup(db, env, request, backupDownload[1]);
 
     const space = /^\/api\/spaces\/([^/]+)$/.exec(path);

@@ -203,3 +203,4 @@ export async function setAccess(db: D1Database, env: Env, request: Request) {
   ]);
   return json({ ok: true });
 }
+export async function requireFreshPanelAdmin(db:D1Database,env:Env,request:Request){const user=await requireAdmin(db,env,request);const auth=request.headers.get("Authorization")||"";if(!auth.startsWith("Panel "))throw new HttpError(403,"step_up_required");const row=await db.prepare("SELECT expiry FROM hq_panel WHERE session_hash=?").bind(await sha256(auth.slice(6))).first<{expiry:number}>();if(!row||Number(row.expiry)-Date.now()<600000)throw new HttpError(403,"step_up_required");return user;}
