@@ -79,7 +79,11 @@ const DialogHeader = ({
                 alignItems: "center"
               }}
             >
-              <Heading style={{ textAlign: "left" }} fontSize="LG">
+              <Heading
+                style={{ textAlign: "left" }}
+                fontSize="LG"
+                lineHeight="120%"
+              >
                 {title}
                 {titlePart ? " " : null}
                 {titlePart ? (
