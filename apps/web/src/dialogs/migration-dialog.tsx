@@ -18,13 +18,13 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { EVENTS } from "@notesnook/core";
-import { Text } from "@theme-ui/components";
+import { Flex, Text } from "@theme-ui/components";
 import { useCallback, useEffect, useState } from "react";
 import { createBackup } from "../common";
 import { db } from "../common/db";
 import { TaskManager } from "../common/task-manager";
 import Dialog from "../components/dialog";
-import { ErrorText } from "../components/error-text";
+import { Warning } from "../components/icons";
 import { BaseDialogProps, DialogManager } from "../common/dialog-manager";
 import { strings } from "@notesnook/intl";
 
@@ -86,6 +86,7 @@ export const MigrationDialog = DialogManager.register(function MigrationDialog(
     return (
       <Dialog
         isOpen={true}
+        width="460px"
         title={strings.migrationFailed()}
         description={""}
         positiveButton={{
@@ -93,21 +94,59 @@ export const MigrationDialog = DialogManager.register(function MigrationDialog(
           onClick: startMigration
         }}
       >
-        <ErrorText
-          error={error}
-          as="p"
+        <Flex
           sx={{
-            borderRadius: "default",
-            wordWrap: "normal",
-            overflowWrap: "break-word"
+            flexDirection: "column",
+            gap: "spacing4",
+            mt: "spacing4",
+            mb: "spacing7"
           }}
-        />
-        <Text as="p" variant={"subBody"} sx={{ mt: 2 }}>
-          {strings.migrationErrorNotice()[0]}{" "}
-          <a href="https://discord.com/invite/zQBK97EE22">Discord</a>{" "}
-          {strings.migrationErrorNotice()[1]}{" "}
-          <a href="mailto:support@streetwriters.co">support@streetwriters.co</a>
-        </Text>
+        >
+          <Flex
+            sx={{
+              bg: "background-error",
+              px: "spacing3",
+              py: "spacing2",
+              gap: "spacing3",
+              borderRadius: "radius2",
+              alignItems: "flex-start",
+              maxHeight: 300,
+              overflowY: "auto"
+            }}
+          >
+            <Warning size={16} color="icon-error" sx={{ flexShrink: 0 }} />
+            <Text
+              className="selectable"
+              sx={{
+                flex: 1,
+                fontSize: "body",
+                fontWeight: 400,
+                color: "paragraph-error",
+                whiteSpace: "pre-wrap",
+                overflowWrap: "break-word"
+              }}
+            >
+              {error.name}: {error.message}
+              <br />
+              {error.stack}
+            </Text>
+          </Flex>
+          <Text
+            as="p"
+            sx={{
+              fontSize: "body",
+              color: "paragraph",
+              "& a": { color: "accent", textDecoration: "none" }
+            }}
+          >
+            {strings.migrationErrorNotice()[0]}{" "}
+            <a href="https://discord.com/invite/zQBK97EE22">Discord</a>{" "}
+            {strings.migrationErrorNotice()[1]}{" "}
+            <a href="mailto:support@streetwriters.co">
+              support@streetwriters.co
+            </a>
+          </Text>
+        </Flex>
       </Dialog>
     );
   }
@@ -116,18 +155,16 @@ export const MigrationDialog = DialogManager.register(function MigrationDialog(
 
   return (
     <Dialog
-      width={500}
+      width="460px"
       isOpen={true}
       title={strings.migrationSaveBackup()}
-      description={""}
+      description={strings.migrationSaveBackupDesc()}
       positiveButton={{
         text: strings.saveAndContinue(),
         onClick: startMigration
       }}
     >
-      <Text as="p" variant={"body"}>
-        {strings.migrationSaveBackupDesc()}
-      </Text>
+      <Flex sx={{ mb: "spacing7" }} />
     </Dialog>
   );
 });
