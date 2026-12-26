@@ -307,6 +307,19 @@ export class Sync {
   }
 
   async stop(options: SyncOptions) {
+    const pendingInboxItems = await this.db.pendingSyncItems.getByType(
+      "inbox-item"
+    );
+    if (pendingInboxItems.length > 0) {
+      const items = pendingInboxItems.map(
+        (item) => JSON.parse(item.data) as SyncInboxItem
+      );
+      await handleInboxItems(items, this.db);
+      await this.db.pendingSyncItems.remove(
+        pendingInboxItems.map((item) => item.id)
+      );
+    }
+
     if (
       (options.type === "send" || options.type === "full") &&
       (await this.collector.hasUnsyncedChanges())
@@ -429,28 +442,36 @@ export class Sync {
       return;
     }
 
-    const collection = this.db[collectionType].collection;
-    const localItems = await collection.records(chunk.items.map((i) => i.id));
-    let items: (MaybeDeletedItem<Item> | undefined)[] = [];
-    if (itemType === "content") {
-      items = deserialized.map((item) =>
-        this.merger.mergeContent(item, localItems[item.id])
+    // read, merge & write in one transaction so a local edit can't land
+    // in between and get overwritten by a merge based on a stale local item
+    const items = await this.db.transaction(async (tx) => {
+      const collection = tx[collectionType].collection;
+      const localItems = await collection.records(
+        chunk.items.map((i) => i.id)
       );
-    } else {
-      items =
-        itemType === "attachment"
-          ? await Promise.all(
-              deserialized.map((item) =>
-                this.merger.mergeAttachment(
-                  item as MaybeDeletedItem<Attachment>,
-                  localItems[item.id] as MaybeDeletedItem<Attachment>
+      let items: (MaybeDeletedItem<Item> | undefined)[] = [];
+      if (itemType === "content") {
+        items = deserialized.map((item) =>
+          this.merger.mergeContent(item, localItems[item.id])
+        );
+      } else {
+        items =
+          itemType === "attachment"
+            ? await Promise.all(
+                deserialized.map((item) =>
+                  this.merger.mergeAttachment(
+                    item as MaybeDeletedItem<Attachment>,
+                    localItems[item.id] as MaybeDeletedItem<Attachment>
+                  )
                 )
               )
-            )
-          : deserialized.map((item) =>
-              this.merger.mergeItem(item, localItems[item.id])
-            );
-    }
+            : deserialized.map((item) =>
+                this.merger.mergeItem(item, localItems[item.id])
+              );
+      }
+      await collection.put(items as any);
+      return items;
+    });
 
     if (itemType === "note" || itemType === "content") {
       items.forEach((item) =>
@@ -473,7 +494,6 @@ export class Sync {
     this.logger.debug(`Merged ${items.length} items for type ${itemType}`, {
       ids: items.map((i) => i?.id)
     });
-    await collection.put(items as any);
   }
 
   private async pushItem(deviceId: string, item: SyncTransferItem) {
@@ -589,7 +609,18 @@ export class Sync {
           return false;
         }
 
-        await handleInboxItems(inboxItems, this.db);
+        /**
+         * We will process the inbox items after sync is completed.
+         * TODO: do this for other items as well
+         */
+        for (const item of inboxItems) {
+          await this.db.pendingSyncItems.add({
+            id: item.id,
+            type: "inbox-item",
+            data: JSON.stringify(item),
+            dateCreated: Date.now()
+          });
+        }
 
         return true;
       }

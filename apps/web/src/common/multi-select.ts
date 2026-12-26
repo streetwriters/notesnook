@@ -39,15 +39,10 @@ import { checkFeature } from ".";
 async function moveNotesToTrash(ids: string[], confirm = true) {
   if (confirm && !(await showMultiDeleteConfirmation(ids.length))) return;
 
-  const vault = await db.vaults.default();
-  if (vault) {
-    const lockedIds = await db.relations.from(vault, "note").get();
-    if (
-      ids.some((id) => lockedIds.findIndex((s) => s.toId === id) > -1) &&
-      !(await Vault.unlockVault())
-    )
-      return;
-  }
+  const hasLockedNotes =
+    ids.length > 0 &&
+    (await db.relations.to({ type: "note", ids }, "vault").count()) > 0;
+  if (hasLockedNotes && !(await Vault.unlockVault())) return;
 
   const items = ids.filter((id) => !db.monographs.isPublished(id));
 
@@ -112,6 +107,7 @@ async function deleteAttachments(ids: string[]) {
   )
     return;
 
+  let deleted = 0;
   await TaskManager.startTask({
     type: "status",
     id: "deleteAttachments",
@@ -127,11 +123,12 @@ async function deleteAttachments(ids: string[]) {
           current: i,
           total: ids.length
         });
-        await attachmentStore.permanentDelete(attachment);
+        if (await attachmentStore.permanentDelete(attachment)) deleted++;
       }
     }
   });
-  showToast("success", strings.actions.deleted.attachment(ids.length));
+  if (deleted > 0)
+    showToast("success", strings.actions.deleted.attachment(deleted));
 }
 
 async function moveRemindersToTrash(ids: string[]) {

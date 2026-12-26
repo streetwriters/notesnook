@@ -120,3 +120,38 @@ test("inline image as first child in list item", async () => {
 
   expect(editor.getHTML()).toMatchSnapshot();
 });
+
+test("hitting delete at the end of the last list item followed by a paragraph and an empty paragraph", () => {
+  const el = h("div", [
+    h("ol", [h("li", [h("p", ["Outside"])])]),
+    h("p", ["Match"]),
+    h("p")
+  ]);
+  const { editor } = createEditor({
+    initialContent: el.innerHTML,
+    extensions: {
+      paragraph: Paragraph,
+      orderedList: OrderedList,
+      bulletList: BulletList,
+      listItem: ListItem,
+      listKeymap: ListKeymap.configure({
+        listTypes: [
+          {
+            itemName: ListItem.name,
+            wrapperNames: [BulletList.name, OrderedList.name]
+          }
+        ]
+      })
+    }
+  });
+  // end of "Outside"
+  editor.commands.setTextSelection(10);
+
+  editor.view.someProp("handleKeyDown", (f) =>
+    f(editor.view, new KeyboardEvent("keydown", { key: "Delete" }))
+  );
+
+  expect(editor.state.doc.toString()).toBe(
+    'doc(orderedList(listItem(paragraph("Outside")), listItem(paragraph("Match"))), paragraph)'
+  );
+});

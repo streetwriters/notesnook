@@ -31,7 +31,10 @@ import {
 } from "@notesnook/core";
 import { strings } from "@notesnook/intl";
 import notifee from "@notifee/react-native";
-import NetInfo, { NetInfoSubscription } from "@react-native-community/netinfo";
+import NetInfo, {
+  NetInfoState,
+  NetInfoSubscription
+} from "@react-native-community/netinfo";
 import dayjs from "dayjs";
 import React, { useCallback, useEffect, useRef } from "react";
 import {
@@ -110,6 +113,7 @@ import {
 import { getGithubVersion } from "../utils/github-version";
 import { fluidTabsRef } from "../utils/global-refs";
 import { sleep } from "../utils/time";
+import { dismissAndResetKeyboard } from "../utils/keyboard";
 import useFeatureManager from "./use-feature-manager";
 
 const onCheckSyncStatus = async (type: SyncStatusEvent) => {
@@ -347,6 +351,7 @@ const onLogout = async (reason: string) => {
   Navigation.queueRoutesForUpdate();
   SettingsService.resetSettings();
   useUserStore.getState().setUser(null);
+  useUserStore.setState({ profile: undefined });
   useUserStore.getState().setSyncing(false);
   useUserStore.getState().setIsLoggingOut(false);
   eSendEvent(eAfterSync);
@@ -543,7 +548,15 @@ const initializeDatabase = async (password?: string) => {
   Walkthrough.init();
 };
 
-export const useAppEvents = () => {
+/**
+ * @param configureMode set when running as an Android widget configure screen.
+ * Those share the main app's JS runtime, and EventManager is keyed by handler,
+ * so subscribing here (and unsubscribing on unmount) would remove the main
+ * app's handlers. Only database initialization runs in this mode.
+ */
+export const useAppEvents = ({
+  configureMode
+}: { configureMode?: boolean } = {}) => {
   const [isAppLoading, initialUrl] = useSettingStore((state) => [
     state.isAppLoading,
     state.initialUrl
@@ -576,7 +589,7 @@ export const useAppEvents = () => {
   }, [setLastSynced]);
 
   useEffect(() => {
-    if (isAppLoading) return;
+    if (isAppLoading || configureMode) return;
 
     // Widgets outlive the app process, so they can be left showing content the app no longer has
     // (most obviously after the user clears app data). Nothing can run at that moment, so the
@@ -597,16 +610,16 @@ export const useAppEvents = () => {
     return () => {
       subscriptions.forEach((sub) => sub?.unsubscribe?.());
     };
-  }, [isAppLoading, onSyncComplete]);
+  }, [isAppLoading, onSyncComplete, configureMode]);
 
   useEffect(() => {
-    if (initialUrl && !isAppLoading) {
+    if (initialUrl && !isAppLoading && !configureMode) {
       onAppOpenedFromURL({
         url: initialUrl!,
         isInitialUrl: true
       });
     }
-  }, [initialUrl, isAppLoading]);
+  }, [initialUrl, isAppLoading, configureMode]);
 
   const subscribeToPurchaseListeners = useCallback(async () => {
     if (Platform.OS === "android") {
@@ -736,6 +749,7 @@ export const useAppEvents = () => {
   );
 
   useEffect(() => {
+    if (configureMode) return;
     const subscriptions = [
       db.eventManager.subscribe(EVENTS.syncCheckStatus, onCheckSyncStatus),
       db.eventManager.subscribe(EVENTS.userFetched, async () => {
@@ -800,7 +814,8 @@ export const useAppEvents = () => {
         if (
           name !== "notesnook" ||
           !SettingsService.getProperty("introCompleted") ||
-          Config.isTesting === "true"
+          Config.isTesting === "true" ||
+          useUserStore.getState().isLoggingOut
         )
           return;
         startProgress({
@@ -858,17 +873,24 @@ export const useAppEvents = () => {
         }
       });
     };
-  }, [onSyncComplete, onUserUpdated]);
+  }, [onSyncComplete, onUserUpdated, configureMode]);
 
   useEffect(() => {
-    const onInternetStateChanged = async () => {
-      if (!syncedOnLaunch.current) return;
+    if (configureMode) return;
+    let wasOnline: boolean | undefined;
+    const onInternetStateChanged = async (state: NetInfoState) => {
+      const isOnline =
+        !!state.isConnected && state.isInternetReachable === true;
+      const cameOnline = wasOnline === false && isOnline;
+      wasOnline = isOnline;
+      if (!cameOnline || !syncedOnLaunch.current) return;
       Sync.run("global", false, "full");
       reconnectSSE();
     };
 
     const onAppStateChanged = async (state: AppStateStatus) => {
       if (state === "active") {
+        dismissAndResetKeyboard();
         notifee.setBadgeCount(0);
         updateStatusBarColor();
         expiringNotesTimer();
@@ -937,7 +959,7 @@ export const useAppEvents = () => {
       sub?.remove();
       unsubscribePurchaseListeners();
     };
-  }, [isAppLoading, appLocked, checkAutoBackup]);
+  }, [isAppLoading, appLocked, checkAutoBackup, configureMode]);
 
   useEffect(() => {
     if (!appLocked && !syncing && refValues.current.backupDidWait) {
@@ -959,11 +981,11 @@ export const useAppEvents = () => {
   }
 
   useEffect(() => {
-    if (!isAppLoading) {
+    if (!isAppLoading && !configureMode) {
       onUserUpdated();
       doAppLoadActions();
     }
-  }, [isAppLoading, onUserUpdated]);
+  }, [isAppLoading, onUserUpdated, configureMode]);
 
   useEffect(() => {
     if (!appLocked && isAppLoading) {

@@ -2774,6 +2774,10 @@ msgstr "Deleting tags"
 msgid "Description"
 msgstr "Description"
 
+#: src/strings.ts:3286
+msgid "Description is required"
+msgstr "Description is required"
+
 #: src/strings.ts:1909
 msgid "Desktop app"
 msgstr "Desktop app"
@@ -3672,6 +3676,10 @@ msgstr "File size limit exceeded. Please upgrade your plan."
 msgid "File too big"
 msgstr "File too big"
 
+#: src/strings.ts:3289
+msgid "File upload failed"
+msgstr "File upload failed"
+
 #: src/strings.ts:3182
 msgid "files totaling {storage}"
 msgstr "files totaling {storage}"
@@ -4513,6 +4521,14 @@ msgstr "Last"
 msgid "Last edited at"
 msgstr "Last edited at"
 
+#: src/strings.ts:3284
+msgid "Last full backup: {date}"
+msgstr "Last full backup: {date}"
+
+#: src/strings.ts:3285
+msgid "Last partial backup: {date}"
+msgstr "Last partial backup: {date}"
+
 #: src/strings.ts:2469
 msgid "Last used on"
 msgstr "Last used on"
@@ -5181,6 +5197,10 @@ msgstr "Newly created notes will be uncategorized"
 msgid "Next"
 msgstr "Next"
 
+#: src/strings.ts:3280
+msgid "Next full backup: {date}"
+msgstr "Next full backup: {date}"
+
 #: src/strings.ts:2174
 msgid "Next match"
 msgstr "Next match"
@@ -5188,6 +5208,10 @@ msgstr "Next match"
 #: src/strings.ts:2857
 msgid "Next month"
 msgstr "Next month"
+
+#: src/strings.ts:3281
+msgid "Next partial backup: {date}"
+msgstr "Next partial backup: {date}"
 
 #: src/strings.ts:2220
 msgid "Next tab"
@@ -5301,6 +5325,10 @@ msgstr "None"
 #: src/strings.ts:1832
 msgid "Normal mode"
 msgstr "Normal mode"
+
+#: src/strings.ts:3288
+msgid "Not enough storage space available. Free up some space and try again."
+msgstr "Not enough storage space available. Free up some space and try again."
 
 #: src/strings.ts:3135
 msgid "Not found"
@@ -5901,8 +5929,8 @@ msgid "Please enter your vault password to continue"
 msgstr "Please enter your vault password to continue"
 
 #: src/strings.ts:1440
-msgid "Please grant notifications permission to add new reminders."
-msgstr "Please grant notifications permission to add new reminders."
+msgid "Please grant notifications permission to receive reminder notifications."
+msgstr "Please grant notifications permission to receive reminder notifications."
 
 #: src/strings.ts:2510
 msgid "Please login to download attachments."
@@ -8054,6 +8082,10 @@ msgstr "The reminder will start on {date} at {time}."
 msgid "The security key for unlocking the app. This is the most secure method."
 msgstr "The security key for unlocking the app. This is the most secure method."
 
+#: src/strings.ts:3291
+msgid "The upload was interrupted by a network problem. It will retry automatically when your connection is back."
+msgstr "The upload was interrupted by a network problem. It will retry automatically when your connection is back."
+
 #: src/strings.ts:1522
 msgid "The URL you have given ({url}) does not point to the {server}."
 msgstr "The URL you have given ({url}) does not point to the {server}."
@@ -8077,6 +8109,10 @@ msgstr "This action is IRREVERSIBLE."
 #: src/strings.ts:155
 msgid "This device"
 msgstr "This device"
+
+#: src/strings.ts:3292
+msgid "This discount code is invalid or has expired."
+msgstr "This discount code is invalid or has expired."
 
 #: src/strings.ts:1563
 msgid "This error can be fixed by rebuilding the search index. This action won't result in any kind of data loss."
@@ -8263,6 +8299,10 @@ msgstr "Toggle indentation mode"
 #: src/strings.ts:3242
 msgid "Toggle italic"
 msgstr "Toggle italic"
+
+#: src/strings.ts:3293
+msgid "Toggle line wrapping"
+msgstr "Toggle line wrapping"
 
 #: src/strings.ts:3246
 msgid "Toggle ordered list"
@@ -9025,6 +9065,14 @@ msgstr "Words written"
 #: src/strings.ts:2591
 msgid "Wrap a query in double quotes to search for an exact match."
 msgstr "Wrap a query in double quotes to search for an exact match."
+
+#: src/strings.ts:3295
+msgid "Wrap: off"
+msgstr "Wrap: off"
+
+#: src/strings.ts:3294
+msgid "Wrap: on"
+msgstr "Wrap: on"
 
 #: src/strings.ts:2829
 msgid "Wrapped {year} 🎉"

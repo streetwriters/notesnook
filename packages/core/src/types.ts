@@ -19,6 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { Cipher } from "@notesnook/crypto";
 import { isCipher } from "./utils/index.js";
+import { SyncableItemType } from "./api/sync/types.js";
 
 export type TimeFormat = "12-hour" | "24-hour";
 export type DayFormat = "short" | "long";
@@ -547,6 +548,13 @@ export interface InboxItemHistory extends BaseItem<"inboxitemhistory"> {
   errorContext?: string;
 }
 
+export interface PendingSyncItem {
+  id: string;
+  type: SyncableItemType | "inbox-item";
+  data: string;
+  dateCreated: number;
+}
+
 export type Match = {
   prefix: string;
   match: string;
@@ -640,6 +648,14 @@ export type User = {
   inboxKeys?: { public: string; private: Cipher<"base64"> };
   dataEncryptionKey?: Cipher<"base64">;
   legacyDataEncryptionKey?: Cipher<"base64">;
+  /**
+   * Incremented by the server on every change to the user's keys.
+   */
+  revision?: number;
+  /**
+   * Keys of a password change that is in progress or failed midway.
+   */
+  pendingKeys?: UserKeys;
 
   marketingConsent?: boolean;
   storageUsed?: number;
@@ -665,6 +681,17 @@ export type User = {
     googlePurchaseToken: string | null;
   };
 };
+
+export type UserKeys = Partial<
+  Pick<
+    User,
+    | "attachmentsKey"
+    | "monographPasswordsKey"
+    | "inboxKeys"
+    | "dataEncryptionKey"
+    | "legacyDataEncryptionKey"
+  >
+>;
 
 export type Profile = {
   fullName?: string;

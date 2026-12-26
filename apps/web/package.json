@@ -1,7 +1,7 @@
 {
   "name": "@notesnook/web",
   "description": "Your private note taking space",
-  "version": "3.4.9",
+  "version": "3.4.15",
   "private": true,
   "main": "./src/app.js",
   "homepage": "https://notesnook.com/",
@@ -79,6 +79,7 @@
     "snarkdown": "^2.0.0",
     "timeago.js": "4.0.2",
     "w3c-keyname": "^2.2.6",
+    "wa-sqlite": "github:streetwriters/wa-sqlite#265cbb47ad3c256a5a40e5ef694566cb7a3d7da6",
     "wouter": "2.12.1",
     "zustand": "4.5.5",
     "zustand-mutative": "^1.2.0"

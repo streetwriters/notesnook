@@ -69,6 +69,17 @@ declare global {
       visible: boolean;
     };
   }
+  namespace JSX {
+    interface IntrinsicElements {
+      webview: import("react").DetailedHTMLProps<
+        import("react").HTMLAttributes<HTMLElement> & {
+          partition?: string;
+          src?: string;
+        },
+        HTMLElement
+      >;
+    }
+  }
   interface Window {
     ApplePaySession?: {
       canMakePayments(): boolean | Promise<boolean>;

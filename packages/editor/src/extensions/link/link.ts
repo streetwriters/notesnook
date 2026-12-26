@@ -35,6 +35,16 @@ import { pasteHandler } from "./helpers/pasteHandler.js";
 import { ImageNode } from "../image/index.js";
 import { selectionToOffset } from "../../utils/prosemirror.js";
 
+const UNSAFE_PROTOCOLS = ["javascript:", "vbscript:", "data:"];
+export function isUnsafeLink(href: unknown) {
+  if (typeof href !== "string") return false;
+  try {
+    return UNSAFE_PROTOCOLS.includes(new URL(href).protocol);
+  } catch {
+    return false;
+  }
+}
+
 export interface LinkProtocolOptions {
   scheme: string;
   optionalSlashes?: boolean;
@@ -164,7 +174,7 @@ export const Link = Mark.create<LinkOptions>({
 
   renderHTML({ HTMLAttributes }) {
     // False positive; we're explicitly checking for javascript: links to ignore them
-    if (HTMLAttributes.href?.startsWith?.("javascript:")) {
+    if (isUnsafeLink(HTMLAttributes.href)) {
       // strip out the href
       return [
         "a",

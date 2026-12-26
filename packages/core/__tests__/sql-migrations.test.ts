@@ -33,6 +33,7 @@ import {
   initializeDatabase,
   SqliteBooleanPlugin
 } from "../src/database/index.js";
+import { SYNC_COLLECTIONS_MAP } from "../src/api/sync/types.js";
 import { describe, expect, test } from "vitest";
 
 function createSchemaTestDatabase() {
@@ -126,6 +127,93 @@ describe("Schema migration recovery", () => {
 
       expect(migrationRow.rows).toHaveLength(1);
       expect(table.rows).toHaveLength(1);
+    } finally {
+      await db.destroy();
+    }
+  });
+
+  test("search index is rebuilt for sqlite3-fts5-html 0.0.7", async () => {
+    const db = createSchemaTestDatabase();
+
+    try {
+      const { provider } = await createMigrationProviderBefore("a-2026-11-25");
+      await initializeDatabase(db, provider, "notesnook-test");
+
+      await db
+        .insertInto("content" as any)
+        .values({
+          id: "content-1",
+          noteId: "note-1",
+          type: "tiptap",
+          data: "<p><s>Read books</s> and clean desk.</p>",
+          locked: false,
+          deleted: false
+        })
+        .execute();
+
+      // simulate an index built by an older tokenizer that skipped the text
+      // inside <s> tags
+      await sql`INSERT INTO content_fts(content_fts) VALUES('delete-all')`.execute(
+        db
+      );
+      await sql`INSERT INTO content_fts(rowid, id, noteId, data)
+        SELECT rowid, id, noteId, replace(data, '<s>Read books</s>', '') FROM content`.execute(
+        db
+      );
+      const search = (term: string) =>
+        sql<{ noteId: string }>`
+          SELECT noteId FROM content_fts WHERE content_fts MATCH ${`"${term}"`}
+        `
+          .execute(db)
+          .then((r) => r.rows.length);
+      expect(await search("clean")).toBe(1);
+      expect(await search("Read")).toBe(0);
+
+      await initializeDatabase(db, new NNMigrationProvider(), "notesnook-test");
+
+      expect(await search("Read")).toBe(1);
+      expect(await search("clean")).toBe(1);
+    } finally {
+      await db.destroy();
+    }
+  });
+
+  test("unsynced queries use the partial synced index", async () => {
+    const db = createSchemaTestDatabase();
+
+    try {
+      await initializeDatabase(db, new NNMigrationProvider(), "notesnook-test");
+
+      for (const table of ["notes", "content", "relations", "attachments"]) {
+        const plan = await sql<{ detail: string }>`
+          EXPLAIN QUERY PLAN
+          SELECT count(id) FROM ${sql.table(table)}
+          WHERE (synced IS NULL OR synced == 0)
+        `.execute(db);
+        expect(plan.rows.map((r) => r.detail).join("\n")).toContain(
+          `${table}_unsynced`
+        );
+      }
+    } finally {
+      await db.destroy();
+    }
+  });
+
+  test("every synced table has a partial unsynced index", async () => {
+    const db = createSchemaTestDatabase();
+
+    try {
+      await initializeDatabase(db, new NNMigrationProvider(), "notesnook-test");
+
+      const { rows } = await sql<{ name: string }>`
+        SELECT lower(name) AS name FROM sqlite_master WHERE type = 'index'
+      `.execute(db);
+      const indexes = new Set(rows.map((r) => r.name));
+
+      // a new synced table needs its own `<table>_unsynced` index
+      // (see the a-2026-10-16 migration).
+      for (const table of Object.values(SYNC_COLLECTIONS_MAP))
+        expect(indexes, table).toContain(`${table.toLowerCase()}_unsynced`);
     } finally {
       await db.destroy();
     }

@@ -126,14 +126,13 @@ export function EmbedComponent(
           </DesktopOnly>
         </Box>
         <iframe
-          {...(isTwitterX(src)
-            ? {
-                srcDoc: tweetToEmbed(src, theme.colorScheme === "dark")
-              }
-            : {
-                src:
-                  isYouTubeEmbed(src) && corsHost ? `${corsHost}/${src}` : src
-              })}
+          src={
+            isTwitterX(src)
+              ? tweetToEmbed(src, theme.colorScheme === "dark")
+              : isYouTubeEmbed(src) && corsHost
+              ? `${corsHost}/${src}`
+              : src
+          }
           width={"100%"}
           height={"100%"}
           allow={getIframeAllowPermissions(src)}
@@ -205,14 +204,11 @@ function getIframeAllowPermissions(src: string) {
 }
 
 function tweetToEmbed(src: string, isDarkTheme: boolean) {
-  src = src.replaceAll("x.com", "twitter.com");
-
-  const anchor = document.createElement("a");
-  anchor.href = `${src}?ref_src=twsrc%5Etfw`;
-
-  return `<blockquote class="twitter-tweet" data-dnt="true" ${
-    isDarkTheme ? 'data-theme="dark"' : ""
-  }><p lang="en" dir="ltr">${
-    anchor.outerHTML
-  }</p></blockquote> <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script> `;
+  const id = new URL(src).pathname.match(/\/status(?:es)?\/(\d+)/)?.[1];
+  if (!id) return src;
+  const url = new URL("https://platform.twitter.com/embed/Tweet.html");
+  url.searchParams.set("dnt", "true");
+  url.searchParams.set("id", id);
+  url.searchParams.set("theme", isDarkTheme ? "dark" : "light");
+  return url.toString();
 }

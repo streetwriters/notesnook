@@ -26,6 +26,7 @@ import {
   isDeleted
 } from "../types.js";
 import EventManager from "../utils/event-manager.js";
+import type Database from "../api/index.js";
 import {
   DatabaseAccessor,
   DatabaseCollection,
@@ -42,6 +43,7 @@ import {
   AnyColumnWithTable,
   ExpressionOrFactory,
   Kysely,
+  RawBuilder,
   SelectQueryBuilder,
   SqlBool,
   sql
@@ -55,14 +57,8 @@ import {
   createUpcomingReminderTimeQuery
 } from "../collections/reminders.js";
 
-const formats = {
-  month: "%Y-%m",
-  year: "%Y",
-  week: "%Y-%W",
-  abc: null,
-  default: "%Y-%W",
-  none: null
-} satisfies Record<GroupOptions["groupBy"], string | null>;
+const formats = { month: "%Y-%m", year: "%Y", week: "%Y-%W" };
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 export const MAX_SQL_PARAMETERS = 200;
 
 export class SQLCollection<
@@ -72,13 +68,31 @@ export class SQLCollection<
 {
   constructor(
     private readonly db: DatabaseAccessor,
-    _startTransaction: (
-      executor: (tr: Kysely<DatabaseSchema>) => Promise<void>
-    ) => Promise<void>,
     public readonly type: TCollectionType,
     private readonly eventManager: EventManager,
     private readonly sanitizer: Sanitizer
   ) {}
+
+  /**
+   * Returns a copy of this collection that runs on another database, e.g. the
+   * scoped one passed to `db.transaction`.
+   */
+  scope(db: Database): this {
+    const scoped = Object.create(this);
+    scoped.db = db.sql;
+    scoped.eventManager = db.eventManager;
+    return Object.freeze(scoped);
+  }
+
+  /**
+   * Runs `executor` in a transaction. If we are already in one, joins it
+   * since transactions can't be nested.
+   */
+  private transaction(executor: (tx: Kysely<DatabaseSchema>) => Promise<void>) {
+    const db = this.db();
+    if (db.isTransaction) return executor(db);
+    return db.transaction().execute((tx) => executor(tx));
+  }
 
   async clear() {
     await this.db().deleteFrom(this.type).execute();
@@ -113,23 +127,21 @@ export class SQLCollection<
   }
 
   async softDelete(ids: string[]) {
-    await this.db()
-      .transaction()
-      .execute(async (tx) => {
-        for (const chunk of toChunks(ids, MAX_SQL_PARAMETERS)) {
-          await tx
-            .replaceInto<keyof DatabaseSchema>(this.type)
-            .values(
-              chunk.map((id) => ({
-                id,
-                deleted: true,
-                dateModified: Date.now(),
-                synced: false
-              }))
-            )
-            .execute();
-        }
-      });
+    await this.transaction(async (tx) => {
+      for (const chunk of toChunks(ids, MAX_SQL_PARAMETERS)) {
+        await tx
+          .replaceInto<keyof DatabaseSchema>(this.type)
+          .values(
+            chunk.map((id) => ({
+              id,
+              deleted: true,
+              dateModified: Date.now(),
+              synced: false
+            }))
+          )
+          .execute();
+      }
+    });
     this.eventManager.publish(EVENTS.databaseUpdated, <DeleteEvent>{
       type: "softDelete",
       collection: this.type,
@@ -140,16 +152,14 @@ export class SQLCollection<
   async delete(ids: string[]) {
     if (ids.length <= 0) return;
 
-    await this.db()
-      .transaction()
-      .execute(async (tx) => {
-        for (const chunk of toChunks(ids, MAX_SQL_PARAMETERS)) {
-          await tx
-            .deleteFrom<keyof DatabaseSchema>(this.type)
-            .where("id", "in", chunk)
-            .execute();
-        }
-      });
+    await this.transaction(async (tx) => {
+      for (const chunk of toChunks(ids, MAX_SQL_PARAMETERS)) {
+        await tx
+          .deleteFrom<keyof DatabaseSchema>(this.type)
+          .where("id", "in", chunk)
+          .execute();
+      }
+    });
     this.eventManager.publish(EVENTS.databaseUpdated, <DeleteEvent>{
       type: "delete",
       collection: this.type,
@@ -210,16 +220,14 @@ export class SQLCollection<
 
     if (entries.length <= 0) return [];
 
-    await this.db()
-      .transaction()
-      .execute(async (tx) => {
-        for (const chunk of toChunks(entries, MAX_SQL_PARAMETERS)) {
-          await tx
-            .replaceInto<keyof DatabaseSchema>(this.type)
-            .values(chunk)
-            .execute();
-        }
-      });
+    await this.transaction(async (tx) => {
+      for (const chunk of toChunks(entries, MAX_SQL_PARAMETERS)) {
+        await tx
+          .replaceInto<keyof DatabaseSchema>(this.type)
+          .values(chunk)
+          .execute();
+      }
+    });
     return entries;
   }
 
@@ -239,22 +247,20 @@ export class SQLCollection<
     const { sendEvent = true, modify = true, condition } = options;
     if (!this.sanitizer.sanitize(this.type, partial)) return;
 
-    await this.db()
-      .transaction()
-      .execute(async (tx) => {
-        for (const chunk of toChunks(ids, MAX_SQL_PARAMETERS)) {
-          await tx
-            .updateTable<keyof DatabaseSchema>(this.type)
-            .where("id", "in", chunk)
-            .$if(!!condition, (eb) => eb.where(condition!))
-            .set({
-              ...partial,
-              dateModified: modify ? Date.now() : undefined,
-              synced: partial.synced || false
-            })
-            .execute();
-        }
-      });
+    await this.transaction(async (tx) => {
+      for (const chunk of toChunks(ids, MAX_SQL_PARAMETERS)) {
+        await tx
+          .updateTable<keyof DatabaseSchema>(this.type)
+          .where("id", "in", chunk)
+          .$if(!!condition, (eb) => eb.where(condition!))
+          .set({
+            ...partial,
+            dateModified: modify ? Date.now() : undefined,
+            synced: partial.synced || false
+          })
+          .execute();
+      }
+    });
     if (sendEvent) {
       this.eventManager.publish(EVENTS.databaseUpdated, <UpdateEvent>{
         type: "update",
@@ -539,7 +545,7 @@ export class FilteredSelector<T extends Item> {
     }
 
     if (options.groupBy === "abc") fields.push("title");
-    else if (options.sortBy === "title" && options.groupBy !== "none")
+    else if (!isSortByDate(options) && options.groupBy !== "none")
       fields.push("dateCreated");
     else if (options.sortBy !== "dueDate" && options.sortBy !== "relevance")
       fields.push(options.sortBy);
@@ -619,11 +625,8 @@ export class FilteredSelector<T extends Item> {
   private buildSortExpression(options: GroupOptions, hasDueDate?: boolean) {
     sanitizeSortOptions(this.type, options);
 
-    const sortBy: Set<SortOptions["sortBy"]> = new Set();
-    sortBy.add(options.sortBy);
-    if (options.groupBy === "abc") sortBy.add("title");
-    else if (options.sortBy === "title" && options.groupBy !== "none")
-      sortBy.add("dateCreated");
+    const groupKey =
+      this.type !== "reminders" ? buildGroupKey(options) : undefined;
 
     return <T>(
       qb: SelectQueryBuilder<DatabaseSchema, keyof DatabaseSchema, T>
@@ -638,49 +641,58 @@ export class FilteredSelector<T extends Item> {
           "desc"
         );
 
-      for (const item of sortBy) {
-        if (item === "title") {
-          qb = qb.orderBy(
-            options.sortBy !== "title"
-              ? sql`substring(ltrim(title, ' \u00a0\r\n\t\v'), 1, 1) COLLATE NOCASE`
-              : sql`ltrim(title, ' \u00a0\r\n\t\v') COLLATE NOCASE`,
-            options.sortDirection
-          );
-        } else {
-          const timeFormat = isGroupOptions(options)
-            ? formats[options.groupBy]
-            : null;
-          if (!timeFormat || isSortByDate(options)) {
-            if (item === "dueDate") {
-              if (hasDueDate)
-                qb = qb.orderBy(item as any, options.sortDirection);
-              else
-                qb = qb.orderBy(
-                  (qb) => qb.parens(createUpcomingReminderTimeQuery()),
-                  options.sortDirection
-                );
-            } else if (item !== "relevance")
-              qb = qb.orderBy(item, options.sortDirection);
-            continue;
-          }
+      // order by group first so items of the same group stay together
+      if (groupKey) qb = qb.orderBy(...groupKey);
 
-          qb = qb.orderBy(
-            sql`strftime('${sql.raw(timeFormat)}', ${sql.raw(
-              item
-            )} / 1000, 'unixepoch', 'localtime')`,
-            options.sortDirection
-          );
-        }
-      }
+      if (options.sortBy === "title")
+        qb = qb.orderBy(
+          sql`natural_key(ltrim(title, ' \u00a0\r\n\t\v')) COLLATE NOCASE`,
+          options.sortDirection
+        );
+      else if (options.sortBy === "dueDate" && hasDueDate)
+        qb = qb.orderBy("dueDate" as any, options.sortDirection);
+      else if (options.sortBy === "dueDate")
+        qb = qb.orderBy(
+          (qb) => qb.parens(createUpcomingReminderTimeQuery()),
+          options.sortDirection
+        );
+      else if (options.sortBy !== "relevance")
+        qb = qb.orderBy(options.sortBy, options.sortDirection);
       return qb;
     };
   }
 }
 
-function isGroupOptions(
-  options: SortOptions | GroupOptions
-): options is GroupOptions {
-  return "groupBy" in options;
+// must match the group keys in `createKeySelector`
+function buildGroupKey(
+  options: GroupOptions
+): [RawBuilder<unknown>, "asc" | "desc"] | undefined {
+  const { groupBy, sortBy } = options;
+  if (groupBy === "abc")
+    return sortBy === "title"
+      ? undefined
+      : [
+          sql`substring(ltrim(title, ' \u00a0\r\n\t\v'), 1, 1) COLLATE NOCASE`,
+          "asc"
+        ];
+
+  // date sorts already keep date groups together
+  if (groupBy === "none" || sortBy === "relevance" || isSortByDate(options))
+    return;
+
+  if (groupBy === "default") {
+    const lastWeek = Date.now() - WEEK_MS;
+    return [
+      sql`CASE WHEN dateCreated > ${lastWeek} THEN 2 WHEN dateCreated > ${
+        lastWeek - WEEK_MS
+      } THEN 1 ELSE 0 END`,
+      "desc"
+    ];
+  }
+  return [
+    sql`strftime(${formats[groupBy]}, dateCreated / 1000, 'unixepoch', 'localtime')`,
+    "desc"
+  ];
 }
 
 function isSortByDate(options: SortOptions | GroupOptions) {

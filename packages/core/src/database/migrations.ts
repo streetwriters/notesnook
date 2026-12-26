@@ -496,6 +496,60 @@ export class NNMigrationProvider implements MigrationProvider {
             .addColumn("errorContext", "text")
             .execute();
         }
+      },
+      "a-2026-10-16": {
+        async up(db) {
+          const UNSYNCED_INDEX_TABLES = [
+            "settings",
+            "attachments",
+            "content",
+            "notebooks",
+            "shortcuts",
+            "reminders",
+            "relations",
+            "tags",
+            "colors",
+            "notes",
+            "vaults",
+            "inboxitemshistory"
+          ] as const;
+
+          for (const table of UNSYNCED_INDEX_TABLES) {
+            await db.schema
+              .createIndex(`${table}_unsynced`)
+              .ifNotExists()
+              .on(table)
+              .column("id")
+              .where(sql<boolean>`synced IS NULL OR synced == 0`)
+              .execute();
+          }
+        }
+      },
+      "a-2026-11-23": {
+        async up(db) {
+          await db.schema
+            .createTable("pendingsyncitems")
+            .ifNotExists()
+            .addColumn("id", "text", (c) => c.primaryKey().unique().notNull())
+            .addColumn("type", "text")
+            .addColumn("data", "text")
+            .addColumn("dateCreated", "integer")
+            .execute();
+
+          await db.schema
+            .createIndex("pending_sync_items_type")
+            .ifNotExists()
+            .on("pendingsyncitems")
+            .column("type")
+            .execute();
+        }
+      },
+      "a-2026-11-25": {
+        async up(db) {
+          // sqlite3-fts5-html 0.0.7 indexes text inside <s> tags so notes
+          // indexed by older versions must be re-indexed.
+          await rebuildSearchIndex(db);
+        }
       }
     };
   }

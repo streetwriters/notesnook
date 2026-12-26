@@ -33,6 +33,16 @@ import { existsSync, mkdirSync } from "fs";
 import * as betterTrigram from "sqlite-better-trigram";
 import * as fts5Html from "sqlite3-fts5-html";
 import { getLoadablePath } from "sqlite-regex";
+import { AsyncLocalStorage } from "async_hooks";
+import { setTransactionScope } from "../../src/utils/transaction-scope.js";
+
+// Fail loudly if the root database is used inside `db.transaction` (it would
+// deadlock on the single sqlite connection).
+const transactionScope = new AsyncLocalStorage<true>();
+setTransactionScope({
+  run: (fn) => transactionScope.run(true, fn),
+  isActive: () => transactionScope.getStore() === true
+});
 
 const TEST_NOTEBOOK: Partial<Notebook> = {
   title: "Test Notebook",
@@ -44,7 +54,7 @@ const TEST_NOTEBOOK2: Partial<Notebook> = {
   description: "Test Description 2"
 };
 
-function databaseTest(type: "memory" | "persistent" = "memory") {
+function createTestDatabase(type: "memory" | "persistent" = "memory") {
   const dir = path.join(tmpdir(), "notesnook-tests-tmp");
   if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
   const dbPath = path.join(dir, `notesnook-${getId()}.sql`);
@@ -52,6 +62,9 @@ function databaseTest(type: "memory" | "persistent" = "memory") {
   const betterSqliteDb = BetterSQLite3(
     type === "persistent" ? dbPath : ":memory:"
   ).unsafeMode(true);
+  betterSqliteDb.function("natural_key", (str: string | null) =>
+    str ? str.replace(/\d+/g, (n) => n.padStart(10, "0")) : ""
+  );
   db.setup({
     storage: new NodeStorageInterface(),
     eventsource: EventSource,
@@ -70,6 +83,11 @@ function databaseTest(type: "memory" | "persistent" = "memory") {
   betterTrigram.load(betterSqliteDb);
   fts5Html.load(betterSqliteDb);
   betterSqliteDb.loadExtension(getLoadablePath());
+  return db;
+}
+
+function databaseTest(type: "memory" | "persistent" = "memory") {
+  const db = createTestDatabase(type);
   return db.init().then(() => db);
 }
 
@@ -130,6 +148,7 @@ async function loginFakeUser(db) {
 
 export {
   databaseTest,
+  createTestDatabase,
   notebookTest,
   noteTest,
   IMG_CONTENT,

@@ -43,6 +43,7 @@ import { strings } from "@notesnook/intl";
 import { useEditorStore } from "./editor-store";
 import { useEditorManager } from "../components/editor/manager";
 import { exitFullscreen } from "../utils/fullscreen";
+import { getCurrentPreset } from "../common/toolbar-config";
 import { NavigationTabItem } from "../components/navigation-menu";
 
 type SyncState =
@@ -187,7 +188,13 @@ class AppStore extends BaseStore<AppStore> {
 
     await this.refreshNavItems();
 
-    this.set({ isVaultCreated: await db.vault.exists() });
+    const preset = await getCurrentPreset();
+    useEditorManager.setState({ toolbarConfig: preset.tools });
+
+    this.set({
+      isVaultCreated: await db.vault.exists(),
+      vaultLockAfter: db.settings.getVaultLockAfter()
+    });
 
     logger.measure("refreshing app");
   };
@@ -198,6 +205,8 @@ class AppStore extends BaseStore<AppStore> {
     this.set((state) => {
       state.shortcuts = shortcuts;
       state.colors = colors;
+      state.hiddenColors = db.settings.getSideBarHiddenItems("colors");
+      state.hiddenRoutes = db.settings.getSideBarHiddenItems("routes");
     });
   };
 

@@ -19,10 +19,16 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import Constants from "../src/utils/constants.ts";
 import { test, expect } from "vitest";
-import { databaseTest } from "./utils/index.ts";
+import { createTestDatabase, databaseTest } from "./utils/index.ts";
 
 test("db.host should change HOST", () =>
   databaseTest().then((db) => {
     db.host({ API_HOST: "hello world" });
     expect(Constants.API_HOST).toBe("hello world");
   }));
+
+test("concurrent db.init calls should initialize the database once", async () => {
+  const db = createTestDatabase();
+  await expect(Promise.all([db.init(), db.init()])).resolves.toBeDefined();
+  expect(db.isInitialized).toBe(true);
+});

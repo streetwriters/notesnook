@@ -28,6 +28,8 @@ import { CheckList } from "../../check-list/check-list.js";
 import { CheckListItem } from "../check-list-item.js";
 import { Paragraph } from "../../paragraph/paragraph.js";
 import { ImageNode } from "../../image/image.js";
+import { TextSelection } from "@tiptap/pm/state";
+import { joinForward } from "@tiptap/pm/commands";
 
 describe("check list item", () => {
   /**
@@ -50,5 +52,23 @@ describe("check list item", () => {
     });
 
     expect(editor.getHTML()).toMatchSnapshot();
+  });
+
+  test("join forward from last item into an empty paragraph followed by a horizontal rule", () => {
+    const { editor } = createEditor({
+      extensions: {
+        checkList: CheckList,
+        checkListItem: CheckListItem.configure({ nested: true })
+      },
+      initialContent: `${checkList(checkListItem(["item 1"])).outerHTML}<p></p><hr><p></p>`
+    });
+    editor.view.dispatch(
+      editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 9))
+    );
+
+    expect(() => joinForward(editor.state, editor.view.dispatch)).not.toThrow();
+    expect(editor.state.doc.toString()).toBe(
+      "doc(checkList(checkListItem(paragraph(\"item 1\")), checkListItem(paragraph)), horizontalRule, paragraph)"
+    );
   });
 });
