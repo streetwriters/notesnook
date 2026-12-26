@@ -50,6 +50,7 @@ async function page(source, destination, oldScript, entry, name) {
 await page("index.html", "admin-panel.html", "/hq-admin.js", "admin.js", "hq-admin");
 await page("user-recovery.html", "user-recovery.html", "/hq-user-recovery-v1.js", "user-recovery.ts", "hq-user-recovery");
 await page("registration.html", "hq-registration.html", "/hq-registration-v1.js", "registration.ts", "hq-registration");
+await page("first-access.html", "hq-first-access.html", "/hq-first-access.js", "first-access.ts", "hq-first-access");
 await page("refresh.html", "hq-refresh.html", "/hq-refresh-v1.js", "refresh.ts", "hq-refresh");
 const index = await readFile(join(out, "index.html"), "utf8");
 await writeFile(join(out, "hq-launch.html"), index);

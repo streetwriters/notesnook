@@ -30,6 +30,7 @@ import {
   authenticatedUsername,
   isLocalAccessRequested
 } from "./start-sign-in-state";
+import { checkImportedFolders } from "./folder-depth";
 import type { ImportedNode } from "./appotree-io";
 import type { AppoSyncState } from "@notesnook/core";
 import { useKeyStore } from "../interfaces/key-store";
@@ -204,6 +205,7 @@ export async function createJournal(
   initializeNote = false,
   localExplicit = !session || copyOnly
 ): Promise<string> {
+  if (importedNodes) checkImportedFolders(importedNodes);
   const id = randomId();
   const list = await listJournals();
   list.push({

@@ -67,9 +67,28 @@ class OnlineSyncStore extends BaseStore<OnlineSyncStore> {
   /** For a journal shared with you: the owner's email and your permission. */
   owner: string | undefined = undefined;
   role: "read" | "write" | undefined = undefined;
+  accessRevoked = false;
   /** The signed-in account is this site's admin. */
   isAdmin = false;
   shared = false;
+  pendingInvites = 0;
+  // 1.41: only accepted invitations change the journal colour. Discard
+  // responses from a previous journal or an older request after a revocation.
+  private memberRequest = 0;
+  refreshMembers = async () => {
+    const { journalId, username, owner, sessionExpired } = this.get();
+    const request = ++this.memberRequest;
+    if (!journalId || !username || owner || sessionExpired) return;
+    try {
+      const members = await db.appoSync.listMembers();
+      if (request !== this.memberRequest || this.get().journalId !== journalId ||
+          this.get().username !== username || this.get().owner) return;
+      this.set({
+        shared: members.some(m => m.status === "accepted"),
+        pendingInvites: members.filter(m => m.status === "pending").length
+      });
+    } catch { /* Keep the last known state during a connection interruption. */ }
+  };
   /** Online mode was on, but the session ended: the user must sign in. */
   sessionExpired = false;
   /** Whether this server offers online sync at all. */
@@ -83,7 +102,10 @@ class OnlineSyncStore extends BaseStore<OnlineSyncStore> {
 
   refreshPermission = async () => {
     const state = await db.appoSync.getState();
-    this.set({ role: state?.owner ? state.role : undefined });
+    this.set({
+      role: state?.owner ? state.role : undefined,
+      accessRevoked: !!state?.accessRevoked
+    });
   };
 
   /** Runs once after the database opens. */
@@ -161,8 +183,10 @@ class OnlineSyncStore extends BaseStore<OnlineSyncStore> {
       username: state?.token ? state.username : undefined,
       owner: state?.owner,
       role: state?.owner ? state.role : undefined,
+      accessRevoked: !!state?.accessRevoked,
       sessionExpired: !!state && !state.token,
-      shared: !!state?.owner,
+      shared: state?.owner ? !state.accessRevoked : this.get().journalId === journalId && this.get().shared,
+      pendingInvites: !state?.owner && this.get().journalId === journalId ? this.get().pendingInvites : 0,
       journalName,
       journalId,
       journals: await listJournals(),
@@ -171,17 +195,7 @@ class OnlineSyncStore extends BaseStore<OnlineSyncStore> {
     this.set({
       available: ONLINE_JOURNALS_ENABLED && (await db.appoSync.isAvailable())
     });
-    if (ONLINE_JOURNALS_ENABLED && state?.token && !state.owner) {
-      try {
-        const members = await db.appoSync.listMembers();
-        if (this.get().journalId === journalId)
-          this.set({
-            shared: members.some((member) => member.status === "accepted")
-          });
-      } catch {
-        // The server may be temporarily offline.
-      }
-    }
+    if (ONLINE_JOURNALS_ENABLED) await this.refreshMembers();
     if (state?.token)
       db.appoSync
         .account()

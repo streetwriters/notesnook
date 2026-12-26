@@ -84,6 +84,36 @@ const SCHEMA = [
     expires_at INTEGER NOT NULL,
     tries INTEGER NOT NULL
   )`,
+  `CREATE TABLE IF NOT EXISTS recovery_resets (
+    user_id INTEGER PRIMARY KEY,
+    token_hash TEXT NOT NULL UNIQUE,
+    expires_at INTEGER NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS public_journals (
+    owner_id INTEGER NOT NULL,
+    space TEXT NOT NULL,
+    slug TEXT NOT NULL UNIQUE,
+    snapshot TEXT NOT NULL,
+    updated_at INTEGER NOT NULL,
+    PRIMARY KEY (owner_id, space)
+  )`,
+  // Retain only address hashes after revocation, so old links cannot be taken over.
+  `CREATE TABLE IF NOT EXISTS public_name_reservations (name_hash TEXT PRIMARY KEY)`,
+  `CREATE TABLE IF NOT EXISTS public_name_aliases (name TEXT PRIMARY KEY, token TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS public_notes (
+    owner_id INTEGER NOT NULL, space TEXT NOT NULL, note_id TEXT NOT NULL,
+    slug TEXT NOT NULL UNIQUE, public_name TEXT NOT NULL UNIQUE,
+    title TEXT NOT NULL, text TEXT NOT NULL, updated_at INTEGER NOT NULL,
+    PRIMARY KEY (owner_id, space, note_id)
+  )`,
+  `CREATE TRIGGER IF NOT EXISTS public_note_alias_cleanup AFTER DELETE ON public_notes
+    BEGIN DELETE FROM public_name_aliases WHERE token = OLD.slug; END`,
+  `CREATE TRIGGER IF NOT EXISTS public_space_note_cleanup AFTER DELETE ON spaces
+    BEGIN DELETE FROM public_notes WHERE owner_id = OLD.user_id AND space = OLD.id; END`,
+  `CREATE TRIGGER IF NOT EXISTS public_user_note_cleanup AFTER DELETE ON users
+    BEGIN DELETE FROM public_notes WHERE owner_id = OLD.id; END`,
+  `CREATE TRIGGER IF NOT EXISTS public_journal_alias_cleanup AFTER DELETE ON public_journals
+    BEGIN DELETE FROM public_name_aliases WHERE token = OLD.slug; END`,
   `CREATE TABLE IF NOT EXISTS attempts (key TEXT NOT NULL, at INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS attempts_key ON attempts (key, at)`
 ];
@@ -151,6 +181,11 @@ async function migrate(db: D1Database) {
       .prepare(sql)
       .run()
       .catch(() => undefined);
+  // Public names are opt-in. Existing publications keep their old links.
+  await db.prepare(`ALTER TABLE public_journals ADD COLUMN public_name TEXT`)
+    .run().catch(() => undefined);
+  await db.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS public_journal_name
+    ON public_journals (public_name) WHERE public_name IS NOT NULL`).run();
   // v3: when each item was last written, to show when a journal was saved.
   await db
     .prepare(`ALTER TABLE items ADD COLUMN updated_at INTEGER`)

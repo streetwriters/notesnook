@@ -78,6 +78,7 @@ export default function AppEffects() {
 
       (async function () {
         await initEditorStore();
+        const initialNavigation = useEditorStore.getState().getNavigationRevision();
         await attachDesktopListeners();
         await resetFeatures();
         await refreshNavItems();
@@ -129,6 +130,7 @@ export default function AppEffects() {
           if (current.journalName && journal && isVisibleLocalJournal(journal))
             await ensureInitialJournalNote(current.journalName);
         }
+        if (!openAdmin) await useEditorStore.getState().resumeAfterSync(initialNavigation);
         // await resetNotices();
 
         await FeatureDialog.show({ featureName: "highlights" });

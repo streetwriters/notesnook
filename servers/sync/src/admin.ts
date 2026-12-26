@@ -38,6 +38,21 @@ import { HttpError, hmac, json, normalizeEmail, readJson, sha256 } from "./util"
 
 const SETUP_TTL = 30 * 60 * 1000;
 
+/** Persist the first account's identity so privileges never move on restart. */
+export async function resolveAdmin(db: D1Database, env: Env): Promise<Env> {
+  if (env.FIRST_USER_ADMIN !== "true") return env;
+  let owner = await db.prepare("SELECT value FROM meta WHERE key = 'first_admin_email'")
+    .first<{ value: string }>();
+  if (!owner) {
+    // Existing installations keep their first registered account.
+    await db.prepare(`INSERT OR IGNORE INTO meta (key, value)
+      SELECT 'first_admin_email', username FROM users ORDER BY id LIMIT 1`).run();
+    owner = await db.prepare("SELECT value FROM meta WHERE key = 'first_admin_email'")
+      .first<{ value: string }>();
+  }
+  return { ...env, ADMIN_EMAIL: owner?.value || "" };
+}
+
 export function adminEmails(env: Env) {
   return (env.ADMIN_EMAIL || "")
     .split(",")

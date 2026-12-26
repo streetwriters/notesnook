@@ -58,8 +58,9 @@
         border: 1px solid #6c9eac;
         border-radius: 20px;
         color: #b8efdf;
-        font-size: 13px;
-        font-weight: 650;
+        font-size: clamp(32px, 8vw, 56px);
+        line-height: 1.1;
+        font-weight: 850;
       }
       #invite-card {
         scroll-margin-top: 120px;
@@ -254,6 +255,7 @@
         />
         <button class="primary" id="submit">Accedi al pannello</button>
         <button type="button" id="forgot">Password dimenticata?</button>
+        <p><a href="/hq-first-access">Registrati</a></p>
       </form>
       <div id="message" role="alert"></div>
       <section id="panel" hidden>

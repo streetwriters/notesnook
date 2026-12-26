@@ -86,6 +86,8 @@ export async function ensureInitialJournalNote(
   name: string,
   allowOnline = false
 ) {
+  const editor = useEditorStore.getState();
+  const navigation = editor.getNavigationRevision();
   if ((await db.kv().read("journalInitialNoteId")) !== undefined) return;
   if (
     (!allowOnline && (await db.appoSync.getState())) ||
@@ -100,5 +102,8 @@ export async function ensureInitialJournalNote(
   });
   await db.kv().write("journalInitialNoteId", id);
   await useNoteStore.getState().refresh();
-  await useEditorStore.getState().openSession(id);
+  const current = useEditorStore.getState();
+  if (current.getNavigationRevision() === navigation &&
+      (!current.getActiveSession() || current.getActiveSession()?.type === "new"))
+    await current.openSession(id);
 }

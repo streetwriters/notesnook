@@ -11,6 +11,7 @@
       main { max-width: 500px; margin: 32px auto; padding: 16px; }
       section { background: white; border-radius: 16px; padding: 24px; box-shadow: 0 2px 12px #17324d18; }
       h1 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 12px; }
+      .version { font-size: clamp(32px, 8vw, 56px); font-weight: 850; line-height: 1.1; margin: 0 0 20px; }
       label { display: block; font-weight: 600; margin-top: 16px; }
       input:not([type=checkbox]), button, .link { width: 100%; min-height: 46px; border-radius: 8px; font: inherit; }
       input:not([type=checkbox]) { padding: 8px 12px; border: 1px solid #71869b; }
@@ -25,6 +26,7 @@
   </head>
   <body>
     <main>
+      <header class="version">Appojournal v__APPO_VERSION__</header>
       <section>
         <h1>Attiva il tuo account</h1>
         <p>Verifica l’email invitata e scegli la password per i tuoi quaderni cifrati.</p>

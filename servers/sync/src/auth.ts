@@ -187,14 +187,21 @@ export async function register(
   secret: string,
   env: Env,
   request: Request,
-  waitUntil?: WaitUntil
+  waitUntil?: WaitUntil,
+  verifiedEnrollment = false
 ) {
   const body = await readJson(request, 16 * 1024);
   // New accounts are an e-mail address.
   const username = normalizeEmail(body.username);
+  if (env.FIRST_USER_ADMIN === "true" && !env.ADMIN_EMAIL && env.ACTIVATION_TO &&
+      !env.ACTIVATION_FROM && (username !== env.ACTIVATION_TO || !verificationEnabled(env)))
+    throw new HttpError(403,"registration_closed");
+  if (env.ACTIVATION_FROM && (username === env.ACTIVATION_TO || username === env.ACTIVATION_FROM)) throw new HttpError(409,"username_taken");
   const invited = !!(await db.prepare("SELECT email FROM hq_invites WHERE email = ?")
     .bind(username).first());
-  if (env.REGISTRATION_OPEN === "false" && !invited)
+  const firstUserMode = env.FIRST_USER_ADMIN === "true";
+  const bootstrap = firstUserMode && !env.ADMIN_EMAIL;
+  if (env.REGISTRATION_OPEN === "false" && !invited && !bootstrap)
     throw new HttpError(403, "registration_closed");
   if (body.inviteOnly === true && (!invited || !verificationEnabled(env)))
     throw new HttpError(403, "invite_required");
@@ -218,11 +225,13 @@ export async function register(
   if (exists) throw new HttpError(409, "username_taken");
   // The address must be the person's own (when the site verifies e-mails).
   // The admin's first access uses a token from the temporary password.
-  if (isAdmin(env, username) && body.setupToken === undefined)
+  if (!firstUserMode && isAdmin(env, username) && body.setupToken === undefined)
     throw new HttpError(403, "admin_setup_required");
+  if (firstUserMode && body.setupToken !== undefined)
+    throw new HttpError(403, "legacy_setup_disabled");
   if (body.setupToken !== undefined)
     await checkSetupToken(secret, env, username, body.setupToken);
-  else await checkCode(db, secret, env, username, body.emailCode);
+  else if (!verifiedEnrollment) await checkCode(db, secret, env, username, body.emailCode);
 
   const serverSalt = randomBase64(16);
   const [inserted] = await db.batch([
@@ -231,7 +240,9 @@ export async function register(
        (username, salt, verifier, server_salt, key_bundle,
         recovery_verifier, recovery_server_salt, created_at, access_state)
        SELECT ?, ?, ?, ?, ?, ?, ?, ?, CASE
-         WHEN ? = 1 OR (? = 1 AND EXISTS (SELECT 1 FROM hq_invites WHERE email = ?))
+         WHEN ? = 1 OR (? = 1 AND NOT EXISTS (SELECT 1 FROM users)
+           AND NOT EXISTS (SELECT 1 FROM meta WHERE key = 'first_admin_email'))
+           OR (? = 1 AND EXISTS (SELECT 1 FROM hq_invites WHERE email = ?))
          THEN 'active' ELSE 'pending' END
        WHERE ? = 0 OR EXISTS (SELECT 1 FROM hq_invites WHERE email = ?)
        RETURNING id, access_state`
@@ -245,12 +256,16 @@ export async function register(
       recoveryVerifier,
       recoverySalt,
       now(),
-      isAdmin(env, username) ? 1 : 0,
+      !firstUserMode && isAdmin(env, username) ? 1 : 0,
+      firstUserMode ? 1 : 0,
       verificationEnabled(env) ? 1 : 0,
       username,
       body.inviteOnly === true ? 1 : 0,
       username
     ),
+    db.prepare(`INSERT OR IGNORE INTO meta (key, value)
+      SELECT 'first_admin_email', username FROM users WHERE ? = 1
+      ORDER BY id LIMIT 1`).bind(firstUserMode ? 1 : 0),
     db.prepare(`DELETE FROM hq_invites WHERE email = ? AND EXISTS
       (SELECT 1 FROM users WHERE username = ?)`).bind(username, username)
   ]);
@@ -451,8 +466,57 @@ export async function changePassword(
       ),
     db
       .prepare(`DELETE FROM sessions WHERE user_id = ? AND token_hash != ?`)
-      .bind(user.id, user.token_hash)
+      .bind(user.id, user.token_hash),
+    db.prepare("DELETE FROM recovery_resets WHERE user_id = ?").bind(user.id)
   ]);
+  return json({ ok: true });
+}
+
+/** Start a fresh encrypted account vault after proving control of the email.
+ * The old vault cannot be decrypted without its recovery key. Keep the
+ * account identity and access approval, but discard its live server data.
+ */
+export async function startOver(db: D1Database, env: Env, request: Request) {
+  const body = await readJson(request, 16 * 1024);
+  if (body.confirmDataLoss !== true) throw new HttpError(400, "confirmation_required");
+  const username = normalizeEmail(body.username);
+  const token = requireString(body.resetToken, "resetToken", 128);
+  const salt = requireBase64(body.salt, "salt", 16, 32);
+  const authKey = requireBase64(body.authKey, "authKey", 32, 64);
+  const keyBundle = requireString(body.keyBundle, "keyBundle", MAX_KEY_BUNDLE);
+  const recoveryKey = requireBase64(body.recoveryAuthKey, "recoveryAuthKey", 32, 64);
+  const serverSalt = randomBase64(16);
+  const passwordVerifier = await verifier(serverSalt, authKey);
+  const [recoveryVerifier, recoverySalt] = await recoveryColumns(recoveryKey);
+  // Claim the short-lived, single-use email token before changing any data.
+  const claim = await db.prepare(`DELETE FROM recovery_resets
+    WHERE token_hash = ? AND expires_at > ? AND user_id IN
+      (SELECT id FROM users WHERE username = ? AND access_state = 'active')
+    RETURNING user_id`).bind(await sha256(token), now(), username).first<{ user_id: number }>();
+  if (!claim) throw new HttpError(403, "invalid_reset_link", "Collegamento scaduto o già utilizzato.");
+  const id = claim.user_id;
+  const files = env.FILES
+    ? (await db.prepare("SELECT id FROM files WHERE user_id = ?").bind(id).all<{ id: string }>()).results
+    : [];
+  await db.batch([
+    db.prepare(`UPDATE users SET salt = ?, verifier = ?, server_salt = ?, key_bundle = ?,
+      recovery_verifier = ?, recovery_server_salt = ?, seq = 0, bytes = 0,
+      public_key = NULL, private_key_box = NULL WHERE id = ?`)
+      .bind(salt, passwordVerifier, serverSalt, keyBundle, recoveryVerifier, recoverySalt, id),
+    db.prepare("DELETE FROM items WHERE user_id = ?").bind(id),
+    db.prepare("DELETE FROM files WHERE user_id = ?").bind(id),
+    db.prepare("DELETE FROM spaces WHERE user_id = ?").bind(id),
+    db.prepare("DELETE FROM public_journals WHERE owner_id = ?").bind(id),
+    db.prepare("DELETE FROM shares WHERE owner_id = ? OR member_id = ?").bind(id, id),
+    db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(id),
+    db.prepare("DELETE FROM session WHERE userId = 'appo-u' || ?").bind(id),
+    db.prepare("UPDATE hq_panel SET session_hash = NULL, expiry = NULL WHERE uid = ?").bind(id)
+  ]);
+  if (env.FILES) {
+    const keys = files.map((file) => `${id}/${file.id}`);
+    for (let i = 0; i < keys.length; i += 1000)
+      await env.FILES.delete(keys.slice(i, i + 1000)).catch(() => console.error("Old attachment cleanup failed"));
+  }
   return json({ ok: true });
 }
 
@@ -487,10 +551,12 @@ export async function removeUser(db: D1Database, env: Env, userId: number) {
     db.prepare(`DELETE FROM items WHERE user_id = ?`).bind(userId),
     db.prepare(`DELETE FROM files WHERE user_id = ?`).bind(userId),
     db.prepare(`DELETE FROM spaces WHERE user_id = ?`).bind(userId),
+    db.prepare("DELETE FROM public_journals WHERE owner_id = ?").bind(userId),
     db
       .prepare(`DELETE FROM shares WHERE owner_id = ? OR member_id = ?`)
       .bind(userId, userId),
     db.prepare(`DELETE FROM sessions WHERE user_id = ?`).bind(userId),
+    db.prepare("DELETE FROM recovery_resets WHERE user_id = ?").bind(userId),
     db.prepare(`DELETE FROM users WHERE id = ?`).bind(userId)
   ]);
 }

@@ -73,6 +73,12 @@ export interface Env {
   MAIL_FROM?: string;
   /** The admin account's e-mail (comma-separated for several). */
   ADMIN_EMAIL?: string;
+  /** Assign administration to the first successfully registered account. */
+  FIRST_USER_ADMIN?: string;
+  /** Public HTTPS origin used in email links. */
+  PUBLIC_ORIGIN?: string;
+  ACTIVATION_FROM?: string;
+  ACTIVATION_TO?: string;
   /**
    * Temporary password (secret) for the admin's first access. It only
    * starts the creation of the admin account, which then needs a new

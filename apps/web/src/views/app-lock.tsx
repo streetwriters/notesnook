@@ -29,8 +29,8 @@ import { isFeatureAvailable, usePromise } from "@notesnook/common";
 import { Button, Flex, Text } from "@theme-ui/components";
 import {
   ONLINE_JOURNALS_ENABLED,
-  appoCodename,
-  appoVersionLabel
+  APPO_VERSION,
+  appoCodename
 } from "../common/appo-version";
 import { Loading, Lock } from "../components/icons";
 import { ErrorText } from "../components/error-text";
@@ -175,24 +175,14 @@ export default function AppLock(props: PropsWithChildren<unknown>) {
 
   if (isLocked && !localAccess)
     return (
-      <Flex
-        sx={{
-          alignItems: "center",
-          justifyContent: "center",
-          height: "100%",
-          flexDirection: "column",
-          overflowY: "auto",
-          gap: 2,
-          py: 3
-        }}
-      >
-        <Lock size={80} sx={{ opacity: 0.2 }} />
-        <StartSignIn credentials={credentials} />
-        <Button variant="secondary" onClick={() => setLocalAccess(true)}>
-          Altre opzioni
-        </Button>
+      <div className="journal-login"><div className="login-content">
         <VersionInfo />
-      </Flex>
+        <StartSignIn credentials={credentials} />
+        <details><summary>Altre opzioni</summary>
+          <Button variant="secondary" onClick={() => setLocalAccess(true)}>Accesso dal dispositivo</Button>
+          <a href="/installazione.html">Come installare l’app</a>
+        </details>
+      </div></div>
     );
 
   if (isLocked)
@@ -262,7 +252,7 @@ export default function AppLock(props: PropsWithChildren<unknown>) {
                         data-test-id="app-lock-password"
                         autoFocus
                         required
-                        sx={{ width: ["95%", "95%", "25%"] }}
+                        sx={{ width: "100%" }}
                         placeholder={strings.enterPassword()}
                         type="password"
                         onKeyUp={async (e) => {
@@ -273,7 +263,7 @@ export default function AppLock(props: PropsWithChildren<unknown>) {
                       <Button
                         variant="accent"
                         disabled={isUnlocking}
-                        sx={{ borderRadius: 100, px: 30 }}
+                        sx={{ borderRadius: 10, width: "100%", minHeight: 46 }}
                         onClick={() => unlockWithPassword(credential)}
                       >
                         {strings.continue()}
@@ -340,65 +330,31 @@ function SetupPassphrase() {
   const [mode, setMode] = useState<"new" | "signin" | "local">(
     ONLINE_JOURNALS_ENABLED ? "signin" : "new"
   );
-  const [options, setOptions] = useState(false);
   return (
-    <Flex
-      sx={{
-        alignItems: "center",
-        justifyContent: "center",
-        height: "100%",
-        flexDirection: "column",
-        overflowY: "auto",
-        gap: 2,
-        py: 3
-      }}
-    >
-      <Lock size={80} sx={{ opacity: 0.2 }} />
-      <Flex
-        sx={{
-          gap: 1,
-          p: 1,
-          bg: "var(--background-secondary)",
-          borderRadius: 100,
-          mt: 2
-        }}
-      >
-        {ONLINE_JOURNALS_ENABLED && (
-          <Button
-            id="start-signin"
-            variant={mode === "signin" ? "accent" : "secondary"}
-            sx={{ borderRadius: 100, px: 3 }}
-            onClick={() => setMode("signin")}
-          >
-            Accedi
-          </Button>
-        )}
-        <Button
-          id="start-new"
-          variant={mode === "new" ? "accent" : "secondary"}
-          sx={{ borderRadius: 100, px: 3 }}
-          onClick={() => setMode("new")}
-        >
-          {ONLINE_JOURNALS_ENABLED ? "Nuovo account" : "Crea quaderno locale"}
-        </Button>
-      </Flex>
-      {mode === "signin" ? (
-        <StartSignIn />
-      ) : (
-        <NewPassphrase local={mode === "local" || !ONLINE_JOURNALS_ENABLED} />
-      )}
-      {mode === "signin" && (
-        <Button variant="secondary" onClick={() => setOptions(!options)}>
-          Altre opzioni
-        </Button>
-      )}
-      {options && mode === "signin" && (
-        <Button variant="secondary" onClick={() => setMode("local")}>
-          Crea quaderno locale
-        </Button>
-      )}
+    <div className="journal-login"><div className="login-content">
       <VersionInfo />
-    </Flex>
+      {mode === "signin" ? (
+        <>
+          <StartSignIn />
+          <button type="button" className="login-link" id="start-new" onClick={async () => {
+            try {
+              const health = await fetch("/api/health",{cache:"no-store"}).then(r=>r.json());
+              if (health.firstUserAdmin) return window.location.assign("/hq-first-access");
+            } catch { /* Offline setup remains available. */ }
+            setMode("new");
+          }}>Crea un account</button>
+          <details><summary>Altre opzioni</summary>
+            <a href="/installazione.html">Come installare su iPhone e Android</a>
+            <Button variant="secondary" onClick={() => setMode("local")}>Crea quaderno locale</Button>
+          </details>
+        </>
+      ) : (
+        <>
+          <NewPassphrase local={mode === "local" || !ONLINE_JOURNALS_ENABLED} />
+          {ONLINE_JOURNALS_ENABLED && <Button variant="secondary" onClick={() => setMode("signin")}>Torna all’accesso</Button>}
+        </>
+      )}
+    </div></div>
   );
 }
 
@@ -540,14 +496,14 @@ function StartSignIn({
 
   return (
     <>
-      <Text variant="heading" mt={2} sx={{ fontSize: 30, textAlign: "center" }}>
+      <Text variant="heading" mt={2} sx={{ fontSize: 23, textAlign: "center" }}>
         {first
           ? "Scegli la nuova password"
           : deviceStep
           ? "Verifica il dispositivo"
           : adminSetup
           ? "Primo accesso amministratore"
-          : "Accedi ad Appojournal"}
+          : "Accedi ai tuoi quaderni"}
       </Text>
       <Text
         variant="body"
@@ -566,7 +522,7 @@ function StartSignIn({
           ? "Accesso online verificato. Inserisci la passphrase del dispositivo per aprire i dati già protetti."
           : adminSetup
           ? "Inserisci l’email amministratore e la password temporanea."
-          : "Accedi ai tuoi quaderni online cifrati con email e password."}
+          : "Inserisci email e password."}
       </Text>
       {busy ? (
         <Loading />
@@ -580,7 +536,7 @@ function StartSignIn({
                 autoFocus
                 required
                 autoComplete="current-password"
-                sx={{ width: ["95%", "95%", "25%"] }}
+                sx={{ width: "100%" }}
                 placeholder="Passphrase del dispositivo"
                 type="password"
                 onKeyUp={onEnter}
@@ -635,7 +591,7 @@ function StartSignIn({
             autoFocus
             required
             autoComplete="new-password"
-            sx={{ width: ["95%", "95%", "25%"] }}
+            sx={{ width: "100%" }}
             placeholder="New password"
             type="password"
           />
@@ -644,7 +600,7 @@ function StartSignIn({
             id="start-confirm-password"
             required
             autoComplete="new-password"
-            sx={{ width: ["95%", "95%", "25%"] }}
+            sx={{ width: "100%" }}
             placeholder="Repeat new password"
             type="password"
             onKeyUp={onEnter}
@@ -652,7 +608,7 @@ function StartSignIn({
           <Button
             variant="accent"
             id="start-signin-submit"
-            sx={{ borderRadius: 100, px: 30 }}
+            sx={{ borderRadius: 10, width: "100%", minHeight: 46 }}
             onClick={submit}
           >
             Save password and continue
@@ -669,7 +625,7 @@ function StartSignIn({
             autoComplete="username"
             autoCapitalize="none"
             spellCheck={false}
-            sx={{ width: ["95%", "95%", "25%"] }}
+            sx={{ width: "100%" }}
             placeholder="Email"
           />
           <Field
@@ -677,7 +633,7 @@ function StartSignIn({
             id="start-password"
             required
             autoComplete="current-password"
-            sx={{ width: ["95%", "95%", "25%"] }}
+            sx={{ width: "100%" }}
             placeholder="Password"
             type="password"
             onKeyUp={onEnter}
@@ -685,7 +641,7 @@ function StartSignIn({
           <Button
             variant="accent"
             id="start-signin-submit"
-            sx={{ borderRadius: 100, px: 30 }}
+            sx={{ borderRadius: 10, width: "100%", minHeight: 46 }}
             onClick={submit}
           >
             {adminSetup ? "Verifica primo accesso" : "Accedi"}
@@ -701,17 +657,6 @@ function StartSignIn({
               }}
             >
               Password dimenticata?
-            </Button>
-          )}
-          {!credentials && (
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setAdminSetup(!adminSetup);
-                setError(undefined);
-              }}
-            >
-              {adminSetup ? "Torna all’accesso" : "Primo accesso amministratore"}
             </Button>
           )}
         </>
@@ -754,7 +699,7 @@ function NewPassphrase({ local = false }: { local?: boolean } = {}) {
         data-test-id="setup-passphrase-title"
         variant="heading"
         mt={2}
-        sx={{ fontSize: 30, textAlign: "center" }}
+        sx={{ fontSize: 23, textAlign: "center" }}
       >
         Choose a passphrase
       </Text>
@@ -785,7 +730,7 @@ function NewPassphrase({ local = false }: { local?: boolean } = {}) {
             autoFocus
             required
             autoComplete="new-password"
-            sx={{ width: ["95%", "95%", "25%"] }}
+            sx={{ width: "100%" }}
             placeholder="Passphrase"
             type="password"
           />
@@ -796,7 +741,7 @@ function NewPassphrase({ local = false }: { local?: boolean } = {}) {
             data-test-id="setup-passphrase-confirm"
             required
             autoComplete="new-password"
-            sx={{ width: ["95%", "95%", "25%"] }}
+            sx={{ width: "100%" }}
             placeholder="Repeat passphrase"
             type="password"
             onKeyUp={async (e) => {
@@ -806,7 +751,7 @@ function NewPassphrase({ local = false }: { local?: boolean } = {}) {
           <Button
             variant="accent"
             data-test-id="setup-passphrase-submit"
-            sx={{ borderRadius: 100, px: 30 }}
+            sx={{ borderRadius: 10, width: "100%", minHeight: 46 }}
             onClick={save}
           >
             Lock my journal
@@ -830,15 +775,14 @@ function VersionInfo() {
       sx={{
         flexDirection: "column",
         alignItems: "center",
-        mt: 4,
+        mt: 0,
         mb: 2,
-        px: 2,
         textAlign: "center",
         color: "var(--paragraph-secondary)"
       }}
     >
-      <Text variant="body" sx={{ fontSize: "body", fontWeight: "bold" }}>
-        Appojournal {appoVersionLabel()}
+      <Text variant="body" sx={{ fontSize: "clamp(26px, 8vw, 40px)", fontWeight: 850, lineHeight: 1.15 }}>
+        Appojournal v{APPO_VERSION}
       </Text>
       {codename && (
         <Text variant="body" sx={{ fontSize: "body", fontStyle: "italic" }}>

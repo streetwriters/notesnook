@@ -19,6 +19,12 @@ test("Condivisioni: account attivi, accettazione, ruoli e isolamento", async () 
   const file = join(dir, "api.mjs");
   await writeFile(file, bundle.outputFiles[0].contents);
   const { handleApi } = await import(pathToFileURL(file).href);
+  const publicBundle = await build({
+    entryPoints: [fileURLToPath(new URL("../src/public-journals.ts", import.meta.url))],
+    bundle: true, platform: "browser", format: "esm", write: false
+  });
+  const { publicJournalPage, publicTitleSlug } = await import("data:text/javascript;base64," +
+    Buffer.from(publicBundle.outputFiles[0].contents).toString("base64"));
   const sql = new DatabaseSync(":memory:");
   const DB = {
     async exec(query) { sql.exec(query); return { count: 1, duration: 0 }; },
@@ -73,6 +79,92 @@ test("Condivisioni: account attivi, accettazione, ruoli e isolamento", async () 
     }
     await expect(200, "spaces/main", "owner", "PUT", { meta: "cipher" });
     await expect(200, "spaces/private", "owner", "PUT", { meta: "private" });
+    const snapshot = { title: "Diario", confirmPublic: true,
+      nodes: [{ title: "<script>alert(1)</script>", text: "Testo <img src=x>", children: [] }] };
+    await expect(401, "spaces/main/publication");
+    await expect(404, "spaces/main/publication", "writer", "POST", snapshot);
+    await expect(400, "spaces/main/publication", "owner", "POST", { ...snapshot, confirmPublic: false });
+    const published = await expect(200, "spaces/main/publication", "owner", "POST", snapshot);
+    const slug = published.publication.path.slice(3);
+    const token = slug.split("/")[1];
+    assert.match(slug, /^diario\/[A-Za-z0-9_-]{32}$/);
+    assert.equal(publicTitleSlug("Perché? Un’idea / nuova"), "perche-un-idea-nuova");
+    assert.equal(publicTitleSlug("💡"), "quaderno");
+    const legacy = await publicJournalPage(DB, token);
+    assert.equal(legacy.status, 302);
+    assert.equal(legacy.headers.get("location"), published.publication.path);
+    const page = await publicJournalPage(DB, slug);
+    const html = await page.text();
+    assert.equal(page.status, 200);
+    assert.ok(html.includes("&lt;script&gt;") && !html.includes("<script>"));
+    assert.equal(page.headers.get("cache-control"), "no-store");
+    const updated = await expect(200, "spaces/main/publication", "owner", "POST", { ...snapshot, title: "Aggiornato" });
+    assert.equal(updated.publication.path, "/p/aggiornato/" + token);
+    const oldLink = await publicJournalPage(DB, slug);
+    assert.equal(oldLink.status, 302);
+    assert.equal(oldLink.headers.get("location"), updated.publication.path);
+    assert.equal((await publicJournalPage(DB, "wrong/" + token)).status, 302);
+    assert.equal((await publicJournalPage(DB, "wrong/invalid")).status, 404);
+    // A readable address requires explicit consent and survives title changes.
+    const named = await expect(200, "spaces/main/publication", "owner", "POST", { ...snapshot, confirmSemantic: true });
+    assert.equal(named.publication.path, "/p/diario");
+    assert.equal((await publicJournalPage(DB, "diario")).status, 200);
+    assert.equal((await publicJournalPage(DB, token)).headers.get("location"), "/p/diario");
+    const renamed = await expect(200, "spaces/main/publication", "owner", "POST", {
+      ...snapshot, title: "Nuovo titolo", confirmSemantic: true
+    });
+    assert.equal(renamed.publication.path, "/p/diario");
+    const collision = await expect(200, "spaces/private/publication", "owner", "POST", { ...snapshot, confirmSemantic: true });
+    assert.equal(collision.publication.path, "/p/diario-2");
+    assert.equal((await publicJournalPage(DB, "diario-2")).status, 200);
+    await expect(200, "spaces/private/publication", "owner", "DELETE");
+    assert.equal((await publicJournalPage(DB, "diario-2")).status, 404);
+    const republished = await expect(200, "spaces/private/publication", "owner", "POST", { ...snapshot, confirmSemantic: true });
+    assert.equal(republished.publication.path, "/p/diario-3");
+    assert.equal((await publicJournalPage(DB, "diario-2")).status, 404);
+    await expect(200, "spaces/private/publication", "owner", "DELETE");
+    await expect(400, "spaces/main/publication", "owner", "POST", { ...snapshot, confirmSemantic: true, publicName: "../privato" });
+    await expect(409, "spaces/main/publication", "owner", "POST", { ...snapshot, confirmSemantic: true, publicName: "diario-2" });
+    const custom = await expect(200, "spaces/main/publication", "owner", "POST", {
+      ...snapshot, confirmSemantic: true, publicName: "mio-diario"
+    });
+    assert.equal(custom.publication.path, "/p/mio-diario");
+    assert.equal((await publicJournalPage(DB, "diario")).headers.get("location"), "/p/mio-diario");
+    assert.equal((await publicJournalPage(DB, "mio-diario")).status, 200);
+    const restored = await expect(200, "spaces/main/publication", "owner", "POST", {
+      ...snapshot, confirmSemantic: true, publicName: "diario"
+    });
+    assert.equal(restored.publication.path, "/p/diario");
+    assert.equal((await publicJournalPage(DB, "mio-diario")).headers.get("location"), "/p/diario");
+    await expect(200, "spaces/main/publication", "owner", "DELETE");
+    assert.equal((await publicJournalPage(DB, slug)).status, 404);
+    assert.equal((await publicJournalPage(DB, token)).status, 404);
+    assert.equal((await publicJournalPage(DB, "diario")).status, 404);
+    assert.equal((await publicJournalPage(DB, "mio-diario")).status, 404);
+    const note = { title: "Una giornata", text: "Solo questa nota <script>", publicName: "una-giornata", confirmPublic: true };
+    await expect(401, "spaces/main/notes/note1/publication");
+    await expect(404, "spaces/main/notes/note1/publication", "writer", "POST", note);
+    await expect(400, "spaces/main/notes/note1/publication", "owner", "POST", { ...note, confirmPublic: false });
+    const notePub = await expect(200, "spaces/main/notes/note1/publication", "owner", "POST", note);
+    assert.equal(notePub.publication.path, "/p/una-giornata");
+    const noteHtml = await (await publicJournalPage(DB, "una-giornata")).text();
+    assert.ok(noteHtml.includes("Solo questa nota &lt;script&gt;") && !noteHtml.includes("<section>"));
+    await expect(409, "spaces/main/notes/note2/publication", "owner", "POST", note);
+    await expect(200, "spaces/main/notes/note1/publication", "owner", "POST", { ...note, publicName: "giornata-mia" });
+    assert.equal((await publicJournalPage(DB, "una-giornata")).headers.get("location"), "/p/giornata-mia");
+    await expect(200, "spaces/main/notes/note1/publication", "owner", "DELETE");
+    assert.equal((await publicJournalPage(DB, "una-giornata")).status, 404);
+    const oldJournal = await expect(200, "spaces/main/publication", "owner", "POST", {
+      ...snapshot, confirmSemantic: true, publicName: "libro-intero"
+    });
+    await expect(200, "spaces/main/notes/note3/publication", "owner", "POST", {
+      ...note, publicName: "libro-intero", replaceJournal: true
+    });
+    assert.equal((await expect(200, "spaces/main/publication", "owner")).publication, null);
+    assert.ok((await (await publicJournalPage(DB, "libro-intero")).text()).includes("Solo questa nota"));
+    assert.equal((await publicJournalPage(DB, oldJournal.publication.path.slice(3))).status, 200);
+    await expect(200, "spaces/main/notes/note3/publication", "owner", "DELETE");
+    assert.equal((await publicJournalPage(DB, "libro-intero")).status, 404);
     for (const [name, role] of [["writer","write"],["reader","read"]]) {
       await expect(200, "users/key?email=" + name + "%40example.org", "owner");
       await expect(200, "spaces/main/shares", "owner", "POST", { email: name + "@example.org", role, keyBox: "sealed" });
@@ -86,6 +178,17 @@ test("Condivisioni: account attivi, accettazione, ruoli e isolamento", async () 
     }
     await expect(404, "spaces/main/shares", "writer", "POST", { email: "reader@example.org", role: "write", keyBox: "sealed" });
     const main = "space=main&owner=owner%40example.org&epoch=0";
+    assert.equal((await expect(200, "sync/pull?" + main, "reader")).role, "read");
+    assert.equal((await expect(200, "sync/pull?" + main, "writer")).role, "write");
+    await expect(200, "spaces/main/shares", "owner", "POST", {
+      email: "writer@example.org", role: "read", keyBox: "sealed"
+    });
+    assert.equal((await expect(200, "sync/pull?" + main, "writer")).role, "read");
+    await expect(403, "sync/push?" + main, "writer", "POST", { items: [{ id: "denied", data: "cipher" }] });
+    await expect(200, "spaces/main/shares", "owner", "POST", {
+      email: "writer@example.org", role: "write", keyBox: "sealed"
+    });
+    assert.equal((await expect(200, "sync/pull?" + main, "writer")).role, "write");
     await expect(200, "sync/push?" + main, "writer", "POST", { items: [{ id: "shared1", data: "cipher" }] });
     await expect(403, "sync/push?" + main, "reader", "POST", { items: [{ id: "shared2", data: "cipher" }] });
     assert.equal((await expect(200, "sync/pull?" + main, "reader")).items[0].id, "shared1");

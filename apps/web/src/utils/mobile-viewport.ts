@@ -24,6 +24,8 @@ export function setupMobileViewport() {
       viewport.height <= 0
     ) {
       root!.removeAttribute("data-visual-viewport");
+      document.documentElement.style.removeProperty("--app-viewport-height");
+      document.documentElement.style.removeProperty("--app-viewport-top");
       previousHeight = previousTop = "";
       return;
     }

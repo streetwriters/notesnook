@@ -23,6 +23,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
  * format Appotree writes.
  */
 
+import { checkFolderLevel, checkImportedFolders } from "./folder-depth";
 import { db } from "./db";
 import type { Database } from "@notesnook/core";
 import {
@@ -289,6 +290,9 @@ export async function importNodes(
   target: TreeParent = { type: "root" }
 ) {
   if (!nodes.length) throw Error("Il file è vuoto.");
+  const level = target.type === "notebook" ? (await db.notebooks.breadcrumbs(target.id)).length + 1 : 1;
+  checkFolderLevel(level);
+  checkImportedFolders(nodes, level);
   const folderId = await db.transaction(async (tx) => {
     const id = await tx.notebooks.add({ title: folderTitle });
     if (!id) throw Error("Impossibile creare la cartella.");

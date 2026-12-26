@@ -50,6 +50,7 @@ if (IS_HQ_RELEASE) {
       if (
         url.pathname.startsWith("/_") ||
         url.pathname.startsWith("/api/") ||
+        url.pathname.startsWith("/p/") ||
         fileExtensionRegexp.test(url.pathname)
       )
         return false;

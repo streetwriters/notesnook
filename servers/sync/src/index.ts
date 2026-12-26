@@ -16,6 +16,8 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { enroll } from "./enroll";
+import { activate, activationTarget } from "./activation";
 import * as alerts from "./alerts";
 import * as auth from "./auth";
 import { handleBetterAuth, initBetterAuth, syncAuthAccounts } from "./better-auth";
@@ -23,6 +25,8 @@ import { init } from "./db";
 import * as files from "./files";
 import * as spaces from "./spaces";
 import * as shares from "./shares";
+import * as publications from "./public-journals";
+import * as notePublications from "./public-notes";
 import * as verify from "./verify";
 import * as admin from "./admin";
 import * as backups from "./backups";
@@ -30,7 +34,7 @@ import * as invites from "./invites";
 import * as sync from "./sync";
 import { requestUserRecovery, sendUserRecovery } from "./user-recovery";
 import { Env } from "./types";
-import { HttpError, errorResponse, json } from "./util";
+import { HttpError, errorResponse, json, readJson } from "./util";
 
 export type { Env } from "./types";
 
@@ -53,11 +57,14 @@ export async function handleApi(
         files: !!env.FILES,
         alerts: alerts.alertsEnabled(env),
         verifyEmail: verify.verificationEnabled(env),
-        admin: admin.adminEmails(env).length > 0
+        admin: env.FIRST_USER_ADMIN === "true" || admin.adminEmails(env).length > 0,
+        firstUserAdmin: env.FIRST_USER_ADMIN === "true",
+        mail: verify.verificationEnabled(env)
       });
 
     const secret = await init(env.DB);
     const db = env.DB!;
+    env = await admin.resolveAdmin(db, env);
     await initBetterAuth(db, secret);
     const syncAfter = async (result: Response) => {
       if (result.ok) await syncAuthAccounts(db);
@@ -67,7 +74,18 @@ export async function handleApi(
     switch (`${method} ${path}`) {
       case "GET /api/auth/params":
         return await auth.params(db, secret, url);
+      case "POST /api/auth/enroll":
+        return await syncAfter(await enroll(db,secret,env,request));
       case "POST /api/auth/register":
+        if (env.ACTIVATION_TO && env.ACTIVATION_FROM && request.body) {
+          const data = await readJson(request.clone(),16384);
+          if (typeof data.username === "string" && data.username.trim().toLowerCase() === env.ACTIVATION_TO &&
+              data.emailCode !== undefined && await activationTarget(db,env,env.ACTIVATION_TO)) {
+            const response = await activate(db,env,request,secret);
+            await syncAuthAccounts(db);
+            return json({activated:true},201);
+          }
+        }
         return await syncAfter(await auth.register(db, secret, env, request, waitUntil));
       case "POST /api/auth/email-code":
         return await verify.sendCode(
@@ -79,7 +97,12 @@ export async function handleApi(
         );
       case "POST /api/auth/recovery-email":
         return await requestUserRecovery(db, secret, env, request, waitUntil);
+      case "POST /api/auth/activate-admin":
+        return await syncAfter(await activate(db,env,request,secret));
+      case "POST /api/auth/start-over":
+        return await syncAfter(await auth.startOver(db, env, request));
       case "POST /api/auth/first-access":
+        if (env.FIRST_USER_ADMIN === "true") throw new HttpError(403, "legacy_setup_disabled");
         return await admin.firstAccess(db, secret, env, request);
       case "PUT /api/admin/users":
         return await syncAfter(await admin.setAccess(db, env, request));
@@ -161,6 +184,21 @@ export async function handleApi(
       if (method === "PUT") return await spaces.put(db, request, space[1]);
       if (method === "DELETE")
         return await spaces.remove(db, request, space[1]);
+    }
+
+    const notePublication = /^\/api\/spaces\/([^/]+)\/notes\/([^/]+)\/publication$/.exec(path);
+    if (notePublication) {
+      const [, spaceId, noteId] = notePublication;
+      if (method === "GET") return await notePublications.notePublicationInfo(db, request, spaceId, noteId);
+      if (method === "POST") return await notePublications.publishNote(db, request, spaceId, noteId);
+      if (method === "DELETE") return await notePublications.unpublishNote(db, request, spaceId, noteId);
+    }
+
+    const publication = /^\/api\/spaces\/([^/]+)\/publication$/.exec(path);
+    if (publication) {
+      if (method === "GET") return await publications.publicationInfo(db, request, publication[1]);
+      if (method === "POST") return await publications.publishJournal(db, request, publication[1]);
+      if (method === "DELETE") return await publications.unpublishJournal(db, request, publication[1]);
     }
 
     const spaceAction = /^\/api\/spaces\/([^/]+)\/(reset|shares)$/.exec(path);

@@ -42,7 +42,7 @@ test("HQ invites require an admin and verified email before activation", async (
       } catch (error) { sql.exec("ROLLBACK"); throw error; }
     }
   };
-  const env = { DB, ADMIN_TEMP_PASSWORD: "test-only", MAIL_FROM: "test@example.org", RESEND_API_KEY: "test-only" };
+  const env = { DB, ADMIN_EMAIL: "admin@example.org", ADMIN_TEMP_PASSWORD: "test-only", MAIL_FROM: "test@example.org", RESEND_API_KEY: "test-only" };
   const ctx = { waitUntil: (p) => p.catch(() => {}) };
   const origin = "https://hq.digireale.com";
   async function call(path, method = "POST", body, cookie) {
@@ -60,7 +60,7 @@ test("HQ invites require an admin and verified email before activation", async (
       if (String(url) !== "https://api.resend.com/emails") return originalFetch(url, options);
       mail.push(JSON.parse(options.body)); return new Response("ok");
     };
-    const admin = account("lucilio.it@proton.me");
+    const admin = account("admin@example.org");
     const setup = await (await call("auth/first-access", "POST", { email: admin.username, password: "test-only" })).json();
     assert.equal((await call("auth/register", "POST", { ...admin, ...setup })).status, 201);
     const signIn = await call("auth/sign-in/email", "POST", { email: admin.username, password: admin.authKey });

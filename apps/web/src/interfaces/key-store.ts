@@ -333,6 +333,7 @@ class KeyStore extends BaseStore<KeyStore> {
     this.#locking = true;
     // Flush edits before deciding whether the account can be signed out.
     await flushPendingSaves().catch(() => {});
+    await import("../stores/editor-store").then(({useEditorStore}) => useEditorStore.getState().rememberActiveNode()).catch(() => undefined);
     if (reason === "lock") {
       try {
         const { logoutIfJournalUnmodified } = await import(
@@ -351,7 +352,7 @@ class KeyStore extends BaseStore<KeyStore> {
     // again behind the lock screen.
     // Older installed service workers can serve an old app shell on reload.
     // The HQ launch route is excluded from their offline navigation cache.
-    const hqHost = ["hq.digireale.com", "digireale-hq.pages.dev"].includes(
+    const hqHost = ["hq.digireale.com", "digireale-hq.pages.dev", "dev.digireale.com", "digireale-dev.pages.dev"].includes(
       window.location.hostname
     );
     if (!IS_DESKTOP_APP && hqHost && navigator.onLine) {

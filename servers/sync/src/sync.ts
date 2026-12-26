@@ -137,7 +137,8 @@ export async function push(
 // GET /api/sync/pull?space=&since=N&limit=M  ->  { items: [{ id, seq, data }], seq, more }
 export async function pull(db: D1Database, request: Request, url: URL) {
   const user = await authenticate(db, request);
-  const { ownerId, space } = await resolveAccess(db, user, url);
+  const access = await resolveAccess(db, user, url);
+  const { ownerId, space } = access;
   const since = Math.max(
     0,
     Math.floor(Number(url.searchParams.get("since")) || 0)
@@ -169,6 +170,7 @@ export async function pull(db: D1Database, request: Request, url: URL) {
   return json({
     items,
     seq: last,
+    ...(!access.isOwner ? { role: access.canWrite ? "write" : "read" } : {}),
     more: items.length < rows.results.length || rows.results.length === limit
   });
 }

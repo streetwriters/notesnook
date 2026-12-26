@@ -25,7 +25,7 @@ import { Account, Loading, Trash } from "../components/icons";
 import type { JournalMember } from "@notesnook/core";
 import { db } from "../common/db";
 import { ConfirmDialog } from "./confirm";
-import { showToast } from "../utils/toast";
+
 import { JOURNAL_EXTENSION } from "../stores/online-sync-store";
 
 type Role = "read" | "write";
@@ -33,7 +33,7 @@ type Found = { email: string; publicKey: string; code: string };
 
 const ROLE_LABEL: Record<Role, string> = {
   read: "Solo lettura",
-  write: "Lettura e scrittura"
+  write: "Può modificare"
 };
 
 /**
@@ -50,7 +50,8 @@ export const ShareJournalDialog = DialogManager.register(
     const [members, setMembers] = useState<JournalMember[]>();
     const [myCode, setMyCode] = useState<string>();
     const [email, setEmail] = useState("");
-    const [role, setRole] = useState<Role>("write");
+    const [role, setRole] = useState<Role>("read");
+    const [notice, setNotice] = useState("");
     const [found, setFound] = useState<Found>();
     const [error, setError] = useState<string>();
     const [busy, setBusy] = useState<string>();
@@ -72,11 +73,23 @@ export const ShareJournalDialog = DialogManager.register(
     }, [load]);
 
     const find = async () => {
+      if (busy || !members) return;
       setError(undefined);
       setFound(undefined);
+      setNotice("");
+      const address = email.trim().toLowerCase();
+      if (members?.some(m => m.email.toLowerCase() === address)) {
+        setError("Persona già invitata. Gestisci i permessi nell’elenco qui sotto.");
+        return;
+      }
       setBusy("find");
       try {
-        setFound(await db.appoSync.findAccount(email));
+        const current = await db.appoSync.getState();
+        if (current?.username === address) {
+          setError("Sei già proprietario di questo quaderno.");
+          return;
+        }
+        setFound(await db.appoSync.findAccount(address));
       } catch (e) {
         setError(friendly(e));
       } finally {
@@ -85,12 +98,13 @@ export const ShareJournalDialog = DialogManager.register(
     };
 
     const invite = async () => {
-      if (!found) return;
+      if (!found || busy || found.email !== email.trim().toLowerCase()) return;
       setError(undefined);
       setBusy("invite");
       try {
         await db.appoSync.shareJournal(found, role, name);
-        showToast("success", `Invito inviato a ${found.email}`);
+        setNotice(`Invito inviato a ${found.email}. La persona potrà accettarlo in Quaderni.`);
+        setRole("read");
         setFound(undefined);
         setEmail("");
         await load();
@@ -102,6 +116,12 @@ export const ShareJournalDialog = DialogManager.register(
     };
 
     const changeRole = async (member: JournalMember, next: Role) => {
+      if (next === "write" && !(await ConfirmDialog.show({
+        title: `Consentire la modifica a ${member.email}?`,
+        message: "La persona potrà creare, modificare ed eliminare contenuti del quaderno.",
+        positiveButtonText: "Consenti modifica",
+        negativeButtonText: "Annulla"
+      }))) return;
       setBusy(member.email);
       try {
         const account = await db.appoSync.findAccount(member.email);
@@ -138,13 +158,13 @@ export const ShareJournalDialog = DialogManager.register(
       <Dialog
         testId="share-journal-dialog"
         isOpen={true}
-        title={`Condividi ${name}${JOURNAL_EXTENSION}`}
-        description="Invita più account registrati e abilitati tramite email. La chiave del quaderno viene cifrata per ogni persona invitata."
+        title="Condividi quaderno"
+        description={`Invita una persona registrata e abilitata ad accedere a tutto il quaderno «${name}${JOURNAL_EXTENSION}». L’invito è privato.`}
         onClose={() => onClose(false)}
         negativeButton={{ text: "Chiudi", onClick: () => onClose(false) }}
         width={560}
       >
-        <Flex sx={{ alignItems: "flex-end", gap: 1 }}>
+        <Flex sx={{ flexDirection: "column", gap: 1 }}>
           <Field
             id="share-email"
             label="Email della persona da invitare"
@@ -153,41 +173,48 @@ export const ShareJournalDialog = DialogManager.register(
             autoCapitalize="none"
             spellCheck={false}
             placeholder="name@example.com"
+            disabled={!!busy}
             value={email}
             onChange={(e) => {
+              setNotice(""); setError(undefined);
               setEmail(e.currentTarget.value);
               setFound(undefined);
             }}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && email.includes("@")) find();
+              if (e.key === "Enter" && email.includes("@")) { e.preventDefault(); void find(); }
             }}
-            sx={{ flex: 1 }}
+            sx={{ width: "100%", minWidth: 0 }}
           />
-          <Button
-            id="share-find"
-            variant="secondary"
-            disabled={!email.includes("@") || !!busy}
-            onClick={find}
-            sx={{ mb: "2px" }}
-          >
-            {busy === "find" ? <Loading size={14} /> : "Cerca"}
-          </Button>
         </Flex>
 
-        <Flex sx={{ gap: 1, mt: 2 }}>
-          {(["write", "read"] as Role[]).map((r) => (
+        <Text variant="subBody" sx={{ display: "block", mt: 2 }}>
+          Scegli il permesso per il nuovo invito.
+        </Text>
+        <Flex sx={{ gap: 1, mt: 1 }}>
+          {(["read", "write"] as Role[]).map((r) => (
             <Button
               key={r}
               id={`share-role-${r}`}
               variant={role === r ? "accent" : "secondary"}
+              aria-pressed={role === r}
               onClick={() => setRole(r)}
-              sx={{ flex: 1 }}
+              sx={{ flex: 1, minHeight: 44, whiteSpace: "normal" }}
             >
               {ROLE_LABEL[r]}
             </Button>
           ))}
         </Flex>
+        <Text variant="subBody" sx={{ display: "block", mt: 1 }}>
+          {role === "read"
+            ? "Può leggere il quaderno e ricevere gli aggiornamenti."
+            : "Può leggere, creare, modificare ed eliminare contenuti."}
+        </Text>
 
+        {!found && <Button id="share-find" variant="accent" disabled={!!busy || !email.includes("@") || !members}
+          sx={{width:"100%", minHeight:44, mt:2}} onClick={find}>
+          {busy === "find" ? "Verifica in corso…" : "Verifica destinatario"}
+        </Button>}
+        {notice && <p role="status" style={{overflowWrap:"anywhere"}}>{notice}</p>}
         {found && (
           <Box
             id="share-found"
@@ -197,19 +224,20 @@ export const ShareJournalDialog = DialogManager.register(
               border: "1px solid",
               borderColor: "accent",
               borderRadius: "default",
-              bg: "shade"
+              overflowWrap: "anywhere", bg: "shade"
             }}
           >
             <Text sx={{ display: "block", fontWeight: "bold" }}>
-              {found.email}
+              Account abilitato · {found.email}
             </Text>
+            <details style={{overflowWrap:"anywhere"}}><summary>Codice di sicurezza</summary>
             <Text variant="subBody" sx={{ display: "block", mt: 1 }}>
               Verifica il codice di sicurezza con la persona invitata.
               Può trovarlo nelle impostazioni di archiviazione e sincronizzazione.
             </Text>
-            <Code value={found.code} />
+            <Code value={found.code} /></details>
             <Button
-              id="share-invite"
+              id="share-invite" sx={{width:"100%", minHeight:44, whiteSpace:"normal"}}
               variant="accent"
               mt={2}
               disabled={!!busy}
@@ -231,7 +259,7 @@ export const ShareJournalDialog = DialogManager.register(
         )}
 
         <Text variant="subtitle" mt={3} mb={1} sx={{ display: "block" }}>
-          Persone con accesso
+          Accessi e inviti ({members?.length ?? 0})
         </Text>
         {!members ? (
           <Loading size={16} />
@@ -245,6 +273,7 @@ export const ShareJournalDialog = DialogManager.register(
                 id={`member-${m.email}`}
                 sx={{
                   alignItems: "center",
+                  flexWrap: "wrap",
                   gap: 2,
                   p: 2,
                   border: "1px solid",
@@ -253,7 +282,7 @@ export const ShareJournalDialog = DialogManager.register(
                 }}
               >
                 <Account size={18} />
-                <Box sx={{ flex: 1, minWidth: 0 }}>
+                <Box sx={{ flex: "1 1 180px", minWidth: 0 }}>
                   <Text
                     sx={{
                       display: "block",
@@ -271,20 +300,16 @@ export const ShareJournalDialog = DialogManager.register(
                     {m.code ? ` · codice ${m.code}` : ""}
                   </Text>
                 </Box>
-                <Button
-                  variant="secondary"
-                  title="Cambia permesso"
+                <select
+                  aria-label={`Permesso di ${m.email}`}
+                  value={m.role}
                   disabled={!!busy}
-                  onClick={() =>
-                    changeRole(m, m.role === "read" ? "write" : "read")
-                  }
+                  onChange={(e) => void changeRole(m, e.target.value as Role)}
+                  style={{ minHeight: 44, maxWidth: "100%", borderRadius: 6 }}
                 >
-                  {busy === m.email ? (
-                    <Loading size={14} />
-                  ) : (
-                    ROLE_LABEL[m.role]
-                  )}
-                </Button>
+                  <option value="read">{ROLE_LABEL.read}</option>
+                  <option value="write">{ROLE_LABEL.write}</option>
+                </select>
                 <Button
                   variant="secondary"
                   title="Interrompi condivisione"

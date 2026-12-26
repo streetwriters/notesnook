@@ -28,6 +28,12 @@ import { showOnlineSyncDialog } from "../dialogs/online-sync-dialog";
 import { discardOnlineAccess } from "./online-access";
 import { showToast } from "../utils/toast";
 import { takeStartSignIn } from "./start-sign-in-state";
+import {
+  createJournal,
+  listJournals,
+  switchJournal,
+  updateJournal
+} from "./journals";
 export { hasStartSignIn } from "./start-sign-in-state";
 
 /** Runs once the app has opened: signs in, or creates the admin account. */
@@ -37,6 +43,22 @@ export async function runStartSignIn() {
   const store = useOnlineSyncStore.getState();
   if (job.kind === "authenticated") {
     try {
+      const previous = await db.appoSync.getState();
+      if (
+        previous?.username === job.session.username &&
+        previous.dataKey !== job.session.dataKey
+      ) {
+        // A reset creates a new vault. Keep old device copies separate so
+        // their contents cannot be uploaded into the new online vault.
+        const journals = await listJournals();
+        for (const journal of journals) {
+          if (journal.online?.username === job.session.username)
+            await updateJournal(journal.id, { online: undefined, localExplicit: true });
+        }
+        const id = await createJournal(DEFAULT_JOURNAL_NAME, job.session, false, undefined, true);
+        await switchJournal(id);
+        return;
+      }
       await db.appoSync.acceptAuthenticatedSession(job.session);
       await store.onSignedIn("login");
     } catch (error) {

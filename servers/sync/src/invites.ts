@@ -1,7 +1,7 @@
 import { requireAdmin, isAdmin } from "./admin";
 import { checkLimit, recordAttempt } from "./auth";
 import type { D1Database, Env } from "./types";
-import { HttpError, hmac, json, normalizeEmail, readJson } from "./util";
+import { HttpError, hmac, json, normalizeEmail, publicOrigin, readJson } from "./util";
 import { verificationEnabled } from "./verify";
 
 export async function listInvites(db: D1Database, env: Env, request: Request) {
@@ -18,7 +18,7 @@ async function deliver(db: D1Database, secret: string, env: Env, request: Reques
   await checkLimit(db, target, { max: 3, window: 3600000 });
   await checkLimit(db, admin, { max: 20, window: 3600000 });
   await recordAttempt(db, target, admin);
-  const link = new URL("/hq?registrati=1", request.url);
+  const link = new URL("/hq?registrati=1", publicOrigin(env.PUBLIC_ORIGIN, new URL(request.url).origin));
   link.hash = new URLSearchParams({ email }).toString();
   try {
     const response = await fetch(env.RESEND_API_URL || "https://api.resend.com/emails", {

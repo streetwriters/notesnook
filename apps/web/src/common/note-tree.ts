@@ -28,6 +28,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
  * rule. Children are listed in the order they were created.
  */
 
+import { checkFolderLevel, checkFolderMove } from "./folder-depth";
 import { Note, Notebook } from "@notesnook/core";
 import { db } from "./db";
 import { useStore as useNoteStore } from "../stores/note-store";
@@ -359,6 +360,8 @@ export async function moveInTree(
         { type: "note", id: item.id }
       );
   } else {
+    if (target.type === "notebook")
+      await checkFolderMove((await db.notebooks.breadcrumbs(target.id)).length, item.id, childNotebookRows);
     await db.relations
       .to({ type: "notebook", id: item.id }, "notebook")
       .unlink();
@@ -438,6 +441,7 @@ export async function createAppoProject(
 
 export async function createFolderIn(parent: TreeParent, title: string) {
   if (parent.type === "note") parent = await getParent("note", parent.id);
+  if (parent.type === "notebook") checkFolderLevel((await db.notebooks.breadcrumbs(parent.id)).length + 1);
   const id = await db.notebooks.add({ title });
   if (!id) throw new Error("Could not create the folder.");
   if (parent.type === "notebook")

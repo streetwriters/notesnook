@@ -80,6 +80,8 @@ export type AppoSyncState = {
   epoch?: number;
   /** "read" for a journal shared with you read-only. */
   role?: "read" | "write";
+  /** The owner revoked this share. Keep the device copy read-only. */
+  accessRevoked?: boolean;
   /** The account's key pair for sharing. */
   keyPair?: UserKeyPair;
 };
@@ -279,6 +281,8 @@ export class AppoSync {
     }
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
+      if (res.status === 403 && data?.error === "not_shared")
+        await this.markShareRevoked();
       if (res.status === 401 && token) {
         await this.onSessionExpired();
         throw new AppoSyncError(
@@ -300,6 +304,14 @@ export class AppoSync {
     const state = await this.getState();
     if (state) await this.setState({ ...state, token: "" });
     this.stopTimers();
+  }
+
+  private async markShareRevoked() {
+    const state = await this.getState();
+    if (!state?.owner || state.accessRevoked) return;
+    await this.setState({ ...state, role: "read", accessRevoked: true });
+    this.stopTimers();
+    this.db.eventManager.publish(EVENTS.syncCompleted);
   }
 
   private async accountKeys(username: string, password: string) {
@@ -699,7 +711,14 @@ export class AppoSync {
     try {
       // Quiet: progress events would show the app as "syncing" for good.
       const received = await this.mutex.runExclusive(() =>
-        this.withCurrentKey(() => this.pull(true))
+        this.withCurrentKey(async () => {
+          const before = await this.requireState();
+          const count = await this.pull(true);
+          const after = await this.requireState();
+          if (before.role !== after.role)
+            this.db.eventManager.publish(EVENTS.syncCompleted);
+          return count;
+        })
       );
       if (received > 0)
         this.db.eventManager.publish(EVENTS.databaseSyncRequested, true, false);
@@ -744,6 +763,7 @@ export class AppoSync {
   /** Runs one sync. Returns false when not signed in. */
   async sync(options: AppoSyncOptions) {
     if (!(await this.isLoggedIn())) return false;
+    if ((await this.getState())?.accessRevoked) return false;
     return this.mutex.runExclusive(async () => {
       this.startTimers();
       // A shared journal's permission can change at any time.
@@ -802,12 +822,14 @@ export class AppoSync {
           s.space === (state.space ?? "main") &&
           s.status === "accepted"
       );
-      if (!share)
+      if (!share) {
+        await this.markShareRevoked();
         throw new AppoSyncError(
           "This journal is no longer shared with you.",
           "not_shared",
           403
         );
+      }
       const changed =
         share.journalKey !== state.journalKey || share.epoch !== state.epoch;
       await this.setState({
@@ -1278,12 +1300,15 @@ export class AppoSync {
         items: { id: string; seq: number; data: string | null }[];
         seq: number;
         more: boolean;
+        role?: "read" | "write";
       }>(
         "GET",
         `/sync/pull?since=${seq}&limit=${PULL_LIMIT}${this.spaceQuery(state)}`,
         undefined,
         state.token
       );
+      if (state.owner && page.role && (await this.requireState()).role !== page.role)
+        await this.setState({ ...(await this.requireState()), role: page.role });
       const ciphers = page.items
         .filter((i) => !!i.data)
         .map((i) => JSON.parse(i.data!) as Cipher<"base64">);

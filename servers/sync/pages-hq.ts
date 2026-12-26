@@ -1,8 +1,10 @@
 import { panel } from "./src/panel";
+import { resolveAdmin } from "./src/admin";
 import { init } from "./src/db";
 import { initBetterAuth } from "./src/better-auth";
 import { errorResponse, sha256 } from "./src/util";
 import { handleApi } from "./src/index";
+import { publicJournalPage } from "./src/public-journals";
 import type { Env } from "./src/types";
 type Bindings = Env & { ASSETS: { fetch(r: Request): Promise<Response> } };
 export default {
@@ -12,8 +14,26 @@ export default {
     ctx: { waitUntil(p: Promise<unknown>): void }
   ) {
     const url = new URL(request.url);
+    if (url.hostname === "super.lucilio.it" && url.pathname === "/" &&
+        (request.method === "GET" || request.method === "HEAD")) {
+      url.pathname = "/hq";
+      url.searchParams.set("app", "1");
+      return new Response(null, {status: 302, headers: {
+        Location: url.href, "Cache-Control": "no-store"
+      }});
+    }
+    if (url.pathname.startsWith("/p/")) {
+      if (request.method !== "GET" && request.method !== "HEAD")
+        return new Response("Method not allowed", { status: 405 });
+      try {
+        await init(env.DB);
+        return await publicJournalPage(env.DB!, url.pathname.slice(3), request.method === "HEAD");
+      } catch (e) { return errorResponse(e); }
+    }
     if (!url.pathname.startsWith("/api/")) {
       if (/^\/hq\/?$/.test(url.pathname)) {
+        if (env.FIRST_USER_ADMIN === "true" && url.searchParams.get("admin") === "1")
+          return Response.redirect(new URL("/hq-first-access",url).href,302);
         url.pathname = url.searchParams.get("aggiorna") === "1"
           ? "/hq-refresh"
           : url.searchParams.get("registrati") === "1"
@@ -34,7 +54,10 @@ export default {
     const settings: Env = {
       DB: env.DB,
       FILES: env.FILES,
-      ADMIN_EMAIL: "lucilio.it@proton.me",
+      ADMIN_EMAIL: env.ADMIN_EMAIL,
+      FIRST_USER_ADMIN: env.FIRST_USER_ADMIN,
+      ACTIVATION_FROM: env.ACTIVATION_FROM, ACTIVATION_TO: env.ACTIVATION_TO,
+      PUBLIC_ORIGIN: env.PUBLIC_ORIGIN,
       ADMIN_TEMP_PASSWORD: env.ADMIN_TEMP_PASSWORD,
       HQ_SETUP_HASH: env.HQ_SETUP_HASH,
       MAIL_FROM: env.MAIL_FROM,
@@ -71,7 +94,7 @@ export default {
           await initBetterAuth(env.DB!, secret);
           return await panel(
             env.DB!,
-            settings,
+            await resolveAdmin(env.DB!, settings),
             secret,
             request
           );

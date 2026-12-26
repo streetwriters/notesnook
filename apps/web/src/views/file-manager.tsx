@@ -1,3 +1,4 @@
+import { checkImportedFolders } from "../common/folder-depth";
 import { useEffect, useRef, useState } from "react";
 import { saveAs } from "file-saver";
 import { db } from "../common/db";
@@ -172,6 +173,7 @@ export function FileManager({
       async () => pw
     );
     if (!items.length) throw Error("Il file non contiene note.");
+    checkImportedFolders(items);
     change("import");
     setNodes(items);
     setName(

@@ -137,6 +137,7 @@ export default function TabsView() {
     (store) => store.arePropertiesVisible
   );
   const isTOCVisible = useEditorStore((store) => store.isTOCVisible);
+  const isFocusMode = useAppStore((store) => store.isFocusMode);
   const [dropRef, overlayRef] = useDragOverlay();
 
   return (
@@ -152,7 +153,7 @@ export default function TabsView() {
           flexDirection: "column"
         }}
       >
-        <Flex
+        {!isFocusMode && <Flex
           className="editor-action-bar"
           sx={{
             zIndex: 2,
@@ -162,7 +163,7 @@ export default function TabsView() {
           }}
         >
           <EditorActionBar />
-        </Flex>
+        </Flex>}
         <SplitPane
           style={{
             position: "relative"
@@ -191,7 +192,7 @@ export default function TabsView() {
             })}
           </Pane>
 
-          {documentPreview ? (
+          {!isFocusMode && documentPreview ? (
             <Pane id="pdf-preview-panel" initialSize={435} minSize={435}>
               <ScopedThemeProvider
                 scope="editorSidebar"
@@ -228,12 +229,12 @@ export default function TabsView() {
             </Pane>
           ) : null}
 
-          {isTOCVisible && activeSession ? (
+          {!isFocusMode && isTOCVisible && activeSession ? (
             <Pane id="table-of-contents-pane" initialSize={300} minSize={300}>
               <TableOfContents sessionId={activeSession.id} />
             </Pane>
           ) : null}
-          {arePropertiesVisible &&
+          {!isFocusMode && arePropertiesVisible &&
             activeSession &&
             activeSession.type !== "new" &&
             activeSession.type !== "locked" && (
@@ -581,6 +582,7 @@ export function Editor(props: EditorProps) {
     <EditorChrome {...props}>
       <Tiptap
         id={id}
+        shareTitle={"note" in session ? session.note?.title || "Senza titolo" : undefined}
         isHydrating={!!session.needsHydration}
         nonce={nonce}
         readonly={readonly}
@@ -711,7 +713,7 @@ export function Editor(props: EditorProps) {
         {headless ? null : (
           <>
             <Titlebox id={id} readonly={readonly || false} />
-            <Header id={id} readonly={readonly || false} />
+            {!options?.focusMode && <Header id={id} readonly={readonly || false} />}
           </>
         )}
       </Tiptap>
@@ -796,7 +798,7 @@ function EditorChrome(props: PropsWithChildren<EditorProps>) {
           className="editor"
           sx={{
             alignSelf: ["stretch", focusMode ? "center" : "stretch", "center"],
-            maxWidth: editorMargins ? "min(100%, 850px)" : "auto",
+            maxWidth: focusMode || editorMargins ? "min(100%, 850px)" : "auto",
             width: "100%"
           }}
           pl={[2, 6]}

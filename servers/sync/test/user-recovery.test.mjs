@@ -41,7 +41,7 @@ test("HQ can email recovery instructions only to eligible accounts", async () =>
       catch (error) { sql.exec("ROLLBACK"); throw error; }
     }
   };
-  const env = { DB, ADMIN_TEMP_PASSWORD: "test-setup", ASSETS: { fetch: async (r) => new Response(new URL(r.url).pathname) } };
+  const env = { DB, ADMIN_EMAIL: "admin@example.org", ADMIN_TEMP_PASSWORD: "test-setup", ASSETS: { fetch: async (r) => new Response(new URL(r.url).pathname) } };
   const ctx = { waitUntil: (p) => p.catch(() => {}) };
   const origin = "https://hq.digireale.com";
   async function call(path, body, { cookie, bearer, method = "POST", panel = false } = {}) {
@@ -53,7 +53,7 @@ test("HQ can email recovery instructions only to eligible accounts", async () =>
       method, headers, body: body === undefined ? undefined : JSON.stringify(body)
     }), env, ctx);
   }
-  const adminEmail = "lucilio.it@proton.me";
+  const adminEmail = "admin@example.org";
   const credentials = { username: adminEmail, salt: b64(16), authKey: b64(32), keyBundle: "encrypted" };
   const setup = await (await call("auth/first-access", { email: adminEmail, password: "test-setup" })).json();
   assert.equal((await call("auth/register", { ...credentials, ...setup })).status, 201);
@@ -120,6 +120,43 @@ test("HQ can email recovery instructions only to eligible accounts", async () =>
     assert.ok(lines.some((r) => r.type === "items" && r.data === "encrypted-note"));
     assert.ok(!lines.some((r) => "verifier" in r));
     assert.deepEqual(lines.at(-1), { end: true });
+    // Starting over requires the emailed token and explicit confirmation.
+    let delivery;
+    await worker.fetch(new Request(origin + "/api/auth/recovery-email", {
+      method: "POST", headers: { "Content-Type": "application/json", Origin: origin },
+      body: JSON.stringify({ email: user.username })
+    }), env, { waitUntil: (p) => { delivery = p; } });
+    await delivery;
+    const link = new URL(sent.text.match(/https:\/\/[^\s]+/)[0]);
+    const resetToken = new URLSearchParams(link.hash.slice(1)).get("reset");
+    assert.ok(resetToken);
+    const reset = { username: user.username, resetToken, salt: b64(16), authKey: b64(32),
+      recoveryAuthKey: b64(32), keyBundle: "fresh-encrypted", confirmDataLoss: true };
+    assert.equal((await call("auth/start-over", { ...reset, confirmDataLoss: false })).status, 400);
+    assert.equal((await call("auth/start-over", { ...reset, resetToken: "invalid" })).status, 403);
+    assert.equal((await call("auth/start-over", reset)).status, 200);
+    assert.equal((await call("auth/start-over", reset)).status, 403);
+    assert.equal(sql.prepare("SELECT count(*) AS n FROM items WHERE user_id = ?").get(id).n, 0);
+    assert.equal(sql.prepare("SELECT count(*) AS n FROM spaces WHERE user_id = ?").get(id).n, 0);
+    assert.equal((await call("auth/login", { username: user.username, authKey: newKey })).status, 401);
+    assert.equal((await call("auth/login", { username: user.username, authKey: reset.authKey })).status, 200);
+    // Accounts without a recovery key can still request an email to start over.
+    sql.prepare("UPDATE users SET recovery_verifier = NULL, recovery_server_salt = NULL WHERE id = ?").run(id);
+    await worker.fetch(new Request(origin + "/api/auth/recovery-email", {
+      method: "POST", headers: { "Content-Type": "application/json", Origin: origin },
+      body: JSON.stringify({ email: user.username })
+    }), env, { waitUntil: (p) => { delivery = p; } });
+    await delivery;
+    const secondLink = new URL(sent.text.match(/https:\/\/[^\s]+/)[0]);
+    const secondToken = new URLSearchParams(secondLink.hash.slice(1)).get("reset");
+    assert.ok(secondToken);
+    sql.prepare("UPDATE recovery_resets SET expires_at = 0 WHERE user_id = ?").run(id);
+    assert.equal((await call("auth/start-over", { ...reset, resetToken: secondToken })).status, 403);
+    for (let i = 0; i < 4; i++) {
+      const response = await call("auth/recovery-email", { email: user.username });
+      assert.equal(response.status, 200);
+    }
+    assert.equal((await call("auth/recovery-email", { email: user.username })).status, 429);
   } finally {
     globalThis.fetch = originalFetch;
     sql.close();

@@ -11,6 +11,7 @@
       main { max-width: 500px; margin: 32px auto; padding: 16px; }
       section { background: white; border-radius: 16px; padding: 24px; box-shadow: 0 2px 12px #17324d18; }
       h1 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 12px; }
+      .version { font-size: clamp(32px, 8vw, 56px); font-weight: 850; line-height: 1.1; margin: 0 0 20px; }
       button, a { display: block; width: 100%; min-height: 46px; border-radius: 8px; padding: 10px 12px; font: inherit; text-align: center; }
       button { background: #096958; color: white; border: 0; cursor: pointer; }
       button:disabled { opacity: .65; }
@@ -22,6 +23,7 @@
   </head>
   <body>
     <main>
+      <header class="version">Appojournal v__APPO_VERSION__</header>
       <section>
         <h1>Aggiorna accesso ad Appojournal</h1>
         <p>Versione disponibile <strong>__APPO_VERSION__</strong></p>

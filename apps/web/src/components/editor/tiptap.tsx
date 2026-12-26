@@ -47,7 +47,8 @@ import {
   useEffect,
   useLayoutEffect,
   useMemo,
-  useRef
+  useRef,
+  useState
 } from "react";
 import { IEditor, MAX_AUTO_SAVEABLE_WORDS } from "./types";
 import { useEditorConfig, useToolbarConfig, useEditorManager } from "./manager";
@@ -74,6 +75,8 @@ import { handleInternalLink } from "../../common";
 import { db } from "../../common/db";
 import { showToast } from "../../utils/toast";
 import { insertAppoTemplate } from "./appo-template";
+import { NoteShareDialog, type NoteShareSnapshot } from "./note-share-dialog";
+import { useStore as useAppStore } from "../../stores/app-store";
 
 export type OnChangeHandler = (
   content: () => string,
@@ -81,6 +84,7 @@ export type OnChangeHandler = (
 ) => void;
 type TipTapProps = {
   id: string;
+  shareTitle?: string;
   editorContainer: () => HTMLElement | undefined;
   onLoad?: (editor?: IEditor) => void;
   onChange?: OnChangeHandler;
@@ -167,8 +171,10 @@ function updateNoteStatistics(id: string, content: () => Fragment) {
 const deferredUpdateNoteStatistics = debounce(updateNoteStatistics, 1000);
 
 function TipTap(props: TipTapProps) {
+  const isFocusMode = useAppStore((store) => store.isFocusMode);
   const {
     id,
+    shareTitle,
     onSelectionChange,
     onLoad,
     onChange,
@@ -199,6 +205,7 @@ function TipTap(props: TipTapProps) {
   } = props;
 
   const autoSave = useRef(true);
+  const [shareNote, setShareNote] = useState<NoteShareSnapshot>();
   const initialJournalTimestamps = useRef(journalTimestamps);
   const { toolbarConfig } = useToolbarConfig();
   const features = useAreFeaturesAvailable([
@@ -561,7 +568,7 @@ function TipTap(props: TipTapProps) {
 
   return (
     <>
-      <ScopedThemeProvider
+      {!isFocusMode && <ScopedThemeProvider
         scope="editorToolbar"
         sx={{
           width: "100%",
@@ -571,7 +578,7 @@ function TipTap(props: TipTapProps) {
           zIndex: 2
         }}
       >
-        <Flex sx={{ alignItems: "center", gap: "6px", px: 2, py: "4px" }}>
+        <Flex sx={{ alignItems: "center", gap: "6px", px: 2, py: "4px", flexWrap: "wrap" }}>
           <Button
             variant="secondary"
             aria-pressed={journalTimestamps}
@@ -591,6 +598,20 @@ function TipTap(props: TipTapProps) {
             sx={{ px: 2, py: "4px", fontSize: "12px", border: "1px solid var(--border)" }}
           >
             APPO
+          </Button>
+          <Button
+            variant="secondary"
+            disabled={!shareTitle}
+            title="Condividi il contenuto della nota"
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => setShareNote({
+              title: shareTitle || "Nota",
+              text: editor.getText({ blockSeparator: "\n" }),
+              html: editor.getHTML()
+            })}
+            sx={{ px: 2, py: "4px", fontSize: "12px", border: "1px solid var(--border)" }}
+          >
+            Condividi nota
           </Button>
         </Flex>
         <ScrollContainer
@@ -623,7 +644,8 @@ function TipTap(props: TipTapProps) {
             defaultFontSize={fontSize}
           />
         </ScrollContainer>
-      </ScopedThemeProvider>
+      </ScopedThemeProvider>}
+      {shareNote && <NoteShareDialog note={shareNote} onClose={() => setShareNote(undefined)} />}
     </>
   );
 }

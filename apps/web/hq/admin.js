@@ -3,9 +3,9 @@ import { Sodium } from "../../../packages/sodium/src/browser";
 import Password from "../../../packages/crypto/src/password";
 import { deriveAccountKeys } from "../../../packages/core/src/api/appo-sync/keys";
 import { encryptBackup } from "./backup-crypto.mjs";
-import { APPO_VERSION, appoCodename } from "../src/common/appo-version";
+import { APPO_VERSION } from "../src/common/appo-version";
 const el = (id) => document.getElementById(id);
-el("release-label").textContent = "Appojournal v" + APPO_VERSION + " · " + appoCodename();
+el("release-label").textContent = "Appojournal v" + APPO_VERSION;
 const labels = { pending: "In attesa", active: "Attivo", suspended: "Sospeso" };
 let users = [],
   expiry,
@@ -138,9 +138,6 @@ function render() {
       row.append(btn, del);
       if (u.status === "active") {
         const recovery = text("button", "Invia recupero password");
-        recovery.disabled = !u.canRecover;
-        if (!u.canRecover)
-          recovery.title = "L’account non dispone di una chiave di recupero.";
         recovery.onclick = async () => {
           if (!confirm("Inviare a " + u.email + " il collegamento per recuperare la password?")) return;
           recovery.disabled = true;

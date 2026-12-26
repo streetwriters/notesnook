@@ -218,11 +218,13 @@ class AppStore extends BaseStore<AppStore> {
   };
 
   toggleFocusMode = () => {
+    const leaving = this.get().isFocusMode;
     this.set((state) => (state.isFocusMode = !state.isFocusMode));
-    if (document.fullscreenElement) exitFullscreen();
+    if (leaving && document.fullscreenElement) exitFullscreen();
     const session = useEditorStore.getState().getActiveSession();
     const editor = session && useEditorManager.getState().getEditor(session.id);
-    if (editor) editor.editor?.focus();
+    if (editor && !window.matchMedia("(pointer: coarse)").matches)
+      editor.editor?.focus({ scrollIntoView: false });
   };
 
   toggleAutoSync = () => {

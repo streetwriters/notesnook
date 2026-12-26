@@ -1,0 +1,47 @@
+.appo-share-dialog {
+  box-sizing: border-box;
+  width: min(94vw, 560px);
+  max-width: 94vw;
+  max-height: 90vh;
+  max-height: 90dvh;
+  padding: 0;
+  border: 1px solid #aeb8b2;
+  border-radius: 14px;
+  color: #172f28;
+  background: #fff;
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 12px 48px #0005;
+  font: 16px/1.45 system-ui, sans-serif;
+}
+.appo-share-dialog::backdrop { background: #10251c88; }
+.appo-share-content { padding: clamp(14px, 4vw, 24px); }
+.appo-share-header, .appo-share-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.appo-share-header { justify-content: space-between; }
+.appo-share-dialog h2, .appo-share-dialog h3 { margin: 0; color: inherit; }
+.appo-share-dialog h2 { font-size: 1.35rem; }
+.appo-share-dialog h3 { font-size: 1rem; }
+.appo-share-dialog p { margin: 8px 0; }
+.appo-share-dialog label { display: block; font-weight: 650; margin: 12px 0 4px; }
+.appo-share-dialog select, .appo-share-dialog textarea {
+  box-sizing: border-box; width: 100%; color: #172f28; background: #fff;
+  border: 1px solid #87988d; border-radius: 7px; padding: 9px;
+  font: inherit; font-size: 16px;
+}
+.appo-share-dialog textarea { resize: vertical; min-height: 95px; }
+.appo-share-dialog button, .appo-share-dialog a {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 36px; border: 1px solid #658174; border-radius: 7px;
+  padding: 6px 12px; color: #174b3e; background: #f0f5f1;
+  font: inherit; text-decoration: none; cursor: pointer;
+}
+.appo-share-dialog button:disabled { opacity: .5; cursor: default; }
+.appo-share-dialog :focus-visible { outline: 2px solid #167358; outline-offset: 2px; }
+.appo-share-actions { margin-top: 12px; }
+.appo-share-social { border-top: 1px solid #c9d3cb; margin-top: 18px; padding-top: 14px; }
+.appo-share-image { display: block; width: min(100%, 240px); height: auto; margin: 10px auto; border: 1px solid #c9d3cb; }
+.appo-share-dialog small { display: block; color: #42584c; }
+@media (max-width: 480px) {
+  .appo-share-dialog { max-height: 86dvh; }
+  .appo-share-dialog button, .appo-share-dialog a { min-height: 42px; }
+}

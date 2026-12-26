@@ -43,6 +43,15 @@ export function json(data: unknown, status = 200): Response {
   });
 }
 
+/** Prefer the configured public origin when generating links sent by email. */
+export function publicOrigin(configured: string | undefined, fallback: string) {
+  if (!configured) return fallback;
+  const url = new URL(configured);
+  if (url.protocol !== "https:" || url.username || url.password)
+    throw new Error("PUBLIC_ORIGIN must be an HTTPS origin");
+  return url.origin;
+}
+
 export function binary(body: ReadableStream, size: number): Response {
   return new Response(body, {
     headers: {

@@ -22,7 +22,6 @@ import { MenuItem } from "@notesnook/ui";
 import { Box, Button, Flex, Input, Text } from "@theme-ui/components";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { db } from "../common/db";
-import { debounce } from "@notesnook/common";
 import {
   TreeEntry,
   createAppoProject,
@@ -125,12 +124,19 @@ export function NoteTree(props: {
     };
   }, [journalId, activeNodeId, results, refresh]);
 
-  const runSearch = useRef(
-    debounce(async (text: string) => {
-      if (!text) return setResults(undefined);
-      setResults(await db.lookup.notes(text).items(100));
-    }, 250)
-  ).current;
+  useEffect(() => {
+    const text = query.trim();
+    if (!text) { setResults(undefined); return; }
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      db.lookup.notes(text).items(100).then((items) => {
+        if (!cancelled) setResults(items);
+      }).catch(() => {
+        if (!cancelled) setResults([]);
+      });
+    }, 250);
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [query]);
 
   const locationDescription = (parentName?: string) =>
     parentName ? `${s.inside} «${parentName}»` : s.rootLocation;
@@ -201,7 +207,11 @@ export function NoteTree(props: {
       showToast("error", s.cantMove);
       return;
     }
-    const moved = await moveInTree(item, target);
+    const moved = await moveInTree(item, target).catch((error: Error) => {
+      showToast("error", error.message);
+      return undefined;
+    });
+    if (moved === undefined) return;
     if (!moved) showToast("error", s.cantMoveInside);
     // Show the moved item in its new place.
     refresh(target.type === "root" ? [] : [target.id]);
@@ -296,23 +306,28 @@ export function NoteTree(props: {
         </Button>
       </Flex>}
       {readOnly && <Text variant="subBody" sx={{ px: 2, pb: 1 }}>Quaderno condiviso in sola lettura</Text>}
+      <Flex sx={{ alignItems: "center", gap: 1, mx: 1, mb: 1 }}>
       <Input
         variant="clean"
+        type="search"
+        aria-label={s.search}
         data-test-id="tree-search"
         placeholder={s.search}
         value={query}
-        onChange={(e) => {
-          setQuery(e.target.value);
-          runSearch(e.target.value.trim());
-        }}
+        onChange={(e) => setQuery(e.target.value)}
         sx={{
-          mx: 1,
-          mb: 1,
+          flex: 1,
+          minWidth: 0,
+          minHeight: isMobile ? "44px" : undefined,
+          fontSize: isMobile ? "16px" : undefined,
           width: "auto",
           border: "1px solid var(--border)",
           borderRadius: "default"
         }}
       />
+      {query && <Button variant="secondary" aria-label="Cancella ricerca" onClick={() => setQuery("")}
+        sx={{ minWidth: "44px", minHeight: "44px" }}>×</Button>}
+      </Flex>
       {results ? (
         <Box sx={{ overflowY: "auto", flex: 1, px: 1 }}>
           {results.length === 0 ? (
@@ -709,7 +724,7 @@ function TreeRow(props: TreeRowProps) {
         height: ROW_HEIGHT - 2,
         mb: "2px",
         pr: 1,
-        pl: `${6 + Math.min(node.depth, 6) * 16}px`,
+        pl: `${6 + Math.min(node.depth, 10) * (isMobile ? 8 : 12)}px`,
         mx: 1,
         borderRadius: "default",
         cursor: "pointer",
@@ -723,7 +738,7 @@ function TreeRow(props: TreeRowProps) {
     >
       <Box
         sx={{
-          width: ROW_HEIGHT - 6,
+          width: isMobile ? (entry.hasChildren ? 44 : 24) : ROW_HEIGHT - 6,
           height: "100%",
           alignItems: "center",
           justifyContent: "center",

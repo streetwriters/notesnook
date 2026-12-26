@@ -28,6 +28,7 @@ import { Toaster } from "react-hot-toast";
 import NavigationMenu from "./components/navigation-menu";
 import StatusBar from "./components/status-bar";
 import { JournalBar } from "./components/journal-bar";
+import { FocusModeControls } from "./components/focus-mode-controls";
 import { FlexScrollContainer } from "./components/scroll-container";
 import CachedRouter from "./components/cached-router";
 import { WebExtensionRelay } from "./utils/web-extension-relay";
@@ -128,8 +129,9 @@ function App() {
           minWidth: 0
         }}
       >
-        <JournalBar />
+        {!isFocusMode && <JournalBar />}
         {isMobile ? <MobileAppContents /> : <DesktopAppContents />}
+        {isFocusMode && <FocusModeControls />}
         <Toaster
           containerClassName="toasts-container"
           containerStyle={{ bottom: STATUS_BAR_HEIGHT + 10 }}
@@ -223,7 +225,6 @@ function DesktopAppContents() {
             });
           }}
         >
-          {isFocusMode ? null : (
             <Pane
               id="nav-pane"
               initialSize={isTablet ? 0 : 300}
@@ -241,8 +242,6 @@ function DesktopAppContents() {
                 canExpand={!isTablet}
               />
             </Pane>
-          )}
-          {isFocusMode ? null : (
             <Pane
               id="list-pane"
               initialSize={380}
@@ -265,7 +264,6 @@ function DesktopAppContents() {
                 <CachedRouter />
               </ScopedThemeProvider>
             </Pane>
-          )}
           <Pane
             id="editor-pane"
             className="editor-pane"
@@ -281,12 +279,14 @@ function DesktopAppContents() {
           </Pane>
         </SplitPane>
       </Flex>
-      <StatusBar />
+      {!isFocusMode && <StatusBar />}
     </>
   );
 }
 
 function MobileAppContents() {
+  const isFocusMode = useStore((store) => store.isFocusMode);
+  const wasFocused = useRef(false);
   const { ref, slideToIndex } = useSlider({
     onSliding: (_e, { position, firstSlideWidth }) => {
       const percent = Math.max(0, Math.min(70, 70 * (1 - position / firstSlideWidth)));
@@ -301,10 +301,24 @@ function MobileAppContents() {
       }
     },
     onChange: (e, { slide, lastSlide }) => {
+      if (useStore.getState().isFocusMode) return;
       slide.node.classList.add("pane-active");
       lastSlide?.node.classList.remove("pane-active");
     }
   });
+
+  useEffect(() => {
+    if (isFocusMode) {
+      wasFocused.current = true;
+      if (ref.current) ref.current.scrollLeft = 0;
+      return;
+    }
+    if (!wasFocused.current) return;
+    wasFocused.current = false;
+    // Restore the editor slide after the hidden panes have been laid out.
+    const timer = setTimeout(() => slideToIndex(2), 100);
+    return () => clearTimeout(timer);
+  }, [isFocusMode, slideToIndex]);
 
   useEffect(() => {
     const toggleSideMenuEvent = AppEventManager.subscribe(

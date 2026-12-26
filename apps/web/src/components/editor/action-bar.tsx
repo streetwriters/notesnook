@@ -23,6 +23,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Cross,
+  FocusMode,
   Icon,
   Lock,
   NewTab,
@@ -118,6 +119,13 @@ export function EditorActionBar() {
   const isTablet = useTablet();
 
   const tools: ToolButton[] = [
+    {
+      title: "Modalità Focus",
+      icon: FocusMode,
+      enabled: !!activeSession && activeSession.type !== "locked" &&
+        activeSession.type !== "diff" && activeSession.type !== "conflicted",
+      onClick: () => useAppStore.getState().toggleFocusMode()
+    },
     {
       title: strings.newTab(),
       icon: NewTab,
@@ -240,6 +248,7 @@ export function EditorActionBar() {
             disabled={!tool.enabled}
             variant={tool.title === "Close" ? "error" : "secondary"}
             title={tool.title}
+            aria-label={tool.title}
             key={tool.title}
             sx={{
               p: 1,

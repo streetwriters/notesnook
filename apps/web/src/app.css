@@ -206,6 +206,61 @@ textarea,
   display: none;
 }
 
+/* Focus leaves the document in place. Controls are revealed on interaction. */
+body:has(#app.app-focus-mode) .titlebar {
+  display: none !important;
+}
+
+.app-focus-mode .mobile-nav-pane,
+.app-focus-mode .mobile-list-pane {
+  display: none !important;
+}
+
+.app-focus-mode .global-split-pane > .nav-pane,
+.app-focus-mode .global-split-pane > .list-pane,
+.app-focus-mode .global-split-pane > .react-split__sash {
+  display: none !important;
+}
+
+.app-focus-mode .global-split-pane > .editor-pane {
+  left: 0 !important;
+  width: 100% !important;
+}
+
+.focus-controls {
+  position: fixed;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(8px, env(safe-area-inset-right));
+  z-index: 1000;
+  display: flex;
+  gap: 6px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+
+.focus-controls.is-visible,
+.focus-controls:focus-within {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.focus-controls button {
+  background: var(--background-secondary);
+  color: var(--paragraph);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  min-height: 36px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .focus-controls { transition: none; }
+}
+
 a {
   color: var(--accent);
 }
@@ -248,3 +303,26 @@ kbd {
     opacity: 1;
   }
 }
+
+/* Center when there is room. Short screens and the keyboard need natural scrolling. */
+.journal-login {
+  display:flex; flex-direction:column; width:100%; height:100%; min-height:0;
+  max-height:100dvh; overflow:auto; box-sizing:border-box;
+  padding:max(20px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));
+}
+.journal-login .login-content {
+  margin:auto; width:min(100%,390px); display:flex; flex-direction:column;
+  align-items:center; gap:10px; text-align:center; flex:none;
+}
+.journal-login .login-content > * { flex:none; max-width:100%; box-sizing:border-box; }
+.journal-login input { font-size:16px; min-height:44px; box-sizing:border-box; }
+.journal-login button, .journal-login summary, .journal-login a {
+  min-height:44px; white-space:normal; line-height:1.35; cursor:pointer;
+}
+.journal-login .login-link,.journal-login summary,.journal-login a {
+  font:inherit; color:inherit; background:none; border:none; padding:10px 6px;
+  box-sizing:border-box; text-decoration:underline; text-underline-offset:3px;
+}
+.journal-login details { width:100%; border-top:1px solid var(--border); }
+.journal-login details a { display:block; }
+.journal-login details summary { text-decoration:none; }
