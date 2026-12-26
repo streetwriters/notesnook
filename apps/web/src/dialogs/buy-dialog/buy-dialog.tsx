@@ -257,9 +257,8 @@ export function CheckoutCompleted(props: {
         {strings.thankYouForSupportingPrivacy()}
       </Text>
       <Button
-        variant="accent"
+        variant="new_accent"
         mt={2}
-        sx={{ borderRadius: 100, px: 6 }}
         onClick={onClose}
         data-test-id="see-all-plans"
       >

@@ -104,6 +104,7 @@ import { mdToHtml } from "../../utils/md";
 import { InboxSettings } from "./inbox-settings";
 import { withFeatureCheck } from "../../common";
 import { NotesnookCircleSettings } from "./notesnook-circle-settings";
+import { LoadingButton } from "../../components/loading-button";
 import { Select } from "../../components/select";
 import { hashNavigate } from "../../navigation";
 import { KeyboardShortcutsDialog } from "../keyboard-shortcuts-dialog";
@@ -431,14 +432,12 @@ function SettingsSubPageView(props: {
         variant="new_bordered"
         data-test-id="settings-go-back"
         onClick={onBack}
-        sx={{ alignSelf: "flex-start", gap: "spacing3", color: "heading" }}
+        sx={{ alignSelf: "flex-start" }}
       >
-        <ChevronLeftSimple size={14} />
+        <ChevronLeftSimple size={16} />
         {strings.goBack()}
       </Button>
-      <Text variant="pageHeading" sx={{ fontSize: "heading" }}>
-        {page.title}
-      </Text>
+      <Text variant="sectionHeading">{page.title}</Text>
       <page.component />
     </>
   );
@@ -476,36 +475,22 @@ function SettingsSideBar(props: SettingsSideBarProps) {
             flexDirection: "column",
             display: "flex",
             overflow: "hidden",
-            gap: "spacing7",
+            gap: "spacing6",
             pr: "spacing4"
           }}
         >
-          <Text variant="pageHeading">{strings.settings()}</Text>
+          <Text variant="pageHeading" sx={{ mb: "spacing2" }}>
+            {strings.settings()}
+          </Text>
           <Field
             id="search"
             name="search"
-            variant="clean"
             autoFocus
             leftIcon={SearchIcon}
             placeholder="Search settings"
             data-test-id="settings-search"
-            sx={{ gap: 0, m: 0, width: "100%", height: "40px" }}
-            styles={{
-              input: {
-                m: 0,
-                py: "spacing6",
-                pr: "spacing4",
-                pl: "spacing10",
-                fontSize: "body",
-                color: "paragraph",
-                bg: "background-secondary",
-                borderRadius: "dialog",
-                "::placeholder": {
-                  color: "paragraph-secondary",
-                  textAlign: "start"
-                }
-              }
-            }}
+            clearable
+            sx={{ width: "100%" }}
             onChange={(e) => {
               const rawQuery = e.target.value.trim();
               const query = rawQuery.toLowerCase();
@@ -517,7 +502,7 @@ function SettingsSideBar(props: SettingsSideBarProps) {
               );
             }}
           />
-          <Flex sx={{ flexDirection: "column", gap: "spacing4" }}>
+          <Flex sx={{ flexDirection: "column", gap: "spacing6" }}>
             {sectionGroups.map((group) => (
               <Flex
                 key={group.key}
@@ -531,7 +516,7 @@ function SettingsSideBar(props: SettingsSideBarProps) {
                 >
                   {group.title}
                 </Text>
-                <Flex sx={{ flexDirection: "column" }}>
+                <Flex sx={{ flexDirection: "column", gap: "spacing2" }}>
                   {group.sections.map((section) => {
                     if (section.isHidden?.()) return null;
                     const isAction = "action" in section;
@@ -541,7 +526,6 @@ function SettingsSideBar(props: SettingsSideBarProps) {
                         icon={section.icon}
                         iconSize={15}
                         title={section.title}
-                        sx={{ p: "spacing4" }}
                         selected={!isAction && section.key === route}
                         onClick={
                           "action" in section
@@ -640,21 +624,12 @@ function SettingButton(props: {
 }) {
   const { component, loading, onClick } = props;
   const { copied, copy } = useCopyToClipboard();
-  const label =
-    component.copyText && copied ? strings.copied() : component.title;
   return (
-    <Button
-      disabled={loading}
+    <LoadingButton
+      loading={loading}
       title={component.title}
       variant={BUTTON_VARIANTS[component.variant]}
-      sx={{
-        fontSize: "body",
-        flexShrink: 0,
-        ...(component.px ? { px: component.px } : {}),
-        ...(component.variant === "secondary"
-          ? { border: "1px solid transparent" }
-          : { borderWidth: "1px" })
-      }}
+      sx={{ flexShrink: 0 }}
       onClick={() => {
         if (component.copyText) {
           const { copyText } = component;
@@ -664,21 +639,18 @@ function SettingButton(props: {
         onClick();
       }}
     >
-      <Flex
-        sx={{ display: "grid", placeItems: "center", position: "relative" }}
-      >
-        <Text
-          as="span"
-          sx={{
-            gridArea: "1 / 1",
-            color: "inherit",
-            visibility:
-              loading || label !== component.title ? "hidden" : "visible"
-          }}
-        >
-          {component.title}
-        </Text>
-        {component.copyText ? (
+      {component.copyText ? (
+        <Flex as="span" sx={{ display: "grid", placeItems: "center" }}>
+          <Text
+            as="span"
+            sx={{
+              gridArea: "1 / 1",
+              color: "inherit",
+              visibility: copied ? "hidden" : "visible"
+            }}
+          >
+            {component.title}
+          </Text>
           <Text
             as="span"
             sx={{
@@ -687,23 +659,13 @@ function SettingButton(props: {
               visibility: copied ? "visible" : "hidden"
             }}
           >
-            {strings.copied()}
+            Copied!
           </Text>
-        ) : null}
-        {loading ? (
-          <Loading
-            size={15}
-            sx={{
-              position: "absolute",
-              top: "50%",
-              left: "50%",
-              marginTop: "-7.5px",
-              marginLeft: "-7.5px"
-            }}
-          />
-        ) : null}
-      </Flex>
-    </Button>
+        </Flex>
+      ) : (
+        component.title
+      )}
+    </LoadingButton>
   );
 }
 
@@ -765,7 +727,18 @@ function SettingItem(props: { item: Setting }) {
     );
 
   return (
-    <Flex sx={{ flexDirection: "column" }} data-test-id={`setting-${item.key}`}>
+    <Flex
+      sx={{
+        flexDirection: "column",
+        ...(!onNavigate && {
+          gap: "spacing4",
+          px: "spacing5",
+          pt: headless ? 0 : "spacing6",
+          pb: "spacing6"
+        })
+      }}
+      data-test-id={`setting-${item.key}`}
+    >
       {headless ? null : (
         <RowContainer
           variant={onNavigate ? "primary" : undefined}
@@ -775,10 +748,10 @@ function SettingItem(props: { item: Setting }) {
             flexDirection: "row",
             justifyContent: "space-between",
             alignItems: "center",
-            px: "spacing5",
-            py: "spacing6",
-            gap: "spacing4",
+            gap: "spacing5",
             ...(onNavigate && {
+              px: "spacing5",
+              py: "spacing6",
               width: "100%",
               textAlign: "left",
               whiteSpace: "normal",
@@ -796,7 +769,7 @@ function SettingItem(props: { item: Setting }) {
               sx={{
                 flexDirection: "column",
                 flex: 1,
-                gap: onNavigate ? "spacing3" : "spacing2"
+                gap: "spacing2"
               }}
             >
               <Flex sx={{ alignItems: "center", gap: 1 }}>
@@ -936,7 +909,7 @@ function SettingItem(props: { item: Setting }) {
       {components.map((component, index) =>
         component.type === "custom" &&
         (component.placement ?? "block") === "block" ? (
-          <Box key={index} sx={{ px: "spacing5", pb: "spacing6" }}>
+          <Box key={index} sx={{ ":empty": { display: "none" } }}>
             <component.component />
           </Box>
         ) : null
@@ -946,7 +919,7 @@ function SettingItem(props: { item: Setting }) {
 }
 
 export function SelectComponent(props: Omit<DropdownSettingComponent, "type">) {
-  const { onSelectionChanged, options } = props;
+  const { onSelectionChanged, options, placeholder } = props;
   const selectedOption = usePromise(() => props.selectedOption(), [props]);
   const lastSelectedValue = useRef<string>();
   if (selectedOption.status === "fulfilled")
@@ -955,9 +928,9 @@ export function SelectComponent(props: Omit<DropdownSettingComponent, "type">) {
 
   return (
     <Select
-      variant="outline"
       value={selectedValue}
       options={options.map((o) => ({ ...o, value: String(o.value) }))}
+      placeholder={placeholder}
       onChange={onSelectionChanged}
       menuPosition={{ align: "end", yOffset: 5 }}
       menuSx={{ minWidth: "180px" }}
@@ -986,15 +959,9 @@ function TextInput(props: {
   return (
     <Input
       type={"text"}
-      variant="bordered"
+      variant="new_input"
       defaultValue={defaultValue}
-      sx={{
-        width: 260,
-        px: "spacing4",
-        py: "spacing6",
-        fontSize: "body",
-        outline: "none"
-      }}
+      sx={{ width: 260 }}
       onChange={(e) => onChangeDebounced(e.target.value)}
       onBlur={(e) => onChange(e.target.value)}
     />
@@ -1032,18 +999,17 @@ function NumberInput({
     <Flex sx={{ flexDirection: "column", alignItems: "flex-end" }}>
       <Input
         type={"number"}
-        variant="bordered"
+        variant={isInputValid ? "new_input" : "new_input_error"}
         min={min}
         max={max}
         step={step}
         value={value}
         sx={{
-          width: 90,
-          p: "spacing5",
-          fontWeight: 600,
-          outline: isInputValid
-            ? undefined
-            : "2px solid var(--accent-error) !important"
+          width: `calc(${value.length}ch + 24px)`,
+          minWidth: "48px",
+          appearance: "textfield",
+          "::-webkit-inner-spin-button": { appearance: "none", m: 0 },
+          "::-webkit-outer-spin-button": { appearance: "none", m: 0 }
         }}
         onChange={(e) => {
           setValue(e.target.value);

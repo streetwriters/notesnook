@@ -42,6 +42,7 @@ export function MenuButton(props: MenuButtonProps) {
     tooltip,
     isDisabled,
     isChecked,
+    isSelected,
     menu,
     modifier,
     styles,
@@ -69,7 +70,7 @@ export function MenuButton(props: MenuButtonProps) {
         disabled={isDisabled}
         onClick={(e) => onClick?.(e.nativeEvent)}
         sx={{
-          bg: isFocused && "background-selected",
+          bg: (isFocused || isSelected) && "hover",
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",

@@ -62,7 +62,6 @@ export const EditProfilePictureDialog = DialogManager.register(
     return (
       <Dialog
         isOpen={true}
-        width={440}
         title={strings.editProfilePicture()}
         description={strings.editProfilePictureDesc()}
         onClose={() => props.onClose(false)}
@@ -102,9 +101,7 @@ export const EditProfilePictureDialog = DialogManager.register(
         <Flex
           sx={{
             flexDirection: "column",
-            mt: "spacing6",
-            gap: "spacing6",
-            mb: "spacing7"
+            gap: "spacing6"
           }}
         >
           <Flex
@@ -230,12 +227,7 @@ export const EditProfilePictureDialog = DialogManager.register(
           ) : null}
           <Flex sx={{ gap: "spacing6", alignItems: "center" }}>
             <Button
-              sx={{
-                flex: 1,
-                px: "spacing4",
-                fontSize: "body",
-                fontWeight: 400
-              }}
+              sx={{ flex: 1 }}
               variant="new_bordered"
               onClick={pickPicture}
             >
@@ -245,12 +237,7 @@ export const EditProfilePictureDialog = DialogManager.register(
             </Button>
             {profilePicture ? (
               <Button
-                sx={{
-                  flex: 1,
-                  px: "spacing4",
-                  fontSize: "body",
-                  fontWeight: 400
-                }}
+                sx={{ flex: 1 }}
                 variant="new_bordered"
                 onClick={async () => {
                   if (typeof profilePicture === "string") {

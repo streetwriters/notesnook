@@ -28,13 +28,13 @@ import { db } from "../common/db";
 import { useStore } from "../stores/reminder-store";
 import { useStore as useSettingsStore } from "../stores/setting-store";
 import { showToast } from "../utils/toast";
-import { CalendarDots, CaretDown, Clock, Pro } from "../components/icons";
-import { RadioButton } from "../components/radio-button";
+import { CalendarDots, Clock, Pro } from "../components/icons";
+import { OptionPill, RadioButton } from "../components/radio-button";
 import { usePersistentState } from "../hooks/use-persistent-state";
 import { DayPicker } from "../components/day-picker";
 import { PopupPresenter, Button } from "@notesnook/ui";
 import { useStore as useThemeStore } from "../stores/theme-store";
-import { Select } from "../components/select";
+import { Select, SelectButton } from "../components/select";
 import {
   getFormattedDate,
   useIsFeatureAvailable,
@@ -178,7 +178,7 @@ export const AddReminderDialog = DialogManager.register(
         testId="add-reminder-dialog"
         onClose={() => props.onClose(false)}
         sx={{ fontFamily: "body" }}
-        width={700}
+        size="large"
         positiveButton={{
           text: reminder ? strings.save() : strings.add(),
           disabled:
@@ -238,224 +238,289 @@ export const AddReminderDialog = DialogManager.register(
           onClick: () => props.onClose(false)
         }}
       >
-        <ReminderSection title={strings.reminderDetails()}>
-          <Flex sx={{ gap: "spacing6", flexDirection: "column" }}>
-            <Field
-              id="title"
-              label={strings.title()}
-              required
-              value={title}
-              placeholder={strings.reminderTitlePlaceholder()}
-              data-test-id="title-input"
-              styles={{
-                input: {
-                  height: "45px",
-                  fontSize: "body",
-                  px: "spacing4",
-                  py: "spacing6"
+        <Flex sx={{ flexDirection: "column", gap: "spacing7" }}>
+          <ReminderSection title={strings.reminderDetails()}>
+            <Flex sx={{ gap: "spacing6", flexDirection: "column" }}>
+              <Field
+                id="title"
+                label={strings.title()}
+                required
+                value={title}
+                placeholder={strings.reminderTitlePlaceholder()}
+                data-test-id="title-input"
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                  setTitle(e.target.value)
                 }
-              }}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                setTitle(e.target.value)
-              }
-            />
-            <Field
-              as="textarea"
-              id="description"
-              label={`${strings.description()} (${strings.optional()})`}
-              data-test-id="description-input"
-              placeholder={strings.reminderDetailsPlaceholder()}
-              value={description}
-              styles={{
-                input: {
-                  height: "100px",
-                  resize: "both",
-                  fontSize: "body",
-                  px: "spacing4",
-                  py: "spacing6"
-                },
-                helpText: {
-                  fontSize: "body"
-                }
-              }}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                setDescription(e.target.value)
-              }
-            />
-          </Flex>
-        </ReminderSection>
-        <ReminderSection title={strings.reminderModes("repeat")}>
-          <Flex sx={{ gap: "spacing4", alignItems: "center" }}>
-            {modes.map((m) => (
-              <RadioButton
-                key={m.id}
-                id={`mode-${m.id}`}
-                name="mode"
-                testId={`mode-${m.id}`}
-                label={strings.reminderModes(m.id)}
-                selected={m.id === mode}
-                disabled={
-                  m.id === "repeat" && !repeatModeAvailability?.isAllowed
-                }
-                proIcon={
-                  m.id === "repeat" && !repeatModeAvailability?.isAllowed ? (
-                    <Pro size={13} />
-                  ) : undefined
-                }
-                onSelect={() => {
-                  setMode(m.id);
-                  setRecurringMode(RecurringModes.DAY);
-                  setSelectedDays([]);
-                }}
-                sx={{ width: "fit-content" }}
               />
-            ))}
-          </Flex>
-          {mode === Modes.REPEAT ? (
-            <>
-              <Flex
-                sx={{
-                  alignItems: "center",
-                  gap: "spacing4",
-                  mt: "spacing6",
-                  justifyContent: "space-between"
-                }}
-              >
-                {recurringModes.map((mode) => (
-                  <RadioButton
-                    key={mode.id}
-                    id={`recurring-mode-${mode.id}`}
-                    name={`recurring-mode-${mode.id}`}
-                    testId={`recurring-mode-${mode.id}`}
-                    label={strings.recurringModes(mode.id)}
-                    selected={mode.id === recurringMode}
-                    sx={{ flex: 1 }}
-                    onSelect={() => {
-                      setRecurringMode(mode.id);
-                      setSelectedDays([]);
-                    }}
-                  />
-                ))}
-              </Flex>
-            </>
-          ) : null}
-        </ReminderSection>
-
-        <ReminderSection title={strings.schedule()}>
-          <Flex
-            sx={{
-              gap: "spacing6",
-              flexDirection: "row"
-            }}
-          >
-            {mode === Modes.ONCE ? (
-              <>
-                <Field
-                  id="date"
-                  label={strings.selectDate()}
-                  required
-                  inputRef={dateInputRef}
-                  data-test-id="date-input"
-                  placeholder={`${db.settings.getDateFormat()}`}
-                  action={{
-                    icon: CalendarDots,
-                    onClick() {
-                      setShowCalendar(true);
-                    }
-                  }}
-                  sx={{ flex: 1 }}
-                  styles={{
-                    input: {
-                      height: "45px",
-                      fontSize: "body",
-                      px: "spacing4",
-                      py: "spacing6"
-                    }
-                  }}
-                  validate={(t) => {
-                    const isValid = dayjs(
-                      t,
-                      db.settings.getDateFormat(),
-                      true
-                    ).isValid();
-                    setIsReminderDateValid(isValid);
-                    return isValid;
-                  }}
-                  defaultValue={date.format(db.settings.getDateFormat())}
-                  onChange={(e) =>
-                    setDate((d) => setDateOnly(e.target.value, d))
+              <Field
+                as="textarea"
+                id="description"
+                label={`${strings.description()} (${strings.optional()})`}
+                data-test-id="description-input"
+                placeholder={strings.reminderDetailsPlaceholder()}
+                value={description}
+                styles={{
+                  input: { resize: "both" },
+                  helpText: {
+                    fontSize: "body"
                   }
-                />
-                <PopupPresenter
-                  isOpen={showCalendar}
-                  onClose={() => setShowCalendar(false)}
-                  position={{
-                    isTargetAbsolute: true,
-                    target: dateInputRef.current,
-                    location: "below",
-                    yOffset: 10
+                }}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                  setDescription(e.target.value)
+                }
+              />
+            </Flex>
+          </ReminderSection>
+          <ReminderSection title={strings.reminderModes("repeat")}>
+            <Flex sx={{ gap: "spacing4", alignItems: "center" }}>
+              {modes.map((m) => (
+                <RadioButton
+                  key={m.id}
+                  id={`mode-${m.id}`}
+                  name="mode"
+                  testId={`mode-${m.id}`}
+                  label={strings.reminderModes(m.id)}
+                  selected={m.id === mode}
+                  disabled={
+                    m.id === "repeat" && !repeatModeAvailability?.isAllowed
+                  }
+                  proIcon={
+                    m.id === "repeat" && !repeatModeAvailability?.isAllowed ? (
+                      <Pro size={16} />
+                    ) : undefined
+                  }
+                  onSelect={() => {
+                    setMode(m.id);
+                    setRecurringMode(RecurringModes.DAY);
+                    setSelectedDays([]);
                   }}
-                >
-                  <DayPicker
-                    sx={{
-                      bg: "background",
-                      p: 2,
-                      boxShadow: `0px 0px 25px 5px ${
-                        theme === "dark" ? "#000000aa" : "#0000004e"
-                      }`,
-                      borderRadius: "dialog",
-                      width: 300
-                    }}
-                    selected={dayjs(date).toDate()}
-                    minDate={new Date()}
-                    maxDate={MAX_DATE}
-                    onSelect={(day) => {
-                      if (!day) return;
-                      const date = getFormattedDate(day, "date");
-                      setDate((d) => setDateOnly(date, d));
-                      if (dateInputRef.current)
-                        dateInputRef.current.value = date;
-                    }}
-                  />
-                </PopupPresenter>
-              </>
-            ) : recurringMode === RecurringModes.YEAR ? (
-              <Flex sx={{ flex: 1, gap: "spacing6" }}>
-                <ReminderSelect
-                  id="month"
-                  label={strings.selectMonth()}
-                  value={`${dayjs(date).month()}`}
-                  options={getMonthNames().map((month, index) => ({
-                    value: `${index}`,
-                    title: month
-                  }))}
-                  onSelectionChanged={(month) => {
-                    setDate((d) => d.month(parseInt(month)));
-                  }}
+                  sx={{ width: "fit-content" }}
                 />
-                <ReminderSelect
-                  id="day"
-                  label={strings.selectDate()}
-                  value={`${dayjs(date).date()}`}
-                  options={new Array(dayjs(date).daysInMonth())
-                    .fill("0")
-                    .map((_, day) => ({
-                      value: `${day + 1}`,
-                      title: `${day + 1}`
-                    }))}
-                  onSelectionChanged={(day) => {
-                    setDate((d) => d.date(parseInt(day)));
-                  }}
-                  action={CalendarDots}
-                />
-              </Flex>
-            ) : null}
-            {mode === Modes.REPEAT && recurringMode === RecurringModes.MONTH ? (
+              ))}
+            </Flex>
+            {mode === Modes.REPEAT ? (
               <>
                 <Flex
                   sx={{
-                    flex: 1,
-                    minWidth: 0,
+                    alignItems: "center",
+                    gap: "spacing4",
+                    mt: "spacing6",
+                    justifyContent: "space-between"
+                  }}
+                >
+                  {recurringModes.map((mode) => (
+                    <RadioButton
+                      key={mode.id}
+                      id={`recurring-mode-${mode.id}`}
+                      name={`recurring-mode-${mode.id}`}
+                      testId={`recurring-mode-${mode.id}`}
+                      label={strings.recurringModes(mode.id)}
+                      selected={mode.id === recurringMode}
+                      sx={{ flex: 1 }}
+                      onSelect={() => {
+                        setRecurringMode(mode.id);
+                        setSelectedDays([]);
+                      }}
+                    />
+                  ))}
+                </Flex>
+              </>
+            ) : null}
+          </ReminderSection>
+
+          <ReminderSection title={strings.schedule()}>
+            <Flex
+              sx={{
+                gap: "spacing6",
+                flexDirection: "row"
+              }}
+            >
+              {mode === Modes.ONCE ? (
+                <>
+                  <Field
+                    id="date"
+                    label={strings.selectDate()}
+                    required
+                    inputRef={dateInputRef}
+                    data-test-id="date-input"
+                    placeholder={`${db.settings.getDateFormat()}`}
+                    action={{
+                      icon: CalendarDots,
+                      onClick() {
+                        setShowCalendar(true);
+                      }
+                    }}
+                    sx={{ flex: 1 }}
+                    validate={(t) => {
+                      const isValid = dayjs(
+                        t,
+                        db.settings.getDateFormat(),
+                        true
+                      ).isValid();
+                      setIsReminderDateValid(isValid);
+                      return isValid;
+                    }}
+                    defaultValue={date.format(db.settings.getDateFormat())}
+                    onChange={(e) =>
+                      setDate((d) => setDateOnly(e.target.value, d))
+                    }
+                  />
+                  <PopupPresenter
+                    isOpen={showCalendar}
+                    onClose={() => setShowCalendar(false)}
+                    position={{
+                      isTargetAbsolute: true,
+                      target: dateInputRef.current,
+                      location: "below",
+                      yOffset: 10
+                    }}
+                  >
+                    <DayPicker
+                      sx={{
+                        bg: "background",
+                        p: 2,
+                        boxShadow: `0px 0px 25px 5px ${
+                          theme === "dark" ? "#000000aa" : "#0000004e"
+                        }`,
+                        borderRadius: "dialog",
+                        width: 300
+                      }}
+                      selected={dayjs(date).toDate()}
+                      minDate={new Date()}
+                      maxDate={MAX_DATE}
+                      onSelect={(day) => {
+                        if (!day) return;
+                        const date = getFormattedDate(day, "date");
+                        setDate((d) => setDateOnly(date, d));
+                        if (dateInputRef.current)
+                          dateInputRef.current.value = date;
+                      }}
+                    />
+                  </PopupPresenter>
+                </>
+              ) : recurringMode === RecurringModes.YEAR ? (
+                <Flex sx={{ flex: 1, gap: "spacing6" }}>
+                  <ReminderSelect
+                    id="month"
+                    label={strings.selectMonth()}
+                    value={`${dayjs(date).month()}`}
+                    options={getMonthNames().map((month, index) => ({
+                      value: `${index}`,
+                      title: month
+                    }))}
+                    onSelectionChanged={(month) => {
+                      setDate((d) => d.month(parseInt(month)));
+                    }}
+                  />
+                  <ReminderSelect
+                    id="day"
+                    label={strings.selectDay()}
+                    value={`${dayjs(date).date()}`}
+                    options={new Array(dayjs(date).daysInMonth())
+                      .fill("0")
+                      .map((_, day) => ({
+                        value: `${day + 1}`,
+                        title: `${day + 1}`
+                      }))}
+                    onSelectionChanged={(day) => {
+                      setDate((d) => d.date(parseInt(day)));
+                    }}
+                  />
+                </Flex>
+              ) : null}
+              {mode === Modes.REPEAT &&
+              recurringMode === RecurringModes.MONTH ? (
+                <>
+                  <Flex
+                    sx={{
+                      flex: 1,
+                      minWidth: 0,
+                      flexDirection: "column",
+                      gap: "spacing4"
+                    }}
+                  >
+                    <Text
+                      sx={{
+                        color: "paragraph-secondary",
+                        fontSize: "body"
+                      }}
+                    >
+                      {strings.selectDay()}
+                    </Text>
+                    <SelectButton
+                      ref={monthlyDaysRef}
+                      onClick={() => setShowMonthlyDays(true)}
+                    >
+                      {selectedDays.length
+                        ? strings.daysOfEveryMonth(selectedDays.length)
+                        : strings.selectDay()}
+                    </SelectButton>
+                  </Flex>
+                  <PopupPresenter
+                    isOpen={showMonthlyDays}
+                    onClose={() => setShowMonthlyDays(false)}
+                    position={{
+                      isTargetAbsolute: true,
+                      target: monthlyDaysRef.current,
+                      location: "below",
+                      yOffset: 10
+                    }}
+                    sx={{
+                      width: "307px",
+                      px: "spacing3",
+                      py: "spacing6",
+                      display: "grid",
+                      gridTemplateColumns: "repeat(7, 1fr)",
+                      rowGap: "spacing6",
+                      bg: "background",
+                      border: "1px solid",
+                      borderColor: "border",
+                      borderRadius: "radius2",
+                      boxShadow: "0px 5px 20px 0px rgba(0, 0, 0, 0.14)"
+                    }}
+                  >
+                    {new Array(31).fill(0).map((_, index) => {
+                      const day = index + 1;
+                      const selected = selectedDays.includes(day);
+                      return (
+                        <Button
+                          key={day}
+                          data-test-id={`day-${day}`}
+                          onClick={() => {
+                            setSelectedDays((days) => {
+                              const clone = days.slice();
+                              if (clone.indexOf(day) > -1)
+                                clone.splice(clone.indexOf(day), 1);
+                              else clone.push(day);
+                              return clone;
+                            });
+                          }}
+                          sx={{
+                            width: "38.3px",
+                            height: "29px",
+                            p: 0,
+                            borderRadius: "radius1",
+                            bg: selected
+                              ? "background-selected"
+                              : "transparent",
+                            color: selected
+                              ? "paragraph-selected"
+                              : "paragraph",
+                            fontSize: "body"
+                          }}
+                        >
+                          {day}
+                        </Button>
+                      );
+                    })}
+                  </PopupPresenter>
+                </>
+              ) : null}
+              {mode === Modes.REPEAT &&
+              recurringMode === RecurringModes.WEEK ? (
+                <Flex
+                  sx={{
+                    flexShrink: 0,
                     flexDirection: "column",
                     gap: "spacing4"
                   }}
@@ -466,59 +531,12 @@ export const AddReminderDialog = DialogManager.register(
                       fontSize: "body"
                     }}
                   >
-                    {strings.selectDay()}
+                    {strings.reminderSelectDays()}
                   </Text>
-                  <Button
-                    ref={monthlyDaysRef}
-                    variant="secondary"
-                    onClick={() => setShowMonthlyDays(true)}
-                    sx={{
-                      display: "flex",
-                      flex: 1,
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      borderRadius: "radius2",
-                      px: "spacing4",
-                      py: "spacing6",
-                      bg: "background-secondary",
-                      color: "paragraph",
-                      fontSize: "body"
-                    }}
-                  >
-                    {selectedDays.length
-                      ? strings.daysOfEveryMonth(selectedDays.length)
-                      : strings.selectDay()}
-                    <CaretDown size={13} color="icon" />
-                  </Button>
-                </Flex>
-                <PopupPresenter
-                  isOpen={showMonthlyDays}
-                  onClose={() => setShowMonthlyDays(false)}
-                  position={{
-                    isTargetAbsolute: true,
-                    target: monthlyDaysRef.current,
-                    location: "below",
-                    yOffset: 10
-                  }}
-                  sx={{
-                    width: "307px",
-                    px: "spacing3",
-                    py: "spacing6",
-                    display: "grid",
-                    gridTemplateColumns: "repeat(7, 1fr)",
-                    rowGap: "spacing6",
-                    bg: "background",
-                    border: "1px solid",
-                    borderColor: "border",
-                    borderRadius: "radius2",
-                    boxShadow: "0px 5px 20px 0px rgba(0, 0, 0, 0.14)"
-                  }}
-                >
-                  {new Array(31).fill(0).map((_, index) => {
-                    const day = index + 1;
-                    const selected = selectedDays.includes(day);
-                    return (
-                      <Button
+                  <Flex sx={{ gap: "spacing4" }}>
+                    {weekDays.map((day) => (
+                      <OptionPill
+                        selected={selectedDays.includes(day)}
                         key={day}
                         data-test-id={`day-${day}`}
                         onClick={() => {
@@ -530,194 +548,122 @@ export const AddReminderDialog = DialogManager.register(
                             return clone;
                           });
                         }}
-                        sx={{
-                          width: "38.3px",
-                          height: "29px",
-                          p: 0,
-                          borderRadius: "radius1",
-                          bg: selected ? "background-selected" : "transparent",
-                          color: selected ? "paragraph-selected" : "paragraph",
-                          fontSize: "body"
-                        }}
+                        sx={{ width: 40, p: 0 }}
                       >
-                        {day}
-                      </Button>
-                    );
-                  })}
-                </PopupPresenter>
-              </>
-            ) : null}
-            {mode === Modes.REPEAT && recurringMode === RecurringModes.WEEK ? (
-              <Flex
+                        {strings.weekDayNamesShort[day]()[0]}
+                      </OptionPill>
+                    ))}
+                  </Flex>
+                </Flex>
+              ) : null}
+              <Field
+                id="time"
+                label={strings.enterTime()}
+                required
+                data-test-id="time-input"
                 sx={{
                   flex: 1,
-                  minWidth: 0,
-                  flexDirection: "column",
-                  gap: "spacing4"
+                  alignSelf: "flex-start"
                 }}
-              >
-                <Text
+                rightIcon={Clock}
+                placeholder={
+                  db.settings.getTimeFormat() === "12-hour"
+                    ? "hh:mm AM/PM"
+                    : "hh:mm"
+                }
+                validate={(t) => {
+                  const format =
+                    db.settings.getTimeFormat() === "12-hour"
+                      ? "hh:mm a"
+                      : "HH:mm";
+                  const isValid = dayjs(
+                    t.toLowerCase(),
+                    format,
+                    true
+                  ).isValid();
+                  setIsReminderDateValid(isValid);
+                  return isValid;
+                }}
+                defaultValue={date.format(
+                  getTimeFormat(db.settings.getTimeFormat())
+                )}
+                onChange={(e) => setDate((d) => setTimeOnly(e.target.value, d))}
+              />
+            </Flex>
+          </ReminderSection>
+          <ReminderSection title={strings.alertMode()}>
+            <Flex sx={{ gap: "spacing4" }}>
+              {priorities.map((p) => (
+                <RadioButton
+                  key={p.id}
+                  id={`priority-${p.id}`}
+                  name="priority"
+                  testId={`priority-${p.id}`}
+                  label={strings.reminderNotificationModes(p.title)}
+                  selected={p.id === priority}
+                  onSelect={() => setPriority(p.id)}
+                />
+              ))}
+            </Flex>
+          </ReminderSection>
+
+          <Box>
+            <Text sx={{ color: "paragraph", fontSize: "body" }}>
+              {mode === Modes.REPEAT
+                ? getReminderRepeatText(
+                    recurringMode,
+                    selectedDays,
+                    date,
+                    weekDays
+                  )
+                : strings.reminderStarts(
+                    date.format(db.settings.getDateFormat()),
+                    date.format(timeFormat())
+                  )}
+            </Text>
+          </Box>
+
+          {reminder ? (
+            referencedNotes && referencedNotes.status === "fulfilled" ? (
+              referencedNotes.value !== null &&
+              referencedNotes.value.length > 0 && (
+                <Flex
+                  data-test-id="reminder-note-references"
                   sx={{
-                    color: "paragraph-secondary",
-                    fontSize: "body"
+                    gap: "spacing4",
+                    flexDirection: "column"
                   }}
                 >
-                  {strings.reminderSelectDays()}
-                </Text>
-                <Flex sx={{ gap: "spacing3", alignItems: "stretch", flex: 1 }}>
-                  {weekDays.map((day) => (
-                    <Button
-                      key={day}
-                      data-test-id={`day-${day}`}
-                      onClick={() => {
-                        setSelectedDays((days) => {
-                          const clone = days.slice();
-                          if (clone.indexOf(day) > -1)
-                            clone.splice(clone.indexOf(day), 1);
-                          else clone.push(day);
-                          return clone;
-                        });
-                      }}
+                  <Text
+                    sx={{
+                      color: "paragraph-secondary",
+                      fontSize: "body"
+                    }}
+                  >
+                    {strings.noteReference()}
+                  </Text>
+                  {referencedNotes.value.map(({ note, color }) => (
+                    <NoteItem
+                      key={note.id}
+                      item={note}
+                      color={color}
+                      date={note.dateCreated}
+                      compact
                       sx={{
-                        flex: 1,
-                        minWidth: 0,
-                        height: "auto",
-                        border: "1px solid",
-                        borderColor: selectedDays.includes(day)
-                          ? "transparent"
-                          : "border",
                         borderRadius: "radius2",
-                        px: "spacing4",
-                        py: "spacing4",
-                        bg: selectedDays.includes(day)
-                          ? "background-selected"
-                          : "transparent",
-                        color: selectedDays.includes(day)
-                          ? "paragraph-selected"
-                          : "paragraph",
-                        fontSize: "body",
-                        fontWeight: selectedDays.includes(day) ? 500 : "body"
+                        border: "1px solid",
+                        borderColor: "border",
+                        bg: "background"
                       }}
-                    >
-                      {strings.weekDayNamesShort[day]()[0]}
-                    </Button>
+                    />
                   ))}
                 </Flex>
-              </Flex>
-            ) : null}
-            <Field
-              id="time"
-              label={strings.enterTime()}
-              required
-              data-test-id="time-input"
-              sx={{
-                flex: 1,
-                alignSelf: "flex-start"
-              }}
-              rightIcon={Clock}
-              placeholder={
-                db.settings.getTimeFormat() === "12-hour"
-                  ? "hh:mm AM/PM"
-                  : "hh:mm"
-              }
-              styles={{
-                input: {
-                  height: "45px",
-                  fontSize: "body",
-                  pr: "spacing10",
-                  pl: "spacing4",
-                  py: "spacing6"
-                }
-              }}
-              validate={(t) => {
-                const format =
-                  db.settings.getTimeFormat() === "12-hour"
-                    ? "hh:mm a"
-                    : "HH:mm";
-                const isValid = dayjs(t.toLowerCase(), format, true).isValid();
-                setIsReminderDateValid(isValid);
-                return isValid;
-              }}
-              defaultValue={date.format(
-                getTimeFormat(db.settings.getTimeFormat())
-              )}
-              onChange={(e) => setDate((d) => setTimeOnly(e.target.value, d))}
-            />
-          </Flex>
-        </ReminderSection>
-        <ReminderSection title={strings.alertMode()}>
-          <Flex sx={{ gap: 2 }}>
-            {priorities.map((p) => (
-              <RadioButton
-                key={p.id}
-                id={`priority-${p.id}`}
-                name="priority"
-                testId={`priority-${p.id}`}
-                label={strings.reminderNotificationModes(p.title)}
-                selected={p.id === priority}
-                onSelect={() => setPriority(p.id)}
-              />
-            ))}
-          </Flex>
-        </ReminderSection>
-
-        <Box sx={{ my: "spacing7" }}>
-          <Text sx={{ color: "paragraph", fontSize: "body" }}>
-            {mode === Modes.REPEAT
-              ? getReminderRepeatText(
-                  recurringMode,
-                  selectedDays,
-                  date,
-                  weekDays
-                )
-              : strings.reminderStarts(
-                  date.format(db.settings.getDateFormat()),
-                  date.format(timeFormat())
-                )}
-          </Text>
-        </Box>
-
-        {reminder ? (
-          referencedNotes && referencedNotes.status === "fulfilled" ? (
-            referencedNotes.value !== null &&
-            referencedNotes.value.length > 0 && (
-              <Flex
-                data-test-id="reminder-note-references"
-                sx={{
-                  mb: "spacing7",
-                  gap: "spacing4",
-                  flexDirection: "column"
-                }}
-              >
-                <Text
-                  sx={{
-                    color: "paragraph-secondary",
-                    fontSize: "body"
-                  }}
-                >
-                  {strings.noteReference()}
-                </Text>
-                {referencedNotes.value.map(({ note, color }) => (
-                  <NoteItem
-                    key={note.id}
-                    item={note}
-                    color={color}
-                    date={note.dateCreated}
-                    compact
-                    sx={{
-                      borderRadius: "radius2",
-                      border: "1px solid",
-                      borderColor: "border",
-                      bg: "background"
-                    }}
-                  />
-                ))}
-              </Flex>
+              )
+            ) : (
+              <Skeleton count={1} />
             )
-          ) : (
-            <Skeleton count={1} />
-          )
-        ) : null}
+          ) : null}
+        </Flex>
       </Dialog>
     );
   },
@@ -732,7 +678,7 @@ type ReminderSectionProps = {
   children: React.ReactNode;
 };
 
-function ReminderSection(props: ReminderSectionProps) {
+export function ReminderSection(props: ReminderSectionProps) {
   const { title, children } = props;
 
   return (
@@ -740,7 +686,6 @@ function ReminderSection(props: ReminderSectionProps) {
       as="fieldset"
       sx={{
         position: "relative",
-        mt: "spacing7",
         p: "spacing6",
         border: "1px solid",
         borderColor: "border",
@@ -853,12 +798,11 @@ type ReminderSelectProps = {
   id: string;
   options: { value: string; title: string }[];
   value: string;
-  action?: typeof CalendarDots;
   onSelectionChanged: (value: string) => void;
 };
 
 function ReminderSelect(props: ReminderSelectProps) {
-  const { id, label, options, value, action, onSelectionChanged } = props;
+  const { id, label, options, value, onSelectionChanged } = props;
 
   return (
     <Flex
@@ -879,12 +823,10 @@ function ReminderSelect(props: ReminderSelectProps) {
         {label}
       </Label>
       <Select
-        variant="filled"
         id={id}
         value={value}
         options={options}
         onChange={onSelectionChanged}
-        icon={action}
         fallbackToFirst
       />
     </Flex>

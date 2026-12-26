@@ -69,9 +69,7 @@ function IconTag(props: IconTagProps) {
       title={title || text}
       sx={{
         alignItems: "center",
-        backgroundColor: selected
-          ? "background-tertiary"
-          : "background-secondary",
+        backgroundColor: selected ? "hover-secondary" : "background-secondary",
         borderRadius: "26px",
         cursor: onClick ? "pointer" : "default",
         flexShrink: 0,

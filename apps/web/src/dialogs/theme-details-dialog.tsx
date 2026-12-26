@@ -39,7 +39,7 @@ export const ThemeDetailsDialog = DialogManager.register(
     return (
       <Dialog
         isOpen={true}
-        width="540px"
+        size="medium"
         onClose={() => onClose(false)}
         positiveButton={{
           text: strings.setAsDefault(),

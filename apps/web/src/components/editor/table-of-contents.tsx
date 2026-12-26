@@ -142,7 +142,7 @@ function TableOfContents(props: TableOfContentsProps) {
                     `${
                       item.depth === 0
                         ? (t as Theme).space?.["spacing2"]
-                        : 5 + 10 * item.depth
+                        : 4 + 10 * item.depth
                     }px`,
                   pr: "spacing2",
                   py: "spacing2",

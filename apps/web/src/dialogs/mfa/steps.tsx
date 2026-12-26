@@ -17,6 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { Radio } from "../../components/radio-button";
 import React, {
   Fragment,
   PropsWithChildren,
@@ -28,7 +29,7 @@ import React, {
   useState
 } from "react";
 import { Text, Flex, Box, Image } from "@theme-ui/components";
-import { Button, RestrictedSxProp } from "@notesnook/ui";
+import { Button } from "@notesnook/ui";
 import { OtpInput } from "../../components/otp-input";
 import { useSessionState } from "../../hooks/use-session-state";
 import {
@@ -44,6 +45,7 @@ import {
   Pro
 } from "../../components/icons";
 import Field from "../../components/field";
+import { DialogSize } from "../../components/dialog";
 import { exportToPDF } from "../../common/export";
 import { useTimer } from "../../hooks/use-timer";
 import { phone } from "phone";
@@ -89,7 +91,7 @@ export type Step<
   component?: StepComponent<T>;
   next?: StepKeys;
   cancellable?: boolean;
-  width?: number;
+  size?: DialogSize;
   positiveButton?: StepButton;
   negativeButton?: StepButton;
   hideSeparator?: boolean;
@@ -142,13 +144,14 @@ export type AuthenticatorOnNext = (authenticator: Authenticator) => void;
 export type AuthenticatorTypeOnNext = (type: AuthenticatorType) => void;
 
 export const steps = {
-  choose: (): Step<AuthenticatorOnNext> => ({
+  choose: (currentMethod?: AuthenticatorType): Step<AuthenticatorOnNext> => ({
     title: strings["2fa"](),
     description: "Select method for two-factor authentication",
     component: ({ onNext }) => (
       <ChooseAuthenticator
         onNext={onNext}
         authenticators={defaultAuthenticators}
+        currentMethod={currentMethod}
       />
     ),
     next: "setup",
@@ -193,7 +196,7 @@ export const steps = {
     title: strings.twoFactorAuthEnabled(),
     description: strings.mfaDone(),
     hideSeparator: true,
-    width: 440,
+    size: "small",
     positiveButton: {
       text: strings.done(),
       onClick: ({ onClose }) => onClose(true)
@@ -220,7 +223,8 @@ export const steps = {
 
 export const fallbackSteps = {
   choose: (
-    primaryMethod: AuthenticatorType
+    primaryMethod: AuthenticatorType,
+    currentMethod?: AuthenticatorType
   ): FallbackStep<AuthenticatorOnNext> => ({
     title: strings.addFallback2faMethod(),
     description: strings.addFallback2faMethodDesc(),
@@ -230,6 +234,7 @@ export const fallbackSteps = {
         authenticators={defaultAuthenticators.filter(
           (i) => i !== primaryMethod
         )}
+        currentMethod={currentMethod}
       />
     ),
     next: "setup",
@@ -274,12 +279,13 @@ export const fallbackSteps = {
 
 type ChooseAuthenticatorProps = StepComponentProps<AuthenticatorOnNext> & {
   authenticators: AuthenticatorType[];
+  currentMethod?: AuthenticatorType;
 };
 
 function ChooseAuthenticator(props: ChooseAuthenticatorProps) {
   const [selected, setSelected] = useSessionState("selectedAuthenticator", 0);
   const sms2FAFeature = useIsFeatureAvailable("sms2FA");
-  const { authenticators, onNext } = props;
+  const { authenticators, currentMethod, onNext } = props;
   const filteredAuthenticators = authenticators
     .map((a) => Authenticators.find((auth) => auth.type === a))
     .filter((a) => !!a) as Authenticator[];
@@ -342,7 +348,7 @@ function ChooseAuthenticator(props: ChooseAuthenticatorProps) {
             >
               <auth.icon className="2fa-icon" size={15} color="icon" />
             </Flex>
-            <Flex sx={{ flex: 1, flexDirection: "column", gap: "spacing3" }}>
+            <Flex sx={{ flex: 1, flexDirection: "column", gap: "spacing2" }}>
               <Flex sx={{ alignItems: "center", gap: "spacing4" }}>
                 <Text
                   variant={"body"}
@@ -374,6 +380,23 @@ function ChooseAuthenticator(props: ChooseAuthenticatorProps) {
                     {strings.recommended()}
                   </Text>
                 ) : null}
+                {auth.type === currentMethod ? (
+                  <Text
+                    as="span"
+                    variant={"subBody"}
+                    sx={{
+                      border: "1px solid var(--border)",
+                      color: "paragraph",
+                      px: "spacing2",
+                      py: "spacing1",
+                      borderRadius: "50px",
+                      fontSize: "caption",
+                      fontWeight: 400
+                    }}
+                  >
+                    Current
+                  </Text>
+                ) : null}
               </Flex>
               <Text
                 as="div"
@@ -383,31 +406,7 @@ function ChooseAuthenticator(props: ChooseAuthenticatorProps) {
                 {auth.subtitle}
               </Text>
             </Flex>
-            <Box
-              sx={{
-                width: 15,
-                height: 15,
-                flexShrink: 0,
-                borderRadius: "50%",
-                border: isSelected ? "0.3px solid" : "1px solid",
-                borderColor: isSelected ? "accent" : "border-tertiary",
-                bg: "background",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center"
-              }}
-            >
-              {isSelected ? (
-                <Box
-                  sx={{
-                    width: "7.5px",
-                    height: "7.5px",
-                    borderRadius: "50%",
-                    bg: "accent"
-                  }}
-                />
-              ) : null}
-            </Box>
+            <Radio checked={isSelected} readOnly tabIndex={-1} aria-hidden />
           </Button>
         );
       })}
@@ -655,7 +654,7 @@ function SetupSMS(props: SetupAuthenticatorProps) {
         autoFocus
         required
         styles={{
-          input: { flex: 1, px: "spacing4", py: "spacing6", fontSize: "body" }
+          input: { pr: "130px" }
         }}
         placeholder={"+1234567890"}
         onChange={() => {
@@ -676,7 +675,7 @@ function SetupSMS(props: SetupAuthenticatorProps) {
           component: (
             <Text
               variant={"body"}
-              sx={{ fontSize: "body", fontWeight: 600, color: "accent" }}
+              sx={{ fontSize: "body", fontWeight: 500, color: "accent" }}
             >
               {isSending ? (
                 <Loading size={15} />
@@ -711,28 +710,6 @@ function SetupSMS(props: SetupAuthenticatorProps) {
     </VerifyAuthenticatorForm>
   );
 }
-
-const recoveryActionSx: RestrictedSxProp = {
-  display: "flex",
-  fontFamily: "body",
-  flex: 1,
-  minWidth: 0,
-  alignItems: "center",
-  justifyContent: "center",
-  gap: "spacing3",
-  px: "spacing4",
-  py: "spacing6",
-  bg: "transparent",
-  border: "1px solid",
-  borderColor: "border",
-  borderRadius: "radius2",
-  cursor: "pointer",
-
-  fontSize: "body",
-  fontWeight: 500,
-  color: "buttonForeground-secondary",
-  ":hover": { bg: "hover" }
-};
 
 function BackupRecoveryCodes(props: TwoFactorEnabledProps) {
   const { onNext, onError } = props;
@@ -845,22 +822,22 @@ function BackupRecoveryCodes(props: TwoFactorEnabledProps) {
         {actions.map((action, i) => (
           <Fragment key={action.title}>
             <Button
-              variant="secondary"
+              variant="new_bordered"
               type="button"
-              sx={recoveryActionSx}
+              sx={{ flex: 1, minWidth: 0 }}
               onClick={action.action}
             >
-              <action.icon size={15} />
+              <action.icon size={16} />
               <span className="title">{action.title}</span>
             </Button>
             {i === 0 ? (
               <Button
-                variant="secondary"
+                variant="new_bordered"
                 type="button"
-                sx={recoveryActionSx}
+                sx={{ flex: 1, minWidth: 0 }}
                 onClick={() => copy(codes.join("\n"))}
               >
-                {copied ? <Checkmark size={15} /> : <Copy size={15} />}
+                {copied ? <Checkmark size={16} /> : <Copy size={16} />}
                 <span className="title">
                   {copied ? strings.copied() : strings.copy()}
                 </span>
@@ -913,11 +890,7 @@ function Fallback2FAEnabled(props: Fallback2FAEnabledProps) {
       >
         {strings.mfaFallbackMethodText(fallbackMethod, primaryMethod)}
       </Text>
-      <Button
-        mt={2}
-        sx={{ borderRadius: 100, px: 6 }}
-        onClick={() => onClose?.(true)}
-      >
+      <Button variant="new_accent" mt={2} onClick={() => onClose?.(true)}>
         {strings.done()}
       </Button>
     </Flex>
@@ -954,7 +927,7 @@ function VerifyAuthenticatorForm(props: VerifyAuthenticatorFormProps) {
       }}
     >
       {children}
-      <Flex sx={{ alignItems: "center", gap: "7px" }}>
+      <Flex sx={{ alignItems: "center", gap: "spacing3" }}>
         <Flex
           sx={{
             width: 32,
@@ -968,7 +941,7 @@ function VerifyAuthenticatorForm(props: VerifyAuthenticatorFormProps) {
         >
           <DeviceMobileCamera size={15} />
         </Flex>
-        <Flex sx={{ flexDirection: "column", gap: "spacing3", flex: 1 }}>
+        <Flex sx={{ flexDirection: "column", gap: "spacing2", flex: 1 }}>
           <Text
             variant="body"
             sx={{
@@ -992,9 +965,9 @@ function VerifyAuthenticatorForm(props: VerifyAuthenticatorFormProps) {
           setCode(v);
           setCodeError(undefined);
         }}
-        sx={{ justifyContent: "center", gap: "10px" }}
+        error={codeError}
+        sx={{ alignItems: "center" }}
       />
-      <AuthErrorText error={codeError} />
     </Flex>
   );
 }

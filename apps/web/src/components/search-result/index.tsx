@@ -45,13 +45,12 @@ function SearchResult(props: SearchResultProps) {
   const showMatches = isExpanded && !isCompact;
   const matchCount =
     item.content?.reduce((count, next) => next.length + count, 0) || 0;
-  const titleHasMatch = item.title.some((match) => !!match.match);
 
   return (
     <Flex
       sx={{
         flexDirection: "column",
-        px: "spacing6",
+        px: "spacing4",
         "[data-item-index='0'] > &": { pt: "spacing4" },
         "[data-item-index]:last-child > &": {
           ".search-result-content": { borderBottom: "none" }
@@ -138,11 +137,7 @@ function SearchResult(props: SearchResultProps) {
                   sx={{
                     variant: "text.truncate",
                     ...textStyle,
-                    color: isOpened
-                      ? "paragraph-selected"
-                      : titleHasMatch
-                      ? "paragraph-secondary"
-                      : "paragraph",
+                    color: isOpened ? "paragraph-selected" : "paragraph",
                     display: "block",
                     minWidth: 0
                   }}
@@ -197,7 +192,7 @@ function SearchResult(props: SearchResultProps) {
                     data-test-id={`title`}
                     sx={{
                       ...textStyle,
-                      color: "paragraph-secondary",
+                      color: "paragraph",
                       whiteSpace: "pre-wrap",
                       display: "block"
                     }}

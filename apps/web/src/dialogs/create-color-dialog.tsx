@@ -69,11 +69,9 @@ export const CreateColorDialog = DialogManager.register(
             props.onClose(colorId || false);
           }}
           sx={{
-            mt: "spacing6",
-            mb: "spacing7",
             display: "flex",
             flexDirection: "column",
-            gap: "spacing4"
+            gap: "spacing6"
           }}
         >
           <Field
@@ -83,13 +81,6 @@ export const CreateColorDialog = DialogManager.register(
             name="title"
             autoFocus
             data-test-id="title-input"
-            sx={{
-              input: {
-                fontSize: "body",
-                px: "spacing4",
-                py: "spacing6"
-              }
-            }}
             placeholder={strings.enterTitle()}
           />
           <Field
@@ -107,6 +98,7 @@ export const CreateColorDialog = DialogManager.register(
                 setColor(value);
               }
             }}
+            styles={{ input: { pr: "60px" } }}
             rightActions={[
               {
                 component: (
@@ -117,8 +109,7 @@ export const CreateColorDialog = DialogManager.register(
                       alignItems: "center",
                       justifyContent: "center",
                       width: 40,
-                      height: "100%",
-                      mx: "spacing4"
+                      height: "100%"
                     }}
                   >
                     <Box
@@ -164,16 +155,9 @@ export const CreateColorDialog = DialogManager.register(
                     />
                   </Box>
                 ),
-                sx: { px: 0 }
+                sx: { paddingInline: "8px" }
               }
             ]}
-            sx={{
-              input: {
-                fontSize: "body",
-                px: "spacing4",
-                py: "spacing6"
-              }
-            }}
           />
         </Box>
       </Dialog>

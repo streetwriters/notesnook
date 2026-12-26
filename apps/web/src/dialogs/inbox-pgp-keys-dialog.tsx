@@ -85,8 +85,9 @@ export const InboxPGPKeysDialog = DialogManager.register(
           const ok = await ConfirmDialog.show({
             title: strings.changeInboxPgpKeys(),
             subtitle: strings.changingInboxPgpKeysNotice(),
-            positiveButtonText: strings.yes(),
-            negativeButtonText: strings.no()
+            positiveButtonText: "Change keys",
+            negativeButtonText: strings.cancel(),
+            positiveButtonVariant: "new_error"
           });
           if (!ok) return;
         }
@@ -111,14 +112,14 @@ export const InboxPGPKeysDialog = DialogManager.register(
           isOpen={true}
           title={strings.setupInboxPgpKeys()}
           description={strings.setupInboxPgpKeysDescription()}
-          width={550}
+          size="medium"
           negativeButton={{
             text: strings.cancel(),
             onClick: () => onClose(false)
           }}
         >
-          <Flex sx={{ flexDirection: "column", mb: "spacing7" }}>
-            <Box sx={{ height: "1px", bg: "separator", my: "spacing6" }} />
+          <Flex sx={{ flexDirection: "column", gap: "spacing6" }}>
+            <Box sx={{ height: "1px", bg: "separator" }} />
             <Flex sx={{ flexDirection: "column", gap: "spacing4" }}>
               <KeyOption
                 icon={MagicWand}
@@ -149,7 +150,7 @@ export const InboxPGPKeysDialog = DialogManager.register(
       <Dialog
         isOpen={true}
         title={strings.manageInboxKeys()}
-        width={700}
+        size="large"
         positiveButton={{
           text: isLoading ? strings.saving() : strings.save(),
           onClick: handleSave,
@@ -163,9 +164,7 @@ export const InboxPGPKeysDialog = DialogManager.register(
         <Flex
           sx={{
             flexDirection: "column",
-            gap: "spacing7",
-            mt: "spacing7",
-            mb: "spacing7"
+            gap: "spacing6"
           }}
         >
           <KeyField
@@ -210,13 +209,9 @@ function KeyField(props: {
       onChange={(e) => onChange(e.target.value)}
       styles={{
         input: {
-          px: "spacing4",
-          py: "spacing6",
-          fontSize: "body",
           minHeight: "100px",
           height: value ? "165px" : "100px",
-          resize: "vertical",
-          "::placeholder": { fontSize: "body", color: "paragraph-secondary" }
+          resize: "vertical"
         }
       }}
       placeholder={placeholder}
@@ -268,7 +263,7 @@ function KeyOption(props: {
       >
         <OptionIcon size={iconSize} />
       </Flex>
-      <Flex sx={{ flexDirection: "column", gap: "spacing3", flex: 1 }}>
+      <Flex sx={{ flexDirection: "column", gap: "spacing2", flex: 1 }}>
         <Text
           sx={{
             fontSize: "body",

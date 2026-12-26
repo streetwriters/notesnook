@@ -16,6 +16,8 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+import { LoadingButton } from "../../../components/loading-button";
+import { OptionPill } from "../../../components/radio-button";
 import { httpBatchLink } from "@trpc/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
@@ -58,7 +60,7 @@ export function ThemesSelector() {
   return (
     <ThemesTRPC.Provider client={ThemesClient} queryClient={ThemesQueryClient}>
       <QueryClientProvider client={ThemesQueryClient}>
-        <Flex sx={{ flexDirection: "column", mt: "-5px" }}>
+        <Flex sx={{ flexDirection: "column", mt: "-4px" }}>
           <ThemesList />
         </Flex>
       </QueryClientProvider>
@@ -169,26 +171,10 @@ function ThemesList() {
         <Field
           id="search-themes"
           name="search-themes"
-          variant="clean"
           leftIcon={SearchIcon}
           placeholder={strings.searchThemes()}
-          sx={{ gap: 0, m: 0, width: "100%", height: "40px" }}
-          styles={{
-            input: {
-              m: 0,
-              py: "spacing6",
-              pr: "spacing4",
-              pl: "spacing10",
-              fontSize: "body",
-              color: "paragraph",
-              bg: "background-secondary",
-              borderRadius: "dialog",
-              "::placeholder": {
-                color: "paragraph-secondary",
-                textAlign: "start"
-              }
-            }
-          }}
+          clearable
+          sx={{ width: "100%" }}
           onChange={debounce((e) => setSearchQuery(e.target.value), 500)}
         />
       </Flex>
@@ -204,31 +190,16 @@ function ThemesList() {
           {COLOR_SCHEMES.map((filter) => {
             const isSelected = colorScheme === filter.id;
             return (
-              <Button
+              <OptionPill
                 key={filter.id}
-                variant="secondary"
+                selected={isSelected}
                 onClick={() => {
                   setColorScheme(filter.id);
                 }}
-                sx={{
-                  borderRadius: "radius2",
-                  minWidth: 93,
-                  px: "spacing4",
-                  py: "spacing5",
-                  flexShrink: 0,
-                  fontSize: "body",
-                  fontWeight: isSelected ? 500 : 400,
-                  border: "1px solid",
-                  borderColor: isSelected ? "transparent" : "border",
-                  bg: isSelected ? "background-selected" : "transparent",
-                  color: isSelected ? "heading" : "paragraph",
-                  ":hover": {
-                    bg: isSelected ? "background-selected" : "hover"
-                  }
-                }}
+                sx={{ minWidth: 93 }}
               >
                 {filter.title}
-              </Button>
+              </OptionPill>
             );
           })}
         </Flex>
@@ -257,22 +228,14 @@ function ThemesList() {
               showToast("success", strings.themeApplied(theme.name));
             }
           }}
-          sx={{
-            px: "spacing4",
-            py: "spacing5",
-            flexShrink: 0,
-            fontSize: "body",
-            fontWeight: 500,
-            borderRadius: "radius2",
-            border: "none"
-          }}
+          sx={{ flexShrink: 0 }}
         >
           {strings.loadFromFile()}
         </Button>
       </Flex>
 
       <Box sx={{ mt: "spacing6", overflowX: "clip" }}>
-        <Box sx={{ mx: "-7.5px" }}>
+        <Box sx={{ mx: "-8px" }}>
           {themes.isInitialLoading ? (
             <Loader title={strings.loadingThemes()} />
           ) : (
@@ -286,7 +249,7 @@ function ThemesList() {
                 themes.hasNextPage ? themes.fetchNextPage() : null
               }
               renderItem={({ item: theme }) => (
-                <Box sx={{ px: "7.5px", pb: "spacing6", height: "100%" }}>
+                <Box sx={{ px: "8px", pb: "spacing6", height: "100%" }}>
                   <ThemeItem
                     key={theme.id}
                     theme={theme}
@@ -416,46 +379,24 @@ function ThemeItem(props: ThemeItemProps) {
           </Text>
         </Flex>
         {isApplied ? null : (
-          <Button
+          <LoadingButton
             className="set-as-button"
             variant="new_secondary"
+            loading={isApplying}
             sx={{
               visibility: isApplying ? "visible" : "hidden",
-              display: "grid",
-              flexShrink: 0,
-              px: "spacing4",
-              py: "spacing5",
-              fontSize: "body",
-              fontWeight: 500,
-              borderRadius: "radius2",
-              border: "none"
+              flexShrink: 0
             }}
             onClick={(e) => {
               e.stopPropagation();
               if (!isBusy) setTheme(theme);
             }}
-            disabled={isBusy && !isApplying}
+            disabled={isBusy}
           >
-            <Text
-              as="span"
-              sx={{
-                gridArea: "1 / 1",
-                color: "inherit",
-                visibility: isApplying ? "hidden" : "visible"
-              }}
-            >
-              {theme.colorScheme === "dark"
-                ? strings.setAsDarkTheme()
-                : strings.setAsLightTheme()}
-            </Text>
-            {isApplying ? (
-              <Loading
-                color="heading"
-                size={13}
-                sx={{ gridArea: "1 / 1", justifySelf: "center" }}
-              />
-            ) : null}
-          </Button>
+            {theme.colorScheme === "dark"
+              ? strings.setAsDarkTheme()
+              : strings.setAsLightTheme()}
+          </LoadingButton>
         )}
       </Flex>
     </Flex>

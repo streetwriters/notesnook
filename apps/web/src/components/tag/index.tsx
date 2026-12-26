@@ -28,7 +28,7 @@ import {
   Copy,
   PencilSimple,
   ArrowCounterClockwise,
-  LinkSimple,
+  ArrowSquareOut,
   LinkBreak,
   LinkHorizontal,
   Trash
@@ -69,8 +69,7 @@ function Tag(props: TagProps) {
         borderRadius: "radius1",
         px: "spacing2",
         mx: "spacing4",
-        py: "spacing4",
-        height: "fit-content",
+        height: 28,
         pr: "spacing2"
       }}
       title={
@@ -176,7 +175,7 @@ export const tagMenuItems: (
       title: db.shortcuts.exists(tag.id)
         ? strings.removeShortcut()
         : strings.addShortcut(),
-      iconComponent: db.shortcuts.exists(tag.id) ? LinkBreak : LinkSimple,
+      iconComponent: db.shortcuts.exists(tag.id) ? LinkBreak : ArrowSquareOut,
       premium: !features.shortcuts.isAllowed,
       onClick: withFeatureCheck(features.shortcuts, () =>
         appStore.addToShortcuts(tag)

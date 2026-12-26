@@ -40,6 +40,7 @@ function CopyIdIcon({ id }: { id: string }) {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
+        flexShrink: 0,
         size: 20,
         p: 0,
         borderRadius: "3px",
@@ -58,6 +59,7 @@ const cellSx = {
   minWidth: 0,
   display: "flex",
   alignItems: "center",
+  gap: "spacing4",
   px: "spacing6",
   py: "spacing4",
   fontSize: "body",
@@ -195,6 +197,17 @@ export function BillingHistory() {
           <Row key={transaction.id} index={index}>
             <Cell>
               <CopyIdIcon id={transaction.id} />
+              <Text
+                as="span"
+                title={transaction.id}
+                sx={{
+                  variant: "text.truncate",
+                  fontSize: "inherit",
+                  color: "inherit"
+                }}
+              >
+                {transaction.id}
+              </Text>
             </Cell>
             <Cell>
               {getFormattedDate(

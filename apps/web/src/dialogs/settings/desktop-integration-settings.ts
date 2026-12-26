@@ -161,7 +161,7 @@ export const DesktopIntegrationSettings: SettingsGroup[] = [
                   !useSettingStore.getState().desktopIntegrationSettings
                     ?.nativeTitlebar
               });
-              showToast("success", strings.restartAppToTakeEffect(), [
+              showToast("info", strings.restartAppToTakeEffect(), [
                 {
                   text: strings.restartNow(),
                   onClick: () => desktop?.integration.restart.query()

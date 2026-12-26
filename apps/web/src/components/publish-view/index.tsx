@@ -17,6 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { LoadingButton } from "../loading-button";
 import React, { useCallback, useEffect, useState } from "react";
 import { Flex, Text, Link } from "@theme-ui/components";
 import { Button } from "@notesnook/ui";
@@ -26,7 +27,6 @@ import {
   Clock,
   ClockCounterClockwise,
   Copy,
-  Loading,
   Lock,
   PasswordInvisible
 } from "../icons";
@@ -146,7 +146,6 @@ export const PublishDialog = DialogManager.register(function PublishDialog(
         monograph ? strings.editPublishedMonograph() : strings.publishToTheWeb()
       }
       description={strings.monographDesc()}
-      width={460}
       noScroll={loadFailed}
       onClose={() => onClose(false)}
       negativeButton={{
@@ -175,9 +174,7 @@ export const PublishDialog = DialogManager.register(function PublishDialog(
           id="publishForm"
           onSubmit={handleSubmit(handlePublish)}
           sx={{
-            flexDirection: "column",
-            mt: "spacing4",
-            mb: "spacing7"
+            flexDirection: "column"
           }}
         >
           <Field
@@ -190,13 +187,6 @@ export const PublishDialog = DialogManager.register(function PublishDialog(
               validate: (title) => !!title.trim() || strings.titleIsRequired()
             })}
             sx={{ width: "100%" }}
-            styles={{
-              input: {
-                px: "spacing5",
-                py: "spacing6",
-                fontSize: "body"
-              }
-            }}
           />
 
           {monograph ? (
@@ -228,7 +218,7 @@ export const PublishDialog = DialogManager.register(function PublishDialog(
             }}
           />
 
-          <Flex sx={{ flexDirection: "column", gap: "spacing4" }}>
+          <Flex sx={{ flexDirection: "column", gap: "spacing6" }}>
             <PasswordProtection
               enabled={isPasswordEnabled}
               disabled={isLoading}
@@ -287,7 +277,7 @@ function PublishedLinkCard({
         flexDirection: "column",
         gap: "spacing4",
         mt: "spacing7",
-        mb: "spacing4",
+        mb: "spacing6",
         p: "spacing4",
         bg: "background-secondary",
         borderRadius: "radius2",
@@ -305,24 +295,16 @@ function PublishedLinkCard({
         <Text sx={{ color: "heading", fontSize: "body", fontWeight: 500 }}>
           {strings.publishedNoteLink()}
         </Text>
-        <Button
+        <LoadingButton
           type="button"
           variant="new_error_bordered"
           onClick={onUnpublish}
           disabled={disabled}
-          sx={{
-            flexShrink: 0,
-            p: "spacing4",
-            borderRadius: "radius2",
-            fontSize: "body"
-          }}
+          loading={isUnpublishing}
+          sx={{ flexShrink: 0 }}
         >
-          {isUnpublishing ? (
-            <Loading size={13} color="currentColor" />
-          ) : (
-            strings.unpublish()
-          )}
-        </Button>
+          {strings.unpublish()}
+        </LoadingButton>
       </Flex>
       <Flex
         sx={{
@@ -397,7 +379,7 @@ function MonographStats({
   const monographAnalytics = useIsFeatureAvailable("monographAnalytics");
 
   return (
-    <Flex sx={{ flexDirection: "column", gap: "spacing4" }}>
+    <Flex sx={{ flexDirection: "column", gap: "spacing6" }}>
       {publishedAt ? (
         <MonographRow
           icon={Clock}
@@ -489,7 +471,7 @@ function MonographRow({
             minWidth: 0
           }}
         >
-          <Flex sx={{ flexDirection: "column", gap: "spacing3", minWidth: 0 }}>
+          <Flex sx={{ flexDirection: "column", gap: "spacing2", minWidth: 0 }}>
             <Text sx={{ fontWeight: 500, color: "heading", fontSize: "body" }}>
               {title}
             </Text>
@@ -537,20 +519,12 @@ function PasswordProtection({
       {enabled ? (
         <Field
           type="password"
-          variant="clean"
           disabled={disabled}
           aria-label={strings.monographPassHeading()}
           placeholder={strings.enterYourPassword()}
           error={error}
           {...inputProps}
           sx={{ width: "100%", mt: "spacing4" }}
-          styles={{
-            input: {
-              px: "spacing4",
-              py: "spacing6",
-              fontSize: "body"
-            }
-          }}
         />
       ) : null}
     </MonographRow>

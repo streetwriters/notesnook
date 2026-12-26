@@ -64,13 +64,7 @@ export function FilteredList<T>(props: FilteredListProps<T>) {
         data-test-id={"filter-input"}
         autoFocus
         sx={{
-          mb: "spacing7",
-          input: {
-            pl: "spacing10",
-            py: "spacing6",
-            pr: "spacing4",
-            fontSize: "body"
-          }
+          mb: "spacing6"
         }}
         placeholder={
           items.length <= 0 ? placeholders.empty : placeholders.filter

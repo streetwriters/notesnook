@@ -29,7 +29,7 @@ import {
   ArrowUp,
   Copy,
   PencilSimple,
-  LinkSimple,
+  ArrowSquareOut,
   LinkBreak,
   ArrowsInCardinal,
   LinkHorizontal,
@@ -183,10 +183,8 @@ export function Notebook(props: NotebookProps) {
       context={{ refresh, isRoot: depth === 0 }}
       sx={{
         pr: "spacing2",
-        py: "spacing4",
         borderRadius: "radius1",
-        height: "100%",
-        mb: "spacing1",
+        height: 28,
         pl: (t) => {
           const theme = t as Theme;
           const iconSize = 11;
@@ -255,7 +253,9 @@ export const notebookMenuItems: (
     {
       type: "button",
       key: "shortcut",
-      iconComponent: db.shortcuts.exists(notebook.id) ? LinkBreak : LinkSimple,
+      iconComponent: db.shortcuts.exists(notebook.id)
+        ? LinkBreak
+        : ArrowSquareOut,
       title: db.shortcuts.exists(notebook.id)
         ? strings.removeShortcut()
         : strings.addShortcut(),

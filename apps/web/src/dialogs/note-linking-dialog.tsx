@@ -122,7 +122,6 @@ export const NoteLinkingDialog = DialogManager.register(
         title={
           attributes ? strings.editInternalLink() : strings.newInternalLink()
         }
-        width={460}
         sx={{ height: ["100%", "80%", "70%"] }}
         onClose={() => props.onClose(false)}
         positiveButton={{
@@ -236,8 +235,9 @@ export const NoteLinkingDialog = DialogManager.register(
                       <Button
                         variant="anchor"
                         sx={{
-                          fontSize: "caption",
-                          overflow: "visible"
+                          display: "inline-flex",
+                          color: "accent",
+                          textDecoration: "none"
                         }}
                         onClick={() =>
                           UpgradeDialog.show({
@@ -323,18 +323,9 @@ function SearchField(props: {
     <Field
       autoFocus
       placeholder={props.placeholder}
+      clearable
       leftIcon={MagnifyingGlass}
       sx={{ flexShrink: 0, mx: "spacing7" }}
-      styles={{
-        input: {
-          pl: "spacing10",
-          pr: "spacing4",
-          py: "spacing6",
-          height: 50,
-          fontSize: "body",
-          color: "heading"
-        }
-      }}
       onChange={(e) => props.onChange(e.target.value)}
     />
   );
@@ -470,9 +461,7 @@ function SelectedNoteItem(
 
 function HelperText(props: React.PropsWithChildren) {
   return (
-    <Text sx={{ fontSize: "caption", color: "paragraph" }}>
-      {props.children}
-    </Text>
+    <Text sx={{ fontSize: "body", color: "paragraph" }}>{props.children}</Text>
   );
 }
 

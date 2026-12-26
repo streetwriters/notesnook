@@ -87,17 +87,8 @@ export const ItemDialog = DialogManager.register(function ItemDialog(
           autoFocus
           data-test-id="title-input"
           defaultValue={props.defaultValue}
-          sx={{
-            mt: "spacing6",
-            mb: "spacing7",
-            input: {
-              fontSize: "body",
-              px: "spacing4",
-              py: "spacing6"
-            }
-          }}
         />
-        <ErrorText error={error?.message} />
+        <ErrorText error={error?.message} sx={{ mt: "spacing4" }} />
       </Box>
     </Dialog>
   );

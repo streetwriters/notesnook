@@ -17,13 +17,14 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { Flex, Text } from "@theme-ui/components";
-import { Button, ButtonProps } from "@notesnook/ui";
+import { Box, Flex, Text } from "@theme-ui/components";
+import { ButtonProps } from "@notesnook/ui";
 import { SxProp } from "@theme-ui/core";
 import React from "react";
 import ReactModal from "react-modal";
 import { useStore as useThemeStore } from "../../stores/theme-store";
-import { Close, Loading } from "../icons";
+import { Close } from "../icons";
+import { LoadingButton } from "../loading-button";
 import { FlexScrollContainer } from "../scroll-container";
 import { ScopedThemeProvider } from "../theme-provider";
 
@@ -37,6 +38,14 @@ type DialogButtonProps = ButtonProps & {
   role?: string;
 };
 
+const DIALOG_WIDTHS = {
+  small: 460,
+  medium: 560,
+  large: 700,
+  xlarge: 1100
+};
+export type DialogSize = keyof typeof DIALOG_WIDTHS;
+
 type DialogProps = SxProp & {
   testId?: string;
   isOpen?: boolean;
@@ -44,7 +53,8 @@ type DialogProps = SxProp & {
     event?: React.MouseEvent<Element, MouseEvent> | React.KeyboardEvent<Element>
   ) => void;
   onOpen?: () => void;
-  width?: number | string;
+  size?: DialogSize;
+  width?: string;
   height?: number | string;
   showCloseButton?: boolean;
   textAlignment?: "left" | "right" | "center";
@@ -61,6 +71,7 @@ type DialogProps = SxProp & {
 
 function BaseDialog(props: React.PropsWithChildren<DialogProps>) {
   const theme = useThemeStore((store) => store.colorScheme);
+  const size = props.size || "small";
 
   return (
     <ReactModal
@@ -101,7 +112,10 @@ function BaseDialog(props: React.PropsWithChildren<DialogProps>) {
         sx={{
           display: "flex",
           flexDirection: "column",
-          width: ["100%", "90%", props.width || "480px"],
+          width: props.width
+            ? ["100%", "90%", props.width]
+            : ["100%", DIALOG_WIDTHS[size]],
+          maxWidth: props.width ? undefined : ["100%", "90%"],
           maxHeight: ["100%", "80%", props.height || "70%"],
           height: ["100%", "auto", "auto"],
           bg: "background",
@@ -204,8 +218,24 @@ function BaseDialog(props: React.PropsWithChildren<DialogProps>) {
           <>{props.children}</>
         ) : (
           <Flex variant="columnFill" sx={{ overflowY: "hidden" }}>
-            <FlexScrollContainer style={{ paddingRight: 20, paddingLeft: 20 }}>
-              {props.children}
+            <FlexScrollContainer>
+              <Box
+                sx={{
+                  px: "spacing7",
+                  ...(props.title || props.description
+                    ? {
+                        mt:
+                          props.description || size === "small"
+                            ? "spacing6"
+                            : "spacing7",
+                        mb: "spacing7",
+                        ":empty": { mt: 0 }
+                      }
+                    : {})
+                }}
+              >
+                {props.children}
+              </Box>
             </FlexScrollContainer>
           </Flex>
         )}
@@ -256,20 +286,17 @@ export function DialogButton({
   ...props
 }: DialogButtonProps) {
   return (
-    <Button
+    <LoadingButton
       {...props}
       variant={props.variant || "dialog"}
       disabled={disabled}
+      loading={loading}
       onClick={disabled ? undefined : onClick}
       data-role={role}
-      sx={{
-        maxWidth: "100%",
-        px: "spacing8",
-        py: "spacing6"
-      }}
+      sx={{ maxWidth: "100%" }}
     >
-      {loading ? <Loading size={16} color={"currentColor"} /> : text}
-    </Button>
+      {text}
+    </LoadingButton>
   );
 }
 

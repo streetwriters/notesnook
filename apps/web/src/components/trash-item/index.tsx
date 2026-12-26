@@ -74,12 +74,12 @@ function TrashItem(props: TrashItemProps) {
       }}
       sx={{
         py: "spacing4",
-        px: "spacing6",
+        px: "spacing4",
         borderBottom: "1px solid",
         borderBottomColor: "border",
         gap: "spacing4",
         ":hover": {
-          ".trash-chip": { backgroundColor: "background-tertiary" }
+          ".trash-chip": { backgroundColor: "hover-secondary" }
         }
       }}
       header={

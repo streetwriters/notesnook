@@ -258,10 +258,10 @@ function DesktopAppContents({
           {isFocusMode ? null : (
             <Pane
               id="nav-pane"
-              initialSize={isTablet ? 0 : 250}
+              initialSize={isTablet ? 0 : 256}
               className={`nav-pane`}
               snapSize={150}
-              minSize={50}
+              minSize={44}
               maxSize={isTablet ? 0 : 500}
               style={{
                 overflow: "initial",

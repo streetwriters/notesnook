@@ -252,17 +252,8 @@ export function CirclePartners() {
                   </Flex>
                 ) : (
                   <Button
-                    variant="secondary"
-                    sx={{
-                      px: "spacing5",
-                      py: "spacing6",
-                      bg: "background-secondary",
-                      color: "heading",
-                      fontSize: "heading",
-                      fontWeight: 500,
-                      borderRadius: "radius2",
-                      ":hover:not(:disabled)": { bg: "hover" }
-                    }}
+                    variant="new_secondary"
+                    sx={{ alignSelf: "stretch" }}
                     onClick={async () => {
                       if (isFree) return BuyDialog.show({});
                       if (isTrial) {

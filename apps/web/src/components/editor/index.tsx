@@ -443,7 +443,7 @@ function DownloadAttachmentProgress(props: DownloadAttachmentProgressProps) {
         sx={{ width: ["90%", "35%"], mt: 1 }}
       />
       <Button
-        variant="secondary"
+        variant="new_tertiary"
         mt={2}
         onClick={() => {
           const note = useEditorStore.getState().getActiveNote();
@@ -1003,6 +1003,7 @@ function UnlockNoteView(props: UnlockNoteViewProps) {
     >
       <UnlockView
         buttonTitle={strings.openNote()}
+        loadingTitle="Opening note"
         subtitle={strings.enterPasswordToUnlockNote()}
         title={session.note.title}
         unlock={async (password) => {

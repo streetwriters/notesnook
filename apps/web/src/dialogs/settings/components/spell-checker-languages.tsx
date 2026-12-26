@@ -64,32 +64,21 @@ export function SpellCheckerLanguages() {
     <>
       <Input
         placeholder={strings.filterLanguages()}
-        sx={{
-          ml: "37px",
-          width: "calc(100% - 37px)",
-          boxSizing: "border-box",
-          px: "spacing4",
-          py: "spacing6",
-          fontSize: "body",
-          bg: "background-secondary",
-          border: "none",
-          borderRadius: "radius2",
-          outline: "none",
-          "::placeholder": { color: "placeholder" }
-        }}
+        variant="new_input"
+        sx={{ ml: "38px", width: "calc(100% - 38px)" }}
         onChange={(e) => filter(e.currentTarget.value.toLowerCase().trim())}
       />
       <Box
         sx={{
           mt: "spacing6",
-          mx: "-13px",
+          mx: "-12px",
           borderTop: "1px solid",
           borderColor: "separator"
         }}
       >
         <FlexScrollContainer
           suppressAutoHide
-          style={{ maxHeight: 215, paddingTop: 15 }}
+          style={{ maxHeight: 215, paddingTop: 16 }}
         >
           <Box
             sx={{
@@ -116,8 +105,6 @@ export function SpellCheckerLanguages() {
                   <Checkbox
                     checked={checked}
                     aria-label={lang.name}
-                    size={15}
-                    uncheckedIconColor="icon-disabled"
                     onToggle={() => toggleLanguage(lang.code, !checked)}
                   />
                   <Text

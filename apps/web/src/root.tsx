@@ -146,7 +146,14 @@ function RouteWrapper(props: {
         >
           <use href="#themed-logo" />
         </svg>
-        <Text variant="body" sx={{ fontFamily: "monospace" }}>
+        <Text
+          variant="body"
+          sx={{
+            fontFamily:
+              "Hack, Consolas, 'Andale Mono', 'Lucida Console', 'Liberation Mono', 'Courier New', Courier, monospace",
+            color: "paragraph"
+          }}
+        >
           {isMigrating
             ? strings.migratingDatabaseNotice()
             : strings.decryptingNotes()}

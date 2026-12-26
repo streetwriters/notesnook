@@ -26,6 +26,7 @@ import {
   confirmDialog,
   fillColorDialog,
   fillNotebookDialog,
+  fillConfirmPasswordDialog,
   fillPasswordDialog,
   fillReminderDialog,
   iterateList
@@ -93,7 +94,7 @@ abstract class BaseProperties {
   async lock(password: string) {
     await this.open();
     await this.lockToggle.on(false);
-    await fillPasswordDialog(this.page, password);
+    await fillConfirmPasswordDialog(this.page, password);
     await this.noteLocator
       .locator(getTestId("locked"))
       .waitFor({ state: "visible" });

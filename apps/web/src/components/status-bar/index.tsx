@@ -27,6 +27,7 @@ import {
   MobileLock,
   LockOpen,
   ArrowsClockwise,
+  Warning,
   WarningOctagon,
   SyncDisabled,
   ClockClockwise
@@ -81,6 +82,8 @@ function StatusBar() {
               {!user?.isEmailConfirmed && (
                 <StatusBarItem
                   variant="button"
+                  icon={Warning}
+                  iconProps={{ color: "icon-error" }}
                   onClick={() => hashNavigate("/email/verify")}
                   text={strings.emailNotConfirmed()}
                 />
@@ -111,14 +114,12 @@ function StatusBar() {
           {updateStatus && updateStatus?.type !== "updated" && (
             <StatusBarItem
               variant="button"
-              icon={ClockClockwise}
-              iconProps={{
-                rotate:
-                  updateStatus.type !== "completed" &&
-                  updateStatus.type !== "available",
-                rotateDirection: "counterclockwise",
-                color: updateStatus.type === "available" ? "accent" : "icon"
-              }}
+              icon={
+                updateStatus.type === "completed" ||
+                updateStatus.type === "available"
+                  ? ClockClockwise
+                  : Loading
+              }
               text={statusToInfoText(updateStatus)}
               onClick={async () => {
                 if (updateStatus.type === "available") {
@@ -179,8 +180,6 @@ function SyncStatus() {
       variant="button"
       icon={status.icon}
       iconProps={{
-        rotate: status.loading,
-        rotateDirection: "counterclockwise",
         color: status.iconColor
       }}
       onClick={() => (isSyncEnabled ? sync() : null)}
@@ -217,7 +216,6 @@ type SyncStatusFilter = {
   }) => string;
   tooltip: () => string;
   iconColor?: string;
-  loading?: boolean;
 };
 
 const syncStatusFilters: SyncStatusFilter[] = [
@@ -228,15 +226,16 @@ const syncStatusFilters: SyncStatusFilter[] = [
     icon: ArrowsClockwise,
     text: ({ lastSynced }) =>
       lastSynced
-        ? `${strings.synced()} ${getTimeAgo(lastSynced, "short", { minInterval: 1000 })}`
+        ? `${strings.synced()} ${getTimeAgo(lastSynced, "short", {
+            minInterval: 1000
+          })}`
         : strings.clickToSync(),
     tooltip: () => strings.allChangesSynced()
   },
   {
     key: "syncing",
     isActive: (syncStatus) => syncStatus === "syncing",
-    icon: ArrowsClockwise,
-    loading: true,
+    icon: Loading,
     text: ({ type }) => strings.networkProgress(type || "sync"),
     tooltip: () => strings.syncingNotes()
   },

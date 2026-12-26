@@ -44,7 +44,7 @@ export type StatusBarTextItemProps = CommonProps & {
 
 // button needs an icon, text, or both
 export type StatusBarButtonProps = CommonProps &
-  NativeButtonProps & { variant: "button" } & (
+  NativeButtonProps & { variant: "button"; active?: boolean } & (
     | { icon: Icon; iconProps?: StatusBarIconProps; text?: ReactNode }
     | { icon?: never; iconProps?: never; text: ReactNode }
   );
@@ -74,7 +74,14 @@ function _StatusBarItem(
     );
   }
 
-  const { icon: StatusIcon, iconProps, text, sx, ...buttonProps } = props;
+  const {
+    icon: StatusIcon,
+    iconProps,
+    text,
+    active,
+    sx,
+    ...buttonProps
+  } = props;
   const hasText = text !== undefined;
 
   return (
@@ -90,6 +97,7 @@ function _StatusBarItem(
           color: "paragraph",
           height: "15px",
           borderRadius: "radius0",
+          ...(active ? { bg: "background-selected" } : {}),
           gap: "spacing3",
           ...(hasText
             ? { fontSize: "caption", p: "spacing1" }

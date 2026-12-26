@@ -19,7 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { ThemeUIStyleObject } from "@theme-ui/core";
 import { SchemeColors } from "../../theme-engine/types.js";
-import { alpha } from "@theme-ui/color";
+import { alpha, darken } from "@theme-ui/color";
 
 export const createButtonVariant = (
   background: SchemeColors = "transparent",
@@ -86,16 +86,22 @@ export const newCreateButtonVariant = (
   justifyContent: "center",
   alignSelf: "center",
   display: "flex",
+  gap: "spacing4",
+  height: "40px",
   py: "spacing5",
-  px: "spacing5",
+  px: "spacing6",
   fontSize: "body",
   fontWeight: 500,
-  borderRadius: "radius2"
+  borderRadius: "radius2",
+  ":disabled": {
+    opacity: 0.6,
+    cursor: "not-allowed"
+  }
 });
 
 const newAccent = newCreateButtonVariant("accent", "accentForeground", {
-  hover: { bg: alpha("accent", 0.9) },
-  active: { bg: alpha("accent", 0.8) }
+  hover: { bg: darken("accent", 0.05) },
+  active: { bg: darken("accent", 0.05) }
 });
 
 const newBordered: ThemeUIStyleObject = {
@@ -103,17 +109,17 @@ const newBordered: ThemeUIStyleObject = {
     hover: { bg: "hover" },
     active: { bg: "hover" }
   }),
-  px: "spacing6",
+  // 16px in the design, minus the 1px border which CSS adds outside the padding
+  px: "15px",
   border: "1px solid",
   borderColor: "border"
 };
 
 const newErrorBordered: ThemeUIStyleObject = {
-  ...newCreateButtonVariant("transparent", "paragraph-error", {
-    hover: { bg: "hover" },
-    active: { bg: "hover" }
-  }),
-  border: "1.5px solid",
+  ...newCreateButtonVariant("transparent", "paragraph-error"),
+  // 16px in the design, minus the 1px border which CSS adds outside the padding
+  px: "15px",
+  border: "1px solid",
   borderColor: "border-error"
 };
 
@@ -126,28 +132,23 @@ const newAnchor: ThemeUIStyleObject = {
   }
 };
 
-const newSecondary: ThemeUIStyleObject = {
-  ...newCreateButtonVariant(
-    "background-secondary",
-    "buttonForeground-secondary",
-    {
-      hover: { bg: "hover-secondary" },
-      active: { bg: "hover-secondary" }
-    }
-  ),
-  border: "1px solid var(--border-secondary)"
-};
+const newSecondary = newCreateButtonVariant(
+  "background-secondary",
+  "buttonForeground-secondary",
+  {
+    hover: { bg: "hover" },
+    active: { bg: "hover" }
+  }
+);
 
-const newTertiary: ThemeUIStyleObject = {
-  ...newCreateButtonVariant(
-    "background-tertiary",
-    "buttonForeground-secondary",
-    {
-      hover: { bg: "hover-secondary" },
-      active: { bg: "hover-secondary" }
-    }
-  )
-};
+const newTertiary = newCreateButtonVariant(
+  "background-tertiary",
+  "buttonForeground-secondary",
+  {
+    hover: { bg: "hover-tertiary" },
+    active: { bg: "hover-tertiary" }
+  }
+);
 
 const primary = createButtonVariant("transparent", "paragraph", {
   hover: { bg: "hover" },

@@ -155,6 +155,7 @@ export type ToggleSettingComponent = BaseSettingComponent<"toggle"> & {
 
 export type DropdownSettingComponent = BaseSettingComponent<"dropdown"> & {
   options: { value: string | number; title: string; disabled?: boolean }[];
+  placeholder?: string;
   selectedOption: () => string | number | Promise<string | number>;
   onSelectionChanged: (value: string) => void | Promise<void>;
 };

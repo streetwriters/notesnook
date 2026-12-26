@@ -485,7 +485,7 @@ const TabStrip = React.memo(function TabStrip() {
           sx={{
             height: "100%",
             gap: "spacing3",
-            py: "spacing3"
+            alignItems: "center"
           }}
           onDoubleClick={async (e) => {
             e.stopPropagation();
@@ -626,7 +626,7 @@ const TabStrip = React.memo(function TabStrip() {
           p: 0,
           mx: "spacing3",
           borderRadius: "radius1",
-          bg: "hover",
+          bg: "transparent",
           alignSelf: "center",
           display: "flex",
           justifyContent: "center",
@@ -634,7 +634,7 @@ const TabStrip = React.memo(function TabStrip() {
           flexShrink: 0
         }}
       >
-        <Plus size={11} />
+        <Plus size={15} />
       </Button>
     </Flex>
   );
@@ -711,7 +711,8 @@ function Tab(props: TabProps) {
         useEditorStore.getState().openSessionInTab(noteId, id);
       }}
       sx={{
-        py: "spacing4",
+        width: "150px",
+        height: "32px",
         px: "spacing3",
         borderRadius: "radius2",
         cursor: "pointer",
@@ -796,10 +797,11 @@ function Tab(props: TabProps) {
       {...listeners}
       {...attributes}
     >
-      <Flex>
+      <Flex sx={{ alignItems: "center", gap: "spacing2", minWidth: 0 }}>
         <Icon
           data-test-id={`tab-icon${isUnsaved ? "-unsaved" : ""}`}
-          size={14}
+          size={11}
+          sx={{ flexShrink: 0 }}
           color={
             isUnsaved
               ? "icon-error"
@@ -816,10 +818,9 @@ function Tab(props: TabProps) {
             fontSize: "caption",
             overflowX: "hidden",
             pointerEvents: "none",
-            maxWidth: 120,
+            minWidth: 0,
             color: isActive ? "paragraph-selected" : "paragraph-secondary"
           }}
-          ml={1}
         >
           {title}
         </Text>
@@ -829,6 +830,7 @@ function Tab(props: TabProps) {
           variant="secondary"
           sx={{
             ml: "spacing2",
+            flexShrink: 0,
             bg: "transparent",
             borderRadius: "radius1",
             width: "15px",
@@ -847,6 +849,7 @@ function Tab(props: TabProps) {
           variant="secondary"
           sx={{
             ml: "spacing2",
+            flexShrink: 0,
             bg: "transparent",
             borderRadius: "radius1",
             width: "15px",

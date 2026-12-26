@@ -26,6 +26,7 @@ type MenuOptions = {
   position?: PositionOptions;
   blocking?: boolean;
   title?: string;
+  owner?: HTMLElement | null;
   sx?: ThemeUIStyleObject;
 };
 type MenuStore = {

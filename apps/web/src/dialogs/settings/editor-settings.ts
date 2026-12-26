@@ -33,11 +33,11 @@ import { strings } from "@notesnook/intl";
 import { isMac } from "../../utils/platform";
 import { EDITOR_LINE_HEIGHT } from "../../components/editor/common";
 import {
+  ArrowRight,
   ArrowsVertical,
   DoubleSpacedLines,
   FileMagnifyingGlass,
   GlobeSimple,
-  List,
   Markdown,
   NotebookText,
   TextAa,
@@ -164,7 +164,7 @@ export const EditorSettings: SettingsGroup[] = [
       },
       {
         key: "font-ligatures",
-        icon: List,
+        icon: ArrowRight,
         title: strings.fontLigatures(),
         description: strings.fontLigaturesDesc(),
         onStateChange: (listener) =>

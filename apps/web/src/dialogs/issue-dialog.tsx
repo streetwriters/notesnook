@@ -87,9 +87,7 @@ export const IssueDialog = DialogManager.register(function IssueDialog(
         onSubmit={handleSubmit(submitIssue)}
         sx={{
           flexDirection: "column",
-          gap: "spacing4",
-          mt: "spacing6",
-          mb: "spacing7"
+          gap: "spacing6"
         }}
       >
         <Field
@@ -104,7 +102,6 @@ export const IssueDialog = DialogManager.register(function IssueDialog(
         />
         <Field
           as="textarea"
-          variant="forms.input"
           label={strings.description()}
           id="body"
           placeholder={strings.issuePlaceholder()}
@@ -113,9 +110,7 @@ export const IssueDialog = DialogManager.register(function IssueDialog(
             validate: (body) => !!body.trim() || REQUIRED_FIELD_ERROR
           })}
           styles={{
-            input: {
-              minHeight: 150
-            }
+            input: { height: "136px" }
           }}
         />
         <Text

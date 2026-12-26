@@ -259,8 +259,6 @@ export function Attachment({
           <Checkbox
             checked={!!isSelected}
             aria-label={item.filename}
-            size={15}
-            uncheckedIconColor="icon-disabled"
             onToggle={() => onSelected?.()}
           />
         </Flex>

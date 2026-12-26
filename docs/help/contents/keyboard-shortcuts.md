@@ -51,8 +51,8 @@ These are all the keyboard shortcuts the Notesnook desktop and web apps respond 
 | Insert time                        | Alt T             | Alt T             | ⌥ T         |
 | Insert date and time               | Ctrl Alt D        | Ctrl Alt D        | ⌘ ⌥ D       |
 | Insert date and time with timezone | Ctrl Alt Z        | Ctrl Alt Z        | ⌘ ⌥ Z       |
-| Increase font size                 | Ctrl [            | Ctrl [            | ⌘ [         |
-| Decrease font size                 | Ctrl ]            | Ctrl ]            | ⌘ ]         |
+| Increase font size                 | Ctrl ]            | Ctrl ]            | ⌘ ]         |
+| Decrease font size                 | Ctrl [            | Ctrl [            | ⌘ [         |
 | Insert paragraph                   | Ctrl Alt 0        | Ctrl Alt 0        | ⌘ ⌥ 0       |
 | Insert heading 1                   | Ctrl Alt 1        | Ctrl Alt 1        | ⌘ ⌥ 1       |
 | Insert heading 2                   | Ctrl Alt 2        | Ctrl Alt 2        | ⌘ ⌥ 2       |
@@ -74,7 +74,7 @@ These are all the keyboard shortcuts the Notesnook desktop and web apps respond 
 | Open search                        | Ctrl F            | Ctrl F            | ⌘ F         |
 | Open search and replace            | Ctrl Alt F        | Ctrl Alt F        | ⌘ ⌥ F       |
 | Toggle strike                      | Ctrl ⇧ S          | Ctrl ⇧ S          | ⌘ ⇧ S       |
-| Toggle subscript                   | Ctrl ,            | Ctrl ,            | ⌘ ,         |
+| Toggle subscript                   | Ctrl ⇧ ,          | Ctrl ⇧ ,          | ⌘ ⇧ ,       |
 | Toggle superscript                 | Ctrl .            | Ctrl .            | ⌘ .         |
 | Toggle task list                   | Ctrl ⇧ T          | Ctrl ⇧ T          | ⌘ ⇧ T       |
 | Text align center                  | Ctrl ⇧ E          | Ctrl ⇧ E          | ⌘ ⇧ E       |

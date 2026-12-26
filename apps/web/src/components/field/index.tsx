@@ -17,10 +17,10 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { forwardRef, useId, useState } from "react";
+import { forwardRef, useId, useRef, useState } from "react";
 import { Button, Flex, Text, InputProps, Input, Label } from "@notesnook/ui";
 import { ThemeUIStyleObject } from "@theme-ui/css";
-import { PasswordVisible, PasswordInvisible, Icon } from "../icons";
+import { PasswordVisible, PasswordInvisible, Close, Icon } from "../icons";
 import { useStore as useThemeStore } from "../../stores/theme-store";
 import { AuthErrorText } from "../error-text";
 
@@ -51,6 +51,7 @@ export type FieldProps = InputProps & {
   leftActions?: Action[];
   leftIcon?: Icon;
   rightIcon?: Icon;
+  clearable?: boolean;
 };
 
 const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
@@ -71,16 +72,39 @@ const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
     disabled,
     leftIcon: LeftIcon,
     rightIcon: RightIcon,
+    clearable,
     ...inputProps
   } = props;
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const colorScheme = useThemeStore((state) => state.colorScheme);
   const [isValid, setIsValid] = useState(true);
   const errorId = useId();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [hasText, setHasText] = useState(!!inputProps.defaultValue);
+  const isClearVisible =
+    clearable &&
+    (inputProps.value === undefined ? hasText : !!inputProps.value);
   const rightActions = props.rightActions
     ? props.rightActions.filter((a) => !a.hidden)
     : action && !action.hidden
     ? [action]
+    : isClearVisible
+    ? [
+        {
+          icon: Close,
+          testId: "clear-field",
+          onClick: () => {
+            const element = containerRef.current?.querySelector("input");
+            if (!element) return;
+            Object.getOwnPropertyDescriptor(
+              HTMLInputElement.prototype,
+              "value"
+            )?.set?.call(element, "");
+            element.dispatchEvent(new Event("input", { bubbles: true }));
+            element.focus();
+          }
+        }
+      ]
     : [];
   const leftActions = props.leftActions
     ? props.leftActions.filter((a) => !a.hidden)
@@ -89,9 +113,7 @@ const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
   return (
     <Flex
       sx={{
-        // m: "2px",
-        // mr: "2px",
-        opacity: disabled ? 0.7 : 1,
+        opacity: disabled ? 0.6 : 1,
         gap: "spacing4",
         ...sx,
         flexDirection: "column"
@@ -124,10 +146,14 @@ const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
         </Label>
       )}
 
-      <Flex sx={{ position: "relative", flex: 1 }}>
+      <Flex ref={containerRef} sx={{ position: "relative", flex: 1 }}>
         <Input
           {...inputProps}
-          variant={isValid && !error ? inputProps.variant || "input" : "error"}
+          variant={
+            isValid && !error
+              ? inputProps.variant || "new_input"
+              : "new_input_error"
+          }
           aria-invalid={error ? true : inputProps["aria-invalid"]}
           aria-describedby={error ? errorId : inputProps["aria-describedby"]}
           ref={ref || inputRef}
@@ -135,15 +161,21 @@ const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
           type={isPasswordVisible ? "text" : type || "text"}
           sx={{
             flex: 1,
-            pr: rightActions.length > 0 ? 20 : undefined,
+            ...(inputProps.as === "textarea"
+              ? { height: "100px", paddingBlock: "11px", resize: "vertical" }
+              : {}),
+            ...(LeftIcon || leftActions.length > 0
+              ? { paddingLeft: "35px" }
+              : {}),
+            ...(RightIcon || type === "password" || rightActions.length > 0
+              ? { paddingRight: "35px" }
+              : {}),
             ...styles?.input,
             pointerEvents: disabled ? "none" : "all",
-            ":disabled": {
-              bg: "background-disabled"
-            },
             colorScheme
           }}
           onChange={(e) => {
+            setHasText(!!e.target.value);
             const isValid = !validate || validate(e.target.value);
             setIsValid(isValid);
             if (isValid && inputProps.onChange) inputProps.onChange(e);
@@ -151,10 +183,10 @@ const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
         />
         {LeftIcon && (
           <LeftIcon
-            size={15}
+            size={16}
             color="icon"
             sx={{
-              left: "spacing4",
+              left: "spacing5",
               pointerEvents: "none",
               position: "absolute",
               top: "50%",
@@ -165,10 +197,10 @@ const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
         )}
         {RightIcon && (
           <RightIcon
-            size={15}
+            size={16}
             color="icon"
             sx={{
-              right: "spacing4",
+              right: "spacing5",
               pointerEvents: "none",
               position: "absolute",
               top: "50%",
@@ -186,17 +218,19 @@ const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
               right: 0,
               top: 0,
               bottom: 0,
-              px: 2,
+              paddingInline: "11px",
+              border: "1px solid transparent",
+              backgroundClip: "padding-box",
               cursor: "pointer",
               borderTopRightRadius: "radius2",
               borderBottomRightRadius: "radius2",
-              ":hover": { bg: "border" }
+              ":hover": { bg: "hover" }
             }}
           >
             {isPasswordVisible ? (
-              <PasswordVisible size={15} />
+              <PasswordVisible size={16} color="icon" />
             ) : (
-              <PasswordInvisible size={15} />
+              <PasswordInvisible size={16} color="icon" />
             )}
           </Flex>
         )}
@@ -208,6 +242,7 @@ const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
               top: 0,
               left: 0,
               height: "100%",
+              border: "1px solid transparent",
               borderTopLeftRadius: "radius2",
               borderBottomLeftRadius: "radius2",
               overflow: "hidden"
@@ -223,9 +258,9 @@ const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
                 onClick={action.onClick}
                 sx={{
                   p: 0,
-                  px: 1,
+                  paddingInline: "11px",
                   height: "100%",
-                  // bg: "transparent",
+                  bg: "transparent",
                   borderRadius: 0,
                   margin: 0,
                   display: "flex",
@@ -238,7 +273,7 @@ const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
                 {action.component ? (
                   action.component
                 ) : action.icon ? (
-                  <action.icon size={20} />
+                  <action.icon size={16} color="icon" />
                 ) : null}
               </Button>
             ))}
@@ -252,6 +287,7 @@ const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
               top: 0,
               right: 0,
               height: "100%",
+              border: "1px solid transparent",
               borderTopRightRadius: "radius2",
               borderBottomRightRadius: "radius2",
               overflow: "hidden"
@@ -267,9 +303,9 @@ const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
                 onClick={action.onClick}
                 sx={{
                   p: 0,
-                  px: 1,
+                  paddingInline: "11px",
                   height: "100%",
-                  // bg: "transparent",
+                  bg: "transparent",
                   borderRadius: 0,
                   margin: 0,
                   display: "flex",
@@ -282,7 +318,7 @@ const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
                 {action.component ? (
                   action.component
                 ) : action.icon ? (
-                  <action.icon size={15} />
+                  <action.icon size={16} color="icon" />
                 ) : null}
               </Button>
             ))}

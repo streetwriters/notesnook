@@ -40,6 +40,7 @@ import {
   Chat,
   Email,
   RecoveryCode,
+  CaretLeft,
   CaretRight,
   Question
 } from "../components/icons";
@@ -95,6 +96,7 @@ type MFAFormData = EmailFormData & {
   secondaryMethod?: MFAMethodType;
   phoneNumber?: string;
   password?: string;
+  isCodeSent?: boolean;
 };
 
 type MFAErrorData = {
@@ -298,7 +300,7 @@ function Login(props: BaseAuthComponentProps<"login">) {
             variant="new_anchor"
             onClick={() => navigate("recover", { email: form?.email || "" })}
             sx={{
-              mt: "spacing4",
+              mt: "spacing6",
               fontSize: "body",
               color: "paragraph",
               textDecoration: "none",
@@ -658,8 +660,10 @@ function AccountRecovery(props: BaseAuthComponentProps<"recover">) {
               label={strings.enterEmailAddress()}
               defaultValue={formData ? formData.email : ""}
               autoFocus
+              showError
             />
             <SubmitButton
+              hideError
               loading={options?.loading}
               text={
                 options?.loading
@@ -691,7 +695,7 @@ function getTexts(formData: MFAFormData) {
     sms: {
       subtitle: strings.mfaSmsSubtitle(formData.phoneNumber),
       instructions: strings.mfaSmsInstructions(),
-      selector: strings.mfaSmsSelector(),
+      selector: "I don’t have access to this phone",
       label: strings.enterSixDigitCode()
     },
     recoveryCode: {
@@ -733,6 +737,7 @@ function MFACode(props: BaseAuthComponentProps<"mfa:code">) {
     if (
       !formData ||
       !formData.selectedMethod ||
+      formData.isCodeSent ||
       formData.selectedMethod === "recoveryCode" ||
       formData.selectedMethod === "app"
     )
@@ -767,6 +772,12 @@ function MFACode(props: BaseAuthComponentProps<"mfa:code">) {
       }
       subtitle={texts.subtitle}
       openURL={openURL}
+      onGoBack={() =>
+        navigate("login", {
+          email: formData.email,
+          password: formData.password || ""
+        })
+      }
       onSubmit={async (form) => {
         const code = selectedMethod !== "recoveryCode" ? otpValue : form.code;
         if (!code || code.length < (selectedMethod !== "recoveryCode" ? 6 : 1))
@@ -783,30 +794,32 @@ function MFACode(props: BaseAuthComponentProps<"mfa:code">) {
       {(_, options) => (
         <>
           {selectedMethod !== "recoveryCode" ? (
-            <Flex sx={{ flexDirection: "column", gap: "spacing6" }}>
+            <Flex sx={{ flexDirection: "column", gap: "spacing4" }}>
               <Label
                 sx={{
                   fontFamily: "body",
                   fontSize: "body",
-                  color: "label",
+                  color: "paragraph-secondary",
                   fontWeight: 400
                 }}
               >
                 {strings.confirmationCode()}
               </Label>
-              <OtpInput
-                length={6}
-                value={otpValue}
-                onChange={setOtpValue}
-                autoFocus
-              />
+              <AuthOtpInput value={otpValue} onChange={setOtpValue} />
             </Flex>
           ) : (
-            <AuthField id="code" type="text" label={texts.label} autoFocus />
+            <AuthField
+              id="code"
+              type="text"
+              label={texts.label}
+              autoFocus
+              showError
+            />
           )}
           <SubmitButton
             loading={options?.loading}
             text={options?.loading ? strings.verifying() : strings.submit()}
+            hideError
           />
           <Flex
             sx={{
@@ -993,6 +1006,7 @@ function MFASelector(props: BaseAuthComponentProps<"mfa:select">) {
       title={strings.select2faMethod()}
       subtitle={strings.select2faCodeHelpText()}
       openURL={openURL}
+      onGoBack={() => navigate("mfa:code", { ...formData, isCodeSent: true })}
       onSubmit={async () => {}}
     >
       {MFAMethods.map(
@@ -1015,8 +1029,11 @@ function MFASelector(props: BaseAuthComponentProps<"mfa:select">) {
                 textAlign: "left"
               }}
               onClick={() => {
-                formData.selectedMethod = method.type;
-                navigate("mfa:code", formData);
+                navigate("mfa:code", {
+                  ...formData,
+                  selectedMethod: method.type,
+                  isCodeSent: false
+                });
               }}
             >
               <Flex
@@ -1043,7 +1060,7 @@ function MFASelector(props: BaseAuthComponentProps<"mfa:select">) {
                 <Flex
                   sx={{
                     flexDirection: "column",
-                    gap: "spacing3"
+                    gap: "spacing2"
                   }}
                 >
                   <Text
@@ -1090,6 +1107,7 @@ export type AuthFormContainerProps<
   loadForever?: boolean;
   canSkip?: boolean;
   showAgreement?: boolean;
+  onGoBack?: () => void;
   children?:
     | React.ReactNode
     | ((
@@ -1115,7 +1133,8 @@ export function AuthFormContainer<
     canSkip,
     loadForever,
     openURL,
-    showAgreement
+    showAgreement,
+    onGoBack
   } = props;
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string>();
@@ -1169,6 +1188,18 @@ export function AuthFormContainer<
           mt: 100
         }}
       >
+        {onGoBack && (
+          <Button
+            type="button"
+            variant="new_bordered"
+            data-test-id="auth-go-back"
+            onClick={onGoBack}
+            sx={{ alignSelf: "flex-start", mb: "spacing11" }}
+          >
+            <CaretLeft size={16} />
+            {strings.goBack()}
+          </Button>
+        )}
         <Flex
           sx={{
             mb: "spacing13",
@@ -1226,6 +1257,7 @@ export function AuthFormContainer<
           <Button
             type="button"
             variant="new_bordered"
+            disabled={isSubmitting}
             sx={{ width: "100%", mt: "spacing4" }}
             onClick={async () => {
               const ok = await ConfirmDialog.show({
@@ -1317,43 +1349,37 @@ function SubtitleWithAction(props: SubtitleWithActionProps) {
   );
 }
 
-export function AuthField(props: FieldProps) {
+export function AuthField(props: FieldProps & { showError?: boolean }) {
+  const { showError, ...fieldProps } = props;
+  const { error } = useContext(AuthFormContext);
   return (
-    <Field
-      required
-      {...props}
-      name={props.name || props.id}
-      data-test-id={props["data-test-id"] || props.id}
-      sx={{ mt: 2, width: "100%", gap: "spacing3" }}
-      styles={{
-        label: {
-          fontSize: "body",
-          fontWeight: 400,
-          color: "paragraph-secondary"
-        },
-        input: {
-          color: "paragraph",
-          fontSize: "body",
-          borderRadius: "radius2",
-          outline: 0,
-          bg: "background-secondary",
-          paddingY: "spacing6",
-          paddingX: "spacing4",
-          "::-moz-appearance": "textfield",
-          "::-webkit-inner-spin-button": {
-            "-webkit-appearance": "none"
-          },
-          "::-webkit-outer-spin-button": {
-            "-webkit-appearance": "none"
-          }
-        }
-      }}
-    />
+    <Box
+      className="auth-field"
+      sx={{ width: "100%", ".auth-field + &": { mt: "spacing6" } }}
+    >
+      <Field
+        required
+        {...fieldProps}
+        error={showError ? error : fieldProps.error}
+        name={props.name || props.id}
+        data-test-id={props["data-test-id"] || props.id}
+        sx={{ width: "100%" }}
+      />
+    </Box>
   );
+}
+
+function AuthOtpInput(props: {
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const { error } = useContext(AuthFormContext);
+  return <OtpInput {...props} length={6} error={error} autoFocus />;
 }
 
 type SubmitButtonProps = {
   text: string;
+  hideError?: boolean;
   disabled?: boolean;
   loading?: boolean;
   sx?: Record<string, unknown>;
@@ -1362,7 +1388,9 @@ export function SubmitButton(props: SubmitButtonProps) {
   const { error } = useContext(AuthFormContext);
   return (
     <>
-      <AuthErrorText error={error} sx={{ mt: "spacing4", p: 0 }} />
+      {props.hideError ? null : (
+        <AuthErrorText error={error} sx={{ mt: "spacing4", p: 0 }} />
+      )}
       <Button
         data-test-id="submitButton"
         type="submit"
@@ -1370,13 +1398,12 @@ export function SubmitButton(props: SubmitButtonProps) {
         sx={{
           marginTop: "spacing8",
           width: "100%",
+          ...(props.loading ? { ":disabled": { opacity: 1 } } : {}),
           ...props.sx
         }}
         disabled={props.loading || props.disabled}
       >
-        {props.loading ? (
-          <Loading color="accentForeground" size={15} sx={{ mr: "spacing6" }} />
-        ) : null}
+        {props.loading ? <Loading color="accentForeground" size={16} /> : null}
         {props.text}
       </Button>
     </>
