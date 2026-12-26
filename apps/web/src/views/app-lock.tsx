@@ -38,6 +38,7 @@ import { getDocumentTitle, setDocumentTitle } from "../utils/dom";
 import { CredentialWithoutSecret, useKeyStore } from "../interfaces/key-store";
 import { strings } from "@notesnook/intl";
 import { DialogManager } from "../common/dialog-manager";
+import { setSplashVisible } from "../common/splash";
 
 export default function AppLock(props: PropsWithChildren<unknown>) {
   const credentials = useKeyStore((store) => store.activeCredentials());
@@ -129,6 +130,10 @@ export default function AppLock(props: PropsWithChildren<unknown>) {
     if (isLocked) {
       DialogManager.closeAll();
     }
+  }, [isLocked]);
+
+  useEffect(() => {
+    setSplashVisible(!isLocked);
   }, [isLocked]);
 
   if (isLocked)
