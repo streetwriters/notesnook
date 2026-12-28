@@ -697,7 +697,7 @@ export const useEditorEvents = (
           if (html && isInternalLink(text)) Clipboard.setHTML(html, text);
           else Clipboard.setString(text);
           ToastManager.show({
-            message: strings.linkCopied(),
+            message: strings.copied(),
             type: "success"
           });
           break;
