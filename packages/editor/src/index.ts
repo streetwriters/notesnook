@@ -50,6 +50,7 @@ import BulletList from "./extensions/bullet-list/index.js";
 import { CodeBlock } from "./extensions/code-block/index.js";
 import { Codemark } from "./extensions/code-mark/index.js";
 import { DateTime, DateTimeOptions } from "./extensions/date-time/index.js";
+import { DrawingNode } from "./extensions/drawing/index.js";
 import { EmbedNode } from "./extensions/embed/index.js";
 import FontFamily from "./extensions/font-family/index.js";
 import FontSize from "./extensions/font-size/index.js";
@@ -327,6 +328,7 @@ const useTiptap = (
         }),
         ImageNode.configure({ allowBase64: true }),
         EmbedNode,
+        DrawingNode,
         AttachmentNode.configure({
           types: [
             AttachmentNode.name,

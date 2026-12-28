@@ -41,6 +41,7 @@ export type * from "./extensions/task-list/index.js";
 export type * from "./extensions/task-item/index.js";
 export type * from "./extensions/search-replace/index.js";
 export type * from "./extensions/embed/index.js";
+export type * from "./extensions/drawing/index.js";
 export type * from "./extensions/code-block/index.js";
 export type * from "./extensions/list-item/index.js";
 export type * from "./extensions/outline-list/index.js";
