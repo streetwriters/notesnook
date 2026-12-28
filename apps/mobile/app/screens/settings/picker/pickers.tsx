@@ -36,15 +36,14 @@ import { useUserStore } from "../../../stores/use-user-store";
 import { MenuItemsList } from "../../../utils/menu-items";
 import { verifyUserWithApplock } from "../functions";
 import PaywallSheet from "../../../components/sheets/paywall";
-import {
-  AVAILABLE_LANGUAGES,
-  strings
-} from "@notesnook/intl";
+import { AVAILABLE_LANGUAGES, strings } from "@notesnook/intl";
 import { initLocale } from "../../../common/locale";
 import { isFeatureAvailable } from "@notesnook/common";
 import RNRestart from "react-native-restart";
 import { presentDialog } from "../../../components/dialog/functions";
 import { eCloseSimpleDialog } from "../../../utils/events";
+import { Platform } from "react-native";
+import BackupService from "../../../services/backup";
 
 const DAY_FORMATS = ["short", "long"];
 const DayFormatFormats = {
@@ -312,6 +311,23 @@ export const BackupReminderPicker = createSettingsPicker<
   getItemKey: (item) => item,
   options: ["useroff", "daily", "weekly", "monthly"],
   compareValue: (current, item) => current === item,
+  onVerify: async () => {
+    if (Platform.OS !== "android") return true;
+    let dir;
+    try {
+      dir = await BackupService.checkBackupDirExists();
+    } catch (e) {
+      console.error(e);
+    } finally {
+      if (!dir) {
+        ToastManager.show({
+          heading: strings.noDirectorySelected(),
+          type: "error"
+        });
+      }
+    }
+    return !!dir;
+  },
   requiresVerification: () => {
     return (
       !useSettingStore.getState().settings.encryptedBackup &&
@@ -337,6 +353,23 @@ export const BackupWithAttachmentsReminderPicker = createSettingsPicker({
   getItemKey: (item) => item,
   options: ["never", "weekly", "monthly"] as Settings["fullBackupReminder"][],
   compareValue: (current, item) => current === item,
+  onVerify: async () => {
+    if (Platform.OS !== "android") return true;
+    let dir;
+    try {
+      dir = await BackupService.checkBackupDirExists();
+    } catch (e) {
+      console.error(e);
+    } finally {
+      if (!dir) {
+        ToastManager.show({
+          heading: strings.noDirectorySelected(),
+          type: "error"
+        });
+      }
+    }
+    return !!dir;
+  },
   requiresVerification: () => {
     return (
       !useSettingStore.getState().settings.encryptedBackup &&

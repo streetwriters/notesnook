@@ -96,7 +96,7 @@ async function checkBackupDirExists(reset = false, context = "global") {
 
       presentDialog({
         title: strings.selectBackupDir(),
-        paragraph: desc[0] + " " + desc,
+        paragraph: desc.join(" "),
         positivePress: async () => {
           resolve(await getDirectoryAndroid());
         },
@@ -208,11 +208,13 @@ async function run(
     context
   )) as ScopedStorage.FileType;
 
-  if (!androidBackupDirectory)
+  if (!androidBackupDirectory) {
+    backupRunning = false;
     return {
       error: new Error(strings.backupDirectoryNotSelected()),
       report: false
     };
+  }
 
   let path;
 
