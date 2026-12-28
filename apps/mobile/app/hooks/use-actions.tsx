@@ -75,10 +75,7 @@ import {
 import { deleteItems } from "../utils/functions";
 import { convertNoteToText } from "../utils/note-to-text";
 import { NotesnookModule } from "../utils/notesnook-module";
-import {
-  toggleReminderCompleted,
-  toggleReminderDisabled
-} from "../utils/reminders";
+import { toggleReminderCompleted } from "../utils/reminders";
 import { sleep } from "../utils/time";
 
 import { presentDateTimePicker } from "../components/date-time-picker";
@@ -100,7 +97,6 @@ export type ActionId =
   | "default-notebook"
   | "move-notes"
   | "move-notebook"
-  | "disable-reminder"
   | "mark-complete-reminder"
   | "edit-reminder"
   | "delete-reminder"
@@ -559,24 +555,14 @@ export const useActions = ({
       },
       {
         id: "mark-complete-reminder",
-        title: strings.markAsCompleted(),
+        title: item.completedAt
+          ? "Mark as incomplete"
+          : strings.markAsCompleted(),
         icon: "check",
         hidden: item.mode === "permanent",
-        checked: !!item.completedAt,
         onPress: async () => {
           close();
           await toggleReminderCompleted(item);
-        }
-      },
-      {
-        id: "disable-reminder",
-        title: !item.disabled
-          ? strings.turnOffReminder()
-          : strings.turnOnReminder(),
-        icon: !item.disabled ? "bell-simple-slash" : "bell",
-        onPress: async () => {
-          close();
-          await toggleReminderDisabled(item);
         }
       }
     );

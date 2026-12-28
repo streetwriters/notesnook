@@ -158,6 +158,8 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
     [reminder?.id]
   );
   const [dateError, setDateError] = useState<string>();
+  const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
   const [selectDayError, setSelectDayError] = useState<string>();
   React.useEffect(() => {
     const shortcut = useSettingStore.getState().pendingShortcut;
@@ -276,10 +278,19 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
   }
 
   async function saveReminder() {
+    if (savingRef.current) return;
     try {
       if (!formRef.current.validate()) return;
 
       const mode: Reminder["mode"] = allDay ? "permanent" : reminderMode;
+
+      if (
+        mode !== "permanent" &&
+        ((showDatePicker && !dateSelected) || !timeSelected)
+      ) {
+        setDateError("Please select a date and time");
+        return;
+      }
 
       if (date.getTime() < Date.now() && mode === "once") {
         setDateError(strings.dateError());
@@ -298,6 +309,8 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
 
       if (!date && mode !== "permanent") return;
 
+      savingRef.current = true;
+      setSaving(true);
       date.setSeconds(0, 0);
 
       const reminderId = await db.reminders?.add({
@@ -342,6 +355,9 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
       }
     } catch (e) {
       ToastManager.error(e as Error, undefined);
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
     }
   }
 
@@ -431,8 +447,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
 
           <View
             style={{
-              gap: Spacing.LEVEL_3,
-              flexDirection: frequencyExpanded ? "column" : "column-reverse"
+              gap: Spacing.LEVEL_3
             }}
           >
             {/* Reminder frequency */}
@@ -950,6 +965,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
               paddingVertical: Spacing.LEVEL_2,
               borderRadius: Radius.S
             }}
+            loading={saving}
             onPress={saveReminder}
           />
         </View>

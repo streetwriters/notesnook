@@ -60,7 +60,6 @@ const BOTTOM_BAR_ITEMS: ActionId[] = [
   "duplicate",
   "launcher-shortcut",
   "expiry-date",
-  "disable-reminder",
   "trash"
 ];
 
@@ -81,7 +80,6 @@ const COLUMN_BAR_ITEMS: ActionId[] = [
   "edit-reminder",
   "pin",
   "mark-complete-reminder",
-  "disable-reminder",
   "default-notebook",
   "default-tag",
   "default-homepage",
