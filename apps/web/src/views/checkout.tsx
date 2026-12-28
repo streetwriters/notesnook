@@ -594,7 +594,7 @@ function CheckoutSuccessCard(props: CheckoutSuccessCardProps) {
                   <Text
                     sx={{
                       color: "paragraph",
-                      fontSize: "body",
+                      fontSize: "caption",
                       fontWeight: 400
                     }}
                   >

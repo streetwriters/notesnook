@@ -91,7 +91,11 @@ export const MigrationDialog = DialogManager.register(function MigrationDialog(
           <Flex sx={{ flexDirection: "column", gap: "spacing4" }}>
             <ErrorText
               error={error}
-              sx={{ wordWrap: "normal", overflowWrap: "break-word" }}
+              sx={{
+                wordWrap: "normal",
+                overflowWrap: "break-word",
+                "& > .selectable": { fontSize: "body" }
+              }}
             />
             <Text as="p" variant="body">
               {strings.migrationErrorNotice()[0]}{" "}

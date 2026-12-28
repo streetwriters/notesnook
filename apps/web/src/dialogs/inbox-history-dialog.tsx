@@ -390,7 +390,7 @@ export const InboxHistoryDialog = DialogManager.register(
                 py: "spacing2",
                 bg: "hover",
                 color: "heading",
-                fontSize: "body",
+                fontSize: "heading",
                 fontWeight: 500,
                 borderRadius: "radius2"
               }}

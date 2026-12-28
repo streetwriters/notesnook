@@ -184,7 +184,7 @@ export function SaveRecoveryKey({ recoveryKey }: { recoveryKey?: string }) {
                 userSelect: "text",
                 color: "paragraph",
                 fontWeight: 400,
-                fontSize: "caption"
+                fontSize: "body"
               }}
             >
               {recoveryKey ? recoveryKey : strings.loading()}
