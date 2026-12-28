@@ -109,12 +109,28 @@ export function CodeblockComponent(
           sx={{
             bg: "var(--background-secondary)",
             alignItems: "center",
-            justifyContent: "flex-end",
-            borderTop: "1px solid var(--border-secondary)"
+            borderTop: "1px solid var(--border-secondary)",
+            // Buttons keep their full width; scroll if they don't fit.
+            overflowX: "auto",
+            scrollbarWidth: "none",
+            "&::-webkit-scrollbar": { display: "none" }
           }}
         >
+          {/* Pushes the content to the end without clipping it when scrolling */}
+          <Flex sx={{ flex: 1 }} />
           {caretPosition ? (
-            <Text variant={"subBody"} sx={{ mr: 1, mt: "2px" }}>
+            <Text
+              variant={"subBody"}
+              sx={{
+                mr: 1,
+                mt: "2px",
+                minWidth: 0,
+                flexShrink: 1,
+                whiteSpace: "nowrap",
+                overflow: "hidden",
+                textOverflow: "ellipsis"
+              }}
+            >
               {strings.lineColumn(caretPosition.line, caretPosition.column)}{" "}
               {caretPosition.selected
                 ? `(${strings.selectedCode(caretPosition.selected)})`
@@ -126,7 +142,8 @@ export function CodeblockComponent(
             variant={"icon"}
             sx={{
               p: 1,
-              opacity: "1 !important"
+              opacity: "1 !important",
+              flexShrink: 0
             }}
             title={strings.toggleIndentationMode()}
             disabled={!editor.isEditable}
@@ -148,7 +165,8 @@ export function CodeblockComponent(
             variant={"icon"}
             sx={{
               opacity: "1 !important",
-              p: 1
+              p: 1,
+              flexShrink: 0
             }}
             title={strings.toggleLineWrapping()}
             disabled={!editor.isEditable}
@@ -171,6 +189,7 @@ export function CodeblockComponent(
               opacity: "1 !important",
               p: 1,
               mr: 1,
+              flexShrink: 0,
               bg: isOpen ? "background-selected" : "transparent"
             }}
             disabled={!editor.isEditable}
@@ -193,6 +212,7 @@ export function CodeblockComponent(
                 opacity: "1 !important",
                 p: 1,
                 mr: 1,
+                flexShrink: 0,
                 bg: "transparent"
               }}
               onClick={() => {
