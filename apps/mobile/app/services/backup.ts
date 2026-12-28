@@ -96,7 +96,7 @@ async function checkBackupDirExists(reset = false, context = "global") {
 
       presentDialog({
         title: strings.selectBackupDir(),
-        paragraph: desc[0] + " " + desc,
+        paragraph: desc.join(" "),
         positivePress: async () => {
           resolve(await getDirectoryAndroid());
         },
