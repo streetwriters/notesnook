@@ -3292,5 +3292,10 @@ Continue without attachments?`,
   invalidDiscountCode: () => t`This discount code is invalid or has expired.`,
   toggleLineWrapping: () => t`Toggle line wrapping`,
   wrapOn: () => t`Wrap: on`,
-  wrapOff: () => t`Wrap: off`
+  wrapOff: () => t`Wrap: off`,
+  backupAttachmentsSkipped: (count: number) =>
+    plural(count, {
+      one: "Backup saved, but # attachment could not be included",
+      other: "Backup saved, but # attachments could not be included"
+    })
 };
