@@ -223,8 +223,8 @@ const Tiptap = ({
       openLink: (url) => {
         return globalThis.editorControllers[tab.id]?.openLink(url) || true;
       },
-      copyToClipboard: (text) => {
-        globalThis.editorControllers[tab.id]?.copyToClipboard(text);
+      copyToClipboard: (text, html) => {
+        globalThis.editorControllers[tab.id]?.copyToClipboard(text, html);
       },
       onFocus: () => {
         getContentDiv().classList.remove("searching");

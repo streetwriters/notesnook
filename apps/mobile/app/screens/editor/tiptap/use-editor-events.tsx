@@ -20,7 +20,11 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 /* eslint-disable no-case-declarations */
 /* eslint-disable @typescript-eslint/no-var-requires */
 import { isFeatureAvailable, useAreFeaturesAvailable } from "@notesnook/common";
-import { ItemReference, parseInternalLink } from "@notesnook/core";
+import {
+  ItemReference,
+  isInternalLink,
+  parseInternalLink
+} from "@notesnook/core";
 import type { Attachment } from "@notesnook/editor";
 import { EditorEvents } from "@notesnook/editor-mobile/src/utils/editor-events";
 import { NativeEvents } from "@notesnook/editor-mobile/src/utils/native-events";
@@ -685,7 +689,13 @@ export const useEditorEvents = (
           break;
         }
         case EditorEvents.copyToClipboard: {
-          Clipboard.setString(editorMessage.value as string);
+          const { text, html } = editorMessage.value as {
+            text: string;
+            html?: string;
+          };
+          // code blocks also send html but should stay plain text on mobile
+          if (html && isInternalLink(text)) Clipboard.setHTML(html, text);
+          else Clipboard.setString(text);
           ToastManager.show({
             message: strings.linkCopied(),
             type: "success"
