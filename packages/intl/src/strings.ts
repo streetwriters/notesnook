@@ -3292,5 +3292,7 @@ Continue without attachments?`,
   invalidDiscountCode: () => t`This discount code is invalid or has expired.`,
   toggleLineWrapping: () => t`Toggle line wrapping`,
   wrapOn: () => t`Wrap: on`,
-  wrapOff: () => t`Wrap: off`
+  wrapOff: () => t`Wrap: off`,
+  cantReadFileInFlatpak: (name: string) =>
+    t`Notesnook can't read "${name}". The Flatpak version can't open files dragged or pasted from outside the app. Add it from the editor's + menu > Attachment instead.`
 };
