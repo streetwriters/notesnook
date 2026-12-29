@@ -600,7 +600,7 @@ export async function isFeatureAvailable<TId extends FeatureId>(
 ): Promise<FeatureResult<TId>> {
   const feature = getFeature(id);
   const limit = await getFeatureLimit(feature);
-  const isAllowed = await limit.isAllowed(value || (await feature.used?.()));
+  const isAllowed = await limit.isAllowed(value ?? (await feature.used?.()));
 
   return {
     id,
@@ -634,7 +634,7 @@ export async function areFeaturesAvailable<TIds extends FeatureId[]>(
 
     const feature = getFeature(id);
     const limit = getFeatureLimitFromPlan(feature, plan);
-    const isAllowed = await limit.isAllowed(value || (await feature.used?.()));
+    const isAllowed = await limit.isAllowed(value ?? (await feature.used?.()));
 
     results[id as TIds[number]] = {
       id: id as TIds[number],

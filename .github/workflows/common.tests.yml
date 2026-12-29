@@ -1,0 +1,42 @@
+name: Test @notesnook/common
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "master"
+    paths:
+      - "packages/common/**"
+      # re-run workflow if workflow file changes
+      - ".github/workflows/common.tests.yml"
+  pull_request:
+    branches:
+      - "master"
+    paths:
+      - "packages/common/**"
+      # re-run workflow if workflow file changes
+      - ".github/workflows/common.tests.yml"
+    types:
+      - "ready_for_review"
+      - "opened"
+      - "synchronize"
+      - "reopened"
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node
+        uses: ./.github/actions/setup-node-with-cache
+
+      - name: Install packages
+        run: |
+          npm ci --ignore-scripts --prefer-offline --no-audit
+          npm run bootstrap -- --scope=common
+
+      - name: Run all @notesnook/common tests
+        run: npm run tx @notesnook/common:test
