@@ -23,7 +23,7 @@ export function setSplashStep(step: "decrypting", text: string) {
   if (splash.dataset.step !== step) {
     const fill = splash.querySelector<HTMLElement>(".splash-progress-fill");
     if (fill) {
-      fill.style.width = fill.offsetWidth ? `${fill.offsetWidth}px` : "50%";
+      fill.style.width = fill.offsetWidth ? `${fill.offsetWidth}px` : "61.54%";
       splash.dataset.step = step;
       void fill.offsetWidth;
       fill.style.width = "90%";
