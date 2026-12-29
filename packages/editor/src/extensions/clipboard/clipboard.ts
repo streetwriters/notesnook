@@ -41,7 +41,28 @@ export const Clipboard = Extension.create({
           ),
           transformCopied,
           clipboardTextParser,
-          clipboardTextSerializer
+          clipboardTextSerializer,
+          handleDOMEvents: {
+            // Keyboard clipboards (e.g. Gboard) insert text as an input event
+            // instead of a paste event, so multi-line text bypasses
+            // clipboardTextParser. Route it through pasteText.
+            beforeinput: (view, event) => {
+              const inputEvent = event as InputEvent;
+              if (
+                !view.editable ||
+                !inputEvent.cancelable ||
+                inputEvent.inputType !== "insertText"
+              )
+                return false;
+
+              const text = inputEvent.data;
+              if (!text || !/[\r\n]/.test(text) || /^[\r\n]+$/.test(text))
+                return false;
+
+              inputEvent.preventDefault();
+              return view.pasteText(text);
+            }
+          }
         }
       })
     ];
