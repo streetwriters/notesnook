@@ -98,6 +98,7 @@ function BaseDialog(props: React.PropsWithChildren<DialogProps>) {
           padding: 0,
           overflowY: "hidden",
           border: 0,
+          borderRadius: 0,
           zIndex: 999,
           backgroundColor: "var(--backdrop)"
         },

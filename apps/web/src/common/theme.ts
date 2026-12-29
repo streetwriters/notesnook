@@ -51,7 +51,7 @@ export const THEME_LIGHT: any = {
         placeholder: "#414141",
         separator: "#F0F0F0",
         hover: "#eee",
-        backdrop: "#0000001a",
+        backdrop: "#00000066",
         buttonForeground: "#181818"
       },
       secondary: {
@@ -65,7 +65,7 @@ export const THEME_LIGHT: any = {
         separator: "#E8E8E8",
         placeholder: "#474747",
         hover: "#e1e1e1",
-        backdrop: "#0000001a",
+        backdrop: "#00000066",
         buttonForeground: "#181818"
       },
       tertiary: {
@@ -79,7 +79,7 @@ export const THEME_LIGHT: any = {
         separator: "#E8E8E8",
         placeholder: "#a9a9a9",
         hover: "#eee",
-        backdrop: "#0000001a"
+        backdrop: "#00000066"
       },
       disabled: {
         accent: "#008836",
@@ -92,7 +92,7 @@ export const THEME_LIGHT: any = {
         separator: "#E8E8E8",
         placeholder: "#a9a9a9",
         hover: "#00000010",
-        backdrop: "#0000001a"
+        backdrop: "#00000066"
       },
       selected: {
         accent: "#008836",
@@ -105,7 +105,7 @@ export const THEME_LIGHT: any = {
         separator: "#E8E8E8",
         placeholder: "#a9a9a9",
         hover: "#eee",
-        backdrop: "#0000001a"
+        backdrop: "#00000066"
       },
       error: {
         accent: "#F23E46",
@@ -118,7 +118,7 @@ export const THEME_LIGHT: any = {
         separator: "#E8E8E8",
         placeholder: "#a9a9a9",
         hover: "#DA392D",
-        backdrop: "#0000001a"
+        backdrop: "#00000066"
       },
       success: {
         accent: "#4F8A10",
@@ -131,7 +131,7 @@ export const THEME_LIGHT: any = {
         separator: "#E8E8E8",
         placeholder: "#a9a9a9",
         hover: "#00000010",
-        backdrop: "#0000001a"
+        backdrop: "#00000066"
       }
     },
     statusBar: {
