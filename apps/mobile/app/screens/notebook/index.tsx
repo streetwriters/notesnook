@@ -204,7 +204,8 @@ const NotebookScreen = ({ route, navigation }: NavigationProps<"Notebook">) => {
             ) : undefined
           }
           placeholder={{
-            title: notebook?.title || "",
+            title: strings.notePlaceholder.title(),
+            illustration: "file-text",
             paragraph: strings.notesEmpty(),
             button: strings.addFirstNote(),
             action: openEditor,
@@ -235,16 +236,18 @@ const NotebookScreen = ({ route, navigation }: NavigationProps<"Notebook">) => {
             paddingBottom: Spacing.LEVEL_1_10
           }}
         />
-        <FloatingButton
-          onPress={openEditor}
-          alwaysVisible
-          style={{
-            position: "relative",
-            paddingTop: Spacing.LEVEL_1_10,
-            right: 0,
-            bottom: 0
-          }}
-        />
+        {notes?.placeholders.length ? (
+          <FloatingButton
+            onPress={openEditor}
+            alwaysVisible
+            style={{
+              position: "relative",
+              paddingTop: Spacing.LEVEL_1_10,
+              right: 0,
+              bottom: 0
+            }}
+          />
+        ) : null}
       </View>
       <SelectionHeader
         id={route.params?.id}
