@@ -42,6 +42,7 @@ import { AnnouncementDialog } from "./dialogs/announcement-dialog";
 import { logger } from "./utils/logger";
 import { showToast } from "./utils/toast";
 import { strings } from "@notesnook/intl";
+import { initNoteLinks } from "./navigation/note-link";
 
 export default function AppEffects() {
   const refreshNavItems = useStore((store) => store.refreshNavItems);
@@ -64,6 +65,7 @@ export default function AppEffects() {
 
       (async function () {
         await initEditorStore();
+        const startupLinkNoteId = initNoteLinks();
         await attachDesktopListeners();
         await resetFeatures();
         await refreshNavItems();
@@ -72,6 +74,12 @@ export default function AppEffects() {
         // await resetNotices();
 
         await FeatureDialog.show({ featureName: "highlights" });
+        // on mobile the dialog returns focus to the list, hiding the editor
+        if (
+          startupLinkNoteId &&
+          useEditorStore.getState().isNoteOpen(startupLinkNoteId)
+        )
+          AppEventManager.publish(AppEvents.toggleEditor, true);
         await scheduleBackups();
         await scheduleFullBackups();
         await scheduleExpiredNotesDeletion();
