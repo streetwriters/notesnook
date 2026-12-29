@@ -20,22 +20,25 @@ import { LegendList } from "@legendapp/list";
 import { Note, VirtualizedGrouping } from "@notesnook/core";
 import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { db } from "../../common/database";
+import { FontSizes } from "../../common/design/font";
 import { Radius, Spacing } from "../../common/design/spacing";
 import { Header } from "../../components/header";
-import LinkNote from "../../components/sheets/link-note";
 import Input from "../../components/ui/input";
 import { Pressable } from "../../components/ui/pressable";
-import LineSeparator from "../../components/ui/seperator/line-separator";
-import { TimeSince } from "../../components/ui/time-since";
 import Heading from "../../components/ui/typography/heading";
 import { useDBItem } from "../../hooks/use-db-item";
+import { useNavigationFocus } from "../../hooks/use-navigation-focus";
 import Navigation, { NavigationProps } from "../../services/navigation";
 import { AppFontSize } from "../../utils/size";
 import { editorController } from "../editor/tiptap/utils";
+import { resolvedLinkRequests } from "../link-options/resolved-requests";
+
+// paddingVertical LEVEL_2 * 2 + title line height (FontSizes.MD * 1.2) + 1px border
+const ROW_HEIGHT = Spacing.LEVEL_2 * 2 + FontSizes.MD * 1.2 + 1;
 
 const NoteReferenceItem = ({
   id,
@@ -50,21 +53,18 @@ const NoteReferenceItem = ({
   const [item] = useDBItem(id, "note", items);
 
   if (!item) {
-    return <View style={{ height: 72, marginBottom: Spacing.LEVEL_2 }} />;
+    return <View style={{ height: ROW_HEIGHT }} />;
   }
 
   return (
     <Pressable
       style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: Spacing.LEVEL_2,
-        borderWidth: 1,
-        borderColor: colors.secondary.border,
-        borderRadius: Radius.S,
-        paddingHorizontal: Spacing.LEVEL_3,
-        paddingVertical: Spacing.LEVEL_3,
-        marginBottom: Spacing.LEVEL_2
+        paddingVertical: Spacing.LEVEL_2,
+        alignItems: "flex-start",
+        justifyContent: "center",
+        borderRadius: 0,
+        borderBottomWidth: 1,
+        borderBottomColor: colors.primary.border
       }}
       onPress={() => {
         onSelectNote(item);
@@ -72,19 +72,14 @@ const NoteReferenceItem = ({
       type="plain"
       customSelectedColor={colors.primary.shade}
     >
-      <View style={{ flex: 1, gap: Spacing.LEVEL_0 }}>
-        <Heading fontSize="MD" color={colors.primary.heading}>
-          {item.title}
-        </Heading>
-        <TimeSince
-          time={item.dateEdited}
-          updateFrequency={60000}
-          style={{
-            fontSize: AppFontSize.xs,
-            color: colors.secondary.paragraph
-          }}
-        />
-      </View>
+      <Heading
+        fontSize="MD"
+        lineHeight="120%"
+        numberOfLines={1}
+        color={colors.primary.heading}
+      >
+        {item.title}
+      </Heading>
     </Pressable>
   );
 };
@@ -92,8 +87,8 @@ const NoteReferenceItem = ({
 const AddReference = (props: NavigationProps<"AddReference">) => {
   const { resolverId } = props.route.params;
   const { colors } = useThemeColors();
+  useNavigationFocus(props.navigation, { focusOnInit: true });
   const [notes, setNotes] = useState<VirtualizedGrouping<Note>>();
-  const didCreateLink = useRef(false);
 
   useEffect(() => {
     db.notes.all.sorted(db.settings.getGroupOptions("notes")).then((notes) => {
@@ -103,11 +98,10 @@ const AddReference = (props: NavigationProps<"AddReference">) => {
 
   useEffect(() => {
     return () => {
-      if (!didCreateLink.current) {
-        editorController.current?.commands.dismissCreateInternalLinkRequest(
-          resolverId
-        );
-      }
+      if (resolvedLinkRequests.delete(resolverId)) return;
+      editorController.current?.commands.dismissCreateInternalLinkRequest(
+        resolverId
+      );
     };
   }, [resolverId]);
 
@@ -120,10 +114,7 @@ const AddReference = (props: NavigationProps<"AddReference">) => {
   };
 
   const onSelectNote = (note: Note) => {
-    LinkNote.present(note, resolverId, () => {
-      didCreateLink.current = true;
-      Navigation.goBack();
-    });
+    Navigation.push("LinkOptions", { note, resolverId });
   };
 
   return (
@@ -143,28 +134,32 @@ const AddReference = (props: NavigationProps<"AddReference">) => {
           flex: 1,
           paddingHorizontal: Spacing.LEVEL_3,
           paddingTop: Spacing.LEVEL_3,
-          gap: Spacing.LEVEL_3
+          gap: Spacing.LEVEL_2
         }}
       >
         <Input
           placeholder={strings.searchNoteToLinkPlaceholder()}
-          containerStyle={{ width: "100%" }}
+          containerStyle={{
+            width: "100%",
+            borderWidth: 0,
+            borderRadius: Radius.S_2
+          }}
           marginBottom={0}
           onChangeText={onSearch}
           button={{
             icon: "search",
             iconFamily: "notesnook",
             color: colors.secondary.icon,
+            size: AppFontSize.md,
+            padding: Spacing.LEVEL_0,
             onPress: () => {}
           }}
         />
 
-        <LineSeparator />
-
         <LegendList
           data={notes?.placeholders || []}
           extraData={notes}
-          estimatedItemSize={72}
+          estimatedItemSize={ROW_HEIGHT}
           keyboardShouldPersistTaps="handled"
           renderItem={({ index }) => (
             <NoteReferenceItem

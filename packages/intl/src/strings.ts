@@ -3575,6 +3575,7 @@ Continue without attachments?`,
   linkNote: () => t`Link note`,
   entireNote: () => t`Entire Note`,
   linkOptions: () => t`Link options`,
+  linkToSection: () => t`Link to a section`,
   selectedNoteLabel: () => t`Selected note`,
   linkOptionsDesc: () =>
     t`You can link the entire note or specific parts like paragraphs.`,

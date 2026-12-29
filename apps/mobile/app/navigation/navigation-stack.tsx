@@ -309,6 +309,7 @@ let References: any = null;
 let NoteHistory: any = null;
 let NotePreview: any = null;
 let AddReference: any = null;
+let LinkOptions: any = null;
 export const RootNavigation = () => {
   const introCompleted = useSettingStore(
     (state) => state.settings.introCompleted
@@ -557,6 +558,15 @@ export const RootNavigation = () => {
             AddReference =
               AddReference || require("../screens/add-reference").default;
             return AddReference;
+          }}
+        />
+
+        <RootStack.Screen
+          name="LinkOptions"
+          getComponent={() => {
+            LinkOptions =
+              LinkOptions || require("../screens/link-options").default;
+            return LinkOptions;
           }}
         />
       </RootStack.Navigator>
