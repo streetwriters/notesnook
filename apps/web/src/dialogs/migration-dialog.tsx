@@ -45,6 +45,7 @@ export const MigrationDialog = DialogManager.register(function MigrationDialog(
     setIsProcessing(true);
 
     await createBackup();
+    setError(undefined);
 
     await TaskManager.startTask({
       type: "modal",
@@ -126,9 +127,7 @@ export const MigrationDialog = DialogManager.register(function MigrationDialog(
                 overflowWrap: "break-word"
               }}
             >
-              {error.name}: {error.message}
-              <br />
-              {error.stack}
+              {error.message}
             </Text>
           </Flex>
           <Text

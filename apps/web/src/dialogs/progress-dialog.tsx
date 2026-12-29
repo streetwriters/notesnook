@@ -55,6 +55,7 @@ export const ProgressDialog = DialogManager.register(function ProgressDialog<T>(
     <Dialog
       isOpen={true}
       testId="progress-dialog"
+      width="460px"
       title={props.title}
       description={props.subtitle}
       onClose={() => {}}
@@ -79,7 +80,12 @@ export const ProgressDialog = DialogManager.register(function ProgressDialog<T>(
           </Text>
           <Box>
             <Box
-              sx={{ width: "100%", bg: "background-secondary", mb: "spacing3" }}
+              sx={{
+                width: "100%",
+                bg: "background-secondary",
+                borderRadius: "150px",
+                mb: "spacing3"
+              }}
             >
               <Box
                 sx={{
