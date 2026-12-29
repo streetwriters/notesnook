@@ -5,11 +5,11 @@
 	<key>provisioningProfiles</key>
 	<dict>
 		<key>org.streetwriters.notesnook</key>
-		<string>Notesnook 2026</string>
+		<string>Notesnook_2027</string>
         <key>org.streetwriters.notesnook.notewidget</key>
-		<string>Notesnook Note Widget 2026</string>
+		<string>Notesnook_Widget_2027</string>
         <key>org.streetwriters.notesnook.share</key>
-		<string>Notesnook Share 2026</string>
+		<string>Notesnook_Share_2027</string>
 	</dict>
 </dict>
 </plist>
