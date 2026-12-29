@@ -61,7 +61,7 @@ msgstr "{amount}% Rabatt in {country}"
 msgid "{count, plural, one {# column} other {# columns}}"
 msgstr "{count, plural, one {# Spalte} other {# Spalten}}"
 
-#: src/strings.ts:3732
+#: src/strings.ts:3733
 msgid "{count, plural, one {# day of every month} other {# days of every month}}"
 msgstr ""
 
@@ -500,7 +500,7 @@ msgstr "{count, plural, one {Tag bearbeitet} other {# Tags bearbeitet}}"
 msgid "{count, plural, one {tag, your favorite} other {tags, your favorites}}"
 msgstr "{count, plural, one {Tag, dein Favorit} other {Tags, deine Favoriten}}"
 
-#: src/strings.ts:3800
+#: src/strings.ts:3801
 msgid "{count, plural, one {The selected notebook will be moved to trash. You can restore it later.} other {The selected notebooks will be moved to trash. You can restore them later.}}"
 msgstr ""
 
@@ -604,7 +604,7 @@ msgstr "{mode, select, create {App-Sperre {keyboardType} erstellen} change {App-
 msgid "{mode, select, day {Daily} week {Weekly} month {Monthly} year {Yearly} other {Unknown mode}}"
 msgstr "{mode, select, day {Täglich} week {Wöchentlich} month {Monatlich} year {Jährlich} other {Unbekannter Modus}}"
 
-#: src/strings.ts:3589
+#: src/strings.ts:3590
 msgid "{mode, select, once {The reminder will occur once.} day {The reminder will occur daily.} week {Custom schedule active} month {Custom schedule active} year {The reminder will repeat every year.} other {}}"
 msgstr ""
 
@@ -776,7 +776,7 @@ msgstr "100% deins."
 msgid "12-hour"
 msgstr "12 Stunden"
 
-#: src/strings.ts:3677
+#: src/strings.ts:3678
 msgid "14-day money back guarantee"
 msgstr ""
 
@@ -888,7 +888,7 @@ msgstr "Aktivieren"
 msgid "Active"
 msgstr "Aktiv"
 
-#: src/strings.ts:3722
+#: src/strings.ts:3723
 msgid "Active Membership"
 msgstr ""
 
@@ -936,7 +936,7 @@ msgstr "Rabatt hinzufügen"
 msgid "Add image"
 msgstr "Bild hinzufügen"
 
-#: src/strings.ts:3585
+#: src/strings.ts:3586
 msgid "Add Link"
 msgstr ""
 
@@ -964,7 +964,7 @@ msgstr "Notizen hinzufügen"
 msgid "Add shortcut"
 msgstr "Verknüpfung hinzufügen"
 
-#: src/strings.ts:3613
+#: src/strings.ts:3614
 msgid "Add some details..."
 msgstr ""
 
@@ -1009,7 +1009,7 @@ msgstr "Fügen Sie Ihre erste Notiz hinzu"
 msgid "Adjust the line height of the editor"
 msgstr "Zeilenhöhe des Editors anpassen"
 
-#: src/strings.ts:3600
+#: src/strings.ts:3601
 msgid "Adjusts to last day in shorter months"
 msgstr ""
 
@@ -1025,7 +1025,7 @@ msgstr ""
 msgid "Advanced settings"
 msgstr ""
 
-#: src/strings.ts:3714
+#: src/strings.ts:3715
 msgid "AES-256 Zero Knowledge"
 msgstr ""
 
@@ -1033,7 +1033,7 @@ msgstr ""
 msgid "After {days} day free trial"
 msgstr "Nach {days}-tägiger kostenloser Testversion"
 
-#: src/strings.ts:3794
+#: src/strings.ts:3795
 msgid "After putting the above code in authenticator app, the app will display a code that you can enter below."
 msgstr ""
 
@@ -1041,7 +1041,7 @@ msgstr ""
 msgid "After scanning the QR code image, the app will display a code that you can enter below."
 msgstr "Nach dem Scannen des QR-Codes zeigt die App einen Code an, den Sie unten eingeben können."
 
-#: src/strings.ts:3610
+#: src/strings.ts:3611
 msgid "Alert mode"
 msgstr ""
 
@@ -1117,7 +1117,7 @@ msgstr "Alle Kernfunktionen, ohne unnötigen Ballast."
 msgid "All the data in your account will be overwritten with the data in the backup file. There is no way to reverse this action."
 msgstr ""
 
-#: src/strings.ts:3650
+#: src/strings.ts:3651
 msgid "All the deleted items will be shown here."
 msgstr ""
 
@@ -1141,7 +1141,7 @@ msgstr "Alle Werkzeuge in dieser Gruppe werden aus der Symbolleiste entfernt."
 msgid "All your backups are stored in 'Phone Storage/Notesnook/backups/' folder"
 msgstr "Alle Ihre Sicherungen werden im Ordner 'Phone Storage/Notesnook/backups/' gespeichert"
 
-#: src/strings.ts:3608
+#: src/strings.ts:3609
 msgid "All-day reminder"
 msgstr ""
 
@@ -1157,11 +1157,11 @@ msgstr ""
 msgid "Amount"
 msgstr "Betrag"
 
-#: src/strings.ts:3634
+#: src/strings.ts:3635
 msgid "An error occured"
 msgstr ""
 
-#: src/strings.ts:3636
+#: src/strings.ts:3637
 msgid "An error occured during sync. please try again in a moment."
 msgstr ""
 
@@ -1278,7 +1278,7 @@ msgstr "Als dunkles Design angewendet"
 msgid "Applied as light theme"
 msgstr "Als helles Design angewendet"
 
-#: src/strings.ts:3725
+#: src/strings.ts:3726
 msgid "Apply"
 msgstr ""
 
@@ -1578,7 +1578,7 @@ msgstr "Verfügbar für iOS"
 msgid "Available on iOS & Android"
 msgstr "Verfügbar für iOS und Android"
 
-#: src/strings.ts:3783
+#: src/strings.ts:3784
 msgid "Awarded"
 msgstr ""
 
@@ -1782,7 +1782,7 @@ msgstr "Fett"
 msgid "Both public and private keys are required"
 msgstr "Sowohl öffentliche als auch private Schlüssel sind erforderlich"
 
-#: src/strings.ts:3792
+#: src/strings.ts:3793
 msgid "Bug fixes and performance improvements"
 msgstr ""
 
@@ -1798,7 +1798,7 @@ msgstr "Aufzählungsliste"
 msgid "Bulletproof encryption"
 msgstr "Kugelsichere Verschlüsselung"
 
-#: src/strings.ts:3644
+#: src/strings.ts:3645
 msgid "button in the sidebar to get started."
 msgstr ""
 
@@ -1838,7 +1838,7 @@ msgstr "Abbrechen"
 msgid "Cancel anytime"
 msgstr ""
 
-#: src/strings.ts:3684
+#: src/strings.ts:3685
 msgid "Cancel anytime, hassle-free"
 msgstr ""
 
@@ -1926,7 +1926,7 @@ msgstr "Ändern Sie App-Designs passend zu Ihrem Stil. Benutzerdefinierte Themes
 msgid "Change backup location"
 msgstr ""
 
-#: src/strings.ts:3616
+#: src/strings.ts:3617
 msgid "Change created date"
 msgstr ""
 
@@ -1974,7 +1974,7 @@ msgstr ""
 msgid "Change proxy"
 msgstr "Proxy ändern"
 
-#: src/strings.ts:3805
+#: src/strings.ts:3806
 msgid "Change server"
 msgstr ""
 
@@ -2002,7 +2002,7 @@ msgstr "Ändern Sie Ihre primäre Zwei-Faktor-Authentifizierungsmethode"
 msgid "Change your subscription plan."
 msgstr "Ändern Sie Ihren Abonnementplan."
 
-#: src/strings.ts:3629
+#: src/strings.ts:3630
 msgid "Changes from other devices won't be updated in the editor in real-time."
 msgstr "Änderungen von anderen Geräten werden im Editor nicht in Echtzeit aktualisiert."
 
@@ -2050,11 +2050,11 @@ msgstr "Schauen Sie sich unsere Schritt-für-Schritt-Anleitung an:"
 msgid "Check roadmap"
 msgstr "Roadmap ansehen"
 
-#: src/strings.ts:3662
+#: src/strings.ts:3663
 msgid "Check your email"
 msgstr ""
 
-#: src/strings.ts:3663
+#: src/strings.ts:3664
 msgid "Check your phone"
 msgstr ""
 
@@ -2102,7 +2102,7 @@ msgstr ""
 msgid "Choose a block to insert"
 msgstr "Wählen Sie einen Block zum Einfügen"
 
-#: src/strings.ts:3698
+#: src/strings.ts:3699
 msgid "Choose a plan that fits your workflow and keep your notes secure across every device."
 msgstr ""
 
@@ -2146,15 +2146,15 @@ msgstr "Wählen Sie, wie die Uhrzeit in der App angezeigt wird"
 msgid "Choose how you want to set up your Inbox PGP keys:"
 msgstr "Wählen Sie, wie Sie Ihre PGP-Schlüssel für den Posteingang einrichten möchten:"
 
-#: src/strings.ts:3602
+#: src/strings.ts:3603
 msgid "Choose the day you want to be reminded."
 msgstr ""
 
-#: src/strings.ts:3681
+#: src/strings.ts:3682
 msgid "Choose the plan that fits your workflow and unlock features for secure note taking. Compare storage, syncing, privacy, and productivity features to find the experience"
 msgstr ""
 
-#: src/strings.ts:3603
+#: src/strings.ts:3604
 msgid "Choose the time you want to be reminded."
 msgstr ""
 
@@ -2166,7 +2166,7 @@ msgstr "Wählen Sie, welcher Tag als erster Wochentag angezeigt wird"
 msgid "Choose where to save your backups"
 msgstr "Wählen Sie, wo Ihre Sicherungen gespeichert werden"
 
-#: src/strings.ts:3707
+#: src/strings.ts:3708
 msgid "Choose your plan"
 msgstr ""
 
@@ -2279,7 +2279,7 @@ msgstr "Hier klicken"
 msgid "Click here to directly claim the promotion."
 msgstr "Klicken Sie hier, um die Aktion direkt einzulösen."
 
-#: src/strings.ts:3643
+#: src/strings.ts:3644
 msgid "Click the"
 msgstr ""
 
@@ -2355,7 +2355,7 @@ msgstr "Rechts davon schließen"
 msgid "cloud storage"
 msgstr ""
 
-#: src/strings.ts:3712
+#: src/strings.ts:3713
 msgid "Cloud Storage"
 msgstr ""
 
@@ -2371,7 +2371,7 @@ msgstr "Code"
 msgid "Code block"
 msgstr "Codeblock"
 
-#: src/strings.ts:3619
+#: src/strings.ts:3620
 msgid "Code copied"
 msgstr ""
 
@@ -2432,7 +2432,7 @@ msgstr "Spalteneigenschaften"
 msgid "Columns"
 msgstr "Spalten"
 
-#: src/strings.ts:3757
+#: src/strings.ts:3758
 msgid "Command"
 msgstr ""
 
@@ -2452,7 +2452,7 @@ msgstr "Alle Pläne vergleichen"
 msgid "Compare Plans"
 msgstr ""
 
-#: src/strings.ts:3710
+#: src/strings.ts:3711
 msgid "Complete"
 msgstr ""
 
@@ -2533,7 +2533,7 @@ msgstr "Tarifwechsel bestätigen"
 msgid "Confirm your email to sync notes"
 msgstr ""
 
-#: src/strings.ts:3664
+#: src/strings.ts:3665
 msgid "Confirmation code"
 msgstr ""
 
@@ -2561,7 +2561,7 @@ msgstr "Verbindung zu allen Servern erfolgreich hergestellt."
 msgid "Consolidating network sync logs..."
 msgstr ""
 
-#: src/strings.ts:3711
+#: src/strings.ts:3712
 msgid "Contact"
 msgstr ""
 
@@ -2626,11 +2626,11 @@ msgstr "Protokolle kopieren"
 msgid "Copy note"
 msgstr "Notiz kopieren"
 
-#: src/strings.ts:3740
+#: src/strings.ts:3741
 msgid "Copy note link"
 msgstr ""
 
-#: src/strings.ts:3766
+#: src/strings.ts:3767
 msgid "Copy the recovery key to your clipboard"
 msgstr ""
 
@@ -2674,7 +2674,7 @@ msgstr "Notiz konnte nicht in {format} konvertiert werden."
 msgid "Could not create backup"
 msgstr "Sicherung konnte nicht erstellt werden"
 
-#: src/strings.ts:3774
+#: src/strings.ts:3775
 msgid "Could not open email app"
 msgstr ""
 
@@ -2742,7 +2742,7 @@ msgstr "Erstellen Sie ein Tag, um zusammengehörige Notizen zu gruppieren."
 msgid "Create account"
 msgstr "Konto erstellen"
 
-#: src/strings.ts:3660
+#: src/strings.ts:3661
 msgid "Create an account"
 msgstr ""
 
@@ -2766,7 +2766,7 @@ msgstr ""
 msgid "Create notebook"
 msgstr ""
 
-#: src/strings.ts:3614
+#: src/strings.ts:3615
 msgid "Create Reminder"
 msgstr ""
 
@@ -2790,7 +2790,7 @@ msgstr ""
 msgid "Create your first api key to get started."
 msgstr "Erstellen Sie Ihren ersten API-Schlüssel, um loszulegen."
 
-#: src/strings.ts:3641
+#: src/strings.ts:3642
 msgid "Create your first note."
 msgstr ""
 
@@ -2957,7 +2957,7 @@ msgstr "Dunkel"
 msgid "Dark mode"
 msgstr "Dunkelmodus"
 
-#: src/strings.ts:3778
+#: src/strings.ts:3779
 msgid "Dark Mode"
 msgstr ""
 
@@ -3230,7 +3230,7 @@ msgstr "Desktop-Integration"
 msgid "Details"
 msgstr "Details"
 
-#: src/strings.ts:3715
+#: src/strings.ts:3716
 msgid "Device Sync"
 msgstr ""
 
@@ -3238,7 +3238,7 @@ msgstr ""
 msgid "Did you save recovery key?"
 msgstr "Haben Sie den Wiederherstellungsschlüssel gespeichert?"
 
-#: src/strings.ts:3666
+#: src/strings.ts:3667
 msgid "Didn't receive code?"
 msgstr ""
 
@@ -3246,7 +3246,7 @@ msgstr ""
 msgid "Disable"
 msgstr "Deaktivieren"
 
-#: src/strings.ts:3624
+#: src/strings.ts:3625
 msgid "Disable auto sync"
 msgstr "Automatische Synchronisierung deaktivieren"
 
@@ -3259,11 +3259,11 @@ msgstr "Editor-Ränder deaktivieren"
 msgid "Disable Inbox API"
 msgstr "Posteingangs-API deaktivieren"
 
-#: src/strings.ts:3627
+#: src/strings.ts:3628
 msgid "Disable realtime sync"
 msgstr "Echtzeitsynchronisierung deaktivieren"
 
-#: src/strings.ts:3630
+#: src/strings.ts:3631
 msgid "Disable sync"
 msgstr "Synchronisierung deaktivieren"
 
@@ -3400,7 +3400,7 @@ msgstr "Auf dem Desktop herunterladen"
 msgid "Download successful"
 msgstr "Download erfolgreich"
 
-#: src/strings.ts:3739
+#: src/strings.ts:3740
 msgid "Download text file"
 msgstr ""
 
@@ -3408,7 +3408,7 @@ msgstr ""
 msgid "Download update"
 msgstr "Update herunterladen"
 
-#: src/strings.ts:3738
+#: src/strings.ts:3739
 msgid "Downloaded!"
 msgstr ""
 
@@ -3468,15 +3468,15 @@ msgstr "Heute fällig"
 msgid "Duplicate"
 msgstr "Duplizieren"
 
-#: src/strings.ts:3777
+#: src/strings.ts:3778
 msgid "e.g. journal"
 msgstr ""
 
-#: src/strings.ts:3780
+#: src/strings.ts:3781
 msgid "e.g. My Notebook"
 msgstr ""
 
-#: src/strings.ts:3781
+#: src/strings.ts:3782
 msgid "e.g. This is My Notebook"
 msgstr ""
 
@@ -3653,7 +3653,7 @@ msgstr "Verschlüsselt, privat, sicher."
 msgid "Encrypting"
 msgstr "Wird verschlüsselt"
 
-#: src/strings.ts:3713
+#: src/strings.ts:3714
 msgid "Encryption"
 msgstr ""
 
@@ -3669,11 +3669,11 @@ msgstr ""
 msgid "End-to-end encryption (XChaCha20)"
 msgstr ""
 
-#: src/strings.ts:3784
+#: src/strings.ts:3785
 msgid "Ends {date}"
 msgstr ""
 
-#: src/strings.ts:3700
+#: src/strings.ts:3701
 msgid "Enjoy powerful privacy-focused features designed for distraction-free writing and organization."
 msgstr ""
 
@@ -3713,7 +3713,7 @@ msgstr ""
 msgid "Enter code from authenticator app"
 msgstr "Code aus der Authentifizierungs-App eingeben"
 
-#: src/strings.ts:3724
+#: src/strings.ts:3725
 msgid "Enter coupon code"
 msgstr ""
 
@@ -3741,7 +3741,7 @@ msgstr "Vollständigen Namen eingeben"
 msgid "Enter fullscreen"
 msgstr "Vollbild aktivieren"
 
-#: src/strings.ts:3763
+#: src/strings.ts:3764
 msgid "Enter gift code"
 msgstr ""
 
@@ -3769,7 +3769,7 @@ msgstr "Passwort eingeben"
 msgid "Enter pin or password to enable app lock."
 msgstr "Geben Sie eine PIN oder ein Passwort ein, um die App-Sperre zu aktivieren."
 
-#: src/strings.ts:3764
+#: src/strings.ts:3765
 msgid "Enter proxy URL"
 msgstr ""
 
@@ -3793,7 +3793,7 @@ msgstr ""
 msgid "Enter the gift code to redeem your subscription."
 msgstr "Geben Sie den Gutscheincode ein, um Ihr Abo einzulösen."
 
-#: src/strings.ts:3730
+#: src/strings.ts:3731
 msgid "Enter time"
 msgstr ""
 
@@ -3805,7 +3805,7 @@ msgstr "Titel eingeben"
 msgid "Enter title of tag"
 msgstr "Tag-Titel eingeben"
 
-#: src/strings.ts:3620
+#: src/strings.ts:3621
 msgid "Enter vault password"
 msgstr ""
 
@@ -4127,11 +4127,11 @@ msgstr "Design konnte nicht installiert werden."
 msgid "Failed to load API keys. Please try again."
 msgstr "API-Schlüssel konnten nicht geladen werden. Bitte versuchen Sie es erneut."
 
-#: src/strings.ts:3789
+#: src/strings.ts:3790
 msgid "Failed to load history preview"
 msgstr ""
 
-#: src/strings.ts:3640
+#: src/strings.ts:3641
 msgid "Failed to load monograph. Please try again."
 msgstr ""
 
@@ -4284,7 +4284,7 @@ msgstr "Tags filtern..."
 msgid "Final step, make the payment."
 msgstr "Letzter Schritt, führen Sie die Zahlung durch."
 
-#: src/strings.ts:3679
+#: src/strings.ts:3680
 msgid "Find answers to common questions about Notesnook, including features, syncing, privacy, and more. Learn more about how the app works and get clarity."
 msgstr ""
 
@@ -4423,7 +4423,7 @@ msgid "Found {count} notes"
 msgstr "{count} Notizen gefunden"
 
 #: src/strings.ts:3068
-#: src/strings.ts:3782
+#: src/strings.ts:3783
 msgid "Free"
 msgstr "Kostenlos"
 
@@ -4500,7 +4500,7 @@ msgstr "Zu 100 % lokal auf Ihrem Gerät generiert."
 msgid "Generating..."
 msgstr "Wird generiert..."
 
-#: src/strings.ts:3788
+#: src/strings.ts:3789
 msgid "Get exclusive discounts from our trusted partners who share our commitment to privacy and user freedom."
 msgstr ""
 
@@ -4584,7 +4584,7 @@ msgstr "Im Tab vorwärts"
 msgid "Go to #{tag}"
 msgstr "Gehe zu #{tag}"
 
-#: src/strings.ts:3675
+#: src/strings.ts:3676
 msgid "Go to login"
 msgstr ""
 
@@ -4632,11 +4632,11 @@ msgstr "Gruppe erfolgreich hinzugefügt"
 msgid "Group by"
 msgstr "Gruppieren nach"
 
-#: src/strings.ts:3638
+#: src/strings.ts:3639
 msgid "Group created"
 msgstr ""
 
-#: src/strings.ts:3639
+#: src/strings.ts:3640
 msgid "Group deleted"
 msgstr ""
 
@@ -4841,7 +4841,7 @@ msgstr ""
 "Falls Sie keine E-Mail von uns erhalten haben oder der Bestätigungslink nicht\n"
 "            funktioniert,"
 
-#: src/strings.ts:3694
+#: src/strings.ts:3695
 msgid "If you're not satisfied, you can request a refund by contacting our support team within 14 days of your purchase, subject to our refund policy."
 msgstr ""
 
@@ -5195,7 +5195,7 @@ msgstr "Halten Sie Ihre Daten sicher"
 msgid "Keep your notes updated automatically"
 msgstr ""
 
-#: src/strings.ts:3652
+#: src/strings.ts:3653
 msgid "Keep your workspace clean by archiving old notes."
 msgstr ""
 
@@ -5247,7 +5247,7 @@ msgstr ""
 msgid "Last partial backup: {date}"
 msgstr ""
 
-#: src/strings.ts:3770
+#: src/strings.ts:3771
 msgid "Last synced"
 msgstr ""
 
@@ -5324,7 +5324,7 @@ msgstr "Listenelement ausrücken"
 msgid "Light"
 msgstr "Hell"
 
-#: src/strings.ts:3779
+#: src/strings.ts:3780
 msgid "Light Mode"
 msgstr ""
 
@@ -5344,7 +5344,7 @@ msgstr "Zeilenabstand geändert"
 msgid "Link"
 msgstr "Link"
 
-#: src/strings.ts:3586
+#: src/strings.ts:3587
 msgid "Link added"
 msgstr ""
 
@@ -5352,7 +5352,7 @@ msgstr ""
 msgid "Link copied"
 msgstr "Link kopiert"
 
-#: src/strings.ts:3581
+#: src/strings.ts:3582
 msgid "Link entire note"
 msgstr ""
 
@@ -5376,6 +5376,10 @@ msgstr "Link-Einstellungen"
 msgid "Link text"
 msgstr "Linktext"
 
+#: src/strings.ts:3578
+msgid "Link to a section"
+msgstr ""
+
 #: src/strings.ts:242
 msgid "LINK TO A SECTION"
 msgstr "AUF EINEN ABSCHNITT VERLINKEN"
@@ -5392,7 +5396,7 @@ msgstr ""
 msgid "Linked notes"
 msgstr "Verknüpfte Notizen"
 
-#: src/strings.ts:3583
+#: src/strings.ts:3584
 msgid "Linked References"
 msgstr ""
 
@@ -5477,7 +5481,7 @@ msgstr "Ihre Notizen werden geladen"
 msgid "Loading your reminders"
 msgstr "Ihre Erinnerungen werden geladen"
 
-#: src/strings.ts:3744
+#: src/strings.ts:3745
 msgid "Local only"
 msgstr ""
 
@@ -5509,7 +5513,7 @@ msgstr "Gesperrte Notizen können nicht angeheftet werden"
 msgid "Locked notes cannot be published"
 msgstr "Gesperrte Notizen können nicht veröffentlicht werden"
 
-#: src/strings.ts:3661
+#: src/strings.ts:3662
 msgid "Log in"
 msgstr ""
 
@@ -5633,21 +5637,21 @@ msgstr "Verwalten Sie Ihre Erinnerungen"
 msgid "Manage your sync settings here"
 msgstr "Verwalten Sie hier Ihre Synchronisierungseinstellungen"
 
-#: src/strings.ts:3748
+#: src/strings.ts:3749
 msgid "Mark as completed"
 msgstr ""
 
 #: src/strings.ts:1452
 #: src/strings.ts:2795
-#: src/strings.ts:3648
+#: src/strings.ts:3649
 msgid "Mark important notes by adding them to favorites."
 msgstr "Markieren Sie wichtige Notizen, indem Sie sie zu den Favoriten hinzufügen."
 
-#: src/strings.ts:3747
+#: src/strings.ts:3748
 msgid "Mark reminder complete"
 msgstr ""
 
-#: src/strings.ts:3746
+#: src/strings.ts:3747
 msgid "Mark reminder incomplete"
 msgstr ""
 
@@ -5715,7 +5719,7 @@ msgstr "Zellen verbinden"
 msgid "Merge conflicts"
 msgstr "Zusammenführungskonflikte"
 
-#: src/strings.ts:3741
+#: src/strings.ts:3742
 msgid "Metadata"
 msgstr ""
 
@@ -5817,7 +5821,7 @@ msgstr "Monatlich"
 msgid "More"
 msgstr "Mehr"
 
-#: src/strings.ts:3607
+#: src/strings.ts:3608
 msgid "More options"
 msgstr ""
 
@@ -6045,11 +6049,11 @@ msgstr "Kein aktives Abonnement gefunden"
 msgid "No application found to open {fileToOpen}"
 msgstr "Keine Anwendung gefunden, um {fileToOpen} zu öffnen"
 
-#: src/strings.ts:3651
+#: src/strings.ts:3652
 msgid "No archives currently"
 msgstr ""
 
-#: src/strings.ts:3743
+#: src/strings.ts:3744
 msgid "No attached files here."
 msgstr ""
 
@@ -6065,7 +6069,7 @@ msgstr "Keine Sicherungen gefunden"
 msgid "No blocks linked"
 msgstr "Keine Blöcke verknüpft"
 
-#: src/strings.ts:3689
+#: src/strings.ts:3690
 msgid "No cancellation fees"
 msgstr ""
 
@@ -6085,7 +6089,7 @@ msgstr "Kein Verschlüsselungsschlüssel gefunden"
 msgid "No failed inbox items"
 msgstr "Keine fehlgeschlagenen Posteingangselemente"
 
-#: src/strings.ts:3646
+#: src/strings.ts:3647
 msgid "No favorites yet"
 msgstr ""
 
@@ -6097,7 +6101,7 @@ msgstr ""
 msgid "No headings found"
 msgstr "Keine Überschriften gefunden"
 
-#: src/strings.ts:3745
+#: src/strings.ts:3746
 msgid "No history items."
 msgstr ""
 
@@ -6138,11 +6142,11 @@ msgstr "Keine Notizbücher zum Verschieben ausgewählt"
 msgid "No notebooks yet"
 msgstr ""
 
-#: src/strings.ts:3658
+#: src/strings.ts:3659
 msgid "No notes in this tag"
 msgstr ""
 
-#: src/strings.ts:3633
+#: src/strings.ts:3634
 msgid "No notes to export"
 msgstr ""
 
@@ -6154,7 +6158,7 @@ msgstr ""
 msgid "No password"
 msgstr "Kein Passwort"
 
-#: src/strings.ts:3762
+#: src/strings.ts:3763
 msgid "No recent searches"
 msgstr ""
 
@@ -6170,11 +6174,11 @@ msgstr ""
 msgid "No reminders found"
 msgstr ""
 
-#: src/strings.ts:3742
+#: src/strings.ts:3743
 msgid "No reminders to show"
 msgstr ""
 
-#: src/strings.ts:3655
+#: src/strings.ts:3656
 msgid "No reminders today"
 msgstr ""
 
@@ -6190,7 +6194,7 @@ msgstr "Keine Ergebnisse für \"{query}\" gefunden"
 msgid "No results found for {query}"
 msgstr "Keine Ergebnisse für {query} gefunden"
 
-#: src/strings.ts:3750
+#: src/strings.ts:3751
 msgid "No tags to show"
 msgstr ""
 
@@ -6223,7 +6227,7 @@ msgstr "Nicht gefunden"
 msgid "Not logged in"
 msgstr "Nicht angemeldet"
 
-#: src/strings.ts:3771
+#: src/strings.ts:3772
 msgid "Not synced yet"
 msgstr ""
 
@@ -6264,7 +6268,7 @@ msgstr "Notizverlauf"
 msgid "Note locked"
 msgstr "Notiz gesperrt"
 
-#: src/strings.ts:3806
+#: src/strings.ts:3807
 msgid "Note reference"
 msgstr ""
 
@@ -6292,7 +6296,7 @@ msgstr ""
 msgid "Note version history is local only."
 msgstr "Der Versionsverlauf von Notizen ist nur lokal verfügbar."
 
-#: src/strings.ts:3615
+#: src/strings.ts:3616
 msgid "Note will get deleted on the set date."
 msgstr ""
 
@@ -6347,7 +6351,7 @@ msgstr "Notizen"
 msgid "Notes"
 msgstr "Notizen"
 
-#: src/strings.ts:3659
+#: src/strings.ts:3660
 msgid "Notes added to this tag will appear here."
 msgstr ""
 
@@ -6391,7 +6395,7 @@ msgstr "Notesnook Importer"
 msgid "Notesnook is available on all major platforms — for everyone."
 msgstr "Notesnook ist auf allen gängigen Plattformen verfügbar – für alle."
 
-#: src/strings.ts:3708
+#: src/strings.ts:3709
 msgid "Notesnook Plans"
 msgstr ""
 
@@ -6551,7 +6555,7 @@ msgstr "In neuem Tab öffnen"
 msgid "Open link"
 msgstr "Link öffnen"
 
-#: src/strings.ts:3623
+#: src/strings.ts:3624
 msgid "Open location"
 msgstr ""
 
@@ -6660,7 +6664,7 @@ msgstr "Absätze"
 msgid "Partially refunded"
 msgstr "Teilweise erstattet"
 
-#: src/strings.ts:3786
+#: src/strings.ts:3787
 msgid "Partner offers"
 msgstr ""
 
@@ -6705,7 +6709,7 @@ msgstr ""
 msgid "Password required"
 msgstr "Passwort erforderlich"
 
-#: src/strings.ts:3673
+#: src/strings.ts:3674
 msgid "Password reset successful"
 msgstr ""
 
@@ -6757,11 +6761,11 @@ msgstr "Einmal zahlen und 5 Jahre nutzen"
 msgid "Payload data"
 msgstr ""
 
-#: src/strings.ts:3709
+#: src/strings.ts:3710
 msgid "Payment"
 msgstr ""
 
-#: src/strings.ts:3719
+#: src/strings.ts:3720
 msgid "Payment Confirmed!"
 msgstr ""
 
@@ -6837,7 +6841,7 @@ msgstr "Abos"
 msgid "Platform"
 msgstr "Plattform"
 
-#: src/strings.ts:3672
+#: src/strings.ts:3673
 msgid "Please check your inbox and follow the instructions to recover your account."
 msgstr ""
 
@@ -6883,7 +6887,7 @@ msgstr "Bitte geben Sie eine gültige E-Mail-Adresse ein"
 msgid "Please enter a valid hex color (e.g. #ffffff)"
 msgstr "Bitte geben Sie eine gültige Hex-Farbe ein (z. B. #ffffff)"
 
-#: src/strings.ts:3791
+#: src/strings.ts:3792
 msgid "Please enter a valid number"
 msgstr ""
 
@@ -7081,7 +7085,7 @@ msgstr "Bitte warten Sie, während Ihre Daten heruntergeladen und entschlüsselt
 msgid "Preferences"
 msgstr ""
 
-#: src/strings.ts:3772
+#: src/strings.ts:3773
 msgid "Preferences & app lock"
 msgstr ""
 
@@ -7141,7 +7145,7 @@ msgstr "Vorheriger Tab"
 msgid "Print"
 msgstr "Drucken"
 
-#: src/strings.ts:3718
+#: src/strings.ts:3719
 msgid "Prioritized Support"
 msgstr ""
 
@@ -7177,7 +7181,7 @@ msgstr ""
 msgid "Privacy Policy. "
 msgstr "Datenschutzerklärung. "
 
-#: src/strings.ts:3754
+#: src/strings.ts:3755
 msgid "Privacy Simplified."
 msgstr ""
 
@@ -7522,7 +7526,7 @@ msgstr "Referenziert in"
 msgid "References"
 msgstr "Verweise"
 
-#: src/strings.ts:3692
+#: src/strings.ts:3693
 msgid "Refund policy"
 msgstr ""
 
@@ -7562,7 +7566,7 @@ msgstr "Editor neu laden"
 msgid "Relogin to your account"
 msgstr "Melden Sie sich erneut bei Ihrem Konto an"
 
-#: src/strings.ts:3609
+#: src/strings.ts:3610
 msgid "Remains active throughout the day."
 msgstr ""
 
@@ -7607,11 +7611,11 @@ msgstr ""
 msgid "Reminder deleted!"
 msgstr ""
 
-#: src/strings.ts:3726
+#: src/strings.ts:3727
 msgid "Reminder details"
 msgstr ""
 
-#: src/strings.ts:3587
+#: src/strings.ts:3588
 msgid "Reminder frequency"
 msgstr ""
 
@@ -7721,7 +7725,7 @@ msgstr "Umbenennen"
 msgid "Rename file"
 msgstr "Datei umbenennen"
 
-#: src/strings.ts:3785
+#: src/strings.ts:3786
 msgid "Renews {date}"
 msgstr ""
 
@@ -7834,7 +7838,7 @@ msgstr "Symbolleiste zurücksetzen"
 msgid "Resetting account password..."
 msgstr ""
 
-#: src/strings.ts:3773
+#: src/strings.ts:3774
 msgid "Response within 24 hours"
 msgstr ""
 
@@ -8034,7 +8038,7 @@ msgstr "Notiz speichern"
 msgid "Save QR code to gallery"
 msgstr "QR-Code in der Galerie speichern"
 
-#: src/strings.ts:3737
+#: src/strings.ts:3738
 msgid "Save QR image"
 msgstr ""
 
@@ -8046,11 +8050,11 @@ msgstr "Wiederherstellungscodes speichern"
 msgid "Save reminder"
 msgstr ""
 
-#: src/strings.ts:3767
+#: src/strings.ts:3768
 msgid "Save the QR code to your gallery"
 msgstr ""
 
-#: src/strings.ts:3768
+#: src/strings.ts:3769
 msgid "Save the recovery key to a text file"
 msgstr ""
 
@@ -8074,7 +8078,7 @@ msgstr "Bewahren Sie Ihren Konto-Wiederherstellungsschlüssel an einem sicheren 
 msgid "Save your recovery codes in a safe place. You will need them to recover your account in case you lose access to your two-factor authentication methods."
 msgstr "Bewahren Sie Ihre Wiederherstellungscodes an einem sicheren Ort auf. Sie benötigen sie, um Ihr Konto wiederherzustellen, falls Sie den Zugriff auf Ihre Zwei-Faktor-Authentifizierungsmethoden verlieren."
 
-#: src/strings.ts:3736
+#: src/strings.ts:3737
 msgid "Save Your Recovery Key"
 msgstr ""
 
@@ -8118,7 +8122,7 @@ msgstr "ZIP-Datei wird gespeichert. Bitte warten ..."
 msgid "Scan the QR code with your authenticator app"
 msgstr "Scannen Sie den QR-Code mit Ihrer Authentifizierungs-App"
 
-#: src/strings.ts:3727
+#: src/strings.ts:3728
 msgid "Schedule"
 msgstr ""
 
@@ -8242,7 +8246,7 @@ msgstr "Notizbücher suchen"
 msgid "Search or add a tag"
 msgstr "Tag suchen oder hinzufügen"
 
-#: src/strings.ts:3749
+#: src/strings.ts:3750
 msgid "Search or add tags"
 msgstr ""
 
@@ -8270,7 +8274,7 @@ msgstr ""
 msgid "Secure your note"
 msgstr ""
 
-#: src/strings.ts:3769
+#: src/strings.ts:3770
 msgid "Securely save the recovery key to cloud"
 msgstr ""
 
@@ -8290,7 +8294,7 @@ msgstr "Sicherheitsschlüssel erfolgreich registriert."
 msgid "See changes in editor instantly across devices."
 msgstr ""
 
-#: src/strings.ts:3683
+#: src/strings.ts:3684
 msgid "See how people use Notesnook to organize ideas, manage daily work, and stay focused with a calm and secure writing experience."
 msgstr ""
 
@@ -8334,7 +8338,7 @@ msgstr "Design auswählen"
 msgid "Select all"
 msgstr "Alles auswählen"
 
-#: src/strings.ts:3758
+#: src/strings.ts:3759
 msgid "Select color"
 msgstr ""
 
@@ -8342,19 +8346,19 @@ msgstr ""
 msgid "Select date"
 msgstr "Datum auswählen"
 
-#: src/strings.ts:3601
+#: src/strings.ts:3602
 msgid "Select date & time"
 msgstr ""
 
-#: src/strings.ts:3618
+#: src/strings.ts:3619
 msgid "Select date and time to change the created date"
 msgstr ""
 
-#: src/strings.ts:3605
+#: src/strings.ts:3606
 msgid "Select dates"
 msgstr ""
 
-#: src/strings.ts:3729
+#: src/strings.ts:3730
 msgid "Select day"
 msgstr ""
 
@@ -8362,7 +8366,7 @@ msgstr ""
 msgid "Select day of the week to repeat the reminder."
 msgstr "Wählen Sie den Wochentag, an dem die Erinnerung wiederholt werden soll."
 
-#: src/strings.ts:3597
+#: src/strings.ts:3598
 msgid "Select Days"
 msgstr ""
 
@@ -8378,7 +8382,7 @@ msgstr "Ordner mit Sicherungsdateien auswählen"
 msgid "Select how you would like to recieve the code"
 msgstr ""
 
-#: src/strings.ts:3753
+#: src/strings.ts:3754
 msgid "Select item"
 msgstr ""
 
@@ -8386,7 +8390,7 @@ msgstr ""
 msgid "Select language"
 msgstr "Sprache auswählen"
 
-#: src/strings.ts:3728
+#: src/strings.ts:3729
 msgid "Select month"
 msgstr ""
 
@@ -8406,7 +8410,7 @@ msgstr "Wählen Sie Notizen aus, die mit \"{title}\" verknüpft werden sollen"
 msgid "Select nth day of the month to repeat the reminder."
 msgstr "Wählen Sie den n-ten Tag des Monats, an dem die Erinnerung wiederholt werden soll."
 
-#: src/strings.ts:3584
+#: src/strings.ts:3585
 msgid "Select paragraphs"
 msgstr ""
 
@@ -8434,8 +8438,8 @@ msgstr "Wählen Sie die Sprachen aus, die die Rechtschreibprüfung berücksichti
 msgid "Select the release track for Notesnook."
 msgstr "Wählen Sie den Release-Kanal für Notesnook aus."
 
-#: src/strings.ts:3604
-#: src/strings.ts:3606
+#: src/strings.ts:3605
+#: src/strings.ts:3607
 msgid "Select time"
 msgstr ""
 
@@ -8443,7 +8447,7 @@ msgstr ""
 msgid "selected days"
 msgstr ""
 
-#: src/strings.ts:3578
+#: src/strings.ts:3579
 msgid "Selected note"
 msgstr ""
 
@@ -8555,7 +8559,7 @@ msgstr "Als Standard festlegen"
 msgid "Set as home"
 msgstr ""
 
-#: src/strings.ts:3765
+#: src/strings.ts:3766
 msgid "Set as homepage"
 msgstr ""
 
@@ -8709,7 +8713,7 @@ msgstr ""
 msgid "Short (Mon, Tue)"
 msgstr "Kurz (Mo, Di)"
 
-#: src/strings.ts:3611
+#: src/strings.ts:3612
 msgid "Short Detail"
 msgstr ""
 
@@ -8741,7 +8745,7 @@ msgstr "Anzeigen"
 msgid "Show app"
 msgstr "App anzeigen"
 
-#: src/strings.ts:3790
+#: src/strings.ts:3791
 msgid "Show less"
 msgstr ""
 
@@ -8749,7 +8753,7 @@ msgstr ""
 msgid "Side menu shortcuts"
 msgstr "Seitenmenü-Verknüpfungen"
 
-#: src/strings.ts:3776
+#: src/strings.ts:3777
 msgid "Sign out from this device"
 msgstr ""
 
@@ -8770,7 +8774,7 @@ msgstr "Listenelement einrücken"
 msgid "Size"
 msgstr "Größe"
 
-#: src/strings.ts:3695
+#: src/strings.ts:3696
 msgid "Skip"
 msgstr ""
 
@@ -8834,7 +8838,7 @@ msgstr "Leerzeichen"
 msgid "Special Offer"
 msgstr "Sonderangebot"
 
-#: src/strings.ts:3582
+#: src/strings.ts:3583
 msgid "Specify paragraphs"
 msgstr ""
 
@@ -8882,7 +8886,7 @@ msgstr ""
 msgid "Start over"
 msgstr "Von vorn beginnen"
 
-#: src/strings.ts:3723
+#: src/strings.ts:3724
 msgid "Start taking notes securely"
 msgstr ""
 
@@ -9217,11 +9221,11 @@ msgstr "Tippen Sie auf \"Schließen\" und kopieren Sie den Inhalt Ihrer Notiz, d
 msgid "Tap on \"Take note\" to add a note."
 msgstr "Tippen Sie auf \"Notiz aufnehmen\", um eine Notiz hinzuzufügen."
 
-#: src/strings.ts:3656
+#: src/strings.ts:3657
 msgid "Tap the + button on top to add one."
 msgstr ""
 
-#: src/strings.ts:3657
+#: src/strings.ts:3658
 msgid "Tap the + button to add one."
 msgstr ""
 
@@ -9322,7 +9326,7 @@ msgstr "Textfarbe"
 msgid "Text direction"
 msgstr "Textrichtung"
 
-#: src/strings.ts:3668
+#: src/strings.ts:3669
 msgid "Text message to my registered number"
 msgstr ""
 
@@ -9418,7 +9422,7 @@ msgstr ""
 msgid "The permission to show file upload notification was disallowed by the user."
 msgstr "Die Berechtigung zum Anzeigen von Datei-Upload-Benachrichtigungen wurde vom Benutzer verweigert."
 
-#: src/strings.ts:3599
+#: src/strings.ts:3600
 msgid "The reminder will occur on the selected day."
 msgstr ""
 
@@ -9531,7 +9535,7 @@ msgstr "Diese Notiz ist gesperrt"
 msgid "This note is locked. Unlock note to save changes"
 msgstr "Diese Notiz ist gesperrt. Entsperren Sie die Notiz, um Änderungen zu speichern"
 
-#: src/strings.ts:3760
+#: src/strings.ts:3761
 msgid "This note will automatically be deleted on the selected date."
 msgstr ""
 
@@ -9672,7 +9676,7 @@ msgstr "Gliederungsliste umschalten"
 msgid "Toggle outline list expand"
 msgstr "Gliederungsliste erweitern/einklappen"
 
-#: src/strings.ts:3761
+#: src/strings.ts:3762
 msgid "Toggle properties panel"
 msgstr ""
 
@@ -9753,7 +9757,7 @@ msgstr "Der Papierkorb wird nach {days} Tagen automatisch geleert"
 msgid "Trash gets automatically cleaned up daily"
 msgstr "Der Papierkorb wird täglich automatisch geleert"
 
-#: src/strings.ts:3649
+#: src/strings.ts:3650
 msgid "Trash is empty"
 msgstr ""
 
@@ -9794,7 +9798,7 @@ msgstr "Di"
 msgid "Tuesday"
 msgstr "Dienstag"
 
-#: src/strings.ts:3626
+#: src/strings.ts:3627
 msgid "Turn off automatic syncing. Changes from this client will be synced only when you run sync manually."
 msgstr "Automatische Synchronisierung deaktivieren. Änderungen dieses Clients werden nur synchronisiert, wenn Sie die Synchronisierung manuell ausführen."
 
@@ -9806,16 +9810,16 @@ msgstr "Erinnerung deaktivieren"
 msgid "Turn on reminder"
 msgstr "Erinnerung aktivieren"
 
-#: src/strings.ts:3654
+#: src/strings.ts:3655
 msgid "Turn your notes into published, publication-ready documents."
 msgstr ""
 
 #: src/strings.ts:1105
-#: src/strings.ts:3632
+#: src/strings.ts:3633
 msgid "Turns off syncing completely on this device. Any changes made will remain local only and new changes from your other devices won't sync to this device."
 msgstr "Deaktiviert die Synchronisierung auf diesem Gerät vollständig. Vorgenommene Änderungen bleiben nur lokal, und neue Änderungen von Ihren anderen Geräten werden nicht auf dieses Gerät synchronisiert."
 
-#: src/strings.ts:3775
+#: src/strings.ts:3776
 msgid "Tutorials & help center"
 msgstr ""
 
@@ -9887,7 +9891,7 @@ msgstr ""
 msgid "Unlimited storage"
 msgstr "Unbegrenzter Speicherplatz"
 
-#: src/strings.ts:3716
+#: src/strings.ts:3717
 msgid "Unlimited Sync"
 msgstr ""
 
@@ -9903,7 +9907,7 @@ msgstr "Notizbuchverknüpfung aufheben"
 msgid "Unlock"
 msgstr "Entsperren"
 
-#: src/strings.ts:3706
+#: src/strings.ts:3707
 msgid "Unlock encrypted syncing, larger storage, premium productivity features, and everything you need to write with confidence."
 msgstr ""
 
@@ -9936,7 +9940,7 @@ msgstr ""
 msgid "Unlock the app with biometric authentication. This requires biometrics to be enabled on your device."
 msgstr "Entsperren Sie die App mit biometrischer Authentifizierung. Dafür müssen biometrische Verfahren auf Ihrem Gerät aktiviert sein."
 
-#: src/strings.ts:3702
+#: src/strings.ts:3703
 msgid "Unlock the full power of Notesnook"
 msgstr ""
 
@@ -10145,7 +10149,7 @@ msgstr ""
 msgid "Use markdown shortcuts in the editor"
 msgstr "Markdown-Kurzbefehle im Editor verwenden"
 
-#: src/strings.ts:3670
+#: src/strings.ts:3671
 msgid "Use my original emergency key"
 msgstr ""
 
@@ -10169,7 +10173,7 @@ msgstr "Wiederherstellungsschlüssel verwenden"
 msgid "Use system theme"
 msgstr "Systemdesign verwenden"
 
-#: src/strings.ts:3667
+#: src/strings.ts:3668
 msgid "Use the authenticator app"
 msgstr ""
 
@@ -10243,7 +10247,7 @@ msgstr "Validierung fehlgeschlagen"
 msgid "Value must be between {min} and {max}"
 msgstr "Der Wert muss zwischen {min} und {max} liegen"
 
-#: src/strings.ts:3622
+#: src/strings.ts:3623
 msgid "Value must be greater than {value}"
 msgstr ""
 
@@ -10275,7 +10279,7 @@ msgstr "Tresor entsperrt"
 msgid "Verification email sent"
 msgstr "Bestätigungs-E-Mail gesendet"
 
-#: src/strings.ts:3676
+#: src/strings.ts:3677
 msgid "Verified User"
 msgstr ""
 
@@ -10291,7 +10295,7 @@ msgstr ""
 msgid "Verify subscription"
 msgstr "Abo überprüfen"
 
-#: src/strings.ts:3669
+#: src/strings.ts:3670
 msgid "Verify via registered inbox"
 msgstr ""
 
@@ -10303,7 +10307,7 @@ msgstr ""
 msgid "Verify your subscription to Notesnook Pro"
 msgstr "Überprüfen Sie Ihr Notesnook-Pro-Abo"
 
-#: src/strings.ts:3665
+#: src/strings.ts:3666
 msgid "Verifying"
 msgstr ""
 
@@ -10331,7 +10335,7 @@ msgstr "Vibrieren"
 msgid "Videos"
 msgstr "Videos"
 
-#: src/strings.ts:3752
+#: src/strings.ts:3753
 msgid "View all"
 msgstr ""
 
@@ -10359,7 +10363,7 @@ msgstr "Debug-Protokolle anzeigen und teilen"
 msgid "View failed inbox items and error contexts"
 msgstr "Fehlgeschlagene Posteingangselemente und Fehlerkontexte anzeigen"
 
-#: src/strings.ts:3751
+#: src/strings.ts:3752
 msgid "View less"
 msgstr ""
 
@@ -10391,7 +10395,7 @@ msgstr "Ansichten"
 msgid "Views on your published note"
 msgstr ""
 
-#: src/strings.ts:3717
+#: src/strings.ts:3718
 msgid "VIP Support"
 msgstr ""
 
@@ -10423,7 +10427,7 @@ msgstr "Wir konnten dieses Design nicht laden. Bitte stellen Sie sicher, dass di
 msgid "We couldn't load this theme. The file appears to be incomplete or missing required theme properties."
 msgstr "Wir konnten dieses Design nicht laden. Die Datei scheint unvollständig zu sein oder es fehlen erforderliche Design-Eigenschaften."
 
-#: src/strings.ts:3691
+#: src/strings.ts:3692
 msgid "We don't charge any fees for canceling your plan. You only pay for the subscription period you've already purchased."
 msgstr ""
 
@@ -10540,7 +10544,7 @@ msgstr "Was passiert mit meinen Daten, wenn ich das Abo wechsle?"
 msgid "What is your refund policy?"
 msgstr "Wie lautet Ihre Rückerstattungsrichtlinie?"
 
-#: src/strings.ts:3612
+#: src/strings.ts:3613
 msgid "What needs to be done?"
 msgstr ""
 
@@ -10580,7 +10584,7 @@ msgstr "Setze eine Suchanfrage in doppelte Anführungszeichen, um nach einer exa
 msgid "Wrapped {year} 🎉"
 msgstr "Jahresrückblick {year} 🎉"
 
-#: src/strings.ts:3756
+#: src/strings.ts:3757
 msgid "Write notes with absolute freedom. No spying, no tracking, no backdoor access. Just you and your thoughts."
 msgstr ""
 
@@ -10673,7 +10677,7 @@ msgstr "Sie sind nicht angemeldet"
 msgid "You are not signed in"
 msgstr ""
 
-#: src/strings.ts:3637
+#: src/strings.ts:3638
 msgid "You are offline"
 msgstr ""
 
@@ -10705,7 +10709,7 @@ msgstr "Sie können auch .zip-Dateien auswählen, die {extensions}-Dateien entha
 msgid "You can change your subscription plan from the web app"
 msgstr "Sie können Ihr Abo in der Web-App ändern"
 
-#: src/strings.ts:3580
+#: src/strings.ts:3581
 msgid "You can link the entire note or specific parts like paragraphs."
 msgstr ""
 
@@ -10910,11 +10914,11 @@ msgstr "Eine Rückerstattung erfolgt nur, wenn Sie gemäß unseren Richtlinien d
 msgid "You will only pay the prorated amount for the new subscription plan"
 msgstr "Sie zahlen nur den anteiligen Betrag für das neue Abonnement"
 
-#: src/strings.ts:3798
+#: src/strings.ts:3799
 msgid "You will receive a 2FA code on your email address which you can enter below"
 msgstr ""
 
-#: src/strings.ts:3796
+#: src/strings.ts:3797
 msgid "You will receive a 2FA code on your phone number which you can enter below"
 msgstr ""
 
@@ -10926,7 +10930,7 @@ msgstr ""
 msgid "You wrote a total of"
 msgstr "Sie haben insgesamt geschrieben:"
 
-#: src/strings.ts:3686
+#: src/strings.ts:3687
 msgid "You're in control. Cancel at anytime, no cancellation fees, no penalties ever."
 msgstr ""
 
@@ -11067,11 +11071,11 @@ msgstr "Ihre Notiz wird entschlüsselt und aus dem Tresor entfernt."
 msgid "Your notes"
 msgstr "Ihre Notizen"
 
-#: src/strings.ts:3704
+#: src/strings.ts:3705
 msgid "Your notes deserve more than basic storage"
 msgstr ""
 
-#: src/strings.ts:3674
+#: src/strings.ts:3675
 msgid "Your password has been updated"
 msgstr ""
 
@@ -11083,7 +11087,7 @@ msgstr "Ihr Passwort wird immer gehasht, bevor es dieses Gerät verlässt."
 msgid "Your plan will be switched to {plan} plan. You will receive a credit for unused time on your previous subscription, and you will only pay the prorated amount for your new subscription."
 msgstr "Ihr Tarif wird auf den {plan}-Tarif umgestellt. Sie erhalten eine Gutschrift für ungenutzte Zeit Ihres vorherigen Abonnements und zahlen nur den anteiligen Betrag für Ihr neues Abonnement."
 
-#: src/strings.ts:3721
+#: src/strings.ts:3722
 msgid "Your premium workspace is ready. Enjoy secure note-taking, seamless syncing, and a distraction-free writing experience across all your devices."
 msgstr ""
 
@@ -11131,7 +11135,7 @@ msgstr "Ihr Abonnement verlängert sich automatisch am {date}."
 msgid "Your subscription will expire on {date}."
 msgstr "Ihr Abonnement läuft am {date} ab."
 
-#: src/strings.ts:3688
+#: src/strings.ts:3689
 msgid "Your subscription will remain active until the end of your current billing period. You won't be charged again unless you renew."
 msgstr ""
 
