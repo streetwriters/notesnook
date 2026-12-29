@@ -128,5 +128,7 @@ function destroyView(view: EditorView) {
   view.updateRoot = () => {};
   view.dispatchEvent = () => {};
   view.setProps = () => {};
-  view.destroy();
+  const destroy = view.destroy.bind(view);
+  view.destroy = () => {};
+  queueMicrotask(destroy);
 }
