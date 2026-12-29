@@ -514,7 +514,7 @@ $day$: Current day (eg. Monday)`,
   issueDesc2: () => t`Help us make Notesnook better for everyone.`,
   migrationSaveBackup: () => t`Save a backup of your notes`,
   migrationSaveBackupDesc: () =>
-    t`Thank you for updating Notesnook! We will be applying some minor changes for a better note taking experience.`,
+    t`This update changes how your notes are stored on this device. Save a backup first, so you can restore your notes if something goes wrong.`,
   moveNotebook: (count: number, title: string) =>
     plural(count, {
       one: `Moving ${title}`,
@@ -3803,5 +3803,8 @@ Continue without attachments?`,
         "The selected notebooks will be moved to trash. You can restore them later."
     }),
   changeServer: () => t`Change server`,
-  noteReference: () => t`Note reference`
+  noteReference: () => t`Note reference`,
+  migrationFailedDesc: () =>
+    t`We couldn't finish updating your notes. Please try again.`,
+  errorDetails: (message: string) => t`Error details: ${message}`
 };

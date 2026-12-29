@@ -39,13 +39,16 @@ export const MigrationDialog = DialogManager.register(function MigrationDialog(
   props: MigrationDialogProps
 ) {
   const [error, setError] = useState<Error>();
-  const [isProcessing, setIsProcessing] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(IS_DESKTOP_APP);
 
   const startMigration = useCallback(async () => {
     setIsProcessing(true);
-
-    await createBackup();
     setError(undefined);
+
+    if (!(await createBackup())) {
+      setIsProcessing(false);
+      return;
+    }
 
     await TaskManager.startTask({
       type: "modal",
@@ -127,7 +130,9 @@ export const MigrationDialog = DialogManager.register(function MigrationDialog(
                 overflowWrap: "break-word"
               }}
             >
-              {error.message}
+              {strings.migrationFailedDesc()}
+              <br />
+              {strings.errorDetails(error.message)}
             </Text>
           </Flex>
           <Text
@@ -150,7 +155,7 @@ export const MigrationDialog = DialogManager.register(function MigrationDialog(
     );
   }
 
-  if (IS_DESKTOP_APP || isProcessing) return null;
+  if (isProcessing) return null;
 
   return (
     <Dialog
