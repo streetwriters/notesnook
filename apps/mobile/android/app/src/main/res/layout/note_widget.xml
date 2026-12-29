@@ -1,39 +1,57 @@
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<!--
+  The card fills the whole widget area so it grows and shrinks with the resize
+  handles. Wrapping it in a wrap_content, centered container leaves the card
+  floating at its content height inside a taller widget.
+
+  Keep the background on the root @android:id/background FrameLayout with zero
+  padding and put the content padding on the inner LinearLayout, because
+  Android 12+ launchers can override or clear padding on the root widget view.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@android:color/transparent">
+    android:background="@drawable/layout_bg"
+    android:elevation="5dp">
 
     <LinearLayout
-        android:layout_width="match_parent"
         android:id="@+id/open_note"
-        android:layout_height="wrap_content"
-        android:layout_centerHorizontal="true"
-        android:layout_centerVertical="true"
-        android:background="@drawable/layout_bg"
-        android:paddingHorizontal="10dp"
-        android:paddingVertical="10dp"
-        android:elevation="5dp"
-        android:orientation="vertical">
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingLeft="10dp"
+        android:paddingTop="12dp"
+        android:paddingRight="10dp"
+        android:paddingBottom="4dp">
+
         <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_vertical"
-            android:layout_marginLeft="8dp"
             android:id="@+id/widget_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="8dp"
+            android:layout_marginRight="8dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/widget_note_unconfigured_title"
             android:textColor="@color/text"
             android:textSize="16sp"
-            android:textStyle="bold"
-            android:text="@string/widget_note_unconfigured_title" />
+            android:textStyle="bold" />
+
         <TextView
             android:id="@+id/widget_body"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_vertical"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
             android:layout_marginLeft="8dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginRight="8dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:paddingBottom="8dp"
+            android:text="@string/widget_note_unconfigured_body"
             android:textColor="@color/text"
-            android:textSize="14sp"
-            android:text="@string/widget_note_unconfigured_body" />
+            android:textSize="14sp" />
+
     </LinearLayout>
 
-</RelativeLayout>
+</FrameLayout>
