@@ -56,6 +56,7 @@ const appHostnames = isDevelopment()
 // Pending nn:// link to open once the window is ready (used on Windows/Linux
 // when the app is launched via the nn:// protocol for the first time).
 let pendingNNLink: string | undefined = findNNLink(process.argv);
+const ipcHandler = createIPCHandler({ router });
 
 // only run a single instance
 if (!MAC_APP_STORE && !app.requestSingleInstanceLock()) {
@@ -146,9 +147,12 @@ async function createWindow() {
     }
   });
 
-  createIPCHandler({ router, windows: [mainWindow] });
+  ipcHandler.attachWindow(mainWindow);
   setupCheckout(mainWindow);
   globalThis.window = mainWindow;
+  mainWindow.once("closed", () => {
+    globalThis.window = null;
+  });
   mainWindow.setMenuBarVisibility(false);
   mainWindowState.manage(mainWindow);
 
@@ -189,9 +193,6 @@ async function createWindow() {
      */
     mainWindow.setSkipTaskbar(false)
   );
-  mainWindow.once("closed", () => {
-    globalThis.window = null;
-  });
 
   setupMenu();
   setupJumplist();
@@ -215,11 +216,6 @@ async function createWindow() {
       console.error("will-navigate: failed to parse URL", url, e);
       event.preventDefault();
     }
-  });
-
-  nativeTheme.on("updated", () => {
-    setupTray();
-    setupJumplist();
   });
 
   if (pendingNNLink) {
@@ -249,12 +245,18 @@ app.once("ready", async () => {
   if (!MAC_APP_STORE) app.setAsDefaultProtocolClient("nn");
 
   if (!isDevelopment()) registerProtocol();
+
+  nativeTheme.on("updated", () => {
+    setupTray();
+    setupJumplist();
+  });
+
   await createWindow();
   await migrateBackupDirectory();
   await configureAutoUpdater();
 });
 
-app.once("window-all-closed", () => {
+app.on("window-all-closed", () => {
   if (process.platform !== "darwin" || MAC_APP_STORE) {
     app.quit();
   }
