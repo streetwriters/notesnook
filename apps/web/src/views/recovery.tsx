@@ -29,6 +29,7 @@ import {
   AuthField,
   AuthFormContainer,
   AuthFormContainerProps,
+  FieldError,
   SubmitButton
 } from "./auth";
 import Config from "../utils/config";
@@ -294,8 +295,9 @@ function RecoveryMethods(props: BaseRecoveryComponentProps<"methods">) {
             <Flex sx={{ gap: "spacing3", alignItems: "flex-start" }}>
               <Flex
                 sx={{
-                  bg: "background-secondary",
-                  borderRadius: "5px",
+                  bg:
+                    index === selected ? "background" : "background-secondary",
+                  borderRadius: "radius1",
                   width: 30,
                   height: 30,
                   alignItems: "center",
@@ -435,7 +437,7 @@ function RecoveryKeyMethod(props: BaseRecoveryComponentProps<"method:key">) {
               textAlign: "left"
             }}
           >
-            Don’t have account recovery key?
+            Don’t have a recovery key?
           </Text>
         </Flex>
         <CaretRight size={13} color="icon" />
@@ -458,7 +460,7 @@ function NewPassword(props: BaseRecoveryComponentProps<"new">) {
         if (!user) throw new Error(strings.notLoggedIn());
 
         if (form.password !== form.confirmPassword)
-          throw new Error(strings.passwordNotMatched());
+          throw new FieldError("confirmPassword", strings.passwordNotMatched());
 
         if (formData?.userResetRequired) {
           if (!(await db.user.resetPasswordWithoutRecoveryKey(form.password)))
@@ -489,6 +491,7 @@ function NewPassword(props: BaseRecoveryComponentProps<"new">) {
             type="password"
             autoComplete="current-password"
             label={strings.newPassword()}
+            placeholder={strings.enterNewPassword()}
             defaultValue={form?.password}
           />
           <AuthField
@@ -496,6 +499,7 @@ function NewPassword(props: BaseRecoveryComponentProps<"new">) {
             type="password"
             autoComplete="confirm-password"
             label={strings.confirmPassword()}
+            placeholder="Confirm your password"
             defaultValue={form?.confirmPassword}
           />
           <SubmitButton
@@ -665,6 +669,7 @@ function AuthenticatedAsCard({ user }: { user: User }) {
         variant="new_anchor"
         onClick={() => openURL("/login")}
         sx={{
+          display: "flex",
           flexShrink: 0,
           color: "accent",
           fontSize: "body",

@@ -31,7 +31,6 @@ import { usePromise } from "@notesnook/common";
 import { Loader } from "../components/loader";
 import { strings } from "@notesnook/intl";
 import {
-  Copy,
   Download,
   FloppyDisk,
   RecoveryKeyShieldCheck,
@@ -136,8 +135,7 @@ export function SaveRecoveryKey({ recoveryKey }: { recoveryKey?: string }) {
           flexDirection: "column",
           gap: "spacing4",
           bg: "background-secondary",
-          px: "spacing3",
-          py: "spacing4",
+          p: "spacing4",
           borderRadius: "radius2",
           width: "100%"
         }}
@@ -161,10 +159,11 @@ export function SaveRecoveryKey({ recoveryKey }: { recoveryKey?: string }) {
         </Flex>
         <Flex
           sx={{
-            bg: "background-tertiary",
-            border: "1px dashed var(--accent)",
+            bg: "background",
             borderRadius: "radius2",
-            p: "spacing4",
+            height: 40,
+            px: "spacing5",
+            gap: "spacing4",
             alignItems: "center",
             justifyContent: "space-between",
             width: "100%"
@@ -190,26 +189,18 @@ export function SaveRecoveryKey({ recoveryKey }: { recoveryKey?: string }) {
               {recoveryKey ? recoveryKey : strings.loading()}
             </Text>
           </ScrollContainer>
-          <Flex
+          <Text
             sx={{
-              alignItems: "center",
-              gap: "spacing3",
+              fontSize: "body",
+              fontWeight: 500,
+              color: "accent",
               flexShrink: 0,
               cursor: "pointer"
             }}
             onClick={handleCopy}
           >
-            <Copy size={15} color="accent" />
-            <Text
-              sx={{
-                fontSize: "body",
-                fontWeight: 500,
-                color: "accent"
-              }}
-            >
-              {activeButton === "copy" ? strings.copied() : strings.copy()}
-            </Text>
-          </Flex>
+            {activeButton === "copy" ? strings.copied() : strings.copy()}
+          </Text>
         </Flex>
       </Flex>
       <Flex
@@ -233,6 +224,7 @@ export function SaveRecoveryKey({ recoveryKey }: { recoveryKey?: string }) {
           >
             <QRCode
               value={recoveryKey || ""}
+              size={142}
               logoImage={Logo}
               logoWidth={40}
               logoHeight={40}
@@ -254,7 +246,11 @@ export function SaveRecoveryKey({ recoveryKey }: { recoveryKey?: string }) {
             type="button"
             variant="new_bordered"
             onClick={handleDownloadQRCode}
-            sx={{ width: "100%", justifyContent: "flex-start" }}
+            sx={{
+              width: "100%",
+              justifyContent: "flex-start",
+              bg: "background"
+            }}
           >
             <FloppyDisk size={16} />
             {activeButton === "saveQR"
@@ -265,7 +261,11 @@ export function SaveRecoveryKey({ recoveryKey }: { recoveryKey?: string }) {
             type="button"
             variant="new_bordered"
             onClick={handleSaveToFile}
-            sx={{ width: "100%", justifyContent: "flex-start" }}
+            sx={{
+              width: "100%",
+              justifyContent: "flex-start",
+              bg: "background"
+            }}
           >
             <Download size={16} />
             {activeButton === "download"

@@ -31,10 +31,9 @@ import {
   CheckCircle,
   Loading,
   MfaAuthenticator,
-  MfaSms,
-  MfaEmail,
+  DeviceMobileCamera,
   MfaRecoveryCode,
-  Clock,
+  ClockAfternoon,
   Icon,
   Warn,
   Chat,
@@ -136,7 +135,16 @@ type BaseAuthComponentProps<TRoute extends AuthRoutes> = {
   formData?: AuthFormData[TRoute];
 };
 
-export const AuthFormContext = createContext<{ error?: string }>({});
+export const AuthFormContext = createContext<{
+  error?: string;
+  errorField?: string;
+}>({});
+
+export class FieldError extends Error {
+  constructor(readonly field: string, message: string) {
+    super(message);
+  }
+}
 
 export type AuthProps = {
   route: AuthRoutes;
@@ -244,7 +252,8 @@ function Login(props: BaseAuthComponentProps<"login">) {
         />
       }
       onSubmit={async (form) => {
-        if (!isEmail(form.email)) throw new Error(strings.emailInvalid());
+        if (!isEmail(form.email))
+          throw new FieldError("email", strings.emailInvalid());
 
         const result = (await userstore.login(form)) as
           | MFAErrorData
@@ -283,7 +292,8 @@ function Login(props: BaseAuthComponentProps<"login">) {
             id="email"
             type="text"
             autoComplete="email"
-            label={strings.enterEmailAddress()}
+            label={strings.email()}
+            placeholder="Enter your email"
             autoFocus
             defaultValue={form?.email ?? formData?.email}
           />
@@ -291,8 +301,10 @@ function Login(props: BaseAuthComponentProps<"login">) {
             id="password"
             type="password"
             autoComplete="current-password"
-            label={strings.enterPassword()}
+            label={strings.password()}
+            placeholder={strings.enterYourPassword()}
             defaultValue={form?.password ?? formData?.password}
+            showError
           />
           <Button
             data-test-id="auth-forgot-password"
@@ -300,8 +312,10 @@ function Login(props: BaseAuthComponentProps<"login">) {
             variant="new_anchor"
             onClick={() => navigate("recover", { email: form?.email || "" })}
             sx={{
+              display: "flex",
               mt: "spacing6",
               fontSize: "body",
+              fontWeight: 400,
               color: "paragraph",
               textDecoration: "none",
               alignSelf: "end"
@@ -310,6 +324,7 @@ function Login(props: BaseAuthComponentProps<"login">) {
             {strings.forgotPassword()}
           </Button>
           <SubmitButton
+            hideError
             loading={options?.loading}
             text={options?.loading ? strings.loggingIn() : strings.continue()}
           />
@@ -339,10 +354,14 @@ function Signup(props: BaseAuthComponentProps<"signup">) {
       }
       openURL={openURL}
       onSubmit={async (form) => {
-        if (!isEmail(form.email)) throw new Error(strings.emailInvalid());
+        if (!isEmail(form.email))
+          throw new FieldError("email", strings.emailInvalid());
 
         if (form.password !== form["confirm-password"]) {
-          throw new Error(strings.passwordNotMatched());
+          throw new FieldError(
+            "confirm-password",
+            strings.passwordNotMatched()
+          );
         }
 
         await userstore.signup(form);
@@ -355,7 +374,8 @@ function Signup(props: BaseAuthComponentProps<"signup">) {
             id="email"
             type="text"
             autoComplete="email"
-            label={strings.enterEmailAddress()}
+            label={strings.email()}
+            placeholder="Enter your email"
             autoFocus
             defaultValue={form?.email}
           />
@@ -363,7 +383,8 @@ function Signup(props: BaseAuthComponentProps<"signup">) {
             id="password"
             type="password"
             autoComplete="new-password"
-            label={strings.newPassword()}
+            label={strings.password()}
+            placeholder={strings.enterYourPassword()}
             defaultValue={form?.password}
           />
           <AuthField
@@ -371,6 +392,7 @@ function Signup(props: BaseAuthComponentProps<"signup">) {
             type="password"
             autoComplete="new-password"
             label={strings.confirmPassword()}
+            placeholder="Confirm your password"
             defaultValue={form?.["confirm-password"]}
           />
           <SubmitButton
@@ -445,7 +467,7 @@ function SessionExpiry(props: BaseAuthComponentProps<"sessionExpiry">) {
             id="email"
             type="email"
             autoComplete={"false"}
-            label={strings.enterEmailAddress()}
+            label={strings.email()}
             placeholder={user ? maskEmail(user.email) : undefined}
             autoFocus
             disabled
@@ -455,20 +477,30 @@ function SessionExpiry(props: BaseAuthComponentProps<"sessionExpiry">) {
             id="password"
             type="password"
             autoComplete={"false"}
-            label={strings.enterPassword()}
+            label={strings.password()}
+            placeholder={strings.enterYourPassword()}
+            showError
             autoFocus
           />
           <Button
             data-test-id="auth-forgot-password"
             type="button"
-            mt={2}
-            variant="anchor"
+            variant="new_anchor"
             onClick={() => user && navigate("recover", { email: user.email })}
-            sx={{ color: "paragraph", alignSelf: "end" }}
+            sx={{
+              display: "flex",
+              mt: "spacing6",
+              fontSize: "body",
+              fontWeight: 400,
+              color: "paragraph",
+              textDecoration: "none",
+              alignSelf: "end"
+            }}
           >
             {strings.forgotPassword()}
           </Button>
           <SubmitButton
+            hideError
             loading={options?.loading}
             text={
               options?.loading
@@ -548,7 +580,9 @@ function RecoverySuccessCard({ email }: { email: string }) {
               fontWeight: 400
             }}
           >
-            We&apos;ve sent instructions to recover your account to {email}
+            We’ve sent instructions to recover your account to
+            <br />
+            {email}
           </Text>
         </Flex>
         <Box
@@ -600,22 +634,9 @@ function AccountRecovery(props: BaseAuthComponentProps<"recover">) {
         recoveryEmail ? (
           <></>
         ) : (
-          <>
-            <Text
-              sx={{
-                fontSize: "body",
-                color: "paragraph"
-              }}
-            >
-              {strings.accountRecoverHelpText()}
-            </Text>{" "}
-            <br />
-            <Text
-              sx={{
-                fontSize: "body",
-                color: "paragraph-secondary"
-              }}
-            >
+          <Flex sx={{ flexDirection: "column", gap: "spacing3" }}>
+            <Text>{strings.accountRecoverHelpText()}</Text>
+            <Text sx={{ color: "paragraph-secondary" }}>
               <SubtitleWithAction
                 text={strings.rememberedYourPassword()}
                 action={{
@@ -624,7 +645,7 @@ function AccountRecovery(props: BaseAuthComponentProps<"recover">) {
                 }}
               />
             </Text>
-          </>
+          </Flex>
         )
       }
       openURL={openURL}
@@ -634,7 +655,8 @@ function AccountRecovery(props: BaseAuthComponentProps<"recover">) {
           return;
         }
 
-        if (!isEmail(form.email)) throw new Error(strings.emailInvalid());
+        if (!isEmail(form.email))
+          throw new FieldError("email", strings.emailInvalid());
 
         const url = await db.user.recoverAccount(form.email.toLowerCase());
         console.log(url);
@@ -654,7 +676,8 @@ function AccountRecovery(props: BaseAuthComponentProps<"recover">) {
               id="email"
               type="text"
               autoComplete={"email"}
-              label={strings.enterEmailAddress()}
+              label={strings.email()}
+              placeholder="Enter your email"
               defaultValue={formData ? formData.email : ""}
               autoFocus
               showError
@@ -821,7 +844,8 @@ function MFACode(props: BaseAuthComponentProps<"mfa:code">) {
           <Flex
             sx={{
               flexDirection: "column",
-              my: "spacing7",
+              mt: "spacing6",
+              mb: "spacing7",
               gap: "spacing4"
             }}
           >
@@ -836,11 +860,11 @@ function MFACode(props: BaseAuthComponentProps<"mfa:code">) {
                     borderRadius: "radius2"
                   }}
                 >
-                  <Flex sx={{ alignItems: "center", gap: "10px" }}>
+                  <Flex sx={{ alignItems: "center", gap: "spacing4" }}>
                     <Flex
                       sx={{
                         bg: "background-tertiary",
-                        borderRadius: "5px",
+                        borderRadius: "radius1",
                         width: 32,
                         height: 32,
                         alignItems: "center",
@@ -848,9 +872,9 @@ function MFACode(props: BaseAuthComponentProps<"mfa:code">) {
                         flexShrink: 0
                       }}
                     >
-                      <Clock size={15} color="icon" />
+                      <ClockAfternoon size={15} color="icon" />
                     </Flex>
-                    <Flex sx={{ flexDirection: "column" }}>
+                    <Flex sx={{ flexDirection: "column", gap: "spacing4" }}>
                       <Text
                         sx={{
                           fontSize: "body",
@@ -878,12 +902,11 @@ function MFACode(props: BaseAuthComponentProps<"mfa:code">) {
                   </Flex>
                   <Button
                     type="button"
-                    variant="anchor"
+                    variant="new_anchor"
                     disabled={isSending || !enabled}
                     onClick={() => sendCode(selectedMethod as "sms" | "email")}
                     sx={{
-                      fontSize: "body",
-                      fontWeight: 500,
+                      display: "flex",
                       color:
                         enabled && !isSending
                           ? "accent"
@@ -910,11 +933,11 @@ function MFACode(props: BaseAuthComponentProps<"mfa:code">) {
               }}
               onClick={() => navigate("mfa:select", formData)}
             >
-              <Flex sx={{ alignItems: "center", gap: "10px" }}>
+              <Flex sx={{ alignItems: "center", gap: "spacing4" }}>
                 <Flex
                   sx={{
                     bg: "background-tertiary",
-                    borderRadius: "5px",
+                    borderRadius: "radius1",
                     width: 32,
                     height: 32,
                     alignItems: "center",
@@ -923,13 +946,13 @@ function MFACode(props: BaseAuthComponentProps<"mfa:code">) {
                   }}
                 >
                   {selectedMethod === "email" ? (
-                    <MfaEmail size={16} color="icon" />
+                    <Email size={15} color="icon" />
                   ) : selectedMethod === "sms" ? (
-                    <MfaSms size={16} color="icon" />
+                    <DeviceMobileCamera size={15} color="icon" />
                   ) : selectedMethod === "app" ? (
-                    <MfaAuthenticator size={16} color="icon" />
+                    <MfaAuthenticator size={15} color="icon" />
                   ) : (
-                    <Question size={16} color="icon" />
+                    <Question size={15} color="icon" />
                   )}
                 </Flex>
                 <Text
@@ -1006,84 +1029,85 @@ function MFASelector(props: BaseAuthComponentProps<"mfa:select">) {
       onGoBack={() => navigate("mfa:code", { ...formData, isCodeSent: true })}
       onSubmit={async () => {}}
     >
-      {MFAMethods.map(
-        (method) =>
-          isValidMethod(method.type) && (
-            <Button
-              key={method.type}
-              type="button"
-              variant="secondary"
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                bg: "background-secondary",
-                alignSelf: "stretch",
-                p: "spacing5",
-                gap: "20px",
-                borderRadius: "10px",
-                ":not(:first-of-type)": { mt: "10px" },
-                textAlign: "left"
-              }}
-              onClick={() => {
-                navigate("mfa:code", {
-                  ...formData,
-                  selectedMethod: method.type,
-                  isCodeSent: false
-                });
-              }}
-            >
-              <Flex
+      <Flex sx={{ flexDirection: "column", gap: "spacing4" }}>
+        {MFAMethods.map(
+          (method) =>
+            isValidMethod(method.type) && (
+              <Button
+                key={method.type}
+                type="button"
+                variant="secondary"
                 sx={{
+                  display: "flex",
                   alignItems: "center",
-                  gap: "10px",
-                  flex: "1 1 auto",
-                  minWidth: 0
+                  justifyContent: "space-between",
+                  bg: "background-secondary",
+                  alignSelf: "stretch",
+                  p: "spacing5",
+                  gap: "spacing7",
+                  borderRadius: "radius2",
+                  textAlign: "left"
+                }}
+                onClick={() => {
+                  navigate("mfa:code", {
+                    ...formData,
+                    selectedMethod: method.type,
+                    isCodeSent: false
+                  });
                 }}
               >
                 <Flex
                   sx={{
-                    bg: "background-tertiary",
-                    borderRadius: "radius1",
-                    width: 32,
-                    height: 32,
                     alignItems: "center",
-                    justifyContent: "center",
-                    flexShrink: 0
+                    gap: "spacing4",
+                    flex: "1 1 auto",
+                    minWidth: 0
                   }}
                 >
-                  <method.icon size={15} color="icon" />
-                </Flex>
-                <Flex
-                  sx={{
-                    flexDirection: "column",
-                    gap: "spacing2"
-                  }}
-                >
-                  <Text
+                  <Flex
                     sx={{
-                      fontWeight: 500,
-                      color: "heading",
-                      fontSize: "body"
+                      bg: "background-tertiary",
+                      borderRadius: "radius1",
+                      width: 32,
+                      height: 32,
+                      alignItems: "center",
+                      justifyContent: "center",
+                      flexShrink: 0
                     }}
                   >
-                    {method.title}
-                  </Text>
-                  <Text
+                    <method.icon size={15} color="icon" />
+                  </Flex>
+                  <Flex
                     sx={{
-                      fontWeight: 400,
-                      color: "paragraph",
-                      fontSize: "body"
+                      flexDirection: "column",
+                      gap: "spacing4"
                     }}
                   >
-                    {method.description}
-                  </Text>
+                    <Text
+                      sx={{
+                        fontWeight: 500,
+                        color: "heading",
+                        fontSize: "body"
+                      }}
+                    >
+                      {method.title}
+                    </Text>
+                    <Text
+                      sx={{
+                        fontWeight: 400,
+                        color: "paragraph",
+                        fontSize: "body"
+                      }}
+                    >
+                      {method.description}
+                    </Text>
+                  </Flex>
                 </Flex>
-              </Flex>
-              <CaretRight size={13} />
-            </Button>
-          )
-      )}
+                <CaretRight size={13} color="icon" sx={{ flexShrink: 0 }} />
+              </Button>
+            )
+        )}
+      </Flex>
     </AuthForm>
   );
 }
@@ -1134,12 +1158,14 @@ export function AuthFormContainer<
     onGoBack
   } = props;
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState<string>();
+  const [error, setError] = useState<{ message: string; field?: string }>();
   const formRef = useRef<HTMLFormElement>(null);
   const [form, setForm] = useState<TFormData[TType] | undefined>();
 
   return (
-    <AuthFormContext.Provider value={{ error }}>
+    <AuthFormContext.Provider
+      value={{ error: error?.message, errorField: error?.field }}
+    >
       <Flex
         ref={formRef}
         as="form"
@@ -1148,7 +1174,7 @@ export function AuthFormContainer<
           if (!formRef.current) return;
           e.preventDefault();
 
-          setError("");
+          setError(undefined);
           setIsSubmitting(true);
           const formData = new FormData(formRef.current);
           const form = Object.fromEntries(
@@ -1162,27 +1188,30 @@ export function AuthFormContainer<
             setIsSubmitting(false);
             const error = e as Error;
             if (error.message === "invalid_grant") {
-              setError(strings.loginSessionExpired());
+              setError({ message: strings.loginSessionExpired() });
               return;
             }
             if (
               error?.message &&
               /valid multi-factor authentication code/i.test(error.message)
             ) {
-              setError(strings.validMfaCodeRequired());
+              setError({ message: strings.validMfaCodeRequired() });
               return;
             }
-            setError(error.message);
+            setError({
+              message: error.message,
+              field: error instanceof FieldError ? error.field : undefined
+            });
           }
         }}
+        style={{ marginTop: onGoBack ? "4vh" : "12vh" }}
         sx={{
           flex: 1,
           flexDirection: "column",
           alignItems: "left",
           width: ["95%", "95%", "65%"],
-          maxWidth: "500px",
-          alignSelf: "center",
-          mt: 100
+          maxWidth: "470px",
+          alignSelf: "center"
         }}
       >
         {onGoBack && (
@@ -1224,28 +1253,32 @@ export function AuthFormContainer<
             Notesnook
           </Text>
         </Flex>
-        <Text
-          sx={{
-            fontSize: "title",
-            textAlign: "left",
-            fontWeight: 600,
-            color: "heading"
-          }}
-        >
-          {title}
-        </Text>
-        <Text
-          sx={{
-            mt: "spacing3",
-            mb: "spacing7",
-            fontSize: "body",
-            textAlign: "left",
-            color: "paragraph",
-            fontWeight: 400
-          }}
-        >
-          {subtitle}
-        </Text>
+        {title && (
+          <>
+            <Text
+              sx={{
+                fontSize: "title",
+                textAlign: "left",
+                fontWeight: 600,
+                color: "heading"
+              }}
+            >
+              {title}
+            </Text>
+            <Text
+              sx={{
+                mt: "spacing3",
+                mb: "spacing7",
+                fontSize: "body",
+                textAlign: "left",
+                color: "paragraph",
+                fontWeight: 400
+              }}
+            >
+              {subtitle}
+            </Text>
+          </>
+        )}
         {typeof children === "function"
           ? children(form, { loading: isSubmitting })
           : children}
@@ -1280,6 +1313,7 @@ export function AuthFormContainer<
               textAlign: "center",
               fontWeight: 400,
               mt: "auto",
+              pt: "spacing7",
               mb: "spacing11"
             }}
           >
@@ -1332,11 +1366,13 @@ function SubtitleWithAction(props: SubtitleWithActionProps) {
         type="button"
         variant="new_anchor"
         sx={{
+          display: "inline-flex",
           fontWeight: 500,
           fontSize: "body",
           color: "accent",
           cursor: "pointer",
-          textDecoration: "none"
+          textDecoration: "none",
+          verticalAlign: "bottom"
         }}
         onClick={props.action.onClick}
       >
@@ -1348,7 +1384,9 @@ function SubtitleWithAction(props: SubtitleWithActionProps) {
 
 export function AuthField(props: FieldProps & { showError?: boolean }) {
   const { showError, ...fieldProps } = props;
-  const { error } = useContext(AuthFormContext);
+  const { error, errorField } = useContext(AuthFormContext);
+  const name = props.name || props.id;
+  const hasError = errorField ? errorField === name : showError;
   return (
     <Box
       className="auth-field"
@@ -1357,8 +1395,8 @@ export function AuthField(props: FieldProps & { showError?: boolean }) {
       <Field
         required
         {...fieldProps}
-        error={showError ? error : fieldProps.error}
-        name={props.name || props.id}
+        error={hasError ? error : fieldProps.error}
+        name={name}
         data-test-id={props["data-test-id"] || props.id}
         sx={{ width: "100%" }}
       />
@@ -1382,10 +1420,10 @@ type SubmitButtonProps = {
   sx?: Record<string, unknown>;
 };
 export function SubmitButton(props: SubmitButtonProps) {
-  const { error } = useContext(AuthFormContext);
+  const { error, errorField } = useContext(AuthFormContext);
   return (
     <>
-      {props.hideError ? null : (
+      {props.hideError || errorField ? null : (
         <AuthErrorText error={error} sx={{ mt: "spacing4", p: 0 }} />
       )}
       <Button
