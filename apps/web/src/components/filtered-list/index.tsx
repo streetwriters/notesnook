@@ -94,7 +94,7 @@ export function FilteredList<T>(props: FilteredListProps<T>) {
             display: "flex",
             justifyContent: "center",
             alignItems: "center",
-            height: "180px",
+            height: "176px",
             color: "paragraph-secondary",
             fontSize: "body"
           }}

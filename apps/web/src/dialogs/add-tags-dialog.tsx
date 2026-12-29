@@ -38,7 +38,7 @@ import {
 import { checkFeature } from "../common";
 import { Tag as TagIcon } from "../components/icons";
 
-const TAG_ITEM_HEIGHT = 35;
+const TAG_ITEM_HEIGHT = 32;
 
 type AddTagsDialogProps = BaseDialogProps<boolean> & { noteIds: string[] };
 export const AddTagsDialog = DialogManager.register(function AddTagsDialog(
@@ -77,7 +77,7 @@ export const AddTagsDialog = DialogManager.register(function AddTagsDialog(
       title={strings.addTags()}
       description={strings.addTagsDesc()}
       onClose={() => onClose(false)}
-      sx={{ minHeight: 434 }}
+      sx={{ minHeight: 408 }}
       positiveButton={{
         text: strings.done(),
         disabled: !hasChanges,
@@ -163,7 +163,7 @@ function TagItem(props: { tag: Tag }) {
         alignItems: "center",
         height: `${TAG_ITEM_HEIGHT}px`,
         bg: isHighlighted ? "background-selected" : "background",
-        borderRadius: "radius1",
+        borderRadius: "radius2",
         p: "spacing4",
         ":hover": {
           bg: "hover"
