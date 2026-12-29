@@ -312,8 +312,7 @@ function PublishedLinkCard({
           justifyContent: "space-between",
           gap: "spacing4",
           minWidth: 0,
-          px: "spacing4",
-          py: "spacing3",
+          p: "spacing5",
           bg: "accentForeground",
           borderRadius: "radius2"
         }}
@@ -336,26 +335,17 @@ function PublishedLinkCard({
         </Link>
         <Button
           type="button"
-          variant="new_secondary"
+          variant="tertiary"
           className="copyPublishLink"
           aria-label={copied ? strings.copied() : strings.copy()}
           onClick={() => url && copy(url)}
           disabled={!url || disabled}
-          sx={{
-            flexShrink: 0,
-            width: 20,
-            height: 20,
-            p: 0,
-            borderRadius: "radius1",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center"
-          }}
+          sx={{ flexShrink: 0 }}
         >
           {copied ? (
-            <Check size={13} color="accent" />
+            <Check size={16} color="accent" />
           ) : (
-            <Copy size={13} color="icon" />
+            <Copy size={16} color="icon" />
           )}
         </Button>
       </Flex>
@@ -395,7 +385,11 @@ function MonographStats({
           monographAnalytics?.isAllowed ? (
             <Flex sx={{ alignItems: "center", gap: "spacing3" }}>
               {views !== undefined ? (
-                <Text sx={{ fontSize: "body", color: "heading" }}>{views}</Text>
+                <Text
+                  sx={{ fontSize: "body", fontWeight: 500, color: "heading" }}
+                >
+                  {views}
+                </Text>
               ) : null}
               <Button
                 type="button"
