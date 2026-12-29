@@ -25,6 +25,16 @@ import { db } from "../common/db";
 import BaseStore from ".";
 import { EVENTS } from "@notesnook/core";
 import { logger } from "../utils/logger";
+import {
+  debugCaller,
+  debugContent,
+  debugKeys,
+  debugNote,
+  debugPartial,
+  debugSession,
+  debugStack,
+  editorDebug
+} from "../utils/editor-debug";
 import Config from "../utils/config";
 import { setDocumentTitle } from "../utils/dom";
 import {
@@ -284,21 +294,48 @@ class EditorStore extends BaseStore<EditorStore> {
         if (!item) return;
         const { sessions, closeTabs, updateSession, openSession } = this.get();
         const clearIds: string[] = [];
+        const matches = sessions.filter(
+          (s) =>
+            s.type !== "new" &&
+            (s.note.id === item.id || s.note.contentId === item.id)
+        );
+        if (matches.length > 0)
+          editorDebug("store syncItemMerged", {
+            item:
+              "noteId" in item || (item as any).type === "tiptap"
+                ? debugContent(item)
+                : debugNote(item),
+            sessions: matches.map(debugSession),
+            isRealtimeSyncEnabled: Config.get("isRealtimeSyncEnabled", true),
+            isSyncEnabled: Config.get("syncEnabled", true),
+            isAutoSyncEnabled: Config.get("autoSyncEnabled", true)
+          });
         for (const session of sessions) {
           if (session.type === "new") continue;
           if (session.note.id !== item.id && session.note.contentId !== item.id)
             continue;
-          if (isDeleted(item) || isTrashItem(item))
+          const logBranch = (branch: string) =>
+            editorDebug("store syncItemMerged branch", {
+              branch,
+              sessionId: session.id,
+              sessionType: session.type,
+              itemId: item.id
+            });
+          if (isDeleted(item) || isTrashItem(item)) {
+            logBranch("close tab (deleted/trashed)");
             clearIds.push(session.tabId);
+          }
           // if a note becomes conflicted, reopen the session
           else if (
             session.type !== "conflicted" &&
             item.type === "tiptap" &&
             item.conflicted
-          )
+          ) {
+            logBranch("reopen: item.conflicted truthy");
             waitForSync().then(() =>
               openSession(session.note.id, { force: true, silent: true })
             );
+          }
           // if a note is locked, reopen the session
           else if (
             session.type === "default" &&
@@ -306,6 +343,7 @@ class EditorStore extends BaseStore<EditorStore> {
             item.type === "tiptap" &&
             item.locked
           ) {
+            logBranch("reopen: item.locked truthy");
             waitForSync().then(() =>
               openSession(session.note.id, { force: true, silent: true })
             );
@@ -317,12 +355,14 @@ class EditorStore extends BaseStore<EditorStore> {
             item.type === "tiptap" &&
             !item.locked
           ) {
+            logBranch("reopen: item.locked falsy on locked session");
             waitForSync().then(() =>
               openSession(session.note.id, { force: true, silent: true })
             );
           }
           // if a deleted note is restored, reopen the session
           else if (session.type === "deleted" && item.type === "note") {
+            logBranch("reopen: deleted session got note");
             openSession(session.note.id, { force: true, silent: true });
           }
           // if a readonly note is made editable, reopen the session
@@ -330,23 +370,28 @@ class EditorStore extends BaseStore<EditorStore> {
             session.type === "readonly" &&
             item.type === "note" &&
             !item.readonly
-          )
+          ) {
+            logBranch("reopen: readonly session, item.readonly falsy");
             openSession(session.note.id, { force: true, silent: true });
+          }
           // if a note is made readonly, reopen the session
           else if (
             session.type !== "readonly" &&
             item.type === "note" &&
             item.readonly
-          )
+          ) {
+            logBranch("reopen: item.readonly truthy");
             openSession(session.note.id, { force: true, silent: true });
+          }
           // update the note in all sessions
           else if (item.type === "note") {
+            logBranch("replace session.note with merged item");
             updateSession(
               session.id,
               [session.type],
               (session) => (session.note = item)
             );
-          }
+          } else logBranch("no-op");
         }
         if (clearIds.length > 0) closeTabs(...clearIds);
       }
@@ -358,6 +403,32 @@ class EditorStore extends BaseStore<EditorStore> {
         const { sessions, openSession, closeTabs, updateSession, tabs } =
           this.get();
         const clearIds: string[] = [];
+        const affected = sessions.filter(
+          (s) =>
+            s.type !== "new" &&
+            ((event as any).ids?.includes(s.note.id) ||
+              (event as any).ids?.includes(s.note.contentId) ||
+              (event as any).item?.toId === s.note.id ||
+              (event as any).item?.fromId === s.note.id ||
+              (event as any).reference?.id === s.note.id ||
+              (event as any).reference?.ids?.includes(s.note.id))
+        );
+        if (affected.length > 0)
+          editorDebug("store databaseUpdated", {
+            collection: event.collection,
+            type: event.type,
+            ids: (event as any).ids,
+            itemKeys: debugKeys((event as any).item),
+            item:
+              event.collection === "content"
+                ? debugContent((event as any).item)
+                : event.collection === "notes"
+                ? debugNote((event as any).item)
+                : debugPartial((event as any).item || {}),
+            reference: debugPartial((event as any).reference || {}),
+            types: (event as any).types,
+            sessions: affected.map(debugSession)
+          });
         if (event.collection === "notes") {
           // when a note is permanently deleted from trash
           if (event.type === "softDelete" || event.type === "delete") {
@@ -386,6 +457,13 @@ class EditorStore extends BaseStore<EditorStore> {
                 // when a note is restored from trash
                 (session.type === "deleted" && event.item.type !== "trash")
               ) {
+                editorDebug("store databaseUpdated notes: reopen", {
+                  sessionId: session.id,
+                  sessionType: session.type,
+                  item: debugNote(event.item),
+                  itemType: event.item.type,
+                  caller: debugCaller()
+                });
                 openSession(session.note.id, { force: true, silent: true });
               } else if (
                 // when a note is moved to trash
@@ -437,6 +515,14 @@ class EditorStore extends BaseStore<EditorStore> {
                   (session.type === "default" && session.locked)) &&
                   !event.item.locked)
               ) {
+                editorDebug("store databaseUpdated content: reopen", {
+                  sessionId: session.id,
+                  sessionType: session.type,
+                  sessionLocked:
+                    "locked" in session ? session.locked : undefined,
+                  item: debugContent(event.item),
+                  caller: debugCaller()
+                });
                 openSession(session.note.id, { force: true, silent: true });
               }
             }
@@ -545,6 +631,11 @@ class EditorStore extends BaseStore<EditorStore> {
       this.get();
 
     const session = getSession(sessionId);
+    editorDebug("rehydrateSession", {
+      sessionId,
+      session: debugSession(session),
+      caller: debugCaller()
+    });
     if (session?.type === "new") {
       activateSession(session.id);
       return;
@@ -566,11 +657,27 @@ class EditorStore extends BaseStore<EditorStore> {
       | Partial<SessionTypeMap[T[number]]>
       | ((session: SessionTypeMap[T[number]]) => void)
   ) => {
+    if (
+      typeof partial === "function" ||
+      Object.keys(partial).some((k) => k !== "saveState")
+    )
+      editorDebug("updateSession", {
+        id,
+        types,
+        partial:
+          typeof partial === "function"
+            ? "function"
+            : debugPartial(partial as Record<string, unknown>),
+        caller: debugCaller()
+      });
     this.set((state) => {
       const index = state.sessions.findIndex(
         (s) => s.id === id && (!types || types.includes(s.type))
       );
-      if (index === -1) return;
+      if (index === -1) {
+        editorDebug("updateSession: no matching session", { id, types });
+        return;
+      }
       const session = state.sessions[index] as SessionTypeMap[T[number]];
       if (typeof partial === "function") partial(session);
       else {
@@ -582,6 +689,13 @@ class EditorStore extends BaseStore<EditorStore> {
   };
 
   activateSession = (id?: string, activeBlockId?: string, silent?: boolean) => {
+    editorDebug("activateSession", {
+      id,
+      activeBlockId,
+      silent,
+      activeTabId: this.get().activeTabId,
+      caller: debugCaller()
+    });
     const session = this.get().sessions.find((s) => s.id === id);
     if (!session) id = undefined;
 
@@ -704,6 +818,26 @@ class EditorStore extends BaseStore<EditorStore> {
       addTab
     } = this.get();
     const noteId = typeof noteOrId === "string" ? noteOrId : noteOrId.id;
+    const debugStartedAt = Date.now();
+    editorDebug("openSession start", {
+      noteId,
+      passedObject: typeof noteOrId === "object",
+      passedNote:
+        typeof noteOrId === "object" ? debugNote(noteOrId) : undefined,
+      options: {
+        ...options,
+        rawContent:
+          options.rawContent !== undefined
+            ? `length:${options.rawContent.length}`
+            : undefined
+      },
+      activeTabId,
+      activeSession: debugSession(this.getActiveSession()),
+      sessionsForNote: sessions
+        .filter((s) => "note" in s && s.note.id === noteId)
+        .map(debugSession),
+      caller: debugCaller()
+    });
     const oldTabForNote = options.force ? null : getTabsForNote(noteId).at(0);
     const activeTab = getActiveTab();
     const isReactivatingTab =
@@ -725,7 +859,20 @@ class EditorStore extends BaseStore<EditorStore> {
       // is opened in the same tab. This allows for cases where a user opens a diff
       // and then wants to open the note in the same tab again.
       activeSession.type !== "diff";
+    editorDebug("openSession tab resolved", {
+      noteId,
+      tabId,
+      oldTabForNote: oldTabForNote?.id,
+      isReactivatingTab,
+      activeTabPinned: activeTab?.pinned,
+      tabSession: debugSession(activeSession),
+      noteAlreadyOpened
+    });
     if (noteAlreadyOpened && !options.force) {
+      editorDebug("openSession: already opened, not forced", {
+        noteId,
+        needsHydration: activeSession.needsHydration
+      });
       return activeSession.needsHydration
         ? rehydrateSession(activeSession.id)
         : activateSession(activeSession.id, options.activeBlockId);
@@ -738,7 +885,10 @@ class EditorStore extends BaseStore<EditorStore> {
       typeof noteOrId === "object" && !activeSession?.needsHydration
         ? noteOrId
         : (await db.notes.note(noteId)) || (await db.notes.trashed(noteId));
-    if (!note) return;
+    if (!note) {
+      editorDebug("openSession: note not found", { noteId });
+      return;
+    }
 
     const oldSessionOfNote = sessions.find(
       (s) => "note" in s && s.note.id === noteId && s.tabId === tabId
@@ -750,11 +900,23 @@ class EditorStore extends BaseStore<EditorStore> {
         ? activeSession.id
         : tabSessionHistory.add(tabId, oldSessionOfNote?.id);
     const isLocked = await db.vaults.itemExists(note);
+    editorDebug("openSession note loaded", {
+      noteId,
+      sessionId,
+      oldSessionOfNote: oldSessionOfNote?.id,
+      note: debugNote(note),
+      isLocked
+    });
 
     if (note.conflicted) {
       const content = note.contentId
         ? await db.content.get(note.contentId)
         : undefined;
+      editorDebug("openSession: note.conflicted", {
+        noteId,
+        content: debugContent(content),
+        willSelfHeal: !content || !content.conflicted || note.type === "trash"
+      });
 
       if (!content || !content.conflicted || note.type === "trash") {
         note.conflicted = false;
@@ -780,6 +942,7 @@ class EditorStore extends BaseStore<EditorStore> {
         options
       );
     } else if (isLocked && note.type !== "trash") {
+      editorDebug("openSession: locked session", { noteId });
       this.addSession(
         {
           type: "locked",
@@ -794,13 +957,22 @@ class EditorStore extends BaseStore<EditorStore> {
       const content = note.contentId
         ? await db.content.get(note.contentId)
         : undefined;
+      editorDebug("openSession content loaded", {
+        noteId,
+        content: debugContent(content),
+        tookMs: Date.now() - debugStartedAt
+      });
 
       if (content?.locked) {
+        editorDebug("openSession: content locked without vault relation", {
+          noteId
+        });
         await Vault.lockNote(noteId);
         return this.openSession(note, { ...options, force: true });
       }
 
       if (note.type === "trash") {
+        editorDebug("openSession: deleted session", { noteId });
         this.addSession(
           {
             type: "deleted",
@@ -819,6 +991,14 @@ class EditorStore extends BaseStore<EditorStore> {
           .count();
         const tags = await db.notes.tags(note.id);
         const colors = await db.relations.to(note, "color").get();
+        editorDebug("openSession: final type", {
+          noteId,
+          type: note.readonly ? "readonly" : "default",
+          attachmentsLength,
+          tags: tags.length,
+          colors: colors.length,
+          tookMs: Date.now() - debugStartedAt
+        });
         if (note.readonly) {
           this.addSession(
             {
@@ -926,6 +1106,12 @@ class EditorStore extends BaseStore<EditorStore> {
 
   goToSession = async (tabId: string, sessionId: string) => {
     const session = this.get().getSession(sessionId);
+    editorDebug("goToSession", {
+      tabId,
+      sessionId,
+      session: debugSession(session),
+      caller: debugCaller()
+    });
     if (!session) {
       tabSessionHistory.remove(tabId, sessionId);
       return false;
@@ -959,6 +1145,16 @@ class EditorStore extends BaseStore<EditorStore> {
   ) => {
     this.set((state) => {
       const index = state.sessions.findIndex((s) => s.id === session.id);
+      editorDebug("addSession", {
+        session: debugSession(session),
+        options,
+        existing: index > -1 ? debugSession(state.sessions[index]) : undefined,
+        nextNonce:
+          index > -1 && options?.force
+            ? (state.sessions[index]?.nonce || 0) + 1
+            : undefined,
+        caller: debugCaller()
+      });
       if (index > -1) {
         if (options?.force)
           session.nonce = (state.sessions[index]?.nonce || 0) + 1;
@@ -988,12 +1184,33 @@ class EditorStore extends BaseStore<EditorStore> {
     }
   ) => {
     const session = this.getSession(id, ["new", "default"]);
+    const debugQueuedAt = Date.now();
+    editorDebug("saveSession queued", {
+      id,
+      session: debugSession(session ?? this.getSession(id)),
+      partialKeys: debugKeys(partial),
+      partialNoteKeys: debugKeys(partial.note),
+      titleLength:
+        typeof partial.note?.title === "string"
+          ? partial.note.title.length
+          : undefined,
+      contentLength: partial.content?.data?.length,
+      ignoreEdit: partial.ignoreEdit,
+      mutexLocked: saveMutex.isLocked()
+    });
     if (!session) return;
 
     // do not allow saving of readonly session
     if (partial.note?.readonly) return;
 
     await saveMutex.runExclusive(async () => {
+      const debugStartedAt = Date.now();
+      editorDebug("saveSession start", {
+        id,
+        waitedMs: debugStartedAt - debugQueuedAt,
+        snapshot: debugSession(session),
+        live: debugSession(this.getSession(id))
+      });
       this.setSaveState(id, 0);
       try {
         // Get session again as it might have changed to default.
@@ -1002,11 +1219,25 @@ class EditorStore extends BaseStore<EditorStore> {
             ? this.getSession(id, ["new", "default"])
             : session;
 
-        if (!currentSession) return;
+        if (!currentSession) {
+          editorDebug("saveSession: session gone", { id });
+          return;
+        }
         const sessionId = getSessionId(currentSession);
         let noteId =
           "note" in currentSession ? currentSession.note.id : partial.note?.id;
 
+        editorDebug("saveSession writing", {
+          id,
+          noteId,
+          historySessionId: sessionId,
+          previousHistorySessionId:
+            "sessionId" in currentSession
+              ? currentSession.sessionId
+              : undefined,
+          locked: isLockedSession(currentSession),
+          currentType: currentSession.type
+        });
         if (isLockedSession(currentSession) && partial.content) {
           if (!noteId) return;
           logger.debug("Saving locked content", { noteId });
@@ -1039,6 +1270,15 @@ class EditorStore extends BaseStore<EditorStore> {
         }
 
         const note = noteId && (await db.notes.note(noteId));
+        editorDebug("saveSession written", {
+          id,
+          noteId,
+          writeMs: Date.now() - debugStartedAt,
+          note: debugNote(note),
+          previousNote: debugNote(
+            "note" in currentSession ? currentSession.note : undefined
+          )
+        });
         if (!note) throw new Error("Note not saved.");
 
         if (currentSession.type === "new") {
@@ -1058,6 +1298,16 @@ class EditorStore extends BaseStore<EditorStore> {
           attachmentsLength !== currentSession.attachmentsLength;
         if (shouldRefreshNotes) useNoteStore.getState().refresh();
 
+        editorDebug("saveSession post-write", {
+          id,
+          shouldRefreshNotes,
+          attachmentsLength,
+          previousAttachmentsLength:
+            "attachmentsLength" in currentSession
+              ? currentSession.attachmentsLength
+              : undefined,
+          reopenNewSession: currentSession.type === "new"
+        });
         if (currentSession.type === "new") {
           await this.openSession(note, { force: true });
         } else {
@@ -1101,7 +1351,18 @@ class EditorStore extends BaseStore<EditorStore> {
           useSettingStore.getState().hideNoteTitle ? undefined : note.title
         );
         this.setSaveState(id, SaveState.Saved);
+        editorDebug("saveSession done", {
+          id,
+          totalMs: Date.now() - debugQueuedAt,
+          live: debugSession(this.getSession(id))
+        });
       } catch (err) {
+        editorDebug("saveSession failed", {
+          id,
+          error: err instanceof Error ? err.name : typeof err,
+          stack: err instanceof Error ? debugStack(err.stack) : undefined,
+          lockedReopen: isLockedSession(session) && "note" in session
+        });
         showToast(
           "error",
           err instanceof Error && err.stack
@@ -1177,6 +1438,7 @@ class EditorStore extends BaseStore<EditorStore> {
   };
 
   closeTabs = (...ids: string[]) => {
+    editorDebug("closeTabs", { ids, caller: debugCaller() });
     this.set((state) => {
       const tabs: TabItem[] = [];
       for (let i = 0; i < state.tabs.length; ++i) {
@@ -1320,6 +1582,12 @@ class EditorStore extends BaseStore<EditorStore> {
   };
 
   focusTab = (tabId: string | undefined, sessionId?: string) => {
+    editorDebug("focusTab", {
+      tabId,
+      sessionId,
+      activeTabId: this.get().activeTabId,
+      caller: debugCaller()
+    });
     if (!tabId) return;
 
     const { history } = this.get();
@@ -1338,6 +1606,13 @@ class EditorStore extends BaseStore<EditorStore> {
   };
 
   refreshSessionWithNoteIds = (noteIds: string[]) => {
+    editorDebug("refreshSessionWithNoteIds", {
+      noteIds,
+      sessions: this.get()
+        .sessions.filter((s) => "note" in s && noteIds.includes(s.note.id))
+        .map(debugSession),
+      caller: debugCaller()
+    });
     this.set((state) => {
       state.sessions = state.sessions.map((session) => {
         if ("note" in session && noteIds.includes(session.note.id)) {
@@ -1393,7 +1668,20 @@ const SESSION_DURATION = MILLISECONDS_IN_A_MINUTE * 5;
 function getSessionId(session: DefaultEditorSession | NewEditorSession) {
   const sessionId =
     "sessionId" in session ? parseInt(session.sessionId) : Date.now();
-  if (sessionId + SESSION_DURATION < Date.now()) return `${Date.now()}`;
+  if (!("sessionId" in session) || isNaN(sessionId))
+    editorDebug("getSessionId: missing or invalid sessionId", {
+      id: session.id,
+      type: session.type,
+      raw: "sessionId" in session ? String(session.sessionId) : "absent"
+    });
+  if (sessionId + SESSION_DURATION < Date.now()) {
+    editorDebug("getSessionId: new history session", {
+      id: session.id,
+      previous: sessionId,
+      ageMs: Date.now() - sessionId
+    });
+    return `${Date.now()}`;
+  }
   return `${sessionId}`;
 }
 

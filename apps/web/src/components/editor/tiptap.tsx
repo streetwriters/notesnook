@@ -72,6 +72,8 @@ import { strings } from "@notesnook/intl";
 import { handleInternalLink } from "../../common";
 import { db } from "../../common/db";
 import { showToast } from "../../utils/toast";
+import { debugCaller, editorDebug } from "../../utils/editor-debug";
+import Config from "../../utils/config";
 
 export type OnChangeHandler = (
   content: () => string,
@@ -236,6 +238,37 @@ function TipTap(props: TipTapProps) {
   });
 
   const oldNonce = useRef<number>();
+  const debugLastSelection = useRef<{ from: number; to: number }>();
+  const debugCanUndo = useRef<boolean>(false);
+  const debugPrevDeps = useRef<Record<string, unknown>>();
+
+  {
+    const deps: Record<string, unknown> = {
+      content,
+      readonly,
+      doubleSpacedLines,
+      dateFormat,
+      timeFormat,
+      dayFormat,
+      markdownShortcuts,
+      fontLigatures
+    };
+    const prev = debugPrevDeps.current;
+    if (prev) {
+      const changed = Object.keys(deps).filter((k) => prev[k] !== deps[k]);
+      if (changed.length > 0)
+        editorDebug("tiptap options deps changed (editor will be recreated)", {
+          id,
+          nonce,
+          changed: changed.map((k) =>
+            k === "content"
+              ? "content(fn identity)"
+              : `${k}: ${String(prev[k])} -> ${String(deps[k])}`
+          )
+        });
+    }
+    debugPrevDeps.current = deps;
+  }
 
   const tiptapOptions = useMemo<Partial<TiptapOptions>>(() => {
     return {
@@ -279,6 +312,17 @@ function TipTap(props: TipTapProps) {
       autofocus: "start",
       onFocus,
       onCreate: async ({ editor }) => {
+        editorDebug("tiptap editor created", {
+          id,
+          nonce,
+          oldNonce: oldNonce.current,
+          readonly,
+          contentLength: editor.state.doc.content.size,
+          savedSelection: Config.get(`${id}:selection`),
+          caller: debugCaller()
+        });
+        debugLastSelection.current = undefined;
+        debugCanUndo.current = false;
         if (oldNonce.current !== nonce)
           editor.commands.focus("start", { scrollIntoView: true });
         oldNonce.current = nonce;
@@ -343,9 +387,54 @@ function TipTap(props: TipTapProps) {
         );
       },
       onDestroy: () => {
+        editorDebug("tiptap editor destroyed", {
+          id,
+          nonce,
+          lastSelection: debugLastSelection.current,
+          caller: debugCaller()
+        });
         useEditorManager.getState().setEditor(id);
       },
       onTransaction: ({ editor, transaction }) => {
+        try {
+          const { from, to } = transaction.selection;
+          const last = debugLastSelection.current;
+          const canUndo = editor.can().undo();
+          const metaKeys = Object.keys((transaction as any).meta || {});
+          const jump =
+            !!last &&
+            (Math.abs(from - last.from) > 2 || Math.abs(to - last.to) > 2) &&
+            !transaction.getMeta("pointer");
+          const undoLost = debugCanUndo.current && !canUndo;
+          if (
+            jump ||
+            undoLost ||
+            transaction.getMeta("isUpdatingContent") ||
+            transaction.getMeta("preventSave")
+          )
+            editorDebug("tiptap transaction", {
+              id,
+              reason: [
+                jump && "selection jump",
+                undoLost && "undo history lost",
+                transaction.getMeta("isUpdatingContent") && "updateContent",
+                transaction.getMeta("preventSave") && "preventSave"
+              ].filter(Boolean),
+              from: last,
+              to: { from, to },
+              docChanged: transaction.docChanged,
+              steps: transaction.steps.map((step) => step.constructor.name),
+              metaKeys,
+              uiEvent: transaction.getMeta("uiEvent"),
+              addToHistory: transaction.getMeta("addToHistory"),
+              docSize: transaction.doc.content.size,
+              focused: editor.view.hasFocus()
+            });
+          debugLastSelection.current = { from, to };
+          debugCanUndo.current = canUndo;
+        } catch (e) {
+          console.error(e);
+        }
         useEditorManager.getState().updateEditor(id, {
           canRedo: editor.can().redo(),
           canUndo: editor.can().undo(),
@@ -531,7 +620,14 @@ function TipTap(props: TipTapProps) {
     const unsubscribe = useEditorManager.subscribe(
       (s) => s.editors[id]?.statistics?.words.total,
       (totalWords) => {
+        const wasAutoSave = autoSave.current;
         autoSave.current = !totalWords || totalWords < MAX_AUTO_SAVEABLE_WORDS;
+        if (wasAutoSave !== autoSave.current)
+          editorDebug("autosave toggled", {
+            id,
+            autoSave: autoSave.current,
+            totalWords
+          });
         if (!autoSave.current) {
           onAutoSaveDisabled();
         }
@@ -770,6 +866,15 @@ export default TiptapWrapper;
 function toIEditor(editor: Editor): IEditor {
   return {
     focus: ({ position, scrollIntoView } = {}) => {
+      editorDebug("editor focus", {
+        position,
+        scrollIntoView,
+        current: {
+          from: editor.state.selection.from,
+          to: editor.state.selection.to
+        },
+        caller: debugCaller()
+      });
       if (typeof position === "object")
         editor.chain().focus().setTextSelection(position).run();
       else
@@ -781,6 +886,13 @@ function toIEditor(editor: Editor): IEditor {
     redo: () => editor.commands.redo(),
     updateContent: (content) => {
       const { from, to } = editor.state.selection;
+      editorDebug("updateContent", {
+        length: content.length,
+        docSize: editor.state.doc.content.size,
+        selection: { from, to },
+        focused: editor.view.hasFocus(),
+        caller: debugCaller()
+      });
       editor
         ?.chain()
         .command(({ tr }) => {
