@@ -558,7 +558,8 @@ function TipTap(props: TipTapProps) {
       <ScopedThemeProvider
         scope="editorToolbar"
         sx={{
-          width: "100%",
+          width: ["100%", "calc(100% + 20px)"],
+          mx: [0, "-10px"],
           position: "sticky",
           top: 0,
           bg: "background",

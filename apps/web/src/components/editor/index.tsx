@@ -745,12 +745,10 @@ function EditorChrome(props: PropsWithChildren<EditorProps>) {
     }
     const observer = new ResizeObserver(onResize);
     observer.observe(editorScrollRef.current);
-    if (editorContainerRef.current)
-      observer.observe(editorContainerRef.current);
     return () => {
       observer.disconnect();
     };
-  }, []);
+  }, [editorMargins, focusMode]);
 
   if (headless) return <>{children}</>;
 
@@ -778,9 +776,7 @@ function EditorChrome(props: PropsWithChildren<EditorProps>) {
           className="editor"
           sx={{
             alignSelf: ["stretch", focusMode ? "center" : "stretch", "center"],
-            maxWidth: editorMargins
-              ? `min(100%, ${752 + 2 * (focusMode ? 20 : 15)}px)`
-              : "auto",
+            maxWidth: editorMargins ? 790 : "none",
             width: "100%",
             px: ["spacing4", focusMode ? "spacing7" : "spacing6"]
           }}
