@@ -147,7 +147,7 @@ export interface RouteParams extends ParamListBase {
   };
   NotePreview: {
     note: TrashOrItem<Note>;
-    session?: HistorySession & { session: string };
+    session?: HistorySession;
   };
   AddReference: {
     resolverId: string;

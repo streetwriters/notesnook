@@ -19,6 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { Note, VirtualizedGrouping } from "@notesnook/core";
 import { useThemeColors } from "@notesnook/theme";
+import { strings } from "@notesnook/intl";
 import React, { useEffect, useState } from "react";
 import { View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -60,8 +61,7 @@ function ConflictedNotes({ navigation }: NavigationProps<"ConflictedNotes">) {
       }}
     >
       <Header
-        // TODO(strings)
-        title="Review note conflict"
+        title={strings.reviewNoteConflict()}
         canGoBack
         style={{
           backgroundColor: colors.primary.background

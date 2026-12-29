@@ -24,6 +24,7 @@ import Svg, { Circle } from "react-native-svg";
 
 const LARGE_WIDTH = 168;
 const LARGE_HEIGHT = 155;
+const LARGE_SIZE = 147;
 
 type Ring = { r: number; opacity: number };
 
@@ -32,6 +33,14 @@ const DEFAULT_RINGS: Ring[] = [
   { r: 43.5, opacity: 0.05 },
   { r: 35, opacity: 0.06 },
   { r: 22.5, opacity: 1 }
+];
+
+const LARGE_RINGS: Ring[] = [
+  { r: 50, opacity: 0.05 },
+  { r: 42.86, opacity: 0.05 },
+  { r: 34.35, opacity: 0.05 },
+  { r: 26.19, opacity: 0.06 },
+  { r: 17, opacity: 1 }
 ];
 
 type CirclesBackgroundProps = {
@@ -82,33 +91,23 @@ export const CirclesBackground = ({
         style
       ]}
     >
-      {large ? (
-        <Svg
-          width={LARGE_WIDTH}
-          height={LARGE_HEIGHT}
-          viewBox={`0 0 ${LARGE_WIDTH} ${LARGE_HEIGHT}`}
-          fill="none"
-        >
-          <Circle cx={84} cy={77.5} r={73.5} fill={fill} fillOpacity={0.05} />
-          <Circle cx={84} cy={77.5} r={63} fill={fill} fillOpacity={0.05} />
-          <Circle cx={84} cy={77.5} r={50.5} fill={fill} fillOpacity={0.05} />
-          <Circle cx={84} cy={77.5} r={38.5} fill={fill} fillOpacity={0.06} />
-          <Circle cx={84} cy={77.5} r={25} fill={fill} />
-        </Svg>
-      ) : (
-        <Svg width={size} height={size} viewBox="0 0 100 100" fill="none">
-          {rings.map(({ r, opacity }) => (
-            <Circle
-              key={r}
-              cx={50}
-              cy={50}
-              r={r}
-              fill={fill}
-              fillOpacity={opacity}
-            />
-          ))}
-        </Svg>
-      )}
+      <Svg
+        width={large ? LARGE_SIZE : size}
+        height={large ? LARGE_SIZE : size}
+        viewBox="0 0 100 100"
+        fill="none"
+      >
+        {(large ? LARGE_RINGS : rings).map(({ r, opacity }) => (
+          <Circle
+            key={r}
+            cx={50}
+            cy={50}
+            r={r}
+            fill={fill}
+            fillOpacity={opacity}
+          />
+        ))}
+      </Svg>
 
       {children ? (
         <View

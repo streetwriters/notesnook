@@ -24,7 +24,6 @@ import { notesnook } from "../../../e2e/test.ids";
 import { Spacing } from "../../common/design/spacing";
 import { RouteParams } from "../../stores/use-navigation-store";
 import { FontSizes } from "../../common/design/font";
-import { AppFontSize } from "../../utils/size";
 import { Button } from "../ui/button";
 import AppIcon from "../ui/AppIcon";
 import CirclesBackground from "../ui/circles-background";
@@ -122,23 +121,21 @@ export const Empty = React.memo(function Empty({
                 {placeholder.paragraph}
               </Paragraph>
             ) : null}
-
-            {placeholder?.button && (
-              <Button
-                testID={notesnook.buttons.add}
-                type="transparent"
-                title={placeholder?.button}
-                icon={
-                  placeholder.buttonIcon === undefined
-                    ? "plus"
-                    : placeholder.buttonIcon || undefined
-                }
-                iconFamily="notesnook"
-                style={{ marginTop: Spacing.LEVEL_4 - Spacing.LEVEL_0_6 }}
-                onPress={placeholder?.action}
-              />
-            )}
           </View>
+          {placeholder?.button && (
+            <Button
+              testID={notesnook.buttons.add}
+              type="transparent"
+              title={placeholder?.button}
+              icon={
+                placeholder.buttonIcon === undefined
+                  ? "plus"
+                  : placeholder.buttonIcon || undefined
+              }
+              iconFamily="notesnook"
+              onPress={placeholder?.action}
+            />
+          )}
         </View>
       ) : (
         <>
@@ -151,7 +148,7 @@ export const Empty = React.memo(function Empty({
             }}
           >
             <ActivityIndicator
-              size={AppFontSize.lg}
+              size={FontSizes.LG}
               color={color || colors.primary.accent}
             />
             <Paragraph>{placeholder?.loading}</Paragraph>

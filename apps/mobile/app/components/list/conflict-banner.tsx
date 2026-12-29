@@ -17,22 +17,24 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
 import React, { useEffect, useState } from "react";
 import { View } from "react-native";
 import { db } from "../../common/database";
+import { FontSizes } from "../../common/design/font";
 import { Radius, Spacing } from "../../common/design/spacing";
-import Navigation from "../../services/navigation";
 import { useNoteStore } from "../../stores/use-notes-store";
 import { hexToRGBA } from "../../utils/colors";
-import { AppFontSize } from "../../utils/size";
+import { openConflicts } from "../merge-conflicts/open-conflicts";
 import AppIcon from "../ui/AppIcon";
 import { Pressable } from "../ui/pressable";
 import Heading from "../ui/typography/heading";
 import Paragraph from "../ui/typography/paragraph";
 
-export const ConflictBanner = () => {
-  const { colors } = useThemeColors();
+const ICON_BOX_SIZE = 34;
+
+export const useConflictCount = () => {
   const notes = useNoteStore((state) => state.items);
   const [count, setCount] = useState(0);
 
@@ -46,7 +48,13 @@ export const ConflictBanner = () => {
     };
   }, [notes]);
 
-  return !count ? null : (
+  return count;
+};
+
+export const ConflictBanner = () => {
+  const { colors } = useThemeColors();
+
+  return (
     <View
       style={{
         width: "100%",
@@ -55,7 +63,7 @@ export const ConflictBanner = () => {
       }}
     >
       <Pressable
-        onPress={() => Navigation.navigate("ConflictedNotes", {})}
+        onPress={openConflicts}
         type="plain"
         style={{
           paddingVertical: Spacing.LEVEL_3,
@@ -79,8 +87,8 @@ export const ConflictBanner = () => {
         >
           <View
             style={{
-              width: 34,
-              height: 34,
+              width: ICON_BOX_SIZE,
+              height: ICON_BOX_SIZE,
               borderRadius: Radius.XS,
               alignItems: "center",
               justifyContent: "center",
@@ -90,7 +98,7 @@ export const ConflictBanner = () => {
             <AppIcon
               name="warning-circle"
               iconFamily="notesnook"
-              size={AppFontSize.md}
+              size={FontSizes.MD}
               color={colors.error.icon}
             />
           </View>
@@ -108,12 +116,10 @@ export const ConflictBanner = () => {
               color={colors.primary.heading}
               style={{ flexShrink: 1 }}
             >
-              {/* TODO(strings) */}
-              Conflict detected
+              {strings.conflictDetected()}
             </Heading>
             <Paragraph color={colors.primary.paragraph} fontSize="SM">
-              {/* TODO(strings) */}A note was edited on another device. Review
-              it to resolve.
+              {strings.conflictDetectedDesc()}
             </Paragraph>
           </View>
         </View>
@@ -133,8 +139,7 @@ export const ConflictBanner = () => {
             lineHeight="120%"
             color={colors.error.paragraph}
           >
-            {/* TODO(strings) */}
-            Review
+            {strings.review()}
           </Heading>
         </View>
       </Pressable>

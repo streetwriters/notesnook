@@ -21,10 +21,10 @@ import { useThemeColors } from "@notesnook/theme";
 import React from "react";
 import { View } from "react-native";
 import { db } from "../../common/database";
+import { FontSizes } from "../../common/design/font";
 import { Radius, Spacing } from "../../common/design/spacing";
 import NotebookScreen from "../../screens/notebook";
 import { presentSheet } from "../../services/event-manager";
-import { AppFontSize } from "../../utils/size";
 import AppIcon from "../ui/AppIcon";
 import { Button } from "../ui/button";
 import { Pressable } from "../ui/pressable";
@@ -61,7 +61,7 @@ export default function Notebooks({ notebooks, close, full }) {
         name="book"
         iconFamily="notesnook"
         color={colors.primary.icon}
-        size={AppFontSize.md}
+        size={FontSizes.MD}
       />
       <Paragraph
         numberOfLines={1}
@@ -91,7 +91,7 @@ export default function Notebooks({ notebooks, close, full }) {
       {notebooks.length > 1 && !full ? (
         <Button
           title={strings.viewAllLinkedNotebooks()}
-          fontSize={AppFontSize.xs}
+          fontSize={FontSizes.XS}
           fontFamily="MEDIUM"
           buttonType={{ text: colors.primary.accent }}
           style={{

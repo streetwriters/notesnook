@@ -722,7 +722,11 @@ export const VaultDialog: React.FC = () => {
         }}
       >
         <DialogHeader
-          title={titleRef.current}
+          title={
+            requestType === VaultRequestType.PermanentUnlock
+              ? noteRef.current?.title
+              : titleRef.current
+          }
           paragraph={
             paragraphRef.current || customActionParagraphRef.current || ""
           }
@@ -761,7 +765,12 @@ export const VaultDialog: React.FC = () => {
                         ? strings.enterVaultPassword()
                         : isChangePassword
                           ? strings.currentPassword()
-                          : strings.password()
+                          : requestType === VaultRequestType.LockNote
+                            ? strings.enterAPassword()
+                            : isGoToEditor ||
+                                requestType === VaultRequestType.UnlockNote
+                              ? strings.enterYourVaultPassword()
+                              : strings.password()
                   }
                   fwdRef={passInputRef}
                   editable={!loading}

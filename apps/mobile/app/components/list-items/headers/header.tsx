@@ -23,7 +23,7 @@ import { useMessageStore } from "../../../stores/use-message-store";
 import { RouteParams } from "../../../stores/use-navigation-store";
 import { Announcement } from "../../announcements/announcement";
 import { Card } from "../../list/card";
-import { ConflictBanner } from "../../list/conflict-banner";
+import { ConflictBanner, useConflictCount } from "../../list/conflict-banner";
 
 export type ListHeaderProps = {
   noAnnouncement?: boolean;
@@ -43,15 +43,17 @@ export const Header = React.memo(
   }: ListHeaderProps) => {
     const { colors } = useThemeColors();
     const announcements = useMessageStore((state) => state.announcements);
+    const conflictCount = useConflictCount();
+    const showConflictBanner = screen === "Notes" && conflictCount > 0;
 
     return (
       <>
-        {screen === "Notes" ? <ConflictBanner /> : null}
+        {showConflictBanner ? <ConflictBanner /> : null}
         {announcements.length !== 0 && !noAnnouncement ? (
           <Announcement />
         ) : (screen as any) === "Search" ? null : !shouldShow ? (
           <>
-            {messageCard ? (
+            {messageCard && !showConflictBanner ? (
               <Card color={color || colors.primary.accent} />
             ) : null}
           </>

@@ -28,11 +28,11 @@ import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { View } from "react-native";
+import { FontSizes } from "../../common/design/font";
 import { Radius, Spacing } from "../../common/design/spacing";
 import { db } from "../../common/database";
 import { Header } from "../../components/header";
 import AppIcon from "../../components/ui/AppIcon";
-import { Button } from "../../components/ui/button";
 import { Pressable } from "../../components/ui/pressable";
 import { TimeSince } from "../../components/ui/time-since";
 import Heading from "../../components/ui/typography/heading";
@@ -42,11 +42,11 @@ import Navigation, { NavigationProps } from "../../services/navigation";
 import { useRelationStore } from "../../stores/use-relation-store";
 import { eOnLoadNote } from "../../utils/events";
 import { fluidTabsRef } from "../../utils/global-refs";
-import { AppFontSize } from "../../utils/size";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Empty } from "../../components/list/empty";
 import LineSeparator from "../../components/ui/seperator/line-separator";
 import Input from "../../components/ui/input";
+import { Tabs } from "../../components/ui/tabs";
 
 type ListType = "linkedNotes" | "referencedIn";
 type ReferenceItem = {
@@ -76,10 +76,10 @@ const ReferenceNoteCard = ({
       style={{
         alignItems: "flex-start",
         borderWidth: 1,
-        borderColor: colors.primary.border,
-        borderRadius: Radius.S,
+        borderColor: colors.primary.separator,
+        borderRadius: Radius.S_2,
         padding: Spacing.LEVEL_3,
-        gap: Spacing.LEVEL_2,
+        gap: Spacing.LEVEL_1_10,
         marginBottom: Spacing.LEVEL_2
       }}
     >
@@ -138,7 +138,13 @@ const ReferenceNoteCard = ({
       <TimeSince
         time={note.dateEdited}
         updateFrequency={60000}
-        style={{ fontSize: AppFontSize.xs, color: colors.secondary.paragraph }}
+        style={{
+          fontSize: FontSizes.XS,
+          color:
+            listType === "linkedNotes"
+              ? colors.primary.paragraph
+              : colors.disabled.paragraph
+        }}
       />
 
       {listType === "referencedIn" ? (
@@ -149,19 +155,17 @@ const ReferenceNoteCard = ({
             flexDirection: "row",
             alignItems: "center",
             alignSelf: "flex-start",
+            marginTop: Spacing.LEVEL_0_6,
             gap: Spacing.LEVEL_1,
             borderWidth: 1,
             borderColor: colors.primary.border,
-            borderRadius: Radius.S,
-            paddingHorizontal: Spacing.LEVEL_2,
-            paddingVertical: Spacing.LEVEL_1,
+            borderRadius: Radius.S_2,
+            padding: Spacing.LEVEL_2,
             flexShrink: 1,
             width: "auto"
           }}
         >
-          <Heading fontSize="SM" fontFamily="SEMI_BOLD">
-            {strings.jumpToReference()}
-          </Heading>
+          <Heading fontSize="MD">{strings.jumpToReference()}</Heading>
           <AppIcon
             name="arrow-square-out"
             iconFamily="notesnook"
@@ -293,11 +297,12 @@ const References = (props: NavigationProps<"References">) => {
         }}
       >
         <Input
-          placeholder={strings.searchANote()}
+          placeholder={strings.searchNoteToLinkPlaceholder()}
           onChangeText={setQuery}
           returnKeyType="search"
           containerStyle={{
             borderWidth: 0,
+            borderRadius: Radius.S_2,
             backgroundColor: colors.secondary.background
           }}
           button={{
@@ -319,28 +324,12 @@ const References = (props: NavigationProps<"References">) => {
           gap: Spacing.LEVEL_3
         }}
       >
-        <View
-          style={{
-            flexDirection: "row",
-            gap: Spacing.LEVEL_2,
-            backgroundColor: colors.secondary.background,
-            padding: Spacing.LEVEL_1,
-            borderRadius: Radius.S_2
-          }}
-        >
-          {[strings.linkedNotes(), strings.usedIn()].map((label, index) => (
-            <Button
-              key={label}
-              style={{
-                flexGrow: 1,
-                borderRadius: Radius.XS
-              }}
-              type={tab === index ? "accent" : "plain"}
-              title={label}
-              onPress={() => setTab(index)}
-            />
-          ))}
-        </View>
+        <Tabs
+          tabs={[strings.linkedNotes(), strings.usedIn()]}
+          selected={tab}
+          onChange={setTab}
+          style={{ alignSelf: "center" }}
+        />
 
         {hasNoRelations ? (
           <Empty
@@ -352,13 +341,12 @@ const References = (props: NavigationProps<"References">) => {
                 ? strings.noResultsFound(searchQuery)
                 : tab === 1
                   ? strings.notReferenced()
-                  : strings.notLinked(),
+                  : strings.noLinksAdded(),
               paragraph: isSearching
                 ? ""
                 : tab === 1
                   ? strings.emptyReferences()
-                  : // TODO(strings): move to intl after redesign
-                    "Add links from the editor using the References option.",
+                  : strings.addLinksFromEditor(),
               illustration: isSearching ? "search" : "link-simple"
             }}
           />

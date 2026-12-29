@@ -26,16 +26,18 @@ import {
 import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
 import KeepAwake from "@sayem314/react-native-keep-awake";
+import { diff } from "diffblazer";
 import React, { useEffect, useRef, useState } from "react";
-import { SafeAreaView, View } from "react-native";
+import { Platform, SafeAreaView, View } from "react-native";
 import { db } from "../../common/database";
-import { Radius, Spacing } from "../../common/design/spacing";
+import { Spacing } from "../../common/design/spacing";
 import useGlobalSafeAreaInsets from "../../hooks/use-global-safe-area-insets";
 import { ReadonlyEditor } from "../../screens/editor/readonly-editor";
 import { useTabStore } from "../../screens/editor/tiptap/use-tab-store";
 import { editorController } from "../../screens/editor/tiptap/utils";
 import { DDS } from "../../services/device-detection";
 import {
+  ToastManager,
   eSendEvent,
   eSubscribeEvent,
   eUnSubscribeEvent,
@@ -54,7 +56,10 @@ import { Header } from "../header";
 import { Button } from "../ui/button";
 import Heading from "../ui/typography/heading";
 import Paragraph from "../ui/typography/paragraph";
+import { Tabs } from "../ui/tabs";
 import { Cipher } from "@notesnook/crypto";
+import { sleep } from "../../utils/time";
+import { openConflicts } from "./open-conflicts";
 
 const getWordCount = (html: string) =>
   html
@@ -63,25 +68,67 @@ const getWordCount = (html: string) =>
     .split(/\s+/)
     .filter(Boolean).length;
 
+type Version = "remote" | "local";
+
 const MergeConflicts = () => {
   const { colors } = useThemeColors();
   const [visible, setVisible] = useState(false);
-  const [tab, setTab] = useState<"remote" | "local">("remote");
+  const [tab, setTab] = useState<Version>("remote");
+  const [copied, setCopied] = useState<Partial<Record<Version, boolean>>>({});
+  const [copying, setCopying] = useState(false);
   const [step, setStep] = useState<"review" | "confirm">("review");
   const [title, setTitle] = useState("");
   const [saving, setSaving] = useState(false);
   const insets = useGlobalSafeAreaInsets();
   const content = useRef<UnencryptedContentItem>(null);
+  const vaultPassword = useRef<string>(undefined);
   const keepScreenOn = useSettingStore((state) => state.settings.keepScreenOn);
 
-  const applyChanges = async (keepLocal: boolean, saveCopy: boolean) => {
+  const createCopy = async (version: Version) => {
+    const local = content.current;
+    const source =
+      version === "local"
+        ? local
+        : (local?.conflicted as UnencryptedContentItem | undefined);
+    if (!local || !source || copying) return;
+    setCopying(true);
+    try {
+      const note = await db.notes.note(local.noteId);
+      if (!note) return;
+      const noteContent = await db.content.findByNoteId(note.id);
+      const title = strings.copyTitle(note.title);
+      const copy = { data: source.data, type: source.type };
+      if (noteContent?.locked) {
+        // encrypt before storing so that the copy stays locked
+        await db.vault.unlock(vaultPassword.current!);
+        const id = await db.notes.add({ title });
+        if (id) await db.vault.save({ id, content: copy });
+      } else {
+        await db.notes.add({ title, content: copy });
+      }
+      setCopied((copied) => ({ ...copied, [version]: true }));
+      Navigation.queueRoutesForUpdate();
+      useNoteStore.getState().refresh();
+      ToastManager.show({
+        heading: strings.copyCreated(),
+        message: title,
+        type: "success",
+        context: "local"
+      });
+    } catch (e) {
+      ToastManager.error(e as Error, undefined, "local");
+    } finally {
+      setCopying(false);
+    }
+  };
+
+  const applyChanges = async (keepLocal: boolean) => {
     const local = content.current;
     const remote = local?.conflicted as UnencryptedContentItem | undefined;
     if (!local || !remote || saving) return;
     setSaving(true);
     try {
       const contentToSave = keepLocal ? local : remote;
-      const discardedContent = keepLocal ? remote : local;
       const note = await db.notes.note(local.noteId);
       if (!note) return;
       const noteContent = await db.content.findByNoteId(note.id);
@@ -120,15 +167,6 @@ const MergeConflicts = () => {
         });
       }
 
-      if (saveCopy) {
-        await db.notes.add({
-          title: note.title + " (Copy)",
-          content: {
-            data: discardedContent.data,
-            type: discardedContent.type
-          }
-        });
-      }
       Navigation.queueRoutesForUpdate();
       useNoteStore.getState().refresh();
 
@@ -140,7 +178,18 @@ const MergeConflicts = () => {
         });
       }
       close();
+      ToastManager.show({
+        heading: keepLocal
+          ? strings.keptLocalVersion()
+          : strings.keptRemoteVersion(),
+        type: "success"
+      });
       Sync.run();
+      // wait for this dialog to close before opening the next conflict
+      await sleep(500);
+      await openConflicts();
+    } catch (e) {
+      ToastManager.error(e as Error, undefined, "local");
     } finally {
       setSaving(false);
     }
@@ -188,6 +237,7 @@ const MergeConflicts = () => {
                 : undefined
             } as UnencryptedContentItem;
 
+            vaultPassword.current = password;
             await present(item, noteContent);
           } catch (e) {
             presentDialog({
@@ -196,7 +246,7 @@ const MergeConflicts = () => {
               title: strings.unlockIncomingNote(),
               paragraph: strings.unlockIncomingNoteDesc(),
               positiveText: strings.unlock(),
-              positivePress: async (password) => {
+              positivePress: async (incomingPassword) => {
                 try {
                   noteContent = {
                     ...(await db.content.get(item.contentId!)),
@@ -204,11 +254,12 @@ const MergeConflicts = () => {
                     conflicted: currentContent?.conflicted
                       ? await db.vault.decryptContent(
                           currentContent?.conflicted as EncryptedContentItem,
-                          password
+                          incomingPassword
                         )
                       : undefined
                   } as UnencryptedContentItem;
 
+                  vaultPassword.current = password;
                   await present(item, noteContent);
                   return true;
                 } catch (e) {
@@ -235,17 +286,18 @@ const MergeConflicts = () => {
   }, []);
 
   const close = () => {
+    vaultPassword.current = undefined;
     setVisible(false);
     setTab("remote");
     setStep("review");
+    setCopied({});
   };
 
   const renderVersion = () => {
-    const version =
-      tab === "remote"
-        ? (content.current?.conflicted as UnencryptedContentItem | undefined)
-        : content.current;
-    if (!version) return null;
+    const local = content.current;
+    const remote = local?.conflicted as UnencryptedContentItem | undefined;
+    if (!local || !remote) return null;
+    const version = tab === "remote" ? remote : local;
     return (
       <>
         <View
@@ -256,9 +308,7 @@ const MergeConflicts = () => {
           }}
         >
           <Paragraph color={colors.secondary.paragraph} fontSize="XXS">
-            {`${strings.lastEditedAt()}: ${getFormattedDate(
-              version.dateEdited
-            )}`}
+            {`${strings.lastEdited()}: ${getFormattedDate(version.dateEdited)}`}
           </Paragraph>
           <View
             style={{
@@ -281,19 +331,39 @@ const MergeConflicts = () => {
             </Paragraph>
           </View>
         </View>
-        <View style={{ flex: 1, paddingHorizontal: Spacing.LEVEL_0 }}>
-          <ReadonlyEditor
-            key={`${tab}-${step}`}
-            editorId="conflictPrimary"
-            onLoad={async (loadContent) => {
-              const note = await db.notes.note(content.current!.noteId);
-              if (!note) return;
-              loadContent({
-                id: note.id,
-                data: version.data as string
-              });
-            }}
-          />
+        {/* both versions stay loaded so that switching tabs is instant */}
+        <View style={{ flex: 1 }}>
+          {(["remote", "local"] as const).map((item) => (
+            <View
+              key={`${local.noteId}-${item}`}
+              pointerEvents={tab === item ? "auto" : "none"}
+              style={{
+                position: "absolute",
+                top: 0,
+                bottom: 0,
+                left: Spacing.LEVEL_0,
+                right: Spacing.LEVEL_0,
+                opacity: tab === item ? 1 : 0
+              }}
+            >
+              <ReadonlyEditor
+                editorId={
+                  item === "local" ? "conflictPrimary" : "conflictSecondary"
+                }
+                onLoad={async (loadContent) => {
+                  const note = await db.notes.note(local.noteId);
+                  if (!note) return;
+                  loadContent({
+                    id: note.id,
+                    data:
+                      item === "local"
+                        ? diff(remote.data, local.data)
+                        : (remote.data as string)
+                  });
+                }}
+              />
+            </View>
+          ))}
         </View>
       </>
     );
@@ -301,6 +371,7 @@ const MergeConflicts = () => {
 
   return !visible ? null : (
     <BaseDialog
+      toastContext="local"
       statusBarTranslucent
       transparent={false}
       animated={false}
@@ -329,8 +400,7 @@ const MergeConflicts = () => {
           }}
         >
           <Header
-            // TODO(strings)
-            title="Review note conflict"
+            title={strings.reviewNoteConflict()}
             canGoBack
             onLeftMenuButtonPress={() => {
               if (step === "confirm") setStep("review");
@@ -340,34 +410,19 @@ const MergeConflicts = () => {
           />
 
           {step === "review" ? (
-            <View
+            <Tabs
+              fill
+              tabs={[
+                strings.mergeConflict.otherDevice(),
+                strings.mergeConflict.thisDevice()
+              ]}
+              selected={tab === "remote" ? 0 : 1}
+              onChange={(index) => setTab(index === 0 ? "remote" : "local")}
               style={{
-                backgroundColor: colors.secondary.background,
-                borderRadius: Radius.S_2,
-                padding: Spacing.LEVEL_1,
                 marginHorizontal: Spacing.LEVEL_3,
-                marginTop: Spacing.LEVEL_3,
-                flexDirection: "row",
-                gap: Spacing.LEVEL_2
+                marginTop: Spacing.LEVEL_3
               }}
-            >
-              {(["remote", "local"] as const).map((item) => (
-                <Button
-                  key={item}
-                  style={{
-                    flexGrow: 1,
-                    borderRadius: Radius.XS
-                  }}
-                  type={tab === item ? "accent" : "plain"}
-                  title={
-                    item === "remote"
-                      ? strings.mergeConflict.otherDevice()
-                      : strings.mergeConflict.thisDevice()
-                  }
-                  onPress={() => setTab(item)}
-                />
-              ))}
-            </View>
+            />
           ) : null}
 
           {renderVersion()}
@@ -376,25 +431,31 @@ const MergeConflicts = () => {
             style={{
               paddingHorizontal: Spacing.LEVEL_3,
               paddingTop: Spacing.LEVEL_3,
-              paddingBottom: Spacing.LEVEL_3 + insets.bottom,
+              // SafeAreaView already applies the bottom inset on iOS
+              paddingBottom:
+                Spacing.LEVEL_3 +
+                (Platform.OS === "android" ? insets.bottom : 0),
               gap: Spacing.LEVEL_2,
               borderTopWidth: 1,
-              borderTopColor: colors.secondary.border
+              borderTopColor: colors.primary.separator
             }}
           >
             {step === "review" ? (
               <>
                 <Button
                   type="plain-outline"
-                  title={strings.saveACopy()}
-                  loading={saving}
+                  title={
+                    copied[tab] ? strings.copyCreated() : strings.createACopy()
+                  }
+                  loading={copying}
+                  disabled={copied[tab] || copying}
                   style={{ width: "100%" }}
-                  onPress={() => applyChanges(tab === "remote", true)}
+                  onPress={() => createCopy(tab)}
                 />
                 <Button
                   type="accent"
-                  // TODO(strings)
-                  title="Keep this version"
+                  title={strings.keepThisVersion()}
+                  disabled={copying}
                   style={{ width: "100%" }}
                   onPress={() => setStep("confirm")}
                 />
@@ -412,7 +473,7 @@ const MergeConflicts = () => {
                   title={strings.confirm()}
                   loading={saving}
                   style={{ width: "100%" }}
-                  onPress={() => applyChanges(tab === "local", false)}
+                  onPress={() => applyChanges(tab === "local")}
                 />
               </>
             )}

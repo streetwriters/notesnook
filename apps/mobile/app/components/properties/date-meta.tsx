@@ -24,11 +24,11 @@ import { useThemeColors } from "@notesnook/theme";
 import React, { useState } from "react";
 import { TouchableOpacity, View } from "react-native";
 import { db } from "../../common/database";
+import { FontSizes } from "../../common/design/font";
 import { Radius, Spacing } from "../../common/design/spacing";
 import { presentDateTimePicker } from "../date-time-picker";
 import AppIcon from "../ui/AppIcon";
 import Paragraph from "../ui/typography/paragraph";
-import { AppFontSize } from "../../utils/size";
 export const DateMeta = ({
   item,
   compact
@@ -99,7 +99,8 @@ export const DateMeta = ({
             lineHeight={compact ? "100%" : undefined}
             color={colors.secondary.paragraph}
           >
-            {item.type === "reminder" && key === "dateModified"
+            {(item.type === "reminder" && key === "dateModified") ||
+            (compact && key === "dateEdited")
               ? strings.lastEdited()
               : strings.dateDescFromKey(
                   key as
@@ -129,7 +130,7 @@ export const DateMeta = ({
           <>
             <AppIcon
               name="edit-pencil"
-              size={AppFontSize.md}
+              size={FontSizes.MD}
               iconFamily="notesnook"
             />
           </>

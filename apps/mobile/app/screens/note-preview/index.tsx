@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { getFormattedDate, getTimeAgo } from "@notesnook/common";
+import { getTimeAgo } from "@notesnook/common";
 import { NoteContent, isEncryptedContent } from "@notesnook/core";
 import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
@@ -31,14 +31,14 @@ import { db } from "../../common/database";
 import { Dialog } from "../../components/dialog";
 import { presentDialog } from "../../components/dialog/functions";
 import { Header } from "../../components/header";
-import AppIcon from "../../components/ui/AppIcon";
 import { Button } from "../../components/ui/button";
 import Paragraph from "../../components/ui/typography/paragraph";
+import Heading from "../../components/ui/typography/heading";
 import { ToastManager, eSendEvent } from "../../services/event-manager";
 import Navigation, { NavigationProps } from "../../services/navigation";
 import { useSelectionStore } from "../../stores/use-selection-store";
 import { useTrashStore } from "../../stores/use-trash-store";
-import { getSessionTime } from "../note-history";
+import { SessionInfo } from "../../components/history/session-info";
 import { PinnedNotesWidget } from "../../services/pinned-notes-widget";
 import { eCloseSheet, eOnLoadNote } from "../../utils/events";
 import { ReadonlyEditor } from "../editor/readonly-editor";
@@ -127,15 +127,15 @@ const NotePreview = (props: NavigationProps<"NotePreview">) => {
           Navigation.goBack();
         }
       },
-      positiveType: "error"
+      positiveType: "destructive"
     });
   };
 
   const deleteVersion = () => {
     if (!session) return;
     presentDialog({
-      title: strings.deleteVersion(),
-      paragraph: strings.deleteVersionConfirmation(),
+      title: strings.deleteHistory(),
+      paragraph: strings.deleteHistoryDesc(),
       positiveText: strings.delete(),
       negativeText: strings.cancel(),
       context: "local",
@@ -147,7 +147,7 @@ const NotePreview = (props: NavigationProps<"NotePreview">) => {
         });
         Navigation.goBack();
       },
-      positiveType: "error"
+      positiveType: "destructive"
     });
   };
 
@@ -198,43 +198,16 @@ const NotePreview = (props: NavigationProps<"NotePreview">) => {
               backgroundColor: colors.selected.background
             }}
           >
-            <View
-              style={{
-                padding: Spacing.LEVEL_1,
-                borderRadius: Radius.XS_2,
-                backgroundColor: colors.primary.background
-              }}
-            >
-              <AppIcon
-                name="clock"
-                iconFamily="notesnook"
-                size={FontSizes.MD}
-                color={colors.primary.icon}
-              />
-            </View>
-            <View style={{ flex: 1, gap: Spacing.LEVEL_1 }}>
-              <Paragraph
-                fontSize="MD"
-                lineHeight="120%"
-                fontFamily="SEMI_BOLD"
-                color={colors.primary.heading}
-              >
-                {getFormattedDate(session.dateCreated, "date")}
-              </Paragraph>
-              <Paragraph
-                fontSize="SM"
-                lineHeight="120%"
-                color={colors.primary.paragraph}
-              >
-                {getSessionTime(session.dateCreated, session.dateModified)}
-              </Paragraph>
-            </View>
+            <SessionInfo
+              session={session}
+              iconBackground={colors.primary.background}
+            />
             <View
               style={{
                 backgroundColor: colors.primary.background,
                 paddingHorizontal: Spacing.LEVEL_1,
                 paddingVertical: Spacing.LEVEL_0,
-                borderRadius: 50
+                borderRadius: 100
               }}
             >
               <Paragraph fontSize="XS" color={colors.primary.paragraph}>
@@ -242,6 +215,12 @@ const NotePreview = (props: NavigationProps<"NotePreview">) => {
               </Paragraph>
             </View>
           </View>
+        ) : null}
+
+        {session ? (
+          <Heading fontSize="MD" color={colors.primary.heading}>
+            {note.title}
+          </Heading>
         ) : null}
 
         <View

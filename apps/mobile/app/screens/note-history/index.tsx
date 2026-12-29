@@ -18,7 +18,6 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { LegendList } from "@legendapp/list";
-import { getFormattedDate } from "@notesnook/common";
 import { HistorySession, Note, VirtualizedGrouping } from "@notesnook/core";
 import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
@@ -34,33 +33,11 @@ import { Empty } from "../../components/list/empty";
 import { presentDialog } from "../../components/dialog/functions";
 import { Pressable } from "../../components/ui/pressable";
 import Paragraph from "../../components/ui/typography/paragraph";
+import { SessionInfo } from "../../components/history/session-info";
 import { useDBItem } from "../../hooks/use-db-item";
 import { ToastManager } from "../../services/event-manager";
 import Navigation, { NavigationProps } from "../../services/navigation";
 import { openLinkInBrowser } from "../../utils/functions";
-
-export const getSessionTime = (start: number, end: number) => {
-  const endTime = end + 60000;
-  const startDate = getFormattedDate(start, "date");
-  const endDate = getFormattedDate(endTime, "date");
-  const minutes = Math.max(1, Math.round((endTime - start) / 60000));
-
-  return `${getFormattedDate(start, "time")} – ${
-    endDate === startDate ? "" : endDate + " "
-  }${getFormattedDate(endTime, "time")} · ${minutes} min session`; // TODO(strings)
-};
-
-const getDate = (start: number, end: number) => {
-  const _start_date = getFormattedDate(start, "date");
-  const _end_date = getFormattedDate(end + 60000, "date");
-
-  const _start_time = getFormattedDate(start, "time");
-  const _end_time = getFormattedDate(end + 60000, "time");
-
-  return `${_start_date} ${_start_time} - ${
-    _end_date === _start_date ? " " : _end_date + " "
-  }${_end_time}`;
-};
 
 const HistoryItem = ({
   index,
@@ -78,10 +55,7 @@ const HistoryItem = ({
     (item: HistorySession) => {
       Navigation.navigate("NotePreview", {
         note,
-        session: {
-          ...item,
-          session: getDate(item.dateCreated, item.dateModified)
-        }
+        session: item
       });
     },
     [note]
@@ -102,43 +76,16 @@ const HistoryItem = ({
         padding: Spacing.LEVEL_2,
         borderRadius: Radius.XS,
         borderWidth: 1,
-        borderColor: colors.secondary.border,
+        borderColor: colors.primary.separator,
         marginBottom: Spacing.LEVEL_1
       }}
     >
       {!item ? null : (
         <>
-          <View
-            style={{
-              padding: Spacing.LEVEL_1,
-              borderRadius: Radius.XS_2,
-              backgroundColor: colors.secondary.background
-            }}
-          >
-            <AppIcon
-              name="clock"
-              iconFamily="notesnook"
-              size={FontSizes.MD}
-              color={colors.primary.icon}
-            />
-          </View>
-          <View style={{ flex: 1, gap: Spacing.LEVEL_1 }}>
-            <Paragraph
-              fontSize="MD"
-              lineHeight="120%"
-              fontFamily="SEMI_BOLD"
-              color={colors.primary.heading}
-            >
-              {getFormattedDate(item.dateCreated, "date")}
-            </Paragraph>
-            <Paragraph
-              fontSize="SM"
-              lineHeight="120%"
-              color={colors.primary.paragraph}
-            >
-              {getSessionTime(item.dateCreated, item.dateModified)}
-            </Paragraph>
-          </View>
+          <SessionInfo
+            session={item}
+            iconBackground={colors.secondary.background}
+          />
           <AppIcon
             name="chevron-right"
             iconFamily="notesnook"
@@ -180,11 +127,11 @@ const NoteHistory = (props: NavigationProps<"NoteHistory">) => {
 
   const clearHistory = () => {
     presentDialog({
-      title: strings.clearHistory(),
-      paragraph: strings.clearHistoryConfirmation(),
+      title: strings.deleteAllHistory(),
+      paragraph: strings.deleteAllHistoryDesc(),
       positiveText: strings.clear(),
       negativeText: strings.cancel(),
-      positiveType: "errorShade",
+      positiveType: "destructive",
       positivePress: async () => {
         await db.noteHistory.clearSessions(note.id);
         refresh();
@@ -249,8 +196,7 @@ const NoteHistory = (props: NavigationProps<"NoteHistory">) => {
                 loading={loading}
                 dataType="note-history"
                 placeholder={{
-                  // TODO(strings)
-                  title: "No note history",
+                  title: strings.noNoteHistory(),
                   paragraph: strings.noteHistoryPlaceholder(),
                   illustration: "clock",
                   loading: ""

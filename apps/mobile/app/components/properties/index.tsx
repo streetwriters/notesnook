@@ -31,7 +31,6 @@ import {
 } from "../../services/event-manager";
 import { eOnLoadNote, refreshNotesPage } from "../../utils/events";
 import { fluidTabsRef } from "../../utils/global-refs";
-import { AppFontSize } from "../../utils/size";
 import SheetProvider from "../sheet-provider";
 import { IconButton } from "../ui/icon-button";
 import { ReminderTime } from "../ui/reminder-time";
@@ -42,8 +41,10 @@ import { Items } from "./items";
 import Notebooks from "./notebooks";
 import { Tags } from "./tags";
 import { Dialog } from "../dialog";
+import { FontSizes } from "../../common/design/font";
 import { Radius, Spacing } from "../../common/design/spacing";
 import { Button } from "../ui/button";
+import { Chip } from "../ui/chip";
 import ManageTags from "../../screens/manage-tags";
 import ColorPicker from "../dialogs/color-picker";
 import { useRelationStore } from "../../stores/use-relation-store";
@@ -176,27 +177,7 @@ export const Properties = ({
                 }}
               >
                 {tags.map((item) =>
-                  item.id ? (
-                    <View
-                      key={item.id}
-                      style={{
-                        borderRadius: 100,
-                        maxWidth: "100%",
-                        paddingHorizontal: Spacing.LEVEL_1,
-                        paddingVertical: Spacing.LEVEL_0,
-                        backgroundColor: colors.secondary.background
-                      }}
-                    >
-                      <Paragraph
-                        numberOfLines={1}
-                        fontSize="XS"
-                        fontFamily="MEDIUM"
-                        color={colors.secondary.paragraph}
-                      >
-                        {item.title}
-                      </Paragraph>
-                    </View>
-                  ) : null
+                  item.id ? <Chip key={item.id} label={item.title} /> : null
                 )}
               </View>
             ) : null}
@@ -235,7 +216,7 @@ export const Properties = ({
                     iconFamily="notesnook"
                     type="plain"
                     color={colors.primary.icon}
-                    size={AppFontSize.md}
+                    size={FontSizes.MD}
                     onPress={editAction.onPress}
                   />
                 ) : null}
@@ -247,7 +228,7 @@ export const Properties = ({
                   iconFamily="notesnook"
                   type="plain"
                   color={colors.primary.icon}
-                  size={AppFontSize.md}
+                  size={FontSizes.MD}
                   style={{
                     alignSelf: "flex-start"
                   }}
@@ -288,7 +269,7 @@ export const Properties = ({
                   marginLeft: Spacing.LEVEL_0_6,
                   marginRight: 0
                 }}
-                fontSize={AppFontSize.xs}
+                fontSize={FontSizes.XS}
               />
             ) : null}
           </View>

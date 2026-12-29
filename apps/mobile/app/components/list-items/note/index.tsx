@@ -33,7 +33,6 @@ import useNavigationStore, {
   RouteParams
 } from "../../../stores/use-navigation-store";
 import { useRelationStore } from "../../../stores/use-relation-store";
-import { AppFontSize } from "../../../utils/size";
 
 import {
   getFormattedDate,
@@ -44,13 +43,14 @@ import { strings } from "@notesnook/intl";
 import dayjs from "dayjs";
 import { create } from "zustand";
 import { notesnook } from "../../../../e2e/test.ids";
-import { FontFamily } from "../../../common/design/font";
+import { FontFamily, FontSizes } from "../../../common/design/font";
 import { Radius, Spacing } from "../../../common/design/spacing";
 import useIsSelected from "../../../hooks/use-selected";
 import { useTabStore } from "../../../screens/editor/tiptap/use-tab-store";
 import { useSelectionStore } from "../../../stores/use-selection-store";
 import { Properties } from "../../properties";
 import AppIcon from "../../ui/AppIcon";
+import { Chip } from "../../ui/chip";
 import { ExpiryDate } from "../../ui/expiry-date";
 import { IconButton } from "../../ui/icon-button";
 import { ReminderTime } from "../../ui/reminder-time";
@@ -120,10 +120,7 @@ const NoteItem = ({
   const showMore = useShowMoreStore((state) => state.showMoreStatus[item.id]);
   const statusIcons = [
     {
-      condition:
-        item.conflicted &&
-        renderedInRoute !== "ConflictedNotes" &&
-        renderedInRoute !== "Notes",
+      condition: item.conflicted,
       name: "warning-circle",
       color: colors.error.accent
     },
@@ -206,7 +203,7 @@ const NoteItem = ({
                 <AppIcon
                   testID={statusIcon.testID}
                   name={statusIcon.name}
-                  size={AppFontSize.xs}
+                  size={FontSizes.XS}
                   iconFamily="notesnook"
                   color={statusIcon.color}
                 />
@@ -227,7 +224,7 @@ const NoteItem = ({
                 <AppIcon
                   name="link"
                   iconFamily="notesnook"
-                  size={AppFontSize.xs}
+                  size={FontSizes.XS}
                   color={colors.secondary.icon}
                 />
                 <Paragraph color={colors.secondary.paragraph} fontSize="XS">
@@ -244,62 +241,27 @@ const NoteItem = ({
               )
               .filter((_, index) => showMore || index < 1)
               .map((item) => (
-                <View
+                <Chip
                   key={item.id}
-                  style={{
-                    borderRadius: 100,
-                    paddingHorizontal: Spacing.LEVEL_1,
-                    paddingVertical: Spacing.LEVEL_0,
-                    backgroundColor: isEditingNote
-                      ? colors.primary.background
-                      : colors.secondary.background,
-                    flexDirection: "row",
-                    alignItems: "center",
-                    gap: Spacing.LEVEL_0_6
-                  }}
-                >
-                  <AppIcon
-                    name="bookmark"
-                    iconFamily="notesnook"
-                    size={AppFontSize.xs}
-                    color={colors.secondary.icon}
-                  />
-                  <Paragraph
-                    fontSize="XS"
-                    fontFamily="MEDIUM"
-                    color={colors.secondary.paragraph}
-                  >
-                    {item.title}
-                  </Paragraph>
-                </View>
+                  label={item.title}
+                  icon="bookmark"
+                  backgroundColor={
+                    isEditingNote ? colors.primary.background : undefined
+                  }
+                />
               ))}
 
             {tags?.items
               ?.filter((_, index) => showMore || index < 1)
               .map((item) =>
                 item.id ? (
-                  <View
+                  <Chip
                     key={item.id}
-                    style={{
-                      borderRadius: 100,
-                      paddingHorizontal: Spacing.LEVEL_1,
-                      paddingVertical: Spacing.LEVEL_0,
-                      backgroundColor: isEditingNote
-                        ? colors.primary.background
-                        : colors.secondary.background,
-                      flexDirection: "row",
-                      alignItems: "center",
-                      gap: Spacing.LEVEL_0_6
-                    }}
-                  >
-                    <Paragraph
-                      size={AppFontSize.xs}
-                      fontFamily="MEDIUM"
-                      color={colors.secondary.paragraph}
-                    >
-                      {item.title}
-                    </Paragraph>
-                  </View>
+                    label={item.title}
+                    backgroundColor={
+                      isEditingNote ? colors.primary.background : undefined
+                    }
+                  />
                 ) : null
               )}
 
@@ -319,7 +281,7 @@ const NoteItem = ({
                 (totalTags > 1 ? totalTags - 1 : 0);
               return (
                 <Heading
-                  size={AppFontSize.xs}
+                  size={FontSizes.XS}
                   color={colors.primary.accent}
                   onPress={() => {
                     if (showMore) {
@@ -349,8 +311,8 @@ const NoteItem = ({
             {color && !compactMode ? (
               <View
                 style={{
-                  width: 8,
-                  height: 8,
+                  width: Spacing.LEVEL_1,
+                  height: Spacing.LEVEL_1,
                   borderRadius: 100,
                   backgroundColor: color?.colorCode
                 }}
@@ -386,8 +348,8 @@ const NoteItem = ({
                 {color && compactMode ? (
                   <View
                     style={{
-                      width: 8,
-                      height: 8,
+                      width: Spacing.LEVEL_1,
+                      height: Spacing.LEVEL_1,
                       borderRadius: 100,
                       backgroundColor: color?.colorCode
                     }}
@@ -396,10 +358,10 @@ const NoteItem = ({
 
                 {compactMode ? (
                   <>
-                    {item.conflicted && renderedInRoute !== "Notes" ? (
+                    {item.conflicted ? (
                       <AppIcon
                         name="warning-circle"
-                        size={AppFontSize.xs}
+                        size={FontSizes.XS}
                         iconFamily="notesnook"
                         color={colors.error.accent}
                       />
@@ -410,7 +372,7 @@ const NoteItem = ({
                         name="lock"
                         testID="lock"
                         iconFamily="notesnook"
-                        size={AppFontSize.xs}
+                        size={FontSizes.XS}
                         color={primaryColors.icon}
                       />
                     ) : null}
@@ -420,14 +382,14 @@ const NoteItem = ({
                         testID="icon-star"
                         name="star-filled"
                         iconFamily="notesnook"
-                        size={AppFontSize.xs}
+                        size={FontSizes.XS}
                         color={colors.static.orange}
                       />
                     ) : null}
 
                     <TimeSince
                       style={{
-                        fontSize: AppFontSize.xs,
+                        fontSize: FontSizes.XS,
                         color: colors.secondary.paragraph,
                         marginRight: Spacing.LEVEL_0_6
                       }}
@@ -441,7 +403,7 @@ const NoteItem = ({
                   <AppIcon
                     name={selected ? "checkbox" : "checkbox-unchecked"}
                     iconFamily="notesnook"
-                    size={AppFontSize.md}
+                    size={FontSizes.MD}
                     color={
                       selected
                         ? [
@@ -457,7 +419,7 @@ const NoteItem = ({
                     color={colors.secondary.icon}
                     name="dots-three"
                     iconFamily="notesnook"
-                    size={AppFontSize.md}
+                    size={FontSizes.XL}
                     onPress={() => !noOpen && Properties.present(item)}
                     style={{
                       justifyContent: "center",
@@ -516,7 +478,7 @@ const NoteItem = ({
             >
               <AppIcon
                 color={colors.secondary.icon}
-                size={AppFontSize.xs}
+                size={FontSizes.XS}
                 style={{
                   marginTop: 1
                 }}
@@ -549,9 +511,9 @@ const NoteItem = ({
             <ExpiryDate
               note={item as Note}
               color={color?.colorCode}
-              textStyle={{ fontSize: AppFontSize.xxs }}
+              textStyle={{ fontSize: FontSizes.XXS }}
               short
-              iconSize={AppFontSize.xxs}
+              iconSize={FontSizes.XXS}
               style={{
                 justifyContent: "flex-start",
                 paddingVertical: Spacing.LEVEL_0_6 / 2,
@@ -565,11 +527,11 @@ const NoteItem = ({
               reminder={reminder}
               color={color?.colorCode}
               textStyle={{
-                fontSize: AppFontSize.xs,
+                fontSize: FontSizes.XS,
                 fontFamily: FontFamily.REGULAR
               }}
               short
-              iconSize={AppFontSize.xxs}
+              iconSize={FontSizes.XXS}
               style={{
                 justifyContent: "flex-start",
                 paddingVertical: Spacing.LEVEL_0_6 / 2,
