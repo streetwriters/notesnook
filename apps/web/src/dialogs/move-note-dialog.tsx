@@ -67,7 +67,7 @@ export const MoveNoteDialog = DialogManager.register(function MoveNoteDialog({
       onClose={() => onClose(false)}
       size="large"
       noScroll
-      sx={{ minHeight: "553px" }}
+      sx={{ minHeight: "504px" }}
       positiveButton={{
         text: strings.done(),
         onClick: async () => {

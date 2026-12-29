@@ -134,7 +134,7 @@ export function NotebookPicker(props: {
         autoFocus
         clearable
         sx={{
-          mb: "spacing4"
+          mb: "spacing7"
         }}
         value={query}
         placeholder={strings.searchNotebooks()}
@@ -167,7 +167,7 @@ export function NotebookPicker(props: {
       {visibleNotebooks.length > 0 ? (
         <VirtualizedTree
           rootId={"root"}
-          itemGap={7}
+          itemGap={8}
           treeRef={treeRef}
           getChildNodes={async ({ id, depth }) => {
             const toNode = async (
@@ -248,6 +248,7 @@ export function NotebookPicker(props: {
           <Button
             data-test-id="add-new-notebook"
             sx={{
+              p: 0,
               display: "flex",
               alignItems: "center",
               gap: "spacing3",
@@ -381,7 +382,7 @@ export function NotebookItem(props: {
           alignItems: "center",
           bg: isSelected ? "background-selected" : "background",
           borderRadius: "radius2",
-          height: "40px",
+          height: "36px",
           padding: "spacing4",
           ml: `${calculateIndentation(depth, 20)}px`,
           "&:hover .add-sub-notebook, &:focus-within .add-sub-notebook": {
@@ -490,6 +491,7 @@ export function NotebookItem(props: {
             ml: `${calculateIndentation(depth + 1, 20)}px`,
             flexDirection: "row",
             mt: "spacing3",
+            pr: "spacing4",
             gap: "spacing4",
             listStyle: "none",
             alignItems: "center"
