@@ -19,13 +19,16 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { useEffect, useRef, useState } from "react";
 
-const timers: { [name: string]: number } = {};
+const timers: { [name: string]: { endTime: number; duration: number } } = {};
 
 function getSecondsLeft(id?: string) {
-  const endTime = timers[id || ""];
-  if (!endTime) return 0;
-  if (endTime < Date.now()) return 0;
-  return ((endTime - Date.now()) / 1000).toFixed(0);
+  const timer = timers[id || ""];
+  if (!timer?.endTime) return 0;
+  if (timer.endTime < Date.now()) return 0;
+  // More time left than the duration means the clock was moved back: restart.
+  if (timer.endTime - Date.now() > timer.duration)
+    timer.endTime = Date.now() + timer.duration;
+  return ((timer.endTime - Date.now()) / 1000).toFixed(0);
 }
 
 const useTimer = (initialId?: string) => {
@@ -37,7 +40,10 @@ const useTimer = (initialId?: string) => {
 
   const start = (sec: number, currentId = id) => {
     if (!currentId) return;
-    timers[currentId] = Date.now() + sec * 1000;
+    timers[currentId] = {
+      endTime: Date.now() + sec * 1000,
+      duration: sec * 1000
+    };
 
     setSeconds(getSecondsLeft(id));
   };
@@ -56,7 +62,7 @@ const useTimer = (initialId?: string) => {
 
   const reset = () => {
     if (id) {
-      timers[id] = 0;
+      delete timers[id];
       setSeconds(0);
     }
   };
