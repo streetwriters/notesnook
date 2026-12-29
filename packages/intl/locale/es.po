@@ -3853,6 +3853,10 @@ msgstr "Error"
 msgid "Error copying file"
 msgstr "Error al copiar el archivo"
 
+#: src/strings.ts:3809
+msgid "Error details: {message}"
+msgstr ""
+
 #: src/strings.ts:766
 msgid "Error downloading file: {message}"
 msgstr "Error al descargar el archivo: {message}"
@@ -9346,10 +9350,6 @@ msgstr "¡Gracias por apoyar la privacidad! Tu suscripción ya está activa."
 msgid "Thank you for the purchase"
 msgstr "Gracias por tu compra"
 
-#: src/strings.ts:517
-msgid "Thank you for updating Notesnook! We will be applying some minor changes for a better note taking experience."
-msgstr "¡Gracias por actualizar Notesnook! Vamos a aplicar algunos cambios menores para mejorar tu experiencia al tomar notas."
-
 #: src/strings.ts:2010
 msgid "Thank you for your feedback!"
 msgstr "¡Gracias por tus comentarios!"
@@ -9538,6 +9538,10 @@ msgstr ""
 #: src/strings.ts:266
 msgid "This note will be published to a public URL."
 msgstr "Esta nota se publicará en una URL pública."
+
+#: src/strings.ts:517
+msgid "This update changes how your notes are stored on this device. Save a backup first, so you can restore your notes if something goes wrong."
+msgstr ""
 
 #: src/strings.ts:2040
 msgid "This username will be used to distinguish between different credentials in your security key. Make sure it is unique."
@@ -10414,6 +10418,10 @@ msgstr "Estamos creando una copia de seguridad de tus datos. Espera un momento..
 #: src/strings.ts:513
 msgid "We are sorry, it seems that the app crashed due to an error. You can submit a bug report below so we can fix this asap."
 msgstr "Lo sentimos, parece que la aplicación se ha cerrado por un error. Puedes enviarnos un informe de error a continuación para que podamos corregirlo cuanto antes."
+
+#: src/strings.ts:3808
+msgid "We couldn't finish updating your notes. Please try again."
+msgstr ""
 
 #: src/strings.ts:2726
 msgid "We couldn't load this theme. Please make sure the file is a valid JSON theme file."
