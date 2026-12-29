@@ -72,12 +72,13 @@ const SectionItem = ({
         padding: Spacing.LEVEL_2,
         borderRadius: Radius.S,
         borderWidth: 1,
-        borderColor: selected ? "transparent" : colors.secondary.border
+        borderColor: selected ? "transparent" : colors.primary.separator
       }}
     >
       <View
         style={{
-          width: Spacing.LEVEL_7,
+          minWidth: Spacing.LEVEL_7,
+          paddingHorizontal: Spacing.LEVEL_1,
           paddingVertical: Spacing.LEVEL_0,
           borderRadius: Radius.XS_2,
           alignItems: "center",
@@ -188,7 +189,7 @@ const LinkOptions = (props: NavigationProps<"LinkOptions">) => {
             padding: Spacing.LEVEL_3,
             borderRadius: Radius.S_2,
             borderWidth: 1,
-            borderColor: colors.secondary.border
+            borderColor: colors.primary.separator
           }}
         >
           <Heading
@@ -227,7 +228,7 @@ const LinkOptions = (props: NavigationProps<"LinkOptions">) => {
               padding: Spacing.LEVEL_3,
               borderRadius: Radius.S,
               borderWidth: 1,
-              borderColor: colors.secondary.border,
+              borderColor: colors.primary.separator,
               alignItems: "center"
             }}
           >
@@ -246,13 +247,12 @@ const LinkOptions = (props: NavigationProps<"LinkOptions">) => {
           </View>
         ) : blocks.length > 0 ? (
           <View style={{ gap: Spacing.LEVEL_2 }}>
-            {/* TODO(strings): move to intl after redesign */}
             <Paragraph
               fontSize="SM"
               fontFamily="MEDIUM"
               color={colors.primary.accent}
             >
-              Link to a section
+              {strings.linkToSection()}
             </Paragraph>
             <View style={{ gap: Spacing.LEVEL_1 }}>
               {blocks.map((block) => (
@@ -276,7 +276,7 @@ const LinkOptions = (props: NavigationProps<"LinkOptions">) => {
         style={{
           backgroundColor: colors.primary.background,
           borderTopWidth: 1,
-          borderTopColor: colors.secondary.border,
+          borderTopColor: colors.primary.separator,
           padding: Spacing.LEVEL_3,
           paddingBottom: Spacing.LEVEL_3 + insets.bottom,
           ...getElevationStyle(8),
