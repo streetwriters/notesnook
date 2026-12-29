@@ -419,7 +419,7 @@ export class Notes implements ICollection {
               ? content.toHTML()
               : format === "md"
               ? content.toMD()
-              : content.toTXT();
+              : content.toTXT(false);
           })()
         : rawContent;
     if (contentString === false) return false;
