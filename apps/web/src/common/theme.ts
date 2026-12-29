@@ -199,7 +199,8 @@ export const THEME_LIGHT: any = {
         border: "#E5E5E5"
       },
       secondary: {
-        hover: "#E1DEDE"
+        hover: "#E1DEDE",
+        paragraph: "#666666"
       },
       disabled: {
         icon: "#BCBCBC"

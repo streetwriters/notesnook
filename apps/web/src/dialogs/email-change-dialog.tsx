@@ -180,7 +180,7 @@ export const EmailChangeDialog = DialogManager.register(
                 type="password"
                 required
               />
-              <Text variant="subBody" sx={{ fontSize: "body" }}>
+              <Text sx={{ fontSize: "body", color: "paragraph" }}>
                 {strings.changeEmailNotice()}
               </Text>
             </>

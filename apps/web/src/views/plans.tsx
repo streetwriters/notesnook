@@ -197,6 +197,10 @@ function PlansCTA() {
     colorScheme === "dark"
       ? lightTheme.scopes.base.primary.paragraph
       : "#FFFFFF";
+  const inverseLink =
+    colorScheme === "dark"
+      ? lightTheme.scopes.base.primary.paragraph
+      : darkTheme.scopes.base.primary.paragraph;
   const inverseAccentForeground =
     colorScheme === "dark"
       ? lightTheme.scopes.base.primary.accentForeground
@@ -366,7 +370,7 @@ function PlansCTA() {
               target="_blank"
               rel="noreferrer"
               sx={{
-                color: inverseParagraph,
+                color: inverseLink,
                 fontSize: "body",
                 textDecoration: "none",
                 whiteSpace: "nowrap"
@@ -380,7 +384,7 @@ function PlansCTA() {
               target="_blank"
               rel="noreferrer"
               sx={{
-                color: inverseParagraph,
+                color: inverseLink,
                 fontSize: "body",
                 textDecoration: "none",
                 whiteSpace: "nowrap"

@@ -508,7 +508,7 @@ function SetupAuthenticatorApp(props: SetupAuthenticatorProps) {
               sx={{
                 flex: 1,
                 overflowWrap: "anywhere",
-                color: "placeholder",
+                color: "heading",
                 fontSize: "body"
               }}
             >

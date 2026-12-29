@@ -163,7 +163,7 @@ function ThemesList() {
           sx={{
             fontSize: "body",
             fontWeight: 500,
-            color: "heading"
+            color: "paragraph-secondary"
           }}
         >
           {strings.selectTheme()}

@@ -92,8 +92,11 @@ function Tags() {
             flex: 1,
             minWidth: 0,
             p: 0,
+            borderRadius: 0,
             fontSize: "body",
-            color: "paragraph"
+            color: "paragraph",
+            bg: "transparent",
+            "::placeholder": { color: "paragraph" }
           }}
           onChange={debounce(async (e) => {
             const query = e.target.value.trim();

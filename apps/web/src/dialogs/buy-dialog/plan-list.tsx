@@ -497,7 +497,7 @@ function RecurringPricing(props: PricingProps) {
           textDecorationLine: hasDiscount ? "line-through" : "none",
           fontSize: "body",
           fontWeight: 500,
-          color: isDialog ? "heading-secondary" : "paragraph-secondary"
+          color: "heading-secondary"
         }}
       >
         {hasDiscount ? (
@@ -527,7 +527,7 @@ function RecurringPricing(props: PricingProps) {
             as="span"
             sx={{
               fontSize: "body",
-              color: isDialog ? "paragraph" : "paragraph-secondary",
+              color: "paragraph",
               fontWeight: 400
             }}
           >
@@ -541,7 +541,7 @@ function RecurringPricing(props: PricingProps) {
         as="div"
         sx={{
           fontSize: "body",
-          color: isDialog ? "paragraph" : "paragraph-secondary",
+          color: "paragraph",
           fontWeight: 400
         }}
       >

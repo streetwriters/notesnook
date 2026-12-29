@@ -303,7 +303,10 @@ function Checkout() {
                     </Flex>
                     <Text
                       sx={{
-                        color: "heading",
+                        color:
+                          currentStep === step
+                            ? "heading"
+                            : "paragraph-secondary",
                         fontSize: "body",
                         fontWeight: 500
                       }}

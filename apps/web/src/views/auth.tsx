@@ -548,10 +548,7 @@ function RecoverySuccessCard({ email }: { email: string }) {
               fontWeight: 400
             }}
           >
-            We&apos;ve sent instructions to recover your account to{" "}
-            <Text as="span" sx={{ color: "accent" }}>
-              {email}
-            </Text>
+            We&apos;ve sent instructions to recover your account to {email}
           </Text>
         </Flex>
         <Box
