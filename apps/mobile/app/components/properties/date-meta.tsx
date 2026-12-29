@@ -24,6 +24,7 @@ import { useThemeColors } from "@notesnook/theme";
 import React, { useState } from "react";
 import { TouchableOpacity, View } from "react-native";
 import { db } from "../../common/database";
+import { FontSizes } from "../../common/design/font";
 import { Radius, Spacing } from "../../common/design/spacing";
 import { presentDateTimePicker } from "../date-time-picker";
 import AppIcon from "../ui/AppIcon";
@@ -90,7 +91,7 @@ export const DateMeta = ({
       >
         <View
           style={{
-            gap: compact ? 6 : Spacing.LEVEL_1
+            gap: compact ? Spacing.LEVEL_0_6 : Spacing.LEVEL_1
           }}
         >
           <Paragraph
@@ -98,7 +99,8 @@ export const DateMeta = ({
             lineHeight={compact ? "100%" : undefined}
             color={colors.secondary.paragraph}
           >
-            {item.type === "reminder" && key === "dateModified"
+            {(item.type === "reminder" && key === "dateModified") ||
+            (compact && key === "dateEdited")
               ? strings.lastEdited()
               : strings.dateDescFromKey(
                   key as
@@ -126,7 +128,11 @@ export const DateMeta = ({
 
         {key === "dateCreated" && item.type === "note" ? (
           <>
-            <AppIcon name="edit-pencil" size={16} iconFamily="notesnook" />
+            <AppIcon
+              name="edit-pencil"
+              size={FontSizes.MD}
+              iconFamily="notesnook"
+            />
           </>
         ) : null}
       </TouchableOpacity>

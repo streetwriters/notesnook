@@ -18,34 +18,26 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { LegendList } from "@legendapp/list";
-import { getFormattedDate, getTimeAgo } from "@notesnook/common";
 import { HistorySession, Note, VirtualizedGrouping } from "@notesnook/core";
 import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
 import React, { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { FontSizes } from "../../common/design/font";
 import { Radius, Spacing } from "../../common/design/spacing";
 import { db } from "../../common/database";
 import { Header } from "../../components/header";
 import AppIcon from "../../components/ui/AppIcon";
+import { Empty } from "../../components/list/empty";
+import { presentDialog } from "../../components/dialog/functions";
 import { Pressable } from "../../components/ui/pressable";
 import Paragraph from "../../components/ui/typography/paragraph";
+import { SessionInfo } from "../../components/history/session-info";
 import { useDBItem } from "../../hooks/use-db-item";
+import { ToastManager } from "../../services/event-manager";
 import Navigation, { NavigationProps } from "../../services/navigation";
 import { openLinkInBrowser } from "../../utils/functions";
-
-const getDate = (start: number, end: number) => {
-  const _start_date = getFormattedDate(start, "date");
-  const _end_date = getFormattedDate(end + 60000, "date");
-
-  const _start_time = getFormattedDate(start, "time");
-  const _end_time = getFormattedDate(end + 60000, "time");
-
-  return `${_start_date} ${_start_time} - ${
-    _end_date === _start_date ? " " : _end_date + " "
-  }${_end_time}`;
-};
 
 const HistoryItem = ({
   index,
@@ -58,16 +50,12 @@ const HistoryItem = ({
 }) => {
   const [item] = useDBItem(index, "noteHistory", items);
   const { colors } = useThemeColors();
-  const selected = index === 0;
 
   const preview = useCallback(
     (item: HistorySession) => {
       Navigation.navigate("NotePreview", {
         note,
-        session: {
-          ...item,
-          session: getDate(item.dateCreated, item.dateModified)
-        }
+        session: item
       });
     },
     [note]
@@ -88,32 +76,20 @@ const HistoryItem = ({
         padding: Spacing.LEVEL_2,
         borderRadius: Radius.XS,
         borderWidth: 1,
-        borderColor: colors.secondary.border,
-        marginBottom: Spacing.LEVEL_2
+        borderColor: colors.primary.separator,
+        marginBottom: Spacing.LEVEL_1
       }}
     >
       {!item ? null : (
         <>
-          <AppIcon
-            name="clock"
-            iconFamily="notesnook"
-            size={20}
-            color={colors.primary.icon}
+          <SessionInfo
+            session={item}
+            iconBackground={colors.secondary.background}
           />
-          <Paragraph
-            style={{ flex: 1 }}
-            fontSize="XS"
-            color={selected ? colors.primary.heading : colors.primary.paragraph}
-          >
-            {getDate(item.dateCreated, item.dateModified)}
-          </Paragraph>
-          <Paragraph fontSize="XXS" color={colors.secondary.paragraph}>
-            {getTimeAgo(item.dateModified)}
-          </Paragraph>
           <AppIcon
             name="chevron-right"
             iconFamily="notesnook"
-            size={16}
+            size={FontSizes.MD}
             color={colors.secondary.icon}
           />
         </>
@@ -128,7 +104,7 @@ const NoteHistory = (props: NavigationProps<"NoteHistory">) => {
   const [history, setHistory] = useState<VirtualizedGrouping<HistorySession>>();
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
+  const refresh = useCallback(() => {
     db.noteHistory
       .get(note.id)
       .sorted({
@@ -143,6 +119,29 @@ const NoteHistory = (props: NavigationProps<"NoteHistory">) => {
         setLoading(false);
       });
   }, [note.id]);
+
+  useEffect(() => {
+    refresh();
+    return props.navigation.addListener("focus", refresh);
+  }, [refresh, props.navigation]);
+
+  const clearHistory = () => {
+    presentDialog({
+      title: strings.deleteAllHistory(),
+      paragraph: strings.deleteAllHistoryDesc(),
+      positiveText: strings.clear(),
+      negativeText: strings.cancel(),
+      positiveType: "destructive",
+      positivePress: async () => {
+        await db.noteHistory.clearSessions(note.id);
+        refresh();
+        ToastManager.show({
+          heading: strings.historyCleared(),
+          type: "success"
+        });
+      }
+    });
+  };
 
   const renderItem = useCallback(
     ({ index }: { index: number }) => (
@@ -163,6 +162,19 @@ const NoteHistory = (props: NavigationProps<"NoteHistory">) => {
         title={strings.noteHistory()}
         style={{ backgroundColor: colors.primary.background }}
         canGoBack
+        rightButtons={
+          hasHistory
+            ? [
+                {
+                  name: "trash",
+                  iconFamily: "notesnook",
+                  size: FontSizes.MD,
+                  color: colors.error.icon,
+                  onPress: clearHistory
+                }
+              ]
+            : undefined
+        }
       />
 
       <View
@@ -173,50 +185,23 @@ const NoteHistory = (props: NavigationProps<"NoteHistory">) => {
           gap: Spacing.LEVEL_3
         }}
       >
-        {hasHistory ? (
-          <Paragraph
-            fontFamily="MEDIUM"
-            fontSize="SM"
-            color={colors.secondary.paragraph}
-          >
-            {strings.recentHistory()}
-          </Paragraph>
-        ) : null}
-
         <View style={{ flex: 1 }}>
           <LegendList
             data={history?.placeholders || []}
             estimatedItemSize={50}
             extraData={history}
+            contentContainerStyle={{ flexGrow: 1 }}
             ListEmptyComponent={
-              <View
-                style={{
-                  width: "100%",
-                  justifyContent: "center",
-                  alignItems: "center",
-                  paddingTop: Spacing.LEVEL_8,
-                  gap: Spacing.LEVEL_2
+              <Empty
+                loading={loading}
+                dataType="note-history"
+                placeholder={{
+                  title: strings.noNoteHistory(),
+                  paragraph: strings.noteHistoryPlaceholder(),
+                  illustration: "clock",
+                  loading: ""
                 }}
-              >
-                {loading ? (
-                  <ActivityIndicator color={colors.primary.accent} />
-                ) : (
-                  <>
-                    <AppIcon
-                      name="clock"
-                      iconFamily="notesnook"
-                      size={50}
-                      color={colors.primary.icon}
-                    />
-                    <Paragraph
-                      color={colors.secondary.paragraph}
-                      style={{ textAlign: "center" }}
-                    >
-                      {strings.noteHistoryPlaceholder()}
-                    </Paragraph>
-                  </>
-                )}
-              </View>
+              />
             }
             renderItem={renderItem}
           />

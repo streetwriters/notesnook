@@ -157,6 +157,8 @@ function ActionRowItem({
       </Pressable>
 
       <Paragraph
+        onPress={item.onPress}
+        suppressHighlighting
         fontSize="XXS"
         lineHeight="100%"
         textBreakStrategy="simple"

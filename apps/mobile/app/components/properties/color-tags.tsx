@@ -24,9 +24,9 @@ import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
 import React, { useCallback, useEffect, useState } from "react";
 import { View } from "react-native";
-import Icon from "react-native-vector-icons/MaterialCommunityIcons";
 import { notesnook } from "../../../e2e/test.ids";
 import { db } from "../../common/database";
+import { FontSizes } from "../../common/design/font";
 import { Spacing } from "../../common/design/spacing";
 import {
   eSendEvent,
@@ -38,7 +38,6 @@ import { useMenuStore } from "../../stores/use-menu-store";
 import { useRelationStore } from "../../stores/use-relation-store";
 import { useSettingStore } from "../../stores/use-setting-store";
 import { refreshNotesPage } from "../../utils/events";
-import { AppFontSize } from "../../utils/size";
 import ColorPicker from "../dialogs/color-picker";
 import PaywallSheet from "../sheets/paywall";
 import AppIcon from "../ui/AppIcon";
@@ -80,8 +79,8 @@ const ColorItem = ({ item, note }: { item: Color; note: Note }) => {
       key={item.id}
       onPress={toggleColor}
       style={{
-        width: 40,
-        height: 40,
+        width: Spacing.LEVEL_8,
+        height: Spacing.LEVEL_8,
         borderRadius: 100,
         justifyContent: "center",
         alignItems: "center",
@@ -94,7 +93,7 @@ const ColorItem = ({ item, note }: { item: Color; note: Note }) => {
           name="check-small"
           iconFamily="notesnook"
           color={colors.static.black}
-          size={15}
+          size={FontSizes.MD}
         />
       ) : null}
     </Pressable>
@@ -161,21 +160,15 @@ export const ColorTags = ({ item }: { item: Note }) => {
             estimatedItemSize={30}
             horizontal
             extraData={updater}
-            bounces={false}
-            renderItem={renderItem}
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{
-              gap: Spacing.LEVEL_1
-            }}
-            ListFooterComponent={
+            ListHeaderComponent={
               <Pressable
                 style={{
-                  width: 40,
-                  height: 40,
+                  width: Spacing.LEVEL_8,
+                  height: Spacing.LEVEL_8,
                   borderRadius: 100,
                   justifyContent: "center",
                   alignItems: "center",
-                  marginRight: 5
+                  marginRight: Spacing.LEVEL_2
                 }}
                 type="secondary"
                 onPress={onPress}
@@ -185,10 +178,16 @@ export const ColorTags = ({ item }: { item: Note }) => {
                   iconFamily="notesnook"
                   name="plus"
                   color={colors.primary.accent}
-                  size={AppFontSize.lg}
+                  size={FontSizes.LG}
                 />
               </Pressable>
             }
+            bounces={false}
+            renderItem={renderItem}
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{
+              gap: Spacing.LEVEL_2
+            }}
           />
         ) : null}
       </View>

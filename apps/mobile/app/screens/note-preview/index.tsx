@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { getFormattedDate, getTimeAgo } from "@notesnook/common";
+import { getTimeAgo } from "@notesnook/common";
 import { NoteContent, isEncryptedContent } from "@notesnook/core";
 import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
@@ -25,18 +25,20 @@ import { diff } from "diffblazer";
 import React, { useEffect, useState } from "react";
 import { View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { FontSizes } from "../../common/design/font";
 import { Radius, Spacing } from "../../common/design/spacing";
 import { db } from "../../common/database";
 import { Dialog } from "../../components/dialog";
 import { presentDialog } from "../../components/dialog/functions";
 import { Header } from "../../components/header";
-import AppIcon from "../../components/ui/AppIcon";
 import { Button } from "../../components/ui/button";
 import Paragraph from "../../components/ui/typography/paragraph";
+import Heading from "../../components/ui/typography/heading";
 import { ToastManager, eSendEvent } from "../../services/event-manager";
 import Navigation, { NavigationProps } from "../../services/navigation";
 import { useSelectionStore } from "../../stores/use-selection-store";
 import { useTrashStore } from "../../stores/use-trash-store";
+import { SessionInfo } from "../../components/history/session-info";
 import { PinnedNotesWidget } from "../../services/pinned-notes-widget";
 import { eCloseSheet, eOnLoadNote } from "../../utils/events";
 import { ReadonlyEditor } from "../editor/readonly-editor";
@@ -125,7 +127,27 @@ const NotePreview = (props: NavigationProps<"NotePreview">) => {
           Navigation.goBack();
         }
       },
-      positiveType: "error"
+      positiveType: "destructive"
+    });
+  };
+
+  const deleteVersion = () => {
+    if (!session) return;
+    presentDialog({
+      title: strings.deleteHistory(),
+      paragraph: strings.deleteHistoryDesc(),
+      positiveText: strings.delete(),
+      negativeText: strings.cancel(),
+      context: "local",
+      positivePress: async () => {
+        await db.noteHistory.remove(session.id);
+        ToastManager.show({
+          heading: strings.versionDeleted(),
+          type: "success"
+        });
+        Navigation.goBack();
+      },
+      positiveType: "destructive"
     });
   };
 
@@ -142,6 +164,19 @@ const NotePreview = (props: NavigationProps<"NotePreview">) => {
         title={session ? strings.historyDetail() : note.title}
         style={{ backgroundColor: colors.primary.background }}
         canGoBack
+        rightButtons={
+          session
+            ? [
+                {
+                  name: "trash",
+                  iconFamily: "notesnook",
+                  size: FontSizes.MD,
+                  color: colors.error.icon,
+                  onPress: deleteVersion
+                }
+              ]
+            : undefined
+        }
       />
 
       <View
@@ -163,55 +198,34 @@ const NotePreview = (props: NavigationProps<"NotePreview">) => {
               backgroundColor: colors.selected.background
             }}
           >
-            <AppIcon
-              name="clock"
-              iconFamily="notesnook"
-              size={20}
-              color={colors.primary.icon}
+            <SessionInfo
+              session={session}
+              iconBackground={colors.primary.background}
             />
-            <View style={{ flex: 1, gap: Spacing.LEVEL_1 }}>
-              <Paragraph fontSize="XS" color={colors.primary.heading}>
-                {getFormattedDate(session.dateCreated, "date")}
-              </Paragraph>
-              <Paragraph fontSize="XS" color={colors.primary.paragraph}>
-                {`${getFormattedDate(
-                  session.dateCreated,
-                  "time"
-                )} - ${getFormattedDate(session.dateModified + 60000, "time")}`}
-              </Paragraph>
-            </View>
             <View
               style={{
                 backgroundColor: colors.primary.background,
                 paddingHorizontal: Spacing.LEVEL_1,
                 paddingVertical: Spacing.LEVEL_0,
-                borderRadius: 50
+                borderRadius: 100
               }}
             >
-              <Paragraph fontSize="XXS" color={colors.primary.heading}>
+              <Paragraph fontSize="XS" color={colors.primary.paragraph}>
                 {getTimeAgo(session.dateModified)}
               </Paragraph>
             </View>
           </View>
         ) : null}
 
-        <Paragraph
-          fontFamily="MEDIUM"
-          fontSize="SM"
-          color={colors.secondary.paragraph}
-        >
-          {strings.noteContent()}
-        </Paragraph>
+        {session ? (
+          <Heading fontSize="MD" color={colors.primary.heading}>
+            {note.title}
+          </Heading>
+        ) : null}
 
         <View
-          style={{
-            flex: 1,
-            borderWidth: 1,
-            borderColor: colors.secondary.border,
-            borderRadius: Radius.XS,
-            padding: Spacing.LEVEL_2,
-            overflow: "hidden"
-          }}
+          // the editor webview has its own 12px horizontal padding
+          style={{ flex: 1, marginHorizontal: -Spacing.LEVEL_2 }}
         >
           {canPreview ? (
             <ReadonlyEditor
@@ -279,19 +293,23 @@ const NotePreview = (props: NavigationProps<"NotePreview">) => {
           type="accent"
           width="100%"
         />
-        <Button
-          onPress={deleteNote}
-          title={strings.deletePermanently()}
-          type="error-outline"
-          width="100%"
-        />
-        <Paragraph
-          fontSize="SM"
-          color={colors.secondary.paragraph}
-          style={{ alignSelf: "center" }}
-        >
-          {strings.deletedVersionsCannotBeRecovered()}
-        </Paragraph>
+        {!session && note.type === "trash" ? (
+          <>
+            <Button
+              onPress={deleteNote}
+              title={strings.deletePermanently()}
+              type="error-outline"
+              width="100%"
+            />
+            <Paragraph
+              fontSize="SM"
+              color={colors.secondary.paragraph}
+              style={{ alignSelf: "center" }}
+            >
+              {strings.deletedVersionsCannotBeRecovered()}
+            </Paragraph>
+          </>
+        ) : null}
       </View>
     </SafeAreaView>
   );

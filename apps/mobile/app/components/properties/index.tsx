@@ -31,7 +31,6 @@ import {
 } from "../../services/event-manager";
 import { eOnLoadNote, refreshNotesPage } from "../../utils/events";
 import { fluidTabsRef } from "../../utils/global-refs";
-import { AppFontSize } from "../../utils/size";
 import SheetProvider from "../sheet-provider";
 import { IconButton } from "../ui/icon-button";
 import { ReminderTime } from "../ui/reminder-time";
@@ -39,11 +38,13 @@ import Heading from "../ui/typography/heading";
 import Paragraph from "../ui/typography/paragraph";
 import { DateMeta } from "./date-meta";
 import { Items } from "./items";
+import Notebooks from "./notebooks";
 import { Tags } from "./tags";
 import { Dialog } from "../dialog";
-import AppIcon from "../ui/AppIcon";
+import { FontSizes } from "../../common/design/font";
 import { Radius, Spacing } from "../../common/design/spacing";
 import { Button } from "../ui/button";
+import { Chip } from "../ui/chip";
 import ManageTags from "../../screens/manage-tags";
 import ColorPicker from "../dialogs/color-picker";
 import { useRelationStore } from "../../stores/use-relation-store";
@@ -163,64 +164,20 @@ export const Properties = ({
         >
           <View
             style={{
-              gap: Spacing.LEVEL_1,
-              marginBottom: Spacing.LEVEL_3
+              gap: item.type === "note" ? Spacing.LEVEL_0_6 : Spacing.LEVEL_1,
+              marginBottom: item.type === "note" ? 0 : Spacing.LEVEL_3
             }}
           >
-            {item.type === "note" && (noteNotebooks.length || tags.length) ? (
+            {item.type === "note" && tags.length ? (
               <View
                 style={{
                   flexDirection: "row",
-                  gap: Spacing.LEVEL_1
+                  flexWrap: "wrap",
+                  gap: Spacing.LEVEL_0_6
                 }}
               >
-                {noteNotebooks?.map((item) => (
-                  <View
-                    key={item.id}
-                    style={{
-                      borderRadius: 100,
-                      paddingHorizontal: Spacing.LEVEL_1,
-                      paddingVertical: 2,
-                      backgroundColor: colors.secondary.background,
-                      flexDirection: "row",
-                      alignItems: "center",
-                      gap: Spacing.LEVEL_0
-                    }}
-                  >
-                    <AppIcon
-                      name="bookmark"
-                      iconFamily="notesnook"
-                      size={AppFontSize.xs}
-                      color={colors.secondary.icon}
-                    />
-                    <Paragraph fontSize="XS" color={colors.secondary.paragraph}>
-                      {item.title}
-                    </Paragraph>
-                  </View>
-                ))}
-
-                {tags?.map((item) =>
-                  item.id ? (
-                    <View
-                      key={item.id}
-                      style={{
-                        borderRadius: 100,
-                        paddingHorizontal: Spacing.LEVEL_1,
-                        paddingVertical: 2,
-                        backgroundColor: colors.secondary.background,
-                        flexDirection: "row",
-                        alignItems: "center",
-                        gap: Spacing.LEVEL_0
-                      }}
-                    >
-                      <Paragraph
-                        size={AppFontSize.xs}
-                        color={colors.secondary.paragraph}
-                      >
-                        {item.title}
-                      </Paragraph>
-                    </View>
-                  ) : null
+                {tags.map((item) =>
+                  item.id ? <Chip key={item.id} label={item.title} /> : null
                 )}
               </View>
             ) : null}
@@ -259,7 +216,7 @@ export const Properties = ({
                     iconFamily="notesnook"
                     type="plain"
                     color={colors.primary.icon}
-                    size={AppFontSize.md}
+                    size={FontSizes.MD}
                     onPress={editAction.onPress}
                   />
                 ) : null}
@@ -271,7 +228,7 @@ export const Properties = ({
                   iconFamily="notesnook"
                   type="plain"
                   color={colors.primary.icon}
-                  size={AppFontSize.lg}
+                  size={FontSizes.MD}
                   style={{
                     alignSelf: "flex-start"
                   }}
@@ -312,7 +269,7 @@ export const Properties = ({
                   marginLeft: Spacing.LEVEL_0_6,
                   marginRight: 0
                 }}
-                fontSize={AppFontSize.xs}
+                fontSize={FontSizes.XS}
               />
             ) : null}
           </View>
@@ -324,6 +281,7 @@ export const Properties = ({
           <DateMeta
             item={item}
             compact={
+              item.type === "note" ||
               item.type === "notebook" ||
               item.type === "reminder" ||
               item.type === "tag" ||
@@ -333,15 +291,10 @@ export const Properties = ({
 
           {item.type === "note" && colorNotes.length > 0 ? (
             <View>
-              <LineSeparator
-                paddingVertical={Spacing.LEVEL_3}
-                style={{
-                  paddingTop: Spacing.LEVEL_2
-                }}
-              />
+              <LineSeparator paddingVertical={Spacing.LEVEL_2} />
               <Tags close={close} item={item} />
               <LineSeparator
-                paddingVertical={Spacing.LEVEL_3}
+                paddingVertical={Spacing.LEVEL_2}
                 style={{
                   paddingBottom: 0
                 }}
@@ -371,7 +324,7 @@ export const Properties = ({
                   icon="plus"
                   iconFamily="notesnook"
                   style={{
-                    paddingHorizontal: Spacing.LEVEL_3,
+                    paddingHorizontal: Spacing.LEVEL_2,
                     paddingVertical: Spacing.LEVEL_2,
                     width: colorNotes?.length > 0 ? "100%" : "48.5%"
                   }}
@@ -402,12 +355,22 @@ export const Properties = ({
                     iconFamily="notesnook"
                     style={{
                       width: "48.5%",
-                      paddingHorizontal: Spacing.LEVEL_3,
+                      paddingHorizontal: Spacing.LEVEL_2,
                       paddingVertical: Spacing.LEVEL_2
                     }}
                   />
                 )}
               </View>
+              {noteNotebooks.length ? (
+                <>
+                  <LineSeparator paddingVertical={Spacing.LEVEL_3} />
+                  <Notebooks
+                    notebooks={noteNotebooks}
+                    close={close}
+                    full={false}
+                  />
+                </>
+              ) : null}
             </>
           ) : null}
         </View>
@@ -432,7 +395,7 @@ export const Properties = ({
         {DDS.isTab ? (
           <View
             style={{
-              height: 20
+              height: Spacing.LEVEL_4
             }}
           />
         ) : null}

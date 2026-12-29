@@ -72,6 +72,7 @@ const routeNames = {
   ManageTags: "ManageTags",
   AddReminder: "AddReminder",
   RelationsList: "RelationsList",
+  ConflictedNotes: "ConflictedNotes",
   PayWall: "PayWall",
   Wrapped: "Wrapped",
   Attachments: "Attachments",
@@ -182,7 +183,7 @@ function resetRootState(
 
   if (state.routes.length < 2) return;
 
-  let routes = state.routes.filter(
+  const routes = state.routes.filter(
     (route) =>
       (route.name !== "Auth" &&
         route.name !== "Welcome" &&

@@ -156,9 +156,35 @@ export const strings = {
     year: () => t`Yearly`
   },
   mergeConflict: {
-    thisDevice: () => t`This device`,
-    otherDevice: () => t`Incoming`
+    thisDevice: () => t`On this device`,
+    otherDevice: () => t`Remote`
   },
+  reviewNoteConflict: () => t`Review note conflict`,
+  conflictDetected: () => t`Conflict detected`,
+  conflictDetectedDesc: () =>
+    t`A note was edited on another device. Review it to resolve.`,
+  review: () => t`Review`,
+  keepThisVersion: () => t`Keep this version`,
+  createACopy: () => t`Create a copy`,
+  copyCreated: () => t`Copy created`,
+  keptLocalVersion: () => t`Kept local version`,
+  keptRemoteVersion: () => t`Kept remote version`,
+  copyTitle: (title: string) => t`${title} (Copy)`,
+  sessionDuration: (minutes: number) => t`${minutes} min session`,
+  noNoteHistory: () => t`No note history`,
+  noLinksAdded: () => t`No links added`,
+  addLinksFromEditor: () =>
+    t`Add links from the editor using the References option.`,
+  deleteAllHistory: () => t`Delete all history`,
+  deleteAllHistoryDesc: () =>
+    t`Delete all version history for this note? This action is irreversible.`,
+  deleteHistory: () => t`Delete history`,
+  deleteHistoryDesc: () =>
+    t`Are you sure you want to permanently delete this version?`,
+  enterAPassword: () => t`Enter a password`,
+  enterYourVaultPassword: () => t`Enter your vault password`,
+  noTagsYetDesc: () =>
+    t`Create your first tag to start organizing your workspace.`,
   noteHistoryPlaceholder: () => t`No note history available for this device.`,
   noteHistoryNotice: {
     0: () => t`Note version history is local only.`,
@@ -3544,7 +3570,7 @@ Continue without attachments?`,
   noRemindersFound: () => t`No reminders found`,
   reminderPlaceholder: () => t`Never miss a task. Set your first reminder now.`,
   emptyLinkedNotes: () => t`Links of notes that are references in this note.`,
-  emptyReferences: () => t`Links of notes where this note is referenced.`,
+  emptyReferences: () => t`Notes that link to this note will appear here.`,
   passwordProtection: () => t`Password protection (optional)`,
   linkNote: () => t`Link note`,
   entireNote: () => t`Entire Note`,

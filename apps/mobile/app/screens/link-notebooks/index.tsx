@@ -25,7 +25,8 @@ import { ActivityIndicator, View } from "react-native";
 import { FlatList } from "react-native-actions-sheet";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { db } from "../../common/database";
-import { Spacing } from "../../common/design/spacing";
+import { FontSizes } from "../../common/design/font";
+import { Radius, Spacing } from "../../common/design/spacing";
 import Navigation, { NavigationProps } from "../../services/navigation";
 import {
   createNotebookTreeStores,
@@ -35,7 +36,6 @@ import { ItemSelection } from "../../stores/item-selection-store";
 import { useNotebooks } from "../../stores/use-notebook-store";
 import { useRelationStore } from "../../stores/use-relation-store";
 import { updateNotebook } from "../../utils/notebooks";
-import { AppFontSize } from "../../utils/size";
 import { Header } from "../../components/header";
 import { NotebookItem } from "../../components/side-menu/notebook-item";
 import { Button } from "../../components/ui/button";
@@ -278,6 +278,8 @@ const LinkNotebooks = (props: NavigationProps<"LinkNotebooks">) => {
           >
             <Input
               placeholder={strings.searchNotebooks()}
+              fontSize={FontSizes.SM}
+              placeholderTextColor={colors.primary.paragraph}
               onChangeText={(value) => {
                 searchQuery.current = value;
                 searchTimer.current = setTimeout(() => {
@@ -286,14 +288,14 @@ const LinkNotebooks = (props: NavigationProps<"LinkNotebooks">) => {
               }}
               containerStyle={{
                 backgroundColor: colors.secondary.background,
-                borderWidth: 0
+                borderRadius: Radius.S
               }}
               button={{
-                icon: "search",
-                iconFamily: "notesnook",
-                onPress: () => {},
-                color: colors.secondary.icon,
-                size: 16
+                icon: "plus",
+                onPress: onCreateNotebook,
+                color: colors.primary.icon,
+                size: FontSizes.MD,
+                padding: Spacing.LEVEL_0
               }}
             />
 
@@ -302,15 +304,6 @@ const LinkNotebooks = (props: NavigationProps<"LinkNotebooks">) => {
                 height: 1,
                 backgroundColor: colors.primary.separator
               }}
-            />
-
-            <Button
-              title={strings.createNotebook()}
-              icon="plus"
-              iconPosition="left"
-              type="accent-outline"
-              width="100%"
-              onPress={onCreateNotebook}
             />
 
             {!multiSelect ? (
@@ -335,7 +328,7 @@ const LinkNotebooks = (props: NavigationProps<"LinkNotebooks">) => {
           >
             {loading ? (
               <ActivityIndicator
-                size={AppFontSize.lg}
+                size={FontSizes.LG}
                 color={colors.primary.accent}
               />
             ) : (
@@ -353,7 +346,7 @@ const LinkNotebooks = (props: NavigationProps<"LinkNotebooks">) => {
       <View
         style={{
           borderTopWidth: 1,
-          borderTopColor: colors.primary.border,
+          borderTopColor: colors.primary.separator,
           backgroundColor: colors.primary.background,
           padding: Spacing.LEVEL_3
         }}
