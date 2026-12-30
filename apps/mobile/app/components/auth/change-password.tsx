@@ -76,7 +76,8 @@ export const ChangePassword = () => {
       const result = await BackupService.run(
         true,
         "change-password-dialog",
-        "partial"
+        "partial",
+        false
       );
       if (result.error) {
         throw new Error(strings.backupFailed() + `: ${result.error}`);
