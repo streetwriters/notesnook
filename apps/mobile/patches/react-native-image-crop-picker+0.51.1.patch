@@ -1,7 +1,18 @@
 diff --git a/node_modules/react-native-image-crop-picker/android/src/main/java/com/reactnative/ivpusic/imagepicker/ImageCropPicker.java b/node_modules/react-native-image-crop-picker/android/src/main/java/com/reactnative/ivpusic/imagepicker/ImageCropPicker.java
-index b9c494e..34ef800 100644
+index b9c494e..0f831ed 100644
 --- a/node_modules/react-native-image-crop-picker/android/src/main/java/com/reactnative/ivpusic/imagepicker/ImageCropPicker.java
 +++ b/node_modules/react-native-image-crop-picker/android/src/main/java/com/reactnative/ivpusic/imagepicker/ImageCropPicker.java
+@@ -231,8 +231,8 @@ class ImageCropPicker implements ActivityEventListener {
+         List<String> missingPermissions = new ArrayList<>();
+         List<String> supportedPermissions = new ArrayList<>(requiredPermissions);
+ 
+-        // android 11 introduced scoped storage, and WRITE_EXTERNAL_STORAGE no longer works there
+-        if (Build.VERSION.SDK_INT > Build.VERSION_CODES.Q) {
++        // API 29+ uses picker URI grants and app-specific storage.
++        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+             supportedPermissions.remove(Manifest.permission.WRITE_EXTERNAL_STORAGE);
+         }
+ 
 @@ -679,6 +679,7 @@ class ImageCropPicker implements ActivityEventListener {
          image.putInt("size", (int) new File(compressedImagePath).length());
          image.putString("modificationDate", String.valueOf(modificationDate));
