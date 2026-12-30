@@ -399,7 +399,7 @@ export const AddReminderDialog = DialogManager.register(
                   </PopupPresenter>
                 </>
               ) : recurringMode === RecurringModes.YEAR ? (
-                <Flex sx={{ flex: 1, gap: "spacing6" }}>
+                <>
                   <ReminderSelect
                     id="month"
                     label={strings.selectMonth()}
@@ -426,7 +426,7 @@ export const AddReminderDialog = DialogManager.register(
                       setDate((d) => d.date(parseInt(day)));
                     }}
                   />
-                </Flex>
+                </>
               ) : null}
               {mode === Modes.REPEAT &&
               recurringMode === RecurringModes.MONTH ? (
@@ -463,7 +463,7 @@ export const AddReminderDialog = DialogManager.register(
                       isTargetAbsolute: true,
                       target: monthlyDaysRef.current,
                       location: "below",
-                      yOffset: 10
+                      yOffset: 4
                     }}
                     sx={{
                       width: "307px",
@@ -497,7 +497,7 @@ export const AddReminderDialog = DialogManager.register(
                           }}
                           sx={{
                             width: "38.3px",
-                            height: "29px",
+                            height: "32px",
                             p: 0,
                             borderRadius: "radius1",
                             bg: selected
@@ -607,22 +607,6 @@ export const AddReminderDialog = DialogManager.register(
             </Flex>
           </ReminderSection>
 
-          <Box>
-            <Text sx={{ color: "paragraph", fontSize: "body" }}>
-              {mode === Modes.REPEAT
-                ? getReminderRepeatText(
-                    recurringMode,
-                    selectedDays,
-                    date,
-                    weekDays
-                  )
-                : strings.reminderStarts(
-                    date.format(db.settings.getDateFormat()),
-                    date.format(timeFormat())
-                  )}
-            </Text>
-          </Box>
-
           {reminder ? (
             referencedNotes && referencedNotes.status === "fulfilled" ? (
               referencedNotes.value !== null &&
@@ -663,6 +647,20 @@ export const AddReminderDialog = DialogManager.register(
               <Skeleton count={1} />
             )
           ) : null}
+
+          <Text sx={{ color: "paragraph", fontSize: "body" }}>
+            {mode === Modes.REPEAT
+              ? getReminderRepeatText(
+                  recurringMode,
+                  selectedDays,
+                  date,
+                  weekDays
+                )
+              : strings.reminderStarts(
+                  date.format(db.settings.getDateFormat()),
+                  date.format(timeFormat())
+                )}
+          </Text>
         </Flex>
       </Dialog>
     );
@@ -687,6 +685,7 @@ export function ReminderSection(props: ReminderSectionProps) {
       sx={{
         position: "relative",
         p: "spacing6",
+        pt: "spacing3",
         border: "1px solid",
         borderColor: "border",
         borderRadius: "radius3"
