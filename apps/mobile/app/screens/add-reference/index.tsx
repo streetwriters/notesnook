@@ -22,7 +22,7 @@ import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
 import React, { useEffect, useState } from "react";
 import { View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { db } from "../../common/database";
 import { FontSizes } from "../../common/design/font";
 import { Radius, Spacing } from "../../common/design/spacing";
@@ -87,6 +87,7 @@ const NoteReferenceItem = ({
 const AddReference = (props: NavigationProps<"AddReference">) => {
   const { resolverId } = props.route.params;
   const { colors } = useThemeColors();
+  const insets = useSafeAreaInsets();
   useNavigationFocus(props.navigation, { focusOnInit: true });
   const [notes, setNotes] = useState<VirtualizedGrouping<Note>>();
 
@@ -118,8 +119,15 @@ const AddReference = (props: NavigationProps<"AddReference">) => {
   };
 
   return (
-    <SafeAreaView
-      style={{ flex: 1, backgroundColor: colors.primary.background }}
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: colors.primary.background,
+        paddingTop: insets.top,
+        paddingBottom: insets.bottom,
+        paddingLeft: insets.left,
+        paddingRight: insets.right
+      }}
     >
       <Header
         renderedInRoute="AddReference"
@@ -170,7 +178,7 @@ const AddReference = (props: NavigationProps<"AddReference">) => {
           )}
         />
       </View>
-    </SafeAreaView>
+    </View>
   );
 };
 

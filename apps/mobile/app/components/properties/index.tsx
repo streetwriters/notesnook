@@ -321,7 +321,7 @@ export const Properties = ({
                       ? strings.addTag()
                       : strings.dataTypesCamelCase.tag()
                   }
-                  type={colorNotes?.length ? "accent-outline" : "shade-plain"}
+                  type="accent-outline"
                   icon="plus"
                   iconFamily="notesnook"
                   style={{
@@ -351,7 +351,7 @@ export const Properties = ({
                       setVisible(true);
                     }}
                     title={strings.dataTypesCamelCase.color()}
-                    type="shade-plain"
+                    type="accent-outline"
                     icon="plus"
                     iconFamily="notesnook"
                     style={{
