@@ -230,8 +230,7 @@ export const Header = ({
               onPress={() => {
                 onSearch?.();
               }}
-              iconFamily="notesnook"
-              name="search"
+              name="magnify"
             />
           ) : null}
         </View>

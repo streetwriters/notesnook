@@ -1575,6 +1575,7 @@ For example:
     t`Please grant notifications permission to receive reminder notifications.`,
   selectDayError: () => t`Please select the day to repeat the reminder on`,
   dateError: () => t`Reminder time cannot be earlier than the current time.`,
+  upgradeForRecurringReminders: () => t`Upgrade for recurring reminders`,
   failedToDecryptBackup: () => t`Failed to decrypt backup`,
   backupDirectoryNotSelected: () => t`Backup directory not selected`,
   legal: () => t`Legal`,

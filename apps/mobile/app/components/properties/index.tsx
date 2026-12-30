@@ -87,17 +87,24 @@ export const Properties = ({
   const [tags, setTags] = useState<Tag[]>([]);
   const [visible, setVisible] = useState(false);
   const colorNotes = useMenuStore((state) => state.colorNotes);
+  const [currentItem, setCurrentItem] = useState(item);
+  useEffect(() => {
+    setCurrentItem(item);
+  }, [item]);
   const actions = useActions({
     item,
     close: () => {
       close?.();
-    }
+    },
+    onItemUpdated: (updated) => setCurrentItem(updated as PropertiesItem)
   });
   const editAction = actions.find(
     (action) =>
-      action.id === "edit-notebook" ||
-      action.id === "rename-tag" ||
-      action.id === "rename-color"
+      !action.hidden &&
+      (action.id === "edit-notebook" ||
+        action.id === "edit-reminder" ||
+        action.id === "rename-tag" ||
+        action.id === "rename-color")
   );
   useEffect(() => {
     async function getNotebooks() {
@@ -253,7 +260,7 @@ export const Properties = ({
 
             {item.type === "reminder" ? (
               <ReminderTime
-                reminder={item}
+                reminder={currentItem as Reminder}
                 style={{
                   width: "100%",
                   justifyContent: "flex-start",

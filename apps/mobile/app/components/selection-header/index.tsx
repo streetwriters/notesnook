@@ -21,7 +21,7 @@ import { Spacing } from "../../common/design/spacing";
 import { Item, ItemType, VirtualizedGrouping } from "@notesnook/core";
 import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   BackHandler,
   NativeEventSubscription,
@@ -71,6 +71,26 @@ export const SelectionHeader = React.memo(
       items?.placeholders?.length === selectedItemsList.length;
     const focusedRouteId = useNavigationStore((state) => state.focusedRouteId);
     const completing = useRef(false);
+    // True when every selected (non-permanent) reminder is already completed,
+    // in which case the Complete button toggles them back to incomplete.
+    const [allCompleted, setAllCompleted] = useState(false);
+    useEffect(() => {
+      if (type !== "reminder" || !selectedItemsList.length) {
+        setAllCompleted(false);
+        return;
+      }
+      let cancelled = false;
+      db.reminders.all.items(selectedItemsList).then((reminders) => {
+        if (cancelled) return;
+        const toggleable = reminders.filter((r) => r.mode !== "permanent");
+        setAllCompleted(
+          toggleable.length > 0 && toggleable.every((r) => !!r.completedAt)
+        );
+      });
+      return () => {
+        cancelled = true;
+      };
+    }, [type, selectedItemsList]);
     useEffect(() => {
       if (selectionMode) {
         fluidTabsRef.current?.lock();
@@ -323,7 +343,7 @@ export const SelectionHeader = React.memo(
               fitLabel
               icon="check"
               testID="select-complete"
-              label={strings.complete()}
+              label={allCompleted ? "Incomplete" : strings.complete()}
               onPress={async () => {
                 if (completing.current) return;
                 completing.current = true;
@@ -331,8 +351,14 @@ export const SelectionHeader = React.memo(
                   const reminders = await db.reminders.all.items(
                     useSelectionStore.getState().selectedItemsList
                   );
-                  const completable = reminders.filter(
-                    (r) => !r.completedAt && r.mode !== "permanent"
+                  const toggleable = reminders.filter(
+                    (r) => r.mode !== "permanent"
+                  );
+                  const undo =
+                    toggleable.length > 0 &&
+                    toggleable.every((r) => !!r.completedAt);
+                  const completable = toggleable.filter((r) =>
+                    undo ? !!r.completedAt : !r.completedAt
                   );
                   if (!completable.length) return;
                   for (const reminder of completable) {
