@@ -186,6 +186,15 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
     }
   }, [activeReminderFeature]);
 
+  const isRecurringLocked = recurringReminderFeature?.isAllowed === false;
+  // A recurring reminder created on a paid plan keeps its own frequency.
+  const savedFrequency =
+    reminder?.mode === "repeat" ? reminder.recurringMode : undefined;
+  const visibleFrequencies = isRecurringLocked
+    ? FrequencyModes.filter(
+        (mode) => mode === "once" || mode === savedFrequency
+      )
+    : FrequencyModes;
   // The frequency chip currently reflected by reminderMode + recurringMode.
   const currentFrequency: FrequencyMode =
     reminderMode === "once" ? "once" : recurringMode || "week";
@@ -231,6 +240,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
   const selectFrequency = (mode: FrequencyMode) => {
     if (
       mode !== "once" &&
+      mode !== savedFrequency &&
       recurringReminderFeature &&
       !recurringReminderFeature?.isAllowed
     ) {
@@ -501,7 +511,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                       columnGap: Spacing.LEVEL_2
                     }}
                   >
-                    {FrequencyModes.map((mode) => {
+                    {visibleFrequencies.map((mode) => {
                       const selected = currentFrequency === mode;
                       return (
                         <Pressable
@@ -512,7 +522,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                             width: "auto",
                             alignSelf: "flex-start",
                             paddingHorizontal: Spacing.LEVEL_3,
-                            paddingVertical: Spacing.LEVEL_1,
+                            paddingVertical: Spacing.LEVEL_0_6,
                             borderRadius: Radius.XS,
                             borderWidth: 1,
                             borderColor: selected
@@ -522,7 +532,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                         >
                           <Paragraph
                             fontSize="SM"
-                            lineHeight="100%"
+                            lineHeight="120%"
                             color={
                               selected
                                 ? colors.selected.paragraph
@@ -536,6 +546,39 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                         </Pressable>
                       );
                     })}
+                    {isRecurringLocked ? (
+                      <Pressable
+                        type="transparent"
+                        onPress={() =>
+                          PaywallSheet.present(recurringReminderFeature)
+                        }
+                        style={{
+                          width: "auto",
+                          alignSelf: "flex-start",
+                          flexDirection: "row",
+                          gap: Spacing.LEVEL_0_6,
+                          paddingHorizontal: Spacing.LEVEL_3,
+                          paddingVertical: Spacing.LEVEL_0_6,
+                          borderRadius: Radius.XS,
+                          borderWidth: 1,
+                          borderColor: colors.primary.border
+                        }}
+                      >
+                        <AppIcon
+                          name="crown-simple"
+                          iconFamily="notesnook"
+                          size={AppFontSize.sm}
+                          color={colors.static.yellow}
+                        />
+                        <Paragraph
+                          fontSize="SM"
+                          lineHeight="120%"
+                          color={colors.secondary.paragraph}
+                        >
+                          {strings.upgradeForRecurringReminders()}
+                        </Paragraph>
+                      </Pressable>
+                    ) : null}
                   </View>
 
                   {showDaySelector ? (

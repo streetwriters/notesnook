@@ -295,7 +295,7 @@ const ReminderItem = React.memo(
               {recurringMode ? (
                 <View style={chipStyle}>
                   <AppIcon
-                    name="arrows-clockwise"
+                    name="rotate-clockwise"
                     iconFamily="notesnook"
                     size={AppFontSize.xs}
                     color={colors.primary.icon}

@@ -48,6 +48,7 @@ export type Message = {
   onPress: () => void;
   data: object;
   icon: string;
+  iconFamily?: "notesnook";
   type: "error" | "normal";
   id: MessageId;
 };

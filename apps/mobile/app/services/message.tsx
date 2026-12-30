@@ -40,10 +40,7 @@ import RecoveryKeySheet from "../components/sheets/recovery-key";
 
 let isCheckingEmail = false;
 
-const APP_MESSAGE_BUILDERS: Record<
-  MessageId,
-  (data?: object) => Message
-> = {
+const APP_MESSAGE_BUILDERS: Record<MessageId, (data?: object) => Message> = {
   "rate-app": () => ({
     visible: true,
     message: strings.rateAppMessage(),
@@ -91,7 +88,8 @@ const APP_MESSAGE_BUILDERS: Record<
       });
     },
     data: {},
-    icon: "account-outline",
+    icon: "user-outline",
+    iconFamily: "notesnook",
     type: "normal",
     id: "log-in"
   }),
@@ -126,7 +124,9 @@ const APP_MESSAGE_BUILDERS: Record<
     id: "confirm-email"
   }),
   "app-update": (data) => {
-    const version = (data as { version?: GithubVersionInfo | CheckVersionResponse } | undefined)?.version;
+    const version = (
+      data as { version?: GithubVersionInfo | CheckVersionResponse } | undefined
+    )?.version;
     return {
       visible: true,
       message: strings.newUpdateMessage(),
@@ -156,10 +156,7 @@ export function setMessageById(id: MessageId, data?: object) {
   });
 }
 
-export function getMessageById(
-  id: MessageId,
-  data?: object
-): Message | null {
+export function getMessageById(id: MessageId, data?: object): Message | null {
   const builder = APP_MESSAGE_BUILDERS[id];
   if (builder && id !== "none") {
     return builder(data);
@@ -195,4 +192,3 @@ export function setUpdateAvailableMessage(
 ) {
   setMessageById("app-update", { version });
 }
-

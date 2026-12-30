@@ -20,7 +20,6 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import { useThemeColors } from "@notesnook/theme";
 import React from "react";
 import { Dimensions, View } from "react-native";
-import Icon from "react-native-vector-icons/MaterialCommunityIcons";
 import { Radius, Spacing } from "../../common/design/spacing";
 import { Message, useMessageStore } from "../../stores/use-message-store";
 import { getMessageById } from "../../services/message";
@@ -90,7 +89,8 @@ export const Card = ({
               backgroundColor: colors.primary.background
             }}
           >
-            <Icon
+            <AppIcon
+              iconFamily={localizedMessage.iconFamily}
               size={16}
               color={colors.primary.icon}
               allowFontScaling

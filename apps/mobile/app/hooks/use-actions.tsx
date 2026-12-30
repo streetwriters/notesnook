@@ -1307,7 +1307,7 @@ export const useActions = ({
         item.type !== "notebook" && item.type !== "note"
           ? strings.doActions.delete.unknown(item.type, 1)
           : strings.moveToTrash(),
-      icon: "trash-simple",
+      icon: item.type === "reminder" ? "trash-outline" : "trash-simple",
       type: "error",
       onPress: deleteItem,
       locked: isPublished
