@@ -41,7 +41,6 @@ import { Radius, Spacing } from "../../common/design/spacing";
 import { useAppState } from "../../hooks/use-app-state";
 import useGlobalSafeAreaInsets from "../../hooks/use-global-safe-area-insets";
 import BiometricService from "../../services/biometrics";
-import { DDS } from "../../services/device-detection";
 import { ToastManager } from "../../services/event-manager";
 import SettingsService from "../../services/settings";
 import { useSettingStore } from "../../stores/use-setting-store";
@@ -121,7 +120,6 @@ const AppLocked = () => {
   );
 
   const hasPassword = !!user || appLockHasPasswordSecurity;
-  const isTablet = deviceMode ? deviceMode !== "mobile" : DDS.isTab;
 
   const onUnlockAppRequested = useCallback(async () => {
     editorController.current?.commands.blur(useTabStore.getState().currentTab);
@@ -248,7 +246,7 @@ const AppLocked = () => {
     >
       <View
         style={{
-          width: isTablet ? "50%" : "100%",
+          width: deviceMode !== "mobile" ? "50%" : "100%",
           alignSelf: "center",
           gap: Spacing.LEVEL_7
         }}
