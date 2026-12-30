@@ -78,7 +78,7 @@ export async function logoutUser() {
                   title: strings.failedToTakeBackup(),
                   paragraph: `${
                     (error as Error).message
-                  }. ${strings.failedToTakeBackupMessage()}?`,
+                  }. ${strings.failedToTakeBackupMessage()}`,
                   positiveText: strings.yes(),
                   negativeText: strings.no(),
                   positivePress: async () => {
@@ -91,6 +91,7 @@ export async function logoutUser() {
                 });
               });
               if (!canLogout) {
+                useUserStore.getState().setIsLoggingOut(false);
                 endProgress();
                 return;
               }

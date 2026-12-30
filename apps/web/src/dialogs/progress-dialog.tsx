@@ -77,7 +77,12 @@ export const ProgressDialog = DialogManager.register(function ProgressDialog<T>(
           </Text>
           <Box>
             <Box
-              sx={{ width: "100%", bg: "background-secondary", mb: "spacing4" }}
+              sx={{
+                width: "100%",
+                bg: "background-secondary",
+                borderRadius: "150px",
+                mb: "spacing3"
+              }}
             >
               <Box
                 sx={{

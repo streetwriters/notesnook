@@ -31,7 +31,12 @@ import { ToastManager } from "../../../services/event-manager";
 import { verifyUser } from "../verify-user";
 import { SettingSection } from "../types";
 import { restoreBackup } from "../restore-backup";
-import { keepLocalCopy, pick } from "@react-native-documents/picker";
+import {
+  errorCodes,
+  isErrorWithCode,
+  keepLocalCopy,
+  pick
+} from "@react-native-documents/picker";
 import * as ScopedStorage from "react-native-scoped-storage";
 
 const formatBackupDate = (date: number) =>
@@ -195,7 +200,6 @@ export const getBackRestoreGroup = (): SettingSection => ({
               },
               icon: "folder",
               iconFamily: "notesnook",
-              isModal: true,
               hidden: () =>
                 !!SettingsService.get().backupDirectoryAndroid ||
                 Platform.OS !== "android",
@@ -219,10 +223,10 @@ export const getBackRestoreGroup = (): SettingSection => ({
             {
               id: "change-backup-dir",
               name: strings.changeBackupDir(),
-              isModal: true,
               description: () =>
                 SettingsService.get().backupDirectoryAndroid?.name || "",
               icon: "folder",
+              iconFamily: "notesnook",
               hidden: () =>
                 !SettingsService.get().backupDirectoryAndroid ||
                 Platform.OS !== "android",
@@ -301,38 +305,47 @@ export const getBackRestoreGroup = (): SettingSection => ({
             {
               id: "restore-from-files",
               name: strings.restoreFromFiles(),
-              icon: "folder",
-              isModal: true,
+              icon: "cloud",
+              iconFamily: "notesnook",
               modifer: async () => {
                 useUserStore.setState({
                   disableAppLockRequests: true
                 });
-                const file = await pick();
-                const fileCopy = await keepLocalCopy({
-                  destination: "cachesDirectory",
-                  files: [
-                    {
-                      uri: file[0].uri,
-                      fileName: file[0].name ?? `backup_restore_${Date.now()}`
-                    }
-                  ]
-                });
-
-                if (fileCopy[0].status === "error") {
-                  ToastManager.error(new Error(strings.fileCopyError()));
-                  return;
-                }
-
-                setTimeout(() => {
-                  useUserStore.setState({
-                    disableAppLockRequests: false
+                try {
+                  const file = await pick();
+                  const fileCopy = await keepLocalCopy({
+                    destination: "cachesDirectory",
+                    files: [
+                      {
+                        uri: file[0].uri,
+                        fileName: file[0].name ?? `backup_restore_${Date.now()}`
+                      }
+                    ]
                   });
-                }, 1000);
 
-                restoreBackup({
-                  uri: fileCopy[0].localUri,
-                  deleteFile: true
-                });
+                  if (fileCopy[0].status === "error") {
+                    ToastManager.error(new Error(strings.fileCopyError()));
+                    return;
+                  }
+
+                  restoreBackup({
+                    uri: fileCopy[0].localUri,
+                    deleteFile: true
+                  });
+                } catch (e) {
+                  if (
+                    isErrorWithCode(e) &&
+                    e.code === errorCodes.OPERATION_CANCELED
+                  )
+                    return;
+                  ToastManager.error(e as Error);
+                } finally {
+                  setTimeout(() => {
+                    useUserStore.setState({
+                      disableAppLockRequests: false
+                    });
+                  }, 1000);
+                }
               },
               description: strings.selectBackupFileDesc()
             },
@@ -340,7 +353,7 @@ export const getBackRestoreGroup = (): SettingSection => ({
               id: "select-backup-folder",
               name: strings.selectBackupFolder(),
               icon: "folder",
-              isModal: true,
+              iconFamily: "notesnook",
               hidden: () => Platform.OS !== "android",
               modifer: async () => {
                 const folder = await ScopedStorage.openDocumentTree(true);

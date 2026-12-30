@@ -19,11 +19,11 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { Item, VirtualizedGrouping } from "@notesnook/core";
 import create, { StoreApi, UseBoundStore } from "zustand";
-import { resolveItems } from "@notesnook/common";
 import { useSettingStore } from "./use-setting-store";
 import { DatabaseLogger } from "../common/database";
 import { eSendEvent, ToastManager } from "../services/event-manager";
 import { eMenuItemUpdate } from "../utils/events";
+import { resolveListItems } from "../utils/resolve-list-items";
 
 export interface DBCollectionStore<Type extends Item> {
   items: VirtualizedGrouping<Type> | undefined;
@@ -62,7 +62,7 @@ export default function createDBCollectionStore<Type extends Item>({
           eagerlyFetchFirstBatch &&
           items.placeholders.length
         ) {
-          await items.item(0, resolveItems);
+          await items.item(0, resolveListItems);
         }
         set({
           items,

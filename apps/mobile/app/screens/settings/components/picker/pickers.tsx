@@ -200,7 +200,8 @@ export const BackupReminderPicker = createSettingsPicker<
   },
   getItemKey: (item) => item,
   options: ["daily", "weekly", "monthly", "useroff"],
-  compareValue: (current, item) => current === item,
+  compareValue: (current, item) =>
+    current === item || (current === "off" && item === "useroff"),
   requiresVerification: () => {
     return (
       !useSettingStore.getState().settings.encryptedBackup &&

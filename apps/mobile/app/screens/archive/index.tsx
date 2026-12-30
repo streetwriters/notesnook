@@ -29,8 +29,6 @@ import useNavigationStore from "../../stores/use-navigation-store";
 import { db } from "../../common/database";
 import { strings } from "@notesnook/intl";
 import { useArchived } from "../../stores/use-archived-store";
-import LineSeparator from "../../components/ui/seperator/line-separator";
-import { Spacing } from "../../common/design/spacing";
 
 export const Archive = ({ navigation, route }: NavigationProps<"Archive">) => {
   const [archive, loading, refresh] = useArchived();
@@ -65,7 +63,6 @@ export const Archive = ({ navigation, route }: NavigationProps<"Archive">) => {
           });
         }}
       />
-      <LineSeparator paddingVertical={Spacing.LEVEL_3} />
       <DelayLayout wait={loading}>
         <List
           data={archive}
@@ -79,6 +76,7 @@ export const Archive = ({ navigation, route }: NavigationProps<"Archive">) => {
           placeholder={{
             title: strings.yourArchive(),
             paragraph: strings.yourArchiveIsEmpty(),
+            illustration: "archive",
             loading: strings.loadingArchive()
           }}
           headerTitle={strings.routes.Archive()}

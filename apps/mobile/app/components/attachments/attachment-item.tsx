@@ -78,12 +78,12 @@ export const AttachmentItem = ({
       onPress={onPress}
       style={{
         flexDirection: "row",
-        alignItems: "center",
+        alignItems: "flex-start",
         justifyContent: "space-between",
-        gap: Spacing.LEVEL_2,
+        gap: Spacing.LEVEL_1,
         borderWidth: 1,
-        borderColor: colors.primary.border,
-        borderRadius: Radius.S,
+        borderColor: colors.secondary.border,
+        borderRadius: Radius.S_2,
         paddingHorizontal: Spacing.LEVEL_2,
         paddingVertical: Spacing.LEVEL_3,
         marginBottom: Spacing.LEVEL_2
@@ -93,10 +93,10 @@ export const AttachmentItem = ({
         <>
           <View
             style={{
-              flexShrink: 1,
+              flex: 1,
               flexDirection: "row",
-              alignItems: "center",
-              gap: Spacing.LEVEL_2
+              alignItems: "flex-start",
+              gap: Spacing.LEVEL_1_10
             }}
           >
             <View
@@ -119,42 +119,41 @@ export const AttachmentItem = ({
 
             <View
               style={{
-                flexShrink: 1,
-                width: "100%",
-                gap: Spacing.LEVEL_1
+                flex: 1,
+                gap: Spacing.LEVEL_0
               }}
             >
-              <Heading
-                fontSize="MD"
-                lineBreakMode="middle"
-                color={colors.primary.heading}
-              >
-                book.pdf
-              </Heading>
+              <View style={{ gap: Spacing.LEVEL_1_10 }}>
+                <Heading fontSize="MD" numberOfLines={1} ellipsizeMode="middle">
+                  {attachment.filename}
+                </Heading>
 
-              <View
-                style={{
-                  flexDirection: "row",
-                  gap: Spacing.LEVEL_1
-                }}
-              >
-                {attachment.failed ? (
-                  <AppIcon
-                    size={13}
-                    name="alert-circle-outline"
-                    color={colors.error.paragraph}
-                  />
-                ) : null}
-                {!hideWhenNotDownloading ? (
-                  <Paragraph
-                    fontSize="XS"
-                    numberOfLines={1}
-                    color={colors.secondary.paragraph}
-                  >
-                    {getFormattedDate(attachment.dateModified)} |{" "}
-                    {formatBytes(attachment.size)}
-                  </Paragraph>
-                ) : null}
+                <View
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: Spacing.LEVEL_0
+                  }}
+                >
+                  {attachment.failed ? (
+                    <AppIcon
+                      size={12}
+                      name="warning-circle"
+                      iconFamily="notesnook"
+                      color={colors.error.icon}
+                    />
+                  ) : null}
+                  {!hideWhenNotDownloading ? (
+                    <Paragraph
+                      fontSize="XS"
+                      lineHeight="120%"
+                      numberOfLines={1}
+                    >
+                      {getFormattedDate(attachment.dateModified)} |{" "}
+                      {formatBytes(attachment.size)}
+                    </Paragraph>
+                  ) : null}
+                </View>
               </View>
 
               {currentProgress ? (
@@ -170,8 +169,8 @@ export const AttachmentItem = ({
                     width={null}
                     animated={true}
                     useNativeDriver
-                    progress={currentProgress.value}
-                    unfilledColor={colors.secondary.background}
+                    progress={(currentProgress.value || 0) / 100}
+                    unfilledColor={colors.tertiary.background}
                     color={colors.primary.accent}
                     borderWidth={0}
                   />
@@ -189,12 +188,14 @@ export const AttachmentItem = ({
       )}
 
       <IconButton
-        color={colors.secondary.icon}
+        color={colors.primary.icon}
         name="dots-three"
         iconFamily="notesnook"
         size={20}
         onPress={onPress}
+        iconStyle={{ transform: [{ rotate: "90deg" }] }}
         style={{
+          alignSelf: "flex-start",
           justifyContent: "center",
           height: undefined,
           width: undefined,

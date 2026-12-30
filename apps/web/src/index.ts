@@ -23,7 +23,8 @@ import { AppEventManager, AppEvents } from "./common/app-events";
 import { register } from "./service-worker-registration";
 import { getServiceWorkerVersion } from "./utils/version";
 import { register as registerStreamSaver } from "./utils/stream-saver/mitm";
-import { ThemeDark, ThemeLight, themeToCSS } from "@notesnook/theme";
+import { themeToCSS } from "@notesnook/theme";
+import { THEME_DARK, THEME_LIGHT } from "./common/theme";
 import Config from "./utils/config";
 import { initLocale } from "./common/locale";
 
@@ -35,8 +36,8 @@ if (root) root.setAttribute("data-theme", colorScheme);
 
 const theme =
   colorScheme === "dark"
-    ? Config.get("theme:dark", ThemeDark)
-    : Config.get("theme:light", ThemeLight);
+    ? Config.get("theme:dark", THEME_DARK)
+    : Config.get("theme:light", THEME_LIGHT);
 const stylesheet = document.getElementById("theme-colors");
 if (theme) {
   const css = themeToCSS(theme);

@@ -153,14 +153,15 @@ export const Notebooks = (props: {
       <View
         style={{
           width: "100%",
-          paddingHorizontal: Spacing.LEVEL_3,
+          paddingLeft: Spacing.LEVEL_2,
+          paddingRight: Spacing.LEVEL_0_6,
           backgroundColor: colors.primary.background,
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between"
         }}
       >
-        <Heading fontSize="MD" fontFamily="SEMI_BOLD">
+        <Heading fontSize="XL" lineHeight="120%" fontFamily="SEMI_BOLD">
           {strings.subNotebooks()}
         </Heading>
 

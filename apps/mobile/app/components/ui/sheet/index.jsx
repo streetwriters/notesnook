@@ -43,7 +43,7 @@ const SheetWrapper = ({
   closeOnTouchBackdrop = true,
   onHasReachedTop,
   overlay,
-  overlayOpacity = 0.7,
+  overlayOpacity = 1,
   enableGesturesInScrollView = false,
   bottomPadding = true,
   keyboardHandlerDisabled

@@ -98,6 +98,7 @@ export interface RouteParams extends ParamListBase {
   Archive: GenericRouteParam;
   Monographs: NotesScreenParams;
   Reminders: GenericRouteParam;
+  ConflictedNotes: GenericRouteParam;
   SettingsGroup: GenericRouteParam;
   FluidPanelsView: { initialPage?: "editor" | "home" };
   AppLock: GenericRouteParam;
@@ -146,9 +147,13 @@ export interface RouteParams extends ParamListBase {
   };
   NotePreview: {
     note: TrashOrItem<Note>;
-    session?: HistorySession & { session: string };
+    session?: HistorySession;
   };
   AddReference: {
+    resolverId: string;
+  };
+  LinkOptions: {
+    note: Note;
     resolverId: string;
   };
 }

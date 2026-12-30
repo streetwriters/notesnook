@@ -22,8 +22,12 @@ import createDBCollectionStore from "./create-db-collection-store";
 
 const { useStore: useNoteStore, useCollection: useNotes } =
   createDBCollectionStore({
-    getCollection: () =>
-      db.notes.all.grouped(db.settings.getGroupOptions("home")),
+    getCollection: () => {
+      // conflicted notes are only reachable through the conflict banner
+      const notes = db.notes.all;
+      notes.filter = notes.filter.where("conflicted", "is not", true);
+      return notes.grouped(db.settings.getGroupOptions("home"));
+    },
     eagerlyFetchFirstBatch: true
   });
 

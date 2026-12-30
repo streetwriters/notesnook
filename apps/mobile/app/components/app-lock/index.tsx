@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import React, { useCallback, useEffect, useRef } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   AppStateStatus,
   Platform,
@@ -37,7 +37,9 @@ import {
   validateAppLockPassword
 } from "../../common/database/encryption";
 import { MMKV } from "../../common/database/mmkv";
+import { Radius, Spacing } from "../../common/design/spacing";
 import { useAppState } from "../../hooks/use-app-state";
+import useGlobalSafeAreaInsets from "../../hooks/use-global-safe-area-insets";
 import BiometricService from "../../services/biometrics";
 import { ToastManager } from "../../services/event-manager";
 import SettingsService from "../../services/settings";
@@ -46,9 +48,10 @@ import { useUserStore } from "../../stores/use-user-store";
 import { NotesnookModule } from "../../utils/notesnook-module";
 import { Toast } from "../toast";
 import { Button } from "../ui/button";
-import { IconButton } from "../ui/icon-button";
+import AppIcon from "../ui/AppIcon";
+import CirclesBackground from "../ui/circles-background";
 import Input from "../ui/input";
-import Seperator from "../ui/seperator";
+import { Pressable } from "../ui/pressable";
 import Heading from "../ui/typography/heading";
 import Paragraph from "../ui/typography/paragraph";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
@@ -56,6 +59,13 @@ import { strings } from "@notesnook/intl";
 import { editorController } from "../../screens/editor/tiptap/utils";
 import { useTabStore } from "../../screens/editor/tiptap/use-tab-store";
 import { PASSWORD_PLACEHOLDER } from "../../utils/constants";
+
+const LOCK_RINGS = [
+  { r: 50, opacity: 0.05 },
+  { r: 39, opacity: 0.07 },
+  { r: 28.5, opacity: 0.1 },
+  { r: 19.5, opacity: 1 }
+];
 
 const getUser = () => {
   const user = MMKV.getString("user");
@@ -97,6 +107,8 @@ const AppLocked = () => {
   const lastAppState = useRef<AppStateStatus>(appState);
   const biometricUnlockAwaitingUserInput = useRef(false);
   const { height } = useWindowDimensions();
+  const insets = useGlobalSafeAreaInsets();
+  const [invalid, setInvalid] = useState(false);
   const appLockHasPasswordSecurity = useSettingStore(
     (state) => state.settings.appLockHasPasswordSecurity
   );
@@ -106,6 +118,8 @@ const AppLocked = () => {
       (state.settings.biometricsAuthEnabled === undefined &&
         !state.settings.appLockHasPasswordSecurity)
   );
+
+  const hasPassword = !!user || appLockHasPasswordSecurity;
 
   const onUnlockAppRequested = useCallback(async () => {
     editorController.current?.commands.blur(useTabStore.getState().currentTab);
@@ -163,6 +177,8 @@ const AppLocked = () => {
         lockApp(false);
         password.current = undefined;
       } else {
+        setInvalid(true);
+        passwordInputRef.current?.blur();
         ToastManager.show({
           heading: strings.invalid("password"),
           type: "error",
@@ -220,69 +236,65 @@ const AppLocked = () => {
         zIndex: 999
       }}
       contentContainerStyle={{
-        justifyContent: "center",
-        minHeight: height
+        minHeight: height,
+        paddingTop: insets.top + Spacing.LEVEL_8,
+        paddingBottom: insets.bottom + Spacing.LEVEL_8,
+        paddingHorizontal: Spacing.LEVEL_3
       }}
       keyboardDismissMode="interactive"
       keyboardShouldPersistTaps="handled"
     >
-      <Toast context="local" />
       <View
         style={{
-          flex: 1,
-          justifyContent: "center",
-          width:
-            deviceMode !== "mobile"
-              ? "50%"
-              : Platform.OS == "ios"
-                ? "95%"
-                : "100%",
-          paddingHorizontal: 12,
-          marginBottom: 30,
-          marginTop: 15,
-          alignSelf: "center"
+          width: deviceMode !== "mobile" ? "50%" : "100%",
+          alignSelf: "center",
+          gap: Spacing.LEVEL_7
         }}
       >
-        <IconButton
-          name="fingerprint"
-          size={100}
+        <View
           style={{
-            width: 100,
-            height: 100,
-            marginBottom: 20,
-            marginTop: user ? 0 : 50
-          }}
-          onPress={onUnlockAppRequested}
-          color={colors.primary.border}
-        />
-        <Heading
-          color={colors.primary.heading}
-          style={{
-            alignSelf: "center",
-            textAlign: "center"
+            alignItems: "center",
+            gap: Spacing.LEVEL_5
           }}
         >
-          {strings.unlockNotes()}
-        </Heading>
+          <Pressable
+            type="transparent"
+            noborder
+            onPress={onUnlockAppRequested}
+            style={{ width: "auto" }}
+          >
+            <CirclesBackground size={176} rings={LOCK_RINGS}>
+              <AppIcon
+                name="fingerprint-simple"
+                iconFamily="notesnook"
+                size={32}
+                color={colors.primary.accentForeground}
+              />
+            </CirclesBackground>
+          </Pressable>
 
-        <Paragraph
-          style={{
-            alignSelf: "center",
-            textAlign: "center",
-            maxWidth: "90%"
-          }}
-        >
-          {strings.verifyItsYou()}
-        </Paragraph>
-        <Seperator />
+          <View
+            style={{
+              alignItems: "center",
+              gap: Spacing.LEVEL_1
+            }}
+          >
+            <Heading size={24} style={{ textAlign: "center" }}>
+              {strings.unlockNotes()}
+            </Heading>
+            <Paragraph fontSize="SM" style={{ textAlign: "center" }}>
+              {strings.verifyItsYou()}
+            </Paragraph>
+          </View>
+        </View>
+
         <View
           style={{
             width: "100%",
-            padding: 12,
-            backgroundColor: colors.primary.background
+            gap: Spacing.LEVEL_2
           }}
         >
-          {user || appLockHasPasswordSecurity ? (
+          {hasPassword ? (
             <>
               <Input
                 fwdRef={passwordInputRef}
@@ -299,47 +311,45 @@ const AppLocked = () => {
                   }
                 }}
                 placeholder={PASSWORD_PLACEHOLDER}
-                onChangeText={(v) => (password.current = v)}
+                containerStyle={
+                  invalid ? { borderColor: colors.error.border } : undefined
+                }
+                onChangeText={(v) => {
+                  password.current = v;
+                  setInvalid(false);
+                }}
                 onSubmit={() => {
                   onSubmit();
+                }}
+              />
+              <Button
+                title={strings.continue()}
+                type="accent"
+                onPress={onSubmit}
+                width="100%"
+                style={{
+                  borderRadius: Radius.S
                 }}
               />
             </>
           ) : null}
 
-          <View
-            style={{
-              marginTop: user ? 25 : 25
-            }}
-          >
-            {user || appLockHasPasswordSecurity ? (
-              <>
-                <Button
-                  title={strings.continue()}
-                  type="accent"
-                  onPress={onSubmit}
-                  width={250}
-                  height={45}
-                  style={{
-                    borderRadius: 150,
-                    marginBottom: 10
-                  }}
-                />
-              </>
-            ) : null}
-
-            {biometricsAuthEnabled ? (
-              <Button
-                title={strings.unlockWithBiometrics()}
-                width={250}
-                onPress={onUnlockAppRequested}
-                icon={"fingerprint"}
-                type="transparent"
-              />
-            ) : null}
-          </View>
+          {biometricsAuthEnabled ? (
+            <Button
+              title={strings.unlockWithBiometrics()}
+              onPress={onUnlockAppRequested}
+              icon={hasPassword ? "fingerprint-simple" : undefined}
+              iconFamily="notesnook"
+              type={hasPassword ? "transparent" : "accent"}
+              width={hasPassword ? undefined : "100%"}
+              style={{
+                borderRadius: Radius.S
+              }}
+            />
+          ) : null}
         </View>
       </View>
+      <Toast context="local" />
     </KeyboardAwareScrollView>
   ) : null;
 };

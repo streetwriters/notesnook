@@ -72,13 +72,15 @@ const routeNames = {
   ManageTags: "ManageTags",
   AddReminder: "AddReminder",
   RelationsList: "RelationsList",
+  ConflictedNotes: "ConflictedNotes",
   PayWall: "PayWall",
   Wrapped: "Wrapped",
   Attachments: "Attachments",
   References: "References",
   NoteHistory: "NoteHistory",
   NotePreview: "NotePreview",
-  AddReference: "AddReference"
+  AddReference: "AddReference",
+  LinkOptions: "LinkOptions"
 };
 
 export type NavigationProps<T extends RouteName> = NativeStackScreenProps<
@@ -182,7 +184,7 @@ function resetRootState(
 
   if (state.routes.length < 2) return;
 
-  let routes = state.routes.filter(
+  const routes = state.routes.filter(
     (route) =>
       (route.name !== "Auth" &&
         route.name !== "Welcome" &&

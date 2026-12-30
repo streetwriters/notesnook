@@ -23,6 +23,7 @@ import { useThemeColors } from "@notesnook/theme";
 import React, { useEffect, useState } from "react";
 import { TextInput, View } from "react-native";
 import { db } from "../../common/database";
+import useGlobalSafeAreaInsets from "../../hooks/use-global-safe-area-insets";
 import NotebookScreen from "../../screens/notebook";
 import Navigation from "../../services/navigation";
 import { TreeItem } from "../../stores/create-notebook-tree-stores";
@@ -54,6 +55,7 @@ export const SideMenuNotebooks = () => {
   const [notebooks, loading] = useNotebooks();
   const [isLoading, setIsLoading] = useState(true);
   const { colors } = useThemeColors();
+  const insets = useGlobalSafeAreaInsets();
   const [filteredNotebooks, setFilteredNotebooks] = React.useState(notebooks);
   const searchTimer = React.useRef<NodeJS.Timeout>(undefined);
   const lastQuery = React.useRef<string>(undefined);
@@ -136,7 +138,9 @@ export const SideMenuNotebooks = () => {
     <KeyboardAvoidingView
       style={{ height: "100%" }}
       behavior={Platform.OS === "ios" ? "padding" : "height"}
-      keyboardVerticalOffset={Platform.OS === "android" ? 64 : 0}
+      keyboardVerticalOffset={
+        Platform.OS === "android" ? 64 : Math.max(insets.top, Spacing.LEVEL_4)
+      }
     >
       {!notebooks || notebooks.placeholders.length === 0 ? (
         <SideMenuListEmpty
@@ -323,7 +327,7 @@ const NotebookItemWrapper = React.memo(
               {
                 id: "select",
                 title: strings.select(),
-                icon: "check-square",
+                icon: "check-square-offset",
                 checkedState: {
                   subscribe: useSideMenuNotebookSelectionStore.subscribe,
                   get: () => {

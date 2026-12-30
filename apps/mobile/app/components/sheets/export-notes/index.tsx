@@ -39,8 +39,8 @@ import { Dialog } from "../../dialog";
 import AppIcon from "../../ui/AppIcon";
 import { Button } from "../../ui/button";
 import { Pressable } from "../../ui/pressable";
-import Heading from "../../ui/typography/heading";
 import Paragraph from "../../ui/typography/paragraph";
+import { SheetHeader } from "../sheet-header";
 
 const ExportNotesSheet = ({
   ids,
@@ -163,75 +163,30 @@ const ExportNotesSheet = ({
     <View
       style={{
         width: "100%",
-        backgroundColor: colors.primary.background,
-        borderTopLeftRadius: 35,
-        borderTopRightRadius: 35,
-        paddingHorizontal: Spacing.LEVEL_3,
-        paddingTop: Spacing.LEVEL_2,
-        gap: Spacing.LEVEL_3
+        paddingHorizontal: Spacing.LEVEL_2
       }}
     >
       <Dialog context="export-notes" />
 
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "flex-start",
-          gap: Spacing.LEVEL_1
-        }}
-      >
-        <View
-          style={{
-            width: 32,
-            height: 32,
-            borderRadius: Radius.XS,
-            alignItems: "center",
-            justifyContent: "center",
-            backgroundColor: colors.secondary.background
-          }}
-        >
-          <AppIcon
-            name="export"
-            iconFamily="notesnook"
-            size={16}
-            color={colors.primary.icon}
-          />
-        </View>
-
-        <View
-          style={{
-            flex: 1,
-            justifyContent: "center",
-            gap: Spacing.LEVEL_1
-          }}
-        >
-          <Heading fontSize="XL" lineHeight="100%">
-            {complete
+      {exporting ? null : (
+        <SheetHeader
+          title={
+            complete
               ? strings.exportSuccessHeading(ids.length)
-              : strings.exportNotes(ids.length)}
-          </Heading>
-          <Paragraph>
-            {complete
+              : strings.exportNotes(ids.length)
+          }
+          description={
+            complete
               ? strings.exportSuccessDesc(result?.fileName as string)
-              : strings.exportAllNotesDesc()}
-          </Paragraph>
-        </View>
-      </View>
-
-      <View
-        style={{
-          height: 1,
-          backgroundColor: colors.primary.separator
-        }}
-      />
+              : strings.exportAllNotesDesc()
+          }
+          icon="export"
+        />
+      )}
 
       {!complete && !exporting ? (
         <>
-          <View
-            style={{
-              gap: Spacing.LEVEL_0
-            }}
-          >
+          <View>
             {actions.map((item) => (
               <Pressable
                 key={item.title}
@@ -243,7 +198,7 @@ const ExportNotesSheet = ({
                   flexDirection: "row",
                   alignItems: "center",
                   justifyContent: "flex-start",
-                  gap: Spacing.LEVEL_2,
+                  gap: Spacing.LEVEL_1_10,
                   paddingVertical: Spacing.LEVEL_1,
                   borderRadius: Radius.S
                 }}
@@ -265,9 +220,13 @@ const ExportNotesSheet = ({
                     color={colors.primary.icon}
                   />
                 </View>
-                <Heading fontSize="MD" lineHeight="100%">
+                <Paragraph
+                  fontSize="MD"
+                  lineHeight="100%"
+                  color={colors.primary.heading}
+                >
                   {item.title}
-                </Heading>
+                </Paragraph>
               </Pressable>
             ))}
           </View>
@@ -275,18 +234,15 @@ const ExportNotesSheet = ({
       ) : (
         <View
           style={{
-            minHeight: 150,
-            justifyContent: "center",
             alignItems: "center",
             width: "100%",
-            paddingVertical: Spacing.LEVEL_3,
             gap: Spacing.LEVEL_2
           }}
         >
           {!complete ? (
             <>
-              <ActivityIndicator color={colors.primary.accent} />
-              <Paragraph>
+              <ActivityIndicator size={24} color={colors.primary.accent} />
+              <Paragraph fontSize="SM">
                 {strings.exportingNotes(status) +
                   "..." +
                   " " +
@@ -295,8 +251,8 @@ const ExportNotesSheet = ({
               <Button
                 title={strings.cancel()}
                 type="secondary-simple"
-                width={undefined}
                 onPress={cancelExport}
+                style={{ borderRadius: Radius.S }}
               />
             </>
           ) : (
@@ -309,6 +265,7 @@ const ExportNotesSheet = ({
                 }
                 type="accent"
                 width={"100%"}
+                style={{ borderRadius: Radius.S }}
                 onPress={async () => {
                   if (!result?.filePath) return;
                   close?.();
@@ -338,6 +295,7 @@ const ExportNotesSheet = ({
                 title={strings.share()}
                 type="secondary-simple"
                 width={"100%"}
+                style={{ borderRadius: Radius.S }}
                 onPress={async () => {
                   if (!result) return;
                   close?.();
@@ -366,6 +324,7 @@ const ExportNotesSheet = ({
                 title={strings.exportAgain()}
                 type="plain-outline"
                 width={"100%"}
+                style={{ borderRadius: Radius.S }}
                 onPress={async () => {
                   setComplete(false);
                   setResult(undefined);

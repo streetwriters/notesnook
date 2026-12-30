@@ -24,17 +24,20 @@ import { View } from "react-native";
 import { TextInput } from "react-native-gesture-handler";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import { db } from "../../common/database";
-import { Spacing } from "../../common/design/spacing";
+import { Radius, Spacing } from "../../common/design/spacing";
 import BackupService from "../../services/backup";
 import { ToastManager } from "../../services/event-manager";
 import Navigation from "../../services/navigation";
 import { useUserStore } from "../../stores/use-user-store";
-import { AppFontSize } from "../../utils/size";
 import { Dialog } from "../dialog";
 import RecoveryKeySheet from "../sheets/recovery-key";
 import AppIcon from "../ui/AppIcon";
 import { Button } from "../ui/button";
-import FormInput, { createFormRef, validators } from "../ui/input/form-input";
+import FormInput, {
+  createFormRef,
+  InputError,
+  validators
+} from "../ui/input/form-input";
 import { Notice } from "../ui/notice";
 import Paragraph from "../ui/typography/paragraph";
 
@@ -48,6 +51,7 @@ export const ChangePassword = () => {
   );
   const oldPasswordInputRef = useRef<TextInput>(null);
   const passwordInputRef = useRef<TextInput>(null);
+  const confirmPasswordInputRef = useRef<TextInput>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string>();
   const user = useUserStore((state) => state.user);
@@ -112,8 +116,8 @@ export const ChangePassword = () => {
         width: "100%"
       }}
       contentContainerStyle={{
-        paddingTop: Spacing.LEVEL_4,
         paddingHorizontal: Spacing.LEVEL_3,
+        paddingVertical: Spacing.LEVEL_4,
         gap: Spacing.LEVEL_2
       }}
       keyboardShouldPersistTaps="handled"
@@ -154,7 +158,7 @@ export const ChangePassword = () => {
         autoCorrect={false}
         placeholder={"•••••••••"}
         onSubmitEditing={() => {
-          changePassword();
+          confirmPasswordInputRef.current?.focus();
         }}
       />
 
@@ -162,13 +166,14 @@ export const ChangePassword = () => {
         name="confirmPassword"
         label={strings.confirmPassword()}
         formRef={formRef}
-        fwdRef={passwordInputRef}
+        fwdRef={confirmPasswordInputRef}
         loading={loading}
         validators={[
-          validators.matchField("password", strings.confirmPasswordRequired())
+          validators.required(strings.confirmPasswordRequired()),
+          validators.matchField("password", strings.passwordNotMatched())
         ]}
-        returnKeyLabel={strings.next()}
-        returnKeyType="next"
+        returnKeyLabel={strings.done()}
+        returnKeyType="done"
         secureTextEntry
         autoComplete="password"
         autoCapitalize="none"
@@ -179,57 +184,51 @@ export const ChangePassword = () => {
         }}
       />
 
-      {error ? (
-        <Paragraph
-          numberOfLines={4}
-          onPress={() => {}}
-          color={colors.error.accent}
-          style={{
-            textAlign: "center",
-            marginTop: Spacing.LEVEL_2
-          }}
-        >
-          <AppIcon
-            color={colors.error.accent}
-            name="alert-circle-outline"
-            size={AppFontSize.sm - 1}
-          />{" "}
-          {error}
-        </Paragraph>
-      ) : null}
+      <InputError error={error} />
 
-      <Notice
-        text={strings.changePasswordNotice()}
-        type="information"
-        size="small"
-      />
+      <Notice text={strings.changePasswordNotice()} type="alert" size="small" />
+
+      <View
+        style={{
+          padding: Spacing.LEVEL_2,
+          borderRadius: Radius.S,
+          backgroundColor: colors.secondary.background
+        }}
+      >
+        <Paragraph fontSize="XS" lineHeight="130%">
+          {strings.changePasswordNotice2()}
+        </Paragraph>
+      </View>
 
       <Button
         style={{
           width: "100%",
-          marginTop: Spacing.LEVEL_1
+          marginTop: Spacing.LEVEL_1,
+          borderRadius: Radius.S
         }}
         loading={loading}
         onPress={changePassword}
         type="accent"
         title={loading ? null : strings.changePasswordConfirm()}
       />
-
       <View
         style={{
           flexDirection: "row",
           gap: Spacing.LEVEL_1,
+          alignItems: "center",
           alignSelf: "center",
           marginTop: Spacing.LEVEL_0
         }}
       >
         <AppIcon
-          size={15}
+          size={16}
           name="shield-check"
           iconFamily="notesnook"
-          color={colors.secondary.icon}
+          color={colors.primary.icon}
         />
-        <Paragraph>{strings.yourSecurityIsPriority()}</Paragraph>
+        <Paragraph fontSize="SM" lineHeight="100%">
+          {strings.yourSecurityIsPriority()}
+        </Paragraph>
       </View>
     </KeyboardAwareScrollView>
   );

@@ -21,8 +21,6 @@ import { useThemeColors } from "@notesnook/theme";
 import React from "react";
 import { View, ViewStyle } from "react-native";
 import { Radius, Spacing } from "../../../common/design/spacing";
-import { getContainerBorder } from "../../../utils/colors";
-import { AppFontSize } from "../../../utils/size";
 import AppIcon from "../AppIcon";
 import Paragraph from "../typography/paragraph";
 
@@ -42,7 +40,6 @@ export const Notice = ({
   style
 }: NoticeProps) => {
   const { colors } = useThemeColors();
-  const isSmall = size === "small";
 
   return (
     <View
@@ -50,20 +47,20 @@ export const Notice = ({
         padding: Spacing.LEVEL_2,
         flexDirection: "row",
         backgroundColor:
-          type === "information"
-            ? colors.primary.shade
-            : colors.secondary.background,
+          type === "alert" ? colors.error.background : colors.primary.shade,
         borderRadius: Radius.S,
         alignItems: "flex-start",
         gap: Spacing.LEVEL_1,
-        ...getContainerBorder(colors.secondary.background),
         ...style
       }}
     >
       <View
         style={{
           borderRadius: 100,
-          backgroundColor: colors.primary.accent,
+          backgroundColor:
+            type === "alert"
+              ? colors.primary.background
+              : colors.primary.accent,
           width: Spacing.LEVEL_4,
           height: Spacing.LEVEL_4,
           justifyContent: "center",
@@ -72,7 +69,7 @@ export const Notice = ({
       >
         <AppIcon
           size={12}
-          name={type === "information" ? "warning-circle" : type}
+          name="warning-circle"
           iconFamily="notesnook"
           color={
             type === "alert"
@@ -86,7 +83,8 @@ export const Notice = ({
           flexShrink: 1
         }}
         selectable={selectable}
-        size={isSmall ? AppFontSize.xs : AppFontSize.sm}
+        fontSize={size === "small" ? "XS" : "SM"}
+        lineHeight="130%"
       >
         {text}
       </Paragraph>

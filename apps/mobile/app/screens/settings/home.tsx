@@ -29,7 +29,6 @@ import { useSettingsData } from "./settings-data";
 import { RouteParams, SettingSection } from "./types";
 import SettingsUserSection from "./components/user-section";
 import { LegendList } from "@legendapp/list";
-import { useThemeColors } from "@notesnook/theme";
 import { Spacing } from "../../common/design/spacing";
 import { View } from "react-native";
 import LineSeparator from "../../components/ui/seperator/line-separator";
@@ -40,7 +39,6 @@ const keyExtractor = (item: SettingSection) => item.id;
 const Home = ({
   navigation
 }: NativeStackScreenProps<RouteParams, "SettingsHome">) => {
-  const { colors } = useThemeColors();
   const insets = useGlobalSafeAreaInsets();
   const settingsGroups = useSettingsData();
   useNavigationFocus(navigation, {
@@ -65,7 +63,7 @@ const Home = ({
     );
 
   return (
-    <View>
+    <View style={{ flex: 1 }}>
       <Header
         renderedInRoute="Settings"
         title={strings.routes.Settings()}
@@ -86,7 +84,6 @@ const Home = ({
           keyExtractor={keyExtractor}
           renderItem={renderItem}
           contentContainerStyle={{
-            gap: Spacing.LEVEL_2,
             marginTop: Spacing.LEVEL_4,
             paddingBottom: insets.bottom
           }}

@@ -33,7 +33,6 @@ import useNavigationStore, {
   RouteParams
 } from "../../../stores/use-navigation-store";
 import { useRelationStore } from "../../../stores/use-relation-store";
-import { AppFontSize } from "../../../utils/size";
 
 import {
   getFormattedDate,
@@ -44,13 +43,14 @@ import { strings } from "@notesnook/intl";
 import dayjs from "dayjs";
 import { create } from "zustand";
 import { notesnook } from "../../../../e2e/test.ids";
-import { FontFamily } from "../../../common/design/font";
+import { FontFamily, FontSizes } from "../../../common/design/font";
 import { Radius, Spacing } from "../../../common/design/spacing";
 import useIsSelected from "../../../hooks/use-selected";
 import { useTabStore } from "../../../screens/editor/tiptap/use-tab-store";
 import { useSelectionStore } from "../../../stores/use-selection-store";
 import { Properties } from "../../properties";
 import AppIcon from "../../ui/AppIcon";
+import { Chip } from "../../ui/chip";
 import { ExpiryDate } from "../../ui/expiry-date";
 import { IconButton } from "../../ui/icon-button";
 import { ReminderTime } from "../../ui/reminder-time";
@@ -121,13 +121,13 @@ const NoteItem = ({
   const statusIcons = [
     {
       condition: item.conflicted,
-      name: "alert-circle",
+      name: "warning-circle",
       color: colors.error.accent
     },
     {
       condition: item.localOnly,
       testID: "sync-off",
-      name: "sync-off",
+      name: "sync-disabled",
       color: primaryColors.icon
     },
     {
@@ -172,7 +172,7 @@ const NoteItem = ({
         style={{
           flexGrow: 1,
           flexShrink: 1,
-          gap: compactMode ? undefined : Spacing.LEVEL_1
+          gap: compactMode ? undefined : Spacing.LEVEL_2
         }}
       >
         {compactMode || !canShowTopStatusBar || isTrash ? null : (
@@ -192,8 +192,8 @@ const NoteItem = ({
                 key={statusIcon.testID || statusIcon.name}
                 style={{
                   borderRadius: Radius.XXS,
-                  paddingHorizontal: 3,
-                  paddingVertical: 3,
+                  paddingHorizontal: Spacing.LEVEL_0,
+                  paddingVertical: Spacing.LEVEL_0,
                   // borderWidth: 1,
                   // borderColor: primaryColors.border,
                   flexDirection: "row",
@@ -203,7 +203,7 @@ const NoteItem = ({
                 <AppIcon
                   testID={statusIcon.testID}
                   name={statusIcon.name}
-                  size={12}
+                  size={FontSizes.XS}
                   iconFamily="notesnook"
                   color={statusIcon.color}
                 />
@@ -216,15 +216,15 @@ const NoteItem = ({
                   flexDirection: "row",
                   alignItems: "center",
                   borderRadius: Radius.XXS,
-                  paddingHorizontal: 3,
-                  paddingVertical: 3,
+                  paddingHorizontal: Spacing.LEVEL_0,
+                  paddingVertical: Spacing.LEVEL_0,
                   gap: Spacing.LEVEL_0
                 }}
               >
                 <AppIcon
                   name="link"
                   iconFamily="notesnook"
-                  size={12}
+                  size={FontSizes.XS}
                   color={colors.secondary.icon}
                 />
                 <Paragraph color={colors.secondary.paragraph} fontSize="XS">
@@ -241,57 +241,27 @@ const NoteItem = ({
               )
               .filter((_, index) => showMore || index < 1)
               .map((item) => (
-                <View
+                <Chip
                   key={item.id}
-                  style={{
-                    borderRadius: 100,
-                    paddingHorizontal: Spacing.LEVEL_1,
-                    paddingVertical: 2,
-                    backgroundColor: isEditingNote
-                      ? colors.primary.background
-                      : colors.secondary.background,
-                    flexDirection: "row",
-                    alignItems: "center",
-                    gap: Spacing.LEVEL_0
-                  }}
-                >
-                  <AppIcon
-                    name="bookmark"
-                    iconFamily="notesnook"
-                    size={AppFontSize.xs}
-                    color={colors.secondary.icon}
-                  />
-                  <Paragraph fontSize="XS" color={colors.secondary.paragraph}>
-                    {item.title}
-                  </Paragraph>
-                </View>
+                  label={item.title}
+                  icon="bookmark"
+                  backgroundColor={
+                    isEditingNote ? colors.primary.background : undefined
+                  }
+                />
               ))}
 
             {tags?.items
               ?.filter((_, index) => showMore || index < 1)
               .map((item) =>
                 item.id ? (
-                  <View
+                  <Chip
                     key={item.id}
-                    style={{
-                      borderRadius: 100,
-                      paddingHorizontal: Spacing.LEVEL_1,
-                      paddingVertical: 2,
-                      backgroundColor: isEditingNote
-                        ? colors.primary.background
-                        : colors.secondary.background,
-                      flexDirection: "row",
-                      alignItems: "center",
-                      gap: Spacing.LEVEL_0
-                    }}
-                  >
-                    <Paragraph
-                      size={AppFontSize.xs}
-                      color={colors.secondary.paragraph}
-                    >
-                      {item.title}
-                    </Paragraph>
-                  </View>
+                    label={item.title}
+                    backgroundColor={
+                      isEditingNote ? colors.primary.background : undefined
+                    }
+                  />
                 ) : null
               )}
 
@@ -311,7 +281,7 @@ const NoteItem = ({
                 (totalTags > 1 ? totalTags - 1 : 0);
               return (
                 <Heading
-                  size={AppFontSize.xs}
+                  size={FontSizes.XS}
                   color={colors.primary.accent}
                   onPress={() => {
                     if (showMore) {
@@ -330,137 +300,156 @@ const NoteItem = ({
           </View>
         )}
 
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            gap: Spacing.LEVEL_1
-          }}
-        >
-          {color && !compactMode ? (
-            <View
-              style={{
-                width: 8,
-                height: 8,
-                borderRadius: 100,
-                backgroundColor: color?.colorCode
-              }}
-            />
-          ) : null}
-
+        <View style={{ gap: compactMode ? undefined : Spacing.LEVEL_1 }}>
           <View
             style={{
               flexDirection: "row",
-              justifyContent: "space-between",
-              flexGrow: 1,
-              alignItems: "center"
+              alignItems: "center",
+              gap: Spacing.LEVEL_1
             }}
           >
-            <Heading
-              numberOfLines={1}
-              color={primaryColors.heading}
-              fontSize="MD"
-              style={{
-                flexShrink: 1
-              }}
-            >
-              {item.title}
-            </Heading>
+            {color && !compactMode ? (
+              <View
+                style={{
+                  width: Spacing.LEVEL_1,
+                  height: Spacing.LEVEL_1,
+                  borderRadius: 100,
+                  backgroundColor: color?.colorCode
+                }}
+              />
+            ) : null}
 
             <View
               style={{
                 flexDirection: "row",
-                alignItems: "center",
-                gap: Spacing.LEVEL_1
+                justifyContent: "space-between",
+                flexGrow: 1,
+                alignItems: "center"
               }}
             >
-              {color && compactMode ? (
-                <View
-                  style={{
-                    width: 8,
-                    height: 8,
-                    borderRadius: 100,
-                    backgroundColor: color?.colorCode
-                  }}
-                />
-              ) : null}
-
-              {compactMode ? (
-                <>
-                  {item.conflicted ? (
-                    <AppIcon
-                      name="warning-circle"
-                      size={12}
-                      iconFamily="notesnook"
-                      color={colors.error.accent}
-                    />
-                  ) : null}
-
-                  {locked ? (
-                    <AppIcon
-                      name="lock"
-                      testID="lock"
-                      iconFamily="notesnook"
-                      size={12}
-                      color={primaryColors.icon}
-                    />
-                  ) : null}
-
-                  {item.favorite ? (
-                    <AppIcon
-                      testID="icon-star"
-                      name="star-filled"
-                      iconFamily="notesnook"
-                      size={12}
-                      color={colors.static.orange}
-                    />
-                  ) : null}
-
-                  <TimeSince
-                    style={{
-                      fontSize: AppFontSize.xs,
-                      color: colors.secondary.paragraph,
-                      marginRight: 6
-                    }}
-                    time={date}
-                    updateFrequency={Date.now() - date < 60000 ? 2000 : 60000}
-                  />
-                </>
-              ) : null}
-
-              <IconButton
-                testID={notesnook.listitem.menu}
-                color={colors.secondary.icon}
-                name="dots-three"
-                iconFamily="notesnook"
-                size={20}
-                onPress={() => !noOpen && Properties.present(item)}
+              <Heading
+                numberOfLines={1}
+                color={primaryColors.heading}
+                fontSize="MD"
                 style={{
-                  justifyContent: "center",
-                  height: undefined,
-                  width: undefined,
-                  borderRadius: 100,
-                  alignItems: "center"
+                  flexShrink: 1
                 }}
-              />
+              >
+                {item.title}
+              </Heading>
+
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: Spacing.LEVEL_1
+                }}
+              >
+                {color && compactMode ? (
+                  <View
+                    style={{
+                      width: Spacing.LEVEL_1,
+                      height: Spacing.LEVEL_1,
+                      borderRadius: 100,
+                      backgroundColor: color?.colorCode
+                    }}
+                  />
+                ) : null}
+
+                {compactMode ? (
+                  <>
+                    {item.conflicted ? (
+                      <AppIcon
+                        name="warning-circle"
+                        size={FontSizes.XS}
+                        iconFamily="notesnook"
+                        color={colors.error.accent}
+                      />
+                    ) : null}
+
+                    {locked ? (
+                      <AppIcon
+                        name="lock"
+                        testID="lock"
+                        iconFamily="notesnook"
+                        size={FontSizes.XS}
+                        color={primaryColors.icon}
+                      />
+                    ) : null}
+
+                    {item.favorite ? (
+                      <AppIcon
+                        testID="icon-star"
+                        name="star-filled"
+                        iconFamily="notesnook"
+                        size={FontSizes.XS}
+                        color={colors.static.orange}
+                      />
+                    ) : null}
+
+                    <TimeSince
+                      style={{
+                        fontSize: FontSizes.XS,
+                        color: colors.secondary.paragraph,
+                        marginRight: Spacing.LEVEL_0_6
+                      }}
+                      time={date}
+                      updateFrequency={Date.now() - date < 60000 ? 2000 : 60000}
+                    />
+                  </>
+                ) : null}
+
+                {selectionMode === "note" || selectionMode === "trash" ? (
+                  <AppIcon
+                    name={selected ? "checkbox" : "checkbox-unchecked"}
+                    iconFamily="notesnook"
+                    size={FontSizes.MD}
+                    color={
+                      selected
+                        ? [
+                            colors.primary.accent,
+                            colors.primary.accentForeground
+                          ]
+                        : colors.secondary.icon
+                    }
+                  />
+                ) : renderedInRoute === "ConflictedNotes" ? null : (
+                  <IconButton
+                    testID={notesnook.listitem.menu}
+                    color={colors.secondary.icon}
+                    name="dots-three"
+                    iconFamily="notesnook"
+                    size={FontSizes.XL}
+                    onPress={() => !noOpen && Properties.present(item)}
+                    style={{
+                      justifyContent: "center",
+                      height: undefined,
+                      width: undefined,
+                      borderRadius: 100,
+                      alignItems: "center",
+                      transform: [{ rotate: "90deg" }]
+                    }}
+                  />
+                )}
+              </View>
             </View>
           </View>
-        </View>
 
-        {item.headline && !compactMode ? (
-          <Paragraph
-            style={{
-              flexWrap: "wrap"
-            }}
-            color={primaryColors.paragraph}
-            fontSize="SM"
-            numberOfLines={2}
-          >
-            {decode(item.headline, {
-              level: EntityLevel.HTML
-            })}
-          </Paragraph>
-        ) : null}
+          {item.headline && !compactMode ? (
+            <Paragraph
+              style={{
+                flexWrap: "wrap"
+              }}
+              color={primaryColors.paragraph}
+              fontSize="SM"
+              numberOfLines={2}
+            >
+              {decode(item.headline, {
+                level: EntityLevel.HTML
+              })}
+            </Paragraph>
+          ) : null}
+        </View>
 
         <View
           style={{
@@ -468,28 +457,18 @@ const NoteItem = ({
             gap: Spacing.LEVEL_1
           }}
         >
-          {isTrash ? (
-            <Paragraph
-              color={colors.secondary.paragraph}
-              fontSize="XS"
-              style={{
-                marginRight: 6
-              }}
-            >
-              {strings.note()}
-            </Paragraph>
-          ) : null}
-
           {compactMode ? null : (
             <View
               style={{
-                gap: Spacing.LEVEL_0,
+                gap: isTrash ? Spacing.LEVEL_0_6 : Spacing.LEVEL_0,
                 flexDirection: "row"
               }}
             >
               <AppIcon
-                color={colors.secondary.icon}
-                size={12}
+                color={
+                  isTrash ? colors.disabled.paragraph : colors.secondary.icon
+                }
+                size={FontSizes.XS}
                 style={{
                   marginTop: 1
                 }}
@@ -498,7 +477,9 @@ const NoteItem = ({
               />
               <Paragraph
                 style={{
-                  color: colors.secondary.paragraph
+                  color: isTrash
+                    ? colors.disabled.paragraph
+                    : colors.secondary.paragraph
                 }}
                 fontSize="XS"
               >
@@ -522,9 +503,9 @@ const NoteItem = ({
             <ExpiryDate
               note={item as Note}
               color={color?.colorCode}
-              textStyle={{ fontSize: AppFontSize.xxs }}
+              textStyle={{ fontSize: FontSizes.XXS }}
               short
-              iconSize={AppFontSize.xxs}
+              iconSize={FontSizes.XXS}
               style={{
                 justifyContent: "flex-start",
                 paddingVertical: Spacing.LEVEL_0_6 / 2,
@@ -538,11 +519,11 @@ const NoteItem = ({
               reminder={reminder}
               color={color?.colorCode}
               textStyle={{
-                fontSize: AppFontSize.xs,
+                fontSize: FontSizes.XS,
                 fontFamily: FontFamily.REGULAR
               }}
               short
-              iconSize={AppFontSize.xxs}
+              iconSize={FontSizes.XXS}
               style={{
                 justifyContent: "flex-start",
                 paddingVertical: Spacing.LEVEL_0_6 / 2,
@@ -552,31 +533,6 @@ const NoteItem = ({
             />
           ) : null}
         </View>
-      </View>
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "center"
-        }}
-      >
-        {selectionMode === "note" || selectionMode === "trash" ? (
-          <>
-            <View
-              style={{
-                height: 35,
-                width: 35,
-                alignItems: "center",
-                justifyContent: "center"
-              }}
-            >
-              <AppIcon
-                name={selected ? "checkbox-outline" : "checkbox-blank-outline"}
-                color={selected ? colors.selected.icon : colors.primary.icon}
-                size={AppFontSize.lg}
-              />
-            </View>
-          </>
-        ) : null}
       </View>
     </>
   );

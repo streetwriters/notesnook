@@ -63,7 +63,7 @@ export type Vault = {
   description?: string;
   paragraph?: string;
   buttonTitle?: string;
-  positiveButtonType?: "errorShade" | "transparent" | "accent";
+  positiveButtonType?: "errorShade" | "transparent" | "accent" | "destructive";
   customActionTitle?: string;
   customActionParagraph?: string;
   icon?: string;
@@ -178,6 +178,7 @@ export type ToastOptions = {
   actionText?: string;
   icon?: string;
   iconFamily?: IconProps["iconFamily"];
+  bottomOffset?: number;
 };
 
 export const ToastManager = {
@@ -190,7 +191,8 @@ export const ToastManager = {
     actionText,
     icon,
     duration = 3000,
-    iconFamily = "material"
+    iconFamily = "material",
+    bottomOffset
   }: ToastOptions) => {
     if (Config.isTesting) return;
     eSendEvent(eShowToast, {
@@ -202,7 +204,8 @@ export const ToastManager = {
       actionText,
       icon,
       duration,
-      iconFamily
+      iconFamily,
+      bottomOffset
     });
   },
   hide: () => eSendEvent(eHideToast),

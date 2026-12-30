@@ -20,9 +20,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import { useThemeColors } from "@notesnook/theme";
 import React, { useState } from "react";
 import { TouchableOpacity, View } from "react-native";
-import Icon from "react-native-vector-icons/MaterialCommunityIcons";
-//@ts-ignore
-import { AppFontSize } from "../../utils/size";
+import { Radius, Spacing } from "../../common/design/spacing";
+import AppIcon from "../ui/AppIcon";
 import Heading from "../ui/typography/heading";
 import Paragraph from "../ui/typography/paragraph";
 
@@ -32,11 +31,12 @@ export const FAQItem = (props: { question: string; answer: string }) => {
   return (
     <TouchableOpacity
       style={{
-        padding: 16,
+        padding: Spacing.LEVEL_2,
         backgroundColor: colors.secondary.background,
-        borderRadius: 10,
-        marginBottom: 10,
-        gap: 12
+        borderRadius: Radius.S,
+        borderWidth: 1,
+        borderColor: colors.primary.border,
+        gap: Spacing.LEVEL_1_10
       }}
       activeOpacity={0.9}
       onPress={() => {
@@ -48,25 +48,31 @@ export const FAQItem = (props: { question: string; answer: string }) => {
         style={{
           flexDirection: "row",
           width: "100%",
-          justifyContent: "space-between"
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: Spacing.LEVEL_1_10
         }}
       >
         <Heading
           style={{
             flexShrink: 1
           }}
-          size={AppFontSize.md}
+          fontSize="MD"
+          lineHeight="120%"
         >
           {props.question}
         </Heading>
-        <Icon
-          name={expanded ? "chevron-up" : "chevron-down"}
-          color={colors.secondary.icon}
-          size={AppFontSize.xxl}
+        <AppIcon
+          name={expanded ? "caret-up" : "caret-down"}
+          iconFamily="notesnook"
+          color={colors.primary.icon}
+          size={16}
         />
       </View>
       {expanded ? (
-        <Paragraph size={AppFontSize.md}>{props.answer}</Paragraph>
+        <Paragraph fontSize="SM" lineHeight="120%">
+          {props.answer}
+        </Paragraph>
       ) : null}
     </TouchableOpacity>
   );

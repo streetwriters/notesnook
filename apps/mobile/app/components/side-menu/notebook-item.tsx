@@ -284,6 +284,7 @@ export const NotebookItem = ({
           <View
             style={{
               gap: Spacing.LEVEL_1,
+              marginLeft: Spacing.LEVEL_1,
               flexDirection: "row",
               alignItems: "center",
               justifyContent: "center"

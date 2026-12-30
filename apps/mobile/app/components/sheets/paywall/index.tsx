@@ -37,13 +37,13 @@ import PremiumService from "../../../services/premium";
 import SettingsService from "../../../services/settings";
 import { useUserStore } from "../../../stores/use-user-store";
 import { eCloseSheet } from "../../../utils/events";
-import { FontSizes } from "../../../common/design/font";
 import { Radius, Spacing } from "../../../common/design/spacing";
 import { AuthMode } from "../../auth/common";
 import AppIcon from "../../ui/AppIcon";
 import { Button } from "../../ui/button";
 import Heading from "../../ui/typography/heading";
 import Paragraph from "../../ui/typography/paragraph";
+import { SheetHeader } from "../sheet-header";
 const isGithubRelease = Config.GITHUB_RELEASE === "true";
 const INDEX_TO_PLAN = {
   1: "essential",
@@ -130,39 +130,21 @@ export default function PaywallSheet<Tid extends FeatureId>(props: {
     });
   };
 
-  const planName =
-    pricingPlans.currentPlan.id.charAt(0).toUpperCase() +
-    pricingPlans.currentPlan.id.slice(1);
+  const overview =
+    PlanOverView[pricingPlans.currentPlan.id as keyof typeof PlanOverView];
 
-  const trialReminder = isGithubRelease
-    ? undefined
-    : Platform.OS === "ios"
-      ? strings.trialPlanConditions[1]("ios" as never)
-      : strings.googleReminderTrial();
-
-  const benefits: {
-    icon: string;
-    text: { value: string; bold?: boolean }[];
-  }[] = [
+  const benefits = [
     {
-      icon: "cloud",
-      text: [
-        {
-          value:
-            PlanOverView[
-              pricingPlans.currentPlan.id as keyof typeof PlanOverView
-            ].storage,
-          bold: true
-        },
-        { value: strings.cloudSpace() }
-      ]
+      title: `${overview.storage} ${strings.cloudStorage()}`,
+      description: strings.cloudStorageBenefit()
     },
     {
-      icon: "table",
-      text: strings.advancedNoteTaking.map((s, index) => ({
-        value: s(),
-        bold: index === 1
-      }))
+      title: strings.appLockSecurity(),
+      description: strings.appLockSecurityBenefit()
+    },
+    {
+      title: strings.advancedNoteElements(),
+      description: strings.advancedNoteElementsBenefit()
     }
   ];
 
@@ -171,108 +153,75 @@ export default function PaywallSheet<Tid extends FeatureId>(props: {
       style={{
         width: "100%",
         paddingHorizontal: Spacing.LEVEL_2,
-        paddingTop: Spacing.LEVEL_3,
-        gap: Spacing.LEVEL_2
+        gap: Spacing.LEVEL_4
       }}
     >
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          gap: Spacing.LEVEL_1
-        }}
-      >
-        <AppIcon
-          name="crown-simple"
-          iconFamily="notesnook"
-          size={16}
-          color={colors.static.yellow}
+      <View>
+        <SheetHeader
+          title={strings.tryItForFree()}
+          description={strings.unlockPremiumFeatures()}
+          icon="crown-simple"
+          iconColor={colors.static.yellow}
         />
-        <Paragraph
-          fontSize="XS"
-          fontFamily="MEDIUM"
-          color={colors.primary.heading}
-          style={{ flex: 1 }}
-        >
-          {strings.upgradePlanTo(planName)}
-        </Paragraph>
-      </View>
 
-      <View style={{ height: 1, backgroundColor: colors.primary.separator }} />
+        <View style={{ gap: Spacing.LEVEL_2 }}>
+          {benefits.map((item) => (
+            <View
+              key={item.title}
+              style={{ flexDirection: "row", gap: Spacing.LEVEL_1 }}
+            >
+              <AppIcon
+                name="check"
+                iconFamily="notesnook"
+                size={16}
+                color={colors.primary.accent}
+              />
+              <View style={{ flex: 1, gap: Spacing.LEVEL_0_6 }}>
+                <Heading fontSize="SM">{item.title}</Heading>
+                <Paragraph fontSize="XS" lineHeight="100%">
+                  {item.description}
+                </Paragraph>
+              </View>
+            </View>
+          ))}
+        </View>
 
-      <Heading fontSize="XL" lineHeight="100%">
-        {strings.tryItForFree()}
-      </Heading>
-
-      <View style={{ gap: Spacing.LEVEL_1 }}>
-        <Paragraph
-          fontSize="XS"
-          fontFamily="MEDIUM"
-          color={colors.primary.accent}
-        >
-          {strings.getThisAndSoMuchMore()}
-        </Paragraph>
-        {benefits.map((item) => (
+        {pricingPlans.userCanRequestTrial ? (
           <View
-            key={item.icon}
             style={{
               flexDirection: "row",
-              alignItems: "flex-start",
-              gap: Spacing.LEVEL_1
+              alignItems: "center",
+              gap: Spacing.LEVEL_0_6,
+              marginTop: Spacing.LEVEL_3,
+              padding: Spacing.LEVEL_1,
+              borderRadius: Radius.XS,
+              backgroundColor: colors.selected.background
             }}
           >
-            <AppIcon
-              name={item.icon}
-              iconFamily="notesnook"
-              size={20}
-              color={colors.primary.paragraph}
+            <Paragraph fontSize="XS" lineHeight="100%">
+              {strings.sevenDayFreeTrial()}
+            </Paragraph>
+            <View
+              style={{
+                width: 4,
+                height: 4,
+                borderRadius: 2,
+                backgroundColor: colors.primary.paragraph
+              }}
             />
-            <Paragraph
-              fontSize="SM"
-              color={colors.primary.paragraph}
-              style={{ flex: 1 }}
-            >
-              {item.text.map((part, index) => (
-                <Paragraph
-                  key={part.value}
-                  fontSize="SM"
-                  fontFamily={part.bold ? "SEMI_BOLD" : "REGULAR"}
-                  color={colors.primary.paragraph}
-                >
-                  {index > 0 ? " " : ""}
-                  {part.value}
-                </Paragraph>
-              ))}
+            <Paragraph fontSize="XS" lineHeight="100%">
+              {strings.cancelAnytimeShort()}
             </Paragraph>
           </View>
-        ))}
+        ) : null}
       </View>
 
-      <Paragraph fontSize="XS" color={colors.primary.paragraph}>
-        <Paragraph
-          fontSize="XS"
-          fontFamily="SEMI_BOLD"
-          color={colors.primary.paragraph}
-        >
-          {strings.cancelAnytime()}
-        </Paragraph>
-        {trialReminder ? ` ${trialReminder}` : ""}
-      </Paragraph>
-
-      <View style={{ gap: Spacing.LEVEL_2, width: "100%" }}>
-        <Button
-          type="accent"
-          title={strings.upgrade()}
-          fontSize={FontSizes.MD}
-          style={{ width: "100%", borderRadius: Radius.S }}
-          onPress={onUpgrade}
-        />
+      <View style={{ flexDirection: "row", gap: Spacing.LEVEL_2 }}>
         {isSubscribedOnWeb ? null : (
           <Button
             type="plain-outline"
-            title={strings.exploreAllPlans()}
-            fontSize={FontSizes.MD}
-            style={{ width: "100%", borderRadius: Radius.S }}
+            title={strings.viewPlans()}
+            style={{ flex: 1, borderRadius: Radius.S }}
             onPress={() => {
               eSendEvent(eCloseSheet);
               Navigation.navigate("PayWall", {
@@ -283,6 +232,12 @@ export default function PaywallSheet<Tid extends FeatureId>(props: {
             }}
           />
         )}
+        <Button
+          type="accent"
+          title={strings.upgrade()}
+          style={{ flex: 1, borderRadius: Radius.S }}
+          onPress={onUpgrade}
+        />
       </View>
     </View>
   );

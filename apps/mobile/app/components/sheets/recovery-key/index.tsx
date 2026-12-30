@@ -43,6 +43,7 @@ import Paragraph from "../../ui/typography/paragraph";
 import { User } from "@notesnook/core";
 import { CameraRoll } from "@react-native-camera-roll/camera-roll";
 import { useSettingStore } from "../../../stores/use-setting-store";
+import { SheetHeader } from "../sheet-header";
 
 type RecoveryKeySheetProps = {
   close?: (ctx?: string) => void;
@@ -60,6 +61,7 @@ type ActionItem = {
 function RecoveryKeySheet({ close }: RecoveryKeySheetProps) {
   const { colors } = useThemeColors();
   const [key, setKey] = useState<string | null>(null);
+  const confirmedRef = useRef(false);
   const userRef = useRef<User>(undefined);
   const svgRef = useRef<{
     toDataURL: (callback: (data: string) => void) => void;
@@ -177,6 +179,17 @@ function RecoveryKeySheet({ close }: RecoveryKeySheetProps) {
   };
 
   const closeSheet = () => {
+    if (!confirmedRef.current) {
+      confirmedRef.current = true;
+      ToastManager.show({
+        heading: strings.recoveryKeySaved(),
+        message: strings.recoveryKeySavedDesc(),
+        type: "warning",
+        context: "local",
+        bottomOffset: Spacing.LEVEL_8
+      });
+      return;
+    }
     close?.();
     SettingsService.set({ recoveryKeySaved: true });
     clearMessage();
@@ -185,7 +198,7 @@ function RecoveryKeySheet({ close }: RecoveryKeySheetProps) {
   const actionItems: ActionItem[] = [
     {
       id: "copy-clipboard",
-      icon: "recovery-key-copy",
+      icon: "copy-simple",
       title: strings.copyToClipboard(),
       subtitle: strings.copyRecoveryKeyDesc(),
       onPress: copyToClipboard
@@ -217,79 +230,25 @@ function RecoveryKeySheet({ close }: RecoveryKeySheetProps) {
     <View
       style={{
         width: "100%",
-        backgroundColor: colors.primary.background,
-        borderTopLeftRadius: 35,
-        borderTopRightRadius: 35,
-        paddingHorizontal: Spacing.LEVEL_3,
-        paddingTop: Spacing.LEVEL_2,
+        paddingHorizontal: Spacing.LEVEL_2,
         gap: Spacing.LEVEL_2,
         maxHeight: "95%"
       }}
     >
       <ScrollView bounces={false} style={{ width: "100%" }}>
+        <SheetHeader
+          title={strings.saveRecoveryKey()}
+          description={strings.saveRecoveryKeyDesc()}
+          icon="recovery-key-key"
+        />
+
         <View style={{ gap: Spacing.LEVEL_0 }}>
-          <View
-            style={{
-              flexDirection: "row",
-              alignItems: "flex-start",
-              gap: Spacing.LEVEL_1
-            }}
-          >
-            <View
-              style={{
-                width: 32,
-                height: 32,
-                borderRadius: 6,
-                alignItems: "center",
-                justifyContent: "center",
-                backgroundColor: colors.secondary.background
-              }}
-            >
-              <AppIcon
-                name="recovery-key-key"
-                iconFamily="notesnook"
-                size={16}
-                color={colors.primary.icon}
-              />
-            </View>
-
-            <View style={{ flex: 1, gap: Spacing.LEVEL_1 }}>
-              <Heading
-                size={AppFontSize.xl}
-                style={{
-                  lineHeight: AppFontSize.xl
-                }}
-                fontFamily="SEMI_BOLD"
-              >
-                {strings.saveRecoveryKey()}
-              </Heading>
-              <Paragraph
-                size={AppFontSize.xs}
-                color={colors.primary.paragraph}
-                style={{
-                  lineHeight: AppFontSize.xs * 1.2
-                }}
-              >
-                {strings.saveRecoveryKeyDesc()}
-              </Paragraph>
-            </View>
-          </View>
-
-          <View
-            style={{
-              height: 1,
-              backgroundColor: colors.primary.separator,
-              width: "100%",
-              marginVertical: Spacing.LEVEL_2
-            }}
-          />
-
           <View
             style={{
               backgroundColor: colors.secondary.background,
               borderRadius: Radius.S,
               padding: Spacing.LEVEL_2,
-              gap: Spacing.LEVEL_2
+              gap: Spacing.LEVEL_4
             }}
           >
             <View
@@ -306,110 +265,112 @@ function RecoveryKeySheet({ close }: RecoveryKeySheetProps) {
                 color={colors.primary.accent}
               />
               <Paragraph
-                size={AppFontSize.sm}
+                fontSize="SM"
+                lineHeight="100%"
                 color={colors.primary.accent}
-                style={{
-                  lineHeight: AppFontSize.sm
-                }}
               >
                 {strings.yourRecoveryKey()}
               </Paragraph>
             </View>
 
-            <View
-              style={{
-                backgroundColor: colors.tertiary.background,
-                borderRadius: Radius.XS,
-                borderWidth: 1.3,
-                borderStyle: "dashed",
-                borderColor: colors.primary.accent,
-                paddingHorizontal: Spacing.LEVEL_2,
-                paddingVertical: Spacing.LEVEL_3,
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: Spacing.LEVEL_2
-              }}
-            >
+            <View style={{ gap: Spacing.LEVEL_1 }}>
               <Paragraph
-                size={AppFontSize.md}
-                color={colors.primary.paragraph}
-                selectable
+                fontSize="XS"
+                lineHeight="100%"
+                color={colors.secondary.paragraph}
+              >
+                {strings.recoveryKey()}
+              </Paragraph>
+              <View
                 style={{
-                  lineHeight: AppFontSize.md * 1.2,
-                  flexShrink: 1,
-                  letterSpacing: 0.5,
-                  fontFamily: "monospace"
+                  backgroundColor: colors.primary.background,
+                  borderRadius: Radius.XS,
+                  borderWidth: 1.3,
+                  borderStyle: "dashed",
+                  borderColor: colors.primary.accent,
+                  paddingHorizontal: Spacing.LEVEL_2,
+                  paddingVertical: Spacing.LEVEL_3,
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: Spacing.LEVEL_2
                 }}
               >
-                {key || ""}
-              </Paragraph>
+                <Paragraph
+                  fontSize="SM"
+                  lineHeight="120%"
+                  selectable
+                  style={{ flexShrink: 1 }}
+                >
+                  {key || ""}
+                </Paragraph>
 
-              <Button
-                icon="recovery-key-copy"
-                iconFamily="notesnook"
-                title={strings.copy()}
-                onPress={copyToClipboard}
-                fontSize={AppFontSize.sm}
-                style={{
-                  paddingHorizontal: 0
-                }}
-              />
+                <Button
+                  icon="copy-simple"
+                  iconFamily="notesnook"
+                  title={strings.copy()}
+                  onPress={copyToClipboard}
+                  fontSize={AppFontSize.sm}
+                  fontFamily="MEDIUM"
+                  style={{
+                    paddingHorizontal: 0,
+                    paddingVertical: 0
+                  }}
+                />
+              </View>
             </View>
           </View>
 
-          <View
-            style={{
-              gap: Spacing.LEVEL_0
-            }}
-          >
-            {actionItems.map((item) => (
-              <Pressable
-                key={item.id}
-                onPress={item.onPress}
+          {actionItems.map((item) => (
+            <Pressable
+              key={item.id}
+              onPress={item.onPress}
+              style={{
+                width: "100%",
+                borderRadius: Radius.S_2,
+                padding: Spacing.LEVEL_1,
+                flexDirection: "row",
+                alignItems: "center",
+                gap: Spacing.LEVEL_1
+              }}
+            >
+              <View
                 style={{
-                  width: "100%",
-                  borderRadius: Radius.S,
-                  paddingVertical: Spacing.LEVEL_1,
-                  flexDirection: "row",
+                  width: 32,
+                  height: 32,
+                  borderRadius: Radius.XS,
                   alignItems: "center",
-                  gap: Spacing.LEVEL_1
+                  justifyContent: "center",
+                  backgroundColor: colors.secondary.background
                 }}
               >
-                <View
-                  style={{
-                    width: 32,
-                    height: 32,
-                    borderRadius: Radius.XS,
-                    alignItems: "center",
-                    justifyContent: "center",
-                    backgroundColor: colors.secondary.background
-                  }}
-                >
-                  <AppIcon
-                    name={item.icon}
-                    iconFamily="notesnook"
-                    size={16}
-                    color={colors.primary.icon}
-                  />
-                </View>
+                <AppIcon
+                  name={item.icon}
+                  iconFamily="notesnook"
+                  size={16}
+                  color={colors.primary.icon}
+                />
+              </View>
 
-                <View style={{ flex: 1, gap: Spacing.LEVEL_0 }}>
-                  <Heading size={AppFontSize.sm} fontFamily="MEDIUM">
-                    {item.title}
-                  </Heading>
-                  <Paragraph
-                    size={AppFontSize.xs}
-                    color={colors.primary.paragraph}
-                  >
-                    {item.subtitle}
-                  </Paragraph>
-                </View>
-              </Pressable>
-            ))}
-          </View>
+              <View style={{ flex: 1, gap: Spacing.LEVEL_1 }}>
+                <Heading fontSize="MD">{item.title}</Heading>
+                <Paragraph fontSize="SM" lineHeight="120%">
+                  {item.subtitle}
+                </Paragraph>
+              </View>
+            </Pressable>
+          ))}
         </View>
       </ScrollView>
+
+      <Paragraph
+        fontSize="SM"
+        lineHeight="120%"
+        color={colors.secondary.paragraph}
+        style={{ marginBottom: Spacing.LEVEL_0 }}
+      >
+        {strings.recoveryKeySavedConfirmation()}
+      </Paragraph>
 
       <Button
         title={strings.done()}

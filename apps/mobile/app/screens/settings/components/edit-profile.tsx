@@ -18,27 +18,39 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import { strings } from "@notesnook/intl";
-import { useThemeColors } from "@notesnook/theme";
 import React, { useRef, useState } from "react";
-import { Image, TextInput, View } from "react-native";
-import { openPicker } from "react-native-image-crop-picker";
+import { TextInput, View } from "react-native";
+import {
+  openCamera,
+  openPicker,
+  Options
+} from "react-native-image-crop-picker";
 import { db } from "../../../common/database";
 import { Radius, Spacing } from "../../../common/design/spacing";
-import AppIcon from "../../../components/ui/AppIcon";
 import { Button } from "../../../components/ui/button";
+import { presentDialog } from "../../../components/dialog/functions";
 import FormInput, {
   createFormRef
 } from "../../../components/ui/input/form-input";
 import { Pressable } from "../../../components/ui/pressable";
 import { ToastManager } from "../../../services/event-manager";
 import Navigation from "../../../services/navigation";
+import { useSettingStore } from "../../../stores/use-setting-store";
 import { useUserStore } from "../../../stores/use-user-store";
+import { ProfileAvatar } from "./profile-avatar";
+import { ProfilePhotoSheet } from "./profile-photo-sheet";
 
 const AVATAR_SIZE = 105;
-const AVATAR_BADGE_SIZE = 32;
+const PICKER_OPTIONS = {
+  width: 512,
+  height: 512,
+  cropping: true,
+  cropperCircleOverlay: true,
+  mediaType: "photo",
+  includeBase64: true
+} satisfies Options;
 
 export const EditProfile = () => {
-  const { colors } = useThemeColors();
   const profile = useUserStore((state) => state.profile);
   const formRef = useRef(
     createFormRef({
@@ -55,25 +67,46 @@ export const EditProfile = () => {
     name.trim() !== (profile?.fullName || "").trim() ||
     profilePicture !== profile?.profilePicture;
 
-  const onPickImage = async () => {
+  const onPickImage = async (source: "gallery" | "camera") => {
     if (isPicking.current) return;
+    isPicking.current = true;
     try {
-      const image = await openPicker({
-        width: 512,
-        height: 512,
-        cropping: true,
-        cropperCircleOverlay: true,
-        mediaType: "photo",
-        includeBase64: true
-      });
+      useSettingStore.getState().setAppDidEnterBackgroundForAction(true);
+      const image = await (source === "camera" ? openCamera : openPicker)(
+        PICKER_OPTIONS
+      );
       setProfilePicture(
         image.data ? `data:${image.mime};base64,${image.data}` : image.path
       );
-      isPicking.current = false;
     } catch (e) {
+      if ((e as { code?: string }).code !== "E_PICKER_CANCELLED") {
+        ToastManager.error(e as Error, undefined, "global");
+      }
+    } finally {
       isPicking.current = false;
-      /* user cancelled */
     }
+  };
+
+  const onRemovePhoto = () => {
+    presentDialog({
+      title: strings.removeProfilePicture(),
+      paragraph: strings.removeProfilePictureConfirmation(),
+      positiveText: strings.remove(),
+      positiveType: "destructive",
+      negativeText: strings.cancel(),
+      positivePress: async () => {
+        await db.settings.setProfile({ profilePicture: undefined });
+        useUserStore.setState({
+          profile: db.settings.getProfile()
+        });
+        setProfilePicture(undefined);
+        ToastManager.show({
+          heading: strings.profilePictureRemoved(),
+          type: "success",
+          context: "global"
+        });
+      }
+    });
   };
 
   const onSave = async () => {
@@ -116,64 +149,18 @@ export const EditProfile = () => {
       >
         <Pressable
           type="transparent"
-          onPress={onPickImage}
+          onPress={() => ProfilePhotoSheet.present(onPickImage)}
           style={{
             width: AVATAR_SIZE,
             height: AVATAR_SIZE,
             borderRadius: AVATAR_SIZE
           }}
         >
-          {profilePicture ? (
-            <Image
-              source={{ uri: profilePicture }}
-              style={{
-                width: AVATAR_SIZE,
-                height: AVATAR_SIZE,
-                borderRadius: AVATAR_SIZE
-              }}
-            />
-          ) : (
-            <View
-              style={{
-                width: AVATAR_SIZE,
-                height: AVATAR_SIZE,
-                borderRadius: AVATAR_SIZE,
-                alignItems: "center",
-                justifyContent: "center",
-                backgroundColor: colors.secondary.background
-              }}
-            >
-              <AppIcon
-                name="user"
-                iconFamily="notesnook"
-                size={AVATAR_SIZE / 2.5}
-                color={colors.secondary.icon}
-              />
-            </View>
-          )}
-
-          <View
-            style={{
-              position: "absolute",
-              right: 0,
-              bottom: 0,
-              width: AVATAR_BADGE_SIZE,
-              height: AVATAR_BADGE_SIZE,
-              borderRadius: AVATAR_BADGE_SIZE,
-              alignItems: "center",
-              justifyContent: "center",
-              borderWidth: 2,
-              borderColor: colors.primary.background,
-              backgroundColor: colors.secondary.background
-            }}
-          >
-            <AppIcon
-              name="mode-edit"
-              iconFamily="notesnook"
-              size={16}
-              color={colors.primary.icon}
-            />
-          </View>
+          <ProfileAvatar
+            size={AVATAR_SIZE}
+            uri={profilePicture}
+            badgeStyle={{ right: 5, bottom: 10 }}
+          />
         </Pressable>
 
         <FormInput
@@ -183,7 +170,6 @@ export const EditProfile = () => {
           label={strings.name()}
           placeholder={strings.name()}
           wrapperStyle={{ width: "100%" }}
-          containerStyle={{ borderRadius: Radius.XS }}
           onChangeText={setName}
           onSubmitEditing={onSave}
         />
@@ -195,8 +181,17 @@ export const EditProfile = () => {
         loading={loading}
         disabled={!isDirty}
         onPress={onSave}
-        style={{ width: "100%" }}
+        style={{ width: "100%", borderRadius: Radius.S }}
       />
+
+      {profilePicture ? (
+        <Button
+          title={strings.removePhoto()}
+          type="errorShade"
+          onPress={onRemovePhoto}
+          style={{ width: "100%", borderRadius: Radius.S }}
+        />
+      ) : null}
     </View>
   );
 };

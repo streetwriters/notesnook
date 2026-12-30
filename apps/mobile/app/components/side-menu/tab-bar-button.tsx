@@ -34,6 +34,7 @@ import AppIcon, { IconProps } from "../ui/AppIcon";
 type TabBarButtonProps = {
   icon: string;
   iconFamily?: IconProps["iconFamily"];
+  iconSize?: number;
   label?: string;
   onPress: () => void;
   isActive?: boolean;
@@ -45,6 +46,7 @@ type TabBarButtonProps = {
 export const TabBarButton = ({
   icon,
   iconFamily = "notesnook",
+  iconSize = AppFontSize.md,
   label,
   onPress,
   isActive = false,
@@ -92,7 +94,9 @@ export const TabBarButton = ({
           {
             backgroundColor: isActive ? colors.selected.background : undefined,
             borderRadius: Radius.XS,
-            padding: fitLabel ? 7 : Spacing.LEVEL_0_6
+            padding:
+              (fitLabel ? 7 : Spacing.LEVEL_0_6) +
+              (AppFontSize.md - iconSize) / 2
           },
           animatedIconStyle
         ]}
@@ -101,7 +105,7 @@ export const TabBarButton = ({
           name={icon}
           iconFamily={iconFamily}
           color={isActive ? colors.selected.icon : colors.secondary.icon}
-          size={AppFontSize.md}
+          size={iconSize}
         />
       </Animated.View>
 

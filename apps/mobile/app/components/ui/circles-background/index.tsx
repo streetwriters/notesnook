@@ -22,9 +22,39 @@ import React from "react";
 import { View, ViewStyle } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 
+const LARGE_WIDTH = 168;
+const LARGE_HEIGHT = 155;
+const LARGE_SIZE = 147;
+
+type Ring = { r: number; opacity: number };
+
+const DEFAULT_RINGS: Ring[] = [
+  { r: 50, opacity: 0.05 },
+  { r: 43.5, opacity: 0.05 },
+  { r: 35, opacity: 0.06 },
+  { r: 22.5, opacity: 1 }
+];
+
+const LARGE_RINGS: Ring[] = [
+  { r: 50, opacity: 0.05 },
+  { r: 42.86, opacity: 0.05 },
+  { r: 34.35, opacity: 0.05 },
+  { r: 26.19, opacity: 0.06 },
+  { r: 17, opacity: 1 }
+];
+
 type CirclesBackgroundProps = {
   /** Width & height of the (square) illustration. */
   size?: number;
+  /** Radius and opacity of each circle in a 100x100 view box, outermost first. */
+  rings?: Ring[];
+  /** Fill of the circles, defaults to the accent color. */
+  color?: string;
+  /**
+   * `large` draws the empty-state illustration geometry (168x155 frame,
+   * circles 147 / 126 / 101 / 77 and a solid 50 centre) and ignores `size`.
+   */
+  variant?: "default" | "large";
   /** Centered content, usually an `AppIcon`. */
   children?: React.ReactNode;
   style?: ViewStyle;
@@ -37,29 +67,46 @@ type CirclesBackgroundProps = {
  */
 export const CirclesBackground = ({
   size = 100,
+  variant = "default",
+  rings = DEFAULT_RINGS,
+  color,
   children,
   style
 }: CirclesBackgroundProps) => {
   const { colors } = useThemeColors();
-  const accent = colors.primary.accent;
+  const fill = color || colors.primary.accent;
+  const large = variant === "large";
+  const width = large ? LARGE_WIDTH : size;
+  const height = large ? LARGE_HEIGHT : size;
 
   return (
     <View
       style={[
         {
-          width: size,
-          height: size,
+          width,
+          height,
           alignItems: "center",
           justifyContent: "center"
         },
         style
       ]}
     >
-      <Svg width={size} height={size} viewBox="0 0 100 100" fill="none">
-        <Circle cx={50} cy={50} r={50} fill={accent} fillOpacity={0.05} />
-        <Circle cx={50} cy={50} r={43.5} fill={accent} fillOpacity={0.05} />
-        <Circle cx={50} cy={50} r={35} fill={accent} fillOpacity={0.06} />
-        <Circle cx={50} cy={50} r={22.5} fill={accent} />
+      <Svg
+        width={large ? LARGE_SIZE : size}
+        height={large ? LARGE_SIZE : size}
+        viewBox="0 0 100 100"
+        fill="none"
+      >
+        {(large ? LARGE_RINGS : rings).map(({ r, opacity }) => (
+          <Circle
+            key={r}
+            cx={50}
+            cy={50}
+            r={r}
+            fill={fill}
+            fillOpacity={opacity}
+          />
+        ))}
       </Svg>
 
       {children ? (

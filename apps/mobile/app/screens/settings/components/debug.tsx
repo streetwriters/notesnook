@@ -331,7 +331,7 @@ export default function DebugLogs() {
                   <IconButton
                     onPress={copyLogs}
                     size={16}
-                    name="recovery-key-copy"
+                    name="copy-simple"
                     iconFamily="notesnook"
                     style={{
                       width: 36,

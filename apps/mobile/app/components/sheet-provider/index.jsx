@@ -31,10 +31,9 @@ import { AppFontSize } from "../../utils/size";
 import { sleep } from "../../utils/time";
 import { Button } from "../ui/button";
 import SheetWrapper from "../ui/sheet";
-import Heading from "../ui/typography/heading";
 import Paragraph from "../ui/typography/paragraph";
 import { Radius, Spacing } from "../../common/design/spacing";
-import AppIcon from "../ui/AppIcon";
+import { SheetHeader } from "../sheets/sheet-header";
 const SheetProvider = ({ context = "global" }) => {
   const { colors } = useThemeColors();
   const [visible, setVisible] = useState(false);
@@ -117,74 +116,23 @@ const SheetProvider = ({ context = "global" }) => {
       {data?.progress || data?.icon || data?.paragraph ? (
         <View
           style={{
-            justifyContent: "center",
-            alignItems: "center",
-            marginBottom:
-              !data.progress && !data.icon && !data.title && !data.paragraph
-                ? 0
-                : 10,
-            paddingHorizontal: Spacing.LEVEL_3
+            paddingHorizontal: Spacing.LEVEL_2,
+            marginBottom: Spacing.LEVEL_3
           }}
         >
-          <View
-            style={{
-              flexDirection: "row",
-              alignItems: "flex-start",
-              gap: Spacing.LEVEL_1,
-              paddingTop: Spacing.LEVEL_2
-            }}
-          >
-            {data?.icon || data?.progress ? (
-              <View
-                style={{
-                  width: 32,
-                  height: 32,
-                  borderRadius: Radius.XS,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  backgroundColor:
-                    data.iconBackground || colors.secondary.background
-                }}
-              >
-                {data.icon ? (
-                  <AppIcon
-                    name={data.icon}
-                    iconFamily="notesnook"
-                    size={16}
-                    color={data.iconColor}
-                  />
-                ) : (
-                  <ActivityIndicator
-                    style={{
-                      marginTop: Spacing.LEVEL_3
-                    }}
-                    size={50}
-                    color={colors.primary.accent}
-                  />
-                )}
-              </View>
-            ) : null}
-
-            {data?.title || data?.paragraph ? (
-              <View
-                style={{
-                  flex: 1,
-                  gap: Spacing.LEVEL_0
-                }}
-              >
-                {data.title ? (
-                  <Heading fontSize="LG" lineHeight="100%">
-                    {data.title}
-                  </Heading>
-                ) : null}
-                {data.paragraph ? (
-                  <Paragraph fontSize="SM" color={colors.secondary.paragraph}>
-                    {data.paragraph}
-                  </Paragraph>
-                ) : null}
-              </View>
-            ) : null}
-          </View>
+          <SheetHeader
+            title={data.title}
+            description={data.paragraph}
+            icon={data.icon}
+            iconColor={data.iconColor}
+            iconBackground={data.iconBackground}
+            leading={
+              data.progress && !data.icon ? (
+                <ActivityIndicator size={24} color={colors.primary.accent} />
+              ) : undefined
+            }
+            separator={false}
+          />
         </View>
       ) : null}
 
@@ -231,7 +179,7 @@ const SheetProvider = ({ context = "global" }) => {
 
       <View
         style={{
-          paddingHorizontal: Spacing.LEVEL_3
+          paddingHorizontal: Spacing.LEVEL_2
         }}
       >
         {data?.action ? (
@@ -265,7 +213,8 @@ const SheetProvider = ({ context = "global" }) => {
                 type={item.type || "accent"}
                 style={{
                   flex: 1,
-                  flexShrink: 1
+                  flexShrink: 1,
+                  borderRadius: Radius.S
                 }}
               />
             ))}

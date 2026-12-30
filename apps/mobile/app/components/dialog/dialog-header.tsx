@@ -69,7 +69,7 @@ const DialogHeader = ({
         >
           <View
             style={{
-              gap: Spacing.LEVEL_0_6
+              gap: Spacing.LEVEL_1
             }}
           >
             <View
@@ -79,8 +79,13 @@ const DialogHeader = ({
                 alignItems: "center"
               }}
             >
-              <Heading style={{ textAlign: "left" }} fontSize="LG">
-                {title}{" "}
+              <Heading
+                style={{ textAlign: "left" }}
+                fontSize="LG"
+                lineHeight="120%"
+              >
+                {title}
+                {titlePart ? " " : null}
                 {titlePart ? (
                   <Text style={{ color: colors.primary.accent }}>
                     {titlePart}

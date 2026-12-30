@@ -39,8 +39,7 @@ import PremiumService from "../../../services/premium";
 import SettingsService from "../../../services/settings";
 import { useUserStore } from "../../../stores/use-user-store";
 import { planToDisplayName } from "../../../utils/constants";
-import { AppFontSize } from "../../../utils/size";
-import { SectionItem } from "../section-item";
+import { SectionGroup } from "../section-group";
 
 export const getTimeLeft = (t2) => {
   let daysRemaining = dayjs(t2).diff(dayjs(), "days");
@@ -100,10 +99,29 @@ const SettingsUserSection = ({ item }) => {
     SettingsService.getProperty("serverUrls")
   );
 
-  const storageText =
-    total === -1
-      ? `${formatBytes(used)}/${strings.unlimited()} ${strings.used()}`
-      : `${formatBytes(used)}/${formatBytes(total)} ${strings.used()}`;
+  const isUnlimited = total === -1;
+  const viewAllLimits = (
+    <TouchableOpacity
+      activeOpacity={0.8}
+      onPress={() => {
+        presentSheet({
+          component: <PlanLimits />
+        });
+      }}
+      style={{
+        alignSelf: "flex-start"
+      }}
+    >
+      <Paragraph
+        fontSize="XS"
+        fontFamily="SEMI_BOLD"
+        lineHeight="100%"
+        color={colors.primary.accent}
+      >
+        {strings.viewAllLimits()}
+      </Paragraph>
+    </TouchableOpacity>
+  );
 
   return (
     <>
@@ -112,8 +130,7 @@ const SettingsUserSection = ({ item }) => {
           <View
             style={{
               paddingHorizontal: Spacing.LEVEL_3,
-              marginBottom: Spacing.LEVEL_2,
-              marginTop: -Spacing.LEVEL_2
+              marginBottom: Spacing.LEVEL_3
             }}
           >
             <View
@@ -140,35 +157,21 @@ const SettingsUserSection = ({ item }) => {
                     gap: Spacing.LEVEL_1
                   }}
                 >
-                  <Heading
-                    fontSize="XL"
-                    fontFamily="SEMI_BOLD"
-                    lineHeight={null}
-                    color={colors.primary.heading}
-                  >
-                    {planName}
-                  </Heading>
+                  <Heading fontSize="XL">{planName}</Heading>
 
                   {billingSubtitle ? (
-                    <Paragraph fontSize="XS" color={colors.primary.paragraph}>
+                    <Paragraph fontSize="XS" lineHeight="100%">
                       {billingSubtitle}
                     </Paragraph>
                   ) : null}
                 </View>
 
                 <Button
-                  title={strings.upgrade().toUpperCase()}
+                  title={strings.upgrade()}
                   type="accent"
                   disabled={!showUpgradeButton}
-                  fontSize={AppFontSize.sm}
                   style={{
-                    alignSelf: "flex-start",
-                    paddingHorizontal: Spacing.LEVEL_2,
-                    paddingVertical: Spacing.LEVEL_2,
-                    borderRadius: Radius.XS
-                  }}
-                  textStyle={{
-                    textTransform: "uppercase"
+                    borderRadius: Radius.S
                   }}
                   onPress={() => {
                     if (
@@ -218,92 +221,54 @@ const SettingsUserSection = ({ item }) => {
                 >
                   <Paragraph
                     fontSize="XS"
-                    fontFamily="MEDIUM"
+                    lineHeight="100%"
                     color={colors.secondary.paragraph}
                   >
-                    {strings.storage()}
+                    {isUnlimited
+                      ? strings.unlimitedStorage()
+                      : strings.storage()}
                   </Paragraph>
-                  <Paragraph
-                    fontSize="XS"
-                    fontFamily="MEDIUM"
-                    color={colors.secondary.paragraph}
-                  >
-                    {storageText}
-                  </Paragraph>
+                  {isUnlimited ? (
+                    viewAllLimits
+                  ) : (
+                    <Paragraph
+                      fontSize="XS"
+                      lineHeight="100%"
+                      color={colors.secondary.paragraph}
+                    >
+                      {`${formatBytes(used)}/${formatBytes(total)} ${strings.used()}`}
+                    </Paragraph>
+                  )}
                 </View>
 
-                <View
-                  style={{
-                    backgroundColor: colors.tertiary.background,
-                    width: "100%",
-                    height: 8,
-                    borderRadius: Radius.XXL,
-                    overflow: "hidden"
-                  }}
-                >
-                  <View
-                    style={{
-                      backgroundColor: colors.primary.accent,
-                      height: 8,
-                      width: `${storagePercent}%`,
-                      borderRadius: Radius.XXL
-                    }}
-                  />
-                </View>
-
-                <TouchableOpacity
-                  activeOpacity={0.8}
-                  onPress={() => {
-                    presentSheet({
-                      component: <PlanLimits />
-                    });
-                  }}
-                  style={{
-                    alignSelf: "flex-start"
-                  }}
-                >
-                  <Paragraph
-                    fontSize="XS"
-                    fontFamily="SEMI_BOLD"
-                    color={colors.primary.accent}
-                  >
-                    {strings.viewAllLimits()}
-                  </Paragraph>
-                </TouchableOpacity>
+                {isUnlimited ? null : (
+                  <>
+                    <View
+                      style={{
+                        backgroundColor: colors.tertiary.background,
+                        width: "100%",
+                        height: 8,
+                        borderRadius: Radius.XXL,
+                        overflow: "hidden"
+                      }}
+                    >
+                      <View
+                        style={{
+                          backgroundColor: colors.primary.accent,
+                          height: 8,
+                          width: `${storagePercent}%`,
+                          borderRadius: Radius.XXL
+                        }}
+                      />
+                    </View>
+                    {viewAllLimits}
+                  </>
+                )}
               </View>
             </View>
           </View>
 
-          <Heading
-            style={{
-              paddingHorizontal: Spacing.LEVEL_3,
-              marginBottom: Spacing.LEVEL_2
-            }}
-            color={colors.primary.accent}
-            size={AppFontSize.sm}
-            fontFamily="MEDIUM"
-          >
-            {strings.account()}
-          </Heading>
-
-          {item.sections.map((item) => (
-            <SectionItem key={item.name} item={item} />
-          ))}
-
-          <View
-            style={{
-              paddingHorizontal: Spacing.LEVEL_3,
-              width: "100%"
-            }}
-          >
-            <View
-              style={{
-                height: 1,
-                width: "100%",
-                backgroundColor: colors.primary.separator
-              }}
-            />
-          </View>
+          <SectionGroup item={item} />
         </>
       ) : null}
     </>

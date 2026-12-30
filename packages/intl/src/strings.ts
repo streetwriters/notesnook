@@ -75,6 +75,10 @@ export const strings = {
       other: "Failed to download # attachments"
     }),
   noAttachments: () => t`No attachments.`,
+  downloadAttachmentsDesc: () =>
+    t`All attachments will be saved to this device.`,
+  noAttachmentsDesc: () =>
+    t`Files and images you attach to your notes will appear here.`,
   recoveryEmailSent: () => t`Recovery email sent!`,
   recoveryEmailSentDesc: () =>
     t`Recovery email has been sent to your email address. Please check your inbox and follow the instructions to recover your account.`,
@@ -152,9 +156,35 @@ export const strings = {
     year: () => t`Yearly`
   },
   mergeConflict: {
-    thisDevice: () => t`This device`,
-    otherDevice: () => t`Incoming`
+    thisDevice: () => t`On this device`,
+    otherDevice: () => t`Remote`
   },
+  reviewNoteConflict: () => t`Review note conflict`,
+  conflictDetected: () => t`Conflict detected`,
+  conflictDetectedDesc: () =>
+    t`A note was edited on another device. Review it to resolve.`,
+  review: () => t`Review`,
+  keepThisVersion: () => t`Keep this version`,
+  createACopy: () => t`Create a copy`,
+  copyCreated: () => t`Copy created`,
+  keptLocalVersion: () => t`Kept local version`,
+  keptRemoteVersion: () => t`Kept remote version`,
+  copyTitle: (title: string) => t`${title} (Copy)`,
+  sessionDuration: (minutes: number) => t`${minutes} min session`,
+  noNoteHistory: () => t`No note history`,
+  noLinksAdded: () => t`No links added`,
+  addLinksFromEditor: () =>
+    t`Add links from the editor using the References option.`,
+  deleteAllHistory: () => t`Delete all history`,
+  deleteAllHistoryDesc: () =>
+    t`Delete all version history for this note? This action is irreversible.`,
+  deleteHistory: () => t`Delete history`,
+  deleteHistoryDesc: () =>
+    t`Are you sure you want to permanently delete this version?`,
+  enterAPassword: () => t`Enter a password`,
+  enterYourVaultPassword: () => t`Enter your vault password`,
+  noTagsYetDesc: () =>
+    t`Create your first tag to start organizing your workspace.`,
   noteHistoryPlaceholder: () => t`No note history available for this device.`,
   noteHistoryNotice: {
     0: () => t`Note version history is local only.`,
@@ -484,7 +514,7 @@ $day$: Current day (eg. Monday)`,
   issueDesc2: () => t`Help us make Notesnook better for everyone.`,
   migrationSaveBackup: () => t`Save a backup of your notes`,
   migrationSaveBackupDesc: () =>
-    t`Thank you for updating Notesnook! We will be applying some minor changes for a better note taking experience.`,
+    t`This update changes how your notes are stored on this device. Save a backup first, so you can restore your notes if something goes wrong.`,
   moveNotebook: (count: number, title: string) =>
     plural(count, {
       one: `Moving ${title}`,
@@ -1011,6 +1041,11 @@ $day$: Current day (eg. Monday)`,
   neverHesitate: () => t`Never hesitate to choose privacy`,
   manageAccount: () => t`Manage account`,
   manageAccountDesc: () => t`Manage your account related settings here`,
+  profilePhoto: () => t`Profile photo`,
+  chooseFromGallery: () => t`Choose from gallery`,
+  takePhoto: () => t`Take a photo`,
+  removePhoto: () => t`Remove photo`,
+  profilePictureRemoved: () => t`Profile picture removed!`,
   removeProfilePicture: () => t`Remove profile picture`,
   removeProfilePictureDesc: () => t`Remove your profile picture`,
   removeProfilePictureConfirmation: () =>
@@ -1143,6 +1178,8 @@ $day$: Current day (eg. Monday)`,
   marketingEmailsDesc: () =>
     t`We will send you occasional promotional offers & product updates on your email (sent once every month).`,
   corsBypass: () => t`CORS bypass`,
+  corsProxyUrl: () => t`CORS proxy URL`,
+  snoozeTimeInMinutes: () => t`Snooze time (minutes)`,
   corsBypassDesc: () =>
     t`You can set a custom proxy URL to increase your privacy.`,
   vault: () => t`Vault`,
@@ -1154,6 +1191,8 @@ $day$: Current day (eg. Monday)`,
   biometricUnlock: () => t`Biometric unlocking`,
   biometricUnlockDesc: () => t`Unlock your vault with biometric authentication`,
   revokeBiometricUnlock: () => t`Revoke biometric unlocking`,
+  revokeBiometricUnlockDesc: () =>
+    t`You will need to enter your vault password to unlock notes.`,
   privacyMode: () => t`Privacy mode`,
   privacyModeDesc: () =>
     t`Hide app contents when you switch to other apps. This will also disable screenshot taking in the app.`,
@@ -1788,6 +1827,7 @@ For example:
   newEmail: () => t`New Email`,
   accountPassword: () => t`Account password`,
   phoneNumber: () => t`Phone number`,
+  secretKey: () => t`Secret key`,
   createAccount: () => t`Create account`,
   accountRecoverHelpText: () =>
     t`You will receive instructions on how to recover your account on this email.`,
@@ -1958,6 +1998,8 @@ All attachments will be downloaded & cached again on access.
   maximize: () => t`Maximize`,
   size: () => t`Size`,
   dateUploaded: () => t`Date uploaded`,
+  smallestFirst: () => t`Smallest first`,
+  largestFirst: () => t`Largest first`,
   editingTagDesc: (tag: string) => t`You are editing #${tag}`,
   applyingChanges: () => t`Applying changes`,
   thisMayTakeAWhile: () => t`This may take a while`,
@@ -3470,6 +3512,7 @@ Continue without attachments?`,
   yourSecurityIsPriority: () => `Your security is our priority`,
   enterYourPassword: () => t`Enter your password`,
   yourRecoveryKey: () => t`Your recovery key`,
+  recoveryKey: () => t`Recovery key`,
   forcePullAction: () => t`Force Pull`,
   forcePushAction: () => t`Force Push`,
   forceSyncPullSheetDesc: () =>
@@ -3527,11 +3570,12 @@ Continue without attachments?`,
   noRemindersFound: () => t`No reminders found`,
   reminderPlaceholder: () => t`Never miss a task. Set your first reminder now.`,
   emptyLinkedNotes: () => t`Links of notes that are references in this note.`,
-  emptyReferences: () => t`Links of notes where this note is referenced.`,
+  emptyReferences: () => t`Notes that link to this note will appear here.`,
   passwordProtection: () => t`Password protection (optional)`,
   linkNote: () => t`Link note`,
   entireNote: () => t`Entire Note`,
   linkOptions: () => t`Link options`,
+  linkToSection: () => t`Link to a section`,
   selectedNoteLabel: () => t`Selected note`,
   linkOptionsDesc: () =>
     t`You can link the entire note or specific parts like paragraphs.`,
@@ -3725,6 +3769,7 @@ Continue without attachments?`,
   saveAsTextDesc: () => t`Save the recovery key to a text file`,
   shareToCloudDesc: () => t`Securely save the recovery key to cloud`,
   lastSynced: () => t`Last synced`,
+  notSyncedYet: () => t`Not synced yet`,
   preferencesAndAppLock: () => t`Preferences & app lock`,
   responseWithin24Hours: () => t`Response within 24 hours`,
   couldNotOpenEmailApp: () => t`Could not open email app`,
@@ -3759,5 +3804,8 @@ Continue without attachments?`,
         "The selected notebooks will be moved to trash. You can restore them later."
     }),
   changeServer: () => t`Change server`,
-  noteReference: () => t`Note reference`
+  noteReference: () => t`Note reference`,
+  migrationFailedDesc: () =>
+    t`We couldn't finish updating your notes. Please try again.`,
+  errorDetails: (message: string) => t`Error details: ${message}`
 };

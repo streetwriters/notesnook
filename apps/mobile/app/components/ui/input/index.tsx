@@ -303,9 +303,9 @@ const Input = ({
           >
             {secureTextEntry && (
               <IconButton
-                name={secureEntry ? "eye-closed" : "eye-open"}
+                name={secureEntry ? "eye-open" : "eye-closed"}
                 iconFamily="notesnook"
-                size={AppFontSize.xl}
+                size={16}
                 top={Spacing.LEVEL_1}
                 bottom={Spacing.LEVEL_1}
                 onPress={() => {
@@ -316,7 +316,7 @@ const Input = ({
                   width: Spacing.LEVEL_5,
                   marginLeft: Spacing.LEVEL_0
                 }}
-                color={colors.secondary.icon}
+                color={colors.primary.icon}
               />
             )}
 

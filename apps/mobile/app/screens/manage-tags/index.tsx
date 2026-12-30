@@ -24,8 +24,13 @@ import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { TextInput, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import {
+  SafeAreaView,
+  useSafeAreaInsets
+} from "react-native-safe-area-context";
 import { db } from "../../common/database";
+import { Empty } from "../../components/list/empty";
+import { FontSizes } from "../../common/design/font";
 import { Radius, Spacing } from "../../common/design/spacing";
 import { Header } from "../../components/header";
 import AppIcon from "../../components/ui/AppIcon";
@@ -46,7 +51,6 @@ import {
 } from "../../stores/item-selection-store";
 import { useRelationStore } from "../../stores/use-relation-store";
 import { useTagStore } from "../../stores/use-tag-store";
-import { AppFontSize } from "../../utils/size";
 
 async function updateInitialSelectionState(items: string[]) {
   const relations = await db.relations
@@ -84,6 +88,7 @@ const useTagItemSelection = createItemSelectionStore(true);
 
 const ManageTags = (props: NavigationProps<"ManageTags">) => {
   const { colors } = useThemeColors();
+  const insets = useSafeAreaInsets();
   const ids = React.useMemo(
     () => props.route.params.ids || [],
     [props.route.params.ids]
@@ -324,8 +329,7 @@ const ManageTags = (props: NavigationProps<"ManageTags">) => {
             onPress: () => {}
           }}
           containerStyle={{
-            backgroundColor: colors.secondary.background,
-            borderWidth: 0
+            backgroundColor: colors.secondary.background
           }}
           testID="tag-input"
           fwdRef={inputRef}
@@ -370,50 +374,40 @@ const ManageTags = (props: NavigationProps<"ManageTags">) => {
                     flexDirection: "row",
                     justifyContent: "space-between",
                     alignItems: "center",
+                    gap: Spacing.LEVEL_1,
                     padding: Spacing.LEVEL_2,
                     borderRadius: Radius.XS,
-                    marginBottom: Spacing.LEVEL_0
+                    marginBottom: Spacing.LEVEL_2
                   }}
                   onPress={onSubmit}
-                  type="selected"
+                  type="secondary-simple"
                 >
                   <Heading
                     fontSize="SM"
-                    fontFamily="MEDIUM"
-                    color={colors.selected.heading}
+                    color={colors.primary.heading}
+                    style={{ flexShrink: 1 }}
                   >
                     {strings.add()} {'"' + "#" + query + '"'}
                   </Heading>
                   <AppIcon
                     name="plus"
-                    iconFamily="material"
-                    color={colors.selected.icon}
-                    size={AppFontSize.md}
+                    iconFamily="notesnook"
+                    color={colors.primary.icon}
+                    size={FontSizes.MD}
                   />
                 </Pressable>
               ) : null
             }
             ListEmptyComponent={
-              <View
-                style={{
-                  width: "100%",
-                  height: 200,
-                  justifyContent: "center",
-                  alignItems: "center",
-                  paddingHorizontal: Spacing.LEVEL_3
+              <Empty
+                loading={false}
+                dataType="tag"
+                placeholder={{
+                  title: strings.noTagsYet(),
+                  paragraph: strings.noTagsYetDesc(),
+                  illustration: "shopping-mode"
                 }}
-              >
-                <Heading size={50} color={colors.secondary.heading}>
-                  #
-                </Heading>
-                <Paragraph
-                  textBreakStrategy="balanced"
-                  color={colors.secondary.paragraph}
-                  style={{ textAlign: "center" }}
-                >
-                  {strings.emptyPlaceholders("tag")}
-                </Paragraph>
-              </View>
+              />
             }
             ListFooterComponent={<View style={{ height: 50 }} />}
           />
@@ -423,9 +417,11 @@ const ManageTags = (props: NavigationProps<"ManageTags">) => {
       <View
         style={{
           borderTopWidth: 1,
-          borderTopColor: colors.primary.border,
+          borderTopColor: colors.primary.separator,
           backgroundColor: colors.primary.background,
-          padding: Spacing.LEVEL_3
+          padding: Spacing.LEVEL_3,
+          paddingTop: Spacing.LEVEL_2,
+          paddingBottom: insets.bottom ? 0 : Spacing.LEVEL_2
         }}
       >
         <Button
@@ -466,11 +462,11 @@ const TagItem = ({
       style={{
         flexDirection: "row",
         alignItems: "center",
-        gap: Spacing.LEVEL_1,
+        gap: Spacing.LEVEL_1_10,
         justifyContent: "flex-start",
         padding: Spacing.LEVEL_2,
-        borderRadius: Radius.XS,
-        marginBottom: Spacing.LEVEL_0
+        marginBottom: Spacing.LEVEL_0,
+        borderRadius: Radius.XS
       }}
       onPress={() => {
         if (!tag) return;
@@ -496,9 +492,11 @@ const TagItem = ({
       />
       <Paragraph
         fontSize="SM"
+        lineHeight="120%"
+        style={{ flexShrink: 1 }}
         color={selected ? colors.primary.heading : colors.secondary.paragraph}
       >
-        {"#" + tag?.title}
+        {tag?.title}
       </Paragraph>
     </Pressable>
   );

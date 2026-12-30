@@ -87,6 +87,7 @@ export const getProductivityGroup = (): SettingSection => ({
               iconFamily: "notesnook",
               name: strings.defaultSnoozeTime(),
               description: strings.defaultSnoozeTimeDesc(),
+              inputLabel: strings.snoozeTimeInMinutes(),
               validators: [
                 validators.number(),
                 validators.custom((value) => {

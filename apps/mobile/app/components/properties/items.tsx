@@ -157,6 +157,8 @@ function ActionRowItem({
       </Pressable>
 
       <Paragraph
+        onPress={item.onPress}
+        suppressHighlighting
         fontSize="XXS"
         lineHeight="100%"
         textBreakStrategy="simple"
@@ -535,7 +537,7 @@ export const Items = ({
             <View style={{ gap: Spacing.LEVEL_2 }}>
               <Paragraph
                 fontFamily="MEDIUM"
-                fontSize="SM"
+                fontSize={item.type === "trash" ? "XS" : "SM"}
                 color={colors.primary.accent}
               >
                 {strings.actionsHeading()}

@@ -99,7 +99,7 @@ async function checkBackupDirExists(reset = false, context = "global") {
         title: strings.selectBackupDir(),
         paragraph: desc[0] + " " + desc,
         positivePress: async () => {
-          resolve(await getDirectoryAndroid());
+          resolve(await getDirectoryAndroid().catch(() => null));
         },
         onClose: () => {
           resolve(null);
@@ -116,7 +116,7 @@ async function checkBackupDirExists(reset = false, context = "global") {
 async function presentBackupCompleteSheet(backupFilePath: string) {
   presentSheet({
     title: strings.backupComplete(),
-    icon: "cloud-upload",
+    icon: "cloud-arrow-up",
     paragraph: strings.backupSaved(Platform.OS),
     actionText: strings.shareBackup(),
     actionsArray: [
@@ -205,6 +205,22 @@ async function run(
     return {};
   }
   backupRunning = true;
+  try {
+    return await createBackup(progress, context, backupType);
+  } finally {
+    backupRunning = false;
+  }
+}
+
+async function createBackup(
+  progress: boolean,
+  context: string | undefined,
+  backupType: "full" | "partial"
+): Promise<{
+  path?: string;
+  error?: Error;
+  report?: boolean;
+}> {
   const androidBackupDirectory = (await checkBackupDirExists(
     false,
     context
@@ -238,6 +254,8 @@ async function run(
       progress: strings.preparingBackup(),
       canHideProgress: true
     });
+    // iOS freezes if a modal is removed before it has finished presenting.
+    await sleep(500);
   }
 
   const zipSourceFolder = `${cacheDir}/backup_temp`;
@@ -329,8 +347,6 @@ async function run(
     const canShowCompletionStatus =
       progress && SettingsService.get().showBackupCompleteSheet;
 
-    backupRunning = false;
-
     if (context) {
       return {
         path: path
@@ -351,7 +367,6 @@ async function run(
       path: path
     };
   } catch (e) {
-    backupRunning = false;
     ToastManager.error(e as Error, strings.backupFailed(), context || "global");
 
     if (
@@ -359,7 +374,7 @@ async function run(
       androidBackupDirectory
     ) {
       SettingsService.setProperty("backupDirectoryAndroid", null);
-      return run(progress, context, backupType);
+      return createBackup(progress, context, backupType);
     }
 
     cleanupAfterBackup(zipSourceFolder, zipOutputFile);

@@ -19,98 +19,96 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
+import {
+  NavigationProp,
+  StackActions,
+  useNavigation
+} from "@react-navigation/native";
 import React from "react";
-import { Image, View, ViewStyle } from "react-native";
+import { View } from "react-native";
 import { Radius, Spacing } from "../../../common/design/spacing";
 import AppIcon from "../../../components/ui/AppIcon";
+import { Pressable } from "../../../components/ui/pressable";
 import Heading from "../../../components/ui/typography/heading";
 import Paragraph from "../../../components/ui/typography/paragraph";
 import { useUserStore } from "../../../stores/use-user-store";
 import { getObfuscatedEmail } from "../../../utils/functions";
+import { RouteParams } from "../types";
+import { ProfileAvatar } from "./profile-avatar";
 
-type AccountCardProps = {
-  style?: ViewStyle;
-};
-
-export const AccountCard = ({ style }: AccountCardProps) => {
+export const AccountCard = () => {
   const { colors } = useThemeColors();
   const [user, profile] = useUserStore((state) => [state.user, state.profile]);
+  const navigation = useNavigation<NavigationProp<RouteParams>>();
 
-  const fullName = profile?.fullName || strings.account();
   const email = user?.email ? getObfuscatedEmail(user.email) : "";
 
   return (
     <View
       style={{
-        paddingHorizontal: Spacing.LEVEL_3
+        paddingHorizontal: Spacing.LEVEL_3,
+        marginBottom: Spacing.LEVEL_3
       }}
     >
-      <View
-        style={[
-          {
-            width: "100%",
-            flexDirection: "row",
-            alignItems: "center",
-            gap: Spacing.LEVEL_1,
-            padding: Spacing.LEVEL_2,
-            borderRadius: Radius.S,
-            backgroundColor: colors.primary.shade
-          },
-          style
-        ]}
+      <Pressable
+        type="transparent"
+        onPress={() => {
+          navigation.dispatch(
+            StackActions.push("SettingsGroup", {
+              id: "edit-profile",
+              type: "screen",
+              name: strings.editProfile(),
+              component: "edit-profile"
+            })
+          );
+        }}
+        style={{
+          flexDirection: "row",
+          justifyContent: "flex-start",
+          gap: Spacing.LEVEL_1,
+          padding: Spacing.LEVEL_2,
+          borderWidth: 0,
+          borderRadius: Radius.S,
+          backgroundColor: colors.selected.background
+        }}
       >
-        {profile?.profilePicture ? (
-          <Image
-            source={{
-              uri: profile.profilePicture
-            }}
-            style={{
-              width: 50,
-              height: 50,
-              borderRadius: Radius.XXL
-            }}
-          />
-        ) : (
-          <View
-            style={{
-              width: 50,
-              height: 50,
-              borderRadius: Radius.XXL,
-              alignItems: "center",
-              justifyContent: "center",
-              backgroundColor: colors.secondary.background
-            }}
-          >
-            <AppIcon
-              name="user"
-              iconFamily="notesnook"
-              size={18}
-              color={colors.secondary.icon}
-            />
-          </View>
-        )}
+        <ProfileAvatar
+          size={50}
+          uri={profile?.profilePicture}
+          badgeStyle={{ right: -2, bottom: -2 }}
+        />
 
         <View
           style={{
             flex: 1,
-            gap: Spacing.LEVEL_1
+            gap: Spacing.LEVEL_0_6
           }}
         >
-          <Heading fontSize="LG" fontFamily="SEMI_BOLD" lineHeight="100%">
-            {fullName}
-          </Heading>
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: Spacing.LEVEL_1
+            }}
+          >
+            <Heading fontSize="XL" numberOfLines={1} style={{ flexShrink: 1 }}>
+              {profile?.fullName || strings.setYourName()}
+            </Heading>
+            <AppIcon
+              name="mode-edit"
+              iconFamily="notesnook"
+              size={16}
+              color={colors.primary.icon}
+            />
+          </View>
 
           {email ? (
-            <Paragraph
-              fontSize="SM"
-              lineHeight="100%"
-              color={colors.primary.paragraph}
-            >
+            <Paragraph fontSize="SM" lineHeight="100%">
               {email}
             </Paragraph>
           ) : null}
         </View>
-      </View>
+      </Pressable>
     </View>
   );
 };

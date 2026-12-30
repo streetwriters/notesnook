@@ -21,12 +21,14 @@ import { useThemeColors } from "@notesnook/theme";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { TextInput, View } from "react-native";
 import { db } from "../../../common/database";
-import { Spacing } from "../../../common/design/spacing";
+import { Radius, Spacing } from "../../../common/design/spacing";
 import { Button } from "../../../components/ui/button";
 import FormInput, {
   createFormRef,
+  InputError,
   validators
 } from "../../../components/ui/input/form-input";
+import PinInput from "../../../components/ui/pin-input";
 import Heading from "../../../components/ui/typography/heading";
 import Paragraph from "../../../components/ui/typography/paragraph";
 import { eSendEvent, ToastManager } from "../../../services/event-manager";
@@ -46,11 +48,12 @@ export const ChangeEmail = () => {
   const formRef = useRef(
     createFormRef({
       email: "",
-      password: "",
-      code: ""
+      password: ""
     })
   );
   const [loading, setLoading] = useState(false);
+  const [code, setCode] = useState("");
+  const [codeError, setCodeError] = useState<string>();
   const [resendSeconds, setResendSeconds] = useState(RESEND_TIMEOUT);
   const emailInputRef = useRef<TextInput>(null);
   const passInputRef = useRef<TextInput>(null);
@@ -71,7 +74,7 @@ export const ChangeEmail = () => {
       await db.user?.sendVerificationEmail(email);
       setResendSeconds(RESEND_TIMEOUT);
     } catch (e) {
-      formRef.current.setError("code", (e as Error).message);
+      setCodeError((e as Error).message);
     }
   }, [resendSeconds]);
 
@@ -91,13 +94,14 @@ export const ChangeEmail = () => {
         setStep(EmailChangeSteps.changeEmail);
         setResendSeconds(RESEND_TIMEOUT);
         formRef.current.clearErrors();
-        formRef.current.setValue("code", "");
+        setCode("");
         setLoading(false);
       } else {
-        const hasCodeError = formRef.current.validateField("code");
-        if (hasCodeError) return;
-
-        const { email, password, code } = formRef.current.getValues();
+        if (code.length !== 6) {
+          setCodeError(strings.enterSixDigitCode());
+          return;
+        }
+        const { email, password } = formRef.current.getValues();
 
         setLoading(true);
         await db.user?.changeEmail(email, password, code);
@@ -122,7 +126,7 @@ export const ChangeEmail = () => {
         }
         return;
       } else {
-        formRef.current.setError("code", error.message);
+        setCodeError(error.message);
         return;
       }
     }
@@ -176,46 +180,48 @@ export const ChangeEmail = () => {
       ) : (
         <View
           style={{
-            gap: Spacing.LEVEL_4
+            gap: Spacing.LEVEL_2
           }}
         >
           <View
             style={{
-              gap: Spacing.LEVEL_1
+              gap: Spacing.LEVEL_0_6
             }}
           >
-            <Heading fontSize="MD" lineHeight="100%">
-              {strings.verifyCurrentEmail()}
-            </Heading>
-            <Paragraph fontSize="SM" color={colors.secondary.paragraph}>
+            <Heading fontSize="MD">{strings.verifyCurrentEmail()}</Heading>
+            <Paragraph fontSize="XS" lineHeight="130%">
               {strings.verifyCurrentEmailDesc()}
             </Paragraph>
           </View>
-          <FormInput
-            name="code"
-            formRef={formRef}
-            label={strings.enterCode()}
-            fwdRef={codeInputRef}
-            placeholder={strings.code()}
-            keyboardType="number-pad"
-            autoCapitalize="none"
-            autoCorrect={false}
-            maxLength={6}
-            validators={[
-              validators.required(strings.enterSixDigitCode()),
-              (value: string) =>
-                /^\d{6}$/.test(value.trim())
-                  ? undefined
-                  : strings.enterSixDigitCode()
-            ]}
-            onSubmitEditing={onSubmit}
-          />
+          <View>
+            <Paragraph
+              fontSize="XS"
+              color={colors.secondary.paragraph}
+              style={{ marginBottom: Spacing.LEVEL_1 }}
+            >
+              {strings.enterCode()}
+            </Paragraph>
+            <PinInput
+              value={code}
+              length={6}
+              filled
+              autoFocus
+              hasError={!!codeError}
+              inputRef={codeInputRef}
+              onSubmitEditing={onSubmit}
+              onChangeText={(value) => {
+                setCode(value);
+                setCodeError(undefined);
+              }}
+              sanitize={(value) => value.replace(/\D/g, "")}
+            />
+            <InputError error={codeError} />
+          </View>
+
           <Paragraph
             fontSize="SM"
+            lineHeight="100%"
             onPress={onResend}
-            style={{
-              marginTop: -Spacing.LEVEL_1
-            }}
             color={
               resendSeconds > 0
                 ? colors.secondary.paragraph
@@ -239,7 +245,8 @@ export const ChangeEmail = () => {
         }
         type="accent"
         style={{
-          width: "100%"
+          width: "100%",
+          borderRadius: Radius.S
         }}
         loading={loading}
         onPress={onSubmit}

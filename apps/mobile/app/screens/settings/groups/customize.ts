@@ -150,7 +150,7 @@ export const getCustomizeGroup = (): SettingSection => ({
               id: "date-format",
               name: strings.dateFormat(),
               description: strings.dateFormatDesc(),
-              icon: "calendar",
+              icon: "calendar-day",
               iconFamily: "notesnook",
               isModal: true,
               modifer: () => {
@@ -195,8 +195,9 @@ export const getCustomizeGroup = (): SettingSection => ({
               id: "clear-trash-interval",
               name: strings.clearTrashInterval(),
               description: strings.clearTrashIntervalDesc(),
-              icon: "trash",
+              icon: "trash-simple",
               iconFamily: "notesnook",
+              iconColor: (colors) => colors.static.red,
               isModal: true,
               modifer: () => {
                 TrashInterval.present();
@@ -208,7 +209,7 @@ export const getCustomizeGroup = (): SettingSection => ({
               name: strings.imageCompression(),
               description: strings.imageCompressionDesc(),
               component: "image-compression-picker",
-              icon: "arrows-clockwise",
+              icon: "image",
               iconFamily: "notesnook"
             },
             {
@@ -259,8 +260,7 @@ export const getCustomizeGroup = (): SettingSection => ({
               description: strings.customizeToolbarDesc(),
               icon: "wrench",
               iconFamily: "notesnook",
-              component: "configuretoolbar",
-              headerBottomBorder: true
+              component: "configuretoolbar"
             },
             {
               id: "reset-toolbar",
@@ -331,9 +331,8 @@ export const getCustomizeGroup = (): SettingSection => ({
               description: strings.doubleSpacedLinesDesc(),
               type: "switch",
               property: "doubleSpacedLines",
-              icon: "list",
+              icon: "double-spaced-lines",
               iconFamily: "notesnook",
-              iconSize: 8,
               onChange: () => {
                 ToastManager.show({
                   heading: strings.lineSpacingChanged(),
@@ -378,8 +377,7 @@ export const getCustomizeGroup = (): SettingSection => ({
       description: strings.serversConfigurationDesc(),
       icon: "hard-drives",
       iconFamily: "notesnook",
-      component: "server-config",
-      headerBottomBorder: true
+      component: "server-config"
     }
   ]
 });

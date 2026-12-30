@@ -56,6 +56,13 @@ export function SideMenuHome() {
   const colorNotes = useMenuStore((state) => state.colorNotes);
   const menuPins = useMenuStore((state) => state.menuPins);
 
+  const isDecember = dayjs().month() === 11;
+  const showUpgradeButton =
+    (subscriptionType === SubscriptionPlan.FREE ||
+      !subscriptionType ||
+      !user) &&
+    !SettingsService.getProperty("serverUrls");
+
   return (
     <View
       style={{
@@ -146,46 +153,41 @@ export function SideMenuHome() {
         </DraxProvider>
       ) : null}
 
-      <View
-        style={{
-          paddingHorizontal: Spacing.LEVEL_2,
-          paddingVertical: Spacing.LEVEL_3
-        }}
-      >
-        {dayjs().month() === 11 ? (
-          <>
-            {(subscriptionType === SubscriptionPlan.FREE ||
-              !subscriptionType ||
-              !user) &&
-            !SettingsService.getProperty("serverUrls") ? (
-              <Button
-                title={strings.upgradePlan()}
-                style={{
-                  width: "100%"
-                }}
-                type="accent"
-                onPress={() => {
-                  Navigation.navigate("PayWall", {
-                    context: "logged-in"
-                  });
-                }}
-              />
-            ) : null}
-          </>
-        ) : (
-          <Button
-            title={strings.wrappedYear(dayjs().year())}
-            style={{
-              width: "100%"
-            }}
-            bold
-            type="secondaryAccented"
-            onPress={() => {
-              Navigation.navigate("Wrapped");
-            }}
-          />
-        )}
-      </View>
+      {isDecember && !showUpgradeButton ? null : (
+        <View
+          style={{
+            paddingHorizontal: Spacing.LEVEL_2,
+            paddingVertical: Spacing.LEVEL_3
+          }}
+        >
+          {isDecember ? (
+            <Button
+              title={strings.upgradePlan()}
+              style={{
+                width: "100%"
+              }}
+              type="accent"
+              onPress={() => {
+                Navigation.navigate("PayWall", {
+                  context: "logged-in"
+                });
+              }}
+            />
+          ) : (
+            <Button
+              title={strings.wrappedYear(dayjs().year())}
+              style={{
+                width: "100%"
+              }}
+              bold
+              type="secondaryAccented"
+              onPress={() => {
+                Navigation.navigate("Wrapped");
+              }}
+            />
+          )}
+        </View>
+      )}
     </View>
   );
 }

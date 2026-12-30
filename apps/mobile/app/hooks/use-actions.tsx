@@ -487,8 +487,9 @@ export const useActions = ({
         item: item,
         title: strings.deleteNote(),
         description: strings.unlockToDelete(),
+        paragraph: strings.unlockToDelete(),
         buttonTitle: strings.delete(),
-        positiveButtonType: "errorShade"
+        positiveButtonType: "destructive"
       });
     } else {
       try {
@@ -740,7 +741,9 @@ export const useActions = ({
     );
   }
 
-  if (item.type === "notebook" || item.type === "note") {
+  // The side menu notebook tree doesn't show pinned notebooks, so notebooks
+  // can only be unpinned (e.g. ones pinned elsewhere and synced).
+  if (item.type === "note" || (item.type === "notebook" && item.pinned)) {
     actions.push({
       id: "pin",
       title: item.pinned ? strings.unpin() : strings.pin(),
@@ -792,10 +795,12 @@ export const useActions = ({
 
   if (item.type === "note") {
     async function openHistory() {
+      close();
       Navigation.navigate("NoteHistory", { note: item as Note });
     }
 
     async function showAttachments() {
+      close();
       Navigation.navigate("Attachments", { note: item as Note });
     }
 
@@ -1316,7 +1321,7 @@ export const useActions = ({
         item.type !== "notebook" && item.type !== "note"
           ? strings.doActions.delete.unknown(item.type, 1)
           : strings.moveToTrash(),
-      icon: "trash-alt",
+      icon: "trash-simple",
       type: "error",
       onPress: deleteItem,
       locked: isPublished
@@ -1374,7 +1379,7 @@ export const useActions = ({
     actions.push({
       id: "copy-link",
       title: strings.copyLink(),
-      icon: "copy",
+      icon: "format-link-simple-horizontal",
       onPress: () => {
         const link = createInternalLink(item.type, item.id);
         Clipboard.setHTML(`<a href="${link}" >${item.title}</a>`, link);
@@ -1392,7 +1397,7 @@ export const useActions = ({
     actions.push({
       id: "copy-id",
       title: strings.copyId(),
-      icon: "identifier",
+      icon: "copy-simple",
       onPress: () => {
         Clipboard.setString(item.id);
         ToastManager.show({

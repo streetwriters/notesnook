@@ -24,7 +24,7 @@ import { createBackup } from "../common";
 import { db } from "../common/db";
 import { TaskManager } from "../common/task-manager";
 import Dialog from "../components/dialog";
-import { ErrorText } from "../components/error-text";
+import { Warning } from "../components/icons";
 import { BaseDialogProps, DialogManager } from "../common/dialog-manager";
 import { strings } from "@notesnook/intl";
 
@@ -39,12 +39,16 @@ export const MigrationDialog = DialogManager.register(function MigrationDialog(
   props: MigrationDialogProps
 ) {
   const [error, setError] = useState<Error>();
-  const [isProcessing, setIsProcessing] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(IS_DESKTOP_APP);
 
   const startMigration = useCallback(async () => {
     setIsProcessing(true);
+    setError(undefined);
 
-    await createBackup();
+    if (!(await createBackup())) {
+      setIsProcessing(false);
+      return;
+    }
 
     await TaskManager.startTask({
       type: "modal",
@@ -87,35 +91,68 @@ export const MigrationDialog = DialogManager.register(function MigrationDialog(
       <Dialog
         isOpen={true}
         title={strings.migrationFailed()}
-        description={
-          <Flex sx={{ flexDirection: "column", gap: "spacing4" }}>
-            <ErrorText
-              error={error}
-              sx={{
-                wordWrap: "normal",
-                overflowWrap: "break-word",
-                "& > .selectable": { fontSize: "body" }
-              }}
-            />
-            <Text as="p" variant="body">
-              {strings.migrationErrorNotice()[0]}{" "}
-              <a href="https://discord.com/invite/zQBK97EE22">Discord</a>{" "}
-              {strings.migrationErrorNotice()[1]}{" "}
-              <a href="mailto:support@streetwriters.co">
-                support@streetwriters.co
-              </a>
-            </Text>
-          </Flex>
-        }
+        description={""}
         positiveButton={{
           text: strings.tryAgain(),
           onClick: startMigration
         }}
-      />
+      >
+        <Flex
+          sx={{
+            flexDirection: "column",
+            gap: "spacing4"
+          }}
+        >
+          <Flex
+            sx={{
+              bg: "background-error",
+              px: "spacing3",
+              py: "spacing2",
+              gap: "spacing3",
+              borderRadius: "radius2",
+              alignItems: "flex-start",
+              maxHeight: 300,
+              overflowY: "auto"
+            }}
+          >
+            <Warning size={16} color="icon-error" sx={{ flexShrink: 0 }} />
+            <Text
+              className="selectable"
+              sx={{
+                flex: 1,
+                fontSize: "body",
+                fontWeight: 400,
+                color: "paragraph-error",
+                whiteSpace: "pre-wrap",
+                overflowWrap: "break-word"
+              }}
+            >
+              {strings.migrationFailedDesc()}
+              <br />
+              {strings.errorDetails(error.message)}
+            </Text>
+          </Flex>
+          <Text
+            as="p"
+            sx={{
+              fontSize: "body",
+              color: "paragraph",
+              "& a": { color: "accent", textDecoration: "none" }
+            }}
+          >
+            {strings.migrationErrorNotice()[0]}{" "}
+            <a href="https://discord.com/invite/zQBK97EE22">Discord</a>{" "}
+            {strings.migrationErrorNotice()[1]}{" "}
+            <a href="mailto:support@streetwriters.co">
+              support@streetwriters.co
+            </a>
+          </Text>
+        </Flex>
+      </Dialog>
     );
   }
 
-  if (IS_DESKTOP_APP || isProcessing) return null;
+  if (isProcessing) return null;
 
   return (
     <Dialog

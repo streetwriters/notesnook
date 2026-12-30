@@ -150,7 +150,8 @@ export const Group = ({
         }
         presentDialog({
           context: "global",
-          positiveType: "error-shade-outline",
+          positiveType: "destructive",
+          negativeText: strings.cancel(),
           title: strings.deleteGroup(),
           positiveText: strings.delete(),
           paragraph: strings.deleteGroupDesc(),
@@ -222,7 +223,7 @@ export const Group = ({
               style={{
                 flexDirection: "row",
                 alignItems: "center",
-                gap: Spacing.LEVEL_1
+                gap: Spacing.LEVEL_0_6
               }}
             >
               <AppIcon
@@ -322,10 +323,8 @@ export const Group = ({
             dragged.type === "subgroup"
               ? colors.secondary.background
               : undefined,
-          marginTop:
-            recievePosition === "above" ? Spacing.LEVEL_2 : 0,
-          marginBottom:
-            recievePosition === "below" ? Spacing.LEVEL_2 : 0,
+          marginTop: recievePosition === "above" ? Spacing.LEVEL_2 : 0,
+          marginBottom: recievePosition === "below" ? Spacing.LEVEL_2 : 0,
           borderRadius: 10
         }}
         renderHoverContent={() => renderGroup(true)}

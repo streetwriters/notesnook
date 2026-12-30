@@ -80,6 +80,7 @@ export const Favorites = ({
           placeholder={{
             title: strings.yourFavorites(),
             paragraph: strings.favoritesEmpty(),
+            illustration: "star",
             loading: strings.loadingFavorites()
           }}
           headerTitle={strings.routes.Favorites()}

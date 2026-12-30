@@ -301,6 +301,7 @@ let Settings: any = null;
 let ManageTags: any = null;
 let AddReminder: any = null;
 let RelationsList: any = null;
+let ConflictedNotes: any = null;
 let PayWall: any = null;
 let Wrapped: any = null;
 let Attachments: any = null;
@@ -308,6 +309,7 @@ let References: any = null;
 let NoteHistory: any = null;
 let NotePreview: any = null;
 let AddReference: any = null;
+let LinkOptions: any = null;
 export const RootNavigation = () => {
   const introCompleted = useSettingStore(
     (state) => state.settings.introCompleted
@@ -492,6 +494,14 @@ export const RootNavigation = () => {
           }}
         />
         <RootStack.Screen
+          name="ConflictedNotes"
+          getComponent={() => {
+            ConflictedNotes =
+              ConflictedNotes || require("../screens/conflicted-notes").default;
+            return ConflictedNotes;
+          }}
+        />
+        <RootStack.Screen
           name="PayWall"
           getComponent={() => {
             PayWall = PayWall || require("../components/paywall").default;
@@ -548,6 +558,15 @@ export const RootNavigation = () => {
             AddReference =
               AddReference || require("../screens/add-reference").default;
             return AddReference;
+          }}
+        />
+
+        <RootStack.Screen
+          name="LinkOptions"
+          getComponent={() => {
+            LinkOptions =
+              LinkOptions || require("../screens/link-options").default;
+            return LinkOptions;
           }}
         />
       </RootStack.Navigator>

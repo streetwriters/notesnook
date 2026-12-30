@@ -24,6 +24,7 @@ import React, { useEffect } from "react";
 import { KeyboardAvoidingView, Platform, TextInput, View } from "react-native";
 import { DatabaseLogger, db } from "../../common/database";
 import { useDBItem, useTotalNotes } from "../../hooks/use-db-item";
+import useGlobalSafeAreaInsets from "../../hooks/use-global-safe-area-insets";
 import { TaggedNotes } from "../../screens/notes/tagged";
 import { presentDialog } from "../dialog/functions";
 import Navigation from "../../services/navigation";
@@ -82,7 +83,7 @@ const TagItem = (props: {
               {
                 id: "select",
                 title: strings.select(),
-                icon: "check-square",
+                icon: "check-square-offset",
                 checkedState: {
                   subscribe: useSideMenuTagsSelectionStore.subscribe,
                   get: () => {
@@ -209,6 +210,7 @@ const TagItem = (props: {
 export const SideMenuTags = () => {
   const [tags, isLoading] = useTags();
   const { colors } = useThemeColors();
+  const insets = useGlobalSafeAreaInsets();
   const [filteredTags, setFilteredTags] = React.useState(tags);
   const [loading, setLoading] = React.useState(true);
   const searchTimer = React.useRef<NodeJS.Timeout>(undefined);
@@ -311,7 +313,9 @@ export const SideMenuTags = () => {
     <KeyboardAvoidingView
       style={{ height: "100%" }}
       behavior={Platform.OS === "ios" ? "padding" : "height"}
-      keyboardVerticalOffset={Platform.OS === "android" ? 64 : 0}
+      keyboardVerticalOffset={
+        Platform.OS === "android" ? 64 : Math.max(insets.top, Spacing.LEVEL_4)
+      }
     >
       {!tags || tags?.placeholders.length === 0 ? (
         <SideMenuListEmpty

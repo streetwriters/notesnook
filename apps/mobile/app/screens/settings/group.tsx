@@ -29,7 +29,6 @@ import useNavigationStore from "../../stores/use-navigation-store";
 import { components } from "./components/components";
 import { SectionItem } from "./section-item";
 import { RouteParams, SettingSection } from "./types";
-import { useThemeColors } from "@notesnook/theme";
 import { SectionGroup } from "./section-group";
 import { Spacing } from "../../common/design/spacing";
 import LineSeparator from "../../components/ui/seperator/line-separator";
@@ -54,7 +53,6 @@ const Group = ({
   navigation,
   route
 }: NativeStackScreenProps<RouteParams, "SettingsGroup">) => {
-  const { colors } = useThemeColors();
   const settingsGroups = useSettingsData();
   const currentGroup = findSection(settingsGroups, route.params.id);
   const title = currentGroup?.name || route.params.name;
@@ -92,7 +90,8 @@ const Group = ({
         />
       )}
 
-      {route.params?.component && !route.params.headerBottomBorder ? null : (
+      {route.params.hideHeader ||
+      route.params.component === "theme-selector" ? null : (
         <LineSeparator paddingHorizontal={Spacing.LEVEL_3} />
       )}
 
@@ -115,8 +114,8 @@ const Group = ({
                   : null
               }
               contentContainerStyle={{
-                gap: Spacing.LEVEL_2,
-                marginTop: Spacing.LEVEL_4
+                paddingTop: Spacing.LEVEL_4,
+                paddingBottom: Spacing.LEVEL_4
               }}
               keyExtractor={keyExtractor}
               renderItem={renderItem}

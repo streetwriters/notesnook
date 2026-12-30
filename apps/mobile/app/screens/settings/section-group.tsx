@@ -22,7 +22,7 @@ import React from "react";
 import { View } from "react-native";
 import { Spacing } from "../../common/design/spacing";
 import Heading from "../../components/ui/typography/heading";
-import { AppFontSize } from "../../utils/size";
+import LineSeparator from "../../components/ui/seperator/line-separator";
 import { SectionItem } from "./section-item";
 import { SettingSection } from "./types";
 export const SectionGroup = ({
@@ -44,40 +44,32 @@ export const SectionGroup = ({
             marginBottom: Spacing.LEVEL_2
           }}
           color={colors.primary.accent}
-          size={AppFontSize.sm}
+          fontSize="SM"
           fontFamily="MEDIUM"
         >
           {item.name as string}
         </Heading>
       ) : null}
 
-      {item.sections?.map((sectionItem, index) =>
-        sectionItem.type === "group" ? (
-          <SectionGroup
-            key={sectionItem.id}
-            item={sectionItem}
-            isLast={!item.sections?.[index + 1]}
-          />
-        ) : (
-          <SectionItem key={sectionItem.id as string} item={sectionItem} />
-        )
-      )}
+      <View style={{ gap: Spacing.LEVEL_2 }}>
+        {item.sections?.map((sectionItem, index) =>
+          sectionItem.type === "group" ? (
+            <SectionGroup
+              key={sectionItem.id}
+              item={sectionItem}
+              isLast={!item.sections?.[index + 1]}
+            />
+          ) : (
+            <SectionItem key={sectionItem.id as string} item={sectionItem} />
+          )
+        )}
+      </View>
 
       {isLast ? null : (
-        <View
-          style={{
-            paddingHorizontal: Spacing.LEVEL_3,
-            width: "100%"
-          }}
-        >
-          <View
-            style={{
-              height: 1,
-              width: "100%",
-              backgroundColor: colors.primary.separator
-            }}
-          />
-        </View>
+        <LineSeparator
+          paddingHorizontal={Spacing.LEVEL_3}
+          paddingVertical={Spacing.LEVEL_3}
+        />
       )}
     </View>
   );

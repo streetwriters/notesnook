@@ -93,9 +93,7 @@ async function getCredentials(title?: string, description?: string) {
   } catch (error) {
     const e = error as { name: string };
     setTimeout(() => {
-      useUserStore.setState({
-        disableAppLockRequests: false
-      });
+      useSettingStore.getState().setRequestBiometrics(false);
     }, 500);
     FingerprintScanner.release();
     let message: ToastOptions = {

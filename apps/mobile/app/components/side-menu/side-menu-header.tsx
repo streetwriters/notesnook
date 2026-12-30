@@ -34,6 +34,7 @@ import { Spacing } from "../../common/design/spacing";
 
 const SettingsIcon = () => {
   const { colors } = useThemeColors();
+  const user = useUserStore((state) => state.user);
   const userProfile = useUserStore((state) => state.profile);
 
   return (
@@ -63,7 +64,12 @@ const SettingsIcon = () => {
           }}
         />
       ) : (
-        <AppIcon name="account-outline" color={colors.primary.icon} size={16} />
+        <AppIcon
+          name={user ? "user" : "user-sheet-settings"}
+          iconFamily="notesnook"
+          color={colors.primary.icon}
+          size={16}
+        />
       )}
     </Pressable>
   );
