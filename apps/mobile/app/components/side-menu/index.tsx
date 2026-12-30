@@ -516,7 +516,8 @@ const TabBar = (props: SimpleTabBarProps) => {
                   {props.navigationState.index === 0 ? (
                     <>
                       <TabBarButton
-                        icon={isDark ? "dark-mode-outline" : "sun"}
+                        icon={isDark ? "moon-stars" : "sun-dim"}
+                        iconSize={isDark ? 13 : undefined}
                         testID="sidebar-theme-button"
                         label={isDark ? strings.dark() : strings.light()}
                         onPress={() => {
