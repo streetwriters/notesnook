@@ -750,6 +750,8 @@ $day$: Current day (eg. Monday)`,
   createAGroup: () => t`Create a group`,
   fileCheckFailed: (reason: string) =>
     t`File check failed: ${reason} Try reuploading the file to fix the issue.`,
+  changingPassword: () => t`Changing password`,
+  doNotCloseApp: () => t`Please don't close the app.`,
   changePasswordNotice: () =>
     t`Changing password is an irreversible process. You will be logged out from all your devices. Please make sure you do not close the app while your password is changing and have good internet connection.`,
   changePasswordNotice2: () =>
