@@ -457,27 +457,17 @@ const NoteItem = ({
             gap: Spacing.LEVEL_1
           }}
         >
-          {isTrash ? (
-            <Paragraph
-              color={colors.secondary.paragraph}
-              fontSize="XS"
-              style={{
-                marginRight: Spacing.LEVEL_0_6
-              }}
-            >
-              {strings.note()}
-            </Paragraph>
-          ) : null}
-
           {compactMode ? null : (
             <View
               style={{
-                gap: Spacing.LEVEL_0,
+                gap: isTrash ? Spacing.LEVEL_0_6 : Spacing.LEVEL_0,
                 flexDirection: "row"
               }}
             >
               <AppIcon
-                color={colors.secondary.icon}
+                color={
+                  isTrash ? colors.disabled.paragraph : colors.secondary.icon
+                }
                 size={FontSizes.XS}
                 style={{
                   marginTop: 1
@@ -487,7 +477,9 @@ const NoteItem = ({
               />
               <Paragraph
                 style={{
-                  color: colors.secondary.paragraph
+                  color: isTrash
+                    ? colors.disabled.paragraph
+                    : colors.secondary.paragraph
                 }}
                 fontSize="XS"
               >

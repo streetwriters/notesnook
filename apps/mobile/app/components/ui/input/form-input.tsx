@@ -389,6 +389,7 @@ export function FormInput({
           }}
           color={colors.secondary.paragraph}
           fontSize="XS"
+          lineHeight="120%"
         >
           {label}
         </Paragraph>
