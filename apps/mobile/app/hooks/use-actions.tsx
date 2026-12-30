@@ -213,6 +213,8 @@ export const useActions = ({
     db.shortcuts.exists(item.id)
   );
   const processingId = useRef<"shareNote" | "copyContent">(undefined);
+  const [repeatCompleting, setRepeatCompleting] = useState(false);
+  const repeatCompletingRef = useRef(false);
   const user = useUserStore((state) => state.user);
   const [notifPinned, setNotifPinned] = useState<DisplayedNotification>();
   const [defaultNotebook, setDefaultNotebook] = useState(
@@ -560,9 +562,23 @@ export const useActions = ({
         title: strings.complete(),
         icon: "check",
         isToggle: true,
-        checked: !!item.completedAt,
+        checked: repeatCompleting || !!item.completedAt,
         hidden: item.mode === "permanent",
         onPress: async () => {
+          if (item.mode === "repeat") {
+            if (repeatCompletingRef.current) return;
+            repeatCompletingRef.current = true;
+            setRepeatCompleting(true);
+            try {
+              await toggleReminderCompleted(item);
+              await new Promise((resolve) => setTimeout(resolve, 300));
+              close();
+            } finally {
+              repeatCompletingRef.current = false;
+              setRepeatCompleting(false);
+            }
+            return;
+          }
           await toggleReminderCompleted(item);
           const updated = (await db.reminders.reminder(item.id)) as Item;
           setItem(updated);
