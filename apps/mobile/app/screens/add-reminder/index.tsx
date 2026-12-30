@@ -127,8 +127,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
   const [reminderNotificationMode, setReminderNotificatioMode] = useState<
     Reminder["priority"]
   >(reminder?.priority || SettingsService.get().reminderNotificationMode);
-  const [dateSelected, setDateSelected] = useState(!!reminder);
-  const [timeSelected, setTimeSelected] = useState(!!reminder);
+  const [dateTimeSelected, setDateTimeSelected] = useState(!!reminder);
   const [frequencyExpanded, setFrequencyExpanded] = useState(true);
   const [moreOptionsExpanded, setMoreOptionsExpanded] = useState(false);
   const referencedItem = reference ? (reference as Note) : null;
@@ -201,15 +200,14 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
     const next = new Date(date);
     if (mode === "time") {
       next.setHours(selected.getHours(), selected.getMinutes(), 0, 0);
-      setTimeSelected(true);
     } else {
       next.setFullYear(
         selected.getFullYear(),
         selected.getMonth(),
         selected.getDate()
       );
-      setDateSelected(true);
     }
+    setDateTimeSelected(true);
     setDate(next);
   };
 
@@ -284,10 +282,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
 
       const mode: Reminder["mode"] = allDay ? "permanent" : reminderMode;
 
-      if (
-        mode !== "permanent" &&
-        ((showDatePicker && !dateSelected) || !timeSelected)
-      ) {
+      if (mode !== "permanent" && !dateTimeSelected) {
         setDateError("Please select a date and time");
         return;
       }
@@ -662,7 +657,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                   {showDatePicker ? (
                     <DateTimeField
                       value={
-                        dateSelected
+                        dateTimeSelected
                           ? getFormattedDate(date, "date")
                           : strings.selectDatesPlaceholder()
                       }
@@ -672,7 +667,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                   ) : null}
                   <DateTimeField
                     value={
-                      timeSelected
+                      dateTimeSelected
                         ? getFormattedDate(date, "time")
                         : strings.selectTimePlaceholder()
                     }
