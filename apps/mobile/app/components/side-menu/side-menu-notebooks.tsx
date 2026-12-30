@@ -327,7 +327,7 @@ const NotebookItemWrapper = React.memo(
               {
                 id: "select",
                 title: strings.select(),
-                icon: "check-square",
+                icon: "check-square-offset",
                 checkedState: {
                   subscribe: useSideMenuNotebookSelectionStore.subscribe,
                   get: () => {

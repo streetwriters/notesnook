@@ -212,7 +212,7 @@ export const Properties = ({
 
                 {editAction ? (
                   <IconButton
-                    name="edit-pencil"
+                    name="pencil-simple"
                     iconFamily="notesnook"
                     type="plain"
                     color={colors.primary.icon}
