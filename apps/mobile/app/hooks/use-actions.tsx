@@ -187,11 +187,13 @@ function isNotePinnedInNotifications(item: Item) {
 export const useActions = ({
   close,
   item: propItem,
-  customActionHandlers
+  customActionHandlers,
+  onItemUpdated
 }: {
   item: Item;
   close: () => void;
   customActionHandlers?: Record<ActionId, () => void>;
+  onItemUpdated?: (item: Item) => void;
 }) => {
   const features = useAreFeaturesAvailable([
     "defaultNotebookAndTag",
@@ -562,7 +564,9 @@ export const useActions = ({
         hidden: item.mode === "permanent",
         onPress: async () => {
           await toggleReminderCompleted(item);
-          setItem((await db.reminders.reminder(item.id)) as Item);
+          const updated = (await db.reminders.reminder(item.id)) as Item;
+          setItem(updated);
+          onItemUpdated?.(updated);
         }
       }
     );
