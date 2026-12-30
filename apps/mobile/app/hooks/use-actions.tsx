@@ -1321,7 +1321,7 @@ export const useActions = ({
         item.type !== "notebook" && item.type !== "note"
           ? strings.doActions.delete.unknown(item.type, 1)
           : strings.moveToTrash(),
-      icon: "trash-alt",
+      icon: "trash-simple",
       type: "error",
       onPress: deleteItem,
       locked: isPublished
@@ -1379,7 +1379,7 @@ export const useActions = ({
     actions.push({
       id: "copy-link",
       title: strings.copyLink(),
-      icon: "copy",
+      icon: "format-link-simple-horizontal",
       onPress: () => {
         const link = createInternalLink(item.type, item.id);
         Clipboard.setHTML(`<a href="${link}" >${item.title}</a>`, link);
@@ -1397,7 +1397,7 @@ export const useActions = ({
     actions.push({
       id: "copy-id",
       title: strings.copyId(),
-      icon: "identifier",
+      icon: "copy-simple",
       onPress: () => {
         Clipboard.setString(item.id);
         ToastManager.show({
