@@ -190,7 +190,7 @@ const SyncStatusButton = () => {
         <AppIcon
           name="warning-circle-filled"
           iconFamily="notesnook"
-          color={isOffline ? colors.static.orange : colors.error.icon}
+          color={colors.error.icon}
           size={AppFontSize.md}
           style={{
             position: "absolute",

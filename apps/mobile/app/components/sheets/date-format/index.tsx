@@ -34,7 +34,7 @@ function DateFormat({ close }: DateFormatProps) {
   const [currentValue, setCurrentValue] = useState(db.settings.getDateFormat());
 
   const onChange = async (item: string) => {
-    db.settings.setDateFormat(item);
+    await db.settings.setDateFormat(item);
     useSettingStore.setState({
       dateFormat: item
     });

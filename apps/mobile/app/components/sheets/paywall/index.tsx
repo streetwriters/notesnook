@@ -161,7 +161,7 @@ export default function PaywallSheet<Tid extends FeatureId>(props: {
           title={strings.tryItForFree()}
           description={strings.unlockPremiumFeatures()}
           icon="crown-simple"
-          iconColor={colors.static.yellow}
+          iconColor="#D7C131"
         />
 
         <View style={{ gap: Spacing.LEVEL_2 }}>

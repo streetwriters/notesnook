@@ -52,14 +52,15 @@ export const getAccountLocalGroup = (): SettingSection => ({
           positiveType: "errorShade",
           positiveText: strings.deleteData(),
           positivePress: async () => {
-            await PremiumService.setPremiumStatus();
             await BiometricService.resetCredentials();
             MMKV.clearStore();
             resetTabStore();
             clearAllStores();
-            Navigation.queueRoutesForUpdate();
             SettingsService.resetSettings();
-            db.reset();
+            await db.reset();
+            Navigation.queueRoutesForUpdate();
+            // Store calls can take very long, don't block on them.
+            PremiumService.setPremiumStatus();
 
             setImmediate(() => {
               refreshAllStores();

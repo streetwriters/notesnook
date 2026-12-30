@@ -49,7 +49,6 @@ import { TipManager } from "./services/tip-manager";
 import { useSettingStore } from "./stores/use-setting-store";
 import { changeSystemBarColors, useThemeStore } from "./stores/use-theme-store";
 import { useUserStore } from "./stores/use-user-store";
-import { THEME_DARK, THEME_LIGHT } from "./common/design/theme";
 I18nManager.allowRTL(false);
 I18nManager.forceRTL(false);
 I18nManager.swapLeftAndRightInRTL(false);
@@ -120,8 +119,8 @@ const App = (props: { configureMode?: "note-preview" }) => {
 
 let currTheme =
   useThemeStore.getState().colorScheme === "dark"
-    ? SettingsService.getProperty("darkTheme")
-    : SettingsService.getProperty("lighTheme");
+    ? useThemeStore.getState().darkTheme
+    : useThemeStore.getState().lightTheme;
 useThemeEngineStore.getState().setTheme(currTheme);
 
 export const withTheme = (
@@ -174,11 +173,9 @@ export const withTheme = (
     }, []);
 
     useEffect(() => {
-      const nextTheme = colorScheme === "dark" ? THEME_DARK : THEME_LIGHT;
+      const nextTheme = colorScheme === "dark" ? darkTheme : lightTheme;
       if (JSON.stringify(nextTheme) !== JSON.stringify(currTheme)) {
-        useThemeEngineStore
-          .getState()
-          .setTheme(colorScheme === "dark" ? THEME_DARK : THEME_LIGHT);
+        useThemeEngineStore.getState().setTheme(nextTheme);
         currTheme = nextTheme;
       }
     }, [colorScheme, darkTheme, lightTheme]);

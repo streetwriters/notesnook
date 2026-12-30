@@ -495,7 +495,7 @@ export const MFASetup = ({
                       onSendCode();
                     }
                   }}
-                  type={method.id === "app" ? "tertiary" : "transparent"}
+                  type="transparent"
                   fontFamily="MEDIUM"
                   fontSize={AppFontSize.xs}
                   iconSize={12}

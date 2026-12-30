@@ -63,6 +63,7 @@ import { Pressable } from "../../../components/ui/pressable";
 import Heading from "../../../components/ui/typography/heading";
 import Paragraph from "../../../components/ui/typography/paragraph";
 import { ToastManager, presentSheet } from "../../../services/event-manager";
+import SettingsService from "../../../services/settings";
 import { useThemeStore } from "../../../stores/use-theme-store";
 import { getElevationStyle } from "../../../utils/elevation";
 import { openLinkInBrowser } from "../../../utils/functions";
@@ -749,6 +750,11 @@ const ThemeSetter = ({
       theme.colorScheme === "dark"
         ? useThemeStore.getState().setDarkTheme(fullTheme)
         : useThemeStore.getState().setLightTheme(fullTheme);
+      const colorScheme = theme.colorScheme === "dark" ? "dark" : "light";
+      if (useThemeStore.getState().colorScheme !== colorScheme) {
+        SettingsService.setProperty("useSystemTheme", false);
+        useThemeStore.getState().setColorScheme(colorScheme);
+      }
       ToastManager.show({
         heading: strings.themeApplied(theme.name || ""),
         type: "success",

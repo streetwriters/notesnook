@@ -166,42 +166,43 @@ const SettingsUserSection = ({ item }) => {
                   ) : null}
                 </View>
 
-                <Button
-                  title={strings.upgrade()}
-                  type="accent"
-                  disabled={!showUpgradeButton}
-                  style={{
-                    borderRadius: Radius.S
-                  }}
-                  onPress={() => {
-                    if (
-                      user?.subscription?.plan === SubscriptionPlan.LEGACY_PRO
-                    ) {
-                      ToastManager.show({
-                        message: strings.cannotChangePlan(),
-                        context: "local"
-                      });
-                      return;
-                    }
+                {showUpgradeButton ? (
+                  <Button
+                    title={strings.upgrade()}
+                    type="accent"
+                    style={{
+                      borderRadius: Radius.S
+                    }}
+                    onPress={() => {
+                      if (
+                        user?.subscription?.plan === SubscriptionPlan.LEGACY_PRO
+                      ) {
+                        ToastManager.show({
+                          message: strings.cannotChangePlan(),
+                          context: "local"
+                        });
+                        return;
+                      }
 
-                    if (
-                      user.subscription?.plan !== SubscriptionPlan.FREE &&
-                      user.subscription?.productId &&
-                      user.subscription?.productId.includes("5year")
-                    ) {
-                      ToastManager.show({
-                        message: strings.contactSupportToChangePlan(),
-                        type: "info"
-                      });
-                      return;
-                    }
+                      if (
+                        user.subscription?.plan !== SubscriptionPlan.FREE &&
+                        user.subscription?.productId &&
+                        user.subscription?.productId.includes("5year")
+                      ) {
+                        ToastManager.show({
+                          message: strings.contactSupportToChangePlan(),
+                          type: "info"
+                        });
+                        return;
+                      }
 
-                    Navigation.navigate("PayWall", {
-                      context: "logged-in",
-                      canGoBack: true
-                    });
-                  }}
-                />
+                      Navigation.navigate("PayWall", {
+                        context: "logged-in",
+                        canGoBack: true
+                      });
+                    }}
+                  />
+                ) : null}
               </View>
 
               <View
