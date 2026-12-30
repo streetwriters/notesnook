@@ -64,7 +64,9 @@ export type PresentDateTimePickerOptions = Pick<
 };
 
 const atLeast = (value: Date, min?: Date) =>
-  min && dayjs(value).isBefore(min, "minute") ? new Date(min) : value;
+  min && !dayjs(value).isAfter(min, "minute")
+    ? dayjs(min).add(1, "minute").startOf("minute").toDate()
+    : value;
 
 type Presentation = "dialog" | "sheet";
 

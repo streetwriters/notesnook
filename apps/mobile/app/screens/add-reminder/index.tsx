@@ -206,7 +206,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
 
   const handleConfirm = (mode: "date" | "time", selected: Date) => {
     setDateError(undefined);
-    const next = new Date(date);
+    let next = new Date(date);
     if (mode === "time") {
       next.setHours(selected.getHours(), selected.getMinutes(), 0, 0);
     } else {
@@ -215,6 +215,12 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
         selected.getMonth(),
         selected.getDate()
       );
+      if (
+        reminderMode === "once" &&
+        !dayjs(next).isAfter(new Date(), "minute")
+      ) {
+        next = dayjs().add(1, "minute").startOf("minute").toDate();
+      }
     }
     setDateTimeSelected(true);
     setDate(next);
