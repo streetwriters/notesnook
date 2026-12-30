@@ -1,3 +1,49 @@
+diff --git a/node_modules/react-native-ui-datepicker/lib/commonjs/components/header/prev-button.js b/node_modules/react-native-ui-datepicker/lib/commonjs/components/header/prev-button.js
+index 68abb02..00e32c2 100644
+--- a/node_modules/react-native-ui-datepicker/lib/commonjs/components/header/prev-button.js
++++ b/node_modules/react-native-ui-datepicker/lib/commonjs/components/header/prev-button.js
+@@ -9,6 +9,7 @@ var _reactNative = require("react-native");
+ var _calendarContext = require("../../calendar-context");
+ var _utils = require("../../utils");
+ var _lodash = require("lodash");
++var _dayjs = require("dayjs");
+ var _theme = require("../../theme");
+ function _getRequireWildcardCache(e) { if ("function" != typeof WeakMap) return null; var r = new WeakMap(), t = new WeakMap(); return (_getRequireWildcardCache = function (e) { return e ? t : r; })(e); }
+ function _interopRequireWildcard(e, r) { if (!r && e && e.__esModule) return e; if (null === e || "object" != typeof e && "function" != typeof e) return { default: e }; var t = _getRequireWildcardCache(r); if (t && t.has(e)) return t.get(e); var n = { __proto__: null }, a = Object.defineProperty && Object.getOwnPropertyDescriptor; for (var u in e) if ("default" !== u && {}.hasOwnProperty.call(e, u)) { var i = a ? Object.getOwnPropertyDescriptor(e, u) : null; i && (i.get || i.set) ? Object.defineProperty(n, u, i) : n[u] = e[u]; } return n.default = e, t && t.set(e, n), n; }
+@@ -21,6 +22,8 @@ const PrevButton = ({
+ }) => {
+   const {
+     currentYear,
++    currentDate,
++    minDate,
+     calendarView,
+     onChangeMonth,
+     onChangeYear,
+@@ -42,19 +45,22 @@ const PrevButton = ({
+         return {};
+     }
+   }, [calendarView, currentYear, onChangeMonth, onChangeYear]);
++  const isAtMinDate = !!minDate && (calendarView === 'day' && !(0, _dayjs)(currentDate).isAfter(minDate, 'month') || calendarView === 'month' && currentYear <= (0, _dayjs)(minDate).year());
+   const iconStyle = (0, _react.useMemo)(() => ({
+     ...defaultStyles.icon,
+     tintColor: _theme.COLORS[theme].foreground,
+     ...imageStyle
+   }), [imageStyle, theme, defaultStyles.icon]);
+   return /*#__PURE__*/_react.default.createElement(_reactNative.Pressable, {
+-    disabled: calendarView === 'time',
++    disabled: calendarView === 'time' || isAtMinDate,
+     onPress: onPress,
+     testID: "btn-prev",
+     accessibilityRole: "button",
+     accessibilityLabel: "Prev"
+   }, /*#__PURE__*/_react.default.createElement(_reactNative.View, {
+-    style: [defaultStyles.iconContainer, defaultStyles.prev, style],
++    style: [defaultStyles.iconContainer, defaultStyles.prev, style, isAtMinDate && {
++      opacity: 0.3
++    }],
+     className: className
+   }, components.IconPrev || /*#__PURE__*/_react.default.createElement(_reactNative.Image, {
+     source: arrow_left,
 diff --git a/node_modules/react-native-ui-datepicker/lib/commonjs/components/time-picker/wheel-picker/wheel-picker.js b/node_modules/react-native-ui-datepicker/lib/commonjs/components/time-picker/wheel-picker/wheel-picker.js
 index 0140365..abecca4 100644
 --- a/node_modules/react-native-ui-datepicker/lib/commonjs/components/time-picker/wheel-picker/wheel-picker.js
@@ -48,6 +94,52 @@ index 0140365..abecca4 100644
      onScrollEndDrag: handleScrollEndDrag,
      onMomentumScrollBegin: handleMomentumScrollBegin,
      onMomentumScrollEnd: handleMomentumScrollEnd,
+diff --git a/node_modules/react-native-ui-datepicker/lib/module/components/header/prev-button.js b/node_modules/react-native-ui-datepicker/lib/module/components/header/prev-button.js
+index 6877602..fad3e2e 100644
+--- a/node_modules/react-native-ui-datepicker/lib/module/components/header/prev-button.js
++++ b/node_modules/react-native-ui-datepicker/lib/module/components/header/prev-button.js
+@@ -3,6 +3,7 @@ import { Image, Pressable, StyleSheet, useColorScheme, View } from 'react-native
+ import { useCalendarContext } from '../../calendar-context';
+ import { YEAR_PAGE_SIZE } from '../../utils';
+ import { isEqual } from 'lodash';
++import dayjs from 'dayjs';
+ import { COLORS } from '../../theme';
+ const arrow_left = require('../../assets/images/arrow_left.png');
+ const PrevButton = ({
+@@ -13,6 +14,8 @@ const PrevButton = ({
+ }) => {
+   const {
+     currentYear,
++    currentDate,
++    minDate,
+     calendarView,
+     onChangeMonth,
+     onChangeYear,
+@@ -34,19 +37,22 @@ const PrevButton = ({
+         return {};
+     }
+   }, [calendarView, currentYear, onChangeMonth, onChangeYear]);
++  const isAtMinDate = !!minDate && (calendarView === 'day' && !(0, dayjs)(currentDate).isAfter(minDate, 'month') || calendarView === 'month' && currentYear <= (0, dayjs)(minDate).year());
+   const iconStyle = useMemo(() => ({
+     ...defaultStyles.icon,
+     tintColor: COLORS[theme].foreground,
+     ...imageStyle
+   }), [imageStyle, theme, defaultStyles.icon]);
+   return /*#__PURE__*/React.createElement(Pressable, {
+-    disabled: calendarView === 'time',
++    disabled: calendarView === 'time' || isAtMinDate,
+     onPress: onPress,
+     testID: "btn-prev",
+     accessibilityRole: "button",
+     accessibilityLabel: "Prev"
+   }, /*#__PURE__*/React.createElement(View, {
+-    style: [defaultStyles.iconContainer, defaultStyles.prev, style],
++    style: [defaultStyles.iconContainer, defaultStyles.prev, style, isAtMinDate && {
++      opacity: 0.3
++    }],
+     className: className
+   }, components.IconPrev || /*#__PURE__*/React.createElement(Image, {
+     source: arrow_left,
 diff --git a/node_modules/react-native-ui-datepicker/lib/module/components/time-picker/wheel-picker/wheel-picker.js b/node_modules/react-native-ui-datepicker/lib/module/components/time-picker/wheel-picker/wheel-picker.js
 index 1c11309..8bd4ee8 100644
 --- a/node_modules/react-native-ui-datepicker/lib/module/components/time-picker/wheel-picker/wheel-picker.js
@@ -98,6 +190,62 @@ index 1c11309..8bd4ee8 100644
      onScrollEndDrag: handleScrollEndDrag,
      onMomentumScrollBegin: handleMomentumScrollBegin,
      onMomentumScrollEnd: handleMomentumScrollEnd,
+diff --git a/node_modules/react-native-ui-datepicker/src/components/header/prev-button.tsx b/node_modules/react-native-ui-datepicker/src/components/header/prev-button.tsx
+index 34475ac..117f237 100644
+--- a/node_modules/react-native-ui-datepicker/src/components/header/prev-button.tsx
++++ b/node_modules/react-native-ui-datepicker/src/components/header/prev-button.tsx
+@@ -12,6 +12,7 @@ import { YEAR_PAGE_SIZE } from '../../utils';
+ import { ClassNames, Styles } from '../../types';
+ import { UI } from '../../ui';
+ import { isEqual } from 'lodash';
++import dayjs from 'dayjs';
+ import { COLORS } from '../../theme';
+ 
+ const arrow_left = require('../../assets/images/arrow_left.png');
+@@ -31,6 +32,8 @@ const PrevButton = ({
+ }: PrevButtonProps) => {
+   const {
+     currentYear,
++    currentDate,
++    minDate,
+     calendarView,
+     onChangeMonth,
+     onChangeYear,
+@@ -55,6 +58,12 @@ const PrevButton = ({
+     }
+   }, [calendarView, currentYear, onChangeMonth, onChangeYear]);
+ 
++  const isAtMinDate =
++    !!minDate &&
++    ((calendarView === 'day' &&
++      !dayjs(currentDate).isAfter(minDate, 'month')) ||
++      (calendarView === 'month' && currentYear <= dayjs(minDate).year()));
++
+   const iconStyle: ImageStyle = useMemo(
+     () => ({
+       ...defaultStyles.icon,
+@@ -66,14 +75,19 @@ const PrevButton = ({
+ 
+   return (
+     <Pressable
+-      disabled={calendarView === 'time'}
++      disabled={calendarView === 'time' || isAtMinDate}
+       onPress={onPress}
+       testID="btn-prev"
+       accessibilityRole="button"
+       accessibilityLabel="Prev"
+     >
+       <View
+-        style={[defaultStyles.iconContainer, defaultStyles.prev, style]}
++        style={[
++          defaultStyles.iconContainer,
++          defaultStyles.prev,
++          style,
++          isAtMinDate && { opacity: 0.3 },
++        ]}
+         className={className}
+       >
+         {components.IconPrev || (
 diff --git a/node_modules/react-native-ui-datepicker/src/components/time-picker/wheel-picker/wheel-picker.tsx b/node_modules/react-native-ui-datepicker/src/components/time-picker/wheel-picker/wheel-picker.tsx
 index a694882..a199982 100644
 --- a/node_modules/react-native-ui-datepicker/src/components/time-picker/wheel-picker/wheel-picker.tsx
