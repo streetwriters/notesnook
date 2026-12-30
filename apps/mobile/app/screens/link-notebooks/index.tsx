@@ -23,7 +23,10 @@ import { useThemeColors } from "@notesnook/theme";
 import React, { useCallback, useEffect, useRef } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { FlatList } from "react-native-actions-sheet";
-import { SafeAreaView } from "react-native-safe-area-context";
+import {
+  SafeAreaView,
+  useSafeAreaInsets
+} from "react-native-safe-area-context";
 import { db } from "../../common/database";
 import { FontSizes } from "../../common/design/font";
 import { Radius, Spacing } from "../../common/design/spacing";
@@ -97,6 +100,7 @@ async function updateInitialSelectionState(items: string[]) {
 const LinkNotebooks = (props: NavigationProps<"LinkNotebooks">) => {
   const noteIds = props.route.params?.noteIds;
   const { colors } = useThemeColors();
+  const insets = useSafeAreaInsets();
   const [notebooks, loading] = useNotebooks();
   const tree = useNotebookTreeStore((state) => state.tree);
   const searchQuery = useRef("");
@@ -226,7 +230,7 @@ const LinkNotebooks = (props: NavigationProps<"LinkNotebooks">) => {
       undefined,
       "global",
       undefined,
-      false,
+      true,
       searchQuery.current
     );
   };
@@ -266,6 +270,7 @@ const LinkNotebooks = (props: NavigationProps<"LinkNotebooks">) => {
         style={{
           width: "100%"
         }}
+        contentContainerStyle={{ flexGrow: 1 }}
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={
           <View
@@ -322,7 +327,6 @@ const LinkNotebooks = (props: NavigationProps<"LinkNotebooks">) => {
               flex: 1,
               justifyContent: "center",
               alignItems: "center",
-              height: 200,
               paddingHorizontal: Spacing.LEVEL_3
             }}
           >
@@ -333,7 +337,7 @@ const LinkNotebooks = (props: NavigationProps<"LinkNotebooks">) => {
               />
             ) : (
               <Paragraph
-                color={colors.primary.icon}
+                color={colors.secondary.paragraph}
                 style={{ textAlign: "center" }}
               >
                 {strings.emptyPlaceholders("notebook")}
@@ -343,23 +347,27 @@ const LinkNotebooks = (props: NavigationProps<"LinkNotebooks">) => {
         }
       />
 
-      <View
-        style={{
-          borderTopWidth: 1,
-          borderTopColor: colors.primary.separator,
-          backgroundColor: colors.primary.background,
-          padding: Spacing.LEVEL_3
-        }}
-      >
-        <Button
-          testID="floating-save-button"
-          title={strings.saveChanges()}
-          type="accent"
-          width="100%"
-          disabled={!hasSelection}
-          onPress={() => onSave()}
-        />
-      </View>
+      {loading || notebooks?.placeholders.length ? (
+        <View
+          style={{
+            borderTopWidth: 1,
+            borderTopColor: colors.primary.separator,
+            backgroundColor: colors.primary.background,
+            padding: Spacing.LEVEL_3,
+            paddingTop: Spacing.LEVEL_2,
+            paddingBottom: insets.bottom ? 0 : Spacing.LEVEL_2
+          }}
+        >
+          <Button
+            testID="floating-save-button"
+            title={strings.saveChanges()}
+            type="accent"
+            width="100%"
+            disabled={!hasSelection}
+            onPress={() => onSave()}
+          />
+        </View>
+      ) : null}
     </SafeAreaView>
   );
 };
@@ -475,13 +483,7 @@ const NotebookItemWrapper = React.memo(
               });
               return;
             }
-            AddNotebookSheet.present(
-              undefined,
-              item.notebook,
-              "global",
-              undefined,
-              false
-            );
+            AddNotebookSheet.present(undefined, item.notebook, "global");
           }}
         />
       </View>

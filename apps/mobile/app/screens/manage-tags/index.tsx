@@ -24,7 +24,10 @@ import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { TextInput, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import {
+  SafeAreaView,
+  useSafeAreaInsets
+} from "react-native-safe-area-context";
 import { db } from "../../common/database";
 import { Empty } from "../../components/list/empty";
 import { FontSizes } from "../../common/design/font";
@@ -85,6 +88,7 @@ const useTagItemSelection = createItemSelectionStore(true);
 
 const ManageTags = (props: NavigationProps<"ManageTags">) => {
   const { colors } = useThemeColors();
+  const insets = useSafeAreaInsets();
   const ids = React.useMemo(
     () => props.route.params.ids || [],
     [props.route.params.ids]
@@ -370,6 +374,7 @@ const ManageTags = (props: NavigationProps<"ManageTags">) => {
                     flexDirection: "row",
                     justifyContent: "space-between",
                     alignItems: "center",
+                    gap: Spacing.LEVEL_1,
                     padding: Spacing.LEVEL_2,
                     borderRadius: Radius.XS,
                     marginBottom: Spacing.LEVEL_2
@@ -377,7 +382,11 @@ const ManageTags = (props: NavigationProps<"ManageTags">) => {
                   onPress={onSubmit}
                   type="secondary-simple"
                 >
-                  <Heading fontSize="SM" color={colors.primary.heading}>
+                  <Heading
+                    fontSize="SM"
+                    color={colors.primary.heading}
+                    style={{ flexShrink: 1 }}
+                  >
                     {strings.add()} {'"' + "#" + query + '"'}
                   </Heading>
                   <AppIcon
@@ -410,7 +419,9 @@ const ManageTags = (props: NavigationProps<"ManageTags">) => {
           borderTopWidth: 1,
           borderTopColor: colors.primary.separator,
           backgroundColor: colors.primary.background,
-          padding: Spacing.LEVEL_3
+          padding: Spacing.LEVEL_3,
+          paddingTop: Spacing.LEVEL_2,
+          paddingBottom: insets.bottom ? 0 : Spacing.LEVEL_2
         }}
       >
         <Button
@@ -454,6 +465,7 @@ const TagItem = ({
         gap: Spacing.LEVEL_1_10,
         justifyContent: "flex-start",
         padding: Spacing.LEVEL_2,
+        marginBottom: Spacing.LEVEL_0,
         borderRadius: Radius.XS
       }}
       onPress={() => {
@@ -484,7 +496,7 @@ const TagItem = ({
         style={{ flexShrink: 1 }}
         color={selected ? colors.primary.heading : colors.secondary.paragraph}
       >
-        {"#" + tag?.title}
+        {tag?.title}
       </Paragraph>
     </Pressable>
   );

@@ -24,7 +24,10 @@ import { useThemeColors } from "@notesnook/theme";
 import { diff } from "diffblazer";
 import React, { useEffect, useState } from "react";
 import { View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import {
+  SafeAreaView,
+  useSafeAreaInsets
+} from "react-native-safe-area-context";
 import { FontSizes } from "../../common/design/font";
 import { Radius, Spacing } from "../../common/design/spacing";
 import { db } from "../../common/database";
@@ -48,6 +51,7 @@ import { editorController } from "../editor/tiptap/utils";
 const NotePreview = (props: NavigationProps<"NotePreview">) => {
   const { note, session } = props.route.params;
   const { colors } = useThemeColors();
+  const insets = useSafeAreaInsets();
   const [locked, setLocked] = useState(false);
   const [content, setContent] = useState<
     Partial<NoteContent<boolean> & { title: string }> | undefined
@@ -282,7 +286,8 @@ const NotePreview = (props: NavigationProps<"NotePreview">) => {
       <View
         style={{
           paddingHorizontal: Spacing.LEVEL_3,
-          paddingVertical: Spacing.LEVEL_3,
+          paddingTop: Spacing.LEVEL_2,
+          paddingBottom: insets.bottom ? 0 : Spacing.LEVEL_2,
           gap: Spacing.LEVEL_2,
           marginTop: Spacing.LEVEL_1
         }}
