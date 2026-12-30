@@ -368,6 +368,7 @@ export const Properties = ({
                     notebooks={noteNotebooks}
                     close={close}
                     full={false}
+                    noteId={item.id}
                   />
                 </>
               ) : null}

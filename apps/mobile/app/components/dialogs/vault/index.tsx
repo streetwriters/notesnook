@@ -248,7 +248,7 @@ export const VaultDialog: React.FC = () => {
   }, [close]);
 
   const enrollFingerprint = useCallback(
-    async (password: string) => {
+    async (password: string, closeAfter = true) => {
       setLoading(true);
       try {
         await db.vault.unlock(password);
@@ -260,10 +260,12 @@ export const VaultDialog: React.FC = () => {
           type: "success",
           context: "global"
         });
-        close();
+        if (closeAfter) close();
       } catch (e) {
         formRef.current.setError("password", strings.passwordIncorrect());
         setLoading(false);
+        // The caller continues with its action afterwards, so let it bail.
+        if (!closeAfter) throw e;
       }
     },
     [close]
@@ -390,7 +392,7 @@ export const VaultDialog: React.FC = () => {
       const note = await db.vault.open(noteRef.current!.id, password);
       if (!note) throw new Error("Failed to unlock note.");
       if (biometricUnlock && !isBiometryEnrolled) {
-        await enrollFingerprint(password);
+        await enrollFingerprint(password, false);
       }
 
       const requestType = requestTypeRef.current;
@@ -749,6 +751,7 @@ export const VaultDialog: React.FC = () => {
               requestType === VaultRequestType.PermanentUnlock ||
               isGoToEditor ||
               isShareNote ||
+              requestType === VaultRequestType.CopyNote ||
               isDeleteNote ||
               isEnableFingerprint ||
               (isDeleteVault && isUserLoggedIn) ||

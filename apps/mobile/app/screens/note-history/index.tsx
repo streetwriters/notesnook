@@ -87,10 +87,10 @@ const HistoryItem = ({
             iconBackground={colors.secondary.background}
           />
           <AppIcon
-            name="chevron-right"
+            name="caret-right"
             iconFamily="notesnook"
             size={FontSizes.MD}
-            color={colors.secondary.icon}
+            color={colors.primary.icon}
           />
         </>
       )}

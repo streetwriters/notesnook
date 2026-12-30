@@ -25,13 +25,17 @@ import { FontSizes } from "../../common/design/font";
 import { Radius, Spacing } from "../../common/design/spacing";
 import NotebookScreen from "../../screens/notebook";
 import { presentSheet } from "../../services/event-manager";
+import Navigation from "../../services/navigation";
+import { AppFontSize } from "../../utils/size";
 import AppIcon from "../ui/AppIcon";
 import { Button } from "../ui/button";
+import { IconButton } from "../ui/icon-button";
 import { Pressable } from "../ui/pressable";
+import Heading from "../ui/typography/heading";
 import Paragraph from "../ui/typography/paragraph";
 import { strings } from "@notesnook/intl";
 
-export default function Notebooks({ notebooks, close, full }) {
+export default function Notebooks({ notebooks, close, full, noteId }) {
   const { colors } = useThemeColors();
 
   const navigateNotebook = async (id) => {
@@ -77,7 +81,7 @@ export default function Notebooks({ notebooks, close, full }) {
   return notebooks.length === 0 ? null : (
     <View
       style={{
-        gap: Spacing.LEVEL_1,
+        gap: full ? 0 : Spacing.LEVEL_1,
         ...(full
           ? {
               paddingHorizontal: Spacing.LEVEL_3,
@@ -86,6 +90,31 @@ export default function Notebooks({ notebooks, close, full }) {
           : undefined)
       }}
     >
+      {full ? (
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            paddingRight: Spacing.LEVEL_0_6,
+            marginBottom: Spacing.LEVEL_2
+          }}
+        >
+          <Heading fontSize="XL" lineHeight="120%" fontFamily="SEMI_BOLD">
+            {strings.notebooks()}
+          </Heading>
+          <IconButton
+            size={AppFontSize.md}
+            padding={Spacing.LEVEL_1}
+            name="plus"
+            onPress={() => {
+              Navigation.navigate("LinkNotebooks", { noteIds: [noteId] });
+              close();
+            }}
+          />
+        </View>
+      ) : null}
+
       {full ? notebooks.map(renderItem) : notebooks.slice(0, 1).map(renderItem)}
 
       {notebooks.length > 1 && !full ? (
@@ -112,6 +141,7 @@ export default function Notebooks({ notebooks, close, full }) {
                 <Notebooks
                   notebooks={notebooks}
                   full={true}
+                  noteId={noteId}
                   close={() => {
                     innerClose();
                     close();

@@ -22,7 +22,10 @@ import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
 import React, { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, FlatList, TextInput, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import {
+  SafeAreaView,
+  useSafeAreaInsets
+} from "react-native-safe-area-context";
 import { db } from "../../common/database";
 import { Button } from "../../components/ui/button";
 import { Radius, Spacing } from "../../common/design/spacing";
@@ -47,6 +50,7 @@ const useItemSelectionStore = createItemSelectionStore(true);
 
 export const MoveNotes = (props: NavigationProps<"MoveNotes">) => {
   const { colors } = useThemeColors();
+  const insets = useSafeAreaInsets();
   const currentNotebook = props.route.params.notebook;
   const inputRef = useRef<TextInput>(null);
   const [loading, setLoading] = useState(false);
@@ -212,7 +216,7 @@ export const MoveNotes = (props: NavigationProps<"MoveNotes">) => {
         style={{
           paddingHorizontal: Spacing.LEVEL_3,
           paddingTop: Spacing.LEVEL_2,
-          paddingBottom: Spacing.LEVEL_3,
+          paddingBottom: insets.bottom ? 0 : Spacing.LEVEL_2,
           borderTopWidth: 1,
           borderTopColor: colors.primary.separator
         }}

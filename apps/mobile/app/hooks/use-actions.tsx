@@ -487,8 +487,9 @@ export const useActions = ({
         item: item,
         title: strings.deleteNote(),
         description: strings.unlockToDelete(),
+        paragraph: strings.unlockToDelete(),
         buttonTitle: strings.delete(),
-        positiveButtonType: "errorShade"
+        positiveButtonType: "destructive"
       });
     } else {
       try {
