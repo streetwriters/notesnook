@@ -555,14 +555,14 @@ export const useActions = ({
       },
       {
         id: "mark-complete-reminder",
-        title: item.completedAt
-          ? "Mark as incomplete"
-          : strings.markAsCompleted(),
+        title: strings.complete(),
         icon: "check",
+        isToggle: true,
+        checked: !!item.completedAt,
         hidden: item.mode === "permanent",
         onPress: async () => {
-          close();
           await toggleReminderCompleted(item);
+          setItem((await db.reminders.reminder(item.id)) as Item);
         }
       }
     );
@@ -1304,9 +1304,11 @@ export const useActions = ({
     actions.push({
       id: "trash",
       title:
-        item.type !== "notebook" && item.type !== "note"
-          ? strings.doActions.delete.unknown(item.type, 1)
-          : strings.moveToTrash(),
+        item.type === "reminder"
+          ? strings.delete()
+          : item.type !== "notebook" && item.type !== "note"
+            ? strings.doActions.delete.unknown(item.type, 1)
+            : strings.moveToTrash(),
       icon: item.type === "reminder" ? "trash-outline" : "trash-simple",
       type: "error",
       onPress: deleteItem,

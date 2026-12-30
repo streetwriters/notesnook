@@ -95,9 +95,11 @@ export const Properties = ({
   });
   const editAction = actions.find(
     (action) =>
-      action.id === "edit-notebook" ||
-      action.id === "rename-tag" ||
-      action.id === "rename-color"
+      !action.hidden &&
+      (action.id === "edit-notebook" ||
+        action.id === "edit-reminder" ||
+        action.id === "rename-tag" ||
+        action.id === "rename-color")
   );
   useEffect(() => {
     async function getNotebooks() {

@@ -64,6 +64,7 @@ const BOTTOM_BAR_ITEMS: ActionId[] = [
 ];
 
 const PREFERENCE_ITEMS: ActionId[] = [
+  "mark-complete-reminder",
   "pin",
   "add-shortcut",
   "default-notebook",
@@ -77,7 +78,7 @@ const COLUMN_BAR_ITEMS: ActionId[] = [
   // "edit-notebook",
   "move-notes",
   "move-notebook",
-  "edit-reminder",
+  // "edit-reminder",
   "pin",
   "mark-complete-reminder",
   "default-notebook",
@@ -239,66 +240,71 @@ export const Items = ({
   const actionItems = [...buttons, ...columnItems];
 
   const renderPreferenceItem = React.useCallback(
-    (item: Action) => (
-      <Pressable
-        key={item.id}
-        onPress={item.onPress}
-        type={item.checked ? "shade" : "transparent"}
-        testID={"icon-" + item.id}
-        style={{
-          width: "48.5%",
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: Spacing.LEVEL_1,
-          paddingVertical: Spacing.LEVEL_2,
-          paddingHorizontal: Spacing.LEVEL_1,
-          borderRadius: Radius.XS,
-          borderWidth: 1,
-          borderColor: item.checked ? "transparent" : colors.primary.border,
-          opacity: item.locked ? 0.7 : 1
-        }}
-      >
-        <View
+    (item: Action) => {
+      // The reminder completion row only flips its switch.
+      const highlighted = item.checked && item.id !== "mark-complete-reminder";
+
+      return (
+        <Pressable
+          key={item.id}
+          onPress={item.onPress}
+          type={highlighted ? "shade" : "transparent"}
+          testID={"icon-" + item.id}
           style={{
+            width: "48.5%",
             flexDirection: "row",
             alignItems: "center",
+            justifyContent: "space-between",
             gap: Spacing.LEVEL_1,
-            flexShrink: 1
+            paddingVertical: Spacing.LEVEL_2,
+            paddingHorizontal: Spacing.LEVEL_1,
+            borderRadius: Radius.XS,
+            borderWidth: 1,
+            borderColor: highlighted ? "transparent" : colors.primary.border,
+            opacity: item.locked ? 0.7 : 1
           }}
         >
-          <AppIcon
-            name={item.icon}
-            iconFamily="notesnook"
-            allowFontScaling
-            size={AppFontSize.md}
-            color={item.checked ? colors.primary.icon : colors.secondary.icon}
-          />
-          <Paragraph
-            numberOfLines={1}
-            fontSize="XS"
-            fontFamily={item.checked ? "MEDIUM" : "REGULAR"}
-            color={
-              item.checked ? colors.primary.heading : colors.secondary.heading
-            }
-            style={{ flexShrink: 1 }}
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: Spacing.LEVEL_1,
+              flexShrink: 1
+            }}
           >
-            {item.title}
-          </Paragraph>
-        </View>
+            <AppIcon
+              name={item.icon}
+              iconFamily="notesnook"
+              allowFontScaling
+              size={AppFontSize.md}
+              color={highlighted ? colors.primary.icon : colors.secondary.icon}
+            />
+            <Paragraph
+              numberOfLines={1}
+              fontSize="XS"
+              fontFamily={highlighted ? "MEDIUM" : "REGULAR"}
+              color={
+                highlighted ? colors.primary.heading : colors.secondary.heading
+              }
+              style={{ flexShrink: 1 }}
+            >
+              {item.title}
+            </Paragraph>
+          </View>
 
-        <AppIcon
-          name={item.checked ? "toggle-on" : "toggle-off"}
-          iconFamily="notesnook"
-          size={16}
-          color={
-            item.checked
-              ? [colors.primary.accent, colors.primary.background]
-              : [colors.disabled.icon, colors.primary.background]
-          }
-        />
-      </Pressable>
-    ),
+          <AppIcon
+            name={item.checked ? "toggle-on" : "toggle-off"}
+            iconFamily="notesnook"
+            size={16}
+            color={
+              item.checked
+                ? [colors.primary.accent, colors.primary.background]
+                : [colors.disabled.icon, colors.primary.background]
+            }
+          />
+        </Pressable>
+      );
+    },
     [
       colors.disabled.icon,
       colors.primary.accent,
