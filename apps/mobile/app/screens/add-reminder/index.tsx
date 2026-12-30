@@ -216,7 +216,10 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
       mode,
       date,
       minDate:
-        mode === "date" && reminderMode === "once" ? new Date() : undefined,
+        reminderMode === "once" &&
+        (mode === "date" || dayjs(date).isSame(new Date(), "day"))
+          ? new Date()
+          : undefined,
       onConfirm: (selected) => handleConfirm(mode, selected),
       description:
         mode === "date"

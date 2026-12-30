@@ -18,7 +18,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
-import React, { useState } from "react";
+import dayjs from "dayjs";
+import React, { useEffect, useState } from "react";
 import { View, ViewStyle } from "react-native";
 import { Radius, Spacing } from "../../common/design/spacing";
 import { presentDialog } from "../dialog/functions";
@@ -62,6 +63,9 @@ export type PresentDateTimePickerOptions = Pick<
   onCancel?: () => void;
 };
 
+const atLeast = (value: Date, min?: Date) =>
+  min && dayjs(value).isBefore(min, "minute") ? new Date(min) : value;
+
 type Presentation = "dialog" | "sheet";
 
 type DateTimePickerContentProps = PresentDateTimePickerOptions & {
@@ -91,7 +95,17 @@ function DateTimePickerContent({
   close
 }: DateTimePickerContentProps) {
   const { colors } = useThemeColors();
-  const [selected, setSelected] = useState<Date>(date || new Date());
+  // The library ignores minDate in the time wheel. Correcting the value after
+  // it has been rendered makes the wheel scroll back.
+  const minTime = mode === "time" ? minDate : undefined;
+  const [selected, setSelected] = useState(() =>
+    atLeast(date || new Date(), minTime)
+  );
+
+  useEffect(() => {
+    const clamped = atLeast(selected, minTime);
+    if (clamped !== selected) setSelected(clamped);
+  }, [selected, minTime]);
 
   const containerStyle: ViewStyle =
     presentation === "dialog"
@@ -163,7 +177,7 @@ function DateTimePickerContent({
           mode={mode}
           date={selected}
           onChange={setSelected}
-          minDate={minDate}
+          minDate={minTime ? undefined : minDate}
           maxDate={maxDate}
           is24Hour={is24Hour}
           firstDayOfWeek={firstDayOfWeek}
