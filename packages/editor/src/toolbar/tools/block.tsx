@@ -52,6 +52,7 @@ export function InsertBlock(props: ToolProps) {
       image(editor, isMobile),
       attachment(editor),
       isMobile ? embedMobile(editor) : embedDesktop(editor),
+      drawing(editor),
       table(editor)
     ];
   }, [editor, isMobile]);
@@ -308,6 +309,15 @@ const embedDesktop = (editor: Editor): MenuItem => ({
       )
     });
   }
+});
+
+const drawing = (editor: Editor): MenuItem => ({
+  key: "drawing",
+  type: "button",
+  title: strings.drawing(),
+  icon: Icons.drawing,
+  isChecked: editor.isActive("drawing"),
+  onClick: () => editor.chain().focus().insertDrawing().run()
 });
 
 const attachment = (editor: Editor): MenuItem => ({

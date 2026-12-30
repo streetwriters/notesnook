@@ -45,6 +45,7 @@ import {
   mdiDeleteOutline,
   mdiDotsVertical,
   mdiDownloadOutline,
+  mdiDraw,
   mdiDrag,
   mdiEyeOutline,
   mdiFileTreeOutline,
@@ -256,6 +257,7 @@ export const Icons = {
   selectAllChecked: mdiCheckboxMultipleMarked,
   checkList: mdiCheckboxMarkedOutline,
   pin: mdiPinOutline,
+  drawing: mdiDraw,
   none: ""
 };
 
