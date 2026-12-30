@@ -25,7 +25,7 @@ import { hardNavigate, useQueryParams } from "../navigation";
 import {
   Coupon,
   Loading,
-  CheckCircle,
+  CheckCircleOutline,
   ArrowLeft,
   Cloud,
   ShieldCheck,
@@ -213,8 +213,7 @@ function Checkout() {
               sx={{
                 fontSize: "display",
                 color: "heading",
-                fontWeight: 600,
-                letterSpacing: "-0.88px"
+                fontWeight: 600
               }}
             >
               Notesnook
@@ -228,7 +227,7 @@ function Checkout() {
           sx={{
             flex: 1,
             justifyContent: "center",
-            my: "spacing9"
+            my: "spacing7"
           }}
         >
           <CheckoutSuccessCard
@@ -237,8 +236,10 @@ function Checkout() {
           />
         </Flex>
       ) : (
-        <Flex
+        <Box
           sx={{
+            display: "grid",
+            gridTemplateColumns: ["1fr", "1fr", "2fr 1.3fr"],
             flex: 1,
             px: "spacing13",
             gap: "spacing10"
@@ -246,19 +247,17 @@ function Checkout() {
         >
           <Flex
             sx={{
-              flex: 1,
               flexDirection: "column",
               gap: "spacing11",
               bg: "background",
               border: "1px solid var(--border-secondary)",
-              borderRadius: "radius4",
+              borderRadius: "radius6",
               boxShadow: "0px 4px 25px rgba(0,0,0,0.05)",
               p: "spacing7"
             }}
           >
             <Flex
               sx={{
-                justifyContent: "center",
                 alignItems: "center",
                 gap: "spacing7"
               }}
@@ -271,12 +270,12 @@ function Checkout() {
                 <>
                   <Flex
                     key={step}
-                    sx={{ alignItems: "center", gap: "spacing4" }}
+                    sx={{ flex: 1, alignItems: "center", gap: "spacing4" }}
                   >
                     <Flex
                       sx={{
                         bg:
-                          currentStep >= step
+                          currentStep === step
                             ? "accent"
                             : "background-secondary",
                         height: 24,
@@ -292,7 +291,7 @@ function Checkout() {
                           fontSize: "body",
                           fontWeight: 500,
                           color:
-                            currentStep >= step
+                            currentStep === step
                               ? "accentForeground"
                               : "heading-secondary",
                           textAlign: "center"
@@ -308,7 +307,7 @@ function Checkout() {
                             ? "heading"
                             : "paragraph-secondary",
                         fontSize: "body",
-                        fontWeight: 500
+                        fontWeight: currentStep === step ? 500 : 400
                       }}
                     >
                       {getCheckoutStepTitle(step)}
@@ -324,8 +323,8 @@ function Checkout() {
                     <Box
                       sx={{
                         display: ["none", "none", "block"],
-                        height: 2,
-                        width: 100,
+                        height: 1,
+                        width: 96,
                         bg: "separator"
                       }}
                     />
@@ -405,8 +404,6 @@ function Checkout() {
           <Flex
             sx={{
               display: ["none", "none", "flex"],
-              // width: "300px",
-              flexBasis: "30%",
               flexDirection: "column",
               justifyContent: "space-between",
               bg: "background"
@@ -414,7 +411,7 @@ function Checkout() {
           >
             <CheckoutSummary />
           </Flex>
-        </Flex>
+        </Box>
       )}
 
       {currentStep === CHECKOUT_STEP.COMPLETE ? null : (
@@ -697,7 +694,7 @@ function CheckoutSummary() {
           gap: "spacing8",
           bg: "background",
           border: "1px solid var(--border-secondary)",
-          borderRadius: "radius4",
+          borderRadius: "radius6",
           boxShadow: "0px 4px 25px rgba(0,0,0,0.05)",
           p: "spacing7"
         }}
@@ -780,7 +777,7 @@ function SummaryContent(props: SummaryContentProps) {
         sx={{
           flexDirection: "column",
           gap: "spacing7",
-          mt: "spacing11"
+          mt: "spacing6"
         }}
       >
         {FEATURE_HIGHLIGHTS.map((feature) => {
@@ -804,7 +801,7 @@ function SummaryContent(props: SummaryContentProps) {
                 {feature.title}
               </Text>
               {typeof caption === "boolean" || caption === "infinity" ? (
-                <CheckCircle size={20} color="accent" />
+                <CheckCircleOutline size={20} color="accent" />
               ) : (
                 <Text
                   sx={{
