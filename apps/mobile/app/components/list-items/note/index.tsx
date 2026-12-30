@@ -465,7 +465,9 @@ const NoteItem = ({
               }}
             >
               <AppIcon
-                color={colors.secondary.icon}
+                color={
+                  isTrash ? colors.disabled.paragraph : colors.secondary.icon
+                }
                 size={FontSizes.XS}
                 style={{
                   marginTop: 1
@@ -475,7 +477,9 @@ const NoteItem = ({
               />
               <Paragraph
                 style={{
-                  color: colors.secondary.paragraph
+                  color: isTrash
+                    ? colors.disabled.paragraph
+                    : colors.secondary.paragraph
                 }}
                 fontSize="XS"
               >

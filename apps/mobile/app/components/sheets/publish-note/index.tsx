@@ -110,7 +110,7 @@ const OptionRow = ({
         <Paragraph
           fontSize="XS"
           lineHeight="120%"
-          color={colors.secondary.paragraph}
+          color={colors.primary.paragraph}
         >
           {description}
         </Paragraph>
@@ -272,11 +272,8 @@ const PublishNoteSheet = ({
     presentDialog({
       title: strings.unpublish() + "?",
       paragraph: strings.unpublishNoteConfirm(),
-      icon: "warning-circle",
-      iconFamily: "notesnook",
-      iconType: "error",
-      centered: true,
       positiveText: strings.yes(),
+      negativeText: strings.cancel(),
       positivePress: unpublishNote,
       context: "local"
     });
@@ -311,7 +308,7 @@ const PublishNoteSheet = ({
         width: "100%",
         alignSelf: "center",
         paddingHorizontal: Spacing.LEVEL_2,
-        paddingVertical: Spacing.LEVEL_3,
+        paddingBottom: Spacing.LEVEL_3,
         gap: Spacing.LEVEL_3
       }}
     >
@@ -342,7 +339,10 @@ const PublishNoteSheet = ({
             width: "100%"
           }}
         >
-          <ActivityIndicator size={25} color={colors.primary.accent} />
+          <ActivityIndicator
+            size={FontSizes.MD}
+            color={colors.primary.accent}
+          />
           <Paragraph
             fontSize="SM"
             color={colors.primary.paragraph}
@@ -389,7 +389,7 @@ const PublishNoteSheet = ({
                 <Paragraph
                   fontSize="SM"
                   numberOfLines={1}
-                  color={colors.secondary.paragraph}
+                  color={colors.primary.paragraph}
                   onPress={async () => {
                     try {
                       await openLinkInBrowser(publishUrl);
@@ -430,7 +430,7 @@ const PublishNoteSheet = ({
 
           <View
             style={{
-              gap: Spacing.LEVEL_2
+              gap: Spacing.LEVEL_3
             }}
           >
             <FormInput
@@ -505,7 +505,7 @@ const PublishNoteSheet = ({
         </>
       )}
 
-      <View style={{ gap: Spacing.LEVEL_2 }}>
+      <View style={{ gap: Spacing.LEVEL_2, marginTop: Spacing.LEVEL_0 }}>
         {publishing || monographData.loading ? null : (
           <View
             style={{

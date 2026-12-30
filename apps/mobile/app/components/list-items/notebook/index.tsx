@@ -62,7 +62,8 @@ export const NotebookItem = ({
       <View
         style={{
           flexGrow: 1,
-          flexShrink: 1
+          flexShrink: 1,
+          gap: isTrash ? Spacing.LEVEL_1 : undefined
         }}
       >
         {compactMode ? (
@@ -80,14 +81,14 @@ export const NotebookItem = ({
             style={{
               flexDirection: "row",
               alignItems: "center",
-              gap: Spacing.LEVEL_0_6
+              gap: Spacing.LEVEL_1
             }}
           >
             {isTrash ? (
               <AppIcon
                 color={colors.secondary.icon}
                 size={AppFontSize.md}
-                name="notebook"
+                name="book"
                 iconFamily="notesnook"
               />
             ) : null}
@@ -122,7 +123,8 @@ export const NotebookItem = ({
               flexDirection: "row",
               justifyContent: "flex-start",
               alignItems: "center",
-              marginTop: Spacing.LEVEL_0_6,
+              // the column gap makes up the rest of the 12px above the trash footer
+              marginTop: isTrash ? Spacing.LEVEL_0 : Spacing.LEVEL_0_6,
               height: AppFontSize.md + 2
             }}
           >
@@ -143,13 +145,13 @@ export const NotebookItem = ({
                   }}
                 >
                   <AppIcon
-                    color={colors.secondary.icon}
+                    color={colors.disabled.paragraph}
                     size={AppFontSize.xs}
                     name="trash-alt"
                     iconFamily="notesnook"
                   />
                   <Paragraph
-                    color={colors.secondary.paragraph}
+                    color={colors.disabled.paragraph}
                     size={AppFontSize.xs}
                   >
                     {strings.deletedOn(
@@ -200,7 +202,8 @@ export const NotebookItem = ({
       <View
         style={{
           flexDirection: "row",
-          alignItems: "center"
+          alignItems: "center",
+          alignSelf: isTrash ? "flex-start" : undefined
         }}
       >
         {compactMode && !isTrash ? (
@@ -235,17 +238,19 @@ export const NotebookItem = ({
           </>
         ) : (
           <IconButton
-            color={colors.primary.heading}
-            name="dots-horizontal"
+            color={isTrash ? colors.secondary.icon : colors.primary.heading}
+            name={isTrash ? "dots-three" : "dots-horizontal"}
+            iconFamily={isTrash ? "notesnook" : undefined}
             testID={notesnook.ids.notebook.menu}
             size={AppFontSize.xl}
             onPress={() => Properties.present(item)}
             style={{
               justifyContent: "center",
-              height: 35,
-              width: 35,
+              height: isTrash ? undefined : 35,
+              width: isTrash ? undefined : 35,
               borderRadius: 100,
-              alignItems: "center"
+              alignItems: "center",
+              transform: isTrash ? [{ rotate: "90deg" }] : undefined
             }}
           />
         )}
