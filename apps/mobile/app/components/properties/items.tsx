@@ -319,35 +319,35 @@ export const Items = ({
 
   const renderTopBarItem = React.useCallback(
     (item: Action) => {
+      const onPress = () => {
+        item.onPress();
+        setImmediate(() => {
+          const currentValue = topBarSorting.current[item.id] || 0;
+          topBarSorting.current = {
+            ...topBarSorting.current,
+            [item.id]: currentValue + 1
+          };
+        });
+      };
       return (
-        <Pressable
-          onPress={() => {
-            item.onPress();
-            setImmediate(() => {
-              const currentValue = topBarSorting.current[item.id] || 0;
-              topBarSorting.current = {
-                ...topBarSorting.current,
-                [item.id]: currentValue + 1
-              };
-            });
-          }}
+        <View
           key={item.id}
-          testID={"icon-" + item.id}
           style={{
             width: columnItemWidth - 10,
             alignSelf: "flex-start",
             gap: Spacing.LEVEL_0_6
           }}
         >
-          <View
+          <Pressable
+            onPress={onPress}
+            type={item.checked ? "shade-plain" : "secondary-simple"}
+            testID={"icon-" + item.id}
             style={{
               height: columnItemWidth / 2,
               width: 65,
+              alignSelf: "flex-start",
               justifyContent: "center",
               alignItems: "center",
-              backgroundColor: item.checked
-                ? colors.primary.shade
-                : colors.secondary.background,
               borderRadius: Radius.XS,
               overflow: "hidden",
               paddingVertical: Spacing.LEVEL_2,
@@ -389,9 +389,11 @@ export const Items = ({
                 />
               </View>
             ) : null}
-          </View>
+          </Pressable>
 
           <Paragraph
+            onPress={onPress}
+            suppressHighlighting
             textBreakStrategy="simple"
             fontSize="XXS"
             fontFamily="MEDIUM"
@@ -404,7 +406,7 @@ export const Items = ({
           >
             {item.title}
           </Paragraph>
-        </Pressable>
+        </View>
       );
     },
     [
