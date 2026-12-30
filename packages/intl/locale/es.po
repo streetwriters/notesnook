@@ -1967,7 +1967,7 @@ msgid "Change profile picture"
 msgstr "Cambiar la foto de perfil"
 
 #: src/strings.ts:3527
-msgid "Change profile picture, full name and email"
+msgid "Change profile picture and full name"
 msgstr ""
 
 #: src/strings.ts:2124
