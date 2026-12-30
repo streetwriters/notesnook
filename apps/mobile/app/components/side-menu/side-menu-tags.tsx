@@ -392,6 +392,7 @@ export const SideMenuTags = () => {
               <TextInput
                 placeholder={strings.filterTags()}
                 style={{
+                  flex: 1,
                   fontFamily: "Inter-Regular",
                   fontSize: AppFontSize.sm,
                   color: colors.primary.paragraph,
