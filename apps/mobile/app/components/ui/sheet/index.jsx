@@ -19,15 +19,16 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { ScopedThemeProvider, useThemeColors } from "@notesnook/theme";
 import React, { useEffect, useRef } from "react";
-import { Platform, View } from "react-native";
+import { Platform } from "react-native";
 import ActionSheet from "react-native-actions-sheet";
 import useGlobalSafeAreaInsets from "../../../hooks/use-global-safe-area-insets";
 import { useSettingStore } from "../../../stores/use-setting-store";
 import { useUserStore } from "../../../stores/use-user-store";
-import { getContainerBorder } from "../../../utils/colors";
 import { NotesnookModule } from "../../../utils/notesnook-module";
 import { Toast } from "../../toast";
 import { useReduceMotion } from "../../../hooks/use-reduce-motion";
+import { Radius, Spacing } from "../../../common/design/spacing";
+
 /**
  *
  * @param {any} param0
@@ -42,7 +43,7 @@ const SheetWrapper = ({
   closeOnTouchBackdrop = true,
   onHasReachedTop,
   overlay,
-  overlayOpacity = 0.7,
+  overlayOpacity = 1,
   enableGesturesInScrollView = false,
   bottomPadding = true,
   keyboardHandlerDisabled
@@ -71,13 +72,16 @@ const SheetWrapper = ({
       width: largeTablet || smallTablet ? width : "100%",
       backgroundColor: colors.primary.background,
       zIndex: 10,
-      borderTopRightRadius: 15,
-      borderTopLeftRadius: 15,
+      borderTopRightRadius: Radius.LG,
+      paddingTop: Spacing.LEVEL_3,
+      borderTopLeftRadius: Radius.LG,
       alignSelf: "center",
       borderBottomRightRadius: 0,
       borderBottomLeftRadius: 0,
-      ...getContainerBorder(colors.primary.border, 0.5),
-      borderBottomWidth: 0,
+      shadowColor: "#272727",
+      shadowOffset: { width: 0, height: 5 },
+      shadowOpacity: 0.1,
+      shadowRadius: 10,
       paddingBottom:
         Platform.OS === "android" && !bottomInsets
           ? isGestureNavigationEnabled
@@ -90,7 +94,6 @@ const SheetWrapper = ({
     smallTablet,
     width,
     colors.primary.background,
-    colors.primary.border,
     bottomInsets,
     isGestureNavigationEnabled
   ]);
@@ -134,7 +137,10 @@ const SheetWrapper = ({
         }}
         indicatorStyle={{
           width: 100,
-          backgroundColor: colors.secondary.background
+          height: 5,
+          backgroundColor: colors.primary.separator,
+          marginBottom: Spacing.LEVEL_3,
+          marginTop: 0
         }}
         statusBarTranslucent
         drawUnderStatusBar={true}
@@ -146,7 +152,7 @@ const SheetWrapper = ({
           keyboardHandlerDisabled ? false : sheetKeyboardHandler
         }
         closeOnPressBack={closeOnTouchBackdrop}
-        indicatorColor={colors.secondary.background}
+        indicatorColor={colors.primary.separator}
         onOpen={_onOpen}
         enableGesturesInScrollView={enableGesturesInScrollView}
         defaultOverlayOpacity={overlayOpacity}
@@ -160,14 +166,6 @@ const SheetWrapper = ({
         onClose={_onClose}
       >
         {children}
-
-        {bottomPadding ? (
-          <View
-            style={{
-              height: Platform.OS === "android" ? bottomInsets : 10
-            }}
-          />
-        ) : null}
       </ActionSheet>
     </ScopedThemeProvider>
   );

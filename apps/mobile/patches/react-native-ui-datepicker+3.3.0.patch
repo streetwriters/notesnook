@@ -1,0 +1,314 @@
+diff --git a/node_modules/react-native-ui-datepicker/lib/commonjs/components/header/prev-button.js b/node_modules/react-native-ui-datepicker/lib/commonjs/components/header/prev-button.js
+index 68abb02..00e32c2 100644
+--- a/node_modules/react-native-ui-datepicker/lib/commonjs/components/header/prev-button.js
++++ b/node_modules/react-native-ui-datepicker/lib/commonjs/components/header/prev-button.js
+@@ -9,6 +9,7 @@ var _reactNative = require("react-native");
+ var _calendarContext = require("../../calendar-context");
+ var _utils = require("../../utils");
+ var _lodash = require("lodash");
++var _dayjs = require("dayjs");
+ var _theme = require("../../theme");
+ function _getRequireWildcardCache(e) { if ("function" != typeof WeakMap) return null; var r = new WeakMap(), t = new WeakMap(); return (_getRequireWildcardCache = function (e) { return e ? t : r; })(e); }
+ function _interopRequireWildcard(e, r) { if (!r && e && e.__esModule) return e; if (null === e || "object" != typeof e && "function" != typeof e) return { default: e }; var t = _getRequireWildcardCache(r); if (t && t.has(e)) return t.get(e); var n = { __proto__: null }, a = Object.defineProperty && Object.getOwnPropertyDescriptor; for (var u in e) if ("default" !== u && {}.hasOwnProperty.call(e, u)) { var i = a ? Object.getOwnPropertyDescriptor(e, u) : null; i && (i.get || i.set) ? Object.defineProperty(n, u, i) : n[u] = e[u]; } return n.default = e, t && t.set(e, n), n; }
+@@ -21,6 +22,8 @@ const PrevButton = ({
+ }) => {
+   const {
+     currentYear,
++    currentDate,
++    minDate,
+     calendarView,
+     onChangeMonth,
+     onChangeYear,
+@@ -42,19 +45,22 @@ const PrevButton = ({
+         return {};
+     }
+   }, [calendarView, currentYear, onChangeMonth, onChangeYear]);
++  const isAtMinDate = !!minDate && (calendarView === 'day' && !(0, _dayjs)(currentDate).isAfter(minDate, 'month') || calendarView === 'month' && currentYear <= (0, _dayjs)(minDate).year());
+   const iconStyle = (0, _react.useMemo)(() => ({
+     ...defaultStyles.icon,
+     tintColor: _theme.COLORS[theme].foreground,
+     ...imageStyle
+   }), [imageStyle, theme, defaultStyles.icon]);
+   return /*#__PURE__*/_react.default.createElement(_reactNative.Pressable, {
+-    disabled: calendarView === 'time',
++    disabled: calendarView === 'time' || isAtMinDate,
+     onPress: onPress,
+     testID: "btn-prev",
+     accessibilityRole: "button",
+     accessibilityLabel: "Prev"
+   }, /*#__PURE__*/_react.default.createElement(_reactNative.View, {
+-    style: [defaultStyles.iconContainer, defaultStyles.prev, style],
++    style: [defaultStyles.iconContainer, defaultStyles.prev, style, isAtMinDate && {
++      opacity: 0.3
++    }],
+     className: className
+   }, components.IconPrev || /*#__PURE__*/_react.default.createElement(_reactNative.Image, {
+     source: arrow_left,
+diff --git a/node_modules/react-native-ui-datepicker/lib/commonjs/components/time-picker/wheel-picker/wheel-picker.js b/node_modules/react-native-ui-datepicker/lib/commonjs/components/time-picker/wheel-picker/wheel-picker.js
+index 0140365..abecca4 100644
+--- a/node_modules/react-native-ui-datepicker/lib/commonjs/components/time-picker/wheel-picker/wheel-picker.js
++++ b/node_modules/react-native-ui-datepicker/lib/commonjs/components/time-picker/wheel-picker/wheel-picker.js
+@@ -32,6 +32,7 @@ const WheelPicker = ({
+   flatListProps = {}
+ }) => {
+   const momentumStarted = (0, _react.useRef)(false);
++  const isUserScrolling = (0, _react.useRef)(false);
+   const selectedIndex = options.findIndex(item => item.value === value);
+   const flatListRef = (0, _react.useRef)(null);
+   const [scrollY] = (0, _react.useState)(new _reactNative.Animated.Value(selectedIndex * itemHeight));
+@@ -58,11 +59,21 @@ const WheelPicker = ({
+       onChange(((_options$index = options[index]) === null || _options$index === void 0 ? void 0 : _options$index.value) || 0);
+     }
+   };
++  const handleScrollBeginDrag = () => {
++    isUserScrolling.current = true;
++  };
+   const handleMomentumScrollBegin = () => {
+     momentumStarted.current = true;
+   };
+   const handleMomentumScrollEnd = event => {
+     momentumStarted.current = false;
++    // Ignore momentum that wasn't started by a user drag (e.g. the FlatList
++    // settling onto initialScrollIndex on mount, or the scrollToIndex sync
++    // effect) — otherwise it can spuriously reset the value.
++    if (!isUserScrolling.current) {
++      return;
++    }
++    isUserScrolling.current = false;
+     handleScrollEnd(event);
+   };
+   const handleScrollEndDrag = event => {
+@@ -75,6 +86,7 @@ const WheelPicker = ({
+       // If momentum scroll hasn't started within the timeout,
+       // then it was a slow scroll that won't trigger momentum
+       if (!momentumStarted.current && offsetY !== undefined) {
++        isUserScrolling.current = false;
+         // Create a synthetic event with just the data we need
+         const syntheticEvent = {
+           nativeEvent: {
+@@ -130,6 +142,7 @@ const WheelPicker = ({
+     }], {
+       useNativeDriver: true
+     }),
++    onScrollBeginDrag: handleScrollBeginDrag,
+     onScrollEndDrag: handleScrollEndDrag,
+     onMomentumScrollBegin: handleMomentumScrollBegin,
+     onMomentumScrollEnd: handleMomentumScrollEnd,
+diff --git a/node_modules/react-native-ui-datepicker/lib/module/components/header/prev-button.js b/node_modules/react-native-ui-datepicker/lib/module/components/header/prev-button.js
+index 6877602..fad3e2e 100644
+--- a/node_modules/react-native-ui-datepicker/lib/module/components/header/prev-button.js
++++ b/node_modules/react-native-ui-datepicker/lib/module/components/header/prev-button.js
+@@ -3,6 +3,7 @@ import { Image, Pressable, StyleSheet, useColorScheme, View } from 'react-native
+ import { useCalendarContext } from '../../calendar-context';
+ import { YEAR_PAGE_SIZE } from '../../utils';
+ import { isEqual } from 'lodash';
++import dayjs from 'dayjs';
+ import { COLORS } from '../../theme';
+ const arrow_left = require('../../assets/images/arrow_left.png');
+ const PrevButton = ({
+@@ -13,6 +14,8 @@ const PrevButton = ({
+ }) => {
+   const {
+     currentYear,
++    currentDate,
++    minDate,
+     calendarView,
+     onChangeMonth,
+     onChangeYear,
+@@ -34,19 +37,22 @@ const PrevButton = ({
+         return {};
+     }
+   }, [calendarView, currentYear, onChangeMonth, onChangeYear]);
++  const isAtMinDate = !!minDate && (calendarView === 'day' && !(0, dayjs)(currentDate).isAfter(minDate, 'month') || calendarView === 'month' && currentYear <= (0, dayjs)(minDate).year());
+   const iconStyle = useMemo(() => ({
+     ...defaultStyles.icon,
+     tintColor: COLORS[theme].foreground,
+     ...imageStyle
+   }), [imageStyle, theme, defaultStyles.icon]);
+   return /*#__PURE__*/React.createElement(Pressable, {
+-    disabled: calendarView === 'time',
++    disabled: calendarView === 'time' || isAtMinDate,
+     onPress: onPress,
+     testID: "btn-prev",
+     accessibilityRole: "button",
+     accessibilityLabel: "Prev"
+   }, /*#__PURE__*/React.createElement(View, {
+-    style: [defaultStyles.iconContainer, defaultStyles.prev, style],
++    style: [defaultStyles.iconContainer, defaultStyles.prev, style, isAtMinDate && {
++      opacity: 0.3
++    }],
+     className: className
+   }, components.IconPrev || /*#__PURE__*/React.createElement(Image, {
+     source: arrow_left,
+diff --git a/node_modules/react-native-ui-datepicker/lib/module/components/time-picker/wheel-picker/wheel-picker.js b/node_modules/react-native-ui-datepicker/lib/module/components/time-picker/wheel-picker/wheel-picker.js
+index 1c11309..8bd4ee8 100644
+--- a/node_modules/react-native-ui-datepicker/lib/module/components/time-picker/wheel-picker/wheel-picker.js
++++ b/node_modules/react-native-ui-datepicker/lib/module/components/time-picker/wheel-picker/wheel-picker.js
+@@ -23,6 +23,7 @@ const WheelPicker = ({
+   flatListProps = {}
+ }) => {
+   const momentumStarted = useRef(false);
++  const isUserScrolling = useRef(false);
+   const selectedIndex = options.findIndex(item => item.value === value);
+   const flatListRef = useRef(null);
+   const [scrollY] = useState(new Animated.Value(selectedIndex * itemHeight));
+@@ -49,11 +50,21 @@ const WheelPicker = ({
+       onChange(((_options$index = options[index]) === null || _options$index === void 0 ? void 0 : _options$index.value) || 0);
+     }
+   };
++  const handleScrollBeginDrag = () => {
++    isUserScrolling.current = true;
++  };
+   const handleMomentumScrollBegin = () => {
+     momentumStarted.current = true;
+   };
+   const handleMomentumScrollEnd = event => {
+     momentumStarted.current = false;
++    // Ignore momentum that wasn't started by a user drag (e.g. the FlatList
++    // settling onto initialScrollIndex on mount, or the scrollToIndex sync
++    // effect) — otherwise it can spuriously reset the value.
++    if (!isUserScrolling.current) {
++      return;
++    }
++    isUserScrolling.current = false;
+     handleScrollEnd(event);
+   };
+   const handleScrollEndDrag = event => {
+@@ -66,6 +77,7 @@ const WheelPicker = ({
+       // If momentum scroll hasn't started within the timeout,
+       // then it was a slow scroll that won't trigger momentum
+       if (!momentumStarted.current && offsetY !== undefined) {
++        isUserScrolling.current = false;
+         // Create a synthetic event with just the data we need
+         const syntheticEvent = {
+           nativeEvent: {
+@@ -121,6 +133,7 @@ const WheelPicker = ({
+     }], {
+       useNativeDriver: true
+     }),
++    onScrollBeginDrag: handleScrollBeginDrag,
+     onScrollEndDrag: handleScrollEndDrag,
+     onMomentumScrollBegin: handleMomentumScrollBegin,
+     onMomentumScrollEnd: handleMomentumScrollEnd,
+diff --git a/node_modules/react-native-ui-datepicker/src/components/header/prev-button.tsx b/node_modules/react-native-ui-datepicker/src/components/header/prev-button.tsx
+index 34475ac..117f237 100644
+--- a/node_modules/react-native-ui-datepicker/src/components/header/prev-button.tsx
++++ b/node_modules/react-native-ui-datepicker/src/components/header/prev-button.tsx
+@@ -12,6 +12,7 @@ import { YEAR_PAGE_SIZE } from '../../utils';
+ import { ClassNames, Styles } from '../../types';
+ import { UI } from '../../ui';
+ import { isEqual } from 'lodash';
++import dayjs from 'dayjs';
+ import { COLORS } from '../../theme';
+ 
+ const arrow_left = require('../../assets/images/arrow_left.png');
+@@ -31,6 +32,8 @@ const PrevButton = ({
+ }: PrevButtonProps) => {
+   const {
+     currentYear,
++    currentDate,
++    minDate,
+     calendarView,
+     onChangeMonth,
+     onChangeYear,
+@@ -55,6 +58,12 @@ const PrevButton = ({
+     }
+   }, [calendarView, currentYear, onChangeMonth, onChangeYear]);
+ 
++  const isAtMinDate =
++    !!minDate &&
++    ((calendarView === 'day' &&
++      !dayjs(currentDate).isAfter(minDate, 'month')) ||
++      (calendarView === 'month' && currentYear <= dayjs(minDate).year()));
++
+   const iconStyle: ImageStyle = useMemo(
+     () => ({
+       ...defaultStyles.icon,
+@@ -66,14 +75,19 @@ const PrevButton = ({
+ 
+   return (
+     <Pressable
+-      disabled={calendarView === 'time'}
++      disabled={calendarView === 'time' || isAtMinDate}
+       onPress={onPress}
+       testID="btn-prev"
+       accessibilityRole="button"
+       accessibilityLabel="Prev"
+     >
+       <View
+-        style={[defaultStyles.iconContainer, defaultStyles.prev, style]}
++        style={[
++          defaultStyles.iconContainer,
++          defaultStyles.prev,
++          style,
++          isAtMinDate && { opacity: 0.3 },
++        ]}
+         className={className}
+       >
+         {components.IconPrev || (
+diff --git a/node_modules/react-native-ui-datepicker/src/components/time-picker/wheel-picker/wheel-picker.tsx b/node_modules/react-native-ui-datepicker/src/components/time-picker/wheel-picker/wheel-picker.tsx
+index a694882..a199982 100644
+--- a/node_modules/react-native-ui-datepicker/src/components/time-picker/wheel-picker/wheel-picker.tsx
++++ b/node_modules/react-native-ui-datepicker/src/components/time-picker/wheel-picker/wheel-picker.tsx
+@@ -56,6 +56,13 @@ const WheelPicker: React.FC<Props> = ({
+   flatListProps = {},
+ }) => {
+   const momentumStarted = useRef(false);
++  // Tracks whether the current scroll was initiated by the user dragging.
++  // Programmatic scrolls (initialScrollIndex settle on mount, and the
++  // scrollToIndex sync effect below) never fire onScrollBeginDrag, so this
++  // flag lets us ignore the scroll-end events they emit — those transient
++  // events can report contentOffset.y ≈ 0 and would otherwise snap the value
++  // to 0 (e.g. resetting the time to 00:00 when switching to the time view).
++  const isUserScrolling = useRef(false);
+   const selectedIndex = options.findIndex((item) => item.value === value);
+ 
+   const flatListRef = useRef<FlatList>(null);
+@@ -98,6 +105,10 @@ const WheelPicker: React.FC<Props> = ({
+     }
+   };
+ 
++  const handleScrollBeginDrag = () => {
++    isUserScrolling.current = true;
++  };
++
+   const handleMomentumScrollBegin = () => {
+     momentumStarted.current = true;
+   };
+@@ -106,12 +117,20 @@ const WheelPicker: React.FC<Props> = ({
+     event: NativeSyntheticEvent<NativeScrollEvent>
+   ) => {
+     momentumStarted.current = false;
++    // Ignore momentum that wasn't started by a user drag (e.g. the FlatList
++    // settling onto initialScrollIndex on mount, or the scrollToIndex sync
++    // effect) — otherwise it can spuriously reset the value.
++    if (!isUserScrolling.current) {
++      return;
++    }
++    isUserScrolling.current = false;
+     handleScrollEnd(event);
+   };
+ 
+   const handleScrollEndDrag = (
+     event: NativeSyntheticEvent<NativeScrollEvent>
+   ) => {
++    // A drag-end only ever comes from real user interaction.
+     // Capture the offset value immediately
+     const offsetY = event.nativeEvent.contentOffset?.y;
+ 
+@@ -120,6 +139,7 @@ const WheelPicker: React.FC<Props> = ({
+       // If momentum scroll hasn't started within the timeout,
+       // then it was a slow scroll that won't trigger momentum
+       if (!momentumStarted.current && offsetY !== undefined) {
++        isUserScrolling.current = false;
+         // Create a synthetic event with just the data we need
+         const syntheticEvent = {
+           nativeEvent: {
+@@ -178,6 +198,7 @@ const WheelPicker: React.FC<Props> = ({
+           [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+           { useNativeDriver: true }
+         )}
++        onScrollBeginDrag={handleScrollBeginDrag}
+         onScrollEndDrag={handleScrollEndDrag}
+         onMomentumScrollBegin={handleMomentumScrollBegin}
+         onMomentumScrollEnd={handleMomentumScrollEnd}

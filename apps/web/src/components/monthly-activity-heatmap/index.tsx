@@ -126,7 +126,7 @@ export function MonthlyActivityHeatmap({
 
               <Text
                 sx={{
-                  fontSize: "11px",
+                  fontSize: "caption",
                   color: "paragraph-secondary",
                   fontWeight: "normal",
                   transition: "all 0.3s ease"

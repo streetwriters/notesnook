@@ -16,13 +16,13 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+import { Spacing } from "../../../common/design/spacing";
 import React from "react";
 import { HighlightedResult } from "@notesnook/core";
 import { View } from "react-native";
 import { Pressable } from "../../ui/pressable";
 import Paragraph from "../../ui/typography/paragraph";
 import { useThemeColors } from "@notesnook/theme";
-import { DefaultAppStyles } from "../../../utils/styles";
 import Heading from "../../ui/typography/heading";
 import { AppFontSize } from "../../../utils/size";
 import { Properties } from "../../properties";
@@ -65,8 +65,8 @@ export const SearchResult = (props: SearchResultProps) => {
       style={{
         alignSelf: "flex-start",
         alignItems: "flex-start",
-        paddingHorizontal: DefaultAppStyles.GAP,
-        paddingVertical: DefaultAppStyles.GAP_VERTICAL_SMALL,
+        paddingHorizontal: Spacing.LEVEL_3,
+        paddingVertical: Spacing.LEVEL_0_6,
         width: "100%"
       }}
     >
@@ -80,6 +80,7 @@ export const SearchResult = (props: SearchResultProps) => {
         }}
         onLongPress={async () => {
           const note = await db.notes.note(props.item.id);
+          if (!note) return;
           Properties.present(note);
         }}
         onPress={async () => openNote()}
@@ -88,7 +89,7 @@ export const SearchResult = (props: SearchResultProps) => {
           style={{
             flexDirection: "row",
             alignItems: "center",
-            gap: DefaultAppStyles.GAP_SMALL / 2,
+            gap: Spacing.LEVEL_1 / 2,
             flexShrink: 1
           }}
         >
@@ -142,7 +143,7 @@ export const SearchResult = (props: SearchResultProps) => {
             style={{
               alignSelf: "flex-start",
               alignItems: "flex-start",
-              paddingVertical: DefaultAppStyles.GAP_VERTICAL_SMALL,
+              paddingVertical: Spacing.LEVEL_0_6,
               borderColor: colors.primary.border,
               borderWidth: 0,
               borderRadius: 0,
@@ -152,6 +153,7 @@ export const SearchResult = (props: SearchResultProps) => {
             }}
             onLongPress={async () => {
               const note = await db.notes.note(props.item.id);
+              if (!note) return;
               Properties.present(note);
             }}
             onPress={() => {

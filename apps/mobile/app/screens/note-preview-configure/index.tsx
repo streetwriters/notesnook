@@ -16,6 +16,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+import { Spacing } from "../../common/design/spacing";
 import { Note, VirtualizedGrouping } from "@notesnook/core";
 import { useThemeColors } from "@notesnook/theme";
 import React, { useEffect, useState } from "react";
@@ -29,7 +30,6 @@ import { useDBItem } from "../../hooks/use-db-item";
 import useGlobalSafeAreaInsets from "../../hooks/use-global-safe-area-insets";
 import { useSettingStore } from "../../stores/use-setting-store";
 import { NotesnookModule } from "../../utils/notesnook-module";
-import { DefaultAppStyles } from "../../utils/styles";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const NoteItem = (props: {
@@ -58,7 +58,7 @@ const NoteItem = (props: {
         borderBottomWidth: 1,
         borderBottomColor: colors.primary.border,
         justifyContent: "center",
-        paddingVertical: DefaultAppStyles.GAP_VERTICAL,
+        paddingVertical: Spacing.LEVEL_2,
         minHeight: 45
       }}
     >
@@ -66,7 +66,7 @@ const NoteItem = (props: {
         <View
           style={{
             flexDirection: "row",
-            paddingHorizontal: DefaultAppStyles.GAP
+            paddingHorizontal: Spacing.LEVEL_3
           }}
         >
           <View
@@ -129,7 +129,7 @@ export const NotePreviewConfigure = () => {
 
       <View
         style={{
-          paddingHorizontal: DefaultAppStyles.GAP,
+          paddingHorizontal: Spacing.LEVEL_3,
           paddingTop: 6
         }}
       >

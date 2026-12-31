@@ -17,13 +17,13 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { Spacing } from "../../common/design/spacing";
 import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
 import React from "react";
 import { useUserStore } from "../../stores/use-user-store";
 import { openLinkInBrowser } from "../../utils/functions";
 import { AppFontSize } from "../../utils/size";
-import { DefaultAppStyles } from "../../utils/styles";
 import { sleep } from "../../utils/time";
 import { Button } from "../ui/button";
 export const Synced = ({ item, close }) => {
@@ -38,8 +38,8 @@ export const Synced = ({ item, close }) => {
         justifyContent: "flex-start",
         alignSelf: "flex-start",
         height: "auto",
-        padding: DefaultAppStyles.GAP_VERTICAL_SMALL,
-        paddingHorizontal: DefaultAppStyles.GAP_SMALL
+        padding: Spacing.LEVEL_0_6,
+        paddingHorizontal: Spacing.LEVEL_1
       }}
       fontSize={AppFontSize.xxxs}
       iconSize={AppFontSize.xs}

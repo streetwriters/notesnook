@@ -16,12 +16,12 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+import { Spacing } from "../../../common/design/spacing";
 import { useThemeColors } from "@notesnook/theme";
 import React from "react";
 import { ViewStyle } from "react-native";
 import { AppFontSize } from "../../../utils/size";
 import Paragraph from "../typography/paragraph";
-import { DefaultAppStyles } from "../../../utils/styles";
 
 export default function Tag({
   text,
@@ -42,10 +42,10 @@ export default function Tag({
       style={{
         backgroundColor: background || colors.primary.accent,
         borderRadius: 100,
-        paddingHorizontal: DefaultAppStyles.GAP_SMALL / 2,
+        paddingHorizontal: Spacing.LEVEL_1 / 2,
         paddingVertical: 2,
         marginLeft: 2,
-        marginTop: -DefaultAppStyles.GAP_VERTICAL,
+        marginTop: -Spacing.LEVEL_2,
         height: 20,
         textAlignVertical: "center",
         textAlign: "center",

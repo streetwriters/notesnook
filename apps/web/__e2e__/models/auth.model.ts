@@ -32,14 +32,14 @@ export class AuthModel {
   private readonly page: Page;
   private readonly emailInput: Locator;
   private readonly passwordInput: Locator;
-  private readonly codeInput: Locator;
+  private readonly otpInput: Locator;
   private readonly submitButton: Locator;
 
   constructor(page: Page) {
     this.page = page;
     this.emailInput = page.locator(getTestId("email"));
     this.passwordInput = page.locator(getTestId("password"));
-    this.codeInput = page.locator(getTestId("code"));
+    this.otpInput = page.locator('input[autocomplete="one-time-code"]').first();
     this.submitButton = page.locator(getTestId("submitButton"));
   }
 
@@ -56,20 +56,14 @@ export class AuthModel {
   async login(user: Partial<User>) {
     if (!user.email && !user.password) return;
 
-    if (user.email) {
-      await this.emailInput.fill(user.email);
-      await this.submitButton.click();
-    }
+    if (user.email) await this.emailInput.fill(user.email);
+    if (user.password) await this.passwordInput.fill(user.password);
+    await this.submitButton.click();
 
     if (user.totpSecret) {
+      await this.otpInput.click();
       const token = generateSync({ secret: user.totpSecret });
-      await this.codeInput.fill(token);
-
-      await this.submitButton.click();
-    }
-
-    if (user.password) {
-      await this.passwordInput.fill(user.password);
+      await this.page.keyboard.type(token, { delay: 30 });
 
       await this.submitButton.click();
     }

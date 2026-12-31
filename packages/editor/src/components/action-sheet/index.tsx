@@ -371,7 +371,7 @@ function ContentContainer(props: PropsWithChildren<ContentContainerProps>) {
             </Button>
           )}
           {current?.title && (
-            <Text variant={"title"} sx={{ ml: 1, fontSize: "title" }}>
+            <Text variant={"title"} sx={{ ml: 1, fontSize: "heading" }}>
               {current?.title}
             </Text>
           )}

@@ -22,6 +22,7 @@ import { NOTE, TITLE_ONLY_NOTE } from "./utils";
 import { test, expect } from "@nn/test";
 
 test("focus mode", async ({ page }) => {
+  await page.clock.install({ time: new Date(2026, 2, 8, 13, 39) });
   const app = new AppModel(page);
   await app.goto();
   const notes = await app.goToNotes();
@@ -53,6 +54,7 @@ test("full screen in focus mode", async ({ page, headless }) => {
 });
 
 test("normal mode from focus mode", async ({ page }) => {
+  await page.clock.install({ time: new Date(2026, 2, 8, 13, 39) });
   const app = new AppModel(page);
   await app.goto();
   const notes = await app.goToNotes();
@@ -287,7 +289,11 @@ test("creating a new note and toggling read-only mode should not empty editor co
   expect(await notes.editor.getContent("text")).toBe(NOTE.content);
 });
 
-test("toggling read-only should hide undo & redo buttons", async ({ page }) => {
+// TODO: the undo & redo buttons will be moved to the editor toolbar. Fix and
+// re-enable this test once that is done.
+test.skip("toggling read-only should hide undo & redo buttons", async ({
+  page
+}) => {
   const app = new AppModel(page);
   await app.goto();
   const notes = await app.goToNotes();

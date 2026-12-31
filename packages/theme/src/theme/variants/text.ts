@@ -29,35 +29,55 @@ const heading: ThemeUIStyleObject = {
   color: "heading",
   fontFamily: "heading",
   fontWeight: "bold",
-  fontSize: "heading"
+  fontSize: "title"
 };
 
 const title: ThemeUIStyleObject = {
   variant: "text.heading",
   color: "heading",
-  fontSize: "title",
-  fontWeight: "bold"
+  fontSize: "heading",
+  fontWeight: 500
 };
 
 const subtitle: ThemeUIStyleObject = {
   variant: "text.heading",
   color: "heading",
-  fontSize: "subtitle",
-  fontWeight: "bold"
+  fontSize: "heading",
+  fontWeight: 500
 };
 
 const body: ThemeUIStyleObject = { variant: "text.default", fontSize: "body" };
 
 const subBody: ThemeUIStyleObject = {
   variant: "text.default",
-  fontSize: "subBody",
+  fontSize: "caption",
   color: "paragraph-secondary"
 };
 
 const error: ThemeUIStyleObject = {
   variant: "text.default",
-  fontSize: "subBody",
+  fontSize: "caption",
   color: "paragraph-error"
+};
+
+const sectionHeading: ThemeUIStyleObject = {
+  variant: "text.default",
+  fontSize: "body",
+  fontWeight: 500,
+  color: "accent"
+};
+
+const pageHeading: ThemeUIStyleObject = {
+  variant: "text.default",
+  fontSize: "title",
+  fontWeight: 600,
+  color: "heading"
+};
+
+const truncate: ThemeUIStyleObject = {
+  overflow: "hidden",
+  textOverflow: "ellipsis",
+  whiteSpace: "nowrap"
 };
 
 export const textVariants = {
@@ -67,5 +87,8 @@ export const textVariants = {
   subtitle,
   body,
   subBody,
-  error
+  error,
+  sectionHeading,
+  pageHeading,
+  truncate
 };

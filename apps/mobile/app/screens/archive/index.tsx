@@ -76,6 +76,7 @@ export const Archive = ({ navigation, route }: NavigationProps<"Archive">) => {
           placeholder={{
             title: strings.yourArchive(),
             paragraph: strings.yourArchiveIsEmpty(),
+            illustration: "archive",
             loading: strings.loadingArchive()
           }}
           headerTitle={strings.routes.Archive()}

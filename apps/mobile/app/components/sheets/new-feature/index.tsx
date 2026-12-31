@@ -17,6 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { Spacing } from "../../../common/design/spacing";
 import { useThemeColors } from "@notesnook/theme";
 import React from "react";
 import { Platform, View } from "react-native";
@@ -32,7 +33,6 @@ import Seperator from "../../ui/seperator";
 import Heading from "../../ui/typography/heading";
 import Paragraph from "../../ui/typography/paragraph";
 import { strings } from "@notesnook/intl";
-import { DefaultAppStyles } from "../../../utils/styles";
 export type FeatureType = {
   title: string;
   body: string;
@@ -52,7 +52,7 @@ const NewFeature = ({
     <View
       style={{
         alignItems: "center",
-        paddingHorizontal: DefaultAppStyles.GAP,
+        paddingHorizontal: Spacing.LEVEL_3,
         paddingTop: 12,
         maxHeight: "100%"
       }}
@@ -69,10 +69,10 @@ const NewFeature = ({
             key={item.title}
             style={{
               backgroundColor: colors.secondary.background,
-              padding: DefaultAppStyles.GAP,
+              padding: Spacing.LEVEL_3,
               borderRadius: 10,
               width: "100%",
-              marginBottom: DefaultAppStyles.GAP_VERTICAL
+              marginBottom: Spacing.LEVEL_2
             }}
           >
             <Heading size={AppFontSize.lg - 2}>{item.title}</Heading>

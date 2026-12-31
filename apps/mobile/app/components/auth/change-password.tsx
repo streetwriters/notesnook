@@ -21,21 +21,26 @@ import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
 import React, { useRef, useState } from "react";
 import { View } from "react-native";
+import { TextInput } from "react-native-gesture-handler";
+import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import { db } from "../../common/database";
+import { Radius, Spacing } from "../../common/design/spacing";
 import BackupService from "../../services/backup";
-import { eSendEvent, ToastManager } from "../../services/event-manager";
+import { ToastManager } from "../../services/event-manager";
 import Navigation from "../../services/navigation";
 import { useUserStore } from "../../stores/use-user-store";
-import { eOpenRecoveryKeyDialog } from "../../utils/events";
-import { AppFontSize } from "../../utils/size";
-import { DefaultAppStyles } from "../../utils/styles";
 import { Dialog } from "../dialog";
+import { endProgress, startProgress } from "../dialogs/progress";
+import RecoveryKeySheet from "../sheets/recovery-key";
 import AppIcon from "../ui/AppIcon";
 import { Button } from "../ui/button";
-import FormInput, { createFormRef, validators } from "../ui/input/form-input";
+import FormInput, {
+  createFormRef,
+  InputError,
+  validators
+} from "../ui/input/form-input";
 import { Notice } from "../ui/notice";
 import Paragraph from "../ui/typography/paragraph";
-import { TextInput } from "react-native-gesture-handler";
 
 export const ChangePassword = () => {
   const { colors } = useThemeColors();
@@ -47,6 +52,7 @@ export const ChangePassword = () => {
   );
   const oldPasswordInputRef = useRef<TextInput>(null);
   const passwordInputRef = useRef<TextInput>(null);
+  const confirmPasswordInputRef = useRef<TextInput>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string>();
   const user = useUserStore((state) => state.user);
@@ -68,13 +74,19 @@ export const ChangePassword = () => {
     setLoading(true);
     try {
       const result = await BackupService.run(
-        false,
+        true,
         "change-password-dialog",
-        "partial"
+        "partial",
+        false
       );
       if (result.error) {
         throw new Error(strings.backupFailed() + `: ${result.error}`);
       }
+
+      startProgress({
+        title: strings.changingPassword(),
+        paragraph: strings.doNotCloseApp()
+      });
 
       const passwordChanged = await db.user.changePassword(
         values.oldPassword,
@@ -85,6 +97,7 @@ export const ChangePassword = () => {
         throw new Error(strings.couldNotChangePassword());
       }
 
+      endProgress();
       ToastManager.show({
         heading: strings.passwordChangedSuccessfully(),
         type: "success",
@@ -92,29 +105,42 @@ export const ChangePassword = () => {
       });
       setLoading(false);
       Navigation.goBack();
-      eSendEvent(eOpenRecoveryKeyDialog);
+      RecoveryKeySheet.present();
     } catch (e) {
       const message = (e as Error).message;
+      endProgress();
       setLoading(false);
 
       if (/old password/i.test(message)) {
         formRef.current.setError("oldPassword", message);
       } else {
-        setError(message);
+        ToastManager.show({
+          heading: strings.couldNotChangePassword(),
+          message,
+          type: "error",
+          context: "global"
+        });
       }
     }
   };
 
   return (
-    <View
+    <KeyboardAwareScrollView
       style={{
-        width: "100%",
-        padding: DefaultAppStyles.GAP
+        width: "100%"
       }}
+      contentContainerStyle={{
+        paddingHorizontal: Spacing.LEVEL_3,
+        paddingVertical: Spacing.LEVEL_4,
+        gap: Spacing.LEVEL_2
+      }}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="interactive"
     >
       <Dialog context="change-password-dialog" />
       <FormInput
         name="oldPassword"
+        label={strings.oldPassword()}
         formRef={formRef}
         fwdRef={oldPasswordInputRef}
         loading={loading}
@@ -125,7 +151,7 @@ export const ChangePassword = () => {
         autoComplete="password"
         autoCapitalize="none"
         autoCorrect={false}
-        placeholder={strings.currentPassword()}
+        placeholder={"•••••••••"}
         onSubmitEditing={() => {
           passwordInputRef.current?.focus();
         }}
@@ -133,6 +159,7 @@ export const ChangePassword = () => {
 
       <FormInput
         name="password"
+        label={strings.newPassword()}
         formRef={formRef}
         fwdRef={passwordInputRef}
         loading={loading}
@@ -143,47 +170,80 @@ export const ChangePassword = () => {
         autoComplete="password"
         autoCapitalize="none"
         autoCorrect={false}
-        placeholder={strings.newPassword()}
+        placeholder={"•••••••••"}
+        onSubmitEditing={() => {
+          confirmPasswordInputRef.current?.focus();
+        }}
+      />
+
+      <FormInput
+        name="confirmPassword"
+        label={strings.confirmPassword()}
+        formRef={formRef}
+        fwdRef={confirmPasswordInputRef}
+        loading={loading}
+        validators={[
+          validators.required(strings.confirmPasswordRequired()),
+          validators.matchField("password", strings.passwordNotMatched())
+        ]}
+        returnKeyLabel={strings.done()}
+        returnKeyType="done"
+        secureTextEntry
+        autoComplete="password"
+        autoCapitalize="none"
+        autoCorrect={false}
+        placeholder={"•••••••••"}
         onSubmitEditing={() => {
           changePassword();
         }}
       />
 
-      {error ? (
-        <Paragraph
-          numberOfLines={4}
-          onPress={() => {}}
-          color={colors.error.accent}
-          style={{
-            textAlign: "center",
-            marginTop: DefaultAppStyles.GAP_VERTICAL
-          }}
-        >
-          <AppIcon
-            color={colors.error.accent}
-            name="alert-circle-outline"
-            size={AppFontSize.sm - 1}
-          />{" "}
-          {error}
+      <InputError error={error} />
+
+      <Notice text={strings.changePasswordNotice()} type="alert" size="small" />
+
+      <View
+        style={{
+          padding: Spacing.LEVEL_2,
+          borderRadius: Radius.S,
+          backgroundColor: colors.secondary.background
+        }}
+      >
+        <Paragraph fontSize="XS" lineHeight="130%">
+          {strings.changePasswordNotice2()}
         </Paragraph>
-      ) : null}
-
-      <Notice text={strings.changePasswordNotice()} type="alert" />
-
-      <View style={{ height: 10 }} />
-
-      <Notice text={strings.changePasswordNotice2()} type="alert" />
+      </View>
 
       <Button
         style={{
-          marginTop: DefaultAppStyles.GAP_VERTICAL,
-          width: "100%"
+          width: "100%",
+          marginTop: Spacing.LEVEL_1,
+          borderRadius: Radius.S
         }}
         loading={loading}
         onPress={changePassword}
         type="accent"
         title={loading ? null : strings.changePasswordConfirm()}
       />
-    </View>
+      <View
+        style={{
+          flexDirection: "row",
+          gap: Spacing.LEVEL_1,
+          alignItems: "center",
+          alignSelf: "center",
+          marginTop: Spacing.LEVEL_0
+        }}
+      >
+        <AppIcon
+          size={16}
+          name="shield-check"
+          iconFamily="notesnook"
+          color={colors.primary.icon}
+        />
+        <Paragraph fontSize="SM" lineHeight="100%">
+          {strings.yourSecurityIsPriority()}
+        </Paragraph>
+      </View>
+    </KeyboardAwareScrollView>
   );
 };

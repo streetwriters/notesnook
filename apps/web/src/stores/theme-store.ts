@@ -21,13 +21,9 @@ import createStore from "../common/store";
 import BaseStore from "./index";
 import Config from "../utils/config";
 import { desktop } from "../common/desktop-bridge";
-import {
-  THEME_COMPATIBILITY_VERSION,
-  ThemeDark,
-  ThemeDefinition,
-  ThemeLight
-} from "@notesnook/theme";
+import { THEME_COMPATIBILITY_VERSION, ThemeDefinition } from "@notesnook/theme";
 import { ThemesRouter } from "../common/themes-router";
+import { THEME_DARK, THEME_LIGHT } from "../common/theme";
 
 type ColorScheme = "dark" | "light";
 class ThemeStore extends BaseStore<ThemeStore> {
@@ -105,23 +101,24 @@ function getKey(theme: ThemeDefinition) {
 
 function getTheme(colorScheme: ColorScheme) {
   return colorScheme === "dark"
-    ? Config.get("theme:dark", ThemeDark)
-    : Config.get("theme:light", ThemeLight);
+    ? Config.get("theme:dark", THEME_DARK)
+    : Config.get("theme:light", THEME_LIGHT);
 }
 
 async function updateTheme(theme: ThemeDefinition) {
-  const { id, version } = theme;
-  try {
-    const updatedTheme = await ThemesRouter.updateTheme.query({
-      compatibilityVersion: THEME_COMPATIBILITY_VERSION,
-      id,
-      version
-    });
-    if (!updatedTheme) return theme;
-    return updatedTheme;
-  } catch (e) {
-    return theme;
-  }
+  // const { id, version } = theme;
+  // try {
+  //   const updatedTheme = await ThemesRouter.updateTheme.query({
+  //     compatibilityVersion: THEME_COMPATIBILITY_VERSION,
+  //     id,
+  //     version
+  //   });
+  //   if (!updatedTheme) return theme;
+  //   return updatedTheme;
+  // } catch (e) {
+  //   return theme;
+  // }
+  return theme.colorScheme === "dark" ? THEME_DARK : THEME_LIGHT;
 }
 
 function changeDesktopTheme(theme: ThemeDefinition, system: boolean) {

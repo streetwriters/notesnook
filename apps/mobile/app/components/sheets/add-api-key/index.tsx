@@ -16,23 +16,22 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+import { strings } from "@notesnook/intl";
 import React, { useRef, useState } from "react";
 import { View } from "react-native";
-import { strings } from "@notesnook/intl";
+import { ScrollView } from "react-native-actions-sheet";
+import { Radius, Spacing } from "../../../common/design/spacing";
 import { db } from "../../../common/database";
+import { ToastManager, presentSheet } from "../../../services/event-manager";
 import { Button } from "../../ui/button";
 import FormInput, {
   createFormRef,
   validators
 } from "../../ui/input/form-input";
-import Paragraph from "../../ui/typography/paragraph";
+import LineSeparator from "../../ui/seperator/line-separator";
 import Heading from "../../ui/typography/heading";
-import { DefaultAppStyles } from "../../../utils/styles";
-import { AppFontSize } from "../../../utils/size";
-import { ToastManager, presentSheet } from "../../../services/event-manager";
-import { useThemeColors } from "@notesnook/theme";
-import { Pressable } from "../../ui/pressable";
-import { ScrollView } from "react-native-actions-sheet";
+import { OptionItem } from "../option-sheet";
+import { SheetHeader } from "../sheet-header";
 
 const getExpiryOptions = () => [
   { label: strings.expiryOneDay(), value: 24 * 60 * 60 * 1000 },
@@ -42,13 +41,11 @@ const getExpiryOptions = () => [
   { label: strings.never(), value: -1 }
 ];
 
-type AddApiKeySheetProps = {
-  close?: (ctx?: string | undefined) => void;
-  onAdd: () => void;
+type ApiKeyFormProps = {
+  onCreated: (key?: string) => void;
 };
 
-export default function AddApiKeySheet({ close, onAdd }: AddApiKeySheetProps) {
-  const { colors } = useThemeColors();
+export function ApiKeyForm({ onCreated }: ApiKeyFormProps) {
   const formRef = useRef(
     createFormRef({
       keyName: ""
@@ -69,12 +66,16 @@ export default function AddApiKeySheet({ close, onAdd }: AddApiKeySheetProps) {
 
       setIsCreating(true);
       await db.inboxApiKeys.create(keyName, selectedExpiry);
-      ToastManager.show({
-        message: strings.apiKeyCreatedSuccessfully(),
-        type: "success"
-      });
-      onAdd();
-      close?.();
+      let createdKey: string | undefined;
+      try {
+        const keys = await db.inboxApiKeys.get();
+        createdKey = keys
+          ?.slice()
+          .sort((a, b) => b.dateCreated - a.dateCreated)[0]?.key;
+      } catch (e) {
+        // the key was created; only fetching it for display failed
+      }
+      onCreated(createdKey);
     } catch (error) {
       const message = error instanceof Error ? error.message : "";
       ToastManager.show({
@@ -91,31 +92,22 @@ export default function AddApiKeySheet({ close, onAdd }: AddApiKeySheetProps) {
   };
 
   return (
-    <ScrollView
-      contentContainerStyle={{
-        paddingHorizontal: DefaultAppStyles.GAP,
-        gap: DefaultAppStyles.GAP_VERTICAL,
-        paddingTop: DefaultAppStyles.GAP_VERTICAL,
-        paddingBottom: DefaultAppStyles.GAP_VERTICAL * 2
-      }}
-    >
-      <View
-        style={{
-          flexDirection: "row",
-          justifyContent: "space-between",
-          alignItems: "center"
-        }}
-      >
-        <Heading size={AppFontSize.xl}>{strings.createApiKey()}</Heading>
-      </View>
+    <View style={{ gap: Spacing.LEVEL_3 }}>
+      <View style={{ gap: Spacing.LEVEL_1 }}>
+        <SheetHeader
+          title={strings.createApiKey()}
+          description={strings.createApiKeyDesc()}
+          icon="key"
+          separator={false}
+        />
 
-      <View style={{ gap: DefaultAppStyles.GAP_VERTICAL }}>
-        <Paragraph size={AppFontSize.sm}>{strings.keyName()}</Paragraph>
         <FormInput
           name="keyName"
           formRef={formRef}
+          label={strings.keyName()}
           placeholder={strings.exampleKeyName()}
           validators={[validators.required(strings.enterKeyName())]}
+          containerStyle={{ borderRadius: Radius.XS }}
           onChangeText={() => {
             formRef.current.setError("keyName", undefined);
           }}
@@ -123,38 +115,20 @@ export default function AddApiKeySheet({ close, onAdd }: AddApiKeySheetProps) {
         />
       </View>
 
-      <View style={{ gap: DefaultAppStyles.GAP_VERTICAL }}>
-        <Paragraph size={AppFontSize.sm}>{strings.expiresIn()}</Paragraph>
-        <View
-          style={{
-            flexDirection: "row",
-            flexWrap: "wrap",
-            gap: DefaultAppStyles.GAP_SMALL
-          }}
-        >
+      <LineSeparator />
+
+      <View style={{ gap: Spacing.LEVEL_2 }}>
+        <Heading fontSize="MD" lineHeight="100%">
+          {strings.expiresIn()}
+        </Heading>
+        <View style={{ gap: Spacing.LEVEL_2 }}>
           {getExpiryOptions().map((option) => (
-            <Pressable
+            <OptionItem
               key={option.label}
+              title={option.label}
+              selected={selectedExpiry === option.value}
               onPress={() => setSelectedExpiry(option.value)}
-              type={
-                selectedExpiry === option.value ? "selected" : "transparent"
-              }
-              style={{
-                paddingVertical: DefaultAppStyles.GAP_VERTICAL_SMALL,
-                paddingHorizontal: DefaultAppStyles.GAP
-              }}
-            >
-              <Paragraph
-                size={AppFontSize.sm}
-                color={
-                  selectedExpiry === option.value
-                    ? colors.selected.paragraph
-                    : colors.primary.paragraph
-                }
-              >
-                {option.label}
-              </Paragraph>
-            </Pressable>
+            />
           ))}
         </View>
       </View>
@@ -166,8 +140,28 @@ export default function AddApiKeySheet({ close, onAdd }: AddApiKeySheetProps) {
         loading={isCreating}
         disabled={isCreating}
         onPress={handleCreate}
-        style={{
-          marginTop: DefaultAppStyles.GAP_VERTICAL
+        style={{ borderRadius: Radius.S, marginTop: -Spacing.LEVEL_0 }}
+      />
+    </View>
+  );
+}
+
+type AddApiKeySheetProps = {
+  close?: (ctx?: string | undefined) => void;
+  onAdd: () => void;
+};
+
+export default function AddApiKeySheet({ close, onAdd }: AddApiKeySheetProps) {
+  return (
+    <ScrollView contentContainerStyle={{ paddingHorizontal: Spacing.LEVEL_2 }}>
+      <ApiKeyForm
+        onCreated={() => {
+          ToastManager.show({
+            message: strings.apiKeyCreatedSuccessfully(),
+            type: "success"
+          });
+          onAdd();
+          close?.();
         }}
       />
     </ScrollView>

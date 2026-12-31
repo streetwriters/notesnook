@@ -23,8 +23,13 @@ import { useThemeColors } from "@notesnook/theme";
 import React, { useCallback, useEffect, useRef } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { FlatList } from "react-native-actions-sheet";
-import { SafeAreaView } from "react-native-safe-area-context";
+import {
+  SafeAreaView,
+  useSafeAreaInsets
+} from "react-native-safe-area-context";
 import { db } from "../../common/database";
+import { FontSizes } from "../../common/design/font";
+import { Radius, Spacing } from "../../common/design/spacing";
 import Navigation, { NavigationProps } from "../../services/navigation";
 import {
   createNotebookTreeStores,
@@ -34,11 +39,9 @@ import { ItemSelection } from "../../stores/item-selection-store";
 import { useNotebooks } from "../../stores/use-notebook-store";
 import { useRelationStore } from "../../stores/use-relation-store";
 import { updateNotebook } from "../../utils/notebooks";
-import { AppFontSize } from "../../utils/size";
-import { DefaultAppStyles } from "../../utils/styles";
-import { FloatingButton } from "../../components/container/floating-button";
 import { Header } from "../../components/header";
 import { NotebookItem } from "../../components/side-menu/notebook-item";
+import { Button } from "../../components/ui/button";
 import Input from "../../components/ui/input";
 import Paragraph from "../../components/ui/typography/paragraph";
 import { AddNotebookSheet } from "../../components/sheets/add-notebook";
@@ -97,6 +100,7 @@ async function updateInitialSelectionState(items: string[]) {
 const LinkNotebooks = (props: NavigationProps<"LinkNotebooks">) => {
   const noteIds = props.route.params?.noteIds;
   const { colors } = useThemeColors();
+  const insets = useSafeAreaInsets();
   const [notebooks, loading] = useNotebooks();
   const tree = useNotebookTreeStore((state) => state.tree);
   const searchQuery = useRef("");
@@ -206,10 +210,35 @@ const LinkNotebooks = (props: NavigationProps<"LinkNotebooks">) => {
     []
   );
 
+  const onCreateNotebook = async () => {
+    const notebooksFeature = await isFeatureAvailable("notebooks");
+    if (!notebooksFeature.isAllowed) {
+      ToastManager.show({
+        message: notebooksFeature.error,
+        type: "info",
+        context: "local",
+        actionText: strings.upgrade(),
+        func: () => {
+          ToastManager.hide();
+          PaywallSheet.present(notebooksFeature);
+        }
+      });
+      return;
+    }
+    AddNotebookSheet.present(
+      undefined,
+      undefined,
+      "global",
+      undefined,
+      true,
+      searchQuery.current
+    );
+  };
+
   return (
     <SafeAreaView
       style={{
-        gap: DefaultAppStyles.GAP_VERTICAL,
+        gap: Spacing.LEVEL_2,
         flex: 1,
         backgroundColor: colors.primary.background
       }}
@@ -217,14 +246,21 @@ const LinkNotebooks = (props: NavigationProps<"LinkNotebooks">) => {
       <Header
         title={strings.addToNotebook()}
         canGoBack
-        rightButton={
+        style={{
+          backgroundColor: colors.primary.background
+        }}
+        rightButtons={
           hasSelection
-            ? {
-              name: "restore",
-              onPress: () => {
-                updateInitialSelectionState(noteIds);
-              }
-            }
+            ? [
+                {
+                  name: "arrow-counter-clockwise",
+                  iconFamily: "notesnook",
+                  size: 20,
+                  onPress: () => {
+                    updateInitialSelectionState(noteIds);
+                  }
+                }
+              ]
             : undefined
         }
       />
@@ -234,51 +270,44 @@ const LinkNotebooks = (props: NavigationProps<"LinkNotebooks">) => {
         style={{
           width: "100%"
         }}
+        contentContainerStyle={{ flexGrow: 1 }}
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={
           <View
             style={{
-              paddingHorizontal: DefaultAppStyles.GAP,
+              paddingHorizontal: Spacing.LEVEL_3,
               width: "100%",
-              paddingVertical: DefaultAppStyles.GAP_VERTICAL
+              paddingBottom: Spacing.LEVEL_3,
+              gap: Spacing.LEVEL_3
             }}
           >
             <Input
               placeholder={strings.searchNotebooks()}
+              fontSize={FontSizes.SM}
+              placeholderTextColor={colors.primary.paragraph}
               onChangeText={(value) => {
                 searchQuery.current = value;
                 searchTimer.current = setTimeout(() => {
                   updateNotebooks();
                 }, 300);
               }}
+              containerStyle={{
+                backgroundColor: colors.secondary.background,
+                borderRadius: Radius.S
+              }}
               button={{
                 icon: "plus",
-                onPress: async () => {
-                  const notebooksFeature =
-                    await isFeatureAvailable("notebooks");
-                  if (!notebooksFeature.isAllowed) {
-                    ToastManager.show({
-                      message: notebooksFeature.error,
-                      type: "info",
-                      context: "local",
-                      actionText: strings.upgrade(),
-                      func: () => {
-                        ToastManager.hide();
-                        PaywallSheet.present(notebooksFeature);
-                      }
-                    });
-                    return;
-                  }
-                  AddNotebookSheet.present(
-                    undefined,
-                    undefined,
-                    "global",
-                    undefined,
-                    false,
-                    searchQuery.current
-                  );
-                },
-                color: colors.primary.icon
+                onPress: onCreateNotebook,
+                color: colors.primary.icon,
+                size: FontSizes.MD,
+                padding: Spacing.LEVEL_0
+              }}
+            />
+
+            <View
+              style={{
+                height: 1,
+                backgroundColor: colors.primary.separator
               }}
             />
 
@@ -298,18 +327,17 @@ const LinkNotebooks = (props: NavigationProps<"LinkNotebooks">) => {
               flex: 1,
               justifyContent: "center",
               alignItems: "center",
-              height: 200,
-              paddingHorizontal: DefaultAppStyles.GAP
+              paddingHorizontal: Spacing.LEVEL_3
             }}
           >
             {loading ? (
               <ActivityIndicator
-                size={AppFontSize.lg}
+                size={FontSizes.LG}
                 color={colors.primary.accent}
               />
             ) : (
               <Paragraph
-                color={colors.primary.icon}
+                color={colors.secondary.paragraph}
                 style={{ textAlign: "center" }}
               >
                 {strings.emptyPlaceholders("notebook")}
@@ -319,13 +347,26 @@ const LinkNotebooks = (props: NavigationProps<"LinkNotebooks">) => {
         }
       />
 
-      {hasSelection ? (
-        <FloatingButton
-          testID="floating-save-button"
-          icon="check"
-          alwaysVisible
-          onPress={() => onSave()}
-        />
+      {loading || notebooks?.placeholders.length ? (
+        <View
+          style={{
+            borderTopWidth: 1,
+            borderTopColor: colors.primary.separator,
+            backgroundColor: colors.primary.background,
+            padding: Spacing.LEVEL_3,
+            paddingTop: Spacing.LEVEL_2,
+            paddingBottom: insets.bottom ? 0 : Spacing.LEVEL_2
+          }}
+        >
+          <Button
+            testID="floating-save-button"
+            title={strings.saveChanges()}
+            type="accent"
+            width="100%"
+            disabled={!hasSelection}
+            onPress={() => onSave()}
+          />
+        </View>
       ) : null}
     </SafeAreaView>
   );
@@ -374,12 +415,13 @@ const NotebookItemWrapper = React.memo(
     return (
       <View
         style={{
-          paddingHorizontal: DefaultAppStyles.GAP
+          paddingHorizontal: Spacing.LEVEL_3
         }}
       >
         <NotebookItem
           item={item}
           index={index}
+          selectionCheckboxLocation="left"
           expanded={expanded}
           onToggleExpanded={async () => {
             useNotebookExpandedStore.getState().setExpanded(item.notebook.id);
@@ -412,6 +454,12 @@ const NotebookItemWrapper = React.memo(
                     : "deselected"
               );
           }}
+          style={{
+            paddingVertical: Spacing.LEVEL_1
+          }}
+          subNotebookButtonStyle={{
+            paddingVertical: Spacing.LEVEL_1
+          }}
           canDisableSelectionMode={false}
           selected={selected}
           selectionEnabled={selectionEnabled}
@@ -435,13 +483,7 @@ const NotebookItemWrapper = React.memo(
               });
               return;
             }
-            AddNotebookSheet.present(
-              undefined,
-              item.notebook,
-              "global",
-              undefined,
-              false
-            );
+            AddNotebookSheet.present(undefined, item.notebook, "global");
           }}
         />
       </View>

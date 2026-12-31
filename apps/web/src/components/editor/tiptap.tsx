@@ -40,7 +40,7 @@ import {
   LinkAttributes,
   type Selection
 } from "@notesnook/editor";
-import { Box, Flex } from "@theme-ui/components";
+import { Box, Flex, Link } from "@theme-ui/components";
 import {
   PropsWithChildren,
   useEffect,
@@ -216,7 +216,18 @@ function TipTap(props: TipTapProps) {
       if (claim === "insertAttachment") {
         ConfirmDialog.show({
           title: strings.notLoggedIn(),
-          message: strings.loginToUploadAttachments(),
+          subtitle: (
+            <>
+              Login to upload attachments.{" "}
+              <Link
+                href="https://notesnook.com/help/faqs/login-to-upload-attachments"
+                target="_blank"
+                sx={{ color: "accent" }}
+              >
+                Read more
+              </Link>
+            </>
+          ),
           positiveButtonText: strings.okay()
         });
         return;
@@ -547,7 +558,8 @@ function TipTap(props: TipTapProps) {
       <ScopedThemeProvider
         scope="editorToolbar"
         sx={{
-          width: "100%",
+          width: ["100%", "calc(100% + 20px)"],
+          mx: [0, "-10px"],
           position: "sticky",
           top: 0,
           bg: "background",

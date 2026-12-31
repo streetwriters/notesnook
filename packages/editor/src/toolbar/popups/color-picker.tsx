@@ -138,7 +138,7 @@ export function ColorPicker(props: ColorPickerProps) {
                   my: 2,
                   p: 0,
                   borderRadius: 0,
-                  fontSize: ["title", "title", "body"],
+                  fontSize: ["heading", "heading", "body"],
                   color: "var(--paragraph-secondary)",
                   width: [75, 75, 65],
                   letterSpacing: 1.5,

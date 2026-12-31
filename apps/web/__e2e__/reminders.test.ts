@@ -67,6 +67,12 @@ test("adding a one-time reminder before current time should not be possible", as
   expect(result).toBeTruthy();
 });
 
+const RECURRING_TEXT = {
+  Daily: /^Repeats daily at /,
+  Weekly: /^Repeats every week on Mon & Tue at /,
+  Monthly: /^Repeats every month on 1st\s+& 2nd\s+at /
+};
+
 for (const recurringMode of ["Daily", "Weekly", "Monthly"] as const) {
   test(`add a recurring reminder (${recurringMode})`, async ({ page }) => {
     await page.exposeBinding("isPro", () => true);
@@ -87,7 +93,9 @@ for (const recurringMode of ["Daily", "Weekly", "Monthly"] as const) {
     });
 
     expect(reminder).toBeDefined();
-    expect(await reminder?.getRecurringMode()).toBe(recurringMode);
+    expect(await reminder?.getRecurringMode()).toMatch(
+      RECURRING_TEXT[recurringMode]
+    );
   });
 }
 
@@ -146,31 +154,32 @@ test("edit a reminder", async ({ page }) => {
   ).toBeDefined();
 });
 
-test("disable a reminder", async ({ page }) => {
+test("mark a reminder as completed", async ({ page }) => {
   const app = new AppModel(page);
   await app.goto();
   const reminders = await app.goToReminders();
   const reminder = await reminders.createReminderAndWait(ONE_TIME_REMINDER);
 
-  await reminder?.toggle();
+  await reminder?.toggleCompleted();
 
-  expect(await reminder?.isPresent()).toBe(true);
-  expect(await reminders.findGroup("Inactive")).toBeDefined();
-  expect(await reminder?.isDisabled()).toBeTruthy();
+  await expect(reminder!.completedCheckbox).toBeChecked();
+  expect(await reminders.findGroup("Completed")).toBeDefined();
+  expect(await reminders.findGroup("Upcoming")).toBeUndefined();
 });
 
-test("enable a disabled reminder", async ({ page }) => {
+test("mark a completed reminder as incomplete", async ({ page }) => {
   const app = new AppModel(page);
   await app.goto();
   const reminders = await app.goToReminders();
   const reminder = await reminders.createReminderAndWait(ONE_TIME_REMINDER);
-  await reminder?.toggle();
+  await reminder?.toggleCompleted();
+  await expect(reminder!.completedCheckbox).toBeChecked();
 
-  await reminder?.toggle();
+  await reminder?.toggleCompleted();
 
-  expect(await reminder?.isPresent()).toBe(true);
-  expect(await reminders.findGroup("Active")).toBeDefined();
-  expect(await reminder?.isDisabled()).toBeFalsy();
+  await expect(reminder!.completedCheckbox).not.toBeChecked();
+  expect(await reminders.findGroup("Upcoming")).toBeDefined();
+  expect(await reminders.findGroup("Completed")).toBeUndefined();
 });
 
 test("editing a weekly recurring reminder should not revert it to daily", async ({
@@ -195,7 +204,9 @@ test("editing a weekly recurring reminder should not revert it to daily", async 
   });
 
   expect(await reminder?.isPresent()).toBe(true);
-  expect(await reminder?.getRecurringMode()).toBe("Weekly");
+  expect(await reminder?.getRecurringMode()).toMatch(
+    /^Repeats every week on Sun & Tue at /
+  );
   expect(await reminder?.getDescription()).toBe("An edited reminder");
 });
 

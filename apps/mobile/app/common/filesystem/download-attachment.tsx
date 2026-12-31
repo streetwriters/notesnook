@@ -20,12 +20,14 @@ import Sodium from "@ammarahmed/react-native-sodium";
 import { getFileNameWithExtension } from "@notesnook/core";
 import { strings } from "@notesnook/intl";
 import React from "react";
-import { Platform } from "react-native";
+import { Platform, View } from "react-native";
 import RNFetchBlob from "react-native-blob-util";
 import * as ScopedStorage from "react-native-scoped-storage";
 import { subscribe, zip } from "react-native-zip-archive";
 import filesystem from ".";
 import { ShareComponent } from "../../components/sheets/export-notes/share";
+import { StatusHeader } from "../../components/sheets/sheet-header/status-header";
+import { Spacing } from "../design/spacing";
 import { presentSheet, ToastManager } from "../../services/event-manager";
 import { useAttachmentStore } from "../../stores/use-attachment-store";
 import { IOS_APPGROUPID } from "../../utils/constants";
@@ -314,11 +316,19 @@ export default async function downloadAttachment(
     }
     if (!options?.silent) {
       presentSheet({
-        title: strings.network.fileDownloaded(),
-        paragraph: strings.fileSaved(filename, Platform.OS),
-        icon: "download",
         context: global ? "global" : attachment.hash,
-        component: <ShareComponent uri={fileUri} name={filename} padding={12} />
+        component: (
+          <View style={{ gap: Spacing.LEVEL_3 }}>
+            <StatusHeader
+              relaxed
+              icon="download-simple"
+              accentIcon
+              title={strings.network.fileDownloaded()}
+              description={strings.fileSaved(filename, Platform.OS)}
+            />
+            <ShareComponent uri={fileUri} name={filename} padding={12} />
+          </View>
+        )
       });
     }
 

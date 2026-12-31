@@ -17,6 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { Spacing } from "../../common/design/spacing";
 import { useThemeColors } from "@notesnook/theme";
 import React from "react";
 import { Image, TextStyle, View, ViewStyle } from "react-native";
@@ -29,7 +30,6 @@ import { Button } from "../ui/button";
 import Seperator from "../ui/seperator";
 import Paragraph from "../ui/typography/paragraph";
 import { strings } from "@notesnook/intl";
-import { DefaultAppStyles } from "../../utils/styles";
 
 export const Tip = ({
   tip,
@@ -53,10 +53,10 @@ export const Tip = ({
       style={[
         {
           borderRadius: 10,
-          paddingHorizontal: DefaultAppStyles.GAP,
+          paddingHorizontal: Spacing.LEVEL_3,
           width: "100%",
           alignSelf: "center",
-          paddingVertical: DefaultAppStyles.GAP_VERTICAL,
+          paddingVertical: Spacing.LEVEL_2,
           backgroundColor: colors.secondary.background
         },
         style
@@ -74,8 +74,8 @@ export const Tip = ({
           fontSize={AppFontSize.xxxs}
           iconSize={AppFontSize.xs}
           style={{
-            paddingHorizontal: DefaultAppStyles.GAP_SMALL / 2,
-            paddingVertical: DefaultAppStyles.GAP_VERTICAL_SMALL / 2,
+            paddingHorizontal: Spacing.LEVEL_1 / 2,
+            paddingVertical: Spacing.LEVEL_0_6 / 2,
             alignSelf: "flex-start",
             borderRadius: 100,
             borderWidth: 1,
@@ -101,8 +101,8 @@ export const Tip = ({
             }}
             style={{
               width: undefined,
-              paddingVertical: DefaultAppStyles.GAP_VERTICAL_SMALL,
-              paddingHorizontal: DefaultAppStyles.GAP_SMALL / 2,
+              paddingVertical: Spacing.LEVEL_0_6,
+              paddingHorizontal: Spacing.LEVEL_1 / 2,
               alignSelf: "flex-start",
               borderRadius: 100,
               borderWidth: 1,
@@ -125,7 +125,7 @@ export const Tip = ({
           style={{
             borderRadius: 10,
             overflow: "hidden",
-            marginTop: DefaultAppStyles.GAP_VERTICAL
+            marginTop: Spacing.LEVEL_2
           }}
         >
           <Image
@@ -149,7 +149,7 @@ export const Tip = ({
             text: colors.primary.accentForeground
           }}
           style={{
-            marginTop: DefaultAppStyles.GAP_VERTICAL
+            marginTop: Spacing.LEVEL_2
           }}
           onPress={() => {
             switch (tip.button?.action) {
@@ -174,7 +174,7 @@ Tip.present = async (tip: TTip) => {
         neverShowAgain={true}
         style={{
           backgroundColor: "transparent",
-          paddingHorizontal: DefaultAppStyles.GAP
+          paddingHorizontal: Spacing.LEVEL_3
         }}
       />
     )

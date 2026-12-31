@@ -53,6 +53,7 @@ import { initializeLogger } from "../common/database/logger";
 import { MMKV } from "../common/database/mmkv";
 import { deleteDCacheFiles } from "../common/filesystem/io";
 import { endProgress, startProgress } from "../components/dialogs/progress";
+import { Properties } from "../components/properties";
 import Migrate from "../components/sheets/migrate";
 import NewFeature from "../components/sheets/new-feature";
 import PaywallSheet from "../components/sheets/paywall";
@@ -63,7 +64,7 @@ import {
   useTabStore
 } from "../screens/editor/tiptap/use-tab-store";
 import { editorController, editorState } from "../screens/editor/tiptap/utils";
-import { useDragState } from "../screens/settings/editor/state";
+import { useDragState } from "../screens/settings/components/editor/state";
 import BackupService from "../services/backup";
 import BiometricService from "../services/biometrics";
 import {
@@ -253,7 +254,8 @@ const onAppOpenedFromURL = async (event: {
       const id = new URL(url).searchParams.get("id");
       if (id) {
         const reminder = await db.reminders.reminder(id);
-        if (reminder) AddReminder.present(reminder);
+        if (reminder?.completedAt) Properties.present(reminder);
+        else if (reminder) AddReminder.present(reminder);
       }
     } else if (url.startsWith("https://app.notesnook.com/new_reminder")) {
       const reminderFeature = await isFeatureAvailable("activeReminders");

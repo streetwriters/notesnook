@@ -19,8 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import {
   NotebooksWithDateEdited,
   TagsWithDateEdited,
-  isNoteResolvedData,
-  resolveItems
+  isNoteResolvedData
 } from "@notesnook/common";
 import {
   Color,
@@ -43,9 +42,8 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { getGroupOptions } from "../../hooks/use-group-options";
 import { useIsCompactModeEnabled } from "../../hooks/use-is-compact-mode-enabled";
-import { eSendEvent } from "../../services/event-manager";
+import { resolveListItems } from "../../utils/resolve-list-items";
 import { RouteName } from "../../stores/use-navigation-store";
-import { eOpenJumpToDialog } from "../../utils/events";
 import { SectionHeader } from "../list-items/headers/section-header";
 import { NoteWrapper } from "../list-items/note/wrapper";
 import { NotebookWrapper } from "../list-items/notebook/wrapper";
@@ -96,7 +94,20 @@ export function ListItemWrapper(props: ListItemWrapperProps) {
 
     if (resolvedItem && resolvedItem.item) {
       const data = resolvedItem.data;
-      if (resolvedItem.item.type === "note" && isNoteResolvedData(data)) {
+      if (resolvedItem.item.type === "trash") {
+        tags.current = undefined;
+        notebooks.current = undefined;
+        reminder.current = undefined;
+        color.current = (data as { color?: Color } | undefined)?.color;
+        attachmentsCount.current = 0;
+        totalNotes.current = 0;
+        locked.current = false;
+        currentItemId.current = resolvedItem.item.id;
+        setItem(resolvedItem.item);
+      } else if (
+        resolvedItem.item.type === "note" &&
+        isNoteResolvedData(data)
+      ) {
         tags.current = data.tags;
         notebooks.current = data.notebooks;
         reminder.current = data.reminder;
@@ -152,7 +163,7 @@ export function ListItemWrapper(props: ListItemWrapperProps) {
         refreshTimeout.current = setTimeout(
           async () => {
             if (idx !== previousIndex.current) return;
-            const resolvedItem = await items?.item(idx, resolveItems);
+            const resolvedItem = await items?.item(idx, resolveListItems);
             if (idx !== previousIndex.current) return;
             refreshItem(resolvedItem);
           },
@@ -190,12 +201,8 @@ export function ListItemWrapper(props: ListItemWrapperProps) {
               type={props.type}
               color={props.customAccentColor}
               groupOptions={groupOptions}
-              onOpenJumpToDialog={() => {
-                eSendEvent(eOpenJumpToDialog, {
-                  ref: props.scrollRef,
-                  data: items
-                });
-              }}
+              ref={props.scrollRef}
+              data={items}
             />
           ) : null}
 
@@ -205,6 +212,9 @@ export function ListItemWrapper(props: ListItemWrapperProps) {
             color={color.current}
             notebooks={notebooks.current}
             reminder={reminder.current}
+            hasGroupHeader={
+              groupHeader && previousIndex.current === index && !isSheet
+            }
             attachmentsCount={attachmentsCount.current}
             date={getDate(item as Note, group)}
             isRenderedInActionSheet={isSheet}
@@ -229,12 +239,8 @@ export function ListItemWrapper(props: ListItemWrapperProps) {
               type={props.type}
               color={props.customAccentColor}
               groupOptions={groupOptions}
-              onOpenJumpToDialog={() => {
-                eSendEvent(eOpenJumpToDialog, {
-                  ref: props.scrollRef,
-                  data: items
-                });
-              }}
+              ref={props.scrollRef}
+              data={items}
             />
           ) : null}
           <NotebookWrapper
@@ -260,12 +266,8 @@ export function ListItemWrapper(props: ListItemWrapperProps) {
               type={props.type}
               groupId={props.groupId}
               groupOptions={groupOptions}
-              onOpenJumpToDialog={() => {
-                eSendEvent(eOpenJumpToDialog, {
-                  ref: props.scrollRef,
-                  data: items
-                });
-              }}
+              ref={props.scrollRef}
+              data={items}
             />
           ) : null}
           <ReminderItem
@@ -289,12 +291,8 @@ export function ListItemWrapper(props: ListItemWrapperProps) {
               type={props.type}
               color={props.customAccentColor}
               groupOptions={groupOptions}
-              onOpenJumpToDialog={() => {
-                eSendEvent(eOpenJumpToDialog, {
-                  ref: props.scrollRef,
-                  data: items
-                });
-              }}
+              ref={props.scrollRef}
+              data={items}
             />
           ) : null}
           <TagItem
@@ -319,12 +317,8 @@ export function ListItemWrapper(props: ListItemWrapperProps) {
               color={props.customAccentColor}
               groupOptions={groupOptions}
               itemCount={items?.placeholders.length}
-              onOpenJumpToDialog={() => {
-                eSendEvent(eOpenJumpToDialog, {
-                  ref: props.scrollRef,
-                  data: items
-                });
-              }}
+              ref={props.scrollRef}
+              data={items}
             />
           ) : null}
           <SearchResult item={item as HighlightedResult} />

@@ -20,9 +20,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import { useThemeColors } from "@notesnook/theme";
 import React from "react";
 import { View, ViewStyle } from "react-native";
-import { getContainerBorder } from "../../../utils/colors";
-import { AppFontSize } from "../../../utils/size";
-import { DefaultAppStyles } from "../../../utils/styles";
+import { Radius, Spacing } from "../../../common/design/spacing";
 import AppIcon from "../AppIcon";
 import Paragraph from "../typography/paragraph";
 
@@ -42,36 +40,51 @@ export const Notice = ({
   style
 }: NoticeProps) => {
   const { colors } = useThemeColors();
-  const isSmall = size === "small";
 
   return (
     <View
       style={{
-        paddingHorizontal: DefaultAppStyles.GAP,
-        paddingVertical: DefaultAppStyles.GAP_VERTICAL,
+        padding: Spacing.LEVEL_2,
         flexDirection: "row",
-        backgroundColor: colors.secondary.background,
-        borderRadius: isSmall ? 5 : 10,
+        backgroundColor:
+          type === "alert" ? colors.error.background : colors.primary.shade,
+        borderRadius: Radius.S,
         alignItems: "flex-start",
-        gap: 5,
-        ...getContainerBorder(colors.secondary.background),
+        gap: Spacing.LEVEL_1,
         ...style
       }}
     >
-      <AppIcon
-        size={isSmall ? AppFontSize.md + 2 : AppFontSize.xxl}
-        name={type}
-        color={type === "alert" ? colors.error.icon : colors.primary.accent}
+      <View
         style={{
-          marginTop: isSmall ? 3 : 5
+          borderRadius: 100,
+          backgroundColor:
+            type === "alert"
+              ? colors.primary.background
+              : colors.primary.accent,
+          width: Spacing.LEVEL_4,
+          height: Spacing.LEVEL_4,
+          justifyContent: "center",
+          alignItems: "center"
         }}
-      />
+      >
+        <AppIcon
+          size={12}
+          name="warning-circle"
+          iconFamily="notesnook"
+          color={
+            type === "alert"
+              ? colors.error.icon
+              : colors.primary.accentForeground
+          }
+        />
+      </View>
       <Paragraph
         style={{
           flexShrink: 1
         }}
         selectable={selectable}
-        size={isSmall ? AppFontSize.xs : AppFontSize.sm}
+        fontSize={size === "small" ? "XS" : "SM"}
+        lineHeight="130%"
       >
         {text}
       </Paragraph>

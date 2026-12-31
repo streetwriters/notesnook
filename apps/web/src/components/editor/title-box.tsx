@@ -121,6 +121,7 @@ function TitleBox(props: TitleBoxProps) {
         fontFamily,
         fontSize: ["1.625em", "1.625em", "1.8em"],
         fontWeight: "heading",
+        lineHeight: 1,
         width: "100%",
         fieldSizing: "content",
         whiteSpace: "pre-wrap",

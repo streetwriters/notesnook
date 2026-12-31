@@ -55,31 +55,61 @@ export const ProgressDialog = DialogManager.register(function ProgressDialog<T>(
     <Dialog
       isOpen={true}
       testId="progress-dialog"
+      width="460px"
       title={props.title}
       description={props.subtitle}
       onClose={() => {}}
     >
-      <Flex sx={{ flexDirection: "column" }}>
-        <Text variant="body">{text}</Text>
-        {current > 0 ? (
-          <>
-            <Text variant="subBody">
-              {current} {strings.of()} {total}
-            </Text>
+      {current > 0 ? (
+        <Flex
+          sx={{
+            flexDirection: "column",
+            mt: "spacing6",
+            mb: "spacing7",
+            gap: "spacing7"
+          }}
+        >
+          <Text
+            sx={{
+              color: "paragraph-secondary",
+              fontSize: "body",
+              lineHeight: 1.5
+            }}
+          >
+            {text}
+          </Text>
+          <Box>
             <Box
               sx={{
-                alignSelf: "start",
-                my: 1,
-                bg: "accent",
-                height: "2px",
-                width: `${(current / total) * 100}%`
+                width: "100%",
+                bg: "background-secondary",
+                borderRadius: "150px",
+                mb: "spacing3"
               }}
-            />
-          </>
-        ) : (
-          <Flex my={1} />
-        )}
-      </Flex>
+            >
+              <Box
+                sx={{
+                  borderRadius: "150px",
+                  alignSelf: "start",
+                  bg: "accent",
+                  height: "7px",
+                  width: `${Math.min((current / total) * 100, 100)}%`
+                }}
+              />
+            </Box>
+            <Text
+              sx={{
+                fontSize: "body",
+                color: "paragraph-secondary"
+              }}
+            >
+              {current} {strings.of()} {total}
+            </Text>
+          </Box>
+        </Flex>
+      ) : (
+        <Box sx={{ mb: "spacing7" }} />
+      )}
     </Dialog>
   );
 });

@@ -75,9 +75,15 @@ export async function fillReminderDialog(
       reminder.selectedDays.length > 0 &&
       reminder.recurringMode !== "day"
     ) {
+      const isMonthly = reminder.recurringMode === "month";
+      if (isMonthly)
+        await dialog.getByRole("button", { name: "Select day" }).click();
+
       for (const day of reminder.selectedDays) {
-        await dialog.locator(getTestId(`day-${day}`)).click();
+        await page.locator(getTestId(`day-${day}`)).click();
       }
+
+      if (isMonthly) await page.keyboard.press("Escape");
     }
   }
 

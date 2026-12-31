@@ -67,7 +67,7 @@ import { AppNavigationStack } from "./navigation-stack";
 import type { PaneWidths } from "../screens/editor/wrapper";
 import { NavigationProps } from "../services/navigation";
 
-const MOBILE_SIDEBAR_SIZE = 0.85;
+const MOBILE_SIDEBAR_SIZE = 0.82;
 
 let SideMenu: any = null;
 let EditorWrapper: any = null;
@@ -183,7 +183,7 @@ export const FluidPanelsView = React.memo(
     ]);
 
     const setDeviceMode = React.useCallback(
-      (current: string | null, size: { width: number; height: number }) => {
+      (current: string, size: { width: number; height: number }) => {
         setDeviceModeState(current);
 
         if (fullscreen && current === "mobile") {
@@ -216,12 +216,7 @@ export const FluidPanelsView = React.memo(
       (size: { width: number; height: number }) => {
         if (DDS.width === size.width && orientation === DDS.orientation) return;
         DDS.setSize(size, orientation);
-        const nextDeviceMode = DDS.isLargeTablet()
-          ? "tablet"
-          : DDS.isSmallTab
-            ? "smallTablet"
-            : "mobile";
-        setDeviceMode(nextDeviceMode, size);
+        setDeviceMode(DDS.getDeviceMode(), size);
       },
       [orientation, setDeviceMode]
     );

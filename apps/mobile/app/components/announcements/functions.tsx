@@ -17,10 +17,10 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { Spacing } from "../../common/design/spacing";
 import React, { Fragment } from "react";
 import { View } from "react-native";
 import { allowedPlatforms, BodyItem } from "../../stores/use-message-store";
-import { DefaultAppStyles } from "../../utils/styles";
 import { Body } from "./body";
 import { Cta } from "./cta";
 import { Description } from "./description";
@@ -57,7 +57,7 @@ const Features = () => {
   return (
     <View
       style={{
-        paddingHorizontal: DefaultAppStyles.GAP,
+        paddingHorizontal: Spacing.LEVEL_3,
         alignItems: "center",
         width: "100%"
       }}

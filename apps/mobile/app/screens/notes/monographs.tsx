@@ -28,11 +28,9 @@ import { strings } from "@notesnook/intl";
 export const getMonographPlaceholderData = () => ({
   title: strings.yourMonographs(),
   paragraph: strings.monographsEmpty(),
-  button: strings.learnMoreMonographs(),
-  action: openMonographsWebpage,
   loading: strings.loadingMonographs(),
   type: "monograph",
-  buttonIcon: "information-outline"
+  illustration: "cloud-arrow-up"
 });
 
 export const Monographs = ({

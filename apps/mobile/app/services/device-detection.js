@@ -134,6 +134,11 @@ export class DeviceDetectionService {
   isLargeTablet() {
     return this.isTab && !this.isSmallTab;
   }
+
+  getDeviceMode() {
+    if (this.isLargeTablet()) return "tablet";
+    return this.isSmallTab ? "smallTablet" : "mobile";
+  }
 }
 
 export const DDS = new DeviceDetectionService();

@@ -17,11 +17,11 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { Spacing } from "../../common/design/spacing";
 import React from "react";
 import { View } from "react-native";
 import { Button } from "../../components/ui/button";
 import { AppFontSize } from "../../utils/size";
-import { DefaultAppStyles } from "../../utils/styles";
 
 export const FilterBar = () => {
   return (
@@ -30,7 +30,7 @@ export const FilterBar = () => {
         flexDirection: "row",
         alignItems: "center",
         gap: 10,
-        marginTop: DefaultAppStyles.GAP,
+        marginTop: Spacing.LEVEL_3,
         width: "93%",
         alignSelf: "center"
       }}
@@ -48,7 +48,7 @@ export const FilterBar = () => {
           title={item.name}
           type="secondary"
           style={{
-            paddingVertical: DefaultAppStyles.GAP_VERTICAL_SMALL
+            paddingVertical: Spacing.LEVEL_0_6
           }}
         />
       ))}
@@ -58,7 +58,7 @@ export const FilterBar = () => {
         type="secondary"
         iconSize={AppFontSize.md}
         style={{
-          paddingVertical: DefaultAppStyles.GAP_VERTICAL_SMALL
+          paddingVertical: Spacing.LEVEL_0_6
         }}
       />
     </View>

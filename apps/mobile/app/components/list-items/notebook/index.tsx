@@ -17,6 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { Spacing } from "../../../common/design/spacing";
 import { getFormattedDate } from "@notesnook/common";
 import { BaseTrashItem, Notebook, TrashItem } from "@notesnook/core";
 import { strings } from "@notesnook/intl";
@@ -34,7 +35,6 @@ import AppIcon from "../../ui/AppIcon";
 import { IconButton } from "../../ui/icon-button";
 import Heading from "../../ui/typography/heading";
 import Paragraph from "../../ui/typography/paragraph";
-import { DefaultAppStyles } from "../../../utils/styles";
 
 type NotebookItemProps = {
   item: Notebook | BaseTrashItem<Notebook>;
@@ -62,7 +62,8 @@ export const NotebookItem = ({
       <View
         style={{
           flexGrow: 1,
-          flexShrink: 1
+          flexShrink: 1,
+          gap: isTrash ? Spacing.LEVEL_1 : undefined
         }}
       >
         {compactMode ? (
@@ -76,15 +77,32 @@ export const NotebookItem = ({
             {item.title}
           </Paragraph>
         ) : (
-          <Heading
-            size={AppFontSize.md}
-            numberOfLines={1}
+          <View
             style={{
-              flexWrap: "wrap"
+              flexDirection: "row",
+              alignItems: "center",
+              gap: Spacing.LEVEL_1
             }}
           >
-            {item.title}
-          </Heading>
+            {isTrash ? (
+              <AppIcon
+                color={colors.secondary.icon}
+                size={AppFontSize.md}
+                name="book"
+                iconFamily="notesnook"
+              />
+            ) : null}
+            <Heading
+              size={AppFontSize.md}
+              numberOfLines={1}
+              style={{
+                flexWrap: "wrap",
+                flexShrink: 1
+              }}
+            >
+              {item.title}
+            </Heading>
+          </View>
         )}
 
         {!item.description || compactMode ? null : (
@@ -105,38 +123,45 @@ export const NotebookItem = ({
               flexDirection: "row",
               justifyContent: "flex-start",
               alignItems: "center",
-              marginTop: DefaultAppStyles.GAP_VERTICAL_SMALL,
+              // the column gap makes up the rest of the 12px above the trash footer
+              marginTop: isTrash ? Spacing.LEVEL_0 : Spacing.LEVEL_0_6,
               height: AppFontSize.md + 2
             }}
           >
             {isTrash ? (
-              <>
-                <Paragraph
-                  color={colors.secondary.paragraph}
-                  size={AppFontSize.xs}
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: Spacing.LEVEL_1,
+                  marginRight: Spacing.LEVEL_1
+                }}
+              >
+                <View
                   style={{
-                    textAlignVertical: "center",
-                    marginRight: 6
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: Spacing.LEVEL_0_6
                   }}
                 >
-                  {strings.deletedOn(
-                    new Date((item as TrashItem).dateDeleted)
-                      .toISOString()
-                      .slice(0, 10)
-                  )}
-                </Paragraph>
-                <Paragraph
-                  color={colors.primary.accent}
-                  size={AppFontSize.xs}
-                  style={{
-                    textAlignVertical: "center",
-                    marginRight: 6
-                  }}
-                >
-                  {(item as TrashItem).itemType[0].toUpperCase() +
-                    (item as TrashItem).itemType.slice(1)}
-                </Paragraph>
-              </>
+                  <AppIcon
+                    color={colors.disabled.paragraph}
+                    size={AppFontSize.xs}
+                    name="trash-alt"
+                    iconFamily="notesnook"
+                  />
+                  <Paragraph
+                    color={colors.disabled.paragraph}
+                    size={AppFontSize.xs}
+                  >
+                    {strings.deletedOn(
+                      new Date((item as TrashItem).dateDeleted)
+                        .toISOString()
+                        .slice(0, 10)
+                    )}
+                  </Paragraph>
+                </View>
+              </View>
             ) : (
               <Paragraph
                 color={colors.secondary.paragraph}
@@ -148,15 +173,17 @@ export const NotebookItem = ({
                 {getFormattedDate(date, "date")}
               </Paragraph>
             )}
-            <Paragraph
-              color={colors.secondary.paragraph}
-              size={AppFontSize.xs}
-              style={{
-                marginRight: 6
-              }}
-            >
-              {strings.notes(totalNotes)}
-            </Paragraph>
+            {isTrash ? null : (
+              <Paragraph
+                color={colors.secondary.paragraph}
+                size={AppFontSize.xs}
+                style={{
+                  marginRight: 6
+                }}
+              >
+                {strings.notes(totalNotes)}
+              </Paragraph>
+            )}
 
             {item.pinned ? (
               <Icon
@@ -175,10 +202,11 @@ export const NotebookItem = ({
       <View
         style={{
           flexDirection: "row",
-          alignItems: "center"
+          alignItems: "center",
+          alignSelf: isTrash ? "flex-start" : undefined
         }}
       >
-        {compactMode ? (
+        {compactMode && !isTrash ? (
           <>
             <Paragraph
               color={colors.primary.icon}
@@ -210,17 +238,19 @@ export const NotebookItem = ({
           </>
         ) : (
           <IconButton
-            color={colors.primary.heading}
-            name="dots-horizontal"
+            color={isTrash ? colors.secondary.icon : colors.primary.heading}
+            name={isTrash ? "dots-three" : "dots-horizontal"}
+            iconFamily={isTrash ? "notesnook" : undefined}
             testID={notesnook.ids.notebook.menu}
             size={AppFontSize.xl}
             onPress={() => Properties.present(item)}
             style={{
               justifyContent: "center",
-              height: 35,
-              width: 35,
+              height: isTrash ? undefined : 35,
+              width: isTrash ? undefined : 35,
               borderRadius: 100,
-              alignItems: "center"
+              alignItems: "center",
+              transform: isTrash ? [{ rotate: "90deg" }] : undefined
             }}
           />
         )}

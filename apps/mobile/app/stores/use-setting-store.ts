@@ -20,12 +20,14 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import { Dimensions, PlatformOSType } from "react-native";
 import Config from "react-native-config";
 import { Sound } from "react-native-notification-sounds";
+import Orientation from "react-native-orientation-locker";
 import { initialWindowMetrics } from "react-native-safe-area-context";
 import { FileType } from "react-native-scoped-storage";
 import { create } from "zustand";
 import { ThemeDark, ThemeLight, ThemeDefinition } from "@notesnook/theme";
 import { DayFormat, WeekFormat, Reminder } from "@notesnook/core";
 import { db } from "../common/database";
+import { DDS } from "../services/device-detection";
 import { EDITOR_LINE_HEIGHT } from "../utils/constants";
 import { ShortcutItem } from "react-native-actions-shortcuts";
 export const HostIds = [
@@ -124,11 +126,11 @@ type Insets = {
 export interface SettingStore {
   settings: Settings;
   fullscreen: boolean;
-  deviceMode: string | null;
+  deviceMode: string;
   dimensions: DimensionsType;
   setSettings: (settings: Settings) => void;
   setFullscreen: (fullscreen: boolean) => void;
-  setDeviceMode: (mode: string | null) => void;
+  setDeviceMode: (mode: string) => void;
   setDimensions: (dimensions: DimensionsType) => void;
   isAppLoading: boolean;
   setAppLoading: (isAppLoading: boolean) => void;
@@ -155,6 +157,7 @@ export interface SettingStore {
 }
 
 const { width, height } = Dimensions.get("window");
+DDS.checkSmallTab(Orientation.getInitialOrientation());
 
 export const defaultSettings: SettingStore["settings"] = {
   applockKeyboardType: "numeric",
@@ -226,7 +229,7 @@ export const useSettingStore = create<SettingStore>((set, get) => ({
   settings: { ...defaultSettings },
   sheetKeyboardHandler: true,
   fullscreen: false,
-  deviceMode: null,
+  deviceMode: DDS.getDeviceMode(),
   dimensions: { width, height },
   isAppLoading: true,
   setSettings: (settings) => set({ settings }),

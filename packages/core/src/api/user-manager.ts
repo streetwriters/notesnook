@@ -810,7 +810,12 @@ class UserManager {
       );
     } catch (e) {
       const error = e as Error;
-      if (error.message === "Invalid token.") throw new Error("Invalid code.");
+      // The server can report a wrong code as an invalid email address.
+      if (
+        error.message === "Invalid token." ||
+        error.message === "Invalid email address."
+      )
+        throw new Error("Invalid code.");
       throw error;
     }
   }

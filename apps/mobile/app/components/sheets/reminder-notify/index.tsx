@@ -16,6 +16,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+import { Spacing } from "../../../common/design/spacing";
 import dayjs from "dayjs";
 import React, { RefObject, useEffect, useState } from "react";
 import { View } from "react-native";
@@ -40,7 +41,6 @@ import {
   Note
 } from "@notesnook/core";
 import { strings } from "@notesnook/intl";
-import { DefaultAppStyles } from "../../../utils/styles";
 
 type ReminderSheetProps = {
   actionSheetRef: RefObject<ActionSheetRef>;
@@ -102,7 +102,7 @@ export default function ReminderNotify({
       style={{
         justifyContent: "center",
         alignItems: "center",
-        paddingHorizontal: DefaultAppStyles.GAP
+        paddingHorizontal: Spacing.LEVEL_3
       }}
     >
       <Heading>{reminder?.title}</Heading>
@@ -112,7 +112,7 @@ export default function ReminderNotify({
         style={{
           height: 40,
           borderRadius: 100,
-          paddingHorizontal: DefaultAppStyles.GAP,
+          paddingHorizontal: Spacing.LEVEL_3,
           flexDirection: "row",
           alignItems: "center"
         }}
@@ -128,11 +128,11 @@ export default function ReminderNotify({
         horizontal={true}
         contentContainerStyle={{
           alignItems: "center",
-          paddingVertical: DefaultAppStyles.GAP_VERTICAL
+          paddingVertical: Spacing.LEVEL_2
         }}
         showsHorizontalScrollIndicator={false}
         style={{
-          marginTop: DefaultAppStyles.GAP_VERTICAL
+          marginTop: Spacing.LEVEL_2
         }}
       >
         <Paragraph size={AppFontSize.xs}>{strings.remindMeIn()}:</Paragraph>
@@ -146,7 +146,7 @@ export default function ReminderNotify({
               style={{
                 marginLeft: 10,
                 borderRadius: 100,
-                paddingVertical: DefaultAppStyles.GAP_VERTICAL_SMALL
+                paddingVertical: Spacing.LEVEL_0_6
               }}
               onPress={() => onSnooze(item.time)}
             />
@@ -164,15 +164,15 @@ export default function ReminderNotify({
                 : 500,
             borderTopWidth: 1,
             borderTopColor: colors.primary.border,
-            marginTop: DefaultAppStyles.GAP_VERTICAL_SMALL,
-            paddingTop: DefaultAppStyles.GAP_VERTICAL_SMALL
+            marginTop: Spacing.LEVEL_0_6,
+            paddingTop: Spacing.LEVEL_0_6
           }}
         >
           <Paragraph
             style={{
               color: colors.secondary.paragraph,
               fontSize: AppFontSize.xs,
-              marginBottom: DefaultAppStyles.GAP_VERTICAL
+              marginBottom: Spacing.LEVEL_2
             }}
           >
             {strings.referencedIn()}
@@ -180,6 +180,7 @@ export default function ReminderNotify({
           <List
             data={references}
             loading={false}
+            hideHeaderTopBorder={true}
             dataType="note"
             groupType="notes"
             isRenderedInActionSheet={true}

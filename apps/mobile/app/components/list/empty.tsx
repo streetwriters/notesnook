@@ -19,22 +19,26 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { useThemeColors } from "@notesnook/theme";
 import React from "react";
-import { ActivityIndicator, View } from "react-native";
+import { ActivityIndicator, View, ViewStyle } from "react-native";
 import { notesnook } from "../../../e2e/test.ids";
-import { TTip, useTip } from "../../services/tip-manager";
+import { Spacing } from "../../common/design/spacing";
 import { RouteParams } from "../../stores/use-navigation-store";
-import { useSettingStore } from "../../stores/use-setting-store";
-import { AppFontSize } from "../../utils/size";
-import { Tip } from "../tip";
+import { FontSizes } from "../../common/design/font";
 import { Button } from "../ui/button";
-import Seperator from "../ui/seperator";
+import AppIcon from "../ui/AppIcon";
+import CirclesBackground from "../ui/circles-background";
 import Heading from "../ui/typography/heading";
 import Paragraph from "../ui/typography/paragraph";
+
+// icon inside the 50px solid centre circle of the large illustration
+const LARGE_ICON_SIZE = FontSizes.XL;
 
 export type PlaceholderData = {
   title: string;
   paragraph: string;
   button?: string;
+  buttonIcon?: string | null;
+  illustration?: string;
   action?: () => void;
   loading?: string;
   type?: string;
@@ -47,6 +51,8 @@ type EmptyListProps = {
   color?: string;
   dataType: string;
   screen?: keyof RouteParams;
+  /** Overrides for the outer container, e.g. to top-align the content. */
+  style?: ViewStyle;
 };
 
 export const Empty = React.memo(function Empty({
@@ -55,76 +61,97 @@ export const Empty = React.memo(function Empty({
   title,
   color,
   dataType,
-  screen
+  screen,
+  style
 }: EmptyListProps) {
   const { colors } = useThemeColors();
-  const introCompleted = useSettingStore(
-    (state) => state.settings.introCompleted
-  );
-  const tip = useTip(
-    screen === "Notes" && introCompleted
-      ? "first-note"
-      : placeholder?.type || ((dataType + "s") as any),
-    screen === "Notes" ? "notes" : "list"
-  );
 
   return (
     <View
       style={[
         {
           flex: 1,
-          width: "80%",
+          width: "100%",
           justifyContent: "center",
           alignSelf: "center"
-        }
+        },
+        style
       ]}
     >
       {!loading ? (
-        <>
-          <Tip
-            color={color}
-            tip={
-              screen !== "Search"
-                ? tip || ({ text: () => placeholder?.paragraph } as TTip)
-                : ({ text: () => placeholder?.paragraph } as TTip)
-            }
+        <View
+          style={{
+            alignItems: "center",
+            gap: placeholder?.illustration ? Spacing.LEVEL_4 : Spacing.LEVEL_7
+          }}
+        >
+          {placeholder?.illustration ? (
+            <CirclesBackground variant="large">
+              <AppIcon
+                iconFamily="notesnook"
+                name={placeholder.illustration}
+                size={LARGE_ICON_SIZE}
+                color={colors.primary.accentForeground}
+              />
+            </CirclesBackground>
+          ) : null}
+          <View
             style={{
-              backgroundColor: "transparent",
-              paddingHorizontal: 0
+              alignItems: "center",
+              gap: Spacing.LEVEL_0_6
             }}
-          />
+          >
+            <Heading
+              fontSize="XL"
+              lineHeight="120%"
+              style={{ textAlign: "center" }}
+              color={colors.primary.heading}
+            >
+              {placeholder?.title}
+            </Heading>
+            {placeholder?.paragraph ? (
+              <Paragraph
+                style={{
+                  textAlign: "center",
+                  maxWidth: "80%"
+                }}
+                fontSize="SM"
+                color={colors.primary.paragraph}
+              >
+                {placeholder.paragraph}
+              </Paragraph>
+            ) : null}
+          </View>
           {placeholder?.button && (
             <Button
               testID={notesnook.buttons.add}
-              type="secondaryAccented"
+              type="transparent"
               title={placeholder?.button}
-              iconPosition="right"
-              icon="arrow-right"
+              icon={
+                placeholder.buttonIcon === undefined
+                  ? "plus"
+                  : placeholder.buttonIcon || undefined
+              }
+              iconFamily="notesnook"
               onPress={placeholder?.action}
-              style={{
-                alignSelf: "flex-start"
-              }}
             />
           )}
-        </>
+        </View>
       ) : (
         <>
           <View
             style={{
               alignSelf: "center",
-              alignItems: "flex-start",
-              width: "100%"
+              alignItems: "center",
+              width: "100%",
+              gap: Spacing.LEVEL_2
             }}
           >
-            <Heading>{placeholder?.title}</Heading>
-            <Paragraph size={AppFontSize.sm} textBreakStrategy="balanced">
-              {placeholder?.loading}
-            </Paragraph>
-            <Seperator />
             <ActivityIndicator
-              size={AppFontSize.lg}
+              size={FontSizes.LG}
               color={color || colors.primary.accent}
             />
+            <Paragraph>{placeholder?.loading}</Paragraph>
           </View>
         </>
       )}

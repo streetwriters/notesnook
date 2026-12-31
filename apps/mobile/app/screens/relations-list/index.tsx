@@ -22,22 +22,21 @@ import { useThemeColors } from "@notesnook/theme";
 import React, { useEffect, useState } from "react";
 import { View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import Icon from "react-native-vector-icons/MaterialCommunityIcons";
 import { db } from "../../common/database";
 import { Header } from "../../components/header";
 import List from "../../components/list";
-import { Button } from "../../components/ui/button";
-import Paragraph from "../../components/ui/typography/paragraph";
 import Navigation, { NavigationProps } from "../../services/navigation";
 import { useRelationStore } from "../../stores/use-relation-store";
-import { AppFontSize } from "../../utils/size";
-import { DefaultAppStyles } from "../../utils/styles";
+import { Empty } from "../../components/list/empty";
+import { Spacing } from "../../common/design/spacing";
 
 type RelationsListProps = {
   item: Item;
   referenceType: "notebook" | "tag" | "reminder" | "note";
   relationType: "to" | "from";
   title: string;
+  listEmptyTitle?: string;
+  listEmptyParagraph?: string;
   onAdd?: () => void;
 };
 
@@ -46,8 +45,15 @@ const IconsByType = {
 };
 
 function RelationsList(props: NavigationProps<"RelationsList">) {
-  const { item, referenceType, relationType, title, onAdd } = props.route
-    .params as RelationsListProps;
+  const {
+    item,
+    referenceType,
+    relationType,
+    title,
+    onAdd,
+    listEmptyTitle,
+    listEmptyParagraph
+  } = props.route.params as RelationsListProps;
   const updater = useRelationStore((state) => state.updater);
   const { colors } = useThemeColors();
   const [items, setItems] = useState<VirtualizedGrouping<Item>>();
@@ -77,37 +83,39 @@ function RelationsList(props: NavigationProps<"RelationsList">) {
         width: "100%"
       }}
     >
-      <Header title={title} canGoBack />
+      <Header
+        title={title}
+        canGoBack
+        style={{
+          backgroundColor: colors.primary.background
+        }}
+      />
       <View style={{ flex: 1 }}>
         {hasNoRelations ? (
-          <View
+          <Empty
+            loading={false}
             style={{
+              flex: 0,
               height: "85%",
-              justifyContent: "center",
-              alignItems: "center",
-              paddingHorizontal: DefaultAppStyles.GAP
+              justifyContent: "flex-start",
+              paddingHorizontal: Spacing.LEVEL_3 * 2,
+              marginTop: 46
             }}
-          >
-            <Icon
-              name={IconsByType[referenceType as keyof typeof IconsByType]}
-              size={60}
-              color={colors.primary.icon}
-            />
-            <Paragraph style={{ textAlign: "center" }}>
-              {strings.noLinksFound()}
-            </Paragraph>
-            <Button
-              onPress={onAdd}
-              fontSize={AppFontSize.sm}
-              type="inverted"
-              icon="plus"
-              title={strings.addItem(referenceType)}
-            />
-          </View>
+            dataType="relations"
+            placeholder={{
+              title: listEmptyTitle ?? "",
+              paragraph: listEmptyParagraph ?? "",
+              illustration:
+                IconsByType[referenceType as keyof typeof IconsByType],
+              button: strings.addItem(referenceType),
+              action: onAdd
+            }}
+          />
         ) : (
           <List
             data={items}
             loading={false}
+            hideHeaderTopBorder
             groupType={
               referenceType === "note"
                 ? "notes"
@@ -132,12 +140,16 @@ RelationsList.present = ({
   relationType,
   referenceType,
   title,
+  listEmptyTitle,
+  listEmptyParagraph,
   onAdd
 }: RelationsListProps) => {
   Navigation.navigate("RelationsList", {
     item,
     relationType,
     referenceType,
+    listEmptyTitle,
+    listEmptyParagraph,
     title,
     onAdd
   });

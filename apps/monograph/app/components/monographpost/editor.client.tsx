@@ -60,8 +60,7 @@ export function Editor(props: Omit<TipTapProps, "editorContainer" | "theme">) {
     });
     editorTheme.space = [0, 8, 12, 20, 25, 30, 35];
     editorTheme.fontSizes.body = "1rem";
-    editorTheme.fontSizes.code = "1rem";
-    editorTheme.fontSizes.subBody = "0.8rem";
+    editorTheme.fontSizes.caption = "0.8rem";
     editorTheme.colors.background = isDark ? "#0d0d0d" : "#ffffff";
     editorTheme.colors.backdrop = "#00000022";
     return editorTheme;
@@ -111,8 +110,7 @@ export function Editor(props: Omit<TipTapProps, "editorContainer" | "theme">) {
 //   });
 //   editorTheme.space = [0, 8, 12, 20, 25, 30, 35];
 //   editorTheme.fontSizes.body = "1rem";
-//   editorTheme.fontSizes.code = "1rem";
-//   editorTheme.fontSizes.subBody = "0.8rem";
+//   editorTheme.fontSizes.caption = "0.8rem";
 //   editorTheme.colors.background = isDark ? "#0d0d0d" : "#ffffff";
 //   editorTheme.colors.backdrop = "#00000022";
 //   return editorTheme;

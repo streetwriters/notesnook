@@ -20,12 +20,17 @@ import { useThemeColors } from "@notesnook/theme";
 import React from "react";
 import { View } from "react-native";
 import { AppFontSize, defaultBorderRadius } from "../../utils/size";
-import { DefaultAppStyles } from "../../utils/styles";
 import Paragraph from "../ui/typography/paragraph";
 import { SideMenuHeader } from "./side-menu-header";
+import Heading from "../ui/typography/heading";
+import { Spacing } from "../../common/design/spacing";
+import { Button } from "../ui/button";
 
 type SideMenuListEmptyProps = {
-  placeholder: string;
+  placeholderTitle: string;
+  placeholderBody: string;
+  placeholderButtonTitle: string;
+  onPressPlaceholderButton: () => void;
   isLoading?: boolean;
 };
 
@@ -40,8 +45,7 @@ export const SideMenuListEmpty = (props: SideMenuListEmptyProps) => {
     >
       <View
         style={{
-          backgroundColor: colors.primary.background,
-          paddingTop: DefaultAppStyles.GAP_VERTICAL
+          backgroundColor: colors.primary.background
         }}
       >
         <SideMenuHeader />
@@ -58,27 +62,56 @@ export const SideMenuListEmpty = (props: SideMenuListEmptyProps) => {
             style={{
               flex: 1,
               width: "100%",
-              paddingHorizontal: DefaultAppStyles.GAP
+              paddingHorizontal: Spacing.LEVEL_3
             }}
           >
             {[0, 1, 2, 3, 4].map((i) => (
               <View
                 key={"placeholder" + i}
                 style={{
-                  paddingVertical: DefaultAppStyles.GAP - 1,
+                  paddingVertical: Spacing.LEVEL_3,
                   width: i === 4 ? "80%" : "100%",
                   borderRadius: defaultBorderRadius,
                   backgroundColor: colors.secondary.background,
-                  marginTop: DefaultAppStyles.GAP_VERTICAL,
+                  marginTop: Spacing.LEVEL_2,
                   opacity: 0.5
                 }}
               />
             ))}
           </View>
         ) : (
-          <Paragraph size={AppFontSize.xs} color={colors.secondary.paragraph}>
-            {props.placeholder}
-          </Paragraph>
+          <View
+            style={{
+              alignItems: "center",
+              gap: Spacing.LEVEL_0_6
+            }}
+          >
+            <Heading size={AppFontSize.md} color={colors.primary.heading}>
+              {props.placeholderTitle}
+            </Heading>
+            <Paragraph
+              style={{
+                textAlign: "center",
+                maxWidth: "60%"
+              }}
+              fontSize="SM"
+              color={colors.primary.paragraph}
+            >
+              {props.placeholderBody}
+            </Paragraph>
+
+            <Button
+              title={props.placeholderButtonTitle}
+              onPress={props.onPressPlaceholderButton}
+              fontSize={AppFontSize.md}
+              icon="plus"
+              iconFamily="notesnook"
+              style={{
+                marginTop: Spacing.LEVEL_4 - Spacing.LEVEL_0_6
+              }}
+              type="transparent"
+            />
+          </View>
         )}
       </View>
     </View>

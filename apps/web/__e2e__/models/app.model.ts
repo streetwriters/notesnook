@@ -51,13 +51,9 @@ export class AppModel {
     this.profileDropdown = new ContextMenuModel(this.page);
   }
 
-  async goto(isLoggedIn = false) {
+  async goto() {
     await this.page.goto("/");
     await this.routeHeader.waitFor({ state: "visible" });
-    if (!isLoggedIn)
-      await this.page
-        .locator(getTestId("logged-in"))
-        .waitFor({ state: "hidden" });
   }
 
   async goToNotes() {
@@ -111,14 +107,19 @@ export class AppModel {
   async goToArchive() {
     await this.page.locator(getTestId("tab-home")).click();
     await this.navigateTo("Archive");
-    return new NotesViewModel(this.page, "notes", "archive");
+    return new NotesViewModel(this.page, "archive", "archive");
   }
 
-  async goToSettings() {
+  async openProfileDropdown() {
     await this.profileDropdown.open(
       this.page.locator(getTestId("profile-dropdown")),
       "left"
     );
+    return this.profileDropdown;
+  }
+
+  async goToSettings() {
+    await this.openProfileDropdown();
     await this.profileDropdown.clickOnItem("settings");
     return new SettingsViewModel(this.page);
   }

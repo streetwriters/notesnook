@@ -17,6 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { Spacing } from "../common/design/spacing";
 import {
   Item,
   Note,
@@ -44,7 +45,6 @@ import { useDBItem, useNoteLocked } from "../hooks/use-db-item";
 import { useNotebook } from "../hooks/use-notebook";
 import { getElevationStyle } from "../utils/elevation";
 import { initDatabase, useShareStore } from "./store";
-import { DefaultAppStyles } from "../utils/styles";
 
 export const useNotebookExpandedStore = create<{
   expanded: {
@@ -164,7 +164,7 @@ const NotebookItem = ({
       style={{
         flexDirection: "column",
         justifyContent: "center",
-        paddingVertical: DefaultAppStyles.GAP_VERTICAL,
+        paddingVertical: Spacing.LEVEL_2,
         borderBottomWidth: 1,
         borderBottomColor: colors.primary.border
       }}
@@ -172,7 +172,7 @@ const NotebookItem = ({
       <View
         style={{
           flexDirection: "row",
-          paddingHorizontal: DefaultAppStyles.GAP,
+          paddingHorizontal: Spacing.LEVEL_3,
           alignItems: "center"
         }}
       >
@@ -298,14 +298,14 @@ const ListItem = ({
         borderBottomWidth: 1,
         borderBottomColor: colors.primary.border,
         justifyContent: "center",
-        paddingVertical: DefaultAppStyles.GAP_VERTICAL
+        paddingVertical: Spacing.LEVEL_2
       }}
     >
       {!item ? null : (
         <View
           style={{
             flexDirection: "row",
-            paddingHorizontal: DefaultAppStyles.GAP,
+            paddingHorizontal: Spacing.LEVEL_3,
             flex: 1,
             justifyContent: "space-between"
           }}
@@ -434,7 +434,7 @@ export const Search = ({
           flexDirection: "row",
           justifyContent: "space-between",
           alignItems: "center",
-          paddingHorizontal: DefaultAppStyles.GAP,
+          paddingHorizontal: Spacing.LEVEL_3,
           paddingTop: 6,
           height: 50,
           borderBottomWidth: 1,
@@ -485,7 +485,7 @@ export const Search = ({
           <TouchableOpacity
             style={{
               flexDirection: "row",
-              paddingHorizontal: DefaultAppStyles.GAP,
+              paddingHorizontal: Spacing.LEVEL_3,
               height: 40,
               alignItems: "center"
             }}

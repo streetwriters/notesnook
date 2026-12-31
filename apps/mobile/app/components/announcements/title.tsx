@@ -17,10 +17,10 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { Spacing } from "../../common/design/spacing";
 import React from "react";
 import { View } from "react-native";
 import { AppFontSize } from "../../utils/size";
-import { DefaultAppStyles } from "../../utils/styles";
 import Heading from "../ui/typography/heading";
 import { BodyItemProps, getStyle } from "./functions";
 
@@ -31,13 +31,13 @@ export const Title = (props: BodyItemProps) => {
         flexDirection: "row",
         justifyContent: "space-between",
         alignItems: "center",
-        marginBottom: props.inline ? DefaultAppStyles.GAP_VERTICAL_SMALL : 0
+        marginBottom: props.inline ? Spacing.LEVEL_0_6 : 0
       }}
     >
       <Heading
         style={{
-          paddingHorizontal: DefaultAppStyles.GAP,
-          marginTop: DefaultAppStyles.GAP_VERTICAL,
+          paddingHorizontal: Spacing.LEVEL_3,
+          marginTop: Spacing.LEVEL_2,
           ...getStyle(props.item.style),
           textAlign: props.inline ? "left" : props.item.style?.textAlign,
           flexShrink: 1
@@ -50,7 +50,7 @@ export const Title = (props: BodyItemProps) => {
   ) : (
     <Heading
       style={{
-        paddingHorizontal: DefaultAppStyles.GAP,
+        paddingHorizontal: Spacing.LEVEL_3,
         ...getStyle(props.item.style)
       }}
     >

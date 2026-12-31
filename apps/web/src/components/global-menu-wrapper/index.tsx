@@ -36,6 +36,7 @@ function GlobalMenuWrapper() {
       position={options.position || {}}
       items={items}
       title={options.title}
+      sx={options.sx}
     />
   );
 }

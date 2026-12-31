@@ -22,9 +22,13 @@ import { strings } from "@notesnook/intl";
 import { useThemeColors } from "@notesnook/theme";
 import React, { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, FlatList, TextInput, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import {
+  SafeAreaView,
+  useSafeAreaInsets
+} from "react-native-safe-area-context";
 import { db } from "../../common/database";
-import { FloatingButton } from "../../components/container/floating-button";
+import { Button } from "../../components/ui/button";
+import { Radius, Spacing } from "../../common/design/spacing";
 import { Header } from "../../components/header";
 import AppIcon from "../../components/ui/AppIcon";
 import Input from "../../components/ui/input";
@@ -41,12 +45,12 @@ import {
 } from "../../stores/item-selection-store";
 import { updateNotebook } from "../../utils/notebooks";
 import { AppFontSize } from "../../utils/size";
-import { DefaultAppStyles } from "../../utils/styles";
 import { sendItemUpdateEvent } from "../../services/event-manager";
 const useItemSelectionStore = createItemSelectionStore(true);
 
 export const MoveNotes = (props: NavigationProps<"MoveNotes">) => {
   const { colors } = useThemeColors();
+  const insets = useSafeAreaInsets();
   const currentNotebook = props.route.params.notebook;
   const inputRef = useRef<TextInput>(null);
   const [loading, setLoading] = useState(false);
@@ -118,18 +122,22 @@ export const MoveNotes = (props: NavigationProps<"MoveNotes">) => {
   return (
     <SafeAreaView
       style={{
-        gap: DefaultAppStyles.GAP_VERTICAL,
+        gap: Spacing.LEVEL_2,
         flex: 1,
         backgroundColor: colors.primary.background
       }}
     >
-      <Header title={strings.addNotes()} canGoBack />
+      <Header
+        title={strings.addNotes()}
+        style={{ backgroundColor: "transparent" }}
+        canGoBack
+      />
 
       <View
         style={{
-          paddingHorizontal: DefaultAppStyles.GAP,
+          paddingHorizontal: Spacing.LEVEL_3,
           flexGrow: 1,
-          gap: DefaultAppStyles.GAP_VERTICAL
+          gap: Spacing.LEVEL_2
         }}
       >
         <Input
@@ -155,12 +163,19 @@ export const MoveNotes = (props: NavigationProps<"MoveNotes">) => {
           }}
           placeholder={strings.searchANote()}
         />
+        <View
+          style={{
+            height: 1,
+            backgroundColor: colors.primary.separator
+          }}
+        />
         <Notice
           text={strings.linkingNotesTo(currentNotebook.title)}
           size="small"
           type="information"
           style={{
-            paddingVertical: DefaultAppStyles.GAP_VERTICAL_SMALL
+            paddingVertical: Spacing.LEVEL_0_6,
+            backgroundColor: colors.secondary.background
           }}
         />
 
@@ -173,7 +188,7 @@ export const MoveNotes = (props: NavigationProps<"MoveNotes">) => {
                 minHeight: 100,
                 justifyContent: "center",
                 alignItems: "center",
-                paddingHorizontal: DefaultAppStyles.GAP
+                paddingHorizontal: Spacing.LEVEL_3
               }}
             >
               {loading ? (
@@ -188,37 +203,48 @@ export const MoveNotes = (props: NavigationProps<"MoveNotes">) => {
               )}
             </View>
           }
+          ItemSeparatorComponent={() => (
+            <View style={{ height: Spacing.LEVEL_0 }} />
+          )}
           style={{ flex: 1 }}
-          contentContainerStyle={{
-            paddingBottom: hasPendingChanges ? 80 : 0
-          }}
           data={loading ? [] : notes?.placeholders}
           renderItem={renderItem}
         />
+      </View>
 
-        {hasPendingChanges ? (
-          <FloatingButton
-            icon="check"
-            alwaysVisible
-            hideOnKeyboard={false}
-            onPress={async () => {
-              await db.notes?.addToNotebook(
-                currentNotebook.id,
-                ...useItemSelectionStore.getState().getSelectedItemIds()
-              );
+      <View
+        style={{
+          paddingHorizontal: Spacing.LEVEL_3,
+          paddingTop: Spacing.LEVEL_2,
+          paddingBottom: insets.bottom ? 0 : Spacing.LEVEL_2,
+          borderTopWidth: 1,
+          borderTopColor: colors.primary.separator
+        }}
+      >
+        <Button
+          title={strings.saveChanges()}
+          type="accent"
+          width="100%"
+          disabled={!hasPendingChanges}
+          fontSize={AppFontSize.md}
+          height={Spacing.LEVEL_8}
+          onPress={async () => {
+            await db.notes?.addToNotebook(
+              currentNotebook.id,
+              ...useItemSelectionStore.getState().getSelectedItemIds()
+            );
 
-              await db.notes?.removeFromNotebook(
-                currentNotebook.id,
-                ...useItemSelectionStore.getState().getDeselectedItemIds()
-              );
+            await db.notes?.removeFromNotebook(
+              currentNotebook.id,
+              ...useItemSelectionStore.getState().getDeselectedItemIds()
+            );
 
-              updateNotebook(currentNotebook.id);
-              sendItemUpdateEvent(currentNotebook.id, "notebook");
-              Navigation.queueRoutesForUpdate();
-              Navigation.goBack();
-            }}
-          />
-        ) : null}
+            updateNotebook(currentNotebook.id);
+            sendItemUpdateEvent(currentNotebook.id, "notebook");
+            Navigation.queueRoutesForUpdate();
+            Navigation.goBack();
+          }}
+        />
       </View>
     </SafeAreaView>
   );
@@ -251,10 +277,13 @@ const SelectableNoteItem = React.memo(
             .getState()
             .markAs(item, selected ? "deselected" : "selected");
         }}
-        type={"transparent"}
+        type={selected ? "selected" : "transparent"}
         style={{
           flexDirection: "row",
-          paddingVertical: DefaultAppStyles.GAP_VERTICAL
+          alignItems: "center",
+          paddingVertical: Spacing.LEVEL_2,
+          paddingHorizontal: Spacing.LEVEL_2,
+          borderRadius: Radius.XS
         }}
       >
         {!item ? null : (
@@ -267,6 +296,7 @@ const SelectableNoteItem = React.memo(
               <Heading
                 size={AppFontSize.sm}
                 numberOfLines={1}
+                color={selected ? colors.selected.heading : undefined}
                 style={{
                   maxWidth: "93%"
                 }}
@@ -276,8 +306,12 @@ const SelectableNoteItem = React.memo(
               {item.type == "note" && item.headline ? (
                 <Paragraph
                   numberOfLines={1}
-                  color={colors?.secondary.paragraph}
-                  size={AppFontSize.sm}
+                  color={
+                    selected
+                      ? colors.selected.paragraph
+                      : colors?.secondary.paragraph
+                  }
+                  size={AppFontSize.xs}
                   style={{
                     maxWidth: "93%"
                   }}
@@ -291,11 +325,12 @@ const SelectableNoteItem = React.memo(
               style={{
                 backgroundColor: "transparent"
               }}
-              size={AppFontSize.lg}
-              name={selected ? "checkbox-outline" : "checkbox-blank-outline"}
+              size={AppFontSize.md}
+              iconFamily="notesnook"
+              name={selected ? "checkbox" : "box-empty"}
               color={
                 selected
-                  ? colors.selected.icon
+                  ? [colors.selected.accent, colors.selected.accentForeground]
                   : exists && !selected
                     ? colors.static.red
                     : colors.primary.icon

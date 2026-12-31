@@ -89,11 +89,9 @@ export function AudioComponent(props: ReactNodeViewProps<AudioAttachment>) {
         <Text
           as="span"
           sx={{
+            variant: "text.truncate",
             ml: "small",
             fontSize: "body",
-            whiteSpace: "nowrap",
-            textOverflow: "ellipsis",
-            overflow: "hidden",
             flex: 1
           }}
         >
