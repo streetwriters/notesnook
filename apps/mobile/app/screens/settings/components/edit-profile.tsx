@@ -187,7 +187,7 @@ export const EditProfile = () => {
       {profilePicture ? (
         <Button
           title={strings.removePhoto()}
-          type="errorShade"
+          type="error"
           onPress={onRemovePhoto}
           style={{ width: "100%", borderRadius: Radius.S }}
         />

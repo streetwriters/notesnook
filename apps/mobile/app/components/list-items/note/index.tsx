@@ -56,6 +56,7 @@ import { IconButton } from "../../ui/icon-button";
 import { ReminderTime } from "../../ui/reminder-time";
 import { TimeSince } from "../../ui/time-since";
 import Heading from "../../ui/typography/heading";
+import { useSettingStore } from "../../../stores/use-setting-store";
 import Paragraph from "../../ui/typography/paragraph";
 
 type NoteItemProps = {
@@ -110,6 +111,8 @@ const NoteItem = ({
       item.id
   );
   const { colors } = useThemeColors();
+  // Rows are memoized, redraw them when the date or time format changes.
+  useSettingStore((state) => `${state.dateFormat} ${state.timeFormat}`);
   const compactMode = useIsCompactModeEnabled(
     (item as TrashItem).itemType || item.type
   );

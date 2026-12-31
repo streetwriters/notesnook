@@ -484,7 +484,8 @@ export default class Backup {
         if (e instanceof Error) {
           if (
             e.message.includes("ciphertext cannot be decrypted") ||
-            e.message === "FAILURE"
+            e.message === "FAILURE" ||
+            (encryptionKey && e.message.includes("getKey:"))
           )
             throw new Error(
               encryptionKey ? "Invalid encryption key." : "Incorrect password."

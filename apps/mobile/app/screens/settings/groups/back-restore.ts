@@ -305,7 +305,7 @@ export const getBackRestoreGroup = (): SettingSection => ({
             {
               id: "restore-from-files",
               name: strings.restoreFromFiles(),
-              icon: "cloud",
+              icon: "cloud-outline",
               iconFamily: "notesnook",
               modifer: async () => {
                 useUserStore.setState({

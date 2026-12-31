@@ -608,8 +608,10 @@ const InboxKeysList = () => {
 
           <Button
             title={strings.continue()}
-            type="accent"
-            style={{ width: 157 }}
+            type="transparent"
+            icon="plus"
+            iconFamily="notesnook"
+            iconSize={16}
             onPress={() => {
               AddApiKeySheet.present(() => apiKeysPromise.refresh());
             }}
@@ -821,7 +823,7 @@ function ApiKeyItem({ apiKey, onRevoke }: ApiKeyItemProps) {
             {strings.created()}: {getFormattedDate(apiKey.dateCreated, "date")}
           </Paragraph>
           <Paragraph fontSize="XS" color={colors.secondary.paragraph}>
-            {strings.expires()}:{" "}
+            {isApiKeyExpired ? strings.expired() : strings.expires()}:{" "}
             <Paragraph
               fontSize="XS"
               color={

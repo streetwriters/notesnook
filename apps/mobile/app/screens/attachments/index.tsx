@@ -306,6 +306,11 @@ const Attachments = (props: NavigationProps<"Attachments">) => {
         items = note
           ? db.attachments.ofNote(note.id, "all")
           : db.attachments.all;
+        items = new FilteredSelector<Attachment>(
+          "attachments",
+          items.filter.where("failed", "is not", null),
+          items.batchSize
+        );
     }
 
     return await items.sorted({ ...sortOptionsRef.current });
@@ -559,9 +564,17 @@ const AllProgress = ({ note }: { note?: Note }) => {
         width: "100%"
       }}
     >
-      {Object.keys(progress.downloading || {}).map((groupId) => (
-        <AttachmentGroupProgress key={groupId} groupId={groupId} />
-      ))}
+      {Object.keys(progress.downloading || {})
+        // Single file downloads show their progress inside the file's card.
+        .filter(
+          (groupId) =>
+            groupId.startsWith("download-all") ||
+            groupId === "offline-mode" ||
+            groupId === note?.id
+        )
+        .map((groupId) => (
+          <AttachmentGroupProgress key={groupId} groupId={groupId} />
+        ))}
 
       {Object.keys(progress.uploading || {}).map((groupId) => (
         <AttachmentGroupProgress key={groupId} groupId={groupId} />

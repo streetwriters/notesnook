@@ -820,6 +820,7 @@ export const VaultDialog: React.FC = () => {
                 onPress={() => setDeleteAll(!deleteAll)}
                 title={strings.deleteAllNotes()}
                 type="transparent"
+                customOpacity={0.001}
                 fontFamily="REGULAR"
                 fontSize={AppFontSize.sm}
                 iconSize={14}

@@ -43,10 +43,10 @@ import Paragraph from "../../ui/typography/paragraph";
 import { SheetHeader } from "../sheet-header";
 
 const FEATURE_ICONS: Partial<Record<FeatureId, string>> = {
-  storage: "cloud",
+  storage: "cloud-outline",
   colors: "palette",
   tags: "shopping-mode",
-  notebooks: "book-open",
+  notebooks: "book",
   activeReminders: "bell",
   shortcuts: "arrow-square-out"
 };

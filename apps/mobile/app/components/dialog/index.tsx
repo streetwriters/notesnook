@@ -295,6 +295,7 @@ export const Dialog = ({ context = "global" }: { context?: string }) => {
                 }}
                 title={dialogInfo.check.info}
                 type="transparent"
+                customSelectedColor={colors.primary.background}
                 fontSize={AppFontSize.xs}
                 fontFamily="REGULAR"
                 iconColor={checked ? undefined : colors.disabled.icon}

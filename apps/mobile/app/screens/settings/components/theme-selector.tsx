@@ -16,7 +16,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
-import { LegendList } from "@legendapp/list";
 import { strings } from "@notesnook/intl";
 import {
   PreviewColors,
@@ -43,6 +42,7 @@ import { createTRPCReact } from "@trpc/react-query";
 import React, { useRef, useState } from "react";
 import {
   ActivityIndicator,
+  FlatList,
   Linking,
   View,
   useWindowDimensions
@@ -63,6 +63,7 @@ import { Pressable } from "../../../components/ui/pressable";
 import Heading from "../../../components/ui/typography/heading";
 import Paragraph from "../../../components/ui/typography/paragraph";
 import { ToastManager, presentSheet } from "../../../services/event-manager";
+import SettingsService from "../../../services/settings";
 import { useThemeStore } from "../../../stores/use-theme-store";
 import { getElevationStyle } from "../../../utils/elevation";
 import { openLinkInBrowser } from "../../../utils/functions";
@@ -148,6 +149,7 @@ function ThemeCard({
         gap: Spacing.LEVEL_2,
         alignItems: "flex-start",
         paddingTop: selected ? THEME_CARD_ROW_OFFSET : 0,
+        alignSelf: "flex-start",
         backgroundColor: "transparent",
         paddingHorizontal: 0,
         paddingVertical: 0,
@@ -488,8 +490,7 @@ function ThemeSelector() {
             style={{
               flexDirection: "row",
               alignItems: "center",
-              gap: Spacing.LEVEL_2,
-              marginTop: Spacing.LEVEL_1
+              gap: Spacing.LEVEL_2
             }}
           >
             <SegmentedControl
@@ -603,10 +604,11 @@ function ThemeSelector() {
             onRetry={() => themes.refetch()}
           />
         ) : (
-          <LegendList
+          <FlatList
             numColumns={2}
+            columnWrapperStyle={{ gap: Spacing.LEVEL_2 }}
             contentContainerStyle={{
-              paddingHorizontal: Spacing.LEVEL_2,
+              paddingHorizontal: Spacing.LEVEL_3,
               paddingBottom: Spacing.LEVEL_4,
               marginTop: -Spacing.LEVEL_0
             }}
@@ -677,7 +679,6 @@ function ThemeSelector() {
                 ) : null}
               </View>
             }
-            estimatedItemSize={260}
             renderItem={renderItem}
             keyExtractor={(item) => item.id}
             onEndReachedThreshold={0.1}
@@ -749,6 +750,11 @@ const ThemeSetter = ({
       theme.colorScheme === "dark"
         ? useThemeStore.getState().setDarkTheme(fullTheme)
         : useThemeStore.getState().setLightTheme(fullTheme);
+      const colorScheme = theme.colorScheme === "dark" ? "dark" : "light";
+      if (useThemeStore.getState().colorScheme !== colorScheme) {
+        SettingsService.setProperty("useSystemTheme", false);
+        useThemeStore.getState().setColorScheme(colorScheme);
+      }
       ToastManager.show({
         heading: strings.themeApplied(theme.name || ""),
         type: "success",

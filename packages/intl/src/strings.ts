@@ -750,8 +750,10 @@ $day$: Current day (eg. Monday)`,
   createAGroup: () => t`Create a group`,
   fileCheckFailed: (reason: string) =>
     t`File check failed: ${reason} Try reuploading the file to fix the issue.`,
+  changingPassword: () => t`Changing password`,
+  doNotCloseApp: () => t`Please don't close the app.`,
   changePasswordNotice: () =>
-    t`Changing your password is irreversible process. Once your password is changed please make sure to save the new account recovery key.`,
+    t`Changing password is an irreversible process. You will be logged out from all your devices. Please make sure you do not close the app while your password is changing and have good internet connection.`,
   changePasswordNotice2: () =>
     t`Once your password is changed, please make sure to save the new account recovery key`,
   debugNotice: () =>
@@ -1505,7 +1507,7 @@ $day$: Current day (eg. Monday)`,
   enterNewEmail: () => t`Enter your new email`,
   enterEmail: () => t`Enter email`,
   verifyNewEmail: () => t`Enter verification code sent to your new email`,
-  verifyCurrentEmail: () => t`Verify your current email`,
+  verifyYourNewEmail: () => t`Verify your new email`,
   verifyCurrentEmailDesc: () =>
     t`We've sent a verification code to your new email. Enter it below to continue.`,
   enterCode: () => t`Enter code`,
@@ -3210,6 +3212,7 @@ Continue without attachments?`,
   cannotSetDefaultNotebookOrTag: () =>
     t`You cannot set a default notebook or tag on this plan.`,
   wrongSecurityKey: () => t`Wrong security key`,
+  incorrectEncryptionKey: () => t`Incorrect encryption key. Please try again.`,
   loginSessionExpired: () =>
     t`Login session has expired. Please refresh this page and try logging in again.`,
   failedToCreateAccount: () => t`Failed to create account`,
@@ -3524,7 +3527,7 @@ Continue without attachments?`,
     t`Use this only for troubleshooting sync issues. Regular use may lead to data loss or conflicts.`,
   forceSyncNeedHelpContact: () => t`Having issues? Contact`,
   forceSyncRiskAcknowledgement: () => t`I understand the risks`,
-  editProfileDesc: () => t`Change profile picture, full name and email`,
+  editProfileDesc: () => t`Change profile picture and full name`,
   dataAndStorage: () => t`Data and storage`,
   accountActions: () => t`Account actions`,
   subscriptionRequired: () => t`Subscription required`,

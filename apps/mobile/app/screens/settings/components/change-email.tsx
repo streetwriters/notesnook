@@ -188,7 +188,7 @@ export const ChangeEmail = () => {
               gap: Spacing.LEVEL_0_6
             }}
           >
-            <Heading fontSize="MD">{strings.verifyCurrentEmail()}</Heading>
+            <Heading fontSize="MD">{strings.verifyYourNewEmail()}</Heading>
             <Paragraph fontSize="XS" lineHeight="130%">
               {strings.verifyCurrentEmailDesc()}
             </Paragraph>

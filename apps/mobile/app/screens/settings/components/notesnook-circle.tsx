@@ -22,7 +22,7 @@ import { useThemeColors } from "@notesnook/theme";
 import Clipboard from "@react-native-clipboard/clipboard";
 import React, { useEffect, useState } from "react";
 import { useAsync } from "react-async-hook";
-import { ActivityIndicator, Image, ScrollView, View } from "react-native";
+import { Image, ScrollView, View } from "react-native";
 import { db } from "../../../common/database";
 import { Radius, Spacing } from "../../../common/design/spacing";
 import { presentDialog } from "../../../components/dialog/functions";
@@ -30,6 +30,7 @@ import AppIcon from "../../../components/ui/AppIcon";
 import { Button } from "../../../components/ui/button";
 import { Notice } from "../../../components/ui/notice";
 import Heading from "../../../components/ui/typography/heading";
+import { Spinner } from "../../../components/ui/spinner";
 import Paragraph from "../../../components/ui/typography/paragraph";
 import { eSendEvent, ToastManager } from "../../../services/event-manager";
 import Navigation from "../../../services/navigation";
@@ -134,9 +135,7 @@ export const NotesnookCircle = () => {
           </View>
         )}
 
-        {partners.loading ? (
-          <ActivityIndicator size={24} color={colors.primary.accent} />
-        ) : null}
+        {partners.loading ? <Spinner color={colors.primary.accent} /> : null}
 
         {partners.error ? (
           <Notice type="alert" text={partners.error.message} />
@@ -270,7 +269,7 @@ const Partner = ({
               >
                 <Paragraph
                   fontSize="SM"
-                  lineHeight="100%"
+                  lineHeight="120%"
                   selectable
                   style={{ flexShrink: 1 }}
                 >
@@ -303,10 +302,6 @@ const Partner = ({
                   fontSize="XS"
                   lineHeight="120%"
                   color={colors.primary.accent}
-                  fontFamily="MEDIUM"
-                  style={{
-                    textDecorationLine: "underline"
-                  }}
                   onPress={() => {
                     if (item.codeRedeemUrl) {
                       openLinkInBrowser(
@@ -315,7 +310,14 @@ const Partner = ({
                     }
                   }}
                 >
-                  {strings.claimPromotion[0]()}{" "}
+                  <Paragraph
+                    fontSize="XS"
+                    fontFamily="MEDIUM"
+                    color={colors.primary.accent}
+                    style={{ textDecorationLine: "underline" }}
+                  >
+                    {strings.claimPromotion[0]()}
+                  </Paragraph>{" "}
                   <Paragraph fontSize="XS" color={colors.secondary.paragraph}>
                     {strings.claimPromotion[1]()}
                   </Paragraph>

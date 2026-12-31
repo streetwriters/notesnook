@@ -316,11 +316,14 @@ const _SectionItem = ({ item }: { item: SettingSection }) => {
               ) : null}
 
               {item.info ? (
-                <AppIcon
+                <IconButton
                   name="info"
                   iconFamily="notesnook"
                   size={14}
                   color={colors.secondary.icon}
+                  type="plain"
+                  hitSlop={10}
+                  style={{ width: undefined, height: undefined, padding: 0 }}
                   onPress={() => {
                     presentDialog({
                       title:

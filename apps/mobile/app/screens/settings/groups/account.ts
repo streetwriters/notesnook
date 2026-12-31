@@ -426,7 +426,6 @@ export const getAccountGroup = (): SettingSection => ({
               modifer: () => {
                 presentDialog({
                   title: strings.deleteAccount(),
-                  paragraphColor: "red",
                   paragraph: strings.deleteAccountDesc(),
                   positiveType: "errorShade",
                   input: true,

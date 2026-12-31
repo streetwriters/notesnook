@@ -174,7 +174,7 @@ const getPasswordError = (e: unknown): string | undefined => {
   const message = e instanceof Error ? e.message : "";
   if (message === "Incorrect password.") return strings.passwordIncorrect();
   if (message === "Invalid encryption key.")
-    return strings.invalid(strings.encryptionKey());
+    return strings.incorrectEncryptionKey();
   return undefined;
 };
 
@@ -219,6 +219,7 @@ export const restoreBackup = async (options: {
       title: strings.restoring(),
       paragraph: strings.preparingBackupRestore()
     });
+    if (options.confirm && !(await confirmRestore())) throw RESTORE_CANCELLED;
 
     let filePath = options.uri;
     let deleteBackupFile = options.deleteFile;
@@ -268,7 +269,6 @@ export const restoreBackup = async (options: {
         : undefined;
 
       let count = 0;
-      let confirmed = false;
       const skippedAttachments = new Set<string>();
       await db.transaction(async () => {
         let passwordOrKey: PasswordOrKey | undefined = undefined;
@@ -290,10 +290,6 @@ export const restoreBackup = async (options: {
           };
 
           if (!isEncryptedBackup) {
-            if (options.confirm && !confirmed) {
-              confirmed = true;
-              if (!(await confirmRestore())) throw RESTORE_CANCELLED;
-            }
             RestoreProgress.update(
               `${strings.restoringBackup()} (${count++}/${
                 extractedBackupFiles.length
@@ -369,9 +365,6 @@ export const restoreBackup = async (options: {
           db.backup.import(backup, passwordOrKey);
 
         if (!isEncryptedBackup) {
-          if (options.confirm && !(await confirmRestore())) {
-            throw RESTORE_CANCELLED;
-          }
           RestoreProgress.update(strings.restoringBackup());
           await importBackup({});
           return;
@@ -410,6 +403,7 @@ function RestoreProgressDialog() {
   const current = useSyncExternalStore(subscribe, getSnapshot);
   const formRef = useRef(createFormRef({ password: "" }));
   const [isEncryptionKey, setIsEncryptionKey] = useState(false);
+  const [verifying, setVerifying] = useState(false);
 
   const onSubmitPassword = async () => {
     if (!formRef.current.validate()) return;
@@ -423,7 +417,7 @@ function RestoreProgressDialog() {
     const resolve = passwordResolve;
     const reject = passwordReject;
 
-    setState({ mode: "progress", progress: strings.decryptingBackup() });
+    setVerifying(true);
 
     let error: string | undefined;
     try {
@@ -432,15 +426,17 @@ function RestoreProgressDialog() {
       clearPending();
       reject?.(e);
       return;
+    } finally {
+      setVerifying(false);
     }
 
     if (error) {
       formRef.current.setError("password", error);
-      setState({ mode: "password" });
       return;
     }
 
     clearPending();
+    setState({ mode: "progress", progress: strings.restoringBackup() });
     resolve?.(passwordOrKey);
   };
 
@@ -601,6 +597,7 @@ function RestoreProgressDialog() {
           <DialogButtons
             paddingHorizontal={0}
             positiveTitle={strings.restore()}
+            loading={verifying}
             onPressPositive={onSubmitPassword}
             onPressNegative={onCancelPassword}
           />

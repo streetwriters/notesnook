@@ -30,6 +30,7 @@ import { ToastManager } from "../../services/event-manager";
 import Navigation from "../../services/navigation";
 import { useUserStore } from "../../stores/use-user-store";
 import { Dialog } from "../dialog";
+import { endProgress, startProgress } from "../dialogs/progress";
 import RecoveryKeySheet from "../sheets/recovery-key";
 import AppIcon from "../ui/AppIcon";
 import { Button } from "../ui/button";
@@ -73,13 +74,19 @@ export const ChangePassword = () => {
     setLoading(true);
     try {
       const result = await BackupService.run(
-        false,
+        true,
         "change-password-dialog",
-        "partial"
+        "partial",
+        false
       );
       if (result.error) {
         throw new Error(strings.backupFailed() + `: ${result.error}`);
       }
+
+      startProgress({
+        title: strings.changingPassword(),
+        paragraph: strings.doNotCloseApp()
+      });
 
       const passwordChanged = await db.user.changePassword(
         values.oldPassword,
@@ -90,6 +97,7 @@ export const ChangePassword = () => {
         throw new Error(strings.couldNotChangePassword());
       }
 
+      endProgress();
       ToastManager.show({
         heading: strings.passwordChangedSuccessfully(),
         type: "success",
@@ -100,12 +108,18 @@ export const ChangePassword = () => {
       RecoveryKeySheet.present();
     } catch (e) {
       const message = (e as Error).message;
+      endProgress();
       setLoading(false);
 
       if (/old password/i.test(message)) {
         formRef.current.setError("oldPassword", message);
       } else {
-        setError(message);
+        ToastManager.show({
+          heading: strings.couldNotChangePassword(),
+          message,
+          type: "error",
+          context: "global"
+        });
       }
     }
   };

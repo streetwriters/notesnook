@@ -187,7 +187,8 @@ let backupRunning = false;
 async function run(
   progress = false,
   context?: string,
-  backupType: "full" | "partial" = "partial"
+  backupType: "full" | "partial" = "partial",
+  canHideProgress = true
 ): Promise<{
   path?: string;
   error?: Error;
@@ -199,14 +200,14 @@ async function run(
         title: strings.backingUpData(backupType),
         paragraph: strings.backupDataDesc(),
         progress: strings.backupInProgress(),
-        canHideProgress: true
+        canHideProgress
       });
     }
     return {};
   }
   backupRunning = true;
   try {
-    return await createBackup(progress, context, backupType);
+    return await createBackup(progress, context, backupType, canHideProgress);
   } finally {
     backupRunning = false;
   }
@@ -215,7 +216,8 @@ async function run(
 async function createBackup(
   progress: boolean,
   context: string | undefined,
-  backupType: "full" | "partial"
+  backupType: "full" | "partial",
+  canHideProgress: boolean
 ): Promise<{
   path?: string;
   error?: Error;
@@ -252,7 +254,7 @@ async function createBackup(
       title: strings.backingUpData(backupType),
       paragraph: strings.backupDataDesc(),
       progress: strings.preparingBackup(),
-      canHideProgress: true
+      canHideProgress
     });
     // iOS freezes if a modal is removed before it has finished presenting.
     await sleep(500);
@@ -374,7 +376,7 @@ async function createBackup(
       androidBackupDirectory
     ) {
       SettingsService.setProperty("backupDirectoryAndroid", null);
-      return createBackup(progress, context, backupType);
+      return createBackup(progress, context, backupType, canHideProgress);
     }
 
     cleanupAfterBackup(zipSourceFolder, zipOutputFile);

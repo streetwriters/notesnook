@@ -38,8 +38,8 @@ export function changeSystemBarColors() {
   const change = () => {
     const currTheme =
       useThemeStore.getState().colorScheme === "dark"
-        ? SettingsService.getProperty("darkTheme")
-        : SettingsService.getProperty("lighTheme");
+        ? useThemeStore.getState().darkTheme
+        : useThemeStore.getState().lightTheme;
 
     const isDark = useThemeStore.getState().colorScheme === "dark";
     changeNavigationBarColor(
@@ -54,6 +54,13 @@ export function changeSystemBarColors() {
   change();
   setTimeout(change, 400);
   setTimeout(change, 1000);
+}
+
+// Stored copies of the default themes carry outdated colors.
+function resolveTheme(theme: ThemeDefinition): ThemeDefinition {
+  if (theme?.id === THEME_DARK.id) return THEME_DARK;
+  if (theme?.id === THEME_LIGHT.id) return THEME_LIGHT;
+  return theme;
 }
 
 function switchThemeWithAnimation(fn: () => void) {
@@ -71,18 +78,18 @@ function switchThemeWithAnimation(fn: () => void) {
 }
 
 export const useThemeStore = create<ThemeStore>((set, get) => ({
-  lightTheme: THEME_LIGHT,
-  darkTheme: THEME_DARK,
+  lightTheme: resolveTheme(SettingsService.get().lighTheme),
+  darkTheme: resolveTheme(SettingsService.get().darkTheme),
   colorScheme: SettingsService.get().useSystemTheme
     ? (Appearance.getColorScheme() as "dark" | "light")
     : SettingsService.get().colorScheme,
   setDarkTheme: (darkTheme) => {
-    set({ darkTheme });
+    set({ darkTheme: resolveTheme(darkTheme) });
     changeSystemBarColors();
     SettingsService.setProperty("darkTheme", darkTheme);
   },
   setLightTheme: (lightTheme) => {
-    set({ lightTheme });
+    set({ lightTheme: resolveTheme(lightTheme) });
     changeSystemBarColors();
     SettingsService.setProperty("lighTheme", lightTheme);
   },

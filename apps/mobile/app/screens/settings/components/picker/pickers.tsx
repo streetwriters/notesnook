@@ -131,7 +131,7 @@ export const SidebarTabPicker = createSettingsPicker({
 export const DayFormatPicker = createSettingsPicker({
   getValue: () => db.settings.getDayFormat(),
   updateValue: async (item) => {
-    db.settings.setDayFormat(item);
+    await db.settings.setDayFormat(item);
     useSettingStore.setState({
       dayFormat: item
     });
@@ -149,7 +149,7 @@ export const DayFormatPicker = createSettingsPicker({
 export const WeekFormatPicker = createSettingsPicker({
   getValue: () => db.settings.getWeekFormat(),
   updateValue: async (item) => {
-    db.settings.setWeekFormat(item);
+    await db.settings.setWeekFormat(item);
     useSettingStore.setState({
       weekFormat: item
     });
@@ -172,7 +172,7 @@ const TimeFormats = {
 export const TimeFormatPicker = createSettingsPicker({
   getValue: () => db.settings.getTimeFormat(),
   updateValue: async (item) => {
-    db.settings.setTimeFormat(item);
+    await db.settings.setTimeFormat(item);
     useSettingStore.setState({
       timeFormat: item
     });

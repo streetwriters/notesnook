@@ -103,6 +103,9 @@ Github Release: ${Config.GITHUB_RELEASE === "true" ? "Yes" : "No"}`,
         });
         return;
       }
+      if ("error" in issueReportResponse.current) {
+        throw new Error(issueReportResponse.current.error);
+      }
       setLoading(false);
       body.reset();
       title.reset();
@@ -121,12 +124,6 @@ Github Release: ${Config.GITHUB_RELEASE === "true" ? "Yes" : "No"}`,
   function getResponseInfo(response?: IssueReportResponse) {
     if (!response || "error" in response) return;
     switch (response.type) {
-      case "email": {
-        return {
-          title: strings.yourSupportRequestHasBeenForwarded(),
-          message: strings.supportEmailMessage()
-        };
-      }
       case "discussion": {
         const url = response.url;
         return {
@@ -143,6 +140,17 @@ Github Release: ${Config.GITHUB_RELEASE === "true" ? "Yes" : "No"}`,
           positiveButtonText: strings.copyLink(),
           message: strings.bugReportMessage(url),
           url: url
+        };
+      }
+      default: {
+        return {
+          title: strings.yourSupportRequestHasBeenForwarded(),
+          message: strings
+            .supportEmailMessage()
+            .replace(
+              "support@notesnook.com",
+              "[support@notesnook.com](mailto:support@notesnook.com)"
+            )
         };
       }
     }
