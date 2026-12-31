@@ -87,7 +87,9 @@ function PayloadDataBlock({
         style={{
           flexDirection: "row",
           justifyContent: "space-between",
-          borderRadius: 0
+          borderRadius: 0,
+          backgroundColor: "transparent",
+          borderWidth: 0
         }}
       >
         <Heading fontSize="MD" lineHeight="100%">
