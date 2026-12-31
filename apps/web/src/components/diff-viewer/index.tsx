@@ -474,16 +474,21 @@ async function resolveConflict({
 
 async function createCopy(note: Note, content: ContentItem, title?: string) {
   if (content.locked) {
+    const noteId = await db.notes.add({
+      title: title || note.title + " (COPY)"
+    });
+    // using the original note's id here would overwrite its content
     const contentId = await db.content.add({
       locked: true,
       data: content.data,
       type: content.type,
-      noteId: note.id
+      noteId
     });
-    return await db.notes.add({
-      contentId,
-      title: title || note.title + " (COPY)"
-    });
+    await db.notes.add({ id: noteId, contentId });
+
+    const vault = await db.vaults.default();
+    if (vault) await db.relations.add(vault, { id: noteId, type: "note" });
+    return noteId;
   } else {
     return await db.notes.add({
       content: {
