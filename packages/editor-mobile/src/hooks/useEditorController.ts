@@ -303,14 +303,11 @@ export function useEditorController({
   const scroll = useCallback(
     (_event: React.UIEvent<HTMLDivElement, UIEvent>) => {
       if (!hasRestored.current) return;
+      const noteId = tabRef.current.session?.noteId;
       const value = _event.currentTarget.scrollTop;
       if (timers.current.scroll !== null) clearTimeout(timers.current.scroll);
       timers.current.scroll = setTimeout(() => {
-        if (
-          tabRef.current.session?.noteId &&
-          tabRef.current.session?.noteId ===
-            useTabStore.getState().getCurrentNoteId()
-        ) {
+        if (noteId && noteId === useTabStore.getState().getCurrentNoteId()) {
           post(
             EditorEvents.saveScroll,
             {
@@ -321,7 +318,7 @@ export function useEditorController({
               }
             },
             tabRef.current.id,
-            tabRef.current.session?.noteId
+            noteId
           );
         }
       }, 300);
