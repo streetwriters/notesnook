@@ -171,6 +171,33 @@ describe("key-map", () => {
     );
   });
 
+  test("undo and redo work with caps lock on", async () => {
+    const el = h("div", [p(["para 1"])]);
+    const editorElement = h("div");
+    const { editor } = createEditor({
+      element: editorElement,
+      initialContent: el.outerHTML,
+      extensions: {
+        KeyMap: KeyMap
+      }
+    });
+
+    editor.commands.setTextSelection(7);
+    editor.commands.insertContent(" edited");
+    expect(editor.getHTML()).toBe(`<p>para 1 edited</p>`);
+
+    // Caps Lock on: the key is reported as "Z"/"Y" with shiftKey false.
+    editor.view.dom.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Z", ctrlKey: true })
+    );
+    expect(editor.getHTML()).toBe(`<p>para 1</p>`);
+
+    editor.view.dom.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Y", ctrlKey: true })
+    );
+    expect(editor.getHTML()).toBe(`<p>para 1 edited</p>`);
+  });
+
   test("clearing collapsed heading should clear heading and unhide content", async () => {
     const el = h("div", [
       h("h1", ["Collapsed heading"], { "data-collapsed": "true" }),

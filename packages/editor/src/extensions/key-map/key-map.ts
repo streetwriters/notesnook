@@ -19,6 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { tiptapKeys } from "@notesnook/common";
 import { Extension } from "@tiptap/core";
+import { Plugin, PluginKey } from "prosemirror-state";
 import { showLinkPopup } from "../../toolbar/popups/link-popup.js";
 import { isListActive } from "../../utils/list.js";
 import { CodeBlock } from "../code-block/index.js";
@@ -35,6 +36,35 @@ import { toggleNodesUnderPos } from "../heading/heading.js";
 
 export const KeyMap = Extension.create({
   name: "key-map",
+
+  addProseMirrorPlugins() {
+    const editor = this.editor;
+    return [
+      new Plugin({
+        key: new PluginKey("caps-lock-undo-redo"),
+        props: {
+          handleKeyDown: (_view, event) => {
+            // With Caps Lock on, keydown reports "Z"/"Y" instead of
+            // "z"/"y", so the history extension's Mod-z/Mod-y bindings
+            // never match. A plain "Mod-Z" alias is not an option: the
+            // keymap lookup ignores Shift for character keys, so it
+            // would also swallow Shift+Mod+Z (redo). Handle only the
+            // no-Shift uppercase case here and leave every other
+            // combination to the existing bindings.
+            if (
+              event.shiftKey ||
+              event.altKey ||
+              !(event.ctrlKey || event.metaKey)
+            )
+              return false;
+            if (event.key === "Z") return editor.commands.undo();
+            if (event.key === "Y") return editor.commands.redo();
+            return false;
+          }
+        }
+      })
+    ];
+  },
 
   addKeyboardShortcuts() {
     return {
