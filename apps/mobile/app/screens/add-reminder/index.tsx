@@ -302,7 +302,11 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
       const mode: Reminder["mode"] = allDay ? "permanent" : reminderMode;
 
       if (mode !== "permanent" && !dateTimeSelected) {
-        setDateError("Please select a date and time");
+        setDateError(
+          showDatePicker
+            ? "Please select a date and time"
+            : "Please select a time"
+        );
         return;
       }
 
