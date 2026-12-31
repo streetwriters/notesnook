@@ -26,21 +26,26 @@ import Notifications, {
 } from "../services/notifications";
 import { useRelationStore } from "../stores/use-relation-store";
 
+const togglingReminders = new Set<string>();
+
 export async function toggleReminderCompleted(reminder: Reminder) {
   if (reminder.mode === "permanent") return;
+  if (togglingReminders.has(reminder.id)) return;
+  togglingReminders.add(reminder.id);
   try {
-    if (reminder.completedAt) {
+    const current = (await db.reminders.reminder(reminder.id)) ?? reminder;
+    if (current.completedAt) {
       await db.reminders.markUncomplete(reminder.id);
     } else {
       // Complete the occurrence that just fired (within the recently passed
       // window), else the next upcoming one.
       await db.reminders.markComplete(
         reminder.id,
-        reminder.mode === "repeat"
+        current.mode === "repeat"
           ? Math.max(
-              getUpcomingReminderTime(reminder, reminder.date - 1),
+              getUpcomingReminderTime(current, current.date - 1),
               getUpcomingReminderTime(
-                reminder,
+                current,
                 Date.now() - RECENTLY_PASSED_WINDOW
               )
             )
@@ -55,6 +60,8 @@ export async function toggleReminderCompleted(reminder: Reminder) {
   } catch (e) {
     DatabaseLogger.error(e);
     ToastManager.error(e as Error);
+  } finally {
+    togglingReminders.delete(reminder.id);
   }
 }
 
