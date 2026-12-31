@@ -132,14 +132,9 @@ export function NotebookPicker(props: {
     >
       <Field
         autoFocus
+        clearable
         sx={{
-          mb: "spacing4",
-          input: {
-            pl: "spacing10",
-            py: "spacing6",
-            pr: "spacing4",
-            fontSize: "body"
-          }
+          mb: "spacing7"
         }}
         value={query}
         placeholder={strings.searchNotebooks()}
@@ -172,7 +167,7 @@ export function NotebookPicker(props: {
       {visibleNotebooks.length > 0 ? (
         <VirtualizedTree
           rootId={"root"}
-          itemGap={7}
+          itemGap={8}
           treeRef={treeRef}
           getChildNodes={async ({ id, depth }) => {
             const toNode = async (
@@ -253,6 +248,7 @@ export function NotebookPicker(props: {
           <Button
             data-test-id="add-new-notebook"
             sx={{
+              p: 0,
               display: "flex",
               alignItems: "center",
               gap: "spacing3",
@@ -386,7 +382,7 @@ export function NotebookItem(props: {
           alignItems: "center",
           bg: isSelected ? "background-selected" : "background",
           borderRadius: "radius2",
-          height: "40px",
+          height: "36px",
           padding: "spacing4",
           ml: `${calculateIndentation(depth, 20)}px`,
           "&:hover .add-sub-notebook, &:focus-within .add-sub-notebook": {
@@ -407,7 +403,7 @@ export function NotebookItem(props: {
         }}
       >
         <Flex sx={{ alignItems: "center", gap: "spacing4", minWidth: 0 }}>
-          <SelectedCheck size={15} item={notebook} onClick={check} />
+          <SelectedCheck item={notebook} onClick={check} />
           <Text
             className="title"
             data-test-id="notebook-title"
@@ -495,6 +491,7 @@ export function NotebookItem(props: {
             ml: `${calculateIndentation(depth + 1, 20)}px`,
             flexDirection: "row",
             mt: "spacing3",
+            pr: "spacing4",
             gap: "spacing4",
             listStyle: "none",
             alignItems: "center"
@@ -517,14 +514,6 @@ export function NotebookItem(props: {
               }
             }}
             sx={{ flex: 1, m: 0, gap: "spacing2" }}
-            styles={{
-              input: {
-                fontSize: "body",
-                px: "spacing5",
-                py: "spacing6",
-                height: "45px"
-              }
-            }}
           />
           <Flex sx={{ gap: "spacing3" }}>
             <Button

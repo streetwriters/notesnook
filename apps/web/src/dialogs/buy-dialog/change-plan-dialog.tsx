@@ -46,15 +46,14 @@ export const ChangePlanDialog = DialogManager.register(
         title={strings.changePlan()}
         description="Choose the plan that is right for you"
         showCloseButton
-        width={1150}
+        size="xlarge"
         height="90%"
       >
         <Flex
           sx={{
             flexDirection: "column",
             gap: "spacing7",
-            mt: "spacing7",
-            mb: "spacing7"
+            pt: "spacing2"
           }}
         >
           <PlansList

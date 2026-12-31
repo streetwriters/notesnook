@@ -49,7 +49,6 @@ export const MoveNotebookDialog = DialogManager.register(
         title={`${strings.move()} ${notebook.title}`}
         description={strings.moveNotebookDesc()}
         onClose={() => onClose(false)}
-        width={700}
         noScroll
         sx={{ minHeight: "553px" }}
         positiveButton={{

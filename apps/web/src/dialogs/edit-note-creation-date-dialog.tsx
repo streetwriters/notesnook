@@ -53,6 +53,7 @@ export const EditNoteCreationDateDialog = DialogManager.register(
   }: EditNoteCreationDateDialogProps) {
     const [showCalendar, setShowCalendar] = useState(false);
     const [date, setDate] = useState<dayjs.Dayjs>(dayjs(dateCreated));
+    const [isDateInvalid, setIsDateInvalid] = useState(false);
     const dateInputRef = useRef<HTMLInputElement>(null);
     const theme = useThemeStore((store) => store.colorScheme);
 
@@ -78,9 +79,10 @@ export const EditNoteCreationDateDialog = DialogManager.register(
           onClick: async () => {
             try {
               if (dateEdited && date.isAfter(dayjs(dateEdited), "minute")) {
+                setIsDateInvalid(true);
                 showToast(
                   "error",
-                  strings.creationDateCannotBeAfterLastEditedDate()
+                  "Creation date can’t be after the last edited date."
                 );
                 return;
               }
@@ -99,14 +101,14 @@ export const EditNoteCreationDateDialog = DialogManager.register(
       >
         <Flex
           sx={{
-            gap: 2,
-            flexDirection: "column",
-            mt: "spacing6",
-            mb: "spacing7"
+            gap: "spacing6",
+            flexDirection: "column"
           }}
         >
           <Field
             id="date-created"
+            variant={isDateInvalid ? "new_input_error" : undefined}
+            aria-invalid={isDateInvalid}
             label={strings.date()}
             required
             inputRef={dateInputRef}
@@ -122,13 +124,9 @@ export const EditNoteCreationDateDialog = DialogManager.register(
               dayjs(t, db.settings.getDateFormat(), true).isValid()
             }
             defaultValue={date.format(db.settings.getDateFormat())}
-            onChange={(e) => setDate((d) => setDateOnly(e.target.value, d))}
-            sx={{
-              input: {
-                fontSize: "body",
-                px: "spacing4",
-                py: "spacing6"
-              }
+            onChange={(e) => {
+              setIsDateInvalid(false);
+              setDate((d) => setDateOnly(e.target.value, d));
             }}
           />
           <PopupPresenter
@@ -155,6 +153,7 @@ export const EditNoteCreationDateDialog = DialogManager.register(
               onSelect={(day) => {
                 if (!day) return;
                 const date = getFormattedDate(day, "date");
+                setIsDateInvalid(false);
                 setDate((d) => setDateOnly(date, d));
                 if (dateInputRef.current) dateInputRef.current.value = date;
                 setShowCalendar(false);
@@ -179,13 +178,9 @@ export const EditNoteCreationDateDialog = DialogManager.register(
             defaultValue={date.format(
               getTimeFormat(db.settings.getTimeFormat())
             )}
-            onChange={(e) => setDate((d) => setTimeOnly(e.target.value, d))}
-            sx={{
-              input: {
-                fontSize: "body",
-                px: "spacing4",
-                py: "spacing6"
-              }
+            onChange={(e) => {
+              setIsDateInvalid(false);
+              setDate((d) => setTimeOnly(e.target.value, d));
             }}
             rightActions={[{ icon: Clock }]}
           />

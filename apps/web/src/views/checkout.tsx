@@ -25,7 +25,7 @@ import { hardNavigate, useQueryParams } from "../navigation";
 import {
   Coupon,
   Loading,
-  CheckCircle,
+  CheckCircleOutline,
   ArrowLeft,
   Cloud,
   ShieldCheck,
@@ -213,24 +213,21 @@ function Checkout() {
               sx={{
                 fontSize: "display",
                 color: "heading",
-                fontWeight: 600,
-                letterSpacing: "-0.88px"
+                fontWeight: 600
               }}
             >
               Notesnook
             </Text>
           </Flex>
         </Flex>
-        <Button variant="new_bordered" sx={{ px: "spacing6" }}>
-          {strings.contact()}
-        </Button>
+        <Button variant="new_bordered">{strings.contact()}</Button>
       </Flex>
       {currentStep === CHECKOUT_STEP.COMPLETE ? (
         <Flex
           sx={{
             flex: 1,
             justifyContent: "center",
-            my: "spacing9"
+            my: "spacing7"
           }}
         >
           <CheckoutSuccessCard
@@ -239,8 +236,10 @@ function Checkout() {
           />
         </Flex>
       ) : (
-        <Flex
+        <Box
           sx={{
+            display: "grid",
+            gridTemplateColumns: ["1fr", "1fr", "2fr 1.3fr"],
             flex: 1,
             px: "spacing13",
             gap: "spacing10"
@@ -248,20 +247,17 @@ function Checkout() {
         >
           <Flex
             sx={{
-              flex: 1,
               flexDirection: "column",
               gap: "spacing11",
               bg: "background",
               border: "1px solid var(--border-secondary)",
-              borderRadius: "radius4",
+              borderRadius: "radius6",
               boxShadow: "0px 4px 25px rgba(0,0,0,0.05)",
-              px: "spacing9",
-              py: "spacing11"
+              p: "spacing7"
             }}
           >
             <Flex
               sx={{
-                justifyContent: "center",
                 alignItems: "center",
                 gap: "spacing7"
               }}
@@ -274,12 +270,12 @@ function Checkout() {
                 <>
                   <Flex
                     key={step}
-                    sx={{ alignItems: "center", gap: "spacing4" }}
+                    sx={{ flex: 1, alignItems: "center", gap: "spacing4" }}
                   >
                     <Flex
                       sx={{
                         bg:
-                          currentStep >= step
+                          currentStep === step
                             ? "accent"
                             : "background-secondary",
                         height: 24,
@@ -295,7 +291,7 @@ function Checkout() {
                           fontSize: "body",
                           fontWeight: 500,
                           color:
-                            currentStep >= step
+                            currentStep === step
                               ? "accentForeground"
                               : "heading-secondary",
                           textAlign: "center"
@@ -306,9 +302,12 @@ function Checkout() {
                     </Flex>
                     <Text
                       sx={{
-                        color: "heading",
+                        color:
+                          currentStep === step
+                            ? "heading"
+                            : "paragraph-secondary",
                         fontSize: "body",
-                        fontWeight: 500
+                        fontWeight: currentStep === step ? 500 : 400
                       }}
                     >
                       {getCheckoutStepTitle(step)}
@@ -324,8 +323,8 @@ function Checkout() {
                     <Box
                       sx={{
                         display: ["none", "none", "block"],
-                        height: 2,
-                        width: 100,
+                        height: 1,
+                        width: 96,
                         bg: "separator"
                       }}
                     />
@@ -405,8 +404,6 @@ function Checkout() {
           <Flex
             sx={{
               display: ["none", "none", "flex"],
-              // width: "300px",
-              flexBasis: "30%",
               flexDirection: "column",
               justifyContent: "space-between",
               bg: "background"
@@ -414,7 +411,7 @@ function Checkout() {
           >
             <CheckoutSummary />
           </Flex>
-        </Flex>
+        </Box>
       )}
 
       {currentStep === CHECKOUT_STEP.COMPLETE ? null : (
@@ -597,7 +594,7 @@ function CheckoutSuccessCard(props: CheckoutSuccessCardProps) {
                   <Text
                     sx={{
                       color: "paragraph",
-                      fontSize: "body",
+                      fontSize: "caption",
                       fontWeight: 400
                     }}
                   >
@@ -618,16 +615,7 @@ function CheckoutSuccessCard(props: CheckoutSuccessCardProps) {
           </Flex>
         </Flex>
       </Flex>
-      <Button
-        variant="new_accent"
-        onClick={onClose}
-        sx={{
-          width: "100%",
-          px: "spacing4",
-          py: "spacing5",
-          fontSize: "body"
-        }}
-      >
+      <Button variant="new_accent" onClick={onClose} sx={{ width: "100%" }}>
         {strings.startTakingNotesSecurely()}
       </Button>
     </Flex>
@@ -706,10 +694,9 @@ function CheckoutSummary() {
           gap: "spacing8",
           bg: "background",
           border: "1px solid var(--border-secondary)",
-          borderRadius: "radius4",
+          borderRadius: "radius6",
           boxShadow: "0px 4px 25px rgba(0,0,0,0.05)",
-          px: "spacing9",
-          py: "spacing11"
+          p: "spacing7"
         }}
       >
         <SummaryContent
@@ -790,7 +777,7 @@ function SummaryContent(props: SummaryContentProps) {
         sx={{
           flexDirection: "column",
           gap: "spacing7",
-          mt: "spacing11"
+          mt: "spacing6"
         }}
       >
         {FEATURE_HIGHLIGHTS.map((feature) => {
@@ -814,7 +801,7 @@ function SummaryContent(props: SummaryContentProps) {
                 {feature.title}
               </Text>
               {typeof caption === "boolean" || caption === "infinity" ? (
-                <CheckCircle size={20} color="accent" />
+                <CheckCircleOutline size={20} color="accent" />
               ) : (
                 <Text
                   sx={{
@@ -953,38 +940,8 @@ function SummaryContent(props: SummaryContentProps) {
             applyCoupon(couponInputValue.trim());
           }
         }}
-        sx={{
-          border: "1px solid var(--border)",
-          borderRadius: "radius2",
-          height: "spacing13",
-          overflow: "hidden",
-          gap: 0
-        }}
-        styles={{
-          input: {
-            border: "none",
-            outline: "none !important",
-            bg: "transparent",
-            fontSize: "body",
-            color: "paragraph",
-            pl: "38px",
-            pr: "85px"
-          }
-        }}
-        leftActions={[
-          {
-            testId: "coupon-icon",
-            disabled: true,
-            sx: {
-              width: "38px",
-              pl: "spacing5",
-              pr: "spacing4",
-              justifyContent: "flex-start",
-              bg: "transparent"
-            },
-            component: <Coupon size={15} color="icon" />
-          }
-        ]}
+        leftIcon={Coupon}
+        styles={{ input: { pr: "85px" } }}
         rightActions={[
           {
             testId: couponCode ? "remove-coupon-button" : "apply-coupon-button",
@@ -999,31 +956,20 @@ function SummaryContent(props: SummaryContentProps) {
                 applyCoupon(couponInputValue.trim());
               }
             },
-            sx: {
-              // width: "85px",
-              // minWidth: "85px",
-              px: 0,
-              bg: "accent",
-              borderRadius: "radius2"
-            },
             component: (
-              <Button
-                variant="new_accent"
-                sx={{
-                  fontSize: "body",
-                  fontWeight: 500,
-                  p: "spacing6",
-                  borderRadius: "radius2"
-                }}
+              <Text
+                as="span"
+                variant="body"
+                sx={{ fontWeight: 500, color: "accent" }}
               >
                 {isApplyingCoupon ? (
-                  <Loading size={18} />
+                  <Loading size={16} />
                 ) : couponCode ? (
                   strings.remove()
                 ) : (
                   strings.apply()
                 )}
-              </Button>
+              </Text>
             )
           }
         ]}

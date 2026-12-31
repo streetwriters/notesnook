@@ -27,7 +27,7 @@ import {
 
 export function SelectedCheck({
   item,
-  size = 20,
+  size = 16,
   onClick
 }: {
   item?: { id: string };
@@ -51,10 +51,8 @@ export function SelectedCheck({
   return (
     <Checkbox
       onToggle={onClick}
-      size={size}
       checked={selectedItem?.op === "add"}
       aria-label={strings.selectItem()}
-      uncheckedIconColor="icon-disabled"
     />
   );
 }

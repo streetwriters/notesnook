@@ -23,7 +23,7 @@ import {
   store as selectionStore,
   useStore as useSelectionStore
 } from "../../stores/selection-store";
-import { useMenuTrigger } from "../../hooks/use-menu";
+import { Menu, useMenuStore } from "../../hooks/use-menu";
 import React, { useRef } from "react";
 import { SchemeColors } from "@notesnook/theme";
 import { MenuItem } from "@notesnook/ui";
@@ -92,8 +92,12 @@ function ListItem<TItem extends Item, TContext>(
   } = props;
 
   const listItemRef = useRef<HTMLDivElement>(null);
-  const { openMenu, target } = useMenuTrigger();
-  const isMenuTarget = target && target === listItemRef.current;
+  const isMenuTarget = useMenuStore(
+    (store) =>
+      store.isOpen &&
+      !!store.options.owner &&
+      store.options.owner === listItemRef.current
+  );
 
   const isSelected = useSelectionStore((store) => {
     const isInSelection = store.selectedItems.includes(props.item.id);
@@ -101,7 +105,7 @@ function ListItem<TItem extends Item, TContext>(
       ? store.selectedItems.length > 1 && isInSelection
       : isInSelection;
   });
-  const selected = isSelected || isMenuTarget || isFocused;
+  const selected = isSelected || isFocused;
 
   return (
     <Flex
@@ -151,8 +155,9 @@ function ListItem<TItem extends Item, TContext>(
 
         if (!menuItems) return;
 
-        openMenu(menuItems, {
-          title
+        Menu.openMenu(menuItems, {
+          title,
+          owner: listItemRef.current
         });
       }}
       tabIndex={-1}
@@ -187,7 +192,13 @@ function ListItem<TItem extends Item, TContext>(
         ":hover": {
           backgroundColor: selected ? "hover-selected" : "hover",
           ...(sx as { ":hover"?: ThemeUIStyleObject })?.[":hover"]
-        }
+        },
+        ...(isMenuTarget
+          ? {
+              "&, &:focus": { backgroundColor: "hover" },
+              ...(sx as { ":hover"?: ThemeUIStyleObject })?.[":hover"]
+            }
+          : {})
       }}
       onKeyUp={(e) => {
         if (e.key !== "Enter") {

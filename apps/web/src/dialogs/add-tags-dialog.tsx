@@ -36,10 +36,9 @@ import {
   useRelationChangesStore
 } from "../stores/relation-changes-store";
 import { checkFeature } from "../common";
-import { Box } from "@notesnook/ui";
 import { Tag as TagIcon } from "../components/icons";
 
-const TAG_ITEM_HEIGHT = 35;
+const TAG_ITEM_HEIGHT = 32;
 
 type AddTagsDialogProps = BaseDialogProps<boolean> & { noteIds: string[] };
 export const AddTagsDialog = DialogManager.register(function AddTagsDialog(
@@ -78,8 +77,7 @@ export const AddTagsDialog = DialogManager.register(function AddTagsDialog(
       title={strings.addTags()}
       description={strings.addTagsDesc()}
       onClose={() => onClose(false)}
-      width={450}
-      sx={{ minHeight: 434 }}
+      sx={{ minHeight: 408 }}
       positiveButton={{
         text: strings.done(),
         disabled: !hasChanges,
@@ -103,46 +101,44 @@ export const AddTagsDialog = DialogManager.register(function AddTagsDialog(
         onClick: () => onClose(false)
       }}
     >
-      <Box sx={{ my: "spacing7" }}>
-        {tags && (
-          <FilteredList
-            getItemKey={(index) => tags.key(index)}
-            mode="fixed"
-            estimatedSize={TAG_ITEM_HEIGHT}
-            items={tags.placeholders}
-            placeholders={{
-              empty: strings.addTags(),
-              filter: strings.searchOrAddTags(),
-              emptyList: strings.noTagsToShow()
-            }}
-            filter={async (query) => {
-              setTags(
-                query
-                  ? await db.lookup.tags(query).sorted()
-                  : useStore.getState().tags
-              );
-            }}
-            onCreateNewItem={async (title) => {
-              if (!(await checkFeature("tags", { type: "toast" }))) return;
+      {tags && (
+        <FilteredList
+          getItemKey={(index) => tags.key(index)}
+          mode="fixed"
+          estimatedSize={TAG_ITEM_HEIGHT}
+          items={tags.placeholders}
+          placeholders={{
+            empty: strings.addTags(),
+            filter: strings.searchOrAddTags(),
+            emptyList: strings.noTagsToShow()
+          }}
+          filter={async (query) => {
+            setTags(
+              query
+                ? await db.lookup.tags(query).sorted()
+                : useStore.getState().tags
+            );
+          }}
+          onCreateNewItem={async (title) => {
+            if (!(await checkFeature("tags", { type: "toast" }))) return;
 
-              const tagId = await db.tags.add({ title });
-              if (!tagId) return;
-              await useStore.getState().refresh();
-              setTags(useStore.getState().tags);
-              const { selected, setSelected } =
-                useRelationChangesStore.getState();
-              setSelected([...selected, { id: tagId, new: true, op: "add" }]);
-            }}
-            renderItem={({ index }) => {
-              return (
-                <ResolvedItem key={index} type="tag" items={tags} index={index}>
-                  {({ item }) => <TagItem tag={item} />}
-                </ResolvedItem>
-              );
-            }}
-          />
-        )}
-      </Box>
+            const tagId = await db.tags.add({ title });
+            if (!tagId) return;
+            await useStore.getState().refresh();
+            setTags(useStore.getState().tags);
+            const { selected, setSelected } =
+              useRelationChangesStore.getState();
+            setSelected([...selected, { id: tagId, new: true, op: "add" }]);
+          }}
+          renderItem={({ index }) => {
+            return (
+              <ResolvedItem key={index} type="tag" items={tags} index={index}>
+                {({ item }) => <TagItem tag={item} />}
+              </ResolvedItem>
+            );
+          }}
+        />
+      )}
     </Dialog>
   );
 });
@@ -167,7 +163,7 @@ function TagItem(props: { tag: Tag }) {
         alignItems: "center",
         height: `${TAG_ITEM_HEIGHT}px`,
         bg: isHighlighted ? "background-selected" : "background",
-        borderRadius: "radius1",
+        borderRadius: "radius2",
         p: "spacing4",
         ":hover": {
           bg: "hover"
@@ -192,7 +188,7 @@ function TagItem(props: { tag: Tag }) {
         >
           {tag.title}
         </Text>
-        <SelectedCheck item={tag} size={15} />
+        <SelectedCheck item={tag} />
       </Flex>
     </Flex>
   );

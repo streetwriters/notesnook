@@ -25,8 +25,6 @@ import { Button } from "@notesnook/ui";
 import { BaseDialogProps, DialogManager } from "../common/dialog-manager";
 import { strings } from "@notesnook/intl";
 
-const inputStyle = { px: "spacing4", py: "spacing6", fontSize: "body" };
-
 export type BackupPasswordDialogProps = BaseDialogProps<boolean> & {
   validate: (outputs: {
     password?: string;
@@ -64,9 +62,7 @@ export const BackupPasswordDialog = DialogManager.register(
         <Flex
           sx={{
             flexDirection: "column",
-            gap: "spacing6",
-            mt: "spacing7",
-            mb: "spacing7"
+            gap: "spacing6"
           }}
         >
           <Box
@@ -105,7 +101,6 @@ export const BackupPasswordDialog = DialogManager.register(
                 type="password"
                 id="key"
                 name="key"
-                styles={{ input: inputStyle }}
               />
             ) : (
               <Field
@@ -118,7 +113,6 @@ export const BackupPasswordDialog = DialogManager.register(
                 id="password"
                 name="password"
                 placeholder={strings.enterYourPassword()}
-                styles={{ input: inputStyle }}
               />
             )}
           </Box>

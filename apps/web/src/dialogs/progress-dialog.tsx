@@ -55,7 +55,6 @@ export const ProgressDialog = DialogManager.register(function ProgressDialog<T>(
     <Dialog
       isOpen={true}
       testId="progress-dialog"
-      width="460px"
       title={props.title}
       description={props.subtitle}
       onClose={() => {}}
@@ -64,8 +63,6 @@ export const ProgressDialog = DialogManager.register(function ProgressDialog<T>(
         <Flex
           sx={{
             flexDirection: "column",
-            mt: "spacing6",
-            mb: "spacing7",
             gap: "spacing7"
           }}
         >
@@ -107,9 +104,7 @@ export const ProgressDialog = DialogManager.register(function ProgressDialog<T>(
             </Text>
           </Box>
         </Flex>
-      ) : (
-        <Box sx={{ mb: "spacing7" }} />
-      )}
+      ) : null}
     </Dialog>
   );
 });

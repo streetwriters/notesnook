@@ -30,7 +30,6 @@ import {
   Copy,
   TrashSimple,
   CheckIcon,
-  CaretDownOutline,
   PasswordInvisible,
   PasswordVisible
 } from "../../../components/icons";
@@ -107,16 +106,7 @@ function InboxApiKeysEmptyState() {
       >
         {strings.createFirstApiKey()}
       </Text>
-      <Button
-        variant="new_accent"
-        onClick={() => createInboxApiKey()}
-        sx={{
-          px: "spacing6",
-          paddingBlock: "8px",
-          fontSize: "body",
-          borderRadius: "radius1"
-        }}
-      >
+      <Button variant="new_accent" onClick={() => createInboxApiKey()}>
         {strings.createApiKey()}
       </Button>
     </Flex>
@@ -180,7 +170,7 @@ export function InboxApiKeyCards() {
     <Flex
       sx={{
         flexDirection: "column",
-        mt: "-5px",
+        mt: "-4px",
         gap: "spacing3"
       }}
     >
@@ -300,7 +290,7 @@ function ApiKeyItem({ apiKey, onRevoke }: ApiKeyItemProps) {
             py: "14px",
             bg: "background-secondary",
             border: "1px solid",
-            borderColor: viewing || isApiKeyExpired ? "accent" : "transparent",
+            borderColor: viewing ? "accent" : "transparent",
             borderRadius: "radius2",
             opacity: isApiKeyExpired ? 0.5 : 1
           }}
@@ -334,13 +324,14 @@ function ApiKeyItem({ apiKey, onRevoke }: ApiKeyItemProps) {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              borderRadius: "radius1"
+              borderRadius: "radius1",
+              ...(isApiKeyExpired ? { ":disabled": { opacity: 1 } } : {})
             }}
           >
             {viewing ? (
-              <PasswordInvisible size={15} />
+              <PasswordVisible size={16} />
             ) : (
-              <PasswordVisible size={15} />
+              <PasswordInvisible size={16} />
             )}
           </Button>
         </Flex>
@@ -376,7 +367,8 @@ function ApiKeyItem({ apiKey, onRevoke }: ApiKeyItemProps) {
                 title: strings.revokeInboxApiKey(apiKey.name),
                 subtitle: strings.revokeApiKeyConfirmation(apiKey.name),
                 positiveButtonText: strings.revoke(),
-                negativeButtonText: strings.cancel()
+                negativeButtonText: strings.cancel(),
+                positiveButtonVariant: "new_error"
               });
               if (!ok) return;
 
@@ -471,9 +463,7 @@ const AddApiKeyDialog = DialogManager.register(function AddApiKeyDialog(
       <Flex
         sx={{
           flexDirection: "column",
-          gap: "spacing4",
-          mt: "spacing6",
-          mb: "spacing7"
+          gap: "spacing6"
         }}
       >
         <Field
@@ -481,9 +471,6 @@ const AddApiKeyDialog = DialogManager.register(function AddApiKeyDialog(
           autoFocus
           label={strings.keyName()}
           placeholder={strings.exampleKeyName()}
-          sx={{
-            input: { fontSize: "body", px: "spacing4", py: "spacing6" }
-          }}
           onKeyUp={async (e) => {
             if (e.key === "Enter") {
               await onSubmit();
@@ -501,14 +488,12 @@ const AddApiKeyDialog = DialogManager.register(function AddApiKeyDialog(
             {strings.expiresIn()}
           </Text>
           <Select
-            variant="filled"
             value={String(selectedExpiry)}
             options={getExpiryOptions().map((o) => ({
               value: String(o.value),
               title: o.label
             }))}
             onChange={(value) => setSelectedExpiry(Number(value))}
-            icon={CaretDownOutline}
             menuPosition={{ align: "start", yOffset: 5 }}
             menuSx={{ minWidth: "fit-content" }}
           />

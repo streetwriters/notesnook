@@ -48,7 +48,7 @@ function NavigationItem(
   const {
     icon: Icon,
     iconSize = 13,
-    collapsedIconSize = 15,
+    collapsedIconSize = 16,
     color,
     title,
     isLoading,
@@ -82,7 +82,7 @@ function NavigationItem(
         ),
         borderRadius: "radius1",
         px: "spacing2",
-        py: isCollapsed ? "spacing2" : "spacing4",
+        height: 28,
         alignItems: "center",
         position: "relative",
         ...sx

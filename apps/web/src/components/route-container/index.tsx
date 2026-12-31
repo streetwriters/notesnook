@@ -190,7 +190,7 @@ function HeaderActions({
           }
           sx={{ p: 0 }}
         >
-          {viewMode === "compact" ? <List size={15} /> : <ViewList size={15} />}
+          {viewMode === "compact" ? <ViewList size={15} /> : <List size={15} />}
         </Button>
       )}
     </Box>
@@ -245,12 +245,12 @@ function Header(props: RouteContainerProps) {
       <Box
         sx={{
           display: "flex",
-          gap: hasItems ? "spacing6" : "spacing4",
+          gap: hasItems ? "spacing6" : "spacing5",
           flexDirection: "column",
           width: "100%",
-          px: "spacing6",
-          pt: "spacing4",
-          pb: "spacing6",
+          px: "spacing4",
+          pt: type === "notebook" ? "spacing2" : "spacing5",
+          pb: !hasItems ? 0 : type === "notebook" ? "spacing2" : "spacing4",
           bg: "background"
         }}
       >
@@ -261,7 +261,7 @@ function Header(props: RouteContainerProps) {
               display: "flex",
               justifyContent: "space-between",
               gap: "spacing2",
-              height: hasItems ? "20px" : "32px"
+              height: "24px"
             }}
           >
             <Text
@@ -307,30 +307,10 @@ function Header(props: RouteContainerProps) {
                 id="search"
                 name="search"
                 type="text"
-                variant="clean"
                 leftIcon={!isMobile ? SearchIcon : undefined}
-                sx={{
-                  gap: 0,
-                  m: 0,
-                  width: "100%",
-                  height: "40px"
-                }}
+                sx={{ width: "100%" }}
                 styles={{
                   input: {
-                    m: 0,
-                    p: "spacing4",
-                    pl: "spacing10",
-                    fontSize: "body",
-                    color: "paragraph",
-                    bg: "background-secondary",
-                    borderRadius: "dialog",
-                    ":focus": {
-                      outline: "1px solid var(--accent)"
-                    },
-                    "::placeholder": {
-                      color: "paragraph-secondary",
-                      textAlign: "start"
-                    },
                     "& + .rightActions #search-action-button": {
                       opacity: query ? 1 : 0
                     },
@@ -399,10 +379,6 @@ function Header(props: RouteContainerProps) {
       {hasItems && (
         <Box
           sx={{
-            /**
-             * 1px margin top aligns this separator with the separator in the sidebar
-             */
-            mt: "1px",
             height: "1px",
             background: "separator",
             width: "100%"

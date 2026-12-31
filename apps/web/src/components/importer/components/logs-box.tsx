@@ -28,14 +28,14 @@ export type LogMessage = {
   date: number;
 };
 
-export function LogsBox(props: { logs: LogMessage[]; failed?: boolean }) {
-  const { logs, failed } = props;
+export function LogsBox(props: { logs: LogMessage[] }) {
+  const { logs } = props;
   if (logs.length === 0) return null;
   return (
     <Flex
       sx={{
         flexDirection: "column",
-        gap: failed ? "spacing2" : "spacing3",
+        gap: "spacing3",
         p: "spacing4",
         bg: "background-secondary",
         borderRadius: "radius1",
@@ -59,7 +59,7 @@ export function LogsBox(props: { logs: LogMessage[]; failed?: boolean }) {
             gap: "spacing2",
             maxHeight: 250,
             fontSize: "body",
-            color: failed ? "paragraph-secondary" : "paragraph",
+            color: "paragraph",
             whiteSpace: "pre-wrap"
           }}
         >

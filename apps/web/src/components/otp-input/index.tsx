@@ -19,6 +19,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import {
   useCallback,
+  useId,
   useRef,
   useEffect,
   KeyboardEvent,
@@ -26,6 +27,7 @@ import {
 } from "react";
 import { Flex, Input } from "@notesnook/ui";
 import { ThemeUIStyleObject } from "@theme-ui/css";
+import { AuthErrorText } from "../error-text";
 
 type OtpInputProps = {
   length?: number;
@@ -33,6 +35,7 @@ type OtpInputProps = {
   onChange: (value: string) => void;
   autoFocus?: boolean;
   disabled?: boolean;
+  error?: string;
   type?: "number" | "text";
   sx?: ThemeUIStyleObject;
 };
@@ -43,9 +46,11 @@ export function OtpInput({
   onChange,
   autoFocus = true,
   disabled = false,
+  error,
   sx
 }: OtpInputProps) {
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+  const errorId = useId();
 
   useEffect(() => {
     inputRefs.current = inputRefs.current.slice(0, length);
@@ -131,57 +136,55 @@ export function OtpInput({
   return (
     <Flex
       sx={{
-        gap: "15px",
-        justifyContent: "left",
+        flexDirection: "column",
+        gap: "spacing4",
         width: "100%",
+        opacity: disabled ? 0.6 : 1,
         ...sx
       }}
     >
-      {Array.from({ length }, (_, index) => (
-        <Input
-          key={index}
-          ref={(el) => {
-            inputRefs.current[index] = el;
-          }}
-          type="text"
-          inputMode="numeric"
-          pattern="[0-9]*"
-          maxLength={1}
-          autoComplete="one-time-code"
-          value={value[index] || ""}
-          disabled={disabled}
-          onChange={(e) => handleChange(index, e)}
-          onKeyDown={(e) => handleKeyDown(index, e)}
-          onPaste={index === 0 ? handlePaste : undefined}
-          onFocus={(e) => e.target.select()}
-          sx={{
-            width: 45,
-            height: 45,
-            textAlign: "center",
-            fontSize: "heading",
-            fontWeight: 500,
-            color: "heading",
-            bg: "background",
-            borderRadius: "radius1",
-            border: "1px solid",
-            borderColor: "border",
-            p: 0,
-            outline: "none",
-            "&:focus": {
-              borderColor: "accent",
-              boxShadow: "0 0 0 1px var(--accent)"
-            },
-            "-moz-appearance": "textfield",
-            "::-webkit-inner-spin-button": {
-              "-webkit-appearance": "none"
-            },
-            "::-webkit-outer-spin-button": {
-              "-webkit-appearance": "none"
-            }
-          }}
-        />
-      ))}
+      <Flex sx={{ gap: "spacing4" }}>
+        {Array.from({ length }, (_, index) => (
+          <Input
+            key={index}
+            ref={(el) => {
+              inputRefs.current[index] = el;
+            }}
+            type="text"
+            inputMode="numeric"
+            pattern="[0-9]*"
+            maxLength={1}
+            autoComplete="one-time-code"
+            value={value[index] || ""}
+            disabled={disabled}
+            onChange={(e) => handleChange(index, e)}
+            onKeyDown={(e) => handleKeyDown(index, e)}
+            onPaste={index === 0 ? handlePaste : undefined}
+            onFocus={(e) => e.target.select()}
+            variant={error ? "new_input_error" : "new_input"}
+            aria-invalid={!!error}
+            aria-describedby={error ? errorId : undefined}
+            sx={{
+              width: 40,
+              flexShrink: 0,
+              p: 0,
+              textAlign: "center",
+              fontWeight: 500,
+              bg: "transparent",
+              ...(error ? {} : { borderColor: "border" }),
+              "-moz-appearance": "textfield",
+              "::-webkit-inner-spin-button": {
+                "-webkit-appearance": "none"
+              },
+              "::-webkit-outer-spin-button": {
+                "-webkit-appearance": "none"
+              }
+            }}
+          />
+        ))}
+      </Flex>
       <input name="code" type="hidden" value={value} onChange={() => {}} />
+      <AuthErrorText id={errorId} error={error} />
     </Flex>
   );
 }

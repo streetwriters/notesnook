@@ -27,12 +27,14 @@ type TabItemProps = {
   title?: string;
   selected?: boolean;
   onClick?: () => void;
+  iconSize?: number;
   iconColor?: ThemeColor;
 };
 
 export function TabItem(props: TabItemProps & FlexProps) {
   const {
     icon: Icon,
+    iconSize = 15,
     iconColor = "icon",
     title,
     selected,
@@ -67,7 +69,7 @@ export function TabItem(props: TabItemProps & FlexProps) {
         if (onClick) onClick();
       }}
     >
-      <Icon size={15} color={selected ? "icon-selected" : iconColor} />
+      <Icon size={iconSize} color={selected ? "icon-selected" : iconColor} />
     </Flex>
   );
 }

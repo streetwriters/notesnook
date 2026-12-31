@@ -30,6 +30,7 @@ import listPaneEmptyArchiveView from "../../assets/list-pane-empty-archive-view.
 import listPaneEmptyMonographView from "../../assets/list-pane-empty-monograph-view.svg";
 import listPaneEmptyReminderView from "../../assets/list-pane-empty-reminder-view.svg";
 import listPaneEmptyTagView from "../../assets/list-pane-empty-tag-view.svg";
+import listPaneEmptySearchView from "../../assets/list-pane-empty-search-view.svg";
 
 const getSidebarPlaceholderVariants = () => ({
   notebooks: {
@@ -184,7 +185,7 @@ const getListPanePlaceholderVariants = (search: {
       description: strings.noNotesInTagDesc()
     },
     search: {
-      image: undefined,
+      image: listPaneEmptySearchView,
       title: strings.noResultsForSearch(search.query || ""),
       description:
         search.type === "reminders"
@@ -216,7 +217,7 @@ export function ListPanePlaceholder({
         width: "100%"
       }}
     >
-      {image ? <img src={image} alt="" /> : null}
+      <img src={image} alt="" />
       <Flex
         sx={{
           flexDirection: "column",
@@ -237,7 +238,7 @@ export function ListPanePlaceholder({
         </Text>
         <Text
           sx={{
-            maxWidth: "250px",
+            maxWidth: variant === "search" ? "208px" : "250px",
             fontSize: "body",
             color: "paragraph"
           }}

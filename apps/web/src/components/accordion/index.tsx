@@ -55,12 +55,12 @@ export default function Accordion(
       <Flex
         sx={{
           flexDirection: "column",
-          gap: "spacing4",
-          p: "spacing6",
+          gap: "spacing1",
+          px: "spacing6",
+          py: "spacing5",
           borderRadius: "radius2",
-          border: isContentHidden
-            ? "1px solid var(--border)"
-            : "1px solid var(--background-selected)",
+          outline: isContentHidden ? "1px solid var(--border)" : "none",
+          outlineOffset: "-1px",
           bg: isContentHidden ? undefined : "background-selected",
           ...sx
         }}
@@ -79,7 +79,10 @@ export default function Accordion(
           <Text variant="subtitle" sx={{ color, ...props.titleSx }}>
             {title}
           </Text>
-          <CaretDown size={20} />
+          <CaretDown
+            size={20}
+            sx={{ rotate: isContentHidden ? "0deg" : "180deg" }}
+          />
         </Flex>
         {!isContentHidden && (
           <Flex sx={{ flexDirection: "column", ...containerSx }}>

@@ -25,7 +25,6 @@ import {
   Loading,
   Plus,
   Minus,
-  SidebarSimple,
   EditorMargins,
   CornersIn,
   CornersOut,
@@ -89,7 +88,8 @@ function EditorFooter() {
       title: editorMargins
         ? strings.disableEditorMargins()
         : strings.enableEditorMargins(),
-      icon: editorMargins ? EditorMargins : SidebarSimple,
+      icon: EditorMargins,
+      active: editorMargins,
       enabled: true,
       hideOnMobile: true,
       onClick: () => useEditorStore.getState().toggleEditorMargins()
@@ -99,6 +99,7 @@ function EditorFooter() {
         ? strings.exitFullScreen()
         : strings.enterFullScreen(),
       icon: isFullscreen ? CornersIn : CornersOut,
+      active: isFullscreen,
       enabled: true,
       hidden: !isFocusMode,
       hideOnMobile: true,
@@ -113,6 +114,7 @@ function EditorFooter() {
     {
       title: isFocusMode ? strings.normalMode() : strings.focusMode(),
       icon: isFocusMode ? EyeglassesEmpty : Eyeglasses,
+      active: isFocusMode,
       enabled: true,
       hideOnMobile: true,
       onClick: () => useAppStore.getState().toggleFocusMode()
@@ -135,6 +137,7 @@ function EditorFooter() {
               variant="button"
               data-test-id={tool.title}
               disabled={!tool.enabled}
+              active={tool.active}
               title={tool.title}
               key={tool.title}
               onClick={tool.onClick}
@@ -144,43 +147,7 @@ function EditorFooter() {
             {!tool.hidden && <EditorFooterSeparator />}
           </>
         ))}
-        <Flex sx={{ alignItems: "center", gap: "spacing3" }}>
-          <StatusBarItem
-            variant="button"
-            icon={Minus}
-            onClick={() =>
-              setEditorConfig({
-                zoom: Math.max(
-                  EDITOR_ZOOM.MIN,
-                  editorConfig.zoom - EDITOR_ZOOM.STEP
-                )
-              })
-            }
-            disabled={editorConfig.zoom <= EDITOR_ZOOM.MIN}
-          />
-          <StatusBarItem
-            variant="button"
-            title={strings.clickToReset(strings.zoom().toLocaleLowerCase())}
-            onClick={() => setEditorConfig({ zoom: EDITOR_ZOOM.DEFAULT })}
-            sx={{ width: "34px" }}
-            text={`${editorConfig.zoom}%`}
-          />
-          <StatusBarItem
-            variant="button"
-            icon={Plus}
-            onClick={() =>
-              setEditorConfig({
-                zoom: Math.min(
-                  EDITOR_ZOOM.MAX,
-                  editorConfig.zoom + EDITOR_ZOOM.STEP
-                )
-              })
-            }
-            disabled={editorConfig.zoom >= EDITOR_ZOOM.MAX}
-          />
-        </Flex>
       </Flex>
-      <EditorFooterSeparator />
       {statistics.words.total > MAX_AUTO_SAVEABLE_WORDS ? (
         <>
           <StatusBarItem
@@ -211,7 +178,7 @@ function EditorFooter() {
           target: statisticsRef.current,
           location: "top",
           align: "center",
-          yOffset: 11
+          yOffset: 12
         }}
       >
         <Flex
@@ -253,6 +220,42 @@ function EditorFooter() {
           ))}
         </Flex>
       </PopupPresenter>
+      <EditorFooterSeparator />
+      <Flex sx={{ alignItems: "center", gap: "spacing3" }}>
+        <StatusBarItem
+          variant="button"
+          icon={Plus}
+          onClick={() =>
+            setEditorConfig({
+              zoom: Math.min(
+                EDITOR_ZOOM.MAX,
+                editorConfig.zoom + EDITOR_ZOOM.STEP
+              )
+            })
+          }
+          disabled={editorConfig.zoom >= EDITOR_ZOOM.MAX}
+        />
+        <StatusBarItem
+          variant="button"
+          title={strings.clickToReset(strings.zoom().toLocaleLowerCase())}
+          onClick={() => setEditorConfig({ zoom: EDITOR_ZOOM.DEFAULT })}
+          sx={{ width: "34px" }}
+          text={`${editorConfig.zoom}%`}
+        />
+        <StatusBarItem
+          variant="button"
+          icon={Minus}
+          onClick={() =>
+            setEditorConfig({
+              zoom: Math.max(
+                EDITOR_ZOOM.MIN,
+                editorConfig.zoom - EDITOR_ZOOM.STEP
+              )
+            })
+          }
+          disabled={editorConfig.zoom <= EDITOR_ZOOM.MIN}
+        />
+      </Flex>
       <EditorFooterSeparator />
       {dateEdited > 0 ? (
         <>

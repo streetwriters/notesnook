@@ -28,7 +28,7 @@ export function StatusPill(props: { label: string }) {
         gap: "spacing1",
         bg: "accent",
         px: "spacing2",
-        py: "3px",
+        py: "spacing1",
         borderRadius: "radius4"
       }}
     >

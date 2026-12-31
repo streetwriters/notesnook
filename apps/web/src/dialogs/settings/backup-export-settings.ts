@@ -60,14 +60,13 @@ export const BackupExportSettings: SettingsGroup[] = [
           { type: "custom", component: LastBackups, placement: "description" },
           {
             type: "dropdown",
+            placeholder: strings.chooseBackupFormat(),
             options: [
-              { value: "-", title: strings.chooseBackupFormat() },
               { value: "partial", title: strings.backup() },
               { value: "full", title: strings.backupWithAttachments() }
             ],
-            selectedOption: () => "-",
+            selectedOption: () => "",
             onSelectionChanged: async (value) => {
-              if (value === "-") return;
               await createBackup({
                 mode: value === "partial" ? "partial" : "full"
               });
@@ -238,8 +237,8 @@ export const BackupExportSettings: SettingsGroup[] = [
         components: [
           {
             type: "dropdown",
+            placeholder: strings.exportAs(),
             options: [
-              { value: "-", title: strings.exportAs() },
               { value: "txt", title: strings.plainText() },
               { value: "md", title: "Markdown" },
               {
@@ -248,9 +247,9 @@ export const BackupExportSettings: SettingsGroup[] = [
               },
               { value: "html", title: "HTML" }
             ],
-            selectedOption: () => "-",
+            selectedOption: () => "",
             onSelectionChanged: async (value) => {
-              if (!db.notes || value === "-") return;
+              if (!db.notes) return;
               if (await verifyAccount())
                 await exportNotes(
                   value as "txt" | "md" | "html" | "md-frontmatter",

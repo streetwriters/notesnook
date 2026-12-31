@@ -29,7 +29,7 @@ export function DictionaryWords() {
   if (!words.length) return null;
 
   return (
-    <Flex sx={{ flexWrap: "wrap", gap: "spacing4", ml: "37px", mt: "-7px" }}>
+    <Flex sx={{ flexWrap: "wrap", gap: "spacing4", ml: "38px" }}>
       {words.map((word) => (
         <Flex
           key={word}
@@ -37,9 +37,8 @@ export function DictionaryWords() {
             alignItems: "center",
             gap: "spacing4",
             px: "spacing4",
-            py: "13px",
-            border: "1px solid",
-            borderColor: "border",
+            py: "spacing5",
+            boxShadow: "inset 0 0 0 1px var(--border)",
             borderRadius: "radius2"
           }}
         >

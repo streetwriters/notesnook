@@ -37,7 +37,7 @@ export const AnnouncementDialog = DialogManager.register(
     }, [announcement, onClose]);
 
     return (
-      <BaseDialog isOpen onClose={() => onClose(false)} width={"30%"}>
+      <BaseDialog isOpen onClose={() => onClose(false)} size="medium">
         <Flex
           bg="background"
           sx={{

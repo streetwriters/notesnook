@@ -300,10 +300,10 @@ function NavigationMenu({
         height: "100%",
         overflow: "hidden",
         bg: "background",
-        borderRight: "1px solid var(--separator)",
+        boxShadow: "inset -1px 0 0 var(--separator)",
         py: "spacing4",
         transition: "width 0.1s ease-in",
-        width: isNavPaneCollapsed ? (expanded ? 250 : 45) : "100%"
+        width: isNavPaneCollapsed ? (expanded ? 256 : 44) : "100%"
       }}
       onMouseEnter={() => {
         clearTimeout(mouseHoverTimeout.current);
@@ -409,8 +409,9 @@ function NavigationMenu({
         <Flex
           sx={{
             alignItems: "center",
-            justifyContent: "space-between",
-            my: "spacing3"
+            justifyContent: isCollapsed ? "center" : "space-between",
+            mt: "spacing4",
+            mb: isCollapsed ? "spacing4" : "9px"
           }}
         >
           <Flex
@@ -426,11 +427,12 @@ function NavigationMenu({
                 data-test-id={`tab-${tab.id}`}
                 title={tab.title}
                 icon={tab.icon}
+                iconSize={isCollapsed ? 16 : 15}
                 selected={currentTab.id === tab.id}
                 sx={{
                   p: 0,
-                  width: isCollapsed ? "25px" : "34px",
-                  height: isCollapsed ? "25px" : "34px",
+                  width: isCollapsed ? "28px" : "34px",
+                  height: isCollapsed ? "28px" : "34px",
                   borderRadius: isCollapsed ? "5px" : "6px"
                 }}
                 onClick={() => {
@@ -471,21 +473,14 @@ function NavigationMenu({
             onAuxClick={() => useEditorStore.getState().addTab()}
             data-test-id="create-note-button"
             sx={{
-              alignItems: "center",
-              justifyContent: "center",
-              gap: "spacing4",
-              display: "flex",
               my: "spacing4",
-              px: "spacing4",
-              py: isCollapsed ? "spacing4" : "spacing5",
-              borderRadius: isCollapsed ? "radius1" : "radius2",
-              fontSize: "body",
-              fontWeight: 500,
-              width: isCollapsed ? "25px" : "100%",
-              height: isCollapsed ? "25px" : undefined
+              width: "100%",
+              ...(isCollapsed
+                ? { p: 0, borderRadius: "radius1", width: 28, height: 28 }
+                : {})
             }}
           >
-            <Plus size={15} color="accentForeground" />
+            <Plus size={16} color="accentForeground" />
             {isCollapsed ? null : strings.newNote()}
           </Button>
         ) : null}
@@ -526,7 +521,7 @@ function NavigationMenu({
             <Flex
               sx={{
                 flexDirection: "column",
-                gap: isCollapsed ? "spacing2" : "spacing1",
+                gap: "spacing2",
                 px: "spacing4"
               }}
             >
@@ -548,8 +543,8 @@ function NavigationMenu({
       </Flex>
       {currentTab.id === "home" && !isCollapsed && shouldShowWrapped() ? (
         <Button
-          variant="accent"
-          sx={{ m: 2 }}
+          variant="new_accent"
+          sx={{ m: "spacing4", alignSelf: "stretch" }}
           onClick={() => {
             hardNavigate("/wrapped");
           }}
@@ -712,7 +707,7 @@ function Colors({
     <>
       <Box
         bg="separator"
-        my={"spacing4"}
+        my={"spacing2"}
         sx={{ width: "100%", height: "1px" }}
       />
       <ReorderableList
@@ -731,7 +726,7 @@ function Colors({
             justifyContent: "space-between",
             px: "spacing2",
             minHeight: "spacing5",
-            mt: "spacing3"
+            mt: "spacing2"
           }}
         >
           <Text variant="body" sx={{ fontSize: "body" }}>
@@ -772,7 +767,7 @@ function ColorItem({
       isCollapsed={context?.isCollapsed}
       icon={Ellipse}
       iconSize={10}
-      collapsedIconSize={10}
+      collapsedIconSize={12}
       selected={currentContext?.id === color.id}
       color={color.colorCode}
       onClick={() => {
@@ -853,7 +848,7 @@ function Shortcuts({
     <>
       <Box
         bg="separator"
-        my={"spacing4"}
+        my={"spacing2"}
         sx={{ width: "100%", height: "1px" }}
       />
       <ReorderableList

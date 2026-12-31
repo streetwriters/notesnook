@@ -104,7 +104,13 @@ export const FeatureDialog = DialogManager.register(function FeatureDialog(
     <Dialog
       isOpen={true}
       title={feature.title}
-      description={feature.subtitle}
+      description={
+        feature.message ? (
+          <Text sx={{ whiteSpace: "pre-line" }}>{feature.message}</Text>
+        ) : (
+          feature.subtitle
+        )
+      }
       textAlignment={feature.message ? "left" : "center"}
       onOpen={() => {
         if (!isShown) onClose(false);
@@ -124,54 +130,38 @@ export const FeatureDialog = DialogManager.register(function FeatureDialog(
         }
       }}
     >
-      {feature.message ? (
-        <Text
-          variant="body"
-          sx={{
-            display: "block",
-            mt: "spacing4",
-            mb: "spacing7",
-            color: "paragraph",
-            fontSize: "body",
-            fontWeight: 400,
-            lineHeight: 1.4,
-            whiteSpace: "pre-line"
-          }}
-        >
-          {feature.message}
-        </Text>
-      ) : null}
-      <Flex mt={2} sx={{ flexDirection: "column", overflowY: "auto" }}>
-        {feature.subFeatures?.map((feature) => (
-          <Flex
-            key={feature.title}
-            mb={2}
-            bg="var(--background-secondary)"
-            p={2}
-            sx={{
-              borderRadius: "default",
-              ":hover": { bg: "hover" },
-              flexDirection: "column"
-            }}
-          >
-            <Flex sx={{ alignItems: "center", justifyContent: "start" }}>
-              {feature.icon && <feature.icon size={14} color="accent" />}
-              <Text
-                variant="subtitle"
-                ml={feature.icon ? 1 : 0}
-                sx={{ fontWeight: "normal" }}
-              >
-                {feature.title}
-              </Text>
+      {feature.subFeatures ? (
+        <Flex sx={{ flexDirection: "column", gap: "spacing4" }}>
+          {feature.subFeatures.map((feature) => (
+            <Flex
+              key={feature.title}
+              bg="var(--background-secondary)"
+              p={2}
+              sx={{
+                borderRadius: "default",
+                ":hover": { bg: "hover" },
+                flexDirection: "column"
+              }}
+            >
+              <Flex sx={{ alignItems: "center", justifyContent: "start" }}>
+                {feature.icon && <feature.icon size={14} color="accent" />}
+                <Text
+                  variant="subtitle"
+                  ml={feature.icon ? 1 : 0}
+                  sx={{ fontWeight: "normal" }}
+                >
+                  {feature.title}
+                </Text>
+              </Flex>
+              {feature.subtitle && (
+                <Text variant="subBody" sx={{ fontSize: "body" }}>
+                  {feature.subtitle}
+                </Text>
+              )}
             </Flex>
-            {feature.subtitle && (
-              <Text variant="subBody" sx={{ fontSize: "body" }}>
-                {feature.subtitle}
-              </Text>
-            )}
-          </Flex>
-        ))}
-      </Flex>
+          ))}
+        </Flex>
+      ) : null}
     </Dialog>
   );
 });

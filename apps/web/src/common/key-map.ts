@@ -75,10 +75,7 @@ const actions: Partial<
       isCommandMode: false
     }).catch(() => {});
   },
-  openSettings: (e) => {
-    if (isInEditor(e)) return;
-    hashNavigate("/settings", { replace: true });
-  },
+  openSettings: () => hashNavigate("/settings", { replace: true }),
   openKeyboardShortcuts: () => KeyboardShortcutsDialog.show({})
 };
 

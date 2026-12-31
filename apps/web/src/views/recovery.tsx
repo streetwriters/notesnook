@@ -17,6 +17,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { Radio } from "../components/radio-button";
 import React, { useEffect, useMemo, useState, Suspense } from "react";
 import { Flex, Text } from "@theme-ui/components";
 import { makeURL, useQueryParams } from "../navigation";
@@ -28,6 +29,7 @@ import {
   AuthField,
   AuthFormContainer,
   AuthFormContainerProps,
+  FieldError,
   SubmitButton
 } from "./auth";
 import Config from "../utils/config";
@@ -293,8 +295,9 @@ function RecoveryMethods(props: BaseRecoveryComponentProps<"methods">) {
             <Flex sx={{ gap: "spacing3", alignItems: "flex-start" }}>
               <Flex
                 sx={{
-                  bg: "background-secondary",
-                  borderRadius: "5px",
+                  bg:
+                    index === selected ? "background" : "background-secondary",
+                  borderRadius: "radius1",
                   width: 30,
                   height: 30,
                   alignItems: "center",
@@ -311,7 +314,7 @@ function RecoveryMethods(props: BaseRecoveryComponentProps<"methods">) {
               <Flex
                 sx={{
                   flexDirection: "column",
-                  gap: "spacing3",
+                  gap: "spacing2",
                   flex: "1 1 auto",
                   minWidth: 0
                 }}
@@ -339,31 +342,10 @@ function RecoveryMethods(props: BaseRecoveryComponentProps<"methods">) {
                 </Text>
               </Flex>
             </Flex>
-            <input
-              type="radio"
+            <Radio
               name="recoveryMethod"
               checked={index === selected}
               onChange={() => setSelected(index)}
-              style={{
-                appearance: "none",
-                WebkitAppearance: "none",
-                flexShrink: 0,
-                marginLeft: "10px",
-                width: 16,
-                height: 16,
-                borderRadius: "50%",
-                border:
-                  index === selected
-                    ? "1px solid var(--accent)"
-                    : "1px solid var(--paragraph)",
-                background: index === selected ? "var(--accent)" : "none",
-                boxShadow:
-                  index === selected
-                    ? "inset 0 0 0 3px var(--background)"
-                    : "none",
-                cursor: "pointer",
-                margin: 0
-              }}
             />
           </Flex>
         </Flex>
@@ -413,8 +395,9 @@ function RecoveryKeyMethod(props: BaseRecoveryComponentProps<"method:key">) {
         autoComplete="none"
         autoFocus
         defaultValue={formData?.recoveryKey || ""}
+        showError
       />
-      <SubmitButton text={strings.continue()} />
+      <SubmitButton hideError text={strings.continue()} />
 
       <AuthenticatedAsCard user={user} />
       <Button
@@ -454,7 +437,7 @@ function RecoveryKeyMethod(props: BaseRecoveryComponentProps<"method:key">) {
               textAlign: "left"
             }}
           >
-            Don’t have account recovery key?
+            Don’t have a recovery key?
           </Text>
         </Flex>
         <CaretRight size={13} color="icon" />
@@ -477,7 +460,7 @@ function NewPassword(props: BaseRecoveryComponentProps<"new">) {
         if (!user) throw new Error(strings.notLoggedIn());
 
         if (form.password !== form.confirmPassword)
-          throw new Error(strings.passwordNotMatched());
+          throw new FieldError("confirmPassword", strings.passwordNotMatched());
 
         if (formData?.userResetRequired) {
           if (!(await db.user.resetPasswordWithoutRecoveryKey(form.password)))
@@ -508,6 +491,7 @@ function NewPassword(props: BaseRecoveryComponentProps<"new">) {
             type="password"
             autoComplete="current-password"
             label={strings.newPassword()}
+            placeholder={strings.enterNewPassword()}
             defaultValue={form?.password}
           />
           <AuthField
@@ -515,6 +499,7 @@ function NewPassword(props: BaseRecoveryComponentProps<"new">) {
             type="password"
             autoComplete="confirm-password"
             label={strings.confirmPassword()}
+            placeholder="Confirm your password"
             defaultValue={form?.confirmPassword}
           />
           <SubmitButton
@@ -684,6 +669,7 @@ function AuthenticatedAsCard({ user }: { user: User }) {
         variant="new_anchor"
         onClick={() => openURL("/login")}
         sx={{
+          display: "flex",
           flexShrink: 0,
           color: "accent",
           fontSize: "body",

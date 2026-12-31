@@ -81,7 +81,7 @@ function AuthContainer(props) {
                 marginTop: "60px"
               }}
             >
-              <Flex sx={{ flexDirection: "column" }}>
+              <Flex sx={{ flexDirection: "column", gap: "10px" }}>
                 <Text
                   sx={{
                     color: "heading",
@@ -301,13 +301,14 @@ function AuthContainer(props) {
           <Flex
             sx={{
               position: "absolute",
-              bottom: "20px",
-              right: "30px",
+              bottom: "spacing8",
+              right: "spacing9",
               zIndex: 1
             }}
           >
             <Button
               variant="new_anchor"
+              sx={{ display: "flex" }}
               onClick={() => SettingsDialog.show({ activeSection: "servers" })}
             >
               {strings.changeServer()}

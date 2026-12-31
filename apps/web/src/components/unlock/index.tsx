@@ -21,8 +21,8 @@ import { useRef, useState, useCallback } from "react";
 import { Flex, Text } from "@theme-ui/components";
 import { Button } from "@notesnook/ui";
 import Field from "../field";
+import { Loading } from "../icons";
 import { showToast } from "../../utils/toast";
-import { AuthErrorText } from "../error-text";
 import { strings } from "@notesnook/intl";
 import UnlockNoteIllustration from "../../assets/unlock-note.svg?react";
 
@@ -30,10 +30,17 @@ type UnlockViewProps = {
   title: string;
   subtitle: string;
   buttonTitle: string;
+  loadingTitle?: string;
   unlock: (password: string) => Promise<void>;
 };
 export function UnlockView(props: UnlockViewProps) {
-  const { title, subtitle, buttonTitle, unlock } = props;
+  const {
+    title,
+    subtitle,
+    buttonTitle,
+    loadingTitle = strings.unlocking(),
+    unlock
+  } = props;
   const [errorMessage, setErrorMessage] = useState<string | undefined>(
     undefined
   );
@@ -48,6 +55,7 @@ export function UnlockView(props: UnlockViewProps) {
       return;
     }
 
+    setErrorMessage(undefined);
     setIsUnlocking(true);
     try {
       await unlock(password);
@@ -56,7 +64,7 @@ export function UnlockView(props: UnlockViewProps) {
         e instanceof Error &&
         e.message.includes("ciphertext cannot be decrypted using that key")
       ) {
-        setErrorMessage(strings.passwordIncorrect());
+        setErrorMessage("Wrong password. Please try again.");
       } else {
         showToast("error", `${strings.couldNotUnlock()}: ` + e);
         console.error(e);
@@ -132,16 +140,8 @@ export function UnlockView(props: UnlockViewProps) {
             label={strings.enterPassword()}
             placeholder={strings.enterYourPassword()}
             type="password"
+            error={errorMessage}
             sx={{ width: "100%" }}
-            styles={{
-              input: {
-                height: "45px",
-                px: "spacing4",
-                py: "spacing6",
-                fontSize: "body",
-                color: "paragraph"
-              }
-            }}
             onKeyUp={async (e) => {
               if (e.key === "Enter") {
                 await submit();
@@ -150,21 +150,21 @@ export function UnlockView(props: UnlockViewProps) {
               }
             }}
           />
-          <AuthErrorText
-            error={errorMessage}
-            sx={{ alignSelf: "flex-start", mt: "spacing1", p: 0 }}
-          />
         </Flex>
         <Button
           variant="new_accent"
           data-test-id="unlock-note-submit"
           disabled={isUnlocking}
-          sx={{ width: "100%", px: "spacing4" }}
+          sx={{
+            width: "100%",
+            ...(isUnlocking ? { ":disabled": { opacity: 1 } } : {})
+          }}
           onClick={async () => {
             await submit();
           }}
         >
-          {isUnlocking ? strings.unlocking() + "..." : buttonTitle}
+          {isUnlocking ? <Loading color="accentForeground" size={16} /> : null}
+          {isUnlocking ? loadingTitle : buttonTitle}
         </Button>
       </Flex>
     </Flex>

@@ -129,9 +129,6 @@ function Reminder(props: ReminderProps) {
                     : strings.markReminderComplete()
                 }
                 data-test-id="reminder-complete"
-                size={15}
-                uncheckedIconColor="border"
-                uncheckedIconClassname="reminder-checkbox-unchecked-icon"
               />
               <Text
                 data-test-id="title"
@@ -219,15 +216,12 @@ function Reminder(props: ReminderProps) {
         borderBottom: "1px solid",
         borderBottomColor: "separator",
         gap: "spacing4",
-        px: "spacing6",
+        px: "spacing4",
         py: "spacing4",
         opacity: completed ? 0.5 : 1,
         ":hover": {
-          ".reminder-checkbox-unchecked-icon": {
-            color: "border-tertiary"
-          },
           ".reminder-item-elevated-icon": {
-            backgroundColor: "background-tertiary"
+            backgroundColor: "hover-secondary"
           }
         },
         ...(compact && {

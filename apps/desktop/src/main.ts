@@ -127,13 +127,13 @@ async function createWindow() {
               : "default",
           frame: process.platform === "win32" || process.platform === "darwin",
           titleBarOverlay: {
-            height: 45,
+            height: 47,
             color: "#00000000",
             symbolColor: config.windowControlsIconColor
           },
           trafficLightPosition: {
             x: 10,
-            y: 14
+            y: 15
           }
         }),
 

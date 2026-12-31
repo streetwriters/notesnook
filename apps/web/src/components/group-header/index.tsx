@@ -94,10 +94,10 @@ const orderByMenu: (options: GroupingMenuOptions) => MenuItem = (options) => ({
           options.groupOptions.sortBy === "title"
             ? strings.aToZ()
             : options.groupOptions.sortBy === "dueDate"
-              ? strings.earliestFirst()
-              : options.groupOptions.sortBy === "relevance"
-                ? strings.leastRelevantFirst()
-                : strings.oldestToNewest()
+            ? strings.earliestFirst()
+            : options.groupOptions.sortBy === "relevance"
+            ? strings.leastRelevantFirst()
+            : strings.oldestToNewest()
       },
       {
         key: "desc",
@@ -105,10 +105,10 @@ const orderByMenu: (options: GroupingMenuOptions) => MenuItem = (options) => ({
           options.groupOptions.sortBy === "title"
             ? strings.zToA()
             : options.groupOptions.sortBy === "dueDate"
-              ? strings.latestFirst()
-              : options.groupOptions.sortBy === "relevance"
-                ? strings.mostRelevantFirst()
-                : strings.newestToOldest()
+            ? strings.latestFirst()
+            : options.groupOptions.sortBy === "relevance"
+            ? strings.mostRelevantFirst()
+            : strings.newestToOldest()
       }
     ])
   }
@@ -223,8 +223,8 @@ function getGroupOptions(
     : context?.type === "notebook" ||
       context?.type === "tag" ||
       context?.type === "color"
-      ? db.settings.getGroupOptionsById(context.id, context.type)
-      : db.settings.getGroupOptions(groupingKey);
+    ? db.settings.getGroupOptionsById(context.id, context.type)
+    : db.settings.getGroupOptions(groupingKey);
 }
 
 async function setGroupOptions(
@@ -349,8 +349,8 @@ function GroupHeader(props: GroupHeaderProps) {
       // pr={0}
       sx={{
         cursor: "pointer",
-        px: "spacing6",
-        my: "spacing6",
+        px: "spacing4",
+        my: "spacing4",
         // borderBottom: "1px solid var(--border)",
         // border: isMenuTarget ? "1px solid" : "none",
         // borderColor: isMenuTarget ? "accent" : "transparent",
@@ -369,7 +369,7 @@ function GroupHeader(props: GroupHeaderProps) {
           sx={{
             variant: "text.truncate",
             minWidth: 0,
-            fontSize: "caption",
+            fontSize: "body",
             fontWeight: 500,
             color:
               title === strings.conflicted() || title === "Conflicted"
@@ -384,7 +384,7 @@ function GroupHeader(props: GroupHeaderProps) {
             <Ellipse size={4} color="accent" />
             <Text
               sx={{
-                fontSize: "caption",
+                fontSize: "body",
                 fontWeight: 500,
                 color: "accent"
               }}

@@ -42,8 +42,6 @@ export const ExportErrorsDialog = DialogManager.register(
             : strings.exportCompletedSuccessfully()
         }
         isOpen={true}
-        width={500}
-        noScroll
         onClose={() => onClose(false)}
         positiveButton={{
           text: strings.okay(),
@@ -51,21 +49,23 @@ export const ExportErrorsDialog = DialogManager.register(
           autoFocus: true
         }}
       >
-        <Box
-          as="ol"
-          sx={{
-            mt: "spacing4",
-            mb: "spacing7",
-            fontFamily: "body",
-            color: "paragraph",
-            fontSize: "body",
-            lineHeight: 1.4
-          }}
-        >
-          {errors.map((error, index) => (
-            <li key={`${index}-${error.message}`}>{error.message}</li>
-          ))}
-        </Box>
+        {errors.length > 0 ? (
+          <Box
+            as="ol"
+            sx={{
+              m: 0,
+              pl: "spacing6",
+              fontFamily: "body",
+              color: "paragraph",
+              fontSize: "body",
+              lineHeight: 1.4
+            }}
+          >
+            {errors.map((error, index) => (
+              <li key={`${index}-${error.message}`}>{error.message}</li>
+            ))}
+          </Box>
+        ) : null}
       </Dialog>
     );
   }

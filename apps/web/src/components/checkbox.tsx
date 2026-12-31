@@ -17,11 +17,14 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { Box } from "@theme-ui/components";
 import {
   Checkbox as CheckboxIcon,
   CheckboxIntermediate,
   CheckboxUnchecked
 } from "./icons";
+
+const CHECKBOX_SIZE = 16;
 
 type CheckboxProps = {
   checked: boolean;
@@ -33,9 +36,6 @@ type CheckboxProps = {
   ) => void;
   "aria-label": string;
   "data-test-id"?: string;
-  size?: number;
-  uncheckedIconColor: string;
-  uncheckedIconClassname?: string;
 };
 
 export function Checkbox(props: CheckboxProps) {
@@ -44,13 +44,9 @@ export function Checkbox(props: CheckboxProps) {
     indeterminate,
     onToggle,
     "aria-label": ariaLabel,
-    "data-test-id": dataTestId,
-    size = 18,
-    uncheckedIconColor,
-    uncheckedIconClassname
+    "data-test-id": dataTestId
   } = props;
 
-  const isActive = checked || indeterminate;
   const Icon = checked
     ? CheckboxIcon
     : indeterminate
@@ -79,19 +75,61 @@ export function Checkbox(props: CheckboxProps) {
           onToggle(event);
         }
       }}
-      size={size}
-      color={isActive ? "accent" : uncheckedIconColor}
-      className={isActive ? undefined : uncheckedIconClassname}
+      size={CHECKBOX_SIZE}
+      color={checked || indeterminate ? "accent" : "icon-tertiary"}
       sx={{
-        alignItems: "center",
         cursor: "pointer",
-        flexShrink: 0,
-        borderRadius: "5px",
+        borderRadius: "radius0",
         ":focus-visible": {
           outline: "2px solid",
           outlineColor: "accent"
         }
       }}
     />
+  );
+}
+
+/**
+ * A native checkbox for use inside forms & labels.
+ */
+export function CheckboxInput(
+  props: Omit<React.InputHTMLAttributes<HTMLInputElement>, "type">
+) {
+  return (
+    <Box
+      sx={{
+        position: "relative",
+        flexShrink: 0,
+        width: CHECKBOX_SIZE,
+        height: CHECKBOX_SIZE,
+        borderRadius: "radius0",
+        ".checked, input:checked ~ .unchecked": { display: "none" },
+        "input:checked ~ .checked": { display: "flex" },
+        ":has(input:focus-visible)": {
+          outline: "2px solid",
+          outlineColor: "accent"
+        }
+      }}
+    >
+      <input
+        {...props}
+        type="checkbox"
+        style={{
+          position: "absolute",
+          inset: 0,
+          width: "100%",
+          height: "100%",
+          margin: 0,
+          opacity: 0,
+          cursor: "pointer"
+        }}
+      />
+      <CheckboxUnchecked
+        className="unchecked"
+        size={CHECKBOX_SIZE}
+        color="icon-tertiary"
+      />
+      <CheckboxIcon className="checked" size={CHECKBOX_SIZE} color="accent" />
+    </Box>
   );
 }

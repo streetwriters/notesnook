@@ -299,8 +299,9 @@ export const SubscriptionSettings: SettingsGroup[] = [
               const cancelTrial = await ConfirmDialog.show({
                 title: strings.cancelTrialQuestion(),
                 subtitle: strings.cancelTrialDesc(),
-                negativeButtonText: strings.no(),
-                positiveButtonText: strings.yes()
+                negativeButtonText: "Keep trial",
+                positiveButtonText: "Cancel trial",
+                positiveButtonVariant: "new_error"
               });
               if (!cancelTrial) return;
               const result = await TaskManager.startTask({

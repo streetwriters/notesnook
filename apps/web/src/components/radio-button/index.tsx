@@ -20,6 +20,35 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import { ReactNode } from "react";
 import { Label, Text } from "@theme-ui/components";
 import { ThemeUIStyleObject } from "@theme-ui/css";
+import { Button, ButtonProps } from "@notesnook/ui";
+
+type RadioProps = Omit<
+  React.InputHTMLAttributes<HTMLInputElement>,
+  "type" | "style"
+>;
+
+export function Radio(props: RadioProps) {
+  const { checked } = props;
+  return (
+    <input
+      {...props}
+      type="radio"
+      style={{
+        appearance: "none",
+        WebkitAppearance: "none",
+        flexShrink: 0,
+        width: 16,
+        height: 16,
+        margin: 0,
+        borderRadius: "50%",
+        cursor: "inherit",
+        border: `1px solid var(--${checked ? "accent" : "icon-tertiary"})`,
+        backgroundColor: checked ? "var(--accent)" : "transparent",
+        boxShadow: checked ? "inset 0 0 0 3px var(--background)" : "none"
+      }}
+    />
+  );
+}
 
 type RadioButtonProps = {
   id: string;
@@ -59,8 +88,9 @@ export function RadioButton(props: RadioButtonProps) {
         alignItems: "center",
         justifyContent: "space-between",
         gap: "spacing4",
-        px: "spacing4",
-        py: "spacing5",
+        height: "40px",
+        px: "11px",
+        opacity: disabled ? 0.6 : 1,
         border: "1px solid",
         borderColor: selected ? "transparent" : "border",
         borderRadius: "radius2",
@@ -82,28 +112,44 @@ export function RadioButton(props: RadioButtonProps) {
       >
         {label}
       </Text>
-      <input
+      <Radio
         id={id}
         name={name}
-        type="radio"
         value={value ?? id}
         checked={selected}
         disabled={disabled}
         onChange={() => onSelect?.()}
-        style={{
-          appearance: "none",
-          WebkitAppearance: "none",
-          flexShrink: 0,
-          width: 16,
-          height: 16,
-          margin: 0,
-          borderRadius: "50%",
-          cursor: "inherit",
-          border: `1px solid var(--${selected ? "accent" : "paragraph"})`,
-          backgroundColor: selected ? "var(--accent)" : "transparent",
-          boxShadow: selected ? "inset 0 0 0 3px var(--background)" : "none"
-        }}
       />
     </Label>
+  );
+}
+
+/**
+ * Same look as RadioButton but without the radio.
+ */
+export function OptionPill({
+  selected,
+  sx,
+  ...props
+}: ButtonProps & { selected: boolean }) {
+  return (
+    <Button
+      type="button"
+      variant="new_bordered"
+      aria-pressed={selected}
+      {...props}
+      sx={{
+        flexShrink: 0,
+        paddingInline: "11px",
+        borderColor: selected ? "transparent" : "border",
+        bg: selected ? "background-selected" : "transparent",
+        color: selected ? "paragraph-selected" : "paragraph",
+        fontWeight: selected ? 500 : 400,
+        ":hover:not(:disabled):not(:active)": {
+          bg: selected ? "background-selected" : "hover"
+        },
+        ...sx
+      }}
+    />
   );
 }

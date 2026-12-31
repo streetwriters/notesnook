@@ -105,7 +105,7 @@ export const CommandPaletteDialog = DialogManager.register(
     return (
       <Dialog
         isOpen={true}
-        width={650}
+        size="medium"
         onClose={() => {
           props.onClose(false);
         }}
@@ -173,7 +173,7 @@ export const CommandPaletteDialog = DialogManager.register(
         >
           <Field
             autoFocus
-            variant="clean"
+            clearable
             placeholder={
               props.isCommandMode
                 ? strings.executeACommand()
@@ -182,13 +182,7 @@ export const CommandPaletteDialog = DialogManager.register(
             sx={{
               px: "spacing7",
               pb: "spacing6",
-              borderBottom: "1px solid var(--separator)",
-              input: {
-                pl: "spacing10",
-                pr: "spacing4",
-                py: "spacing6",
-                fontSize: "body"
-              }
+              borderBottom: "1px solid var(--separator)"
             }}
             onChange={debounce((e) => {
               setQuery(e.target.value);
@@ -589,6 +583,13 @@ const calculateCommandItemLocation: CalculateViewLocation = ({
   };
 };
 
+function formatHelpKey(key: string) {
+  const formatted = formatKey(key, isMac(), "+");
+  return isMac()
+    ? formatted.replace(/\+/g, "")
+    : formatted.replace("⇧", "Shift");
+}
+
 function getCommandPaletteHelp(isCommandMode: boolean) {
   return [
     {
@@ -598,10 +599,9 @@ function getCommandPaletteHelp(isCommandMode: boolean) {
     ...(isCommandMode
       ? [
           {
-            key: keybindings.openQuickOpen
-              .keys(IS_DESKTOP_APP)
-              .map((k) => formatKey(k, isMac(), "+"))
-              .join(" / "),
+            key: formatHelpKey(
+              keybindings.openQuickOpen.keys(IS_DESKTOP_APP)[0]
+            ),
             description: strings.quickOpen()
           }
         ]
@@ -611,14 +611,13 @@ function getCommandPaletteHelp(isCommandMode: boolean) {
             description: strings.openInNewTab()
           },
           {
-            key: "Shift+⏎",
+            key: isMac() ? "⇧⏎" : "Shift+⏎",
             description: strings.createNewNote()
           },
           {
-            key: keybindings.openCommandPalette
-              .keys(IS_DESKTOP_APP)
-              .map((k) => formatKey(k, isMac(), "+"))
-              .join(" / "),
+            key: formatHelpKey(
+              keybindings.openCommandPalette.keys(IS_DESKTOP_APP)[0]
+            ),
             description: strings.commandPalette()
           }
         ])

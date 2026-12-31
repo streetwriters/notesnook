@@ -97,16 +97,13 @@ export const ClearCacheDialog = DialogManager.register(
       <Dialog
         testId="clear-cache-dialog"
         isOpen={true}
-        width={520}
+        size="medium"
         title={strings.clearCacheConfirm()}
+        description={<Description markdown={strings.clearCacheConfirmDesc()} />}
         onClose={() => onClose(false)}
         negativeButton={{ text: strings.no(), onClick: () => onClose(false) }}
         positiveButton={{ text: strings.yes(), onClick: () => onClose(true) }}
-      >
-        <Box sx={{ mt: "spacing4", mb: "spacing7" }}>
-          <Description markdown={strings.clearCacheConfirmDesc()} />
-        </Box>
-      </Dialog>
+      />
     );
   }
 );

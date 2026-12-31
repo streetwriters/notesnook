@@ -17,10 +17,15 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { useCallback, useEffect, useLayoutEffect, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useState
+} from "react";
 import { Flex, Text } from "@theme-ui/components";
 import { Button } from "@notesnook/ui";
-import { Copy, Restore } from "../icons";
 import ContentToggle from "./content-toggle";
 import { store as notesStore } from "../../stores/note-store";
 import { db } from "../../common/db";
@@ -37,6 +42,7 @@ import { getFormattedDate } from "@notesnook/common";
 import { diff } from "diffblazer";
 import { strings } from "@notesnook/intl";
 import { escapeUTF8 } from "entities";
+import { alpha } from "@theme-ui/color";
 
 type DiffViewerProps = { session: ConflictedEditorSession | DiffEditorSession };
 function DiffViewer(props: DiffViewerProps) {
@@ -80,6 +86,28 @@ function DiffViewer(props: DiffViewerProps) {
     });
   }, [session]);
 
+  const titles = useMemo(
+    () =>
+      session.type === "diff"
+        ? splitDiff(
+            escapeUTF8(session.oldTitle || session.note.title),
+            escapeUTF8(session.note.title)
+          )
+        : undefined,
+    [session]
+  );
+  const versions = useMemo(
+    () =>
+      session.type === "diff" &&
+      content &&
+      conflictedContent &&
+      !content.locked &&
+      !conflictedContent.locked
+        ? splitDiff(content.data, conflictedContent.data)
+        : undefined,
+    [session.type, content, conflictedContent]
+  );
+
   return (
     <Flex
       ref={(el) => {
@@ -91,32 +119,36 @@ function DiffViewer(props: DiffViewerProps) {
         flex: "1 1 auto",
         flexDirection: "column",
         width: "100%",
-        overflow: "hidden"
+        overflow: "hidden",
+        "ins.diffins, ins.diffmod, ins.mod": {
+          bg: alpha("accent", 0.15),
+          textDecoration: "none"
+        },
+        "del.diffdel, del.diffmod": {
+          bg: "background-error",
+          color: "paragraph-error",
+          textDecoration: "line-through"
+        }
       }}
     >
-      <Text
-        variant="heading"
-        sx={{
-          variant: "text.truncate",
-          flexShrink: 0,
-          textAlign: "center",
-          paddingTop: 10
-        }}
-        dangerouslySetInnerHTML={{
-          __html:
-            session.type === "diff" && session.oldTitle
-              ? diff(
-                  escapeUTF8(session.oldTitle || ""),
-                  escapeUTF8(session.note.title)
-                )
-              : escapeUTF8(session.note.title)
-        }}
-      ></Text>
+      {titles ? null : (
+        <Text
+          variant="heading"
+          sx={{
+            variant: "text.truncate",
+            flexShrink: 0,
+            textAlign: "center",
+            paddingTop: 10
+          }}
+        >
+          {session.note.title}
+        </Text>
+      )}
       <Flex mt={1} sx={{ alignSelf: "center", justifySelf: "center" }}>
         {session.type === "diff" ? (
           <>
             <Button
-              variant="secondary"
+              variant="new_accent"
               data-test-id="restore-session"
               onClick={async () => {
                 const { closeTabs, openSession, getSessionsForNote } =
@@ -133,18 +165,12 @@ function DiffViewer(props: DiffViewerProps) {
                 await openSession(session.note.id, { force: true });
               }}
               mr={2}
-              sx={{
-                alignItems: "center",
-                justifyContent: "center",
-                display: "flex"
-              }}
             >
-              <Restore size={18} />
-              <Text ml={1}>{strings.restoreThisVersion()}</Text>
+              {strings.restoreThisVersion()}
             </Button>
             {!content || !conflictedContent ? null : (
               <Button
-                variant="secondary"
+                variant="new_secondary"
                 onClick={async () => {
                   const { closeTabs, openSession } = useEditorStore.getState();
 
@@ -160,18 +186,12 @@ function DiffViewer(props: DiffViewerProps) {
                   await openSession(noteId);
                 }}
                 mr={2}
-                sx={{
-                  alignItems: "center",
-                  justifyContent: "center",
-                  display: "flex"
-                }}
               >
-                <Copy size={18} />
-                <Text ml={1}>{strings.saveACopy()}</Text>
+                {strings.saveACopy()}
               </Button>
             )}
             <Button
-              variant="errorSecondary"
+              variant="new_error_bordered"
               onClick={() => {
                 const { openSession } = useEditorStore.getState();
                 openSession(session.note.id, { force: true });
@@ -260,6 +280,7 @@ function DiffViewer(props: DiffViewerProps) {
                     <Flex
                       sx={{
                         px: 2,
+                        flexDirection: "column",
                         overflowY: "auto",
                         flex: 1,
                         borderStyle: "solid",
@@ -269,9 +290,10 @@ function DiffViewer(props: DiffViewerProps) {
                         borderColor: "border"
                       }}
                     >
+                      {titles ? <VersionTitle html={titles.older} /> : null}
                       <Editor
                         id={content.id}
-                        content={() => content.data}
+                        content={() => versions?.older ?? content.data}
                         session={session}
                         nonce={content.dateEdited}
                         options={{ readonly: true, headless: true }}
@@ -339,12 +361,17 @@ function DiffViewer(props: DiffViewerProps) {
                     }}
                   />
                   <ScrollSyncPane>
-                    <Flex sx={{ px: 2, overflow: "auto" }}>
+                    <Flex
+                      sx={{ px: 2, flexDirection: "column", overflow: "auto" }}
+                    >
+                      {titles ? <VersionTitle html={titles.current} /> : null}
                       <Editor
                         id={`${conflictedContent.id}-conflicted`}
                         session={session}
                         content={() =>
-                          content.locked
+                          versions
+                            ? versions.current
+                            : content.locked
                             ? conflictedContent.data
                             : diff(content.data, conflictedContent.data)
                         }
@@ -364,6 +391,49 @@ function DiffViewer(props: DiffViewerProps) {
 }
 
 export default DiffViewer;
+
+function VersionTitle({ html }: { html: string }) {
+  return (
+    <Text
+      variant="heading"
+      sx={{ flexShrink: 0, pt: "spacing4", overflowWrap: "anywhere" }}
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  );
+}
+
+/**
+ * Shows removed text only in the older version and added text only in
+ * the current one.
+ */
+function splitDiff(older: string, current: string) {
+  const html = diff(older, current);
+  return {
+    older: removeChanges(html, "ins.diffins, ins.diffmod", "ins.mod"),
+    current: removeChanges(html, "del.diffdel, del.diffmod")
+  };
+}
+
+function removeChanges(html: string, removed: string, unwrapped?: string) {
+  const { body } = new DOMParser().parseFromString(html, "text/html");
+  for (const element of body.querySelectorAll(removed)) {
+    let parent = element.parentElement;
+    element.remove();
+    // a block that only had the removed change would show as an empty line
+    while (
+      parent?.matches("p, li, ul, ol, h1, h2, h3, h4, h5, h6, blockquote") &&
+      !parent.hasChildNodes()
+    ) {
+      const empty = parent;
+      parent = parent.parentElement;
+      empty.remove();
+    }
+  }
+  if (unwrapped)
+    for (const element of body.querySelectorAll(unwrapped))
+      element.replaceWith(...element.childNodes);
+  return body.innerHTML;
+}
 
 async function resolveConflict({
   note,

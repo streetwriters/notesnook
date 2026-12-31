@@ -66,6 +66,7 @@ function Tags() {
         items={items}
         placeholder={<SidebarPlaceholder variant="tags" />}
         sx={{
+          "[data-item-index]": { pb: "spacing2" },
           ".list-container-placeholder": {
             flex: 1,
             alignItems: "center",
@@ -91,8 +92,11 @@ function Tags() {
             flex: 1,
             minWidth: 0,
             p: 0,
+            borderRadius: 0,
             fontSize: "body",
-            color: "paragraph"
+            color: "paragraph",
+            bg: "transparent",
+            "::placeholder": { color: "paragraph" }
           }}
           onChange={debounce(async (e) => {
             const query = e.target.value.trim();

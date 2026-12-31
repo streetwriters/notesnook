@@ -90,7 +90,6 @@ export const MigrationDialog = DialogManager.register(function MigrationDialog(
     return (
       <Dialog
         isOpen={true}
-        width="460px"
         title={strings.migrationFailed()}
         description={""}
         positiveButton={{
@@ -101,9 +100,7 @@ export const MigrationDialog = DialogManager.register(function MigrationDialog(
         <Flex
           sx={{
             flexDirection: "column",
-            gap: "spacing4",
-            mt: "spacing4",
-            mb: "spacing7"
+            gap: "spacing4"
           }}
         >
           <Flex
@@ -159,7 +156,6 @@ export const MigrationDialog = DialogManager.register(function MigrationDialog(
 
   return (
     <Dialog
-      width="460px"
       isOpen={true}
       title={strings.migrationSaveBackup()}
       description={strings.migrationSaveBackupDesc()}
@@ -167,8 +163,6 @@ export const MigrationDialog = DialogManager.register(function MigrationDialog(
         text: strings.saveAndContinue(),
         onClick: startMigration
       }}
-    >
-      <Flex sx={{ mb: "spacing7" }} />
-    </Dialog>
+    />
   );
 });

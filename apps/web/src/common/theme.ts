@@ -51,21 +51,21 @@ export const THEME_LIGHT: any = {
         placeholder: "#414141",
         separator: "#F0F0F0",
         hover: "#eee",
-        backdrop: "#0000001a",
+        backdrop: "#00000066",
         buttonForeground: "#181818"
       },
       secondary: {
         accent: "#00883626",
         accentForeground: "#ffffff",
         paragraph: "#858585",
-        background: "#F7F7F7",
+        background: "#F2F2F2",
         border: "#EFEFEF",
         heading: "#6F6F6F",
         icon: "#666666",
         separator: "#E8E8E8",
-        placeholder: "#999999",
+        placeholder: "#474747",
         hover: "#e1e1e1",
-        backdrop: "#0000001a",
+        backdrop: "#00000066",
         buttonForeground: "#181818"
       },
       tertiary: {
@@ -75,11 +75,11 @@ export const THEME_LIGHT: any = {
         background: "#EAE8E8",
         border: "#BFBFBF",
         heading: "#666",
-        icon: "#777",
+        icon: "#A1A1A1",
         separator: "#E8E8E8",
         placeholder: "#a9a9a9",
-        hover: "#dbdbdb",
-        backdrop: "#0000001a"
+        hover: "#eee",
+        backdrop: "#00000066"
       },
       disabled: {
         accent: "#008836",
@@ -88,11 +88,11 @@ export const THEME_LIGHT: any = {
         background: "#ffffff",
         border: "#E8E8E8",
         heading: "#212121",
-        icon: "#D3D3D3",
+        icon: "#C2C2C2",
         separator: "#E8E8E8",
         placeholder: "#a9a9a9",
         hover: "#00000010",
-        backdrop: "#0000001a"
+        backdrop: "#00000066"
       },
       selected: {
         accent: "#008836",
@@ -105,7 +105,7 @@ export const THEME_LIGHT: any = {
         separator: "#E8E8E8",
         placeholder: "#a9a9a9",
         hover: "#eee",
-        backdrop: "#0000001a"
+        backdrop: "#00000066"
       },
       error: {
         accent: "#F23E46",
@@ -118,20 +118,20 @@ export const THEME_LIGHT: any = {
         separator: "#E8E8E8",
         placeholder: "#a9a9a9",
         hover: "#DA392D",
-        backdrop: "#0000001a"
+        backdrop: "#00000066"
       },
       success: {
         accent: "#4F8A10",
         accentForeground: "#ffffff",
         paragraph: "#4F8A10",
-        background: "#85ce68",
-        border: "#E8E8E8",
+        background: "#F2FEF7",
+        border: "#A0D2B4",
         heading: "#4F8A10",
         icon: "#4F8A10",
         separator: "#E8E8E8",
         placeholder: "#a9a9a9",
         hover: "#00000010",
-        backdrop: "#0000001a"
+        backdrop: "#00000066"
       }
     },
     statusBar: {
@@ -199,7 +199,8 @@ export const THEME_LIGHT: any = {
         border: "#E5E5E5"
       },
       secondary: {
-        hover: "#E1DEDE"
+        hover: "#E1DEDE",
+        paragraph: "#666666"
       },
       disabled: {
         icon: "#BCBCBC"
@@ -255,7 +256,7 @@ export const THEME_DARK: any = {
         heading: "#C0BFBF",
         icon: "#808080",
         separator: "#383838",
-        placeholder: "#404040",
+        placeholder: "#A1A1A1",
         hover: "#ffffff10",
         backdrop: "#35353580",
         buttonForeground: "#BFBFBF"
@@ -309,7 +310,7 @@ export const THEME_DARK: any = {
         icon: "#f54b42",
         separator: "#383838",
         placeholder: "#404040",
-        hover: "#ffffff10",
+        hover: "#DA392D",
         backdrop: "#35353580"
       },
       success: {
@@ -317,7 +318,7 @@ export const THEME_DARK: any = {
         accentForeground: "#ffffff",
         paragraph: "#4F8A10",
         background: "#132204",
-        border: "#383838",
+        border: "#A0D2B4",
         heading: "#4F8A10",
         icon: "#4F8A10",
         separator: "#383838",

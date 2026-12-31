@@ -17,13 +17,15 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+import { CheckboxInput } from "../components/checkbox";
 import { useState } from "react";
 import { Box, Flex, Text } from "@theme-ui/components";
 import Dialog from "../components/dialog";
 import Field, { FieldProps } from "../components/field";
 import { Warning } from "../components/icons";
-import { Checkbox, Label } from "@theme-ui/components";
+import { Label } from "@theme-ui/components";
 import { mdToHtml } from "../utils/md";
+import { ButtonProps } from "@notesnook/ui";
 import { BaseDialogProps, DialogManager } from "../common/dialog-manager";
 import { strings } from "@notesnook/intl";
 
@@ -38,6 +40,8 @@ export type PasswordDialogProps<
   inputs: Record<TInputId, FieldProps>;
   validate: (passwords: Record<TInputId, string>) => Promise<boolean>;
   checks?: Record<TCheckId, Check>;
+  positiveButtonText?: string;
+  positiveButtonVariant?: ButtonProps["variant"];
 };
 const PasswordDialog = DialogManager.register(function PasswordDialog<
   TInputId extends string,
@@ -57,7 +61,8 @@ const PasswordDialog = DialogManager.register(function PasswordDialog<
       positiveButton={{
         form: "passwordForm",
         type: "submit",
-        text: strings.submit(),
+        text: props.positiveButtonText || strings.submit(),
+        variant: props.positiveButtonVariant,
         loading: isLoading,
         disabled: isLoading
       }}
@@ -100,65 +105,52 @@ const PasswordDialog = DialogManager.register(function PasswordDialog<
             setIsLoading(false);
           }
         }}
-        sx={{ mb: "spacing7" }}
       >
-        {message ? (
-          <Text
-            as="span"
-            variant="body"
-            dangerouslySetInnerHTML={{ __html: mdToHtml(message) }}
-          />
-        ) : null}
-        {Object.entries<FieldProps>(inputs).map(([id, input], index) => (
-          <Field
-            autoFocus={index === 0}
-            sx={{
-              mt: "spacing7",
-              input: {
-                fontSize: "body",
-                px: "spacing4",
-                py: "spacing6"
-              }
-            }}
-            {...input}
-            key={id}
-            id={id}
-            name={id}
-            data-test-id={id}
-            required
-            type="password"
-            placeholder={strings.enterYourPassword()}
-            variant={error ? "error" : input.variant}
-          />
-        ))}
+        <Flex sx={{ flexDirection: "column", gap: "spacing6" }}>
+          {message ? (
+            <Text
+              as="span"
+              variant="body"
+              dangerouslySetInnerHTML={{ __html: mdToHtml(message) }}
+            />
+          ) : null}
+          {Object.entries<FieldProps>(inputs).map(([id, input], index) => (
+            <Field
+              autoFocus={index === 0}
+              placeholder={strings.enterYourPassword()}
+              {...input}
+              key={id}
+              id={id}
+              name={id}
+              data-test-id={id}
+              required
+              type="password"
+              variant={error ? "new_input_error" : input.variant}
+            />
+          ))}
 
-        {checks
-          ? Object.entries<Check>(checks).map(([id, check]) => (
-              <Label
-                key={id}
-                sx={{
-                  mt: "spacing6",
-                  fontSize: "body",
-                  fontFamily: "body",
-                  alignItems: "center",
-                  color: "paragraph"
-                }}
-              >
-                <Checkbox
-                  id={id}
-                  name={id}
-                  defaultChecked={check.default}
+          {checks
+            ? Object.entries<Check>(checks).map(([id, check]) => (
+                <Label
+                  key={id}
                   sx={{
-                    mr: "spacing3",
-                    width: 15,
-                    height: 15,
-                    color: "accent"
+                    fontSize: "body",
+                    fontFamily: "body",
+                    alignItems: "center",
+                    gap: "spacing3",
+                    color: "paragraph"
                   }}
-                />
-                {check.text}
-              </Label>
-            ))
-          : null}
+                >
+                  <CheckboxInput
+                    id={id}
+                    name={id}
+                    defaultChecked={check.default}
+                  />
+                  {check.text}
+                </Label>
+              ))
+            : null}
+        </Flex>
 
         {error && (
           <Flex

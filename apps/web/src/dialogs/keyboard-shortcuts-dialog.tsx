@@ -34,7 +34,7 @@ export const KeyboardShortcutsDialog = DialogManager.register(
       <Dialog
         isOpen={true}
         title={strings.keyboardShortcuts()}
-        width={605}
+        size="medium"
         noScroll
         onClose={() => props.onClose(false)}
       >

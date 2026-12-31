@@ -31,7 +31,8 @@ import {
   EyeSlash,
   HardDrives,
   Network,
-  PasswordVisible
+  PasswordVisible,
+  Path
 } from "../../components/icons";
 
 export const PrivacySettings: SettingsGroup[] = [
@@ -117,7 +118,7 @@ export const PrivacySettings: SettingsGroup[] = [
       },
       {
         key: "custom-cors",
-        icon: Network,
+        icon: Path,
         title: strings.corsBypass(),
         description: strings.corsBypassDesc(),
         components: [

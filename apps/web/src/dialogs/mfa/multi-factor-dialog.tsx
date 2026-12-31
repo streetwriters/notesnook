@@ -34,6 +34,7 @@ import { AuthenticatorType } from "@notesnook/core";
 import { BaseDialogProps, DialogManager } from "../../common/dialog-manager";
 import { strings } from "@notesnook/intl";
 import { Box } from "@notesnook/ui";
+import { useStore as useUserStore } from "../../stores/user-store";
 
 type MultifactorDialogProps = BaseDialogProps<boolean> & {
   primaryMethod?: AuthenticatorType;
@@ -42,20 +43,23 @@ type MultifactorDialogProps = BaseDialogProps<boolean> & {
 export const MultifactorDialog = DialogManager.register(
   function MultifactorDialog(props: MultifactorDialogProps) {
     const { onClose, primaryMethod } = props;
+    const mfa = useUserStore((store) => store.user?.mfa);
+    const chooseStep = () =>
+      primaryMethod
+        ? fallbackSteps.choose(primaryMethod, mfa?.secondaryMethod)
+        : steps.choose(mfa?.primaryMethod);
     const [step, setStep] = useState<
       | Step<AuthenticatorOnNext>
       | Step<AuthenticatorTypeOnNext>
       | FallbackStep<OnNextFunction>
-    >(primaryMethod ? fallbackSteps.choose(primaryMethod) : steps.choose());
+    >(chooseStep);
     const [error, setError] = useState<string>();
 
     if (!step) return null;
 
     const goBack = () => {
       setError(undefined);
-      setStep(
-        primaryMethod ? fallbackSteps.choose(primaryMethod) : steps.choose()
-      );
+      setStep(chooseStep());
     };
     const buttonAction = (button?: StepButton) =>
       button?.onClick?.({ onClose, goBack });
@@ -64,7 +68,7 @@ export const MultifactorDialog = DialogManager.register(
         isOpen={true}
         title={step.title}
         description={step.description}
-        width={step.width || 550}
+        size={step.size || "medium"}
         positiveButton={
           step.positiveButton
             ? step.positiveButton.onClick
@@ -94,9 +98,9 @@ export const MultifactorDialog = DialogManager.register(
             : null
         }
       >
-        <Box sx={{ mb: "spacing7" }}>
+        <>
           {!step.hideSeparator && (
-            <Box sx={{ height: "1px", bg: "separator", mt: "spacing6" }} />
+            <Box sx={{ height: "1px", bg: "separator" }} />
           )}
           {step.component && (
             <step.component
@@ -120,7 +124,7 @@ export const MultifactorDialog = DialogManager.register(
             />
           )}
           <AuthErrorText error={error} sx={{ mt: "spacing6" }} />
-        </Box>
+        </>
       </Dialog>
     );
   }

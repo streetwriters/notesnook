@@ -185,7 +185,7 @@ function Note(props: NoteProps) {
               color: "heading",
               minWidth: 0,
               fontWeight: compact ? 500 : 600,
-              fontSize: compact ? "caption" : "body"
+              fontSize: "body"
             }}
           >
             {note.title}
@@ -208,17 +208,17 @@ function Note(props: NoteProps) {
         backgroundSelected: color ? alpha(primary, 0.1) : "background-secondary"
       }}
       sx={{
-        py: "spacing4",
-        px: "spacing6",
-        pl: (t) => (t as Theme).space?.["spacing6"] - 2,
-        height: compact ? "auto" : undefined,
+        py: compact ? 0 : "spacing4",
+        px: "spacing4",
+        pl: (t) => `${(t as Theme).space.spacing4 - 2}px`,
+        height: compact ? 32 : undefined,
         borderBottom: "1px solid",
         borderLeft: "2px solid",
         borderLeftColor: isOpened ? primary : "transparent",
         borderBottomColor: "border",
         gap: "spacing4",
         ":hover": {
-          ".note-chip": { backgroundColor: "background-tertiary" }
+          ".note-chip": { backgroundColor: "hover-secondary" }
         },
         ...sx
       }}
