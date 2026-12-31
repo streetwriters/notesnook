@@ -156,6 +156,7 @@ class UserStore extends BaseStore<UserStore> {
         }
 
         Config.set("encryptBackups", true);
+        Config.set("showFirstSyncProgress", true);
         if (skipInit) return true;
         return this.init();
       }
