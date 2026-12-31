@@ -220,6 +220,7 @@ export const SideMenuNotebooks = () => {
               <TextInput
                 placeholder={strings.filterNotebooks()}
                 style={{
+                  flex: 1,
                   fontFamily: "Inter-Regular",
                   fontSize: AppFontSize.sm,
                   paddingTop: 0,

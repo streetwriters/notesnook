@@ -42,7 +42,11 @@ export function InlineInput(props: LabelInputProps) {
         }
       }}
     >
-      <Input variant={"clean"} sx={{ ...sx, p: 0 }} {...inputProps} />
+      <Input
+        variant={"clean"}
+        sx={{ bg: "transparent", ...sx, p: 0 }}
+        {...inputProps}
+      />
       <Text
         variant={"body"}
         sx={{

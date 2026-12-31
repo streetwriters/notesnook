@@ -25,8 +25,9 @@ import {
 } from "@notesnook/core";
 import { useThemeColors } from "@notesnook/theme";
 import { LegendList, LegendListRenderItemProps } from "@legendapp/list";
-import React, { useEffect, useRef } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
+  LayoutChangeEvent,
   NativeScrollEvent,
   NativeSyntheticEvent,
   RefreshControl,
@@ -73,6 +74,12 @@ const onMomentumScrollEnd = () => {
 export default function List(props: ListProps) {
   const { colors } = useThemeColors();
   const scrollRef = useRef(null);
+  const [headerHeight, setHeaderHeight] = useState(0);
+  const onHeaderLayout = useCallback(
+    (event: LayoutChangeEvent) =>
+      setHeaderHeight(event.nativeEvent.layout.height),
+    []
+  );
   const [notesListMode, notebooksListMode] = useSettingStore((state) => [
     state.settings.notesListMode,
     state.settings.notebooksListMode
@@ -182,7 +189,11 @@ export default function List(props: ListProps) {
           ListEmptyComponent={
             <View
               style={{
-                flex: 1
+                flex: 1,
+                // Offset the list header so the empty state is centred in the
+                // whole list viewport instead of the space below the header.
+                // Custom headers (e.g. notebook) can be tall, so skip them.
+                paddingBottom: props.CustomLisHeader ? 0 : headerHeight
               }}
             >
               <Empty
@@ -214,7 +225,7 @@ export default function List(props: ListProps) {
             )
           }
           ListHeaderComponent={
-            <>
+            <View onLayout={onHeaderLayout}>
               {!props.hideHeaderTopBorder ? (
                 <LineSeparator
                   paddingVertical={Spacing.LEVEL_3}
@@ -230,7 +241,7 @@ export default function List(props: ListProps) {
                   screen={props.renderedInRoute}
                 />
               )}
-            </>
+            </View>
           }
         />
       </View>

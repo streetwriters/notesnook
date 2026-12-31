@@ -127,8 +127,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
   const [reminderNotificationMode, setReminderNotificatioMode] = useState<
     Reminder["priority"]
   >(reminder?.priority || SettingsService.get().reminderNotificationMode);
-  const [dateSelected, setDateSelected] = useState(!!reminder);
-  const [timeSelected, setTimeSelected] = useState(!!reminder);
+  const [dateTimeSelected, setDateTimeSelected] = useState(!!reminder);
   const [frequencyExpanded, setFrequencyExpanded] = useState(true);
   const [moreOptionsExpanded, setMoreOptionsExpanded] = useState(false);
   const referencedItem = reference ? (reference as Note) : null;
@@ -158,6 +157,8 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
     [reminder?.id]
   );
   const [dateError, setDateError] = useState<string>();
+  const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
   const [selectDayError, setSelectDayError] = useState<string>();
   React.useEffect(() => {
     const shortcut = useSettingStore.getState().pendingShortcut;
@@ -185,6 +186,15 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
     }
   }, [activeReminderFeature]);
 
+  const isRecurringLocked = recurringReminderFeature?.isAllowed === false;
+  // A recurring reminder created on a paid plan keeps its own frequency.
+  const savedFrequency =
+    reminder?.mode === "repeat" ? reminder.recurringMode : undefined;
+  const visibleFrequencies = isRecurringLocked
+    ? FrequencyModes.filter(
+        (mode) => mode === "once" || mode === savedFrequency
+      )
+    : FrequencyModes;
   // The frequency chip currently reflected by reminderMode + recurringMode.
   const currentFrequency: FrequencyMode =
     reminderMode === "once" ? "once" : recurringMode || "week";
@@ -196,18 +206,23 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
 
   const handleConfirm = (mode: "date" | "time", selected: Date) => {
     setDateError(undefined);
-    const next = new Date(date);
+    let next = new Date(date);
     if (mode === "time") {
       next.setHours(selected.getHours(), selected.getMinutes(), 0, 0);
-      setTimeSelected(true);
     } else {
       next.setFullYear(
         selected.getFullYear(),
         selected.getMonth(),
         selected.getDate()
       );
-      setDateSelected(true);
+      if (
+        reminderMode === "once" &&
+        !dayjs(next).isAfter(new Date(), "minute")
+      ) {
+        next = dayjs().add(1, "minute").startOf("minute").toDate();
+      }
     }
+    setDateTimeSelected(true);
     setDate(next);
   };
 
@@ -216,7 +231,10 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
       mode,
       date,
       minDate:
-        mode === "date" && reminderMode === "once" ? new Date() : undefined,
+        reminderMode === "once" &&
+        (mode === "date" || dayjs(date).isSame(new Date(), "day"))
+          ? new Date()
+          : undefined,
       onConfirm: (selected) => handleConfirm(mode, selected),
       description:
         mode === "date"
@@ -228,6 +246,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
   const selectFrequency = (mode: FrequencyMode) => {
     if (
       mode !== "once" &&
+      mode !== savedFrequency &&
       recurringReminderFeature &&
       !recurringReminderFeature?.isAllowed
     ) {
@@ -276,10 +295,16 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
   }
 
   async function saveReminder() {
+    if (savingRef.current) return;
     try {
       if (!formRef.current.validate()) return;
 
       const mode: Reminder["mode"] = allDay ? "permanent" : reminderMode;
+
+      if (mode !== "permanent" && !dateTimeSelected) {
+        setDateError("Please select a date and time");
+        return;
+      }
 
       if (date.getTime() < Date.now() && mode === "once") {
         setDateError(strings.dateError());
@@ -298,6 +323,8 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
 
       if (!date && mode !== "permanent") return;
 
+      savingRef.current = true;
+      setSaving(true);
       date.setSeconds(0, 0);
 
       const reminderId = await db.reminders?.add({
@@ -342,6 +369,9 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
       }
     } catch (e) {
       ToastManager.error(e as Error, undefined);
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
     }
   }
 
@@ -431,8 +461,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
 
           <View
             style={{
-              gap: Spacing.LEVEL_3,
-              flexDirection: frequencyExpanded ? "column" : "column-reverse"
+              gap: Spacing.LEVEL_3
             }}
           >
             {/* Reminder frequency */}
@@ -488,7 +517,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                       columnGap: Spacing.LEVEL_2
                     }}
                   >
-                    {FrequencyModes.map((mode) => {
+                    {visibleFrequencies.map((mode) => {
                       const selected = currentFrequency === mode;
                       return (
                         <Pressable
@@ -499,7 +528,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                             width: "auto",
                             alignSelf: "flex-start",
                             paddingHorizontal: Spacing.LEVEL_3,
-                            paddingVertical: Spacing.LEVEL_1,
+                            paddingVertical: Spacing.LEVEL_0_6,
                             borderRadius: Radius.XS,
                             borderWidth: 1,
                             borderColor: selected
@@ -509,7 +538,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                         >
                           <Paragraph
                             fontSize="SM"
-                            lineHeight="100%"
+                            lineHeight="120%"
                             color={
                               selected
                                 ? colors.selected.paragraph
@@ -523,6 +552,39 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                         </Pressable>
                       );
                     })}
+                    {isRecurringLocked ? (
+                      <Pressable
+                        type="transparent"
+                        onPress={() =>
+                          PaywallSheet.present(recurringReminderFeature)
+                        }
+                        style={{
+                          width: "auto",
+                          alignSelf: "flex-start",
+                          flexDirection: "row",
+                          gap: Spacing.LEVEL_0_6,
+                          paddingHorizontal: Spacing.LEVEL_3,
+                          paddingVertical: Spacing.LEVEL_0_6,
+                          borderRadius: Radius.XS,
+                          borderWidth: 1,
+                          borderColor: colors.primary.border
+                        }}
+                      >
+                        <AppIcon
+                          name="crown-simple"
+                          iconFamily="notesnook"
+                          size={AppFontSize.sm}
+                          color={colors.static.yellow}
+                        />
+                        <Paragraph
+                          fontSize="SM"
+                          lineHeight="120%"
+                          color={colors.secondary.paragraph}
+                        >
+                          {strings.upgradeForRecurringReminders()}
+                        </Paragraph>
+                      </Pressable>
+                    ) : null}
                   </View>
 
                   {showDaySelector ? (
@@ -647,7 +709,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                   {showDatePicker ? (
                     <DateTimeField
                       value={
-                        dateSelected
+                        dateTimeSelected
                           ? getFormattedDate(date, "date")
                           : strings.selectDatesPlaceholder()
                       }
@@ -657,7 +719,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
                   ) : null}
                   <DateTimeField
                     value={
-                      timeSelected
+                      dateTimeSelected
                         ? getFormattedDate(date, "time")
                         : strings.selectTimePlaceholder()
                     }
@@ -950,6 +1012,7 @@ export default function AddReminder(props: NavigationProps<"AddReminder">) {
               paddingVertical: Spacing.LEVEL_2,
               borderRadius: Radius.S
             }}
+            loading={saving}
             onPress={saveReminder}
           />
         </View>

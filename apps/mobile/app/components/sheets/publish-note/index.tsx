@@ -150,6 +150,9 @@ const PublishNoteSheet = ({
   const isFeatureAvailable = useIsFeatureAvailable("monographAnalytics");
   const [isLocked, setIsLocked] = useState(false);
   const [publishing, setPublishing] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const copiedTimeout = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const unpublishingRef = useRef(false);
   const pwdInput = useRef<TextInput>(null);
   const titleInput = useRef<TextInput>(null);
   const lastMonographDataResult = useRef<Awaited<
@@ -179,6 +182,10 @@ const PublishNoteSheet = ({
       password: ""
     })
   );
+
+  useEffect(() => {
+    return () => clearTimeout(copiedTimeout.current);
+  }, []);
 
   useEffect(() => {
     if (!monographData.result) return;
@@ -241,8 +248,8 @@ const PublishNoteSheet = ({
   };
 
   const unpublishNote = async () => {
-    if (publishing) return;
-    setPublishLoading(true);
+    if (publishing || unpublishingRef.current) return;
+    unpublishingRef.current = true;
     try {
       if (note?.id) {
         await db.monographs.unpublish(note.id);
@@ -250,7 +257,6 @@ const PublishNoteSheet = ({
         // monographData.execute();
         Navigation.queueRoutesForUpdate();
         eSendEvent(eMenuItemUpdate);
-        setPublishLoading(false);
         ToastManager.show({
           message: strings.noteUnpublished(),
           type: "success",
@@ -264,8 +270,9 @@ const PublishNoteSheet = ({
         type: "error",
         context: "local"
       });
+    } finally {
+      unpublishingRef.current = false;
     }
-    setPublishLoading(false);
   };
 
   const confirmUnpublishNote = () => {
@@ -404,7 +411,7 @@ const PublishNoteSheet = ({
 
               <Button
                 type="accent"
-                icon="copy"
+                icon={copied ? "check" : "copy"}
                 iconFamily="notesnook"
                 fontFamily="SEMI_BOLD"
                 style={{
@@ -415,14 +422,15 @@ const PublishNoteSheet = ({
                 textStyle={{ marginLeft: Spacing.LEVEL_0_6, marginRight: 0 }}
                 iconSize={FontSizes.XS}
                 fontSize={FontSizes.XS}
-                title={strings.copy()}
+                title={copied ? strings.copied() : strings.copy()}
                 onPress={() => {
                   Clipboard.setString(publishUrl as string);
-                  ToastManager.show({
-                    heading: strings.monographUrlCopied(),
-                    type: "success",
-                    context: "local"
-                  });
+                  setCopied(true);
+                  clearTimeout(copiedTimeout.current);
+                  copiedTimeout.current = setTimeout(
+                    () => setCopied(false),
+                    2000
+                  );
                 }}
               />
             </View>

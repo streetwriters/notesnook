@@ -105,9 +105,7 @@ const ReminderItem = React.memo(
     const daysAway = dayjs(triggerTime)
       .startOf("day")
       .diff(dayjs().startOf("day"), "day");
-    const showPriority =
-      priorityIcon &&
-      (!!recurringMode || snoozed || item.priority !== "urgent");
+    const showPriority = !!priorityIcon;
     const subtitleSegments: { text: string; strikethrough?: boolean }[] =
       item.completedAt
         ? [
@@ -297,7 +295,7 @@ const ReminderItem = React.memo(
               {recurringMode ? (
                 <View style={chipStyle}>
                   <AppIcon
-                    name="arrows-clockwise"
+                    name="rotate-clockwise"
                     iconFamily="notesnook"
                     size={AppFontSize.xs}
                     color={colors.primary.icon}

@@ -75,10 +75,7 @@ import {
 import { deleteItems } from "../utils/functions";
 import { convertNoteToText } from "../utils/note-to-text";
 import { NotesnookModule } from "../utils/notesnook-module";
-import {
-  toggleReminderCompleted,
-  toggleReminderDisabled
-} from "../utils/reminders";
+import { toggleReminderCompleted } from "../utils/reminders";
 import { sleep } from "../utils/time";
 
 import { presentDateTimePicker } from "../components/date-time-picker";
@@ -100,7 +97,6 @@ export type ActionId =
   | "default-notebook"
   | "move-notes"
   | "move-notebook"
-  | "disable-reminder"
   | "mark-complete-reminder"
   | "edit-reminder"
   | "delete-reminder"
@@ -191,11 +187,13 @@ function isNotePinnedInNotifications(item: Item) {
 export const useActions = ({
   close,
   item: propItem,
-  customActionHandlers
+  customActionHandlers,
+  onItemUpdated
 }: {
   item: Item;
   close: () => void;
   customActionHandlers?: Record<ActionId, () => void>;
+  onItemUpdated?: (item: Item) => void;
 }) => {
   const features = useAreFeaturesAvailable([
     "defaultNotebookAndTag",
@@ -215,6 +213,8 @@ export const useActions = ({
     db.shortcuts.exists(item.id)
   );
   const processingId = useRef<"shareNote" | "copyContent">(undefined);
+  const [repeatCompleting, setRepeatCompleting] = useState(false);
+  const repeatCompletingRef = useRef(false);
   const user = useUserStore((state) => state.user);
   const [notifPinned, setNotifPinned] = useState<DisplayedNotification>();
   const [defaultNotebook, setDefaultNotebook] = useState(
@@ -559,24 +559,30 @@ export const useActions = ({
       },
       {
         id: "mark-complete-reminder",
-        title: strings.markAsCompleted(),
+        title: strings.complete(),
         icon: "check",
+        isToggle: true,
+        checked: repeatCompleting || !!item.completedAt,
         hidden: item.mode === "permanent",
-        checked: !!item.completedAt,
         onPress: async () => {
-          close();
+          if (item.mode === "repeat") {
+            if (repeatCompletingRef.current) return;
+            repeatCompletingRef.current = true;
+            setRepeatCompleting(true);
+            try {
+              await toggleReminderCompleted(item);
+              await new Promise((resolve) => setTimeout(resolve, 300));
+              close();
+            } finally {
+              repeatCompletingRef.current = false;
+              setRepeatCompleting(false);
+            }
+            return;
+          }
           await toggleReminderCompleted(item);
-        }
-      },
-      {
-        id: "disable-reminder",
-        title: !item.disabled
-          ? strings.turnOffReminder()
-          : strings.turnOnReminder(),
-        icon: !item.disabled ? "bell-simple-slash" : "bell",
-        onPress: async () => {
-          close();
-          await toggleReminderDisabled(item);
+          const updated = (await db.reminders.reminder(item.id)) as Item;
+          setItem(updated);
+          onItemUpdated?.(updated);
         }
       }
     );
@@ -1318,10 +1324,12 @@ export const useActions = ({
     actions.push({
       id: "trash",
       title:
-        item.type !== "notebook" && item.type !== "note"
-          ? strings.doActions.delete.unknown(item.type, 1)
-          : strings.moveToTrash(),
-      icon: "trash-simple",
+        item.type === "reminder"
+          ? strings.delete()
+          : item.type !== "notebook" && item.type !== "note"
+            ? strings.doActions.delete.unknown(item.type, 1)
+            : strings.moveToTrash(),
+      icon: item.type === "reminder" ? "trash-outline" : "trash-simple",
       type: "error",
       onPress: deleteItem,
       locked: isPublished
