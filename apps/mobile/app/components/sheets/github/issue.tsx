@@ -30,6 +30,7 @@ import {
   getSystemVersion,
   getVersion
 } from "react-native-device-info";
+import { db } from "../../../common/database";
 import { Radius, Spacing } from "../../../common/design/spacing";
 import { useStoredRef } from "../../../hooks/use-stored-ref";
 import { eSendEvent, ToastManager } from "../../../services/event-manager";
@@ -65,7 +66,8 @@ export const Issue = ({
   const formRef = useRef(
     createFormRef({
       title: title.current || "",
-      body: body.current || ""
+      body: body.current || "",
+      email: ""
     })
   );
   const issueReportResponse = useRef<IssueReportResponse>(undefined);
@@ -92,7 +94,8 @@ Device: ${getBrand() || ""}-${getModel() || ""}-${getSystemVersion() || ""}
 Pro: ${PremiumService.get()}
 Logged in: ${user ? "yes" : "no"}
 Github Release: ${Config.GITHUB_RELEASE === "true" ? "Yes" : "No"}`,
-        userId: user?.id
+        accessToken: user ? await db.tokenManager.getAccessToken() : undefined,
+        email: user ? undefined : formRef.current.getValue("email").trim()
       });
       if (!issueReportResponse.current) {
         setLoading(false);
@@ -104,7 +107,15 @@ Github Release: ${Config.GITHUB_RELEASE === "true" ? "Yes" : "No"}`,
         return;
       }
       if ("error" in issueReportResponse.current) {
-        throw new Error(issueReportResponse.current.error);
+        const { error } = issueReportResponse.current;
+        issueReportResponse.current = undefined;
+        setLoading(false);
+        ToastManager.show({
+          heading: error,
+          type: "error",
+          context: "local"
+        });
+        return;
       }
       setLoading(false);
       body.reset();
@@ -116,7 +127,8 @@ Github Release: ${Config.GITHUB_RELEASE === "true" ? "Yes" : "No"}`,
       setLoading(false);
       ToastManager.show({
         heading: (e as Error).message,
-        type: "error"
+        type: "error",
+        context: "local"
       });
     }
   };
@@ -225,6 +237,24 @@ Github Release: ${Config.GITHUB_RELEASE === "true" ? "Yes" : "No"}`,
                 validators={[validators.required(strings.allFieldsRequired())]}
                 onChangeText={(v) => (title.current = v)}
               />
+
+              {!user ? (
+                <FormInput
+                  name="email"
+                  formRef={formRef}
+                  label={strings.email()}
+                  placeholder={strings.enterEmailAddress()}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  autoComplete="email"
+                  textContentType="emailAddress"
+                  validators={[
+                    validators.required(strings.emailRequired()),
+                    validators.email(strings.enterValidEmail())
+                  ]}
+                />
+              ) : null}
 
               <FormInput
                 name="body"
