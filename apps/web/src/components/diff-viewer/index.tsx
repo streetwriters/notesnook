@@ -17,16 +17,10 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useState
-} from "react";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { Flex, Text } from "@theme-ui/components";
 import { Button } from "@notesnook/ui";
-import ContentToggle from "./content-toggle";
+import { VersionHeader } from "./version-header";
 import { store as notesStore } from "../../stores/note-store";
 import { db } from "../../common/db";
 import {
@@ -43,12 +37,14 @@ import { diff } from "diffblazer";
 import { strings } from "@notesnook/intl";
 import { escapeUTF8 } from "entities";
 import { alpha } from "@theme-ui/color";
+import { ConfirmDialog } from "../../dialogs/confirm";
+import { showToast } from "../../utils/toast";
 
 type DiffViewerProps = { session: ConflictedEditorSession | DiffEditorSession };
 function DiffViewer(props: DiffViewerProps) {
   const { session } = props;
+  const isConflict = session.type === "conflicted";
 
-  const [selectedContent, setSelectedContent] = useState(-1);
   const [content, setContent] = useState(session.content);
   const [conflictedContent, setConflictedContent] = useState(
     content?.conflicted
@@ -58,26 +54,6 @@ function DiffViewer(props: DiffViewerProps) {
     setContent(session.content);
     setConflictedContent(session.content?.conflicted);
   }, [session.content]);
-
-  const onResolveContent = useCallback(
-    (saveCopy: boolean) => {
-      if (!conflictedContent) return;
-
-      const toKeep =
-        selectedContent === 1 ? session.content?.conflicted : session.content;
-      const toCopy =
-        selectedContent === 1 ? session.content : session.content?.conflicted;
-      if (!toKeep) return;
-      resolveConflict({
-        note: session.note,
-        toKeep,
-        toCopy: saveCopy ? toCopy : undefined,
-        toKeepDateEdited: toKeep.dateEdited,
-        dateResolved: conflictedContent.dateModified
-      });
-    },
-    [conflictedContent, selectedContent, session.content, session.note]
-  );
 
   useLayoutEffect(() => {
     setConflictedContent((c) => {
@@ -98,15 +74,83 @@ function DiffViewer(props: DiffViewerProps) {
   );
   const versions = useMemo(
     () =>
-      session.type === "diff" &&
       content &&
       conflictedContent &&
       !content.locked &&
       !conflictedContent.locked
         ? splitDiff(content.data, conflictedContent.data)
         : undefined,
-    [session.type, content, conflictedContent]
+    [content, conflictedContent]
   );
+
+  const resolve = async (keep: "this" | "other" | "both") => {
+    const thisDevice = session.content;
+    const otherDevice = session.content?.conflicted;
+    if (!thisDevice || !otherDevice) return;
+
+    if (keep !== "both") {
+      const confirmed = await ConfirmDialog.show({
+        title: "Keep this version?",
+        subtitle:
+          keep === "this"
+            ? "The version from your other device will be deleted. This action is IRREVERSIBLE."
+            : "The version from this device will be deleted. This action is IRREVERSIBLE.",
+        positiveButtonText: strings.keepThisVersion(),
+        negativeButtonText: strings.cancel()
+      });
+      if (!confirmed) return;
+    }
+
+    const toKeep = keep === "other" ? otherDevice : thisDevice;
+    await resolveConflict({
+      note: session.note,
+      toKeep,
+      toCopy: keep === "both" ? otherDevice : undefined,
+      toKeepDateEdited: toKeep.dateEdited,
+      dateResolved: otherDevice.dateModified
+    });
+
+    showToast(
+      "success",
+      keep === "both"
+        ? "Kept both versions as separate notes!"
+        : keep === "this"
+        ? "Kept the version from this device!"
+        : "Kept the version from the other device!"
+    );
+  };
+
+  const panes =
+    content && conflictedContent
+      ? [
+          {
+            id: content.id,
+            testId: "first-editor",
+            className: "firstEditor",
+            version: content,
+            onUnlock: setContent,
+            html: versions?.older,
+            titleHtml: titles?.older,
+            label: strings.olderVersion(),
+            device: "This device",
+            isNewer: content.dateEdited > conflictedContent.dateEdited,
+            onKeep: () => resolve("this")
+          },
+          {
+            id: `${conflictedContent.id}-conflicted`,
+            testId: "second-editor",
+            className: "secondEditor",
+            version: conflictedContent,
+            onUnlock: setConflictedContent,
+            html: versions?.current,
+            titleHtml: titles?.current,
+            label: strings.currentNote(),
+            device: "Other device",
+            isNewer: conflictedContent.dateEdited > content.dateEdited,
+            onKeep: () => resolve("other")
+          }
+        ]
+      : undefined;
 
   return (
     <Flex
@@ -122,95 +166,121 @@ function DiffViewer(props: DiffViewerProps) {
         overflow: "hidden",
         "ins.diffins, ins.diffmod, ins.mod": {
           bg: alpha("accent", 0.15),
-          textDecoration: "none"
+          textDecoration: "none",
+          ...(isConflict ? { color: "heading" } : {})
         },
         "del.diffdel, del.diffmod": {
           bg: "background-error",
           color: "paragraph-error",
           textDecoration: "line-through"
-        }
+        },
+        ...(isConflict
+          ? {
+              ".ProseMirror, .ProseMirror > :not(* + *)": {
+                mt: "0px !important"
+              },
+              "ins.diffins, ins.diffmod, del.diffdel, del.diffmod": {
+                px: "2px",
+                borderRadius: "radius0"
+              }
+            }
+          : {})
       }}
     >
-      {titles ? null : (
-        <Text
-          variant="heading"
-          sx={{
-            variant: "text.truncate",
-            flexShrink: 0,
-            textAlign: "center",
-            paddingTop: 10
-          }}
-        >
-          {session.note.title}
-        </Text>
-      )}
-      <Flex mt={1} sx={{ alignSelf: "center", justifySelf: "center" }}>
-        {session.type === "diff" ? (
-          <>
-            <Button
-              variant="new_accent"
-              data-test-id="restore-session"
-              onClick={async () => {
-                const { closeTabs, openSession, getSessionsForNote } =
-                  useEditorStore.getState();
-
-                await db.noteHistory.restore(session.historySessionId);
-
-                closeTabs(
-                  session.id,
-                  ...getSessionsForNote(session.note.id).map((s) => s.id)
-                );
-
-                await notesStore.refresh();
-                await openSession(session.note.id, { force: true });
-              }}
-              mr={2}
-            >
-              {strings.restoreThisVersion()}
-            </Button>
-            {!content || !conflictedContent ? null : (
+      <Flex
+        sx={{
+          flexShrink: 0,
+          alignItems: "center",
+          justifyContent: "space-between",
+          flexWrap: ["wrap", "wrap", "nowrap"],
+          gap: "spacing6",
+          px: isConflict ? "spacing8" : "spacing7",
+          py: "spacing7",
+          borderBottom: "1px solid var(--border)"
+        }}
+      >
+        <Flex sx={{ flexDirection: "column", gap: "spacing3", minWidth: 0 }}>
+          <Text
+            variant="heading"
+            sx={{
+              variant: "text.truncate",
+              fontSize: "title",
+              fontWeight: 600,
+              color: "heading"
+            }}
+          >
+            {isConflict ? session.note.title : "Compare versions"}
+          </Text>
+          <Text variant="body" sx={{ fontSize: "body", color: "paragraph" }}>
+            {!isConflict
+              ? "Review what changed before restoring this version."
+              : versions
+              ? "This note was changed on two devices. Keep one version, or keep both as separate notes."
+              : "This note was changed on two devices. Unlock both versions to compare them."}
+          </Text>
+        </Flex>
+        <Flex sx={{ gap: "spacing4", flexShrink: 0 }}>
+          {session.type === "diff" ? (
+            <>
               <Button
-                variant="new_secondary"
+                variant="new_accent"
+                data-test-id="restore-session"
                 onClick={async () => {
-                  const { closeTabs, openSession } = useEditorStore.getState();
+                  const { closeTabs, openSession, getSessionsForNote } =
+                    useEditorStore.getState();
 
-                  const noteId = await createCopy(
-                    session.note,
-                    content,
-                    session.oldTitle
+                  await db.noteHistory.restore(session.historySessionId);
+
+                  closeTabs(
+                    session.id,
+                    ...getSessionsForNote(session.note.id).map((s) => s.id)
                   );
 
-                  closeTabs(session.id);
-
                   await notesStore.refresh();
-                  await openSession(noteId);
+                  await openSession(session.note.id, { force: true });
                 }}
-                mr={2}
               >
-                {strings.saveACopy()}
+                {strings.restoreThisVersion()}
               </Button>
-            )}
+              {!content || !conflictedContent ? null : (
+                <Button
+                  variant="new_secondary"
+                  onClick={async () => {
+                    const { closeTabs, openSession } =
+                      useEditorStore.getState();
+
+                    const noteId = await createCopy(
+                      session.note,
+                      content,
+                      session.oldTitle
+                    );
+
+                    closeTabs(session.id);
+
+                    await notesStore.refresh();
+                    await openSession(noteId);
+                  }}
+                >
+                  {strings.saveACopy()}
+                </Button>
+              )}
+            </>
+          ) : (
             <Button
-              variant="new_error_bordered"
-              onClick={() => {
-                const { openSession } = useEditorStore.getState();
-                openSession(session.note.id, { force: true });
-              }}
+              variant="new_bordered"
+              data-test-id="keep-both"
+              disabled={!versions}
+              onClick={() => resolve("both")}
             >
-              {strings.close()}
+              Keep both
             </Button>
-          </>
-        ) : null}
+          )}
+        </Flex>
       </Flex>
-      {!conflictedContent || !content ? (
+      {!panes ? (
         <Text
           variant="body"
-          sx={{
-            px: 2,
-            py: 1,
-            my: 1,
-            borderTop: "1px solid var(--border)"
-          }}
+          sx={{ px: isConflict ? "spacing8" : "spacing7", py: "spacing7" }}
         >
           {strings.noContent()}
         </Text>
@@ -223,166 +293,92 @@ function DiffViewer(props: DiffViewerProps) {
               overflow: "hidden"
             }}
           >
-            <Flex
-              className="firstEditor"
-              data-test-id="first-editor"
-              sx={{
-                flex: "1 1 auto",
-                flexDirection: "column",
-                width: ["100%", "100%", "50%"],
-                height: ["50%", "50%", "100%"]
-              }}
-            >
-              {content.locked ? (
-                <UnlockView
-                  title={getFormattedDate(content.dateEdited)}
-                  subtitle={strings.enterPasswordToUnlockVersion()}
-                  buttonTitle={strings.unlock()}
-                  unlock={async (password) => {
-                    const decryptedContent = await db.vault.decryptContent(
-                      content,
-                      password
-                    );
-                    setContent({
-                      ...content,
-                      ...decryptedContent,
-                      locked: false
-                    });
-                  }}
-                />
-              ) : (
-                <>
-                  <ContentToggle
-                    label={
-                      session.type === "diff"
-                        ? strings.olderVersion()
-                        : strings.currentNote()
-                    }
-                    readonly={session.type === "diff"}
-                    dateEdited={content.dateEdited}
-                    isSelected={selectedContent === 0}
-                    isOtherSelected={selectedContent === 1}
-                    onToggle={() =>
-                      setSelectedContent((s) => (s === 0 ? -1 : 0))
-                    }
-                    resolveConflict={onResolveContent}
+            {panes.map((pane, index) => (
+              <Flex
+                key={pane.testId}
+                className={pane.className}
+                data-test-id={pane.testId}
+                sx={{
+                  flex: "1 1 0",
+                  flexDirection: "column",
+                  minWidth: 0,
+                  minHeight: 0,
+                  ...(index > 0
+                    ? {
+                        borderLeft: ["none", "none", "1px solid var(--border)"],
+                        borderTop: ["1px solid var(--border)", null, "none"]
+                      }
+                    : {})
+                }}
+              >
+                {isConflict ? (
+                  <VersionHeader
+                    title={pane.device}
+                    isNewer={pane.isNewer}
+                    dateEdited={pane.version.dateEdited}
+                    onKeep={versions ? pane.onKeep : undefined}
+                  />
+                ) : (
+                  <Text
                     sx={{
-                      borderStyle: "solid",
-                      borderWidth: 0,
-                      borderBottomWidth: 1,
-                      borderColor: "border",
-                      px: 2,
-                      pb: 1
+                      flexShrink: 0,
+                      px: "spacing8",
+                      pt: "spacing7",
+                      fontSize: "caption",
+                      color: "paragraph-secondary"
+                    }}
+                  >
+                    {pane.label} | {getFormattedDate(pane.version.dateEdited)}
+                  </Text>
+                )}
+                {pane.version.locked ? (
+                  <UnlockView
+                    title="Version locked"
+                    subtitle={strings.enterPasswordToUnlockVersion()}
+                    buttonTitle={strings.unlock()}
+                    unlock={async (password) => {
+                      if (!pane.version.locked) return;
+                      const decryptedContent = await db.vault.decryptContent(
+                        pane.version,
+                        password
+                      );
+                      pane.onUnlock({
+                        ...pane.version,
+                        ...decryptedContent,
+                        locked: false
+                      });
                     }}
                   />
-
+                ) : (
                   <ScrollSyncPane>
                     <Flex
                       sx={{
-                        px: 2,
+                        flex: 1,
                         flexDirection: "column",
                         overflowY: "auto",
-                        flex: 1,
-                        borderStyle: "solid",
-                        borderWidth: 0,
-                        borderRightWidth: [0, 0, 1],
-                        borderBottomWidth: [1, 1, 0],
-                        borderColor: "border"
+                        px: "spacing8",
+                        pt: isConflict ? "spacing7" : "spacing6",
+                        pb: "spacing7"
                       }}
                     >
-                      {titles ? <VersionTitle html={titles.older} /> : null}
+                      {pane.titleHtml ? (
+                        <VersionTitle html={pane.titleHtml} />
+                      ) : null}
                       <Editor
-                        id={content.id}
-                        content={() => versions?.older ?? content.data}
-                        session={session}
-                        nonce={content.dateEdited}
-                        options={{ readonly: true, headless: true }}
-                      />
-                    </Flex>
-                  </ScrollSyncPane>
-                </>
-              )}
-            </Flex>
-            <Flex
-              className="secondEditor"
-              data-test-id="second-editor"
-              sx={{
-                flex: "1 1 auto",
-                flexDirection: "column",
-                width: ["100%", "100%", "50%"],
-                height: ["50%", "50%", "100%"],
-                borderLeft: conflictedContent?.locked
-                  ? "1px solid var(--border)"
-                  : "none"
-              }}
-            >
-              {conflictedContent.locked ? (
-                <UnlockView
-                  title={getFormattedDate(conflictedContent.dateEdited)}
-                  subtitle={strings.enterPasswordToUnlockVersion()}
-                  buttonTitle={strings.unlock()}
-                  unlock={async (password) => {
-                    const decryptedContent = await db.vault.decryptContent(
-                      conflictedContent,
-                      password
-                    );
-                    setConflictedContent({
-                      ...conflictedContent,
-                      ...decryptedContent,
-                      locked: false
-                    });
-                  }}
-                />
-              ) : (
-                <>
-                  <ContentToggle
-                    readonly={session.type === "diff"}
-                    resolveConflict={onResolveContent}
-                    label={
-                      session.type === "diff"
-                        ? strings.currentNote()
-                        : strings.incomingNote()
-                    }
-                    isSelected={selectedContent === 1}
-                    isOtherSelected={selectedContent === 0}
-                    dateEdited={conflictedContent.dateEdited}
-                    onToggle={() =>
-                      setSelectedContent((s) => (s === 1 ? -1 : 1))
-                    }
-                    sx={{
-                      alignItems: "flex-end",
-                      borderStyle: "solid",
-                      borderWidth: 0,
-                      borderBottomWidth: 1,
-                      borderColor: "border",
-                      px: 2,
-                      pb: 1,
-                      pt: [1, 1, 0]
-                    }}
-                  />
-                  <ScrollSyncPane>
-                    <Flex
-                      sx={{ px: 2, flexDirection: "column", overflow: "auto" }}
-                    >
-                      {titles ? <VersionTitle html={titles.current} /> : null}
-                      <Editor
-                        id={`${conflictedContent.id}-conflicted`}
+                        id={pane.id}
                         session={session}
                         content={() =>
-                          versions
-                            ? versions.current
-                            : content.locked
-                            ? conflictedContent.data
-                            : diff(content.data, conflictedContent.data)
+                          pane.html ??
+                          (pane.version.locked ? "" : pane.version.data)
                         }
-                        nonce={conflictedContent.dateEdited}
+                        nonce={pane.version.dateEdited}
                         options={{ readonly: true, headless: true }}
                       />
                     </Flex>
                   </ScrollSyncPane>
-                </>
-              )}
-            </Flex>
+                )}
+              </Flex>
+            ))}
           </Flex>
         </ScrollSync>
       )}
@@ -396,7 +392,13 @@ function VersionTitle({ html }: { html: string }) {
   return (
     <Text
       variant="heading"
-      sx={{ flexShrink: 0, pt: "spacing4", overflowWrap: "anywhere" }}
+      sx={{
+        flexShrink: 0,
+        overflowWrap: "anywhere",
+        fontSize: "title",
+        fontWeight: 600,
+        color: "heading"
+      }}
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );
@@ -472,16 +474,21 @@ async function resolveConflict({
 
 async function createCopy(note: Note, content: ContentItem, title?: string) {
   if (content.locked) {
+    const noteId = await db.notes.add({
+      title: title || note.title + " (COPY)"
+    });
+    // using the original note's id here would overwrite its content
     const contentId = await db.content.add({
       locked: true,
       data: content.data,
       type: content.type,
-      noteId: note.id
+      noteId
     });
-    return await db.notes.add({
-      contentId,
-      title: title || note.title + " (COPY)"
-    });
+    await db.notes.add({ id: noteId, contentId });
+
+    const vault = await db.vaults.default();
+    if (vault) await db.relations.add(vault, { id: noteId, type: "note" });
+    return noteId;
   } else {
     return await db.notes.add({
       content: {
