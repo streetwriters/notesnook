@@ -23,10 +23,11 @@ import Dialog from "../components/dialog";
 import { Fragment } from "react";
 import { useForm } from "react-hook-form";
 import { writeText } from "clipboard-polyfill";
-import { store as userstore } from "../stores/user-store";
+import { useStore as useUserStore } from "../stores/user-store";
 
 import { ErrorText } from "../components/error-text";
 import { Debug, IssueReportResponse } from "@notesnook/core";
+import { db } from "../common/db";
 import { ConfirmDialog } from "./confirm";
 import { BaseDialogProps, DialogManager } from "../common/dialog-manager";
 import { strings } from "@notesnook/intl";
@@ -36,24 +37,31 @@ import { getSubscriptionInfo } from "./settings/components/user-profile";
 const REQUIRED_FIELD_ERROR = "Please fill out this field";
 
 type IssueDialogProps = BaseDialogProps<boolean>;
-type IssueFormValues = { title: string; body: string };
+type IssueFormValues = { title: string; body: string; email?: string };
 
 export const IssueDialog = DialogManager.register(function IssueDialog(
   props: IssueDialogProps
 ) {
+  const user = useUserStore((s) => s.user);
+  const isLoggedIn = !!user;
   const {
     register,
     handleSubmit,
     setError,
     formState: { errors, isSubmitting }
-  } = useForm<IssueFormValues>({ defaultValues: { title: "", body: "" } });
+  } = useForm<IssueFormValues>({
+    defaultValues: { title: "", body: "", email: "" }
+  });
 
   async function submitIssue(values: IssueFormValues) {
     try {
       const response = await Debug.report({
         title: values.title,
         body: BODY_TEMPLATE(values.body),
-        userId: userstore.get().user?.id
+        accessToken: isLoggedIn
+          ? await db.tokenManager.getAccessToken()
+          : undefined,
+        email: isLoggedIn ? undefined : values.email?.trim()
       });
       if (!response) throw new Error(strings.couldNotSubmitBugReport());
       if ("error" in response) throw new Error(response.error);
@@ -102,6 +110,18 @@ export const IssueDialog = DialogManager.register(function IssueDialog(
             validate: (title) => !!title.trim() || REQUIRED_FIELD_ERROR
           })}
         />
+        {!isLoggedIn && (
+          <Field
+            type="email"
+            label={strings.email()}
+            id="email"
+            placeholder={strings.enterEmailAddress()}
+            error={errors.email?.message}
+            {...register("email", {
+              validate: (email) => !!email?.trim() || strings.emailRequired()
+            })}
+          />
+        )}
         <Field
           as="textarea"
           variant="forms.input"
