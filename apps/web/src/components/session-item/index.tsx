@@ -32,6 +32,13 @@ type SessionItemProps = {
 export function SessionItem(props: SessionItemProps) {
   const { session, noteId } = props;
   const label = getFormattedHistorySessionDate(session);
+  const isViewing = useEditorStore((store) => {
+    const activeSession = store.getActiveSession();
+    return (
+      activeSession?.type === "diff" &&
+      activeSession.historySessionId === session.id
+    );
+  });
 
   return (
     <Flex
@@ -43,7 +50,7 @@ export function SessionItem(props: SessionItemProps) {
         p: "spacing2",
         borderRadius: "radius1",
         cursor: "pointer",
-        bg: "transparent",
+        bg: isViewing ? "hover" : "transparent",
         ":hover": {
           bg: "hover"
         }
