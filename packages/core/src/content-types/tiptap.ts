@@ -51,6 +51,9 @@ export type ResolveHashes = (
 export type ResolveAttachments = (
   attachments: Record<string, Record<string, string>>
 ) => Promise<Record<string, string | false | undefined>>;
+export type ResolveDrawings = (
+  drawings: Record<string, { scene: string; preview: string | null }>
+) => Promise<Record<string, string | false | undefined>>;
 export type ResolveInternalLink = (link: string) => string;
 
 const ExtractableTypes = ["blocks", "internalLinks", "blocksWithLink"] as const;
@@ -66,7 +69,9 @@ const ATTRIBUTES = {
   filename: "data-filename",
   src: "src",
   href: "href",
-  blockId: "data-block-id"
+  blockId: "data-block-id",
+  drawing: "data-drawing",
+  drawingPreview: "data-preview"
 };
 
 (showdown.helper as any).document = getDummyDocument();
@@ -174,6 +179,40 @@ export class Tiptap {
     for (const element of elements) {
       const hash = element.attribs[ATTRIBUTES.hash];
       const html = resolved[hash];
+      if (html === undefined) continue;
+      if (html === false) {
+        removeElement(element);
+        continue;
+      }
+      replaceElement(element, parseDocument(html));
+    }
+    this.data = render(document);
+    return this;
+  }
+
+  async resolveDrawings(resolve: ResolveDrawings) {
+    const document = parseDocument(this.data);
+    const elements = findAll(
+      (e) => e.tagName === "div" && !!e.attribs[ATTRIBUTES.drawing],
+      document.childNodes
+    );
+    if (!elements.length) return this;
+
+    const drawings: Record<string, { scene: string; preview: string | null }> =
+      {};
+    const elementIds = new Map<Element, string>();
+    elements.forEach((element, i) => {
+      const id = `drawing${i + 1}`;
+      elementIds.set(element, id);
+      drawings[id] = {
+        scene: element.attribs[ATTRIBUTES.drawing],
+        preview: element.attribs[ATTRIBUTES.drawingPreview] || null
+      };
+    });
+
+    const resolved = await resolve(drawings);
+    for (const element of elements) {
+      const html = resolved[elementIds.get(element)!];
       if (html === undefined) continue;
       if (html === false) {
         removeElement(element);

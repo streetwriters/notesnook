@@ -110,3 +110,34 @@ test("list blocks include their nested lists' content", () => {
   expect(blocks[0].content).toContain("child");
   expect(blocks[0].content).toContain("sibling");
 });
+
+test("resolveDrawings replaces drawing divs and reports scene/preview", async () => {
+  const scene = Buffer.from('{"version":1,"elements":[]}').toString("base64");
+  const preview = Buffer.from("<svg></svg>").toString("base64");
+  const tiptap = new Tiptap(
+    `<p>before</p><div data-drawing="${scene}" data-preview="${preview}"></div><p>after</p>`
+  );
+  let seen;
+  await tiptap.resolveDrawings(async (drawings) => {
+    seen = drawings;
+    return { drawing1: '<img src="drawing1.svg" alt="Drawing" />' };
+  });
+  expect(Object.keys(seen)).toEqual(["drawing1"]);
+  expect(Buffer.from(seen.drawing1.scene, "base64").toString()).toContain(
+    '"elements"'
+  );
+  expect(Buffer.from(seen.drawing1.preview, "base64").toString()).toBe(
+    "<svg></svg>"
+  );
+  expect(tiptap.toHTML()).toContain(`<img src="drawing1.svg" alt="Drawing">`);
+  expect(tiptap.toHTML()).not.toContain("data-drawing");
+});
+
+test("resolveDrawings with false removes the drawing div", async () => {
+  const scene = Buffer.from('{"version":1,"elements":[]}').toString("base64");
+  const tiptap = new Tiptap(
+    `<p>before</p><div data-drawing="${scene}"></div><p>after</p>`
+  );
+  await tiptap.resolveDrawings(async () => ({ drawing1: false }));
+  expect(tiptap.toHTML()).toBe("<p>before</p><p>after</p>");
+});

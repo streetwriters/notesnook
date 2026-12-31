@@ -47,7 +47,10 @@ type BaseExportableItem = {
   mtime: Date;
   ctime: Date;
 };
-export type ExportableItem = ExportableNote | ExportableAttachment;
+export type ExportableItem =
+  | ExportableNote
+  | ExportableAttachment
+  | ExportableDrawing;
 export type ExportableNote = BaseExportableItem & {
   type: "note";
   data: string;
@@ -56,6 +59,42 @@ export type ExportableAttachment = BaseExportableItem & {
   type: "attachment";
   data: Attachment;
 };
+export type ExportableDrawing = BaseExportableItem & {
+  type: "drawing";
+  data: string;
+};
+
+/**
+ * The inline drawing preview is a transparent SVG so it blends with the note
+ * background. For file exports we want a plain white background instead, so
+ * inject a white background rect into the SVG.
+ */
+export function withWhiteBackground(svg: string): string {
+  if (svg.includes("data-excalidraw-background")) return svg;
+  return svg.replace(
+    /(<svg[^>]*>)/,
+    `$1<rect width="100%" height="100%" fill="#ffffff"/>`
+  );
+}
+
+function base64ToUtf8(base64: string): string {
+  if (typeof atob === "function") {
+    const bin = atob(base64);
+    return new TextDecoder().decode(
+      Uint8Array.from(bin, (c) => c.charCodeAt(0))
+    );
+  }
+  // eslint-disable-next-line no-undef
+  return Buffer.from(base64, "base64").toString("utf8");
+}
+
+function utf8ToBase64(utf8: string): string {
+  if (typeof btoa === "function") {
+    return btoa(String.fromCharCode(...new TextEncoder().encode(utf8)));
+  }
+  // eslint-disable-next-line no-undef
+  return Buffer.from(utf8, "utf8").toString("base64");
+}
 
 export async function* exportNotes(
   notes: FilteredSelector<Note>,
@@ -104,6 +143,7 @@ export async function* exportNotes(
   // case where the user has a notebook named attachments
   const attachmentsRoot = pathTree.add("attachments", "underscore");
   const pendingAttachments: Map<string, Attachment> = new Map();
+  const pendingDrawings: Map<string, string> = new Map();
 
   for (const [id] of notePathMap) {
     const note = await database.notes.note(id);
@@ -122,6 +162,7 @@ export async function* exportNotes(
         format,
         attachmentsRoot,
         pendingAttachments,
+        pendingDrawings,
         resolveInternalLink: (link) => {
           const internalLink = parseInternalLink(link);
           if (!internalLink) return link;
@@ -162,6 +203,16 @@ export async function* exportNotes(
       ctime: new Date(attachment.dateCreated)
     };
   }
+
+  for (const [path, data] of pendingDrawings) {
+    yield <ExportableDrawing>{
+      type: "drawing",
+      path,
+      data,
+      mtime: new Date(),
+      ctime: new Date()
+    };
+  }
 }
 
 export async function* exportNote(
@@ -180,12 +231,14 @@ export async function* exportNote(
   const ext = FORMAT_TO_EXT[options.format];
   const path = [filename, ext].join(".");
   const pendingAttachments: Map<string, Attachment> = new Map();
+  const pendingDrawings: Map<string, string> = new Map();
 
   try {
     const content = await exportContent(note, {
       format,
       attachmentsRoot,
       pendingAttachments,
+      pendingDrawings,
       unlockVault: options.unlockVault
     });
     if (!content) return false;
@@ -205,6 +258,16 @@ export async function* exportNote(
         data: attachment,
         mtime: new Date(attachment.dateModified),
         ctime: new Date(attachment.dateCreated)
+      };
+    }
+
+    for (const [path, data] of pendingDrawings) {
+      yield <ExportableDrawing>{
+        type: "drawing",
+        path,
+        data,
+        mtime: new Date(),
+        ctime: new Date()
       };
     }
   } catch (e) {
@@ -227,6 +290,7 @@ export async function exportContent(
     // TODO: remove these
     attachmentsRoot?: string;
     pendingAttachments?: Map<string, Attachment>;
+    pendingDrawings?: Map<string, string>;
     resolveInternalLink?: ResolveInternalLink;
   }
 ) {
@@ -236,6 +300,7 @@ export async function exportContent(
     resolveInternalLink,
     attachmentsRoot,
     pendingAttachments,
+    pendingDrawings,
     disableTemplate
   } = options;
   const rawContent = await database.content.findByNoteId(note.id);
@@ -272,6 +337,42 @@ export async function exportContent(
 
   const content = await getContentFromData(type, data);
   if (resolveInternalLink) content.resolveInternalLinks(resolveInternalLink);
+
+  if (format === "html" || format === "pdf") {
+    // html/pdf exports are self-contained: inline the SVG preview as data URI
+    await content.resolveDrawings(async (drawings) => {
+      const resolved: Record<string, string | false> = {};
+      for (const [id, drawing] of Object.entries(drawings)) {
+        resolved[id] = drawing.preview
+          ? `<img src="data:image/svg+xml;base64,${utf8ToBase64(
+              withWhiteBackground(base64ToUtf8(drawing.preview))
+            )}" alt="Drawing" />`
+          : false;
+      }
+      return resolved;
+    });
+  } else if (attachmentsRoot && pendingDrawings && format !== "txt") {
+    // markdown exports: write the SVG preview + scene JSON next to the note's
+    // attachments so drawings stay re-editable on re-import
+    await content.resolveDrawings(async (drawings) => {
+      const resolved: Record<string, string | false> = {};
+      for (const [id, drawing] of Object.entries(drawings)) {
+        const svgPath = join(attachmentsRoot, `${id}.svg`);
+        const scenePath = join(attachmentsRoot, `${id}.excalidraw`);
+        if (drawing.preview)
+          pendingDrawings.set(
+            svgPath,
+            withWhiteBackground(base64ToUtf8(drawing.preview))
+          );
+        pendingDrawings.set(scenePath, base64ToUtf8(drawing.scene));
+        resolved[id] =
+          (drawing.preview
+            ? `<img src="{{NOTE_PATH:${svgPath}}}" alt="Drawing" />`
+            : "") + `<a href="{{NOTE_PATH:${scenePath}}}">Drawing source</a>`;
+      }
+      return resolved;
+    });
+  }
 
   if (
     attachmentsRoot &&
