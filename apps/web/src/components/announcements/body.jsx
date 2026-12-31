@@ -37,12 +37,11 @@ import {
 import { store as appStore } from "../../stores/app-store";
 import { createBackup } from "../../common";
 import { allowedPlatforms } from "../../stores/announcement-store";
-import { alpha } from "@theme-ui/color";
 import { BuyDialog } from "../../dialogs/buy-dialog/buy-dialog";
 import { DialogManager } from "../../common/dialog-manager";
 
-var margins = [0, 2];
-var HORIZONTAL_MARGIN = 3;
+const margins = [0, 2];
+const HORIZONTAL_MARGIN = "spacing5";
 
 const features = [
   { icon: Sync, title: "Instant private sync" },
@@ -55,85 +54,135 @@ const features = [
   { icon: Edit, title: "Rich text editor" }
 ];
 
-export default function AnnouncementBody({ components, type, dismiss }) {
-  return components
-    .filter((item) =>
-      item.platforms.some((platform) => allowedPlatforms.indexOf(platform) > -1)
-    )
-    .map((item) => {
-      item.style = item.style || {};
+export default function AnnouncementBody({
+  components,
+  type,
+  dismiss,
+  dismissButton
+}) {
+  const items = components.filter((item) =>
+    item.platforms.some((platform) => allowedPlatforms.indexOf(platform) > -1)
+  );
 
-      if (type === "inline") {
-        HORIZONTAL_MARGIN = 2;
-        margins = [0, 1];
+  if (type === "inline")
+    return (
+      <InlineBody
+        items={items}
+        dismiss={dismiss}
+        dismissButton={dismissButton}
+      />
+    );
 
-        switch (item.type) {
-          case "title":
-            return (
-              <Title
-                item={{ ...item, style: { ...item.style, textAlign: "left" } }}
-                fontSize="heading"
-              />
-            );
-          case "description":
-            return (
-              <Description
-                item={{
-                  ...item,
-                  style: { ...item.style, textAlign: "left", marginTop: 1 }
-                }}
-                fontSize="body"
-                color="icon"
-              />
-            );
-          case "callToActions":
-            return (
-              <InlineCalltoActions item={item} dismissAnnouncement={dismiss} />
-            );
-          case "text":
-            return (
-              <Text
-                value={item.value}
-                sx={mapStyle(item.style)}
-                mx={HORIZONTAL_MARGIN}
-              />
-            );
-          default:
-            return null;
-        }
-      } else if (type === "dialog") {
-        HORIZONTAL_MARGIN = 3;
-        margins = [0, 2];
+  return items.map((item) => {
+    item.style = item.style || {};
 
-        switch (item.type) {
-          case "image":
-            return <Image item={item} />;
-          case "list":
-            return <List item={item} />;
-          case "title":
-            return <Title item={item} />;
-          case "subheading":
-            return <Title item={item} fontSize={"heading"} />;
-          case "description":
-            return <Description item={item} fontSize="heading" />;
-          case "callToActions":
-            return <CalltoActions item={item} dismissAnnouncement={dismiss} />;
-          case "features":
-            return <Features item={item} />;
-          case "text":
-            return (
-              <Text
-                value={item.value}
-                sx={mapStyle(item.style)}
-                mx={HORIZONTAL_MARGIN}
-              />
-            );
-          default:
-            return null;
-        }
+    if (type === "dialog") {
+      switch (item.type) {
+        case "image":
+          return <Image item={item} />;
+        case "list":
+          return <List item={item} />;
+        case "title":
+          return <Title item={item} />;
+        case "subheading":
+          return <Title item={item} fontSize={"heading"} />;
+        case "description":
+          return <Description item={item} fontSize="heading" />;
+        case "callToActions":
+          return <CalltoActions item={item} dismissAnnouncement={dismiss} />;
+        case "features":
+          return <Features item={item} />;
+        case "text":
+          return (
+            <Text
+              value={item.value}
+              sx={mapStyle(item.style)}
+              mx={HORIZONTAL_MARGIN}
+            />
+          );
+        default:
+          return null;
       }
+    }
+    return null;
+  });
+}
+
+const INLINE_TYPES = ["title", "description", "text", "callToActions"];
+
+function InlineBody({ items, dismiss, dismissButton }) {
+  const inlineItems = items.filter((item) => INLINE_TYPES.includes(item.type));
+
+  if (!inlineItems.length)
+    return <Flex sx={{ justifyContent: "flex-end" }}>{dismissButton}</Flex>;
+
+  return inlineItems.map((item, index) => {
+    const isTitle = item.type === "title";
+    const isBelowTitle =
+      item.type === "description" && inlineItems[index - 1]?.type === "title";
+    return (
+      <Flex
+        key={index}
+        sx={{
+          alignItems: "flex-start",
+          gap: "spacing3",
+          mt: index === 0 ? 0 : isBelowTitle ? "spacing2" : "spacing3"
+        }}
+      >
+        <InlineItem item={item} dismiss={dismiss} />
+        {index === 0 && (
+          <Flex
+            sx={{
+              alignItems: "center",
+              flexShrink: 0,
+              height: isTitle ? "20px" : "16px"
+            }}
+          >
+            {dismissButton}
+          </Flex>
+        )}
+      </Flex>
+    );
+  });
+}
+
+function InlineItem({ item, dismiss }) {
+  switch (item.type) {
+    case "title":
+      return (
+        <Text
+          value={item.text}
+          sx={{
+            flex: 1,
+            minWidth: 0,
+            overflowWrap: "break-word",
+            color: "heading",
+            fontSize: "heading",
+            fontWeight: 600,
+            lineHeight: "20px"
+          }}
+        />
+      );
+    case "description":
+    case "text":
+      return (
+        <Text
+          value={item.type === "text" ? item.value : item.text}
+          sx={{
+            flex: 1,
+            minWidth: 0,
+            overflowWrap: "break-word",
+            color: "paragraph",
+            fontSize: "body",
+            textAlign: item.type === "text" ? item.style?.textAlign : "left"
+          }}
+        />
+      );
+    case "callToActions":
+      return <InlineCalltoActions item={item} dismissAnnouncement={dismiss} />;
+    default:
       return null;
-    });
+  }
 }
 
 function Image({ item }) {
@@ -182,7 +231,7 @@ function Title({ item, fontSize }) {
   );
 }
 
-function Description({ item, fontSize, color }) {
+function Description({ item, fontSize }) {
   const { text, style } = item;
   return (
     <Text
@@ -193,7 +242,7 @@ function Description({ item, fontSize, color }) {
         ...mapStyle(style),
         fontSize: fontSize,
         fontWeight: "normal",
-        color: color || "paragraph"
+        color: "paragraph"
       }}
     />
   );
@@ -246,9 +295,9 @@ function CalltoActions({ item, dismissAnnouncement }) {
 }
 
 function InlineCalltoActions({ item, dismissAnnouncement }) {
-  const { actions, style } = item;
+  const { actions } = item;
   return (
-    <Flex px={2} sx={mapStyle(style)}>
+    <Flex sx={{ flex: 1, minWidth: 0, gap: "spacing6" }}>
       {actions
         ?.filter((cta) =>
           cta.platforms.some(
@@ -259,14 +308,12 @@ function InlineCalltoActions({ item, dismissAnnouncement }) {
           <CalltoAction
             key={action.title}
             action={action}
-            variant={"anchor"}
+            variant="new_anchor"
             sx={{
-              textDecoration: "underline",
-              textDecorationLine: "underline",
-              textDecorationColor:
-                index === 0 ? alpha("accent", 0.7) : "border",
+              display: "flex",
+              textDecoration: "none",
               color: index === 0 ? "accent" : "paragraph",
-              fontWeight: "bold"
+              fontWeight: 600
             }}
             dismissAnnouncement={dismissAnnouncement}
           />
