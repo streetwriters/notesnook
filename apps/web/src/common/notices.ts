@@ -210,6 +210,15 @@ async function saveBackup(mode: "full" | "partial" = "partial") {
       strings.backupReadyToDownload(),
       [
         {
+          text: strings.network.download(),
+          onClick: async () => {
+            await createBackup({ mode });
+            openedToast?.hide();
+            openedToast = null;
+          },
+          type: "accent"
+        },
+        {
           text: strings.later(),
           onClick: async () => {
             await db.backup.updateBackupTime(mode);
@@ -218,15 +227,6 @@ async function saveBackup(mode: "full" | "partial" = "partial") {
             openedToast = null;
           },
           type: "paragraph"
-        },
-        {
-          text: strings.network.download(),
-          onClick: async () => {
-            await createBackup({ mode });
-            openedToast?.hide();
-            openedToast = null;
-          },
-          type: "accent"
         }
       ],
       0

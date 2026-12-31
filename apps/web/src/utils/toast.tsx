@@ -37,31 +37,11 @@ type ToastAction = {
   type?: "accent" | "paragraph";
 };
 
-const TOAST_STYLES = {
-  error: {
-    icon: Warning,
-    iconColor: "icon-error",
-    background: "background-error",
-    border: "border-error"
-  },
-  success: {
-    icon: CheckCircleSimple,
-    iconColor: "accent",
-    background: "background-success",
-    border: "border-success"
-  },
-  warn: {
-    icon: WarningTriangle,
-    iconColor: "icon-secondary",
-    background: "background",
-    border: "border"
-  },
-  info: {
-    icon: Info,
-    iconColor: "icon-secondary",
-    background: "background",
-    border: "border"
-  }
+const TOAST_ICONS = {
+  error: { icon: Warning, color: "icon-error" },
+  success: { icon: CheckCircleSimple, color: "accent" },
+  warn: { icon: WarningTriangle, color: "orange" },
+  info: { icon: Info, color: "icon-secondary" }
 } as const;
 
 export function showToast(
@@ -80,11 +60,12 @@ export function showToast(
     {
       duration: hideAfter || Infinity,
       id: message,
-      position: "bottom-center",
+      position: "bottom-right",
       style: {
-        maxWidth: 480,
+        maxWidth: 400,
         padding: 0,
-        background: "none"
+        background: "none",
+        boxShadow: "none"
       }
     }
   );
@@ -100,7 +81,7 @@ type ToastContainerProps = {
 
 function ToastContainer(props: ToastContainerProps) {
   const { type, message, actions, onClose } = props;
-  const { icon: Icon, iconColor, background, border } = TOAST_STYLES[type];
+  const { icon: Icon, color } = TOAST_ICONS[type];
   return (
     <ScopedThemeProvider>
       <Flex
@@ -108,51 +89,80 @@ function ToastContainer(props: ToastContainerProps) {
         sx={{
           // cancels the margin that react-hot-toast puts around the message
           m: "-4px -10px",
-          p: "spacing3",
+          p: "spacing5",
           gap: "spacing3",
-          bg: background,
+          bg: "background",
           border: "1px solid",
-          borderColor: border,
+          borderColor: "border",
           borderRadius: "radius2",
-          alignItems: "center"
+          boxShadow: "0px 5px 27px 0px rgba(39, 39, 39, 0.06)",
+          alignItems: "flex-start"
         }}
       >
-        <Icon size={15} color={iconColor} sx={{ flexShrink: 0 }} />
-        <Text
-          data-test-id="toast-message"
-          variant="body"
-          sx={{ fontSize: "body", fontWeight: 500, color: "heading" }}
-        >
-          {message}
-        </Text>
-        {actions?.map((action) => (
+        <Icon size={16} color={color} sx={{ height: 18 }} />
+        <Flex sx={{ flexDirection: "column", gap: "spacing3", minWidth: 0 }}>
+          <Text
+            data-test-id="toast-message"
+            variant="body"
+            sx={{
+              fontSize: "body",
+              fontWeight: 500,
+              lineHeight: "18px",
+              color: "heading",
+              overflowWrap: "anywhere"
+            }}
+          >
+            {message}
+          </Text>
+          {actions?.length ? (
+            <Flex sx={{ gap: "spacing6", flexWrap: "wrap" }}>
+              {actions.map((action) => (
+                <Button
+                  variant="new_anchor"
+                  sx={{
+                    display: "flex",
+                    height: "auto",
+                    p: 0,
+                    m: 0,
+                    flexShrink: 0,
+                    fontSize: "body",
+                    fontWeight: 600,
+                    lineHeight: "18px",
+                    textDecoration: "none",
+                    color: action.type || "accent"
+                  }}
+                  key={action.text}
+                  onClick={action.onClick}
+                >
+                  {action.text}
+                </Button>
+              ))}
+            </Flex>
+          ) : null}
+        </Flex>
+        <Flex sx={{ height: 18, alignItems: "center", flexShrink: 0 }}>
           <Button
-            variant="new_anchor"
+            variant="tertiary"
+            data-test-id="toast-close"
+            title={strings.close()}
+            onClick={onClose}
             sx={{
               display: "flex",
-              height: "auto",
-              p: 0,
-              m: 0,
-              flexShrink: 0,
-              fontSize: "body",
-              textDecoration: "none",
-              color: action.type || "accent"
+              alignItems: "center",
+              justifyContent: "center",
+              size: 16,
+              borderRadius: "4px",
+              color: "icon-secondary",
+              ":hover:not(:disabled):not(:active), :active:not(:disabled)": {
+                bg: "hover",
+                color: "icon",
+                opacity: 1
+              }
             }}
-            key={action.text}
-            onClick={action.onClick}
           >
-            {action.text}
+            <Close size={12} color="inherit" />
           </Button>
-        ))}
-        <Button
-          variant="tertiary"
-          data-test-id="toast-close"
-          title={strings.close()}
-          onClick={onClose}
-          sx={{ display: "flex", flexShrink: 0 }}
-        >
-          <Close size={11} color="icon-secondary" />
-        </Button>
+        </Flex>
       </Flex>
     </ScopedThemeProvider>
   );
