@@ -98,7 +98,7 @@ const Tiptap = ({
       if (sel && sel.to && sel.from) {
         const size = editors[tabRef.current.id]?.state.doc.content.size || 0;
         if (sel.to > 0 && sel.to <= size && sel.from > 0 && sel.from <= size) {
-          editors[tabRef.current.id]?.chain().setTextSelection({
+          editors[tabRef.current.id]?.commands.setTextSelection({
             to: sel.to,
             from: sel.from
           });
@@ -230,7 +230,8 @@ const Tiptap = ({
         getContentDiv().classList.remove("searching");
       },
       onSelectionUpdate: () => {
-        if (tabRef.current.session?.noteId) {
+        const noteId = tabRef.current.session?.noteId;
+        if (noteId) {
           clearTimeout(noteStateUpdateTimer.current);
           noteStateUpdateTimer.current = setTimeout(() => {
             post(
@@ -242,7 +243,7 @@ const Tiptap = ({
                 }
               },
               tabRef.current.id,
-              tabRef.current.session?.noteId
+              noteId
             );
           }, 300);
         }

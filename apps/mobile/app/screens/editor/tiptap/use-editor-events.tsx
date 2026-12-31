@@ -703,6 +703,7 @@ export const useEditorEvents = (
           break;
         }
         case EditorEvents.saveScroll: {
+          if (editorMessage.noteId !== noteId) break;
           useTabStore.getState().updateTab(editorMessage.tabId, {
             session: {
               ...editorMessage.value
