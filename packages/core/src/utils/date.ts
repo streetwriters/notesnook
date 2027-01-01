@@ -26,24 +26,46 @@ import { i18n } from "@notesnook/intl";
 dayjs.extend(advancedFormat);
 dayjs.extend(timezone);
 
+const monthGroupCache = new Map<string, string>();
 export function formatMonthGroup(date: Date, locale?: string): string {
+  const targetLocale = locale || i18n.locale || undefined;
+  const cacheKey = `${targetLocale}:${date.getFullYear()}-${date.getMonth()}`;
+  const cached = monthGroupCache.get(cacheKey);
+  if (cached) return cached;
+
+  let result: string;
   try {
-    return new Intl.DateTimeFormat(locale || i18n.locale || undefined, {
+    result = new Intl.DateTimeFormat(targetLocale, {
       month: "long",
       year: "numeric"
     }).format(date);
   } catch {
-    return `${MONTHS_FULL[date.getMonth()]} ${date.getFullYear()}`;
+    result = `${MONTHS_FULL[date.getMonth()]} ${date.getFullYear()}`;
   }
+  monthGroupCache.set(cacheKey, result);
+  return result;
 }
 
+const weekGroupCache = new Map<string, string>();
 export function getWeekGroupFromTimestamp(timestamp: number, locale?: string) {
   const date = new Date(timestamp);
   const { start, end } = getWeek(date);
+  const targetLocale = locale || i18n.locale || undefined;
+  const cacheKey = `${targetLocale}:${start.year}-${start.month}-${start.day}`;
+  const cached = weekGroupCache.get(cacheKey);
+  if (cached) return cached;
+  const result = formatWeekGroup(start, end, targetLocale);
+  weekGroupCache.set(cacheKey, result);
+  return result;
+}
 
+function formatWeekGroup(
+  start: { year: number; month: number; day: number },
+  end: { year: number; month: number; day: number },
+  targetLocale: string | undefined
+): string {
   const startDate = new Date(start.year, start.month, start.day);
   const endDate = new Date(end.year, end.month, end.day);
-  const targetLocale = locale || i18n.locale || undefined;
 
   try {
     const fullFormatter = new Intl.DateTimeFormat(targetLocale, {
