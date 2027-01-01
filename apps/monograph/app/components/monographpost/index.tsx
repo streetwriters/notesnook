@@ -151,6 +151,7 @@ export const MonographPage = ({
           onClick={() => setShowTableOfContents((s) => !s)}
         >
           <Icon
+            viewBox="0 0 24 24"
             path={mdiListBoxOutline}
             size={24}
             color={showTableOfContents ? "var(--accent)" : "var(--icon)"}
@@ -192,7 +193,12 @@ export const MonographPage = ({
           </Text>
           {monograph.encryptedContent ? (
             <Flex sx={{ gap: "2px" }}>
-              <Icon path={mdiLockOutline} size={14} color="var(--accent)" />
+              <Icon
+                viewBox="0 0 24 24"
+                path={mdiLockOutline}
+                size={14}
+                color="var(--accent)"
+              />
               <Text
                 variant="subtitle"
                 sx={{
@@ -218,6 +224,7 @@ export const MonographPage = ({
               }}
             >
               <Icon
+                viewBox="0 0 24 24"
                 path={mdiAlertCircleOutline}
                 color="var(--paragraph-secondary)"
                 size={16}
@@ -349,7 +356,12 @@ export const MonographPage = ({
                 CONTENTS
               </Text>
               <Button>
-                <Icon path={mdiClose} size={24} color="var(--icon)" />
+                <Icon
+                  viewBox="0 0 24 24"
+                  path={mdiClose}
+                  size={24}
+                  color="var(--icon)"
+                />
               </Button>
             </Flex>
             <TableOfContents
@@ -536,7 +548,12 @@ function ScrollToTopButton() {
         boxShadow: "0px 0px 15px 5px rgba(0,0,0,0.1)"
       }}
     >
-      <Icon path={mdiArrowUp} size={24} color="var(--accent)" />
+      <Icon
+        viewBox="0 0 24 24"
+        path={mdiArrowUp}
+        size={24}
+        color="var(--accent)"
+      />
     </Box>
   );
 }

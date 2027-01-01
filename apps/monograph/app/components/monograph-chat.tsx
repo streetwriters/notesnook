@@ -157,7 +157,12 @@ const ChatItem = ({
 function Timer({ time, sx }: { time: string } & SxProp) {
   return (
     <Flex sx={{ gap: "3px", ...sx }}>
-      <Icon path={mdiTimerOutline} size={12} color="var(--paragraph)" />
+      <Icon
+        viewBox="0 0 24 24"
+        path={mdiTimerOutline}
+        size={12}
+        color="var(--paragraph)"
+      />
       <Text
         sx={{
           p: 0,

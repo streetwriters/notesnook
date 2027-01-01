@@ -44,7 +44,7 @@ export function getToolIcon(id: ToolId, color: string) {
 
   return (id as "none") === "none"
     ? null
-    : `<svg width="20" height="20"  >
+    : `<svg width="20" height="20" viewBox="0 0 256 256">
   <path d="${icon}" fill="${color}" />
 </svg>`;
 }

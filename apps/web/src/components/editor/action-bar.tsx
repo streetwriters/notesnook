@@ -27,7 +27,6 @@ import {
   CloudCheck,
   Command,
   Cross,
-  DotsThree,
   FileText,
   Icon,
   LeftPanelClose,
@@ -169,7 +168,7 @@ export function EditorActionBar({
     },
     {
       title: strings.properties(),
-      icon: DotsThree,
+      icon: Properties,
       enabled:
         activeSession &&
         activeSession.type !== "new" &&

@@ -48,7 +48,6 @@ import {
   HamburgerMenu,
   Plus,
   SortBy,
-  InternalLink,
   ClearTrash,
   Sliders,
   ArrowCounterClockwise,
@@ -802,7 +801,6 @@ function ColorItem({
           type: "button",
           key: "copy-link",
           title: strings.copyLink(),
-          icon: InternalLink.path,
           onClick: () => {
             const link = createInternalLink("color", color.id);
             writeToClipboard({
@@ -1031,7 +1029,7 @@ function NavigationDropdown() {
             {
               type: "button",
               title: strings.upgradeToPro(),
-              icon: Pro.path,
+              iconComponent: Pro,
               key: "upgrade",
               onClick: () => BuyDialog.show({}),
               isHidden: notLoggedIn || !isSubscribed

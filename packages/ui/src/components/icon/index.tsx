@@ -17,60 +17,45 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { MDIIcon } from "./mdi-icon";
-import { Theme } from "@notesnook/theme";
-import { isThemeColor, SchemeColors } from "@notesnook/theme";
+import { Theme, isThemeColor, SchemeColors } from "@notesnook/theme";
 import { Flex, FlexProps } from "@theme-ui/components";
-import { useTheme } from "@emotion/react";
+import { keyframes, useTheme } from "@emotion/react";
 
-type MDIIconWrapper = {
+const spin = keyframes({
+  from: { transform: "rotate(0deg)" },
+  to: { transform: "rotate(360deg)" }
+});
+
+export type IconProps = FlexProps & {
   title?: string;
   path: string;
   size?: keyof Theme["iconSizes"] | number | string;
   color?: SchemeColors;
   stroke?: string;
   rotate?: boolean;
+  viewBox?: string;
 };
-function MDIIconWrapper({
-  title,
-  path,
-  size = 24,
-  color = "icon",
-  stroke,
-  rotate
-}: MDIIconWrapper) {
+
+export function Icon(props: IconProps) {
+  const {
+    sx,
+    title,
+    color = "icon",
+    size = 24,
+    stroke = "0px",
+    rotate,
+    path,
+    viewBox = "0 0 256 256",
+    ...restProps
+  } = props;
   const theme = useTheme() as Theme;
+
   const themedColor =
     theme?.colors && isThemeColor(color, theme.colors)
       ? theme.colors[color]
       : color;
-
-  return (
-    <MDIIcon
-      className="icon"
-      title={title}
-      path={path}
-      size={
-        theme && typeof size === "string" && size in theme.iconSizes
-          ? `${(theme?.iconSizes as any)[size] || 24}px`
-          : typeof size === "string"
-          ? size
-          : `${size}px`
-      }
-      style={{
-        strokeWidth: stroke || "0px",
-        stroke: themedColor
-      }}
-      color={themedColor}
-      spin={rotate}
-    />
-  );
-}
-
-export type IconProps = FlexProps & MDIIconWrapper;
-
-export function Icon(props: IconProps) {
-  const { sx, title, color, size, stroke, rotate, path, ...restProps } = props;
+  const themedSize =
+    theme?.iconSizes?.[size as keyof Theme["iconSizes"]] ?? size;
 
   return (
     <Flex
@@ -78,18 +63,28 @@ export function Icon(props: IconProps) {
         flexShrink: 0,
         justifyContent: "center",
         alignItems: "center",
+        ...(rotate && {
+          "& > svg": { animation: `${spin} 2s linear infinite` }
+        }),
         ...sx
       }}
       {...restProps}
     >
-      <MDIIconWrapper
-        title={title}
-        path={path}
-        rotate={rotate}
-        color={color}
-        stroke={stroke}
-        size={size}
-      />
+      <svg
+        className="icon"
+        viewBox={viewBox}
+        role={title ? "img" : "presentation"}
+        style={{
+          width: themedSize,
+          height: themedSize,
+          fill: themedColor,
+          stroke: themedColor,
+          strokeWidth: stroke
+        }}
+      >
+        {title && <title>{title}</title>}
+        <path d={path} />
+      </svg>
     </Flex>
   );
 }

@@ -139,7 +139,12 @@ export function Footer({ subtitle }: { subtitle?: string }) {
                 target={"_blank"}
                 href={link.href}
               >
-                <Icon path={link.icon} color="var(--icon)" size={25} />
+                <Icon
+                  viewBox="0 0 24 24"
+                  path={link.icon}
+                  color="var(--icon)"
+                  size={25}
+                />
               </ButtonLink>
             ))}
           </Flex>

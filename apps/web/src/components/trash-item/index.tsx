@@ -18,14 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 import ListItem from "../list-item";
-import {
-  Restore,
-  DeleteForver,
-  Note,
-  Notebook,
-  Trash,
-  ClockCounterClockwise
-} from "../icons";
+import { Note, Notebook, Trash, ClockCounterClockwise } from "../icons";
 import { Flex, Text } from "@theme-ui/components";
 import TimeAgo from "../time-ago";
 import { toTitleCase } from "@notesnook/common";
@@ -154,7 +147,6 @@ export const trashMenuItems: (
       type: "button",
       key: "restore",
       title: strings.restore(),
-      icon: Restore.path,
       iconComponent: ClockCounterClockwise,
       onClick: () => Multiselect.restoreItemsFromTrash(ids),
       multiSelect: true
@@ -163,7 +155,6 @@ export const trashMenuItems: (
       type: "button",
       key: "delete",
       title: strings.delete(),
-      icon: DeleteForver.path,
       iconComponent: Trash,
       variant: "dangerous",
       onClick: () => Multiselect.deleteItemsFromTrash(ids),

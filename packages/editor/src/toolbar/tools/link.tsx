@@ -34,7 +34,6 @@ import { useHoverPopupContext } from "../floating-menus/hover-popup/context.js";
 import { strings } from "@notesnook/intl";
 import { find } from "linkifyjs";
 import { Icons } from "../icons.js";
-import { mdiNoteOutline, mdiBookOutline, mdiPound } from "@mdi/js";
 import { Icon } from "@notesnook/ui";
 import { LinkData } from "../../types.js";
 
@@ -383,9 +382,9 @@ function LinkTool(props: LinkToolProps) {
 }
 
 const LINK_TYPE_ICONS: Record<LinkData["type"], string> = {
-  note: mdiNoteOutline,
-  notebook: mdiBookOutline,
-  tag: mdiPound,
+  note: Icons.note,
+  notebook: Icons.notebook,
+  tag: Icons.tag,
   color: Icons.circle
 };
 

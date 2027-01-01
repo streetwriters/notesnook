@@ -117,7 +117,7 @@ export function TaskItemComponent(
         )}
         <Icon
           path={checked ? Icons.check : ""}
-          stroke="1px"
+          stroke="10px"
           contentEditable={false}
           tabIndex={1}
           sx={{
