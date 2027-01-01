@@ -23,7 +23,7 @@ import { hashNavigate, navigate } from "../navigation";
 import { Flex, Text } from "@theme-ui/components";
 import { Button } from "@notesnook/ui";
 import {
-  LinkSimple,
+  Shortcut,
   MoreHorizontal,
   Notebook as NotebookIcon,
   NoteCalendar,
@@ -137,7 +137,7 @@ export function NotebookHeader(props: {
             }
             onClick={() => addToShortcuts(notebook)}
           >
-            {isShortcut ? <LinkBreak size={15} /> : <LinkSimple size={15} />}
+            {isShortcut ? <LinkBreak size={15} /> : <Shortcut size={15} />}
           </Button>
           <Button
             variant="icon"

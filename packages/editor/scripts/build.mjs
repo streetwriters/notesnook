@@ -21,6 +21,7 @@ import "isomorphic-fetch";
 import path from "path";
 import fs, { mkdirSync } from "fs";
 import { langen } from "./langen.mjs";
+import { generateIcons } from "./icons.mjs";
 import { fileURLToPath } from "url";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -41,6 +42,8 @@ for (const name in pathsToCopy) {
     errorOnExist: false
   });
 }
+
+generateIcons();
 
 const { languageIndex, languages } = await langen(ROOT_DIR);
 

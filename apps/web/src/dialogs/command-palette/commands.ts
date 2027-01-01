@@ -44,8 +44,7 @@ import {
   PaperclipHorizontal,
   Sliders,
   ArrowBendUpLeft,
-  ArrowBendUpRight,
-  createIcon
+  ArrowBendUpRight
 } from "../../components/icons";
 import { trashMenuItems } from "../../components/trash-item";
 import { hashNavigate, navigate } from "../../navigation";
@@ -538,11 +537,7 @@ function menuItemToCommands(
   }
 
   if (!menuItem.onClick) return commands;
-  const _Icon = menuItem.icon
-    ? createIcon(menuItem.icon)
-    : menuItem.iconComponent
-    ? (menuItem.iconComponent as Icon)
-    : undefined;
+  const _Icon = menuItem.iconComponent as Icon | undefined;
   commands.push({
     id: idSuffix ? `${menuItem.key}-${idSuffix}` : menuItem.key,
     title: menuItem.title,

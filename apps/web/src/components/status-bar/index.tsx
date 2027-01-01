@@ -28,8 +28,7 @@ import {
   LockOpen,
   ArrowsClockwise,
   WarningOctagon,
-  SyncDisabled,
-  ClockClockwise
+  SyncDisabled
 } from "../icons";
 import { useStore as useUserStore } from "../../stores/user-store";
 import { useStore as useAppStore } from "../../stores/app-store";
@@ -111,12 +110,11 @@ function StatusBar() {
           {updateStatus && updateStatus?.type !== "updated" && (
             <StatusBarItem
               variant="button"
-              icon={ClockClockwise}
+              icon={ArrowsClockwise}
               iconProps={{
                 rotate:
                   updateStatus.type !== "completed" &&
                   updateStatus.type !== "available",
-                rotateDirection: "counterclockwise",
                 color: updateStatus.type === "available" ? "accent" : "icon"
               }}
               text={statusToInfoText(updateStatus)}
@@ -180,7 +178,6 @@ function SyncStatus() {
       icon={status.icon}
       iconProps={{
         rotate: status.loading,
-        rotateDirection: "counterclockwise",
         color: status.iconColor
       }}
       onClick={() => (isSyncEnabled ? sync() : null)}

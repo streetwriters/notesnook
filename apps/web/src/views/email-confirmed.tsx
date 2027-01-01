@@ -49,7 +49,12 @@ function EmailConfirmed() {
         }}
       >
         <MailCheck
-          sx={{ bg: "shade", borderRadius: 100, p: 5 }}
+          sx={{
+            bg: "shade",
+            borderRadius: 100,
+            p: 5,
+            boxSizing: "content-box"
+          }}
           size={72}
           color="accent"
         />

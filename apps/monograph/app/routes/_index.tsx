@@ -182,7 +182,12 @@ export default function Monograph() {
               borderRadius: 20
             }}
           >
-            <Icon path={feature.Icon} color="var(--accent)" size={42} />
+            <Icon
+              viewBox="0 0 24 24"
+              path={feature.Icon}
+              color="var(--accent)"
+              size={42}
+            />
             <Text variant="heading">{feature.name}</Text>
             <Text variant="body">{feature.body}</Text>
           </Flex>

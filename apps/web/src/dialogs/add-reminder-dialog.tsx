@@ -299,7 +299,7 @@ export const AddReminderDialog = DialogManager.register(
                 }
                 proIcon={
                   m.id === "repeat" && !repeatModeAvailability?.isAllowed ? (
-                    <Pro size={13} />
+                    <Pro size={13} color="#D7C131" />
                   ) : undefined
                 }
                 onSelect={() => {

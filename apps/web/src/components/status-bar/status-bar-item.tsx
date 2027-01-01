@@ -30,10 +30,7 @@ type NativeButtonProps = Omit<
   "data-test-id"?: string;
 };
 
-type StatusBarIconProps = Pick<
-  IconProps,
-  "rotate" | "rotateDirection" | "color"
->;
+type StatusBarIconProps = Pick<IconProps, "rotate" | "color">;
 
 export type StatusBarTextItemProps = CommonProps & {
   variant: "text";

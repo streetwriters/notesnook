@@ -109,7 +109,7 @@ function Header(props: HeaderProps) {
                   type: "button",
                   key: "new",
                   title: strings.createTagTitle(query),
-                  icon: Plus.path,
+                  iconComponent: Plus,
                   onClick: () => setTag(noteId, tags, query).finally(reset)
                 });
               }
@@ -120,7 +120,7 @@ function Header(props: HeaderProps) {
                     type: "button" as const,
                     key: item.id,
                     title: item.title,
-                    icon: TagIcon.path,
+                    iconComponent: TagIcon,
                     onClick: () =>
                       setTag(noteId, tags, item.title).finally(reset)
                   }))

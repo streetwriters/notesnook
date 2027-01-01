@@ -66,6 +66,7 @@ import { writeToClipboard } from "../../utils/clipboard";
 import { showToast } from "../../utils/toast";
 import {
   Alert,
+  Attachment,
   AttachmentError,
   Bell,
   BoxArrowDown,
@@ -77,7 +78,6 @@ import {
   NoteCalendar,
   NoteExpiry,
   NoteFavorite,
-  NoteLink,
   Lock,
   NotePin,
   NoteReadonly,
@@ -696,7 +696,6 @@ export const noteMenuItems: (
       key: "movetotrash",
       title: strings.moveToTrash(),
       variant: "dangerous",
-      icon: Trash.path,
       iconComponent: Trash,
       isDisabled: ids.length === 1 && db.monographs.isPublished(note.id),
       onClick: () => Multiselect.moveNotesToTrash(ids, ids.length > 1),
@@ -736,7 +735,7 @@ function colorsToMenuItems(
               type: "button",
               key: color.id,
               title: color.title,
-              icon: Circle.path,
+              iconComponent: Circle,
               styles: { icon: { color: color.colorCode } },
               isChecked,
               onClick: () => store.setColor(color.id, isChecked, ...ids)
@@ -980,7 +979,7 @@ function getMetadataItems(props: {
         key="attachments-total"
         sx={{ alignItems: "center", gap: "spacing1" }}
       >
-        <NoteLink size={14} color="icon" />
+        <Attachment size={14} color="icon" />
         <Text sx={{ color: "heading", fontSize: "body" }}>
           {attachments.total}
         </Text>

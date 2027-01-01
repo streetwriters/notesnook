@@ -17,205 +17,16 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import { memo } from "react";
-import MDIIcon from "@mdi/react";
-import {
-  mdiNotebookOutline,
-  mdiArrowDown,
-  mdiBookPlusMultipleOutline,
-  mdiBookmarkOutline,
-  mdiShieldOutline,
-  mdiLockOpenOutline,
-  mdiStarOutline,
-  mdiCircle,
-  mdiCircleOutline,
-  mdiUpdate,
-  mdiCheck,
-  mdiClose,
-  mdiDotsVertical,
-  mdiBookRemoveOutline,
-  mdiMagnify,
-  mdiMenu,
-  mdiLoginVariant,
-  mdiAccountOutline,
-  mdiLogoutVariant,
-  mdiSunglasses,
-  mdiGlasses,
-  mdiCogOutline,
-  mdiRecycle,
-  mdiSync,
-  mdiSyncOff,
-  mdiExportVariant,
-  mdiArrowExpandDown,
-  mdiArrowTopRightThick,
-  mdiPound,
-  mdiPinOutline,
-  mdiPin,
-  mdiWeatherNight,
-  mdiWeatherSunny,
-  mdiThemeLightDark,
-  mdiCheckCircle,
-  mdiFilePdfBox,
-  mdiLanguageHtml5,
-  mdiFormatTitle,
-  mdiAlertCircle,
-  mdiToggleSwitchOffOutline,
-  mdiToggleSwitchOutline,
-  mdiBackupRestore,
-  mdiPencil,
-  mdiUndoVariant,
-  mdiRedoVariant,
-  mdiTune,
-  mdiChevronDown,
-  mdiChevronUp,
-  mdiSortAscending,
-  mdiSortDescending,
-  mdiFullscreen,
-  mdiFullscreenExit,
-  mdiBullhorn,
-  mdiCloudUploadOutline,
-  mdiCloudCheckOutline,
-  mdiCheckboxMultipleMarkedCircleOutline,
-  mdiBookEditOutline,
-  mdiDeleteForeverOutline,
-  mdiTextBoxMultipleOutline,
-  mdiRocketLaunchOutline,
-  mdiShareVariantOutline,
-  mdiFormTextboxPassword,
-  mdiBomb,
-  mdiViewHeadline,
-  mdiViewSequentialOutline,
-  mdiEmailCheckOutline,
-  mdiTwitter,
-  mdiReddit,
-  mdiFileOutline,
-  mdiImage,
-  mdiNoteOutline,
-  mdiAlertOutline,
-  mdiEyeOffOutline,
-  mdiAttachment,
-  mdiPencilOutline,
-  mdiBillboard,
-  mdiCellphone,
-  mdiCellphoneLock,
-  mdiFileLockOutline,
-  mdiShieldLockOutline,
-  mdiImageMultipleOutline,
-  mdiHarddisk,
-  mdiFileCabinet,
-  mdiEmoticonOutline,
-  mdiPaletteOutline,
-  mdiFormatBold,
-  mdiDatabaseLockOutline,
-  mdiPaletteSwatchOutline,
-  mdiAppleIos,
-  mdiMicrosoftWindows,
-  mdiLinux,
-  mdiApple,
-  mdiYoutube,
-  mdiCheckCircleOutline,
-  mdiAndroid,
-  mdiIncognito,
-  mdiCloudLockOutline,
-  mdiGoogleChrome,
-  mdiFirefox,
-  mdiAppleSafari,
-  mdiBugOutline,
-  mdiLinkVariant,
-  mdiLinkVariantOff,
-  mdiNetworkOffOutline,
-  mdiCheckNetworkOutline,
-  mdiPencilLockOutline,
-  mdiSort,
-  mdiOrderAlphabeticalAscending,
-  mdiOrderAlphabeticalDescending,
-  mdiOrderNumericDescending,
-  mdiOrderNumericAscending,
-  mdiSelectGroup,
-  mdiCurrencyUsd,
-  mdiCellphoneKey,
-  mdiEmailOutline,
-  mdiMessageLockOutline,
-  mdiShieldCheckOutline,
-  mdiAlertOctagonOutline,
-  mdiGithub,
-  mdiAlertCircleOutline,
-  mdiProgressUpload,
-  mdiFormTextbox,
-  mdiCheckAll,
-  mdiPrinterOutline,
-  mdiRefresh,
-  mdiRestore,
-  mdiVectorLink,
-  mdiCodeBraces,
-  mdiArrowCollapseHorizontal,
-  mdiSpeedometer,
-  mdiFormatLineSpacing,
-  mdiCalendarClockOutline,
-  mdiPuzzleOutline,
-  mdiBellRingOutline,
-  mdiBellOffOutline,
-  mdiBellCancelOutline,
-  mdiBellPlusOutline,
-  mdiBellOutline,
-  mdiGestureTapButton,
-  mdiCloseCircleOutline,
-  mdiMinusCircleOutline,
-  mdiLightbulbOnOutline,
-  mdiNoteMultipleOutline,
-  mdiBookMultipleOutline,
-  mdiArrowTopRight,
-  mdiBookmarkRemoveOutline,
-  mdiFileImageOutline,
-  mdiFileDocumentOutline,
-  mdiFileVideoOutline,
-  mdiWeb,
-  mdiUploadOutline,
-  mdiLinkOff,
-  mdiMagnifyPlusOutline,
-  mdiMagnifyMinusOutline,
-  mdiKeyOutline,
-  mdiDatabaseImportOutline,
-  mdiDeveloperBoard,
-  mdiInformationOutline,
-  mdiHeadCogOutline,
-  mdiFormTextarea,
-  mdiGavel,
-  mdiDesktopClassic,
-  mdiBellBadgeOutline,
-  mdiDotsHorizontal,
-  mdiCalendarBlank,
-  mdiFormatListBulleted,
-  mdiLink,
-  mdiWindowClose,
-  mdiFileMusicOutline,
-  mdiBroom,
-  mdiServerSecurity,
-  mdiOpenInNew,
-  mdiTagOutline,
-  mdiChatQuestionOutline,
-  mdiNoteRemoveOutline,
-  mdiTabPlus,
-  mdiRadar,
-  mdiHistory,
-  mdiArrowCollapseRight,
-  mdiNoteEditOutline,
-  mdiInbox,
-  mdiConsoleLine,
-  mdiDeleteSweepOutline,
-  mdiCloseCircle
-} from "@mdi/js";
-import { useTheme } from "@emotion/react";
 import { Theme } from "@notesnook/theme";
 import { Flex, FlexProps } from "@theme-ui/components";
-import { isThemeColor, SchemeColors } from "@notesnook/theme";
-import EyeClosed from "@notesnook/icons/eye-closed.svg?react";
+import { SchemeColors } from "@notesnook/theme";
+import EyeSlashSvg from "@notesnook/icons/eye-slash.svg?react";
 import EyeOpen from "@notesnook/icons/eye-open.svg?react";
 import ChatIcon from "@notesnook/icons/chat.svg?react";
 import EnvelopeSimple from "@notesnook/icons/envelope-simple.svg?react";
 import LockSimple from "@notesnook/icons/lock-simple.svg?react";
-import ChevronRightIcon from "@notesnook/icons/chevron-right.svg?react";
-import ChevronDownIcon from "@notesnook/icons/chevron-down.svg?react";
+import CaretRightSvg from "@notesnook/icons/caret-right.svg?react";
+import CaretDownSvg from "@notesnook/icons/caret-down.svg?react";
 import ClockIcon from "@notesnook/icons/clock.svg?react";
 import ClockCounterClockwiseIcon from "@notesnook/icons/clock-counter-clockwise.svg?react";
 import WarningCircle from "@notesnook/icons/warning-circle.svg?react";
@@ -228,57 +39,48 @@ import ArrowRightSvg from "@notesnook/icons/arrow-right.svg?react";
 import CheckCircleSvg from "@notesnook/icons/check-circle.svg?react";
 import CheckSvg from "@notesnook/icons/check.svg?react";
 import KeySvg from "@notesnook/icons/key.svg?react";
-import RecoveryKeyShieldCheckSvg from "@notesnook/icons/recovery-key-shield-check.svg?react";
-import CopyIcon from "@notesnook/icons/copy.svg?react";
-import BoxArrowDownIcon from "@notesnook/icons/box-arrow-down.svg?react";
+import CopySimpleSvg from "@notesnook/icons/copy-simple.svg?react";
+import ArchiveSvg from "@notesnook/icons/archive.svg?react";
 import DownloadIcon from "@notesnook/icons/download-simple.svg?react";
 import FloppyDiskIcon from "@notesnook/icons/floppy-disk.svg?react";
-import HomeSvg from "@notesnook/icons/home.svg?react";
-import BookmarkSvg from "@notesnook/icons/bookmark.svg?react";
+import HouseSvg from "@notesnook/icons/house.svg?react";
+import BookSvg from "@notesnook/icons/book.svg?react";
 import PencilSimpleSvg from "@notesnook/icons/pencil-simple.svg?react";
-import ShoppingModeSvg from "@notesnook/icons/shopping-mode.svg?react";
+import HashSvg from "@notesnook/icons/hash.svg?react";
 import FileTextSvg from "@notesnook/icons/file-text.svg?react";
 import ChecksSvg from "@notesnook/icons/checks.svg?react";
 import StarSvg from "@notesnook/icons/star.svg?react";
 import PlusSvg from "@notesnook/icons/plus.svg?react";
 import FunnelSvg from "@notesnook/icons/funnel.svg?react";
-import SlidersSvg from "@notesnook/icons/sliders.svg?react";
+import SlidersHorizontalSvg from "@notesnook/icons/sliders-horizontal.svg?react";
 import BellSvg from "@notesnook/icons/bell.svg?react";
-import NoteCalendarSvg from "@notesnook/icons/calendar.svg?react";
+import CalendarDotsSvg from "@notesnook/icons/calendar-dots.svg?react";
 import NotePinSvg from "@notesnook/icons/pin.svg?react";
 import NoteFavoriteSvg from "@notesnook/icons/star-filled.svg?react";
 import NoteReadonlySvg from "@notesnook/icons/pencil-simple-slash.svg?react";
-import NoteLinkSvg from "@notesnook/icons/link.svg?react";
+import FormatLinkSimpleHorizontalSvg from "@notesnook/icons/format-link-simple-horizontal.svg?react";
 import NoteBellSvg from "@notesnook/icons/bell-note.svg?react";
 import NoteExpirySvg from "@notesnook/icons/bomb.svg?react";
-import SearchSvg from "@notesnook/icons/search.svg?react";
-import ViewListSvg from "@notesnook/icons/view-list.svg?react";
-import CaretRightSvg from "@notesnook/icons/caret-right.svg?react";
-import LinkSimpleSvg from "@notesnook/icons/link-simple.svg?react";
+import MagnifyingGlassSvg from "@notesnook/icons/magnifying-glass.svg?react";
+import RowsSvg from "@notesnook/icons/rows.svg?react";
 import LinkBreakSvg from "@notesnook/icons/link-break.svg?react";
 import QuestionSvg from "@notesnook/icons/question.svg?react";
-import CalendarBlankSvg from "@notesnook/icons/calendar-blank.svg?react";
 import ProhibitSvg from "@notesnook/icons/prohibit.svg?react";
 import HandCoinsSvg from "@notesnook/icons/hand-coins.svg?react";
 import ArrowUpSvg from "@notesnook/icons/arrow-up.svg?react";
 import LightningSvg from "@notesnook/icons/lightning.svg?react";
 import ArrowLeftSvg from "@notesnook/icons/arrow-left.svg?react";
-import CheckCircleSuccesSvg from "@notesnook/icons/check-circle-success.svg?react";
 import InfoSvg from "@notesnook/icons/info.svg?react";
 import BookOpenSvg from "@notesnook/icons/book-open.svg?react";
-import ArchiveSvg from "@notesnook/icons/archive.svg?react";
-import TrashSvg from "@notesnook/icons/trash.svg?react";
+import TrashSimpleSvg from "@notesnook/icons/trash-simple.svg?react";
 import PaletteSvg from "@notesnook/icons/palette.svg?react";
 import TabsSvg from "@notesnook/icons/tabs.svg?react";
 import PrinterSvg from "@notesnook/icons/printer.svg?react";
 import CloudArrowUpSvg from "@notesnook/icons/cloud-arrow-up.svg?react";
 import UploadSvg from "@notesnook/icons/upload.svg?react";
-import LinkHorizontalSvg from "@notesnook/icons/format-link-simple-horizontal.svg?react";
-import DuplicateSvg from "@notesnook/icons/copy-simple.svg?react";
 import CloudSlashSvg from "@notesnook/icons/cloud-slash.svg?react";
 import HourglassSvg from "@notesnook/icons/hourglass.svg?react";
 import ArrowSquareOutSvg from "@notesnook/icons/arrow-square-out.svg?react";
-import ClockClockwiseSvg from "@notesnook/icons/clock-clockwise.svg?react";
 import BackspaceSvg from "@notesnook/icons/backspace.svg?react";
 import FilePdfSvg from "@notesnook/icons/file-pdf.svg?react";
 import MarkdownSvg from "@notesnook/icons/markdown.svg?react";
@@ -286,21 +88,18 @@ import FileHtmlSvg from "@notesnook/icons/file-html.svg?react";
 import TextAaSvg from "@notesnook/icons/text-aa.svg?react";
 import SelectAllSvg from "@notesnook/icons/select-all.svg?react";
 import SortAscendingSvg from "@notesnook/icons/sort-ascending.svg?react";
-import OrderAlphabeticalAscendingSvg from "@notesnook/icons/order-alphabetical-ascending.svg?react";
-import OrderAlphabeticalDescendingSvg from "@notesnook/icons/order-alphabetical-descending.svg?react";
-import OrderNumericAscendingSvg from "@notesnook/icons/order-numeric-ascending.svg?react";
-import OrderNumericDescendingSvg from "@notesnook/icons/order-numeric-descending.svg?react";
+import LettersAzSvg from "@notesnook/icons/letters-az.svg?react";
+import LettersZaSvg from "@notesnook/icons/letters-za.svg?react";
+import ArrowsDownUpSvg from "@notesnook/icons/arrows-down-up.svg?react";
 import ArrowCounterClockwiseSvg from "@notesnook/icons/arrow-counter-clockwise.svg?react";
-import HouseSvg from "@notesnook/icons/house.svg?react";
 import EllipseSvg from "@notesnook/icons/ellipse.svg?react";
-import ArrowsInCardinalSvg from "@notesnook/icons/arrows-in-cardinal.svg?react";
+import FolderArrowSvg from "@notesnook/icons/folder-arrow.svg?react";
 import MoonStarsSvg from "@notesnook/icons/moon-stars.svg?react";
 import GearSixSvg from "@notesnook/icons/gear-six.svg?react";
 import SignOutSvg from "@notesnook/icons/sign-out.svg?react";
 import SignInSvg from "@notesnook/icons/sign-in.svg?react";
 import UserSvg from "@notesnook/icons/user.svg?react";
 import ListSvg from "@notesnook/icons/list.svg?react";
-import CalendarDotsSvg from "@notesnook/icons/calendar-dots.svg?react";
 import CloseSvg from "@notesnook/icons/close.svg?react";
 import CaretLeftSvg from "@notesnook/icons/caret-left.svg?react";
 import SquaresFourSvg from "@notesnook/icons/squares-four.svg?react";
@@ -311,12 +110,8 @@ import CrownSvg from "@notesnook/icons/crown-simple.svg?react";
 import LeftPanelCloseSvg from "@notesnook/icons/left-panel-close.svg?react";
 import LeftPanelOpenSvg from "@notesnook/icons/left-panel-open.svg?react";
 import CommandSvg from "@notesnook/icons/command.svg?react";
-import PencilSimpleSlashSvg from "@notesnook/icons/pencil-simple-slash.svg?react";
 import MinusSvg from "@notesnook/icons/minus.svg?react";
-import CopySimpleSvg from "@notesnook/icons/copy-simple.svg?react";
-import PushPinSimpleSvg from "@notesnook/icons/push-pin-simple.svg?react";
 import LockOpenSvg from "@notesnook/icons/lock-simple-open.svg?react";
-import MagnifyingGlassSvg from "@notesnook/icons/magnifying-glass.svg?react";
 import DotsThreeSvg from "@notesnook/icons/dots-three.svg?react";
 import CloudCheckSvg from "@notesnook/icons/cloud-check.svg?react";
 import ScanDeleteSvg from "@notesnook/icons/scan-delete.svg?react";
@@ -346,26 +141,23 @@ import CheckboxRemoveSvg from "@notesnook/icons/checkbox-remove.svg?react";
 import SunDimSvg from "@notesnook/icons/sun-dim.svg?react";
 import ArrowUpRightSvg from "@notesnook/icons/arrow-up-right.svg?react";
 import ArrowDownLeftSvg from "@notesnook/icons/arrow-down-left.svg?react";
-import PaperclipHorizontalSvg from "@notesnook/icons/paperclip-horizontal.svg?react";
+import PaperclipSvg from "@notesnook/icons/paperclip.svg?react";
 import ArrowBendUpLeftSvg from "@notesnook/icons/arrow-bend-up-left.svg?react";
 import ArrowBendUpRightSvg from "@notesnook/icons/arrow-bend-up-right.svg?react";
 import KeyboardSvg from "@notesnook/icons/keyboard.svg?react";
 import LaptopSvg from "@notesnook/icons/laptop.svg?react";
 import GavelSvg from "@notesnook/icons/gavel.svg?react";
 import KeyholeSvg from "@notesnook/icons/keyhole.svg?react";
-import UsersSvg from "@notesnook/icons/users.svg?react";
+import UsersThreeSvg from "@notesnook/icons/users-three.svg?react";
 import CloudArrowDownSvg from "@notesnook/icons/cloud-arrow-down.svg?react";
 import GlobeSimpleSvg from "@notesnook/icons/globe-simple.svg?react";
-import NotebookTextSvg from "@notesnook/icons/notebook.svg?react";
-import CalendarDotSvg from "@notesnook/icons/calendar-dot.svg?react";
 import PictureInPictureSvg from "@notesnook/icons/picture-in-picture.svg?react";
 import TraySvg from "@notesnook/icons/tray.svg?react";
 import XCircleSvg from "@notesnook/icons/x-circle.svg?react";
 import XSquareSvg from "@notesnook/icons/x-square.svg?react";
 import SubtitlesSvg from "@notesnook/icons/subtitles.svg?react";
-import EnvelopeSvg from "@notesnook/icons/envelope.svg?react";
 import IdentificationBadgeSvg from "@notesnook/icons/identification-badge.svg?react";
-import BracketsAngleSvg from "@notesnook/icons/brackets-angle.svg?react";
+import CodeSvg from "@notesnook/icons/code.svg?react";
 import RoadHorizonSvg from "@notesnook/icons/road-horizon.svg?react";
 import FileMagnifyingGlassSvg from "@notesnook/icons/file-magnifying-glass.svg?react";
 import DotsNineSvg from "@notesnook/icons/dots-nine.svg?react";
@@ -375,25 +167,17 @@ import BroomSvg from "@notesnook/icons/broom.svg?react";
 import MagicWandSvg from "@notesnook/icons/magic-wand.svg?react";
 import MagnifyingGlassPlusSvg from "@notesnook/icons/magnifying-glass-plus.svg?react";
 import WalletSvg from "@notesnook/icons/wallet.svg?react";
-import CrownSimpleLineSvg from "@notesnook/icons/crown-simple-line.svg?react";
 import GiftSvg from "@notesnook/icons/gift.svg?react";
 import PauseSvg from "@notesnook/icons/pause.svg?react";
-import ArrowsCounterClockwiseSvg from "@notesnook/icons/arrows-counter-clockwise.svg?react";
 import PlaySvg from "@notesnook/icons/play.svg?react";
 import CameraSvg from "@notesnook/icons/camera.svg?react";
 import CaretUpSvg from "@notesnook/icons/caret-up.svg?react";
 import CompassSvg from "@notesnook/icons/compass.svg?react";
 import SparkleSvg from "@notesnook/icons/sparkle.svg?react";
-import TrashSimpleSvg from "@notesnook/icons/trash-simple.svg?react";
-import ChevronLeftSimpleSvg from "@notesnook/icons/chevron-left-simple.svg?react";
-import CloudOutlineSvg from "@notesnook/icons/cloud-outline.svg?react";
-import CaretDownSvg from "@notesnook/icons/caret-down.svg?react";
 import MusicNotesSvg from "@notesnook/icons/music-notes.svg?react";
 import PaintBrushHouseholdSvg from "@notesnook/icons/paint-brush-household.svg?react";
 import TrayArrowDownSvg from "@notesnook/icons/tray-arrow-down.svg?react";
-import EyeSlashSvg from "@notesnook/icons/eye-slash.svg?react";
 import WifiSlashSvg from "@notesnook/icons/wifi-slash.svg?react";
-import CheckCircleSimpleSvg from "@notesnook/icons/check-circle-simple.svg?react";
 import ShieldSvg from "@notesnook/icons/shield.svg?react";
 import FolderSvg from "@notesnook/icons/folder.svg?react";
 import ExportOutlineSvg from "@notesnook/icons/export.svg?react";
@@ -413,93 +197,43 @@ import TextAlignLeftSvg from "@notesnook/icons/text-align-left.svg?react";
 import TextTSvg from "@notesnook/icons/text-t.svg?react";
 import ArrowsVerticalSvg from "@notesnook/icons/arrows-vertical.svg?react";
 import DoubleSpacedLinesSvg from "@notesnook/icons/double-spaced-lines.svg?react";
+import FileXSvg from "@notesnook/icons/file-x.svg?react";
+import FormatListDashesSvg from "@notesnook/icons/format-list-dashes.svg?react";
+import ShortcutSvg from "@notesnook/icons/shortcut.svg?react";
+import CircleHalfSvg from "@notesnook/icons/circle-half.svg?react";
+import DotsThreeVerticalSvg from "@notesnook/icons/dots-three-vertical.svg?react";
+import EnvelopeCheckSvg from "@notesnook/icons/envelope-check.svg?react";
+import RedditLogoSvg from "@notesnook/icons/reddit-logo.svg?react";
+import ImagesSvg from "@notesnook/icons/images.svg?react";
+import FolderLockSvg from "@notesnook/icons/folder-lock.svg?react";
+import SwatchesSvg from "@notesnook/icons/swatches.svg?react";
+import AppleLogoSvg from "@notesnook/icons/apple-logo.svg?react";
+import AndroidLogoSvg from "@notesnook/icons/android-logo.svg?react";
+import WindowsLogoSvg from "@notesnook/icons/windows-logo.svg?react";
+import LinuxLogoSvg from "@notesnook/icons/linux-logo.svg?react";
+import GoogleChromeLogoSvg from "@notesnook/icons/google-chrome-logo.svg?react";
+import FirefoxLogoSvg from "@notesnook/icons/firefox-logo.svg?react";
+import SafariLogoSvg from "@notesnook/icons/safari-logo.svg?react";
+import EmbedSvg from "@notesnook/icons/embed.svg?react";
+import DetectiveSvg from "@notesnook/icons/detective.svg?react";
+import BookOpenLockSvg from "@notesnook/icons/book-open-lock.svg?react";
+import PuzzlePieceSvg from "@notesnook/icons/puzzle-piece.svg?react";
+import FileImageSvg from "@notesnook/icons/file-image.svg?react";
+import FileVideoSvg from "@notesnook/icons/file-video.svg?react";
+import SquareSvg from "@notesnook/icons/square.svg?react";
+import TagSvg from "@notesnook/icons/tag.svg?react";
 
-type MDIIconWrapperProps = {
+export type IconProps = FlexProps & {
   title?: string;
-  path: string;
   size?: keyof Theme["iconSizes"] | number;
   color?: SchemeColors;
   rotate?: boolean;
-  rotateDirection?: "clockwise" | "counterclockwise";
 };
-function _MDIIconWrapper({
-  title,
-  path,
-  size = 24,
-  color = "icon",
-  rotate,
-  rotateDirection
-}: MDIIconWrapperProps) {
-  const theme = useTheme() as Theme;
-
-  const themedColor: string =
-    theme?.colors && isThemeColor(color, theme.colors)
-      ? theme.colors[color]
-      : color;
-
-  return (
-    <MDIIcon
-      className="icon"
-      title={title}
-      path={path}
-      size={
-        typeof size === "string"
-          ? `${theme?.iconSizes[size] || 24}px`
-          : `${size}px`
-      }
-      style={{
-        strokeWidth: 0,
-        stroke: themedColor
-      }}
-      color={themedColor}
-      spin={rotate ? (rotateDirection === "clockwise" ? 2 : -2) : false}
-    />
-  );
-}
-const MDIIconWrapper = memo(
-  _MDIIconWrapper,
-  (prev, next) =>
-    prev.rotate === next.rotate &&
-    prev.color === next.color &&
-    prev.title === next.title &&
-    prev.size === next.size
-);
-
-export type IconProps = FlexProps & Omit<MDIIconWrapperProps, "path">;
 
 export type Icon = {
   (props: IconProps): JSX.Element;
   isReactComponent: boolean;
-  path: string;
 };
-
-export function createIcon(path: string, rotate = false) {
-  const NNIcon: Icon = function Icon(props) {
-    const { sx, rotate: _rotate = rotate, size, ...restProps } = props;
-    return (
-      <Flex
-        {...restProps}
-        sx={{
-          justifyContent: "center",
-          alignItems: "center",
-          flexShrink: 0,
-          ...sx
-        }}
-      >
-        <MDIIconWrapper
-          title={props.title}
-          path={path}
-          rotate={_rotate}
-          size={size}
-          color={props.color}
-        />
-      </Flex>
-    );
-  };
-  NNIcon.isReactComponent = true;
-  NNIcon.path = path;
-  return NNIcon;
-}
 
 export function createSvgIcon(
   Component: React.FunctionComponent<React.SVGProps<SVGSVGElement>>,
@@ -535,245 +269,130 @@ export function createSvgIcon(
     );
   };
   NNIcon.isReactComponent = true;
-  NNIcon.path = "";
   return NNIcon;
 }
 
-export const NoteAdd = createIcon(mdiNoteEditOutline);
-export const Note = createIcon(mdiNoteOutline);
-export const NoteRemove = createIcon(mdiNoteRemoveOutline);
-export const Notes = createIcon(mdiNoteMultipleOutline);
-export const Notebooks = createIcon(mdiBookMultipleOutline);
-export const Notebook2 = createIcon(mdiNotebookOutline);
-export const ArrowDown = createIcon(mdiArrowDown);
-export const ArrowTopRight = createIcon(mdiArrowTopRight);
-export const Move = createIcon(mdiBookPlusMultipleOutline);
-export const Topic = createIcon(mdiBookmarkOutline);
-export const Alert = createIcon(mdiAlertOctagonOutline);
-export const Vault = createIcon(mdiShieldOutline);
-export const Unlock = createIcon(mdiLockOpenOutline);
-export const StarOutline = createIcon(mdiStarOutline);
-export const Circle = createIcon(mdiCircle);
-export const CircleEmpty = createIcon(mdiCircleOutline);
-export const Update = createIcon(mdiUpdate);
-export const Check = createIcon(mdiCheck);
-export const Cross = createIcon(mdiClose);
-export const MoreVertical = createIcon(mdiDotsVertical);
-export const MoreHorizontal = createIcon(mdiDotsHorizontal);
-export const TopicRemove = createIcon(mdiBookmarkRemoveOutline);
-export const NotebookRemove = createIcon(mdiBookRemoveOutline);
-export const Search = createIcon(mdiMagnify);
-export const TableOfContents = createIcon(mdiFormatListBulleted);
-export const Menu = createIcon(mdiMenu);
-export const Login = createIcon(mdiLoginVariant);
-export const Signup = createIcon(mdiAccountOutline);
-export const Logout = createIcon(mdiLogoutVariant);
-export const FocusMode = createIcon(mdiGlasses);
-export const NormalMode = createIcon(mdiSunglasses);
-export const Settings = createIcon(mdiCogOutline);
-export const Restore = createIcon(mdiRecycle);
-export const Sync = createIcon(mdiSync);
-export const SyncOff = createIcon(mdiSyncOff);
-export const Export = createIcon(mdiExportVariant);
-export const AddToNotebook = createIcon(mdiBookPlusMultipleOutline);
-export const Expand = createIcon(mdiArrowExpandDown);
-export const Shortcut = createIcon(mdiArrowTopRightThick);
-export const Tag2 = createIcon(mdiPound);
-export const Pin = createIcon(mdiPinOutline);
-export const PinFilled = createIcon(mdiPin);
-export const User = createIcon(mdiAccountOutline);
-export const DarkMode = createIcon(mdiWeatherNight);
-export const LightMode = createIcon(mdiWeatherSunny);
-export const ThemeIcon = createIcon(mdiThemeLightDark);
-export const Checkmark = createIcon(mdiCheck);
-export const DoubleCheckmark = createIcon(mdiCheckAll);
-export const CheckIntermediate = createIcon(mdiMinusCircleOutline);
-export const CheckRemove = createIcon(mdiCloseCircleOutline);
-export const CheckCircleOutline = createIcon(mdiCheckCircleOutline);
-export const Properties = createIcon(mdiDotsVertical);
-export const PDF = createIcon(mdiFilePdfBox);
-export const Attachment = createIcon(mdiAttachment);
-export const AttachmentError = createIcon(mdiAlertCircleOutline);
-export const Write = createIcon(mdiPencilOutline);
-export const HTML = createIcon(mdiLanguageHtml5);
-export const Text = createIcon(mdiFormatTitle);
-export const Success = createIcon(mdiCheckCircle);
-export const Error = createIcon(mdiAlertCircle);
-export const Warn = createIcon(mdiAlertOutline);
-export const ToggleUnchecked = createIcon(mdiToggleSwitchOffOutline);
-export const ToggleChecked = createIcon(mdiToggleSwitchOutline);
-export const Backup = createIcon(mdiBackupRestore);
-export const Buy = createIcon(mdiCurrencyUsd);
-export const Edit = createIcon(mdiPencil);
-export const Undo = createIcon(mdiUndoVariant);
-export const Redo = createIcon(mdiRedoVariant);
-export const Filter = createIcon(mdiTune);
-export const ChevronDown = createIcon(mdiChevronDown);
-export const ChevronUp = createIcon(mdiChevronUp);
-export const SortAsc = createIcon(mdiSortAscending);
-export const SortDesc = createIcon(mdiSortDescending);
-export const Fullscreen = createIcon(mdiFullscreen);
-export const ExitFullscreen = createIcon(mdiFullscreenExit);
-export const Announcement = createIcon(mdiBullhorn);
-export const Publish = createIcon(mdiCloudUploadOutline);
-export const Colors = createIcon(mdiPaletteOutline);
-export const Published = createIcon(mdiCloudCheckOutline);
-export const Refresh = createIcon(mdiRefresh);
-export const InternalLink = createIcon(mdiLink);
-export const Select = createIcon(mdiCheckboxMultipleMarkedCircleOutline);
-export const NotebookEdit = createIcon(mdiBookEditOutline);
-export const DeleteForver = createIcon(mdiDeleteForeverOutline);
-export const Monographs = createIcon(mdiTextBoxMultipleOutline);
-export const Rocket = createIcon(mdiRocketLaunchOutline);
-export const Share = createIcon(mdiShareVariantOutline);
-export const Password = createIcon(mdiFormTextboxPassword);
-export const Destruct = createIcon(mdiBomb);
-export const CompactView = createIcon(mdiViewHeadline);
-export const DetailedView = createIcon(mdiViewSequentialOutline);
-export const MailCheck = createIcon(mdiEmailCheckOutline);
-export const Discord = createIcon(
-  `m22 24l-5.25-5l.63 2H4.5A2.5 2.5 0 0 1 2 18.5v-15A2.5 2.5 0 0 1 4.5 1h15A2.5 2.5 0 0 1 22 3.5V24M12 6.8c-2.68 0-4.56 1.15-4.56 1.15c1.03-.92 2.83-1.45 2.83-1.45l-.17-.17c-1.69.03-3.22 1.2-3.22 1.2c-1.72 3.59-1.61 6.69-1.61 6.69c1.4 1.81 3.48 1.68 3.48 1.68l.71-.9c-1.25-.27-2.04-1.38-2.04-1.38S9.3 14.9 12 14.9s4.58-1.28 4.58-1.28s-.79 1.11-2.04 1.38l.71.9s2.08.13 3.48-1.68c0 0 .11-3.1-1.61-6.69c0 0-1.53-1.17-3.22-1.2l-.17.17s1.8.53 2.83 1.45c0 0-1.88-1.15-4.56-1.15m-2.07 3.79c.65 0 1.18.57 1.17 1.27c0 .69-.52 1.27-1.17 1.27c-.64 0-1.16-.58-1.16-1.27c0-.7.51-1.27 1.16-1.27m4.17 0c.65 0 1.17.57 1.17 1.27c0 .69-.52 1.27-1.17 1.27c-.64 0-1.16-.58-1.16-1.27c0-.7.51-1.27 1.16-1.27Z`
-);
-export const Twitter = createIcon(mdiTwitter);
-export const Github = createIcon(mdiGithub);
-export const Reddit = createIcon(mdiReddit);
-export const Dismiss = createIcon(mdiClose);
-export const File = createIcon(mdiFileOutline);
-export const Print = createIcon(mdiPrinterOutline);
-export const ImageDownload = createIcon(mdiImage);
-export const Billboard = createIcon(mdiBillboard);
-export const Cellphone = createIcon(mdiCellphone);
-export const CellphoneLock = createIcon(mdiCellphoneLock);
-export const ConsoleLine = createIcon(mdiConsoleLine);
-export const FileLock = createIcon(mdiFileLockOutline);
-export const ShieldLock = createIcon(mdiShieldLockOutline);
-export const ImageMultiple = createIcon(mdiImageMultipleOutline);
-export const Harddisk = createIcon(mdiHarddisk);
-export const FileCabinet = createIcon(mdiFileCabinet);
-export const Emoticon = createIcon(mdiEmoticonOutline);
-export const Bold = createIcon(mdiFormatBold);
-export const EncryptedBackup = createIcon(mdiDatabaseLockOutline);
-export const Accent = createIcon(mdiPaletteSwatchOutline);
+export const Note = createSvgIcon(FileTextSvg);
+export const NoteRemove = createSvgIcon(FileXSvg);
+export const Notebook2 = createSvgIcon(BookSvg);
+export const ArrowDown = createSvgIcon(ArrowDownSvg);
+export const ArrowTopRight = createSvgIcon(ArrowUpRightSvg);
+export const Topic = createSvgIcon(BookSvg);
+export const Alert = createSvgIcon(WarningOctagonSvg);
+export const Vault = createSvgIcon(ShieldSvg);
+export const Unlock = createSvgIcon(LockOpenSvg);
+export const Circle = createSvgIcon(EllipseSvg);
+export const Check = createSvgIcon(CheckSvg);
+export const Cross = createSvgIcon(CloseSvg);
+export const MoreHorizontal = createSvgIcon(DotsThreeSvg);
+export const Search = createSvgIcon(MagnifyingGlassSvg);
+export const TableOfContents = createSvgIcon(FormatListDashesSvg);
+export const Menu = createSvgIcon(ListSvg);
+export const Login = createSvgIcon(SignInSvg);
+export const Logout = createSvgIcon(SignOutSvg);
+export const Settings = createSvgIcon(GearSixSvg);
+export const Restore = createSvgIcon(ClockCounterClockwiseIcon);
+export const Sync = createSvgIcon(ArrowsClockwiseSvg);
+export const SyncOff = createSvgIcon(SyncDisabledSvg);
+export const Export = createSvgIcon(ExportOutlineSvg);
+export const Shortcut = createSvgIcon(ShortcutSvg);
+export const Tag2 = createSvgIcon(HashSvg);
+export const Pin = createSvgIcon(NotePinSvg);
+export const User = createSvgIcon(UserSvg);
+export const DarkMode = createSvgIcon(MoonStarsSvg);
+export const LightMode = createSvgIcon(SunDimSvg);
+export const ThemeIcon = createSvgIcon(CircleHalfSvg);
+export const Checkmark = createSvgIcon(CheckSvg);
+export const CheckCircleOutline = createSvgIcon(CheckCircleSvg);
+export const Properties = createSvgIcon(DotsThreeVerticalSvg);
+export const PDF = createSvgIcon(FilePdfSvg);
+export const Attachment = createSvgIcon(PaperclipSvg);
+export const AttachmentError = createSvgIcon(WarningCircle);
+export const HTML = createSvgIcon(FileHtmlSvg);
+export const Text = createSvgIcon(TextTSvg);
+export const Success = createSvgIcon(CheckCircleSvg);
+export const Error = createSvgIcon(WarningCircle);
+export const Warn = createSvgIcon(WarningTriangleSvg);
+export const Backup = createSvgIcon(ClockCounterClockwiseIcon);
+export const Edit = createSvgIcon(PencilSimpleSvg);
+export const Undo = createSvgIcon(ArrowBendUpLeftSvg);
+export const Redo = createSvgIcon(ArrowBendUpRightSvg);
+export const ChevronDown = createSvgIcon(CaretDownSvg);
+export const ChevronUp = createSvgIcon(CaretUpSvg);
+export const Publish = createSvgIcon(CloudArrowUpSvg);
+export const Published = createSvgIcon(CloudCheckSvg);
+export const Refresh = createSvgIcon(ArrowsClockwiseSvg);
+export const MailCheck = createSvgIcon(EnvelopeCheckSvg);
+export const Discord = createSvgIcon(DiscordLogoSvg);
+export const Twitter = createSvgIcon(XLogoSvg);
+export const Reddit = createSvgIcon(RedditLogoSvg);
+export const Dismiss = createSvgIcon(CloseSvg);
+export const File = createSvgIcon(FileSvg);
+export const Billboard = createSvgIcon(InfoSvg);
+export const Cellphone = createSvgIcon(DeviceMobileCameraSvg);
+export const CellphoneLock = createSvgIcon(MobileLockSvg);
+export const ShieldLock = createSvgIcon(ShieldCheckSvg);
+export const ImageMultiple = createSvgIcon(ImagesSvg);
+export const Harddisk = createSvgIcon(HardDrivesSvg);
+export const FileCabinet = createSvgIcon(ArchiveSvg);
+export const EncryptedBackup = createSvgIcon(FolderLockSvg);
+export const Accent = createSvgIcon(SwatchesSvg);
 
-export const Ios = createIcon(mdiAppleIos);
-export const Android = createIcon(mdiAndroid);
-export const Windows = createIcon(mdiMicrosoftWindows);
-export const Linux = createIcon(mdiLinux);
-export const MacOs = createIcon(mdiApple);
-export const Chrome = createIcon(mdiGoogleChrome);
-export const Firefox = createIcon(mdiFirefox);
-export const Safari = createIcon(mdiAppleSafari);
+export const Ios = createSvgIcon(AppleLogoSvg);
+export const Android = createSvgIcon(AndroidLogoSvg);
+export const Windows = createSvgIcon(WindowsLogoSvg);
+export const Linux = createSvgIcon(LinuxLogoSvg);
+export const MacOs = createSvgIcon(AppleLogoSvg);
+export const Chrome = createSvgIcon(GoogleChromeLogoSvg);
+export const Firefox = createSvgIcon(FirefoxLogoSvg);
+export const Safari = createSvgIcon(SafariLogoSvg);
 
-export const Embed = createIcon(mdiYoutube);
-export const Anonymous = createIcon(mdiIncognito);
-export const CloudLock = createIcon(mdiCloudLockOutline);
-export const Timebomb = createIcon(mdiBomb);
-export const Issue = createIcon(mdiBugOutline);
-export const ShortcutLink = createIcon(mdiLinkVariant);
-export const RemoveShortcutLink = createIcon(mdiLinkVariantOff);
-export const Offline = createIcon(mdiNetworkOffOutline);
-export const Online = createIcon(mdiCheckNetworkOutline);
-export const Readonly = createIcon(mdiPencilLockOutline);
+export const Embed = createSvgIcon(EmbedSvg);
+export const Anonymous = createSvgIcon(DetectiveSvg);
+export const CloudLock = createSvgIcon(BookOpenLockSvg);
+export const Timebomb = createSvgIcon(NoteExpirySvg);
+export const Readonly = createSvgIcon(NoteReadonlySvg);
 
-export const SortBy = createIcon(mdiSort);
-export const GroupBy = createIcon(mdiSelectGroup);
-export const OrderAtoZ = createIcon(mdiOrderAlphabeticalAscending);
-export const OrderZtoA = createIcon(mdiOrderAlphabeticalDescending);
-export const OrderOldestNewest = createIcon(mdiOrderNumericDescending);
-export const OrderNewestOldest = createIcon(mdiOrderNumericAscending);
-export const Saved = createIcon(mdiCheckAll);
-export const NotSaved = createIcon(mdiClose);
+export const SortBy = createSvgIcon(SortAscendingSvg);
 
-export const MfaAuthenticator = createIcon(mdiCellphoneKey);
-export const MfaEmail = createIcon(mdiEmailOutline);
-export const MfaRecoveryCode = createIcon(mdiRestore);
-export const MfaSms = createIcon(mdiMessageLockOutline);
-export const MfaEnabled = createIcon(mdiShieldCheckOutline);
-export const Reupload = createIcon(mdiProgressUpload);
-export const Rename = createIcon(mdiFormTextbox);
-export const Uploaded = createIcon(mdiCloudCheckOutline);
-export const Uploading = createIcon(mdiUploadOutline);
-export const References = createIcon(mdiVectorLink);
-export const Codeblock = createIcon(mdiCodeBraces);
-export const Resize = createIcon(mdiArrowCollapseHorizontal);
-export const Performance = createIcon(mdiSpeedometer);
-export const Date = createIcon(mdiCalendarClockOutline);
-export const LineSpacing = createIcon(mdiFormatLineSpacing);
-export const Extension = createIcon(mdiPuzzleOutline);
+export const MfaAuthenticator = createSvgIcon(DeviceMobileCameraSvg);
+export const MfaEmail = createSvgIcon(EnvelopeSimple);
+export const MfaRecoveryCode = createSvgIcon(LockSimple);
+export const MfaSms = createSvgIcon(ChatIcon);
+export const Rename = createSvgIcon(PencilSimpleSvg);
+export const Uploading = createSvgIcon(UploadSvg);
+export const Extension = createSvgIcon(PuzzlePieceSvg);
 
-export const Reminders = createIcon(mdiBellRingOutline);
-export const Reminder = createIcon(mdiBellOutline);
-export const ReminderOff = createIcon(mdiBellCancelOutline);
-export const AddReminder = createIcon(mdiBellPlusOutline);
-export const Silent = createIcon(mdiBellOffOutline);
-export const Loud = createIcon(mdiBellRingOutline);
-export const CustomToolbar = createIcon(mdiGestureTapButton);
+export const Reminder = createSvgIcon(BellSvg);
+export const ReminderOff = createSvgIcon(BellSimpleSlashSvg);
+export const CustomToolbar = createSvgIcon(WrenchSvg);
 
-export const EditorNormalWidth = createIcon(
-  `M4 20q-.825 0-1.412-.587Q2 18.825 2 18V6q0-.825.588-1.412Q3.175 4 4 4h16q.825 0 1.413.588Q22 5.175 22 6v12q0 .825-.587 1.413Q20.825 20 20 20Zm0-2h2V6H4v12Zm4 0h8V6H8Zm10 0h2V6h-2ZM8 6v12Z`
-);
-export const EditorFullWidth = createIcon(
-  `M4 20q-.825 0-1.412-.587Q2 18.825 2 18V6q0-.825.588-1.412Q3.175 4 4 4h16q.825 0 1.413.588Q22 5.175 22 6v12q0 .825-.587 1.413Q20.825 20 20 20Zm0-2h1V6H4v12Zm3 0h10V6H7Zm12 0h1V6h-1ZM7 6v12Z`
-);
-export const Suggestion = createIcon(mdiLightbulbOnOutline);
+export const FileImage = createSvgIcon(FileImageSvg);
+export const FilePDF = createSvgIcon(FilePdfSvg);
+export const FileDocument = createSvgIcon(FileTextSvg);
+export const FileVideo = createSvgIcon(FileVideoSvg);
+export const FileGeneral = createSvgIcon(FileSvg);
+export const FileWebClip = createSvgIcon(GlobeSimpleSvg);
+export const Reset = createSvgIcon(ArrowCounterClockwiseSvg);
 
-export const FileImage = createIcon(mdiFileImageOutline);
-export const FilePDF = createIcon(
-  `M14 2l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8m4 18V9h-5V4H6v16h12m-7.08-7.69c-.24-.77-.77-3.23.63-3.27c1.4-.04.48 3.12.48 3.12c.39 1.49 2.02 2.56 2.02 2.56c.5-.15 3.35-.48 2.95 1c-.43 1.48-3.5.09-3.5.09c-1.95.14-3.41.66-3.41.66c-1.13 2.11-2.45 3.03-2.99 2.14c-.67-1.11 2.13-2.54 2.13-2.54c1.45-2.35 1.67-3.72 1.69-3.76m.65.84c-.4 1.3-1.2 2.69-1.2 2.69c.85-.34 2.71-.73 2.71-.73c-1.14-1-1.49-1.95-1.51-1.96m3.14 2.17s1.75.65 1.79.39c.07-.27-1.33-.51-1.79-.39m-5.66 1.49c-.77.3-1.51 1.58-1.33 1.58c.18.01.91-.6 1.33-1.58m2.52-5.55c0-.05.43-1.68 0-1.73c-.3-.03-.01 1.69 0 1.73z`
-);
-export const FileDocument = createIcon(mdiFileDocumentOutline);
-export const FileVideo = createIcon(mdiFileVideoOutline);
-export const FileAudio = createIcon(mdiFileMusicOutline);
-export const FileGeneral = createIcon(mdiFileOutline);
-export const FileWebClip = createIcon(mdiWeb);
-export const Unlink = createIcon(mdiLinkOff);
-export const ZoomIn = createIcon(mdiMagnifyPlusOutline);
-export const ZoomOut = createIcon(mdiMagnifyMinusOutline);
-export const Reset = createIcon(mdiRestore);
+export const Documentation = createSvgIcon(FileTextSvg);
 
-export const Account = createIcon(mdiAccountOutline);
-export const PasswordAndAuth = createIcon(mdiKeyOutline);
-export const Appearance = createIcon(mdiPaletteSwatchOutline);
-export const Import = createIcon(mdiDatabaseImportOutline);
-export const Privacy = createIcon(mdiEyeOffOutline);
-export const Developer = createIcon(mdiDeveloperBoard);
-export const About = createIcon(mdiInformationOutline);
-export const Behaviour = createIcon(mdiHeadCogOutline);
-export const Editor = createIcon(mdiFormTextarea);
-export const Documentation = createIcon(mdiFileDocumentOutline);
-export const Legal = createIcon(mdiGavel);
-export const Desktop = createIcon(mdiDesktopClassic);
-export const Notification = createIcon(mdiBellBadgeOutline);
-export const Servers = createIcon(mdiServerSecurity);
-export const Calendar = createIcon(mdiCalendarBlank);
+export const WindowMinimize = createSvgIcon(MinusSvg);
+export const WindowMaximize = createSvgIcon(SquareSvg);
+export const WindowRestore = createSvgIcon(CopySimpleSvg);
+export const WindowClose = createSvgIcon(CloseSvg);
+export const Coupon = createSvgIcon(TagSvg);
+export const NewTab = createSvgIcon(PlusSvg);
 
-export const WindowMinimize = createIcon("M4 20v-2h16v2H4Z");
-export const WindowMaximize = createIcon("M4 20V4h16v16Zm2-2h12V6H6ZM6 6v12Z");
-export const WindowRestore = createIcon(
-  "M8 16V4h12v12Zm2-2h8V6h-8Zm-6 6V8.525h2V18h9.475v2Zm6-6V6v8Z"
-);
-export const WindowClose = createIcon(mdiWindowClose);
-export const ClearCache = createIcon(mdiBroom);
-export const OpenInNew = createIcon(mdiOpenInNew);
-export const Coupon = createIcon(mdiTagOutline);
-export const Support = createIcon(mdiChatQuestionOutline);
-export const NewTab = createIcon(mdiTabPlus);
-export const Radar = createIcon(mdiRadar);
-
-export const LinkedTo = createIcon(mdiVectorLink);
-export const ReferencedIn = createIcon(mdiLink);
-export const SessionHistory = createIcon(mdiHistory);
-export const ColorRemove = createIcon(mdiCloseCircleOutline);
-export const ExpandSidebar = createIcon(mdiArrowCollapseRight);
-export const HamburgerMenu = createIcon(mdiMenu);
-export const Inbox = createIcon(mdiInbox);
-export const ClearTrash = createIcon(mdiDeleteSweepOutline);
-export const CloseCircle = createIcon(mdiCloseCircle);
+export const ExpandSidebar = createSvgIcon(SidebarSimpleSvg);
+export const HamburgerMenu = createSvgIcon(ListSvg);
+export const ClearTrash = createSvgIcon(TrashSimpleSvg);
+export const CloseCircle = createSvgIcon(XCircleSvg);
 
 export const CheckSvgIcon = createSvgIcon(CheckSvg);
-export const Home = createSvgIcon(HomeSvg);
-export const Notebook = createSvgIcon(BookmarkSvg);
-export const Tag = createSvgIcon(ShoppingModeSvg);
+export const Home = createSvgIcon(HouseSvg);
+export const Notebook = createSvgIcon(BookSvg);
+export const Tag = createSvgIcon(HashSvg);
 export const FileText = createSvgIcon(FileTextSvg);
 export const Checks = createSvgIcon(ChecksSvg);
 export const Star = createSvgIcon(StarSvg);
@@ -782,12 +401,11 @@ export const BookOpen = createSvgIcon(BookOpenSvg);
 export const Archive = createSvgIcon(ArchiveSvg);
 export const Plus = createSvgIcon(PlusSvg);
 export const PasswordInvisible = createSvgIcon(EyeOpen);
-export const PasswordVisible = createSvgIcon(EyeClosed);
+export const PasswordVisible = createSvgIcon(EyeSlashSvg);
 export const Chat = createSvgIcon(ChatIcon);
 export const Email = createSvgIcon(EnvelopeSimple);
 export const RecoveryCode = createSvgIcon(LockSimple);
-export const ChevronRight = createSvgIcon(ChevronRightIcon);
-export const CaretDown = createSvgIcon(ChevronDownIcon);
+export const CaretDown = createSvgIcon(CaretDownSvg);
 export const Clock = createSvgIcon(ClockIcon);
 export const ClockCounterClockwise = createSvgIcon(ClockCounterClockwiseIcon);
 export const Warning = createSvgIcon(WarningCircle);
@@ -799,48 +417,47 @@ export const ArrowRight = createSvgIcon(ArrowRightSvg);
 export const CheckCircle = createSvgIcon(CheckCircleSvg);
 export const CheckIcon = createSvgIcon(CheckSvg);
 export const KeyIcon = createSvgIcon(KeySvg);
-export const Trash = createSvgIcon(TrashSvg);
-export const RecoveryKeyShieldCheck = createSvgIcon(RecoveryKeyShieldCheckSvg);
-export const Copy = createSvgIcon(CopyIcon);
-export const BoxArrowDown = createSvgIcon(BoxArrowDownIcon);
+export const Trash = createSvgIcon(TrashSimpleSvg);
+export const RecoveryKeyShieldCheck = createSvgIcon(ShieldCheckSvg);
+export const Copy = createSvgIcon(CopySimpleSvg);
+export const BoxArrowDown = createSvgIcon(ArchiveSvg);
 export const Download = createSvgIcon(DownloadIcon);
 export const FloppyDisk = createSvgIcon(FloppyDiskIcon);
-export const Sliders = createSvgIcon(SlidersSvg);
+export const Sliders = createSvgIcon(SlidersHorizontalSvg);
 export const Funnel = createSvgIcon(FunnelSvg);
-export const NoteCalendar = createSvgIcon(NoteCalendarSvg);
+export const NoteCalendar = createSvgIcon(CalendarDotsSvg);
 export const NotePin = createSvgIcon(NotePinSvg);
 export const NoteFavorite = createSvgIcon(NoteFavoriteSvg);
 export const NoteReadonly = createSvgIcon(NoteReadonlySvg);
-export const NoteLink = createSvgIcon(NoteLinkSvg);
 export const NoteBell = createSvgIcon(NoteBellSvg);
 export const NoteExpiry = createSvgIcon(NoteExpirySvg);
-export const SearchIcon = createSvgIcon(SearchSvg);
-export const ViewList = createSvgIcon(ViewListSvg);
+export const SearchIcon = createSvgIcon(MagnifyingGlassSvg);
+export const ViewList = createSvgIcon(RowsSvg);
 export const PencilSimple = createSvgIcon(PencilSimpleSvg);
 export const CaretRight = createSvgIcon(CaretRightSvg);
-export const LinkSimple = createSvgIcon(LinkSimpleSvg);
+export const LinkSimple = createSvgIcon(FormatLinkSimpleHorizontalSvg);
 export const LinkBreak = createSvgIcon(LinkBreakSvg);
 export const Question = createSvgIcon(QuestionSvg);
 export const ShieldCheck = createSvgIcon(ShieldCheckSvg);
-export const CalendarBlank = createSvgIcon(CalendarBlankSvg);
+export const CalendarBlank = createSvgIcon(CalendarDotsSvg);
 export const Prohibit = createSvgIcon(ProhibitSvg);
 export const HandCoins = createSvgIcon(HandCoinsSvg);
 export const ArrowUp = createSvgIcon(ArrowUpSvg);
 export const Lightning = createSvgIcon(LightningSvg);
 export const ArrowLeft = createSvgIcon(ArrowLeftSvg);
-export const CheckCircleSuccess = createSvgIcon(CheckCircleSuccesSvg);
+export const CheckCircleSuccess = createSvgIcon(CheckCircleSvg);
 export const Info = createSvgIcon(InfoSvg);
 export const Palette = createSvgIcon(PaletteSvg);
 export const Tabs = createSvgIcon(TabsSvg);
 export const Printer = createSvgIcon(PrinterSvg);
 export const CloudArrowUp = createSvgIcon(CloudArrowUpSvg);
 export const Upload = createSvgIcon(UploadSvg);
-export const LinkHorizontal = createSvgIcon(LinkHorizontalSvg);
-export const Duplicate = createSvgIcon(DuplicateSvg);
+export const LinkHorizontal = createSvgIcon(FormatLinkSimpleHorizontalSvg);
+export const Duplicate = createSvgIcon(CopySimpleSvg);
 export const CloudSlash = createSvgIcon(CloudSlashSvg);
 export const Hourglass = createSvgIcon(HourglassSvg);
 export const ArrowSquareOut = createSvgIcon(ArrowSquareOutSvg);
-export const ClockClockwise = createSvgIcon(ClockClockwiseSvg);
+export const ClockClockwise = createSvgIcon(ClockCounterClockwiseIcon);
 export const Backspace = createSvgIcon(BackspaceSvg);
 export const FilePdf = createSvgIcon(FilePdfSvg);
 export const Markdown = createSvgIcon(MarkdownSvg);
@@ -848,18 +465,14 @@ export const FileHtml = createSvgIcon(FileHtmlSvg);
 export const TextAa = createSvgIcon(TextAaSvg);
 export const SelectAll = createSvgIcon(SelectAllSvg);
 export const SortAscending = createSvgIcon(SortAscendingSvg);
-export const OrderAlphabeticalAscending = createSvgIcon(
-  OrderAlphabeticalAscendingSvg
-);
-export const OrderAlphabeticalDescending = createSvgIcon(
-  OrderAlphabeticalDescendingSvg
-);
-export const OrderNumericAscending = createSvgIcon(OrderNumericAscendingSvg);
-export const OrderNumericDescending = createSvgIcon(OrderNumericDescendingSvg);
+export const OrderAlphabeticalAscending = createSvgIcon(LettersAzSvg);
+export const OrderAlphabeticalDescending = createSvgIcon(LettersZaSvg);
+export const OrderNumericAscending = createSvgIcon(ArrowsDownUpSvg);
+export const OrderNumericDescending = createSvgIcon(ArrowsDownUpSvg);
 export const ArrowCounterClockwise = createSvgIcon(ArrowCounterClockwiseSvg);
 export const House = createSvgIcon(HouseSvg);
 export const Ellipse = createSvgIcon(EllipseSvg);
-export const ArrowsInCardinal = createSvgIcon(ArrowsInCardinalSvg);
+export const ArrowsInCardinal = createSvgIcon(FolderArrowSvg);
 export const MoonStars = createSvgIcon(MoonStarsSvg);
 export const GearSix = createSvgIcon(GearSixSvg);
 export const SignOut = createSvgIcon(SignOutSvg);
@@ -877,14 +490,13 @@ export const Pro = createSvgIcon(CrownSvg);
 export const LeftPanelClose = createSvgIcon(LeftPanelCloseSvg);
 export const LeftPanelOpen = createSvgIcon(LeftPanelOpenSvg);
 export const Command = createSvgIcon(CommandSvg);
-export const PencilSimpleSlash = createSvgIcon(PencilSimpleSlashSvg);
+export const PencilSimpleSlash = createSvgIcon(NoteReadonlySvg);
 export const Minus = createSvgIcon(MinusSvg);
 export const CopySimple = createSvgIcon(CopySimpleSvg);
-export const PushPinSimple = createSvgIcon(PushPinSimpleSvg);
+export const PushPinSimple = createSvgIcon(NotePinSvg);
 export const Lock = createSvgIcon(LockSimple);
 export const LockOpen = createSvgIcon(LockOpenSvg);
 export const MagnifyingGlass = createSvgIcon(MagnifyingGlassSvg);
-export const DotsThree = createSvgIcon(DotsThreeSvg);
 export const CloudCheck = createSvgIcon(CloudCheckSvg);
 export const ScanDelete = createSvgIcon(ScanDeleteSvg);
 export const Checkbox = createSvgIcon(CheckboxSvg);
@@ -914,26 +526,25 @@ export const CheckboxRemove = createSvgIcon(CheckboxRemoveSvg);
 export const SunDim = createSvgIcon(SunDimSvg);
 export const ArrowUpRight = createSvgIcon(ArrowUpRightSvg);
 export const ArrowDownLeft = createSvgIcon(ArrowDownLeftSvg);
-export const PaperclipHorizontal = createSvgIcon(PaperclipHorizontalSvg);
+export const PaperclipHorizontal = createSvgIcon(PaperclipSvg);
 export const ArrowBendUpLeft = createSvgIcon(ArrowBendUpLeftSvg);
 export const ArrowBendUpRight = createSvgIcon(ArrowBendUpRightSvg);
 export const Keyboard = createSvgIcon(KeyboardSvg);
 export const Laptop = createSvgIcon(LaptopSvg);
 export const Gavel = createSvgIcon(GavelSvg);
 export const Keyhole = createSvgIcon(KeyholeSvg);
-export const Users = createSvgIcon(UsersSvg);
+export const Users = createSvgIcon(UsersThreeSvg);
 export const CloudArrowDown = createSvgIcon(CloudArrowDownSvg);
 export const GlobeSimple = createSvgIcon(GlobeSimpleSvg);
-export const NotebookText = createSvgIcon(NotebookTextSvg);
-export const CalendarDot = createSvgIcon(CalendarDotSvg);
+export const NotebookText = createSvgIcon(BookSvg);
+export const CalendarDot = createSvgIcon(CalendarDotsSvg);
 export const PictureInPicture = createSvgIcon(PictureInPictureSvg);
 export const Tray = createSvgIcon(TraySvg);
 export const XCircle = createSvgIcon(XCircleSvg);
 export const XSquare = createSvgIcon(XSquareSvg);
 export const Subtitles = createSvgIcon(SubtitlesSvg);
-export const Envelope = createSvgIcon(EnvelopeSvg);
 export const IdentificationBadge = createSvgIcon(IdentificationBadgeSvg);
-export const BracketsAngle = createSvgIcon(BracketsAngleSvg);
+export const BracketsAngle = createSvgIcon(CodeSvg);
 export const RoadHorizon = createSvgIcon(RoadHorizonSvg);
 export const FileMagnifyingGlass = createSvgIcon(FileMagnifyingGlassSvg);
 export const DotsNine = createSvgIcon(DotsNineSvg);
@@ -943,23 +554,23 @@ export const Broom = createSvgIcon(BroomSvg);
 export const MagicWand = createSvgIcon(MagicWandSvg);
 export const MagnifyingGlassPlus = createSvgIcon(MagnifyingGlassPlusSvg);
 export const Wallet = createSvgIcon(WalletSvg);
-export const CrownSimple = createSvgIcon(CrownSimpleLineSvg);
+export const CrownSimple = createSvgIcon(CrownSvg);
 export const Gift = createSvgIcon(GiftSvg);
 export const Pause = createSvgIcon(PauseSvg);
-export const ArrowsCounterClockwise = createSvgIcon(ArrowsCounterClockwiseSvg);
+export const ArrowsCounterClockwise = createSvgIcon(ArrowsClockwiseSvg);
 export const Play = createSvgIcon(PlaySvg);
 export const Camera = createSvgIcon(CameraSvg);
 export const CaretUp = createSvgIcon(CaretUpSvg);
 export const Compass = createSvgIcon(CompassSvg);
 export const Sparkle = createSvgIcon(SparkleSvg);
 export const TrashSimple = createSvgIcon(TrashSimpleSvg);
-export const ChevronLeftSimple = createSvgIcon(ChevronLeftSimpleSvg);
-export const CloudOutline = createSvgIcon(CloudOutlineSvg);
+export const ChevronLeftSimple = createSvgIcon(CaretLeftSvg);
+export const CloudOutline = createSvgIcon(CloudSvg);
 export const CaretDownOutline = createSvgIcon(CaretDownSvg);
 export const TrayArrowDown = createSvgIcon(TrayArrowDownSvg);
 export const EyeSlash = createSvgIcon(EyeSlashSvg);
 export const WifiSlash = createSvgIcon(WifiSlashSvg);
-export const CheckCircleSimple = createSvgIcon(CheckCircleSimpleSvg);
+export const CheckCircleSimple = createSvgIcon(CheckCircleSvg);
 export const Shield = createSvgIcon(ShieldSvg);
 export const Folder = createSvgIcon(FolderSvg);
 export const ExportOutline = createSvgIcon(ExportOutlineSvg);
