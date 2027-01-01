@@ -2136,6 +2136,12 @@ Use this if changes from other devices are not appearing on this device. This wi
   insertTable: () => t`Insert a table`,
   embed: () => t`Embed`,
   insertEmbed: () => t`Insert an embed`,
+  drawing: () => t`Drawing`,
+  insertDrawing: () => t`Insert a drawing`,
+  clickToStartDrawing: () => t`Click to start drawing`,
+  clickToEditDrawing: () => t`Click to edit drawing`,
+  drawingTooLarge: () =>
+    t`This drawing is very large and may slow down syncing. Consider removing embedded images.`,
   attachment: () => t`Attachment`,
   taskList: () => t`Task list`,
   outlineList: () => t`Outline list`,
